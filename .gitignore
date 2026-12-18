@@ -1,0 +1,6 @@
+magicpath/_tc/
+magicpath/build/
+magicpath/
+*MAGICPATH*
+magicpath/_preview/
+.claude/
