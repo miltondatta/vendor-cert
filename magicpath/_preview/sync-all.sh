@@ -6,6 +6,9 @@ B="app p01 p02 p03 p04 p05 p06 p07 p08 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m
 rm -rf src; mkdir -p src/settings src/builds
 for b in $B; do cp -r "$root/build/$b/src/components/generated" "src/builds/$b"; done
 cp "$root/shared/index.css" src/index.css
+# src/ is git-ignored and Tailwind v4 skips git-ignored files when it scans automatically,
+# so register the synced components as an explicit source (otherwise no utility classes are generated).
+sed -i "s#^@import 'tailwindcss';#@import 'tailwindcss';\\n@source './builds';#" src/index.css
 printf "export type Theme = 'light' | 'dark';\n" > src/settings/types.ts
 cat > src/main.tsx <<'EOF'
 import { createRoot } from 'react-dom/client';
