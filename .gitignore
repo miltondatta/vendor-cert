@@ -1,6 +1,11 @@
-magicpath/_tc/
+# MagicPath prototype — sources (pages/, shared/, screens/, scripts, configs) are tracked.
+# Generated output and dependencies are not: rebuild them with `npm --prefix magicpath/_preview run sync`.
 magicpath/build/
-magicpath/
-*MAGICPATH*
-magicpath/_preview/
+magicpath/_preview/src/
+magicpath/_preview/node_modules/
+magicpath/_tc/node_modules/
+magicpath/_snapshots/
+
+# Milestone progress notes are kept local (an unanchored *MAGICPATH* also matched magicpath/ on Windows)
+/VCS_MAGICPATH_PROGRESS.md
 .claude/

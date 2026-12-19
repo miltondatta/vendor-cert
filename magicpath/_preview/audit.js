@@ -1,0 +1,40 @@
+// M15 audit helper (prototype QA only). Loaded into localStorage.__a and eval'd in the preview page.
+window.__sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+window.__errs = window.__errs || [];
+if (!window.__hooked2) { window.__hooked2 = 1; const oe = console.error; console.error = (...a) => { window.__errs.push(a.map(String).join(' ').slice(0, 200)); oe(...a); }; window.addEventListener('error', (e) => window.__errs.push('WIN ' + e.message)); }
+window.__jsel = () => document.querySelector('select[aria-label^="Jump to prototype"]');
+window.__jl = () => [...(__jsel()?.querySelectorAll('option') ?? [])].filter((o) => o.value).map((o) => ({ v: o.value, t: o.textContent.trim() }));
+window.__go = (v) => { const s = __jsel(); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, v); s.dispatchEvent(new Event('change', { bubbles: true })); };
+const vis = (el) => { const r = el.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; };
+const nameOf = (el) => (el.getAttribute('aria-label') || '').trim() || (el.getAttribute('aria-labelledby') ? (document.getElementById(el.getAttribute('aria-labelledby'))?.textContent || '').trim() : '') || (el.innerText || '').trim() || (el.getAttribute('title') || '').trim() || (el.closest('label')?.textContent || '').trim() || [...el.querySelectorAll('img,svg[aria-label]')].map((i) => i.getAttribute('alt') || i.getAttribute('aria-label') || '').join('').trim();
+const __cv = document.createElement('canvas'); __cv.width = __cv.height = 1; const __cx = __cv.getContext('2d', { willReadFrequently: true });
+const rgba = (c) => { __cx.clearRect(0, 0, 1, 1); __cx.fillStyle = '#000'; __cx.fillStyle = c; __cx.fillRect(0, 0, 1, 1); const d = __cx.getImageData(0, 0, 1, 1).data; return `rgba(${d[0]},${d[1]},${d[2]},${d[3] / 255})`; };
+const lum = (c0) => { const c = rgba(c0); const m = c.match(/[\d.]+/g); if (!m) return null; const [r, g, b] = m.slice(0, 3).map((x) => { x = +x / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const alpha = (c) => { if (c === 'transparent') return 0; const m = rgba(c).match(/[\d.]+/g); return m && m.length > 3 ? +m[3] : 1; };
+const bgOf = (el) => { let e = el; while (e && e !== document.documentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage && cs.backgroundImage !== 'none' && !cs.backgroundImage.startsWith('linear-gradient(rgba(0, 0, 0, 0)')) return null; if (alpha(cs.backgroundColor) > 0.9) return cs.backgroundColor; e = e.parentElement; } return 'rgb(255,255,255)'; };
+window.__check = () => {
+  const W = innerWidth; const iss = [];
+  const se = document.scrollingElement; if (se.scrollWidth > W + 1) iss.push('PAGE-HSCROLL ' + se.scrollWidth);
+  const scs = [...document.querySelectorAll('*')].filter((e) => { const cs = getComputedStyle(e); return (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 200; });
+  if (scs.length) iss.push('HSCROLL ' + scs.slice(0, 2).map((e) => e.tagName + '.' + String(e.className).slice(0, 40)).join('|'));
+  const ov = [...document.querySelectorAll('body *')].filter((el) => { if (el.closest('.overflow-x-auto,.overflow-auto,.overflow-x-scroll,svg,[aria-hidden=true],.sr-only') || String(el.className).includes('pointer-events-none')) return false; if (getComputedStyle(el).position === 'fixed') return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.right > W + 1 && vis(el); });
+  if (ov.length) iss.push('OV ' + ov.slice(0, 2).map((el) => el.tagName + '.' + String(el.className).slice(0, 50) + '@' + Math.round(el.getBoundingClientRect().right)).join('|'));
+  const ints = [...document.querySelectorAll('button,a[href],[role=button],[role=tab],[role=menuitem],input,select,textarea')].filter(vis);
+  const noname = ints.filter((el) => !['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) && !nameOf(el));
+  if (noname.length) iss.push('NONAME ' + noname.length + ' ' + noname.slice(0, 2).map((e) => e.outerHTML.slice(0, 80)).join(' || '));
+  const nolabel = ints.filter((el) => ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName) && el.type !== 'hidden' && !(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.closest('label') || (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || el.getAttribute('title')));
+  if (nolabel.length) iss.push('NOLABEL ' + nolabel.length + ' ' + nolabel.slice(0, 2).map((e) => e.outerHTML.slice(0, 90)).join(' || '));
+  const imgs = [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')); if (imgs.length) iss.push('NOALT ' + imgs.length);
+  const tiny = ints.filter((el) => { if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') return false; if (['INPUT'].includes(el.tagName) && ['checkbox', 'radio'].includes(el.type)) return false; if (el.classList.contains('sr-only')) return false; const r = el.getBoundingClientRect(); return r.width < 24 && r.height < 24; });
+  if (tiny.length) iss.push('TINY ' + tiny.length + ' ' + tiny.slice(0, 2).map((e) => (nameOf(e) || e.tagName).slice(0, 30) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)).join(' | '));
+  const texts = [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1) && vis(e) && !e.closest('svg,.sr-only,[aria-hidden=true]'));
+  const small = texts.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 11); if (small.length) iss.push('SMALLTXT ' + small.length + ' ' + small.slice(0, 2).map((e) => e.textContent.trim().slice(0, 20) + ' ' + getComputedStyle(e).fontSize).join(' | '));
+  const lowc = texts.filter((e) => { if (e.closest('[disabled],[aria-disabled=true]') || e.matches(':disabled')) return false; const cs = getComputedStyle(e); if (+cs.opacity < 1) return false; const bg = bgOf(e); if (!bg) return false; const a = lum(cs.color), b = lum(bg); if (a == null || b == null || alpha(cs.color) < 0.95) return false; const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700); e.__ratio = ratio; return ratio < (big ? 3 : 4.5); });
+  if (lowc.length) iss.push('CONTRAST ' + lowc.length + ' ' + lowc.slice(0, 3).map((e) => `"${e.textContent.trim().slice(0, 18)}" ${e.__ratio.toFixed(2)} ${getComputedStyle(e).color}/${bgOf(e)}`).join(' | '));
+  const ids = {}; document.querySelectorAll('[id]').forEach((e) => { ids[e.id] = (ids[e.id] || 0) + 1; }); const dup = Object.keys(ids).filter((k) => ids[k] > 1); if (dup.length) iss.push('DUPID ' + dup.slice(0, 4).join(','));
+  const h1 = [...document.querySelectorAll('h1')].filter((h) => vis(h) || h.classList.contains('sr-only')); if (!h1.length) iss.push('NOH1');
+  if (__errs.length) iss.push('ERR ' + __errs[0]);
+  return iss;
+};
+window.__sw = async (a = 0, b = 999, wait = 800, filt) => { const L = __jl().slice(a, b); const out = {}; for (const l of L) { __errs.length = 0; __go(l.v); await __sleep(wait); let iss = __check(); if (filt) iss = iss.filter((x) => filt.some((f) => x.startsWith(f))); if (iss.length) out[l.t] = iss; } return { n: L.length, bad: out }; };
+'audit loaded';

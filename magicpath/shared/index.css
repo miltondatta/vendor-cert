@@ -1,0 +1,297 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *));
+
+body {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior-x: none;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-body: var(--font-body);
+  --font-heading: var(--font-heading);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+  --font-body: 'Inter', 'Noto Sans Bengali', 'Noto Sans Arabic', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-body);
+  --background: #F0FDFA;
+  --foreground: #0F172A;
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: #0D9488;
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: #DC2626;
+  --border: #E2E8F0;
+  --input: #E2E8F0;
+  --ring: #14B8A6;
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* M15: grid items may shrink below their content width, so long text, tables and
+     tab strips scroll or wrap inside their card instead of pushing the page wider than
+     a 320 px phone. Explicit min-w-* utilities still win (utilities layer). */
+  .grid > * {
+    min-width: 0;
+  }
+  /* M15: visually hidden (sr-only) header text inside wide tables is absolutely
+     positioned; making the table its containing block keeps it inside the table's
+     horizontal scroller instead of widening the whole page on phones. */
+  table {
+    position: relative;
+  }
+  /* M15: browsers give <fieldset> min-width: min-content, so wide content inside a
+     form section pushed it past a phone's width. */
+  fieldset {
+    min-width: 0;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-body);
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overscroll-behavior-x: none;
+  }
+}
+
+/* Broken Image Fallback Styles */
+img.broken-image-fallback {
+  position: relative;
+  display: inline-block;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  object-fit: none;
+  object-position: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.dark img.broken-image-fallback {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ================================================================
+   VCS DESIGN TOKENS — Theme C · Teal & Emerald · Balanced Enterprise
+   Light mode is the default. White-label vendors may override the
+   --vcs-brand-* variables at runtime (see [data-brand] example).
+   ================================================================ */
+:root {
+  --vcs-primary: #0D9488;
+  --vcs-primary-hover: #0F766E;
+  --vcs-primary-dark: #0F766E;
+  --vcs-accent: #14B8A6;
+  --vcs-success: #16A34A;
+  --vcs-warning: #D97706;
+  --vcs-error: #DC2626;
+  --vcs-info: #0284C7;
+  --vcs-app-bg: #F0FDFA;
+  --vcs-surface: #FFFFFF;
+  --vcs-surface-2: #F8FAFC;
+  --vcs-text: #0F172A;
+  --vcs-text-2: #475569;
+  --vcs-text-muted: #64748B;
+  --vcs-border: #E2E8F0;
+  --vcs-sidebar-bg: #064E4B;
+  --vcs-sidebar-text: #F0FDFA;
+  --vcs-sidebar-active: #0F766E; /* M15: was #0D9488 (white text 3.74:1); Primary Dark gives 5.47:1 */
+  /* derived tints (white-label overridable) */
+  --vcs-primary-50: #F0FDFA;
+  --vcs-primary-100: #CCFBF1;
+  --vcs-primary-200: #99F6E4;
+  --vcs-sidebar-hover: #0A5F5B;
+  --vcs-sidebar-muted: #99D5CF;
+}
+
+@theme inline {
+  --color-brand: var(--vcs-primary);
+  --color-brand-hover: var(--vcs-primary-hover);
+  --color-brand-dark: var(--vcs-primary-dark);
+  --color-brand-accent: var(--vcs-accent);
+  --color-brand-50: var(--vcs-primary-50);
+  --color-brand-100: var(--vcs-primary-100);
+  --color-brand-200: var(--vcs-primary-200);
+
+  --color-success: var(--vcs-success);
+  --color-success-50: #F0FDF4;
+  --color-success-700: #15803D;
+  --color-warning: var(--vcs-warning);
+  --color-warning-50: #FFFBEB;
+  --color-warning-700: #B45309;
+  --color-error: var(--vcs-error);
+  --color-error-50: #FEF2F2;
+  --color-error-700: #B91C1C;
+  --color-info: var(--vcs-info);
+  --color-info-50: #F0F9FF;
+  --color-info-700: #0369A1;
+
+  --color-app: var(--vcs-app-bg);
+  --color-surface: var(--vcs-surface);
+  --color-surface-2: var(--vcs-surface-2);
+  --color-ink: var(--vcs-text);
+  --color-ink-2: var(--vcs-text-2);
+  --color-ink-3: var(--vcs-text-muted);
+  --color-line: var(--vcs-border);
+  --color-line-strong: #CBD5E1;
+
+  --color-nav: var(--vcs-sidebar-bg);
+  --color-nav-text: var(--vcs-sidebar-text);
+  --color-nav-active: var(--vcs-sidebar-active);
+  --color-nav-hover: var(--vcs-sidebar-hover);
+  --color-nav-muted: var(--vcs-sidebar-muted);
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-modal: 12px;
+
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
+  --shadow-pop: 0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.06);
+  --shadow-modal: 0 20px 25px -5px rgb(15 23 42 / 0.12), 0 8px 10px -6px rgb(15 23 42 / 0.08);
+
+  --text-display: 30px;
+  --text-display--line-height: 38px;
+  --text-h1: 24px;
+  --text-h1--line-height: 32px;
+  --text-h2: 20px;
+  --text-h2--line-height: 28px;
+  --text-h3: 16px;
+  --text-h3--line-height: 24px;
+  --text-body: 14px;
+  --text-body--line-height: 22px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+}
+
+html[dir='rtl'] body, [dir='rtl'] { font-family: 'Noto Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif; }
+.tabular { font-variant-numeric: tabular-nums; }
+@keyframes vcs-shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+.vcs-skeleton { background: linear-gradient(90deg, #EEF2F6 0px, #F8FAFC 120px, #EEF2F6 240px); background-size: 800px 100%; animation: vcs-shimmer 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .vcs-skeleton { animation: none; } }

@@ -1,0 +1,1 @@
+{"name":"vcs-preview","private":true,"type":"module","scripts":{"sync":"node run-sync.mjs","dev":"vite --port 5199 --strictPort","start":"vite --port 5199 --strictPort --open"},"dependencies":{"@tailwindcss/vite":"^4.3.5","@vitejs/plugin-react":"^4.7.0","react":"^18.3.1","react-dom":"^18.3.1","tailwindcss":"^4.3.5","tailwindcss-animate":"^1.0.7","vite":"^5.4.21"}}
