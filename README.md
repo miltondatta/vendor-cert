@@ -11,31 +11,31 @@ One navigable, frontend-only prototype of the Vendor Certification Simulator (VC
 - Node.js 18 or later (with npm)
 - Git Bash (`bash` on the PATH), used once to assemble the prototype from its sources
 
-### Install (first time, and after editing sources)
+### Install (first time)
+
+Open a terminal (Command Prompt or PowerShell) in the repository root, for example `D:\vendor-cert`, and run:
 
 ```powershell
-npm --prefix magicpath/_preview install
+npm run setup
 ```
 
-```powershell
-npm --prefix magicpath/_preview run sync
-```
-
-`sync` assembles the milestone sources in `magicpath/pages` and `magicpath/shared` into `magicpath/_preview/src`, which is generated and not tracked in git.
+This installs the prototype's dependencies and assembles the milestone sources in `magicpath/pages` and `magicpath/shared` into `magicpath/_preview/src` (generated, not tracked in git).
 
 ### Run
 
 From the repository root:
 
 ```powershell
-npm --prefix magicpath/_preview start
+npm start
 ```
 
-This opens **http://localhost:5199/**, the prototype landing page. `npm --prefix magicpath/_preview run dev` does the same without opening a browser. There is no backend command.
+This opens **http://localhost:5199/**, the prototype landing page. `npm run dev` does the same without opening a browser. Press `Ctrl+C` to stop. There is no backend command.
 
 Any page can be opened directly, refreshed or bookmarked, for example `http://localhost:5199/marketplace`, `/vendor/dashboard`, `/candidate/exams` or `/corporate/assignments`. Back and forward work. Unknown addresses show a Not Found page.
 
 The individual milestone builds are still available for comparison at `http://localhost:5199/?b=m14` (or `p01`–`p08`, `m2`–`m14`).
+
+If port 5199 is already in use, stop the other server first (the port is fixed so bookmarked links keep working).
 
 ### Reviewer toolbar
 
@@ -88,4 +88,4 @@ Changes persist across page reloads in `localStorage` (keys `vcs-prototype:data:
 
 ### Rebuilding from source
 
-Milestone sources live in `magicpath/pages` and `magicpath/shared`. The unified app is `magicpath/pages/app`. After editing them, run `npm --prefix magicpath/_preview run sync` again (or `./_preview/sync-all.sh` from `magicpath/` in Git Bash). The generated folders `magicpath/build/` and `magicpath/_preview/src/` are git-ignored.
+Milestone sources live in `magicpath/pages` and `magicpath/shared`. The unified app is `magicpath/pages/app`. After editing them, run `npm run sync` from the repository root and reload the browser. The generated folders `magicpath/build/` and `magicpath/_preview/src/` are git-ignored.
