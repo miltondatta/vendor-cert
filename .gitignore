@@ -1,5 +1,10 @@
+# Root application
+node_modules/
+dist/
+*.local
+
 # MagicPath prototype — sources (pages/, shared/, screens/, scripts, configs) are tracked.
-# Generated output and dependencies are not: rebuild them with `npm run sync` from the repository root.
+# Generated output and dependencies are not: rebuild them with `npm run prototype:sync` from the repository root.
 magicpath/build/
 magicpath/_preview/src/
 magicpath/_preview/node_modules/

@@ -1,11 +1,31 @@
 {
   "name": "vendor-cert",
   "private": true,
-  "description": "VCS Interactive Prototype — frontend-only. The app lives in magicpath/_preview; these scripts run it from the repository root.",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Vendor Certification Simulator (VCS) — frontend-only React + TypeScript + Vite application. The original MagicPath prototype stays in magicpath/ during the migration.",
   "scripts": {
-    "setup": "cd magicpath/_preview && npm install && npm run sync",
-    "sync": "cd magicpath/_preview && npm run sync",
-    "start": "cd magicpath/_preview && npm start",
-    "dev": "cd magicpath/_preview && npm run dev"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "prototype:setup": "cd magicpath/_preview && npm install && npm run sync",
+    "prototype:sync": "cd magicpath/_preview && npm run sync",
+    "prototype:dev": "cd magicpath/_preview && npm run dev",
+    "prototype:start": "cd magicpath/_preview && npm start"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.3.5",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21"
   }
 }

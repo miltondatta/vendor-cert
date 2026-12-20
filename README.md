@@ -1,35 +1,60 @@
 # vendor-cert
 
-## VCS Interactive Prototype
+Vendor Certification Simulator (VCS) — frontend-only. The repository holds two things while the code is being restructured:
 
-One navigable, frontend-only prototype of the Vendor Certification Simulator (VCS). It integrates the 15 approved MagicPath design milestones: the public marketplace, sign-in and onboarding, Platform Admin, the Vendor, Candidate and Corporate workspaces, and the examination environment.
+| | Where | Command | URL |
+|---|---|---|---|
+| **VCS application** (React + TypeScript + Vite, conventional structure — the migrated prototype) | `src/`, `index.html`, root `package.json` | `npm run dev` | http://localhost:5173/ |
+| **Original MagicPath prototype** (reference for comparison) | `magicpath/` | `npm run prototype:dev` | http://localhost:5199/ |
 
-> **Prototype only.** There is no backend, API, database, real authentication, payment, email, SMS, file storage, DNS/SSL or report service. All data is demonstration data held in the browser (memory + `localStorage`). Nothing is sent, charged or stored on a server.
+Milestone 2 migrated the unified prototype (all seven areas, routing, personas, toolbar, journeys) into `src/` without design changes; `magicpath/` is kept unchanged for comparison. The personas, journeys, toolbar and limitations described below apply to both. See `docs/MIGRATION_REPORT.md`. See `docs/SOURCE_CODE_AUDIT.md`, `docs/MIGRATION_MAPPING.md`, `docs/MIGRATION_CHECKLIST.md` and `docs/DEVELOPMENT_PROGRESS.md`.
+
+> **Frontend only.** There is no backend, API, database, real authentication, payment, email, SMS, file storage, DNS/SSL or report service. All data is demonstration data held in the browser (memory + `localStorage`). Nothing is sent, charged or stored on a server.
 
 ### Prerequisites
 
 - Node.js 18 or later (with npm)
-- Git Bash (`bash` on the PATH), used once to assemble the prototype from its sources
+- Git for Windows / Git Bash, only for the prototype (used to assemble it from its sources)
+
+## VCS application
+
+From the repository root (for example `D:\vendor-cert`):
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+Then open **http://localhost:5173/**. Other scripts: `npm run build` (type-check and production build into `dist/`), `npm run preview`, `npm run typecheck`.
+
+The M1 design-system reference pages are at http://localhost:5173/design-system.
+
+Source layout: `src/app` (root, router, toolbar, screens, journeys), `src/components`, `src/layouts`, `src/features/{marketplace,authentication,admin,vendor,candidate,examination,corporate}`, `src/data/{seed,repositories}`, `src/services`, `src/hooks`, `src/types`, `src/utils`, `src/styles` (theme tokens), `public/assets`.
+
+## VCS Interactive Prototype
+
+One navigable prototype integrating the 15 approved MagicPath design milestones: the public marketplace, sign-in and onboarding, Platform Admin, the Vendor, Candidate and Corporate workspaces, and the examination environment.
 
 ### Install (first time)
 
-Open a terminal (Command Prompt or PowerShell) in the repository root, for example `D:\vendor-cert`, and run:
+From the repository root:
 
 ```powershell
-npm run setup
+npm run prototype:setup
 ```
 
 This installs the prototype's dependencies and assembles the milestone sources in `magicpath/pages` and `magicpath/shared` into `magicpath/_preview/src` (generated, not tracked in git).
 
 ### Run
 
-From the repository root:
-
 ```powershell
-npm start
+npm run prototype:start
 ```
 
-This opens **http://localhost:5199/**, the prototype landing page. `npm run dev` does the same without opening a browser. Press `Ctrl+C` to stop. There is no backend command.
+This opens **http://localhost:5199/**, the prototype landing page. `npm run prototype:dev` does the same without opening a browser. Press `Ctrl+C` to stop. There is no backend command.
 
 Any page can be opened directly, refreshed or bookmarked, for example `http://localhost:5199/marketplace`, `/vendor/dashboard`, `/candidate/exams` or `/corporate/assignments`. Back and forward work. Unknown addresses show a Not Found page.
 
@@ -88,4 +113,4 @@ Changes persist across page reloads in `localStorage` (keys `vcs-prototype:data:
 
 ### Rebuilding from source
 
-Milestone sources live in `magicpath/pages` and `magicpath/shared`. The unified app is `magicpath/pages/app`. After editing them, run `npm run sync` from the repository root and reload the browser. The generated folders `magicpath/build/` and `magicpath/_preview/src/` are git-ignored.
+Milestone sources live in `magicpath/pages` and `magicpath/shared`. The unified app is `magicpath/pages/app`. After editing them, run `npm run prototype:sync` from the repository root and reload the browser. The generated folders `magicpath/build/` and `magicpath/_preview/src/` are git-ignored.
