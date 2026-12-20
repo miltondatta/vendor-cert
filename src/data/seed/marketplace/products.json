@@ -1,0 +1,762 @@
+[
+  {
+    "type": "Mock examination",
+    "questions": 65,
+    "duration": 90,
+    "languages": [
+      "English",
+      "French",
+      "Spanish"
+    ],
+    "price": 34,
+    "currency": "USD",
+    "difficulty": "Intermediate",
+    "availability": "Available",
+    "added": "2026-09-14",
+    "popularity": 96,
+    "sections": [
+      {
+        "name": "Identity & access management",
+        "weight": 30
+      },
+      {
+        "name": "Data protection",
+        "weight": 25
+      },
+      {
+        "name": "Threat detection & response",
+        "weight": 25
+      },
+      {
+        "name": "Governance & compliance",
+        "weight": 20
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice",
+      "Scenario-based",
+      "Drag-and-drop ordering"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-csa-mock",
+    "title": "Cloud Security Associate – Full Mock Examination",
+    "certId": "c-csa",
+    "vendorId": "v-northwind",
+    "featured": true,
+    "rating": {
+      "avg": 4.6,
+      "count": 128
+    }
+  },
+  {
+    "type": "Practice bundle",
+    "questions": 195,
+    "duration": 270,
+    "languages": [
+      "English"
+    ],
+    "price": 79,
+    "currency": "USD",
+    "difficulty": "Intermediate",
+    "availability": "Available",
+    "added": "2026-10-20",
+    "popularity": 88,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "3 full-length timed simulations",
+      "Domain-level readiness reports",
+      "Answer explanations",
+      "Progress comparison across attempts"
+    ],
+    "couponEligible": true,
+    "id": "p-csa-bundle",
+    "title": "Cloud Security Associate – 3 Practice Exams Bundle",
+    "certId": "c-csa",
+    "vendorId": "v-northwind"
+  },
+  {
+    "type": "Readiness assessment",
+    "questions": 150,
+    "duration": 180,
+    "languages": [
+      "English",
+      "Arabic"
+    ],
+    "price": 49,
+    "currency": "USD",
+    "difficulty": "Advanced",
+    "availability": "Available",
+    "added": "2026-08-30",
+    "popularity": 91,
+    "sections": [
+      {
+        "name": "Cardiovascular",
+        "weight": 25
+      },
+      {
+        "name": "Respiratory",
+        "weight": 20
+      },
+      {
+        "name": "Neurology",
+        "weight": 15
+      },
+      {
+        "name": "Multisystem",
+        "weight": 25
+      },
+      {
+        "name": "Professional caring",
+        "weight": 15
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Case-based"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-ccn-ready",
+    "title": "Critical Care Nursing – Readiness Assessment",
+    "certId": "c-rccn",
+    "vendorId": "v-meridian",
+    "featured": true
+  },
+  {
+    "type": "Mock examination",
+    "questions": 125,
+    "duration": 150,
+    "languages": [
+      "English"
+    ],
+    "price": 45,
+    "currency": "USD",
+    "difficulty": "Advanced",
+    "availability": "Coming soon",
+    "added": "2026-12-10",
+    "popularity": 60,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-pccn",
+    "title": "Paediatric Critical Care Nursing – Mock Examination",
+    "certId": "c-pccn",
+    "vendorId": "v-meridian"
+  },
+  {
+    "type": "Question set",
+    "questions": 400,
+    "duration": 0,
+    "languages": [
+      "English",
+      "Arabic"
+    ],
+    "price": 19,
+    "currency": "USD",
+    "difficulty": "Beginner",
+    "availability": "Available",
+    "added": "2026-11-28",
+    "popularity": 74,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "includes": [
+      "400 untimed practice questions",
+      "Instant explanations",
+      "Topic filters"
+    ],
+    "couponEligible": true,
+    "id": "p-ptc-qs",
+    "title": "Pharmacy Technician – Practice Question Set",
+    "certId": "c-ptc",
+    "vendorId": "v-meridian"
+  },
+  {
+    "type": "Mock examination",
+    "questions": 110,
+    "duration": 360,
+    "languages": [
+      "English",
+      "Bengali"
+    ],
+    "price": 39,
+    "currency": "USD",
+    "difficulty": "Intermediate",
+    "availability": "Available",
+    "added": "2026-07-11",
+    "popularity": 82,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Numeric entry"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-sef-mock",
+    "title": "Structural Engineering Fundamentals – Mock Exam",
+    "certId": "c-sef",
+    "vendorId": "v-atlas",
+    "featured": true
+  },
+  {
+    "type": "Readiness assessment",
+    "questions": 80,
+    "duration": 120,
+    "languages": [
+      "English"
+    ],
+    "price": 29,
+    "currency": "USD",
+    "difficulty": "Intermediate",
+    "availability": "Available",
+    "added": "2026-12-05",
+    "popularity": 55,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-ees",
+    "title": "Electrical Engineering Safety – Readiness Assessment",
+    "certId": "c-ees",
+    "vendorId": "v-atlas"
+  },
+  {
+    "type": "Mock examination",
+    "questions": 100,
+    "duration": 240,
+    "languages": [
+      "English",
+      "French"
+    ],
+    "price": 42,
+    "currency": "USD",
+    "difficulty": "Advanced",
+    "availability": "Available",
+    "added": "2026-10-02",
+    "popularity": 77,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Essay (self-assessed)"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-cma",
+    "title": "Management Accountant Part 1 – Mock Examination",
+    "certId": "c-cma",
+    "vendorId": "v-harbor"
+  },
+  {
+    "type": "Mock examination",
+    "questions": 120,
+    "duration": 210,
+    "languages": [
+      "English"
+    ],
+    "price": 36,
+    "currency": "USD",
+    "difficulty": "Intermediate",
+    "availability": "Available",
+    "added": "2026-12-12",
+    "popularity": 69,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-aml",
+    "title": "AML Specialist – Practice Exam",
+    "certId": "c-aml",
+    "vendorId": "v-harbor"
+  },
+  {
+    "type": "Mock examination",
+    "questions": 180,
+    "duration": 230,
+    "languages": [
+      "English",
+      "Spanish",
+      "French"
+    ],
+    "price": 44,
+    "currency": "USD",
+    "difficulty": "Intermediate",
+    "availability": "Available",
+    "added": "2026-06-18",
+    "popularity": 93,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-pdp",
+    "title": "Project Delivery Professional – Full Simulation",
+    "certId": "c-ppp",
+    "vendorId": "v-northwind",
+    "featured": true,
+    "rating": {
+      "avg": 4.4,
+      "count": 86
+    }
+  },
+  {
+    "type": "Mock examination",
+    "questions": 60,
+    "duration": 60,
+    "languages": [
+      "English"
+    ],
+    "price": 0,
+    "currency": "USD",
+    "difficulty": "Beginner",
+    "availability": "Available",
+    "added": "2026-12-14",
+    "popularity": 85,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Readiness report"
+    ],
+    "couponEligible": false,
+    "id": "p-asp",
+    "title": "Agile Scrum Practitioner – Mock Exam",
+    "certId": "c-asp",
+    "vendorId": "v-northwind"
+  },
+  {
+    "type": "Readiness assessment",
+    "questions": 70,
+    "duration": 90,
+    "languages": [
+      "English",
+      "Bengali",
+      "Spanish"
+    ],
+    "price": 25,
+    "currency": "USD",
+    "difficulty": "Intermediate",
+    "availability": "Available",
+    "added": "2026-11-15",
+    "popularity": 48,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-idp",
+    "title": "Instructional Design Practitioner – Readiness Assessment",
+    "certId": "c-idp",
+    "vendorId": "v-lumen"
+  },
+  {
+    "type": "Mock examination",
+    "questions": 115,
+    "duration": 165,
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "price": 32,
+    "currency": "USD",
+    "difficulty": "Intermediate",
+    "availability": "Available",
+    "added": "2026-09-01",
+    "popularity": 63,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-hrp",
+    "title": "Human Resources Professional – Mock Examination",
+    "certId": "c-hrp",
+    "vendorId": "v-lumen"
+  },
+  {
+    "type": "Mock examination",
+    "questions": 90,
+    "duration": 120,
+    "languages": [
+      "English",
+      "Bengali"
+    ],
+    "price": 27,
+    "currency": "USD",
+    "difficulty": "Beginner",
+    "availability": "Available",
+    "added": "2026-12-01",
+    "popularity": 58,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-ohs",
+    "title": "Site Safety Supervisor – Practice Exam",
+    "certId": "c-ohs",
+    "vendorId": "v-atlas"
+  },
+  {
+    "type": "Mock examination",
+    "questions": 60,
+    "duration": 120,
+    "languages": [
+      "English",
+      "Spanish",
+      "Arabic"
+    ],
+    "price": 31,
+    "currency": "USD",
+    "difficulty": "Intermediate",
+    "availability": "Available",
+    "added": "2026-10-28",
+    "popularity": 71,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "passMark": 70,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-amt",
+    "title": "Aircraft Maintenance Technician (General) – Mock Exam",
+    "certId": "c-amt",
+    "vendorId": "v-skyward",
+    "featured": true
+  },
+  {
+    "type": "Question set",
+    "questions": 250,
+    "duration": 0,
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "price": 15,
+    "currency": "USD",
+    "difficulty": "Beginner",
+    "availability": "Available",
+    "added": "2026-12-16",
+    "popularity": 52,
+    "sections": [
+      {
+        "name": "Domain 1",
+        "weight": 40
+      },
+      {
+        "name": "Domain 2",
+        "weight": 35
+      },
+      {
+        "name": "Domain 3",
+        "weight": 25
+      }
+    ],
+    "questionTypes": [
+      "Single choice",
+      "Multiple choice"
+    ],
+    "attempts": 3,
+    "accessDays": 90,
+    "includes": [
+      "Full-length timed simulation",
+      "Domain-level readiness report",
+      "Answer explanations after submission"
+    ],
+    "couponEligible": true,
+    "id": "p-fsm",
+    "title": "Food Safety Manager – Practice Question Set",
+    "certId": "c-fsm",
+    "vendorId": "v-lumen"
+  }
+]

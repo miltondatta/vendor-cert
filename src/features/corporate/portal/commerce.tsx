@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, Modal, RadioGroup, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { TabStrip } from '@/features/admin/core/kit';
-import { CERTS, PRODUCTS, VENDORS, categoryOf, certOf, industryOf, mins, sectionsOf, versionOf } from '@/data/seed/candidate';
-import { ASSIGN_WINDOW_NOTE, NOW, ORDERS0, TODAY, VAT, VAT_NOTE, addDays, fmtD, nameOf, productOf, usd0, vendorOf, type COrder, type Unit } from '@/data/seed/corporate';
+import { CERTS, PRODUCTS, VENDORS, categoryOf, certOf, industryOf, mins, sectionsOf, versionOf } from '@/data/domain/candidate';
+import { ASSIGN_WINDOW_NOTE, NOW, ORDERS0, TODAY, VAT, VAT_NOTE, addDays, fmtD, nameOf, productOf, usd0, vendorOf, type COrder, type Unit } from '@/data/domain/corporate';
 import { availableValue, inventory, spend } from '@/features/corporate/portal/calc';
 import { AssignBadge, Can, DList, Field2, Id, Kpi, NoAccess, Panel, PageHead, TableWrap, Td, Th, UnitBadge, useCo, usePerm, LoadError } from '@/features/corporate/portal/kit';
 

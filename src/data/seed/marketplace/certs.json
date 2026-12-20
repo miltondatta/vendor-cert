@@ -1,0 +1,138 @@
+[
+  {
+    "id": "c-csa",
+    "name": "Cloud Security Associate",
+    "code": "CSA-200",
+    "categoryId": "it-cloud-sec",
+    "body": "Sample Cloud Security Council",
+    "level": "Associate"
+  },
+  {
+    "id": "c-cap",
+    "name": "Cloud Architecture Professional",
+    "code": "CAP-300",
+    "categoryId": "it-cloud-arch",
+    "body": "Sample Cloud Security Council",
+    "level": "Professional"
+  },
+  {
+    "id": "c-cir",
+    "name": "Cyber Incident Responder",
+    "code": "CIR-210",
+    "categoryId": "it-sec",
+    "body": "Sample Security Board",
+    "level": "Associate"
+  },
+  {
+    "id": "c-rccn",
+    "name": "Critical Care Nursing Certification",
+    "code": "CCN",
+    "categoryId": "h-n-critical",
+    "body": "Sample Nursing Credentialing Body",
+    "level": "Professional"
+  },
+  {
+    "id": "c-pccn",
+    "name": "Paediatric Critical Care Nursing",
+    "code": "PCCN",
+    "categoryId": "h-n-c-paeds",
+    "body": "Sample Nursing Credentialing Body",
+    "level": "Expert"
+  },
+  {
+    "id": "c-ptc",
+    "name": "Pharmacy Technician Certification",
+    "code": "PTC",
+    "categoryId": "h-pharm",
+    "body": "Sample Pharmacy Board",
+    "level": "Foundation"
+  },
+  {
+    "id": "c-sef",
+    "name": "Structural Engineering Fundamentals",
+    "code": "SEF",
+    "categoryId": "e-struct",
+    "body": "Sample Engineering Council",
+    "level": "Associate"
+  },
+  {
+    "id": "c-ees",
+    "name": "Electrical Engineering Safety",
+    "code": "EES",
+    "categoryId": "e-elec",
+    "body": "Sample Engineering Council",
+    "level": "Associate"
+  },
+  {
+    "id": "c-cma",
+    "name": "Certified Management Accountant",
+    "code": "CMA",
+    "categoryId": "f-acc",
+    "body": "Sample Accounting Institute",
+    "level": "Professional"
+  },
+  {
+    "id": "c-aml",
+    "name": "Anti-Money Laundering Specialist",
+    "code": "AMLS",
+    "categoryId": "f-risk",
+    "body": "Sample Compliance Association",
+    "level": "Professional"
+  },
+  {
+    "id": "c-ppp",
+    "name": "Project Delivery Professional",
+    "code": "PDP",
+    "categoryId": "pm-pred",
+    "body": "Sample Project Institute",
+    "level": "Professional"
+  },
+  {
+    "id": "c-asp",
+    "name": "Agile Scrum Practitioner",
+    "code": "ASP",
+    "categoryId": "pm-agile",
+    "body": "Sample Agile Alliance",
+    "level": "Foundation"
+  },
+  {
+    "id": "c-idp",
+    "name": "Instructional Design Practitioner",
+    "code": "IDP",
+    "categoryId": "ed-id",
+    "body": "Sample Learning Society",
+    "level": "Associate"
+  },
+  {
+    "id": "c-hrp",
+    "name": "Human Resources Professional",
+    "code": "HRP",
+    "categoryId": "b-hr",
+    "body": "Sample HR Society",
+    "level": "Professional"
+  },
+  {
+    "id": "c-ohs",
+    "name": "Construction Site Safety Supervisor",
+    "code": "CSSS",
+    "categoryId": "c-safety",
+    "body": "Sample Safety Council",
+    "level": "Associate"
+  },
+  {
+    "id": "c-amt",
+    "name": "Aircraft Maintenance Technician – General",
+    "code": "AMT-G",
+    "categoryId": "a-maint",
+    "body": "Sample Aviation Authority",
+    "level": "Foundation"
+  },
+  {
+    "id": "c-fsm",
+    "name": "Food Safety Manager",
+    "code": "FSM",
+    "categoryId": "o-hosp",
+    "body": "Sample Food Safety Board",
+    "level": "Foundation"
+  }
+]

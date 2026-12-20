@@ -1,0 +1,32 @@
+{
+  "USR-10004": [
+    {
+      "id": "n1",
+      "author": "Tomás Herrera",
+      "at": "2026-04-19T10:30",
+      "text": "Kestrel Hospitals paused this membership after the learner contract ended. Global account unaffected."
+    }
+  ],
+  "USR-10070": [
+    {
+      "id": "n2",
+      "author": "Tomás Herrera",
+      "at": "2026-12-16T15:31",
+      "text": "Suspended after three chargeback disputes on 28 Nov. Finance team reviewing. Do not reactivate before finance sign-off."
+    },
+    {
+      "id": "n3",
+      "author": "Farida Rahman",
+      "at": "2026-12-17T09:12",
+      "text": "Candidate emailed support asking for status. Replied with standard suspension notice."
+    }
+  ],
+  "USR-10033": [
+    {
+      "id": "n4",
+      "author": "Farida Rahman",
+      "at": "2026-11-04T12:10",
+      "text": "Account linked to rejected application VAP-2026-0912 (leaked exam content). Suspended pending trust & safety review."
+    }
+  ]
+}

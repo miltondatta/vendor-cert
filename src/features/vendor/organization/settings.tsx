@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, Drawer, EmptyState, Field, FileUpload, Modal, Pagination, RadioGroup, SearchField, Select, TextInput, Toggle, cx } from '@/components/ui';
 import { ConfirmDialog, DL, NoResults, TabStrip, TableSkeleton } from '@/features/admin/core/kit';
-import { WS_DEFAULT, type ActKind, type Activity, type WsSettings } from '@/data/seed/vendorIdentity';
+import { WS_DEFAULT, type ActKind, type Activity, type WsSettings } from '@/data/domain/vendorIdentity';
 import { Guarded, NoPermission, OrgMark, PageHead, Panel, SuspendedNote, VLoadError, fmtD, fmtDT, useLoading, useOrg, type Account, type NotifPrefs } from '@/features/vendor/organization/kit';
 import { ACT_ICON } from '@/features/vendor/organization/dashboard';
 

@@ -13,7 +13,7 @@ import { AuthCtx, type AnyRoute, type AuthCtxT, type AuthRoute, type Intent, typ
 import { ForgotPage, LoginPage, MfaChallengePage, MfaSetupPage, RedirectPage, RegisterPage, ResetPage, SignUpChoicePage, VerifyPage } from '@/features/authentication/entry';
 import { HandoffPage, InvitePage, OnboardedPage, OrgsPage, PrefsPage, ProfileWizardPage, StatesPage } from '@/features/authentication/account';
 import { VendorApplyPage, VendorStatusPage } from '@/features/authentication/vendor';
-import { INVITES, ME, MEMBERSHIPS, PERSONAS, SAMPLE_DRAFT, type Membership, type Persona, type VendorApp } from '@/data/seed/authentication';
+import { INVITES, ME, MEMBERSHIPS, PERSONAS, SAMPLE_DRAFT, type Membership, type Persona, type VendorApp } from '@/data/domain/authentication';
 
 const AUTH_NAMES = ['signup', 'vendor-apply', 'vendor-status', 'onboarded', 'register', 'login', 'verify', 'forgot', 'reset', 'mfa', 'redirect', 'profile', 'orgs', 'invite', 'prefs', 'state', 'handoff'];
 const isAuth = (r: AnyRoute): r is AuthRoute => AUTH_NAMES.includes(r.name);

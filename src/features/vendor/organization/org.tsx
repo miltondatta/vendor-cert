@@ -5,8 +5,8 @@ import { Alert, Badge, Button, Checkbox, Field, FileUpload, Modal, MultiSelect, 
 import { DL, TabStrip } from '@/features/admin/core/kit';
 import { Timeline, type TimelineItem } from '@/features/admin/operations/kit';
 import { AppCtx, VendorHeader, type Ctx } from '@/features/marketplace/market/components';
-import { VENDORS, type Vendor } from '@/data/seed/marketplace';
-import { TAX, VERIFICATIONS, taxChildren, taxDomainsUnder, taxName, type OrgProfile, type VStatus } from '@/data/seed/vendorIdentity';
+import { VENDORS, type Vendor } from '@/data/domain/marketplace';
+import { TAX, VERIFICATIONS, taxChildren, taxDomainsUnder, taxName, type OrgProfile, type VStatus } from '@/data/domain/vendorIdentity';
 import { Guarded, OrgMark, PageHead, Panel, PROTO, SuspendedNote, VBadge, V_ICON, VLoadError, fmtD, fmtDT, useLoading, useOrg } from '@/features/vendor/organization/kit';
 
 /* ---------------- completion model (screen 6) ---------------- */

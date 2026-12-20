@@ -5,8 +5,8 @@ import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Menu, Modal,
 import { ConfirmDialog, DL, NoResults, TableSkeleton, TabStrip } from '@/features/admin/core/kit';
 import { SortTh, cmp, Timeline, type Sort } from '@/features/admin/operations/kit';
 import { PageHead, Panel, VLoadError, fmtD, fmtDT, useLoading } from '@/features/vendor/organization/kit';
-import { taxName } from '@/data/seed/vendorIdentity';
-import { QTYPES, QSTATUSES, TODAY, addDays, cur, examById, liveVersion, personName, qtype, type Content, type Difficulty, type Meta, type QStatus, type QType, type Question, type ReviewEvent, type Version } from '@/data/seed/vendorQuestions';
+import { taxName } from '@/data/domain/vendorIdentity';
+import { QTYPES, QSTATUSES, TODAY, addDays, cur, examById, liveVersion, personName, qtype, type Content, type Difficulty, type Meta, type QStatus, type QType, type Question, type ReviewEvent, type Version } from '@/data/domain/vendorQuestions';
 import { DiffTag, PROTO_Q, PreviewPanel, QBadge, QGate, TypeTag, UsageWarning, VerTag, excerpt, fmtDur, setCurStatus, useQm } from '@/features/vendor/questions/kit';
 import { TagInput } from '@/features/vendor/questions/home';
 

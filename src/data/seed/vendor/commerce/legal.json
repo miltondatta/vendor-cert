@@ -1,0 +1,16 @@
+{
+  "privacy": "https://northwind-cert.example/privacy",
+  "terms": "https://northwind-cert.example/terms",
+  "refund": "Refunds within 14 days of purchase if no attempt has been started, under the VCS marketplace refund policy.",
+  "supportEmail": "support@northwind-cert.example",
+  "supportPhone": "+44 20 7946 0811",
+  "address": "18 Finsbury Square, London EC2A 1AH, United Kingdom",
+  "disclosures": {
+    "powered": true,
+    "independent": true,
+    "payments": true,
+    "vcsTerms": true,
+    "cookies": true
+  },
+  "extra": ""
+}

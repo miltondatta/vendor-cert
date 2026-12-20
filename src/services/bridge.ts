@@ -6,14 +6,14 @@
    - corporate assignments for Farah appear in her Candidate workspace, and her attempts flow back to corporate monitoring;
    - products a vendor publishes in the Vendor Portal appear in the public marketplace catalogue. */
 import { quoteFor, type CartLine } from '@/features/marketplace/market/components';
-import { CERTS, PRODUCTS, type Product as MProduct } from '@/data/seed/marketplace';
-import { ENTITLEMENTS0, ORDERS0, addDays, productOf, versionOf, type CandidateId, type Entitlement, type Order } from '@/data/seed/candidate';
-import { PROFILES, type Item, type Profile } from '@/data/seed/examProfiles';
-import { FARAH_ENT, ORG0, buildInventory, type Assignment, type Unit } from '@/data/seed/corporate';
+import { CERTS, PRODUCTS, type Product as MProduct } from '@/data/domain/marketplace';
+import { ENTITLEMENTS0, ORDERS0, addDays, productOf, versionOf, type CandidateId, type Entitlement, type Order } from '@/data/domain/candidate';
+import { PROFILES, type Item, type Profile } from '@/data/domain/examProfiles';
+import { FARAH_ENT, ORG0, buildInventory, type Assignment, type Unit } from '@/data/domain/corporate';
 import { assignmentsFromAttempts, orgEnts, unitsFromAttempts } from '@/features/corporate/CorporateWorkspace';
-import { QUESTIONS0, type Question } from '@/data/seed/vendorQuestions';
-import { PRODUCTS0 as VPRODUCTS0, type Product as VProduct } from '@/data/seed/vendorCommerce';
-import { EXAMS0, elive, type Exam } from '@/data/seed/vendorExaminations';
+import { QUESTIONS0, type Question } from '@/data/domain/vendorQuestions';
+import { PRODUCTS0 as VPRODUCTS0, type Product as VProduct } from '@/data/domain/vendorCommerce';
+import { EXAMS0, elive, type Exam } from '@/data/domain/vendorExaminations';
 import { demo } from '@/services/demoStore';
 
 const DAY = '2026-12-18';

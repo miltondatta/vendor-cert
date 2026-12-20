@@ -1,0 +1,175 @@
+[
+  {
+    "id": "visitor",
+    "name": "Public visitor",
+    "email": "",
+    "ws": {},
+    "home": "public"
+  },
+  {
+    "id": "farida",
+    "name": "Farida Rahman",
+    "email": "farida.rahman@vcs.example",
+    "userId": "USR-10002",
+    "ws": {
+      "admin": "admin"
+    },
+    "home": "admin"
+  },
+  {
+    "id": "oliver",
+    "name": "Oliver Whitfield",
+    "email": "oliver.whitfield@northwind-cert.example",
+    "userId": "USR-10011",
+    "ws": {
+      "vendor": "oliver"
+    },
+    "home": "vendor"
+  },
+  {
+    "id": "amara",
+    "name": "Amara Okafor",
+    "email": "amara.okafor@example.com",
+    "userId": "USR-10004",
+    "ws": {
+      "candidate": "amara",
+      "vendor": "amara"
+    },
+    "home": "candidate"
+  },
+  {
+    "id": "lucia",
+    "name": "Lucía Romero",
+    "email": "lucia.romero@northwind-cert.example",
+    "userId": "USR-10105",
+    "ws": {
+      "vendor": "lucia"
+    },
+    "home": "vendor"
+  },
+  {
+    "id": "daniel",
+    "name": "Daniel Mensah",
+    "email": "daniel.mensah@northwind-cert.example",
+    "userId": "USR-10013",
+    "ws": {
+      "vendor": "daniel"
+    },
+    "home": "vendor"
+  },
+  {
+    "id": "elena",
+    "name": "Elena Petrova",
+    "email": "elena.petrova@northwind-cert.example",
+    "userId": "USR-10103",
+    "ws": {
+      "vendor": "elena"
+    },
+    "home": "vendor"
+  },
+  {
+    "id": "sophie",
+    "name": "Sophie Laurent",
+    "email": "sophie.laurent@northwind-cert.example",
+    "userId": "USR-10101",
+    "ws": {
+      "vendor": "sophie"
+    },
+    "home": "vendor"
+  },
+  {
+    "id": "tomasz",
+    "name": "Tomasz Nowak",
+    "email": "tomasz.nowak@northwind-cert.example",
+    "userId": "USR-10104",
+    "ws": {
+      "vendor": "tomasz"
+    },
+    "home": "vendor"
+  },
+  {
+    "id": "pieter",
+    "name": "Pieter de Vries",
+    "email": "pieter.devries@harbor-logistics.example",
+    "userId": "USR-10040",
+    "ws": {
+      "corporate": "owner"
+    },
+    "home": "corporate"
+  },
+  {
+    "id": "ravi",
+    "name": "Ravi Menon",
+    "email": "ravi.menon@harbor-logistics.example",
+    "ws": {
+      "corporate": "admin"
+    },
+    "home": "corporate"
+  },
+  {
+    "id": "lotte",
+    "name": "Lotte Mulder",
+    "email": "lotte.mulder@harbor-logistics.example",
+    "ws": {
+      "corporate": "training"
+    },
+    "home": "corporate"
+  },
+  {
+    "id": "sanne",
+    "name": "Sanne Visser",
+    "email": "sanne.visser@harbor-logistics.example",
+    "userId": "USR-10301",
+    "ws": {
+      "corporate": "finance"
+    },
+    "home": "corporate"
+  },
+  {
+    "id": "willem",
+    "name": "Willem de Groot",
+    "email": "willem.degroot@harbor-logistics.example",
+    "ws": {
+      "corporate": "dept"
+    },
+    "home": "corporate"
+  },
+  {
+    "id": "marloes",
+    "name": "Marloes Kuipers",
+    "email": "marloes.kuipers@harbor-logistics.example",
+    "ws": {
+      "corporate": "hr"
+    },
+    "home": "corporate"
+  },
+  {
+    "id": "emma",
+    "name": "Emma de Wit",
+    "email": "emma.dewit@harbor-logistics.example",
+    "ws": {
+      "corporate": "analyst"
+    },
+    "home": "corporate"
+  },
+  {
+    "id": "hendrik",
+    "name": "Hendrik Vos",
+    "email": "hendrik.vos@harbor-logistics.example",
+    "ws": {
+      "corporate": "readonly"
+    },
+    "home": "corporate"
+  },
+  {
+    "id": "farah",
+    "name": "Farah Siddiqui",
+    "email": "farah.siddiqui@example.com",
+    "userId": "USR-10240",
+    "ws": {
+      "corporate": "employee",
+      "candidate": "farah"
+    },
+    "home": "candidate"
+  }
+]

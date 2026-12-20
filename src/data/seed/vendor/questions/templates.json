@@ -1,0 +1,123 @@
+[
+  {
+    "type": "mcq",
+    "required": [
+      "Question",
+      "Type = MCQ",
+      "Option A–D",
+      "Answer (A–D)",
+      "Subject"
+    ],
+    "optional": [
+      "Option E–F",
+      "Explanation",
+      "Difficulty",
+      "Language",
+      "Marks",
+      "Negative marks",
+      "Tags",
+      "Reference"
+    ]
+  },
+  {
+    "type": "msq",
+    "required": [
+      "Question",
+      "Type = MSQ",
+      "Option A–D",
+      "Answers (e.g. A;C)",
+      "Subject"
+    ],
+    "optional": [
+      "Partial marking",
+      "Explanation",
+      "Difficulty",
+      "Marks",
+      "Tags"
+    ]
+  },
+  {
+    "type": "tf",
+    "required": [
+      "Question",
+      "Type = TF",
+      "Answer (True/False)",
+      "Subject"
+    ],
+    "optional": [
+      "Explanation",
+      "Difficulty",
+      "Marks",
+      "Tags"
+    ]
+  },
+  {
+    "type": "fib",
+    "required": [
+      "Question with [blank]",
+      "Type = FIB",
+      "Accepted answers (;-separated)",
+      "Subject"
+    ],
+    "optional": [
+      "Case sensitive",
+      "Explanation",
+      "Marks"
+    ]
+  },
+  {
+    "type": "short",
+    "required": [
+      "Question",
+      "Type = SHORT",
+      "Expected answer",
+      "Evaluation method",
+      "Subject"
+    ],
+    "optional": [
+      "Variants",
+      "Keywords",
+      "Explanation"
+    ]
+  },
+  {
+    "type": "essay",
+    "required": [
+      "Prompt",
+      "Type = ESSAY",
+      "Word limit",
+      "Subject"
+    ],
+    "optional": [
+      "Guidelines",
+      "Rubric (criterion:weight;…)",
+      "References"
+    ]
+  },
+  {
+    "type": "match",
+    "required": [
+      "Instruction",
+      "Type = MATCH",
+      "Pairs (left=right;…)",
+      "Subject"
+    ],
+    "optional": [
+      "Explanation",
+      "Marks"
+    ]
+  },
+  {
+    "type": "order",
+    "required": [
+      "Instruction",
+      "Type = ORDER",
+      "Items in correct order (;-separated)",
+      "Subject"
+    ],
+    "optional": [
+      "Explanation",
+      "Marks"
+    ]
+  }
+]

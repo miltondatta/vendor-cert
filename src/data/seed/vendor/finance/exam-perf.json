@@ -1,0 +1,79 @@
+{
+  "ORG-2001": [
+    {
+      "examId": "EX-NW-01",
+      "title": "Cloud Security Associate – Full Mock Examination",
+      "product": "PRD-NW-001 · PRD-NW-002",
+      "category": "Cloud security",
+      "months": [
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "attempts": [
+        92,
+        138,
+        172,
+        206,
+        241,
+        275,
+        160
+      ],
+      "completedPct": 88,
+      "avg": [
+        68.9,
+        69.6,
+        70.2,
+        71.1,
+        72,
+        72.4,
+        72.8
+      ],
+      "pass": 63,
+      "minutes": 104,
+      "rating": 4.4,
+      "ratings": 212,
+      "candidates": 924,
+      "feedback": [
+        "Scenario questions felt close to the real exam style.",
+        "Explanations for the identity section were very helpful.",
+        "Timer warnings could be more visible on mobile."
+      ]
+    },
+    {
+      "examId": "EX-NW-02",
+      "title": "Cloud Security Associate – Practice Set 2",
+      "product": "PRD-NW-002 · PRD-NW-003",
+      "category": "Cloud security",
+      "months": [
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "attempts": [
+        693,
+        1040,
+        577
+      ],
+      "completedPct": 93,
+      "avg": [
+        67.1,
+        68.4,
+        69
+      ],
+      "pass": 58,
+      "minutes": 38,
+      "rating": 4.2,
+      "ratings": 167,
+      "candidates": 1663,
+      "feedback": [
+        "Good for quick revision between study sessions.",
+        "Would like more questions on logging and monitoring."
+      ]
+    }
+  ]
+}

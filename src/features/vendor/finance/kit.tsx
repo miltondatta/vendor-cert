@@ -6,8 +6,8 @@ import { Alert, Badge, Button, Drawer, EmptyState, Field, Modal, Select, Skeleto
 import { DL } from '@/features/admin/core/kit';
 import { Timeline } from '@/features/admin/operations/kit';
 import { NoPermission, PageHead, SampleTag, fmtDT, useOrg } from '@/features/vendor/organization/kit';
-import { money } from '@/data/seed/platformFinance';
-import { CURS, GRANS, PRESETS, TZ_NOTE, examRefOf, finVendorOf, inRange, isCaptured, oline, prodOf, rangeLabel, rangeOf, refundsOf, settlementOf, sline, txnsOf, type Cur, type Gran, type Range, type Refund, type Txn, type VPayout, type DStatus, type VStatus } from '@/data/seed/vendorFinance';
+import { money } from '@/data/domain/platformFinance';
+import { CURS, GRANS, PRESETS, TZ_NOTE, examRefOf, finVendorOf, inRange, isCaptured, oline, prodOf, rangeLabel, rangeOf, refundsOf, settlementOf, sline, txnsOf, type Cur, type Gran, type Range, type Refund, type Txn, type VPayout, type DStatus, type VStatus } from '@/data/domain/vendorFinance';
 
 /* ---------------- context ---------------- */
 export type ReportRun = { id: string; type: string; from: string; to: string; product: string; ptype: string; currency: string; status: string; group: string; format: 'CSV' | 'XLSX' | 'PDF'; at: string; by: string };

@@ -1,0 +1,4750 @@
+[
+  {
+    "id": "EX-NW-01",
+    "orgId": "ORG-2001",
+    "status": "Published",
+    "authorId": "USR-10004",
+    "created": "2026-05-12",
+    "updated": "2026-09-02",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Superseded",
+        "created": "2026-05-12",
+        "approved": "2026-05-28",
+        "published": "2026-06-01",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Cloud Security Associate – Full Mock Examination",
+            "code": "CSA-MOCK-01",
+            "short": "A full-length mock of the Cloud Security Associate exam across three domains.",
+            "desc": "A full-length mock of the Cloud Security Associate exam across three domains. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "section",
+            "difficulty": "Mixed",
+            "instructions": "Choose the best answer for each question.",
+            "tags": [
+              "csa",
+              "mock"
+            ]
+          },
+          "multi": true,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "Identity & access",
+              "desc": "Authentication, authorization and least privilege.",
+              "count": 3,
+              "marks": 4,
+              "duration": 50,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": "Answer all questions in this section before moving on."
+            },
+            {
+              "id": "s2",
+              "name": "Data protection",
+              "desc": "Encryption, key management and data handling.",
+              "count": 2,
+              "marks": 2,
+              "duration": 40,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            },
+            {
+              "id": "s3",
+              "name": "Network security & operations",
+              "desc": "Network controls, monitoring and incident response.",
+              "count": 4,
+              "marks": 4,
+              "duration": 40,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1001",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1002",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1015",
+              "v": 1,
+              "sectionId": "s2",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1016",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1101",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1107",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1116",
+              "v": 1,
+              "sectionId": "s2",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1117",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1119",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "2026-09-14T09:00",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 120,
+            "navigation": "section",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "passfail",
+            "passPct": 65,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {
+              "s1": 40,
+              "s2": 35,
+              "s3": 25
+            },
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": [
+                  "Identity & access"
+                ]
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": [
+                  "Data protection"
+                ]
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": [
+                  "Network security",
+                  "Compliance"
+                ]
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": [
+                  "Governance"
+                ]
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10004",
+        "reviewerId": "USR-10110"
+      },
+      {
+        "v": 2,
+        "status": "Published",
+        "created": "2026-09-02",
+        "approved": "2026-09-10",
+        "published": "2026-09-14",
+        "summary": "Added three operations questions, longer duration, domain-based scoring and 70% pass mark",
+        "cfg": {
+          "basic": {
+            "name": "Cloud Security Associate – Full Mock Examination",
+            "code": "CSA-MOCK-01",
+            "short": "A full-length mock of the Cloud Security Associate exam across three domains.",
+            "desc": "A full-length mock of the Cloud Security Associate exam across three domains. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "section",
+            "difficulty": "Mixed",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "csa",
+              "mock"
+            ]
+          },
+          "multi": true,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "Identity & access",
+              "desc": "Authentication, authorization and least privilege.",
+              "count": 3,
+              "marks": 4,
+              "duration": 50,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": "Answer all questions in this section before moving on."
+            },
+            {
+              "id": "s2",
+              "name": "Data protection",
+              "desc": "Encryption, key management and data handling.",
+              "count": 2,
+              "marks": 2,
+              "duration": 40,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            },
+            {
+              "id": "s3",
+              "name": "Network security & operations",
+              "desc": "Network controls, monitoring and incident response.",
+              "count": 7,
+              "marks": 7,
+              "duration": 40,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1001",
+              "v": 2,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1002",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1015",
+              "v": 1,
+              "sectionId": "s2",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1016",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1101",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1107",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1116",
+              "v": 1,
+              "sectionId": "s2",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1117",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1119",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1123",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1125",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1128",
+              "v": 1,
+              "sectionId": "s3",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "2026-09-14T09:00",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 130,
+            "navigation": "section",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "domain",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {
+              "s1": 40,
+              "s2": 35,
+              "s3": 25
+            },
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": [
+                  "Identity & access"
+                ]
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": [
+                  "Data protection"
+                ]
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": [
+                  "Network security",
+                  "Compliance"
+                ]
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": [
+                  "Governance"
+                ]
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10004",
+        "reviewerId": "USR-10110"
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-711",
+        "at": "2026-09-14T09:00",
+        "kind": "Published",
+        "by": "USR-10004",
+        "v": 2
+      },
+      {
+        "id": "ER-710",
+        "at": "2026-09-10T11:00",
+        "kind": "Approved",
+        "by": "USR-10110",
+        "v": 2
+      },
+      {
+        "id": "ER-709",
+        "at": "2026-09-10T09:10",
+        "kind": "Review started",
+        "by": "USR-10110",
+        "v": 2
+      },
+      {
+        "id": "ER-708",
+        "at": "2026-09-02T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 2,
+        "note": "Assigned to Ben Carter"
+      },
+      {
+        "id": "ER-707",
+        "at": "2026-09-02T16:00",
+        "kind": "Submitted",
+        "by": "USR-10004",
+        "v": 2
+      },
+      {
+        "id": "ER-706",
+        "at": "2026-09-02T08:30",
+        "kind": "New version",
+        "by": "USR-10004",
+        "v": 2,
+        "note": "Created v2 from v1"
+      },
+      {
+        "id": "ER-705",
+        "at": "2026-06-01T09:00",
+        "kind": "Published",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-704",
+        "at": "2026-05-28T11:00",
+        "kind": "Approved",
+        "by": "USR-10110",
+        "v": 1
+      },
+      {
+        "id": "ER-703",
+        "at": "2026-05-28T09:10",
+        "kind": "Review started",
+        "by": "USR-10110",
+        "v": 1
+      },
+      {
+        "id": "ER-702",
+        "at": "2026-05-12T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 1,
+        "note": "Assigned to Ben Carter"
+      },
+      {
+        "id": "ER-701",
+        "at": "2026-05-12T16:00",
+        "kind": "Submitted",
+        "by": "USR-10004",
+        "v": 1
+      }
+    ],
+    "perf": {
+      "attempts": 1284,
+      "candidates": 924,
+      "avg": 71.4,
+      "passRate": 63,
+      "sections": [
+        {
+          "name": "Identity & access",
+          "avg": 74
+        },
+        {
+          "name": "Data protection",
+          "avg": 69
+        },
+        {
+          "name": "Network security & operations",
+          "avg": 70
+        }
+      ]
+    },
+    "products": [
+      "Cloud Security Associate – Full Mock Examination",
+      "Cloud Security Associate – 3 Practice Exams Bundle"
+    ]
+  },
+  {
+    "id": "EX-NW-02",
+    "orgId": "ORG-2001",
+    "status": "Draft",
+    "authorId": "USR-10004",
+    "created": "2026-10-01",
+    "updated": "2026-12-16",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "created": "2026-10-01",
+        "approved": "2026-10-15",
+        "published": "2026-10-20",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Cloud Security Associate – Practice Exam 2",
+            "code": "CSA-PRAC-02",
+            "short": "Untimed practice with explanations after each answer.",
+            "desc": "Untimed practice with explanations after each answer. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "practice",
+            "difficulty": "Medium",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "csa",
+              "practice"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 8,
+              "marks": 9,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1001",
+              "v": 2,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1009",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1015",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1100",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1103",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1109",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1112",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1115",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": true,
+            "retake": true,
+            "wait": 0,
+            "showPrevious": true,
+            "policy": "latest",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 60,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": true,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": false,
+            "autoSubmit": false
+          },
+          "evaluation": {
+            "method": "percent",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10004",
+        "reviewerId": "USR-10110"
+      },
+      {
+        "v": 2,
+        "status": "Draft",
+        "created": "2026-12-16",
+        "summary": "Update Q-NW-1001 to v3 and add two new questions",
+        "cfg": {
+          "basic": {
+            "name": "Cloud Security Associate – Practice Exam 2",
+            "code": "CSA-PRAC-02",
+            "short": "Untimed practice with explanations after each answer — now including encryption and residency questions.",
+            "desc": "Untimed practice with explanations after each answer. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "practice",
+            "difficulty": "Medium",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "csa",
+              "practice"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 10,
+              "marks": 12,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1001",
+              "v": 3,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1009",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1015",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1100",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1103",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1109",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1112",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1115",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1003",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1018",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": true,
+            "retake": true,
+            "wait": 0,
+            "showPrevious": true,
+            "policy": "latest",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 60,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": true,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": false,
+            "autoSubmit": false
+          },
+          "evaluation": {
+            "method": "percent",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10004"
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-717",
+        "at": "2026-12-16T08:30",
+        "kind": "New version",
+        "by": "USR-10004",
+        "v": 2,
+        "note": "Created v2 from v1"
+      },
+      {
+        "id": "ER-716",
+        "at": "2026-10-20T09:00",
+        "kind": "Published",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-715",
+        "at": "2026-10-15T11:00",
+        "kind": "Approved",
+        "by": "USR-10110",
+        "v": 1
+      },
+      {
+        "id": "ER-714",
+        "at": "2026-10-15T09:10",
+        "kind": "Review started",
+        "by": "USR-10110",
+        "v": 1
+      },
+      {
+        "id": "ER-713",
+        "at": "2026-10-01T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 1,
+        "note": "Assigned to Ben Carter"
+      },
+      {
+        "id": "ER-712",
+        "at": "2026-10-01T16:00",
+        "kind": "Submitted",
+        "by": "USR-10004",
+        "v": 1
+      }
+    ],
+    "perf": {
+      "attempts": 2310,
+      "candidates": 1663,
+      "avg": 68.2,
+      "passRate": 58,
+      "sections": [
+        {
+          "name": "All questions",
+          "avg": 68
+        }
+      ]
+    },
+    "products": [
+      "Cloud Security Associate – 3 Practice Exams Bundle"
+    ]
+  },
+  {
+    "id": "EX-NW-03",
+    "orgId": "ORG-2001",
+    "status": "Draft",
+    "authorId": "USR-10105",
+    "created": "2026-12-01",
+    "updated": "2026-12-01",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "created": "2026-12-01",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Zero Trust Readiness Check",
+            "code": "ZT-READY-01",
+            "short": "A randomized diagnostic that estimates readiness for Zero Trust design questions.",
+            "desc": "A randomized diagnostic that estimates readiness for Zero Trust design questions. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "random",
+            "difficulty": "Mixed",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "zero-trust",
+              "diagnostic"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "Drawn questions",
+              "desc": "",
+              "count": 12,
+              "marks": 12,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [],
+          "pool": {
+            "banks": [
+              "QB-101",
+              "QB-102"
+            ],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 12,
+            "diff": {
+              "Easy": 5,
+              "Medium": 5,
+              "Hard": 2
+            },
+            "method": "per-attempt",
+            "subjectDist": {
+              "Identity & access": 6,
+              "Zero Trust": 3,
+              "Network security": 3
+            }
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": false,
+          "rules": {
+            "duration": 25,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "readiness",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10105"
+      }
+    ],
+    "review": [],
+    "products": []
+  },
+  {
+    "id": "EX-NW-04",
+    "orgId": "ORG-2001",
+    "status": "In Review",
+    "authorId": "USR-10004",
+    "created": "2026-12-10",
+    "updated": "2026-12-15",
+    "versions": [
+      {
+        "v": 1,
+        "status": "In Review",
+        "created": "2026-12-15",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Data Protection – Timed Mock",
+            "code": "CSA-DP-TM",
+            "short": "A 45-minute timed mock focused on encryption and key management.",
+            "desc": "A 45-minute timed mock focused on encryption and key management. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-dp",
+            "lang": "English",
+            "type": "timed",
+            "difficulty": "Medium",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "data-protection",
+              "timed"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 10,
+              "marks": 15,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1001",
+              "v": 3,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1002",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1003",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1008",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 4
+            },
+            {
+              "qid": "Q-NW-1009",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1015",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1100",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1101",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1102",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1103",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "scheduled",
+            "start": "2027-01-05T09:00",
+            "end": "2027-06-30T23:59",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 45,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "passfail",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10004"
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-719",
+        "at": "2026-12-15T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 1,
+        "note": "Assigned to Ben Carter"
+      },
+      {
+        "id": "ER-718",
+        "at": "2026-12-15T16:00",
+        "kind": "Submitted",
+        "by": "USR-10004",
+        "v": 1
+      }
+    ],
+    "assignment": {
+      "reviewerId": "USR-10110",
+      "priority": "High",
+      "due": "2026-12-21",
+      "note": "Needed for the January launch.",
+      "by": "USR-10011",
+      "at": "2026-12-15T16:30"
+    },
+    "products": []
+  },
+  {
+    "id": "EX-NW-05",
+    "orgId": "ORG-2001",
+    "status": "Approved",
+    "authorId": "USR-10110",
+    "created": "2026-11-20",
+    "updated": "2026-11-28",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "created": "2026-11-28",
+        "approved": "2026-12-04",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Cloud Compliance Practitioner – Mock Exam",
+            "code": "CCP-MOCK-01",
+            "short": "Shared responsibility, audit evidence and data residency.",
+            "desc": "Shared responsibility, audit evidence and data residency. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-cc",
+            "lang": "English",
+            "type": "fixed",
+            "difficulty": "Medium",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "compliance"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 5,
+              "marks": 6,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1016",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1018",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1125",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1126",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1128",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 40,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "percent",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10110",
+        "reviewerId": "USR-10004"
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-723",
+        "at": "2026-12-04T11:00",
+        "kind": "Approved",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-722",
+        "at": "2026-12-04T09:10",
+        "kind": "Review started",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-721",
+        "at": "2026-11-28T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 1,
+        "note": "Assigned to Amara Okafor"
+      },
+      {
+        "id": "ER-720",
+        "at": "2026-11-28T16:00",
+        "kind": "Submitted",
+        "by": "USR-10110",
+        "v": 1
+      }
+    ],
+    "products": []
+  },
+  {
+    "id": "EX-NW-06",
+    "orgId": "ORG-2001",
+    "status": "Scheduled",
+    "authorId": "USR-10105",
+    "created": "2026-11-02",
+    "updated": "2026-11-25",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Scheduled",
+        "created": "2026-11-25",
+        "approved": "2026-12-01",
+        "published": "2026-12-02",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Identity & Access – Quick Practice",
+            "code": "IAM-QP-01",
+            "short": "Fifteen-minute identity and access practice set.",
+            "desc": "Fifteen-minute identity and access practice set. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "practice",
+            "difficulty": "Easy",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "iam",
+              "practice"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 8,
+              "marks": 13,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1001",
+              "v": 3,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1002",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1008",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 4
+            },
+            {
+              "qid": "Q-NW-1009",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1100",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1101",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1102",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1103",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "scheduled",
+            "start": "2027-01-10T09:00",
+            "end": "2027-12-31T23:59",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "2026-12-20T00:00",
+            "enrollEnd": "2027-12-15T23:59",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 15,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": false,
+            "autoSubmit": false
+          },
+          "evaluation": {
+            "method": "passfail",
+            "passPct": 60,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10004"
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-728",
+        "at": "2026-12-02T09:00",
+        "kind": "Published",
+        "by": "USR-10004",
+        "v": 1,
+        "note": "Scheduled for 10 Jan 2027"
+      },
+      {
+        "id": "ER-727",
+        "at": "2026-12-01T11:00",
+        "kind": "Approved",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-726",
+        "at": "2026-12-01T09:10",
+        "kind": "Review started",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-725",
+        "at": "2026-11-25T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 1,
+        "note": "Assigned to Amara Okafor"
+      },
+      {
+        "id": "ER-724",
+        "at": "2026-11-25T16:00",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "products": [
+      "Identity & Access Quick Practice (planned)"
+    ]
+  },
+  {
+    "id": "EX-NW-07",
+    "orgId": "ORG-2001",
+    "status": "Changes Requested",
+    "authorId": "USR-10105",
+    "created": "2026-11-15",
+    "updated": "2026-12-08",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Changes Requested",
+        "created": "2026-12-08",
+        "approved": "2026-12-11",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Resilience Architecture – Case Exam",
+            "code": "RES-CASE-01",
+            "short": "Case-based exam on availability, recovery objectives and failure design.",
+            "desc": "Case-based exam on availability, recovery objectives and failure design. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-arch",
+            "domain": "d-res",
+            "lang": "English",
+            "type": "section",
+            "difficulty": "Hard",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "resilience"
+            ]
+          },
+          "multi": true,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "Architecture scenarios",
+              "desc": "Scenario-based design questions.",
+              "count": 8,
+              "marks": 13,
+              "duration": 40,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            },
+            {
+              "id": "s2",
+              "name": "Recovery planning",
+              "desc": "Recovery objectives and strategies.",
+              "count": 0,
+              "marks": 0,
+              "duration": null,
+              "mandatory": false,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1001",
+              "v": 3,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1002",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1008",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 4
+            },
+            {
+              "qid": "Q-NW-1009",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1100",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1101",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1102",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1103",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 70,
+            "navigation": "section",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "scaled",
+            "passPct": 60,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {
+              "s1": 60,
+              "s2": 40
+            },
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 650,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10110"
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-732",
+        "at": "2026-12-11T15:00",
+        "kind": "Changes requested",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Section 2 has no duration although the rules say sections are timed, and the passing threshold (60%) is lower than the other mocks (70%). Please align or explain."
+      },
+      {
+        "id": "ER-731",
+        "at": "2026-12-11T09:10",
+        "kind": "Review started",
+        "by": "USR-10110",
+        "v": 1
+      },
+      {
+        "id": "ER-730",
+        "at": "2026-12-08T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 1,
+        "note": "Assigned to Ben Carter"
+      },
+      {
+        "id": "ER-729",
+        "at": "2026-12-08T16:00",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "products": []
+  },
+  {
+    "id": "EX-NW-08",
+    "orgId": "ORG-2001",
+    "status": "Archived",
+    "authorId": "USR-10011",
+    "created": "2019-05-10",
+    "updated": "2019-05-10",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Archived",
+        "created": "2019-05-10",
+        "approved": "2019-05-20",
+        "published": "2019-06-01",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Network Security Final (2019 programme)",
+            "code": "NS-2019-FIN",
+            "short": "Retired final exam from the 2019 programme.",
+            "desc": "Retired final exam from the 2019 programme. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-net",
+            "subcategory": "",
+            "domain": "",
+            "lang": "English",
+            "type": "fixed",
+            "difficulty": "Mixed",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "legacy"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 2,
+              "marks": 3,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1009",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1016",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 60,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "passfail",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10011",
+        "reviewerId": "USR-10004"
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-736",
+        "at": "2019-06-01T09:00",
+        "kind": "Published",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-735",
+        "at": "2019-05-20T09:10",
+        "kind": "Review started",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-734",
+        "at": "2019-05-10T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 1,
+        "note": "Assigned to Amara Okafor"
+      },
+      {
+        "id": "ER-733",
+        "at": "2019-05-10T16:00",
+        "kind": "Submitted",
+        "by": "USR-10011",
+        "v": 1
+      }
+    ],
+    "products": []
+  },
+  {
+    "id": "EX-NW-09",
+    "orgId": "ORG-2001",
+    "status": "Draft",
+    "authorId": "USR-10105",
+    "created": "2026-12-17",
+    "updated": "2026-12-17",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "created": "2026-12-17",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Cloud Security Associate – Diagnostic",
+            "code": "",
+            "short": "",
+            "desc": "",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "",
+            "lang": "English",
+            "type": "fixed",
+            "difficulty": "Mixed",
+            "instructions": "",
+            "tags": []
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 4,
+              "marks": 4,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1001",
+              "v": 3,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1003",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1012",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1004",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "scheduled",
+            "start": "2027-02-01T09:00",
+            "end": "2027-01-15T17:00",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": false,
+          "rules": {
+            "duration": 0,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "weighted",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {
+              "s1": 90
+            },
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10105"
+      }
+    ],
+    "review": [],
+    "products": []
+  },
+  {
+    "id": "EX-NW-10",
+    "orgId": "ORG-2001",
+    "status": "Rejected",
+    "authorId": "USR-10105",
+    "created": "2026-11-05",
+    "updated": "2026-11-18",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Rejected",
+        "created": "2026-11-18",
+        "approved": "2026-11-22",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Zero Trust Architect – Mock",
+            "code": "ZTA-MOCK-01",
+            "short": "Mock exam for Zero Trust architecture.",
+            "desc": "Mock exam for Zero Trust architecture. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "fixed",
+            "difficulty": "Mixed",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "zero-trust"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 5,
+              "marks": 7,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1117",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1118",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1119",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1013",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-NW-1014",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 30,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "passfail",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10004"
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-740",
+        "at": "2026-11-22T15:00",
+        "kind": "Rejected",
+        "by": "USR-10004",
+        "v": 1,
+        "note": "Eight of the selected questions are still drafts and the exam duplicates the Full Mock. Please merge into the Full Mock instead."
+      },
+      {
+        "id": "ER-739",
+        "at": "2026-11-22T09:10",
+        "kind": "Review started",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-738",
+        "at": "2026-11-18T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 1,
+        "note": "Assigned to Amara Okafor"
+      },
+      {
+        "id": "ER-737",
+        "at": "2026-11-18T16:00",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "products": []
+  },
+  {
+    "id": "EX-NW-11",
+    "orgId": "ORG-2001",
+    "status": "Draft",
+    "authorId": "USR-10004",
+    "created": "2026-12-12",
+    "updated": "2026-12-12",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "created": "2026-12-12",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Access Design – Written Assessment",
+            "code": "IAM-ESSAY-01",
+            "short": "A written assessment marked against a rubric.",
+            "desc": "A written assessment marked against a rubric. Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "fixed",
+            "difficulty": "Hard",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": [
+              "essay"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 2,
+              "marks": 3,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1001",
+              "v": 2,
+              "sectionId": "s1",
+              "marks": 1
+            },
+            {
+              "qid": "Q-NW-1018",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "after-review",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": false,
+          "rules": {
+            "duration": 45,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "rubric",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10004"
+      }
+    ],
+    "review": [],
+    "products": []
+  },
+  {
+    "id": "EX-AT-01",
+    "orgId": "ORG-2003",
+    "status": "Published",
+    "authorId": "USR-10112",
+    "created": "2026-05-10",
+    "updated": "2026-05-20",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "created": "2026-05-20",
+        "approved": "2026-05-28",
+        "published": "2026-06-02",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Structural Engineering – Practice Examination",
+            "code": "SE-PRAC-01",
+            "short": "Practice examination on beams, supports and materials.",
+            "desc": "Practice examination on beams, supports and materials for Atlas Engineering candidates.",
+            "industry": "eng",
+            "category": "e-struct",
+            "subcategory": "",
+            "domain": "",
+            "lang": "English",
+            "type": "practice",
+            "difficulty": "Medium",
+            "instructions": "Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.",
+            "tags": []
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "All questions",
+              "desc": "",
+              "count": 2,
+              "marks": 3,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-AT-2001",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 2
+            },
+            {
+              "qid": "Q-AT-2002",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "purchase",
+            "note": ""
+          },
+          "previewed": true,
+          "rules": {
+            "duration": 30,
+            "navigation": "free",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "percent",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {},
+            "weightBasis": "section",
+            "domains": [
+              {
+                "id": "d1",
+                "name": "Knowledge",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d2",
+                "name": "Practical Application",
+                "weight": 30,
+                "threshold": 60,
+                "subjects": []
+              },
+              {
+                "id": "d3",
+                "name": "Problem Solving",
+                "weight": 25,
+                "threshold": 55,
+                "subjects": []
+              },
+              {
+                "id": "d4",
+                "name": "Professional Practice",
+                "weight": 15,
+                "threshold": 50,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        },
+        "authorId": "USR-10112",
+        "reviewerId": "USR-10111"
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-745",
+        "at": "2026-06-02T09:00",
+        "kind": "Published",
+        "by": "USR-10004",
+        "v": 1
+      },
+      {
+        "id": "ER-744",
+        "at": "2026-05-28T11:00",
+        "kind": "Approved",
+        "by": "USR-10111",
+        "v": 1
+      },
+      {
+        "id": "ER-743",
+        "at": "2026-05-28T09:10",
+        "kind": "Review started",
+        "by": "USR-10111",
+        "v": 1
+      },
+      {
+        "id": "ER-742",
+        "at": "2026-05-20T16:30",
+        "kind": "Assigned",
+        "by": "USR-10011",
+        "v": 1,
+        "note": "Assigned to Lena Brooks"
+      },
+      {
+        "id": "ER-741",
+        "at": "2026-05-20T16:00",
+        "kind": "Submitted",
+        "by": "USR-10112",
+        "v": 1
+      }
+    ],
+    "perf": {
+      "attempts": 412,
+      "candidates": 297,
+      "avg": 66,
+      "passRate": 55,
+      "sections": [
+        {
+          "name": "All questions",
+          "avg": 66
+        }
+      ]
+    },
+    "products": []
+  }
+]

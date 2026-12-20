@@ -1,0 +1,313 @@
+[
+  {
+    "id": "QB-101",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Core",
+    "desc": "Core objectives for the Cloud Security Associate practice programme: identity, data protection and network controls.",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domains": [
+      "d-iam",
+      "d-dp"
+    ],
+    "subjects": [
+      "Identity & access",
+      "Data protection",
+      "Network security"
+    ],
+    "lang": "English",
+    "difficulty": [
+      "Easy",
+      "Medium",
+      "Hard"
+    ],
+    "tags": [
+      "csa",
+      "core"
+    ],
+    "status": "Active",
+    "createdBy": "USR-10105",
+    "created": "2025-03-02",
+    "updated": "2026-12-17",
+    "settings": {
+      "defaultDifficulty": "Medium",
+      "contributors": "assigned",
+      "reviewers": 1,
+      "selfReview": false,
+      "contributorIds": [
+        "USR-10012",
+        "USR-10102",
+        "USR-10109",
+        "USR-10105"
+      ]
+    }
+  },
+  {
+    "id": "QB-102",
+    "orgId": "ORG-2001",
+    "name": "Zero Trust Architecture",
+    "desc": "Continuous verification, microsegmentation and identity-centric design.",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domains": [
+      "d-iam"
+    ],
+    "subjects": [
+      "Zero Trust",
+      "Network security"
+    ],
+    "lang": "English",
+    "difficulty": [
+      "Medium",
+      "Hard"
+    ],
+    "tags": [
+      "zero-trust"
+    ],
+    "status": "Active",
+    "createdBy": "USR-10105",
+    "created": "2025-11-10",
+    "updated": "2026-12-16",
+    "settings": {
+      "defaultDifficulty": "Medium",
+      "contributors": "all",
+      "reviewers": 1,
+      "selfReview": false,
+      "contributorIds": []
+    }
+  },
+  {
+    "id": "QB-103",
+    "orgId": "ORG-2001",
+    "name": "Cloud Architecture Foundations",
+    "desc": "Resilience, availability and recovery objectives for cloud workloads.",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-arch",
+    "domains": [
+      "d-res"
+    ],
+    "subjects": [
+      "Resilience",
+      "Architecture"
+    ],
+    "lang": "English",
+    "difficulty": [
+      "Easy",
+      "Medium",
+      "Hard"
+    ],
+    "tags": [],
+    "status": "Active",
+    "createdBy": "USR-10110",
+    "created": "2025-06-18",
+    "updated": "2026-12-09",
+    "settings": {
+      "defaultDifficulty": "Medium",
+      "contributors": "all",
+      "reviewers": 1,
+      "selfReview": false,
+      "contributorIds": []
+    }
+  },
+  {
+    "id": "QB-104",
+    "orgId": "ORG-2001",
+    "name": "Data Protection & Encryption",
+    "desc": "Encryption, key management, tokenization and data classification.",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domains": [
+      "d-dp"
+    ],
+    "subjects": [
+      "Data protection"
+    ],
+    "lang": "English",
+    "difficulty": [
+      "Easy",
+      "Medium",
+      "Hard"
+    ],
+    "tags": [
+      "encryption"
+    ],
+    "status": "Active",
+    "createdBy": "USR-10105",
+    "created": "2025-08-04",
+    "updated": "2026-12-12",
+    "settings": {
+      "defaultDifficulty": "Medium",
+      "contributors": "all",
+      "reviewers": 1,
+      "selfReview": false,
+      "contributorIds": []
+    }
+  },
+  {
+    "id": "QB-105",
+    "orgId": "ORG-2001",
+    "name": "Cloud Compliance Practitioner",
+    "desc": "Shared responsibility, audit evidence and data residency.",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domains": [
+      "d-cc"
+    ],
+    "subjects": [
+      "Compliance",
+      "Governance"
+    ],
+    "lang": "English",
+    "difficulty": [
+      "Easy",
+      "Medium",
+      "Hard"
+    ],
+    "tags": [],
+    "status": "Active",
+    "createdBy": "USR-10004",
+    "created": "2026-02-20",
+    "updated": "2026-11-28",
+    "settings": {
+      "defaultDifficulty": "Medium",
+      "contributors": "all",
+      "reviewers": 2,
+      "selfReview": false,
+      "contributorIds": []
+    }
+  },
+  {
+    "id": "QB-106",
+    "orgId": "ORG-2001",
+    "name": "Network Security (2019 edition)",
+    "desc": "Retired bank from the 2019 programme. Kept for audit; no new questions.",
+    "industry": "it",
+    "category": "it-net",
+    "subcategory": null,
+    "domains": [],
+    "subjects": [
+      "Network security"
+    ],
+    "lang": "English",
+    "difficulty": [
+      "Easy",
+      "Medium",
+      "Hard"
+    ],
+    "tags": [],
+    "status": "Archived",
+    "createdBy": "USR-10011",
+    "created": "2019-05-02",
+    "updated": "2025-01-15",
+    "settings": {
+      "defaultDifficulty": "Medium",
+      "contributors": "all",
+      "reviewers": 1,
+      "selfReview": false,
+      "contributorIds": []
+    }
+  },
+  {
+    "id": "QB-107",
+    "orgId": "ORG-2001",
+    "name": "Cloud DevOps Security",
+    "desc": "New bank for pipeline and infrastructure-as-code security. No questions yet.",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-devops",
+    "domains": [],
+    "subjects": [
+      "DevSecOps"
+    ],
+    "lang": "English",
+    "difficulty": [
+      "Easy",
+      "Medium",
+      "Hard"
+    ],
+    "tags": [
+      "devsecops"
+    ],
+    "status": "Active",
+    "createdBy": "USR-10110",
+    "created": "2026-12-15",
+    "updated": "2026-12-15",
+    "settings": {
+      "defaultDifficulty": "Medium",
+      "contributors": "all",
+      "reviewers": 1,
+      "selfReview": false,
+      "contributorIds": []
+    }
+  },
+  {
+    "id": "QB-201",
+    "orgId": "ORG-2003",
+    "name": "Structural Analysis Fundamentals",
+    "desc": "Beams, frames, loads and material behaviour.",
+    "industry": "eng",
+    "category": "e-struct",
+    "subcategory": null,
+    "domains": [],
+    "subjects": [
+      "Structural analysis",
+      "Materials"
+    ],
+    "lang": "English",
+    "difficulty": [
+      "Easy",
+      "Medium",
+      "Hard"
+    ],
+    "tags": [],
+    "status": "Active",
+    "createdBy": "USR-10111",
+    "created": "2025-07-02",
+    "updated": "2026-12-14",
+    "settings": {
+      "defaultDifficulty": "Medium",
+      "contributors": "all",
+      "reviewers": 1,
+      "selfReview": false,
+      "contributorIds": []
+    }
+  },
+  {
+    "id": "QB-301",
+    "orgId": "ORG-2004",
+    "name": "Adult Critical Care Nursing",
+    "desc": "Ventilation, haemodynamics and deterioration recognition.",
+    "industry": "health",
+    "category": "h-nursing",
+    "subcategory": "h-n-critical",
+    "domains": [
+      "d-adult-cc"
+    ],
+    "subjects": [
+      "Critical care"
+    ],
+    "lang": "English",
+    "difficulty": [
+      "Easy",
+      "Medium",
+      "Hard"
+    ],
+    "tags": [],
+    "status": "Active",
+    "createdBy": "USR-10031",
+    "created": "2026-12-18",
+    "updated": "2026-12-18",
+    "settings": {
+      "defaultDifficulty": "Medium",
+      "contributors": "all",
+      "reviewers": 1,
+      "selfReview": false,
+      "contributorIds": []
+    }
+  }
+]

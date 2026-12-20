@@ -1,0 +1,231 @@
+[
+  {
+    "initials": "NC",
+    "id": "ORG-2015",
+    "name": "Nimbus Cloud Academy",
+    "tone": "bg-info-700 text-white",
+    "type": "Vendor",
+    "legal": "Nimbus Cloud Academy Pvt Ltd",
+    "regNo": "IN-U80904KA2021PTC1",
+    "website": "nimbus-cloud.example",
+    "industry": "Information Technology",
+    "category": "Cloud Computing",
+    "country": "India",
+    "address": "12 MG Road, Bengaluru 560001",
+    "contactId": "USR-10080",
+    "status": "Pending",
+    "registered": "2026-12-02",
+    "verification": {
+      "status": "In review",
+      "ref": "VAP-2026-1031",
+      "docs": [
+        {
+          "name": "certificate-of-incorporation.pdf",
+          "size": "284 KB",
+          "uploaded": "2026-12-02"
+        },
+        {
+          "name": "gst-registration.pdf",
+          "size": "284 KB",
+          "uploaded": "2026-12-02"
+        }
+      ]
+    }
+  },
+  {
+    "initials": "CN",
+    "id": "ORG-2016",
+    "name": "CareBridge Nursing Institute",
+    "tone": "bg-error text-white",
+    "type": "Vendor",
+    "legal": "CareBridge Nursing Institute Inc.",
+    "regNo": "PH-SEC-CS202118842",
+    "website": "carebridge.example",
+    "industry": "Healthcare",
+    "category": "Nursing",
+    "country": "Philippines",
+    "address": "6750 Ayala Ave, Makati City 1226",
+    "contactId": "USR-10081",
+    "status": "Pending",
+    "registered": "2026-11-24",
+    "verification": {
+      "status": "In review",
+      "ref": "VAP-2026-0954",
+      "docs": [
+        {
+          "name": "sec-registration.pdf",
+          "size": "284 KB",
+          "uploaded": "2026-11-24"
+        }
+      ]
+    }
+  },
+  {
+    "initials": "IS",
+    "id": "ORG-2017",
+    "name": "Ironclad Safety Training",
+    "tone": "bg-warning-700 text-white",
+    "type": "Vendor",
+    "legal": "Ironclad Safety Training (Pty) Ltd",
+    "regNo": "ZA-2019/284771/07",
+    "website": "ironclad-safety.example",
+    "industry": "Construction",
+    "category": "Site Safety",
+    "country": "South Africa",
+    "address": "44 Loop St, Cape Town 8001",
+    "contactId": "USR-10082",
+    "status": "Pending",
+    "registered": "2026-12-16",
+    "verification": {
+      "status": "In review",
+      "ref": "VAP-2026-1047",
+      "docs": [
+        {
+          "name": "cipc-registration.pdf",
+          "size": "284 KB",
+          "uploaded": "2026-12-16"
+        }
+      ]
+    }
+  },
+  {
+    "initials": "VD",
+    "id": "ORG-2018",
+    "name": "Vertex Data Labs",
+    "tone": "bg-brand-dark text-white",
+    "type": "Vendor",
+    "legal": "Vertex Data Labs GmbH",
+    "regNo": "DE-HRB-221874",
+    "website": "vertex-data.example",
+    "industry": "Information Technology",
+    "category": "Data & Analytics",
+    "country": "Germany",
+    "address": "Torstraße 109, 10119 Berlin",
+    "contactId": "USR-10083",
+    "status": "Pending",
+    "registered": "2026-12-17",
+    "verification": {
+      "status": "In review",
+      "ref": "VAP-2026-1049",
+      "docs": [
+        {
+          "name": "handelsregister-auszug.pdf",
+          "size": "284 KB",
+          "uploaded": "2026-12-17"
+        }
+      ]
+    }
+  },
+  {
+    "initials": "FM",
+    "id": "ORG-2019",
+    "name": "Forge Manufacturing Skills",
+    "tone": "bg-ink text-white",
+    "type": "Vendor",
+    "legal": "Forge Manufacturing Skills S.A. de C.V.",
+    "regNo": "MX-FMS-190622",
+    "website": "forge-skills.example",
+    "industry": "Manufacturing",
+    "category": "Quality Management",
+    "country": "Mexico",
+    "address": "Av. Constitución 2050, Monterrey",
+    "contactId": "USR-10084",
+    "status": "Pending",
+    "registered": "2026-11-30",
+    "verification": {
+      "status": "In review",
+      "ref": "VAP-2026-0963",
+      "docs": [
+        {
+          "name": "acta-constitutiva.pdf",
+          "size": "284 KB",
+          "uploaded": "2026-11-30"
+        }
+      ]
+    }
+  },
+  {
+    "initials": "SC",
+    "id": "ORG-2020",
+    "name": "Sentinel Cyber Academy",
+    "tone": "bg-ink-3 text-white",
+    "type": "Vendor",
+    "legal": "Sentinel Cyber Academy sp. z o.o.",
+    "regNo": "PL-KRS-0000912284",
+    "website": "sentinel-cyber.example",
+    "industry": "Cybersecurity",
+    "category": "Security Operations",
+    "country": "Poland",
+    "address": "ul. Prosta 20, 00-850 Warszawa",
+    "contactId": "USR-10085",
+    "status": "Rejected",
+    "registered": "2026-12-05",
+    "verification": {
+      "status": "Rejected",
+      "ref": "VAP-2026-0989",
+      "docs": [
+        {
+          "name": "krs-extract.pdf",
+          "size": "284 KB",
+          "uploaded": "2026-12-05"
+        }
+      ]
+    }
+  },
+  {
+    "initials": "ET",
+    "id": "ORG-2021",
+    "name": "EduPath Teacher Prep",
+    "tone": "bg-success-700 text-white",
+    "type": "Vendor",
+    "legal": "EduPath Teacher Preparation Ltd",
+    "regNo": "KE-PVT-2020-AB12CD",
+    "website": "edupath.example",
+    "industry": "Education",
+    "category": "Teaching Practice",
+    "country": "Kenya",
+    "address": "Riverside Drive 14, Nairobi",
+    "contactId": "USR-10086",
+    "status": "Active",
+    "registered": "2026-11-20",
+    "verification": {
+      "status": "Verified",
+      "ref": "VAP-2026-0941",
+      "docs": [
+        {
+          "name": "certificate-of-incorporation.pdf",
+          "size": "284 KB",
+          "uploaded": "2026-11-20"
+        }
+      ]
+    }
+  },
+  {
+    "initials": "SF",
+    "id": "ORG-2022",
+    "name": "Summit Finance Academy",
+    "tone": "bg-warning-700 text-white",
+    "type": "Vendor",
+    "legal": "Summit Finance Academy Ltd",
+    "regNo": "NG-RC-1784420",
+    "website": "summit-finance.example",
+    "industry": "Finance & Accounting",
+    "category": "Financial Analysis",
+    "country": "Nigeria",
+    "address": "7 Adeola Odeku St, Victoria Island, Lagos",
+    "contactId": "USR-10087",
+    "status": "Pending",
+    "registered": "2026-12-14",
+    "verification": {
+      "status": "In review",
+      "ref": "VAP-2026-1038",
+      "docs": [
+        {
+          "name": "cac-certificate.pdf",
+          "size": "284 KB",
+          "uploaded": "2026-12-14"
+        }
+      ]
+    }
+  }
+]

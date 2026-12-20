@@ -1,0 +1,110 @@
+[
+  {
+    "id": "MA-330",
+    "orgId": "ORG-2001",
+    "at": "2026-12-17T15:00",
+    "who": "VCS Marketplace Review",
+    "kind": "approved",
+    "text": "approved the listing for PRD-NW-011 Final Review Mock",
+    "ref": "PRD-NW-011"
+  },
+  {
+    "id": "MA-329",
+    "orgId": "ORG-2001",
+    "at": "2026-12-17T11:00",
+    "who": "Elena Petrova",
+    "kind": "price",
+    "text": "updated the discounted price on PRD-NW-006",
+    "ref": "PRD-NW-006"
+  },
+  {
+    "id": "MA-328",
+    "orgId": "ORG-2001",
+    "at": "2026-12-16T14:00",
+    "who": "VCS Marketplace Review",
+    "kind": "listing",
+    "text": "requested changes to the PRD-NW-009 listing",
+    "ref": "PRD-NW-009"
+  },
+  {
+    "id": "MA-327",
+    "orgId": "ORG-2001",
+    "at": "2026-12-15T16:00",
+    "who": "Oliver Whitfield",
+    "kind": "submitted",
+    "text": "submitted PRD-NW-004 Identity & Access – Quick Practice for review",
+    "ref": "PRD-NW-004"
+  },
+  {
+    "id": "MA-326",
+    "orgId": "ORG-2001",
+    "at": "2026-12-14T15:00",
+    "who": "Oliver Whitfield",
+    "kind": "created",
+    "text": "created PRD-NW-006 Weekend Sprint Pack",
+    "ref": "PRD-NW-006"
+  },
+  {
+    "id": "MA-325",
+    "orgId": "ORG-2001",
+    "at": "2026-12-14T10:00",
+    "who": "Elena Petrova",
+    "kind": "promotion",
+    "text": "created promotion PROMO-202 New Year Kick-off",
+    "ref": "PROMO-202"
+  },
+  {
+    "id": "MA-324",
+    "orgId": "ORG-2001",
+    "at": "2026-12-02T10:15",
+    "who": "Elena Petrova",
+    "kind": "promotion",
+    "text": "started promotion PROMO-201 Winter Exam Prep on 3 products",
+    "ref": "PROMO-201"
+  },
+  {
+    "id": "MA-323",
+    "orgId": "ORG-2001",
+    "at": "2026-11-27T11:00",
+    "who": "VCS Marketplace Review",
+    "kind": "listing",
+    "text": "rejected the PRD-NW-010 listing (guaranteed-pass claim)",
+    "ref": "PRD-NW-010"
+  },
+  {
+    "id": "MA-322",
+    "orgId": "ORG-2001",
+    "at": "2026-11-15T10:20",
+    "who": "Oliver Whitfield",
+    "kind": "published",
+    "text": "published PRD-NW-001 on examination EX-NW-01 v2",
+    "ref": "PRD-NW-001"
+  },
+  {
+    "id": "MA-321",
+    "orgId": "ORG-2001",
+    "at": "2026-11-14T09:30",
+    "who": "Oliver Whitfield",
+    "kind": "unpublished",
+    "text": "unpublished PRD-NW-005 (exam v1 superseded)",
+    "ref": "PRD-NW-005"
+  },
+  {
+    "id": "MA-320",
+    "orgId": "ORG-2001",
+    "at": "2026-11-14T09:00",
+    "who": "Oliver Whitfield",
+    "kind": "price",
+    "text": "changed the PRD-NW-001 price from USD 29.00 to USD 34.00",
+    "ref": "PRD-NW-001"
+  },
+  {
+    "id": "MA-319",
+    "orgId": "ORG-2001",
+    "at": "2026-10-20T09:00",
+    "who": "Oliver Whitfield",
+    "kind": "published",
+    "text": "published PRD-NW-002 Mock & Practice Bundle",
+    "ref": "PRD-NW-002"
+  }
+]

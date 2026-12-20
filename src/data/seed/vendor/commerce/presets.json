@@ -1,0 +1,42 @@
+[
+  {
+    "id": "vcs",
+    "label": "VCS Teal & Emerald (default)",
+    "b": {
+      "primary": "#0D9488",
+      "secondary": "#0F766E",
+      "accent": "#14B8A6",
+      "background": "#F0FDFA"
+    }
+  },
+  {
+    "id": "ocean",
+    "label": "Ocean",
+    "b": {
+      "primary": "#0369A1",
+      "secondary": "#0C4A6E",
+      "accent": "#0EA5E9",
+      "background": "#F0F9FF"
+    }
+  },
+  {
+    "id": "forest",
+    "label": "Forest",
+    "b": {
+      "primary": "#15803D",
+      "secondary": "#14532D",
+      "accent": "#22C55E",
+      "background": "#F0FDF4"
+    }
+  },
+  {
+    "id": "slate",
+    "label": "Graphite",
+    "b": {
+      "primary": "#334155",
+      "secondary": "#0F172A",
+      "accent": "#0D9488",
+      "background": "#F8FAFC"
+    }
+  }
+]

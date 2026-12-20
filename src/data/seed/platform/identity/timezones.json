@@ -1,0 +1,39 @@
+[
+  {
+    "value": "Asia/Dhaka",
+    "label": "(UTC+06:00) Dhaka",
+    "hint": "Detected"
+  },
+  {
+    "value": "Asia/Dubai",
+    "label": "(UTC+04:00) Dubai"
+  },
+  {
+    "value": "Africa/Cairo",
+    "label": "(UTC+02:00) Cairo"
+  },
+  {
+    "value": "Europe/Paris",
+    "label": "(UTC+01:00) Paris"
+  },
+  {
+    "value": "Europe/Madrid",
+    "label": "(UTC+01:00) Madrid"
+  },
+  {
+    "value": "Africa/Lagos",
+    "label": "(UTC+01:00) Lagos"
+  },
+  {
+    "value": "Europe/London",
+    "label": "(UTC+00:00) London"
+  },
+  {
+    "value": "America/New_York",
+    "label": "(UTC−05:00) New York"
+  },
+  {
+    "value": "America/Mexico_City",
+    "label": "(UTC−06:00) Mexico City"
+  }
+]

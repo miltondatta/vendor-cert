@@ -1,0 +1,101 @@
+[
+  {
+    "id": "AU-9921",
+    "at": "2026-12-18T10:11",
+    "actor": "Lotte Mulder",
+    "action": "Viewed entitlement inventory",
+    "target": "Entitlements",
+    "result": "Success",
+    "ip": "145.53.x.x"
+  },
+  {
+    "id": "AU-9920",
+    "at": "2026-12-18T09:15",
+    "actor": "Marloes Kuipers",
+    "action": "Updated employee record",
+    "target": "Aisha Bello · HLG-1187",
+    "result": "Success",
+    "ip": "145.53.x.x"
+  },
+  {
+    "id": "AU-9919",
+    "at": "2026-12-18T08:41",
+    "actor": "Willem de Groot",
+    "action": "Opened employee outside managed department",
+    "target": "Yasmin Haddad · SCM",
+    "result": "Denied",
+    "ip": "85.144.x.x"
+  },
+  {
+    "id": "AU-9918",
+    "at": "2026-12-17T10:14",
+    "actor": "Lotte Mulder",
+    "action": "Assigned exam",
+    "target": "ASG-5114 → Farah Siddiqui",
+    "result": "Success",
+    "ip": "145.53.x.x"
+  },
+  {
+    "id": "AU-9917",
+    "at": "2026-12-16T15:30",
+    "actor": "Emma de Wit",
+    "action": "Generated report",
+    "target": "Department Summary Report (PDF)",
+    "result": "Success",
+    "ip": "145.53.x.x"
+  },
+  {
+    "id": "AU-9916",
+    "at": "2026-12-16T09:02",
+    "actor": "Emma de Wit",
+    "action": "Opened finance overview",
+    "target": "Finance & Billing",
+    "result": "Denied",
+    "ip": "145.53.x.x"
+  },
+  {
+    "id": "AU-9915",
+    "at": "2026-12-15T11:02",
+    "actor": "Marloes Kuipers",
+    "action": "Invited employee",
+    "target": "jonas.weber@example.net",
+    "result": "Success",
+    "ip": "145.53.x.x"
+  },
+  {
+    "id": "AU-9914",
+    "at": "2026-12-12T08:20",
+    "actor": "Pieter de Vries",
+    "action": "Changed role",
+    "target": "Emma de Wit → Analyst",
+    "result": "Success",
+    "ip": "145.53.x.x"
+  },
+  {
+    "id": "AU-9913",
+    "at": "2026-12-09T16:10",
+    "actor": "Lotte Mulder",
+    "action": "Placed order",
+    "target": "CO-ORD-7152",
+    "result": "Success",
+    "ip": "145.53.x.x"
+  },
+  {
+    "id": "AU-9912",
+    "at": "2026-12-09T16:08",
+    "actor": "Lotte Mulder",
+    "action": "Card payment",
+    "target": "CO-ORD-7152",
+    "result": "Failed",
+    "ip": "145.53.x.x"
+  },
+  {
+    "id": "AU-9911",
+    "at": "2026-12-02T14:00",
+    "actor": "Ravi Menon",
+    "action": "Archived department",
+    "target": "Customs Brokerage (CUS)",
+    "result": "Success",
+    "ip": "145.53.x.x"
+  }
+]

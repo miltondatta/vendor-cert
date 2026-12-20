@@ -1,0 +1,46 @@
+[
+  {
+    "value": "Nurse / midwife",
+    "label": "Nurse / midwife"
+  },
+  {
+    "value": "Software engineer",
+    "label": "Software engineer"
+  },
+  {
+    "value": "Cloud / infrastructure engineer",
+    "label": "Cloud / infrastructure engineer"
+  },
+  {
+    "value": "Civil / structural engineer",
+    "label": "Civil / structural engineer"
+  },
+  {
+    "value": "Accountant",
+    "label": "Accountant"
+  },
+  {
+    "value": "Project manager",
+    "label": "Project manager"
+  },
+  {
+    "value": "Teacher / trainer",
+    "label": "Teacher / trainer"
+  },
+  {
+    "value": "Aviation technician",
+    "label": "Aviation technician"
+  },
+  {
+    "value": "Business analyst",
+    "label": "Business analyst"
+  },
+  {
+    "value": "Student",
+    "label": "Student"
+  },
+  {
+    "value": "Other",
+    "label": "Other"
+  }
+]

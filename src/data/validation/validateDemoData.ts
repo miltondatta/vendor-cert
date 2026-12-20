@@ -1,0 +1,180 @@
+/* Demo-data validation suite (Milestone 3). Run with `npm run validate:data` (scripts/validate-demo-data.mjs runs it
+   in Node with an in-memory adapter; nothing in the browser is touched). Covers: JSON parsing, equivalence with the
+   original TypeScript datasets, record ids, relationships, CRUD, persistence across launches, reset, and that the
+   data modules expose the same values as before the conversion. */
+import { SEED_COLLECTIONS, SEED_KEYS, type SeedKey } from '@/data/seed';
+import { MemoryPersistenceAdapter, RepositoryError, type SeedSource } from '@/data/repositories';
+import { dataset, initializeDemoData, repositories, resetDemoData } from '@/services/dataInitialization';
+
+type Mod = Record<string, unknown>;
+export type ValidationInput = {
+  seed: SeedSource;
+  /** Seed JSON files found on disk, as keys ('marketplace/products'). */
+  seedFiles: string[];
+  /** The original modules (src/data/legacy), by module name. */
+  legacy: Record<string, Mod>;
+  /** Imports the converted data modules (src/data/domain). Called only after initialization. */
+  loadDomain: () => Promise<Record<string, Mod>>;
+};
+export type CheckResult = { area: string; name: string; ok: boolean; detail?: string };
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+/** Deep equality for JSON-like values. Object properties whose value is undefined count as absent (JSON drops them). */
+export function sameData(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((x, i) => sameData(x, b[i]));
+  }
+  if (!isObj(a) || !isObj(b)) return false;
+  const ka = Object.keys(a).filter((k) => a[k] !== undefined);
+  const kb = Object.keys(b).filter((k) => b[k] !== undefined);
+  return ka.length === kb.length && ka.every((k) => k in b && sameData(a[k], b[k]));
+}
+
+const rows = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
+const field = (v: unknown, f: string): unknown[] => rows(v).flatMap((r) => (Array.isArray(r[f]) ? (r[f] as unknown[]) : [r[f]]));
+const byPersona = (v: unknown): Record<string, unknown>[] => (isObj(v) ? Object.values(v).flatMap(rows) : []);
+
+/** Links between collections that the sample data guarantees. */
+type Link = { name: string; from: () => unknown[]; to: () => Set<unknown> };
+const LINKS: Link[] = [
+  { name: 'marketplace products → vendors', from: () => field(dataset('marketplace/products'), 'vendorId'), to: () => new Set(field(dataset('marketplace/vendors'), 'id')) },
+  { name: 'marketplace products → certifications', from: () => field(dataset('marketplace/products'), 'certId'), to: () => new Set(field(dataset('marketplace/certs'), 'id')) },
+  { name: 'vendor members → vendor organizations', from: () => field(dataset('vendor/organization/members'), 'orgId'), to: () => new Set(field(dataset('vendor/organization/orgs'), 'id')) },
+  { name: 'vendor members → global users', from: () => field(dataset('vendor/organization/members'), 'userId'), to: () => new Set(field(dataset('vendor/organization/global-users'), 'id')) },
+  { name: 'questions → question banks', from: () => field(dataset('vendor/questions/questions'), 'bankId'), to: () => new Set(field(dataset('vendor/questions/banks'), 'id')) },
+  { name: 'exams → vendor organizations', from: () => field(dataset('vendor/examinations/exams'), 'orgId'), to: () => new Set(field(dataset('vendor/organization/orgs'), 'id')) },
+  { name: 'corporate members → departments', from: () => field(dataset('corporate/members'), 'deptId'), to: () => new Set(field(dataset('corporate/depts'), 'id')) },
+  { name: 'department managers → corporate members', from: () => field(dataset('corporate/depts'), 'managerId'), to: () => new Set(field(dataset('corporate/members'), 'id')) },
+  { name: 'corporate orders → marketplace products', from: () => field(dataset('corporate/orders'), 'productId'), to: () => new Set(field(dataset('marketplace/products'), 'id')) },
+  { name: 'campaigns → marketplace products', from: () => field(dataset('corporate/campaigns'), 'productIds'), to: () => new Set(field(dataset('marketplace/products'), 'id')) },
+  { name: 'campaigns → departments', from: () => field(dataset('corporate/campaigns'), 'deptIds'), to: () => new Set(field(dataset('corporate/depts'), 'id')) },
+  { name: 'payouts → finance vendors', from: () => field(dataset('platform/finance/payouts'), 'vendorId'), to: () => new Set(field(dataset('platform/finance/fin-vendors'), 'orgId')) },
+  { name: 'transactions → finance products', from: () => field(dataset('platform/finance/txns'), 'productId'), to: () => new Set(field(dataset('platform/finance/products6'), 'id')) },
+  { name: 'exam profiles → marketplace products', from: () => field(dataset('examination/profiles'), 'productId'), to: () => new Set(field(dataset('marketplace/products'), 'id')) },
+  { name: 'candidate entitlements → marketplace products', from: () => byPersona(dataset('candidate/entitlements')).map((e) => e.productId), to: () => new Set(field(dataset('marketplace/products'), 'id')) },
+  { name: 'candidate order lines → marketplace products', from: () => byPersona(dataset('candidate/orders')).flatMap((o) => field(o.lines, 'productId')), to: () => new Set(field(dataset('marketplace/products'), 'id')) },
+  { name: 'admin memberships → admin organizations', from: () => rows(dataset('platform/admin/users')).flatMap((u) => field(u.memberships, 'orgId')), to: () => new Set(field(dataset('platform/admin/orgs'), 'id')) },
+  { name: 'persona entry points → people', from: () => field(dataset('platform/personas/roles'), 'person'), to: () => new Set(field(dataset('platform/personas/people'), 'id')) },
+];
+
+export async function runDemoDataValidation(input: ValidationInput): Promise<CheckResult[]> {
+  const out: CheckResult[] = [];
+  const check = (area: string, name: string, ok: boolean, detail?: string) => out.push({ area, name, ok, detail });
+  const attempt = async (area: string, name: string, fn: () => Promise<string | void>) => {
+    try { const d = await fn(); check(area, name, true, d || undefined); } catch (e) { check(area, name, false, e instanceof Error ? e.message : String(e)); }
+  };
+  const fail = (msg: string): never => { throw new Error(msg); };
+
+  /* 1 · JSON parsing and manifest */
+  const files = new Set(input.seedFiles);
+  check('JSON', 'every collection has a seed file', SEED_KEYS.every((k) => files.has(k)), SEED_KEYS.filter((k) => !files.has(k)).join(', ') || `${SEED_KEYS.length} collections`);
+  check('JSON', 'no seed file outside the manifest', input.seedFiles.every((f) => f in SEED_COLLECTIONS), input.seedFiles.filter((f) => !(f in SEED_COLLECTIONS)).join(', ') || undefined);
+  const seedValues = new Map<SeedKey, unknown>();
+  let parseErrors = 0;
+  for (const k of SEED_KEYS) { try { seedValues.set(k, await input.seed.load(k)); } catch (e) { parseErrors++; check('JSON', `parse ${k}`, false, e instanceof Error ? e.message : String(e)); } }
+  check('JSON', 'all seed files parse', parseErrors === 0, `${seedValues.size} parsed`);
+
+  /* 2 · equivalence with the original TypeScript datasets */
+  const unequal = SEED_KEYS.filter((k) => {
+    const [mod, name] = SEED_COLLECTIONS[k].source.split('.');
+    return !sameData(seedValues.get(k), input.legacy[mod]?.[name]);
+  });
+  check('Original data', 'JSON equals the original datasets (ids, relationships, dates, amounts, questions and answers)', unequal.length === 0, unequal.join(', ') || `${SEED_KEYS.length} collections`);
+
+  /* 3 · record collections */
+  const badIds = SEED_KEYS.filter((k) => SEED_COLLECTIONS[k].kind === 'records').filter((k) => {
+    const ids = field(seedValues.get(k), 'id');
+    return ids.some((i) => typeof i !== 'string') || new Set(ids).size !== ids.length;
+  });
+  check('Records', 'record collections have unique string ids', badIds.length === 0, badIds.join(', ') || undefined);
+
+  /* 4 · first launch, relationships */
+  const adapter = new MemoryPersistenceAdapter();
+  await attempt('Initialization', 'first launch seeds every collection', async () => {
+    const s = await initializeDemoData({ adapter, seed: input.seed });
+    if (!s.firstLaunch) fail('first launch not detected');
+    if (s.seeded.length !== SEED_KEYS.length) fail(`seeded ${s.seeded.length} of ${SEED_KEYS.length}`);
+    const saved = (await adapter.keys()).filter((k) => k !== '__meta').length;
+    if (saved !== SEED_KEYS.length) fail(`saved ${saved} of ${SEED_KEYS.length}`);
+    return `${saved} collections saved`;
+  });
+  for (const l of LINKS) {
+    await attempt('Relationships', l.name, async () => {
+      const to = l.to(); const bad = l.from().filter((v) => v != null && !to.has(v));
+      if (bad.length) fail(`missing: ${[...new Set(bad)].slice(0, 5).join(', ')}`);
+    });
+  }
+
+  /* 5 · CRUD */
+  await attempt('CRUD', 'create, read, update, delete on corporate/depts', async () => {
+    const repo = repositories().records('corporate/depts');
+    const before = await repo.getAll();
+    const base = before[0];
+    const created = await repo.create({ ...base, id: 'D-VALIDATE', code: 'VAL', name: 'Validation department' });
+    if ((await repo.getAll()).length !== before.length + 1) fail('create did not add a record');
+    if ((await repo.getById('D-VALIDATE'))?.name !== created.name) fail('getById did not return the created record');
+    if ((await repo.update('D-VALIDATE', { name: 'Renamed' })).name !== 'Renamed') fail('update did not change the record');
+    if ((await repo.getById('D-VALIDATE'))?.name !== 'Renamed') fail('update was not saved');
+    let dup = false; try { await repo.create(created); } catch (e) { dup = e instanceof RepositoryError && e.code === 'duplicate-id'; }
+    if (!dup) fail('duplicate id was accepted');
+    let missing = false; try { await repo.update('D-NOPE', { name: 'x' }); } catch (e) { missing = e instanceof RepositoryError && e.code === 'not-found'; }
+    if (!missing) fail('update of an unknown id did not reject');
+    if (!(await repo.delete('D-VALIDATE'))) fail('delete returned false');
+    if (await repo.delete('D-VALIDATE')) fail('second delete returned true');
+    if (!sameData(await repo.getAll(), before)) fail('collection differs after delete');
+    const copy = await repo.getById(base.id); if (copy) copy.name = 'mutated';
+    if ((await repo.getById(base.id))?.name !== base.name) fail('getById returned a live reference');
+  });
+  await attempt('CRUD', 'document get/set/reset on corporate/notif-settings', async () => {
+    const doc = repositories().document('corporate/notif-settings');
+    const orig = await doc.get();
+    await doc.set(structuredClone(orig));
+    if (!sameData(await doc.reset(), seedValues.get('corporate/notif-settings'))) fail('reset did not restore the seed');
+  });
+
+  /* 6 · persistence across launches */
+  await attempt('Persistence', 'saved changes survive the next launch and are not overwritten by the seed', async () => {
+    await repositories().records('corporate/depts').update('D-FIN', { name: 'Finance (edited)' });
+    const s = await initializeDemoData({ adapter, seed: input.seed });
+    if (s.firstLaunch) fail('second launch treated as first launch');
+    if (s.seeded.length) fail(`re-seeded ${s.seeded.join(', ')}`);
+    if (field(dataset('corporate/depts'), 'name').indexOf('Finance (edited)') < 0) fail('change not loaded');
+  });
+  await attempt('Persistence', 'a missing collection is seeded on the next launch, others are kept', async () => {
+    await adapter.remove('marketplace/products');
+    const s = await initializeDemoData({ adapter, seed: input.seed });
+    if (s.seeded.join() !== 'marketplace/products') fail(`seeded: ${s.seeded.join(', ')}`);
+    if (field(dataset('corporate/depts'), 'name').indexOf('Finance (edited)') < 0) fail('other saved changes were lost');
+  });
+
+  /* 7 · reset */
+  await attempt('Reset', 'reset restores every seed collection', async () => {
+    await repositories().records('vendor/organization/orgs').delete('ORG-2001');
+    const s = await resetDemoData();
+    if (!s.firstLaunch) fail('reset did not start from the seed');
+    const differ = SEED_KEYS.filter((k) => !sameData(dataset(k), seedValues.get(k)));
+    if (differ.length) fail(`differs after reset: ${differ.join(', ')}`);
+    return 'personas, organizations, settings and all other collections restored';
+  });
+
+  /* 8 · data modules and cross-workspace consistency */
+  await attempt('Data modules', 'converted modules export the same values as the originals', async () => {
+    const domain = await input.loadDomain();
+    const diffs: string[] = [];
+    for (const [mod, legacy] of Object.entries(input.legacy)) {
+      for (const [name, v] of Object.entries(legacy)) {
+        if (typeof v === 'function') { if (typeof domain[mod]?.[name] !== 'function') diffs.push(`${mod}.${name} (function)`); continue; }
+        if (!sameData(domain[mod]?.[name], v)) diffs.push(`${mod}.${name}`);
+      }
+    }
+    if (diffs.length) fail(diffs.slice(0, 10).join(', '));
+    // Workspaces that share a dataset must see the same records, not copies.
+    if (domain.candidate?.PRODUCTS !== domain.marketplace?.PRODUCTS) fail('candidate and marketplace hold different product lists');
+    if (domain.corporate?.PRODUCTS !== undefined && domain.corporate.PRODUCTS !== domain.marketplace?.PRODUCTS) fail('corporate and marketplace hold different product lists');
+    return `${Object.keys(domain).length} modules compared`;
+  });
+
+  return out;
+}

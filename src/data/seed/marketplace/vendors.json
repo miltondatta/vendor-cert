@@ -1,0 +1,139 @@
+[
+  {
+    "id": "v-northwind",
+    "name": "Northwind Certification Co.",
+    "initials": "NC",
+    "tagline": "Practice exams for cloud and security professionals.",
+    "about": "Northwind builds scenario-based practice examinations written and reviewed by working practitioners. Content is mapped to publicly available exam objectives and refreshed when those objectives change.",
+    "industries": [
+      "it",
+      "pm"
+    ],
+    "languages": [
+      "English",
+      "French",
+      "Spanish"
+    ],
+    "website": "northwind.example",
+    "verified": true,
+    "since": "2023",
+    "expertise": [
+      "Cloud security",
+      "Identity & access",
+      "Agile delivery"
+    ]
+  },
+  {
+    "id": "v-meridian",
+    "name": "Meridian Health Academy",
+    "initials": "MH",
+    "tagline": "Clinical readiness assessments for nursing and pharmacy.",
+    "about": "Meridian Health Academy prepares healthcare professionals with case-based question sets developed by registered clinicians and educators.",
+    "industries": [
+      "health"
+    ],
+    "languages": [
+      "English",
+      "Arabic"
+    ],
+    "website": "meridianhealth.example",
+    "verified": true,
+    "since": "2022",
+    "expertise": [
+      "Critical care",
+      "Pharmacology",
+      "Patient safety"
+    ]
+  },
+  {
+    "id": "v-atlas",
+    "name": "Atlas Engineering Group",
+    "initials": "AE",
+    "tagline": "Engineering and construction exam simulations.",
+    "about": "Atlas provides discipline-specific engineering practice exams with worked calculation explanations.",
+    "industries": [
+      "eng",
+      "con"
+    ],
+    "languages": [
+      "English",
+      "Bengali"
+    ],
+    "verified": true,
+    "since": "2024",
+    "expertise": [
+      "Structural analysis",
+      "Electrical safety",
+      "Site safety"
+    ]
+  },
+  {
+    "id": "v-harbor",
+    "name": "Harbor Finance Institute",
+    "initials": "HF",
+    "tagline": "Accounting, audit and risk exam preparation.",
+    "about": "Harbor Finance Institute focuses on accounting, audit and financial-crime compliance readiness.",
+    "industries": [
+      "fin",
+      "biz"
+    ],
+    "languages": [
+      "English",
+      "French"
+    ],
+    "website": "harborfinance.example",
+    "verified": false,
+    "since": "2025",
+    "expertise": [
+      "Financial reporting",
+      "AML compliance",
+      "Internal audit"
+    ]
+  },
+  {
+    "id": "v-skyward",
+    "name": "Skyward Aviation Training",
+    "initials": "SA",
+    "tagline": "Aviation maintenance and operations practice tests.",
+    "about": "Skyward produces knowledge-test simulations for aviation maintenance technicians and operations staff.",
+    "industries": [
+      "avi"
+    ],
+    "languages": [
+      "English",
+      "Spanish",
+      "Arabic"
+    ],
+    "verified": true,
+    "since": "2024",
+    "expertise": [
+      "Airframe systems",
+      "Human factors",
+      "Regulations"
+    ]
+  },
+  {
+    "id": "v-lumen",
+    "name": "Lumen Learning Partners",
+    "initials": "LL",
+    "tagline": "Education and HR professional assessments.",
+    "about": "Lumen supports educators and HR practitioners with readiness assessments and practice question sets.",
+    "industries": [
+      "edu",
+      "biz",
+      "other"
+    ],
+    "languages": [
+      "English",
+      "Bengali",
+      "Spanish"
+    ],
+    "verified": true,
+    "since": "2023",
+    "expertise": [
+      "Instructional design",
+      "HR operations",
+      "Hospitality"
+    ]
+  }
+]

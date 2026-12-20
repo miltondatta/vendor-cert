@@ -1,0 +1,74 @@
+[
+  {
+    "id": "mh1",
+    "at": "2026-12-06T10:45",
+    "moderator": "Tomás Herrera",
+    "action": "Changes requested",
+    "caseId": "MOD-3109",
+    "title": "Cornerstone PM Partners — profile tagline",
+    "reason": "Remove “official partner” — no affiliation on record."
+  },
+  {
+    "id": "mh2",
+    "at": "2026-12-02T11:10",
+    "moderator": "Mina Park",
+    "action": "Approved",
+    "caseId": "MOD-3106",
+    "title": "Agile Scrum Practitioner – Mock Exam",
+    "reason": "Accurate description; no affiliation claims."
+  },
+  {
+    "id": "mh3",
+    "at": "2026-11-28T14:00",
+    "moderator": "Aisha Karim",
+    "action": "Report resolved",
+    "caseId": "MOD-3112",
+    "title": "Critical Care Nursing – Readiness Assessment",
+    "reason": "RPT-5509: display bug, fixed by vendor. No violation found."
+  },
+  {
+    "id": "mh4",
+    "at": "2026-11-28T14:01",
+    "moderator": "Aisha Karim",
+    "action": "Approved",
+    "caseId": "MOD-3112",
+    "title": "Critical Care Nursing – Readiness Assessment",
+    "reason": "Listing unchanged; no policy issue."
+  },
+  {
+    "id": "mh5",
+    "at": "2026-11-21T09:15",
+    "moderator": "Farida Rahman",
+    "action": "Escalated",
+    "caseId": "MOD-3104",
+    "title": "Quantia Data School — “About us”",
+    "reason": "Copyright complaint from a certification body; legal review needed."
+  },
+  {
+    "id": "mh6",
+    "at": "2026-11-20T17:40",
+    "moderator": "Tomás Herrera",
+    "action": "Hidden temporarily",
+    "caseId": "MOD-3104",
+    "title": "Quantia Data School — “About us”",
+    "reason": "Copyright concern pending review."
+  },
+  {
+    "id": "mh7",
+    "at": "2026-11-04T12:00",
+    "moderator": "Farida Rahman",
+    "action": "Rejected",
+    "caseId": "MOD-3090",
+    "title": "Rapid Cert Answers — “Real exam questions” bundle",
+    "reason": "Content matched leaked live exam items (policy §3.2)."
+  },
+  {
+    "id": "mh8",
+    "at": "2026-10-30T15:30",
+    "moderator": "Jonas Weber",
+    "action": "Approved",
+    "caseId": "MOD-3071",
+    "title": "Aircraft Maintenance Technician (General) – Mock Exam",
+    "reason": "Listing accurate; languages verified."
+  }
+]

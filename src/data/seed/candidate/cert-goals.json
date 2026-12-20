@@ -1,0 +1,22 @@
+{
+  "amara": {
+    "certs": [
+      "c-cma",
+      "c-idp"
+    ],
+    "date": "2027-02-20",
+    "vendors": [
+      "v-harbor",
+      "v-lumen"
+    ],
+    "priorities": "Cost management and controls; evaluation models",
+    "career": "Move into a finance-focused assessment design role within two years."
+  },
+  "farah": {
+    "certs": [],
+    "date": "",
+    "vendors": [],
+    "priorities": "",
+    "career": ""
+  }
+}

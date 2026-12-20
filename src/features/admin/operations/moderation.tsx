@@ -7,9 +7,9 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, Drawer, EmptyState, Field, Menu, Modal, Pagination, SearchField, Select, Textarea, cx, focusRing } from '@/components/ui';
 import { AdminHeader, DL, IdText, LoadError, NoResults, OrgLogo, Panel, TableSkeleton, orgById, useAdmin, useLoading } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
-import { ADMIN, fmtD } from '@/data/seed/admin';
+import { ADMIN, fmtD } from '@/data/domain/admin';
 import { CASE_TONE, CaseBadge, KpiTile, ModuleTabs, OUTCOME_TONE, PROTO_NOTE, PriorityTag, REPORT_TONE, SortTh, Timeline, cmp, useOps, useOpsNav, type Sort } from '@/features/admin/operations/kit';
-import { MOD_SERIES, REPORT_CATS, REVIEWERS, type CaseStatus, type ContentType, type ModCase, type ModEvent, type Priority, type Report } from '@/data/seed/adminOperations';
+import { MOD_SERIES, REPORT_CATS, REVIEWERS, type CaseStatus, type ContentType, type ModCase, type ModEvent, type Priority, type Report } from '@/data/domain/adminOperations';
 
 type View = 'home' | 'queue' | 'reports' | 'history';
 const TYPES: ContentType[] = ['Vendor Profile', 'Product Listing', 'Public Description'];

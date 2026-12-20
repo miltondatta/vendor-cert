@@ -1,0 +1,58 @@
+[
+  {
+    "id": "passfail",
+    "label": "Pass/Fail",
+    "icon": "check-circle",
+    "desc": "Candidates pass when they reach a passing mark or percentage.",
+    "best": "Short checks with one clear bar."
+  },
+  {
+    "id": "percent",
+    "label": "Percentage-Based",
+    "icon": "percent",
+    "desc": "A percentage score with optional grade bands and rounding rules.",
+    "best": "Practice exams and progress tracking."
+  },
+  {
+    "id": "weighted",
+    "label": "Weighted Scoring",
+    "icon": "scale",
+    "desc": "Sections or domains count for different shares of the final score.",
+    "best": "Section-based exams where some areas matter more."
+  },
+  {
+    "id": "domain",
+    "label": "Domain-Based Scoring",
+    "icon": "grid",
+    "desc": "Separate scores per performance domain, each with its own threshold.",
+    "best": "Diagnosing strengths and weaknesses."
+  },
+  {
+    "id": "scaled",
+    "label": "Scaled Scoring",
+    "icon": "sliders",
+    "desc": "Converts raw marks to a reporting scale (for example 100–1000).",
+    "best": "Mock exams that report on a familiar scale."
+  },
+  {
+    "id": "rubric",
+    "label": "Rubric / Manual Evaluation",
+    "icon": "edit",
+    "desc": "Evaluators mark responses against weighted criteria.",
+    "best": "Essays and scenario write-ups."
+  },
+  {
+    "id": "readiness",
+    "label": "Readiness Estimate",
+    "icon": "target",
+    "desc": "Maps performance to readiness levels with feedback and recommendations.",
+    "best": "Diagnostic and “am I ready?” checks."
+  },
+  {
+    "id": "hybrid",
+    "label": "Hybrid Evaluation",
+    "icon": "layers",
+    "desc": "Combines objective scoring, domain weights, manual evaluation and readiness indicators.",
+    "best": "Exams mixing auto-marked and essay questions."
+  }
+]

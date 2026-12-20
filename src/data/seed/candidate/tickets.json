@@ -1,0 +1,25 @@
+{
+  "amara": [
+    {
+      "id": "SUP-48213",
+      "subject": "Duplicate charge for Management Accountant mock",
+      "category": "Purchases & refunds",
+      "related": "ORD-C-608220",
+      "status": "Resolved",
+      "opened": "2026-08-22",
+      "updated": "2026-08-24",
+      "desc": "I was charged twice for the same product."
+    },
+    {
+      "id": "SUP-49702",
+      "subject": "Attempt 2 timer paused after network drop",
+      "category": "Taking an exam",
+      "related": "ENT-30533 · ATT-72311",
+      "status": "Awaiting your reply",
+      "opened": "2026-12-17",
+      "updated": "2026-12-18",
+      "desc": "My connection dropped during attempt 2 — will my answers be kept?"
+    }
+  ],
+  "farah": []
+}

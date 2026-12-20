@@ -1,0 +1,14 @@
+{
+  "Question": "text",
+  "Type": "type",
+  "A": "optA",
+  "B": "optB",
+  "C": "optC",
+  "D": "optD",
+  "Answer": "answer",
+  "Why": "explanation",
+  "Level": "difficulty",
+  "Lang": "lang",
+  "Points": "marks",
+  "Labels": "tags"
+}

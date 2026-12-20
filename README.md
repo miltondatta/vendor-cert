@@ -28,11 +28,11 @@ npm install
 npm run dev
 ```
 
-Then open **http://localhost:5173/**. Other scripts: `npm run build` (type-check and production build into `dist/`), `npm run preview`, `npm run typecheck`.
+Then open **http://localhost:5173/**. Other scripts: `npm run build` (type-check and production build into `dist/`), `npm run preview`, `npm run typecheck`, `npm run validate:data` (demo-data validation suite).
 
 The M1 design-system reference pages are at http://localhost:5173/design-system.
 
-Source layout: `src/app` (root, router, toolbar, screens, journeys), `src/components`, `src/layouts`, `src/features/{marketplace,authentication,admin,vendor,candidate,examination,corporate}`, `src/data/{seed,repositories}`, `src/services`, `src/hooks`, `src/types`, `src/utils`, `src/styles` (theme tokens), `public/assets`.
+Source layout: `src/app` (root, router, toolbar, screens, journeys), `src/components`, `src/layouts`, `src/features/{marketplace,authentication,admin,vendor,candidate,examination,corporate}`, `src/data/{seed (JSON), domain, repositories, legacy, validation}`, `src/services`, `src/hooks`, `src/types`, `src/utils`, `src/styles` (theme tokens), `public/assets`.
 
 ## VCS Interactive Prototype
 
@@ -70,7 +70,7 @@ The dark strip above the application belongs to the prototype, not the product:
 - **Workspace:** switch between the workspaces the current person belongs to. The account menu inside each workspace offers the same switch.
 - **Demo Journeys:** guided walkthroughs. The second row shows the current step, with Back, Open step, Next and End.
 - **Screen tools:** the current module's "Jump to" screen list and sample-data controls, for reviewers only.
-- **Reset demo data:** returns every workspace to the original sample data.
+- **Reset demo data:** returns every workspace to the original sample data (the page reloads; the selected persona is kept).
 - **Hide / Show tools:** collapses the toolbar to one line. On phones the controls fold behind "Tools".
 
 ### Personas
@@ -101,7 +101,7 @@ The dark strip above the application belongs to the prototype, not the product:
 
 ### Data and reset
 
-Changes persist across page reloads in `localStorage` (keys `vcs-prototype:data:v1` and `vcs-prototype:meta:v1`). Use **Reset demo data** in the toolbar to return to the sample data. Clearing site data for `localhost:5199` does the same and also resets the persona.
+Changes persist across page reloads in `localStorage`. The sample datasets are saved on first launch under `vcs-demo:collections:v1:*`, screen state under `vcs-prototype:data:v1` and the reviewer session under `vcs-prototype:meta:v1`. Use **Reset demo data** in the toolbar to return to the original sample data; the page reloads and the selected persona is kept. See `docs/DATA_ARCHITECTURE.md`. Clearing site data for `localhost:5199` does the same and also resets the persona.
 
 ### Known limitations
 

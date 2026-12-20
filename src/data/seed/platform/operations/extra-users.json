@@ -1,0 +1,234 @@
+[
+  {
+    "id": "USR-10005",
+    "first": "Aisha",
+    "last": "Karim",
+    "country": "Pakistan",
+    "email": "aisha.karim@vcs.example",
+    "phone": "+44 20 7946 0005",
+    "type": "Platform Admin",
+    "status": "Active",
+    "verified": true,
+    "registered": "2025-01-08",
+    "lastLogin": "2026-12-18T08:15",
+    "mfa": true,
+    "locked": false,
+    "memberships": []
+  },
+  {
+    "id": "USR-10006",
+    "first": "Jonas",
+    "last": "Weber",
+    "country": "Germany",
+    "email": "jonas.weber@vcs.example",
+    "phone": "+44 20 7946 0006",
+    "type": "Platform Admin",
+    "status": "Active",
+    "verified": true,
+    "registered": "2025-03-17",
+    "lastLogin": "2026-12-18T08:15",
+    "mfa": true,
+    "locked": false,
+    "memberships": []
+  },
+  {
+    "id": "USR-10007",
+    "first": "Mina",
+    "last": "Park",
+    "country": "South Korea",
+    "email": "mina.park@vcs.example",
+    "phone": "+44 20 7946 0007",
+    "type": "Platform Admin",
+    "status": "Active",
+    "verified": true,
+    "registered": "2025-10-02",
+    "lastLogin": "2026-12-18T08:15",
+    "mfa": true,
+    "locked": false,
+    "memberships": []
+  },
+  {
+    "id": "USR-10080",
+    "first": "Anil",
+    "last": "Kapoor",
+    "country": "India",
+    "email": "anil.kapoor@nimbus-cloud.example",
+    "phone": "+1 555 0180",
+    "type": "Vendor Member",
+    "status": "Active",
+    "verified": true,
+    "registered": "2026-12-02",
+    "lastLogin": "2026-12-17T10:00",
+    "mfa": false,
+    "locked": false,
+    "memberships": [
+      {
+        "orgId": "ORG-2015",
+        "role": "Owner (applicant)",
+        "status": "Pending approval",
+        "joined": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "USR-10081",
+    "first": "Maricel",
+    "last": "Santos",
+    "country": "Philippines",
+    "email": "maricel.santos@carebridge.example",
+    "phone": "+1 555 0181",
+    "type": "Vendor Member",
+    "status": "Active",
+    "verified": true,
+    "registered": "2026-11-24",
+    "lastLogin": "2026-12-17T10:00",
+    "mfa": false,
+    "locked": false,
+    "memberships": [
+      {
+        "orgId": "ORG-2016",
+        "role": "Owner (applicant)",
+        "status": "Pending approval",
+        "joined": "2026-11-24"
+      }
+    ]
+  },
+  {
+    "id": "USR-10082",
+    "first": "Thabo",
+    "last": "Nkosi",
+    "country": "South Africa",
+    "email": "thabo.nkosi@ironclad-safety.example",
+    "phone": "+1 555 0182",
+    "type": "Vendor Member",
+    "status": "Active",
+    "verified": true,
+    "registered": "2026-12-16",
+    "lastLogin": "2026-12-17T10:00",
+    "mfa": false,
+    "locked": false,
+    "memberships": [
+      {
+        "orgId": "ORG-2017",
+        "role": "Owner (applicant)",
+        "status": "Pending approval",
+        "joined": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "id": "USR-10083",
+    "first": "Lena",
+    "last": "Fischer",
+    "country": "Germany",
+    "email": "lena.fischer@vertex-data.example",
+    "phone": "+1 555 0183",
+    "type": "Vendor Member",
+    "status": "Active",
+    "verified": true,
+    "registered": "2026-12-17",
+    "lastLogin": "2026-12-17T10:00",
+    "mfa": false,
+    "locked": false,
+    "memberships": [
+      {
+        "orgId": "ORG-2018",
+        "role": "Owner (applicant)",
+        "status": "Pending approval",
+        "joined": "2026-12-17"
+      }
+    ]
+  },
+  {
+    "id": "USR-10084",
+    "first": "Diego",
+    "last": "Ramírez",
+    "country": "Mexico",
+    "email": "diego.ramirez@forge-skills.example",
+    "phone": "+1 555 0184",
+    "type": "Vendor Member",
+    "status": "Active",
+    "verified": true,
+    "registered": "2026-11-30",
+    "lastLogin": "2026-12-17T10:00",
+    "mfa": false,
+    "locked": false,
+    "memberships": [
+      {
+        "orgId": "ORG-2019",
+        "role": "Owner (applicant)",
+        "status": "Pending approval",
+        "joined": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "USR-10085",
+    "first": "Marta",
+    "last": "Kowalczyk",
+    "country": "Poland",
+    "email": "marta.kowalczyk@sentinel-cyber.example",
+    "phone": "+1 555 0185",
+    "type": "Vendor Member",
+    "status": "Active",
+    "verified": true,
+    "registered": "2026-12-05",
+    "lastLogin": "2026-12-17T10:00",
+    "mfa": false,
+    "locked": false,
+    "memberships": [
+      {
+        "orgId": "ORG-2020",
+        "role": "Owner (applicant)",
+        "status": "Pending approval",
+        "joined": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "id": "USR-10086",
+    "first": "Wanjiru",
+    "last": "Kamau",
+    "country": "Kenya",
+    "email": "wanjiru.kamau@edupath.example",
+    "phone": "+1 555 0186",
+    "type": "Vendor Member",
+    "status": "Active",
+    "verified": true,
+    "registered": "2026-11-20",
+    "lastLogin": "2026-12-17T10:00",
+    "mfa": false,
+    "locked": false,
+    "memberships": [
+      {
+        "orgId": "ORG-2021",
+        "role": "Owner",
+        "status": "Active",
+        "joined": "2026-11-20"
+      }
+    ]
+  },
+  {
+    "id": "USR-10087",
+    "first": "Chidi",
+    "last": "Eze",
+    "country": "Nigeria",
+    "email": "chidi.eze@summit-finance.example",
+    "phone": "+1 555 0187",
+    "type": "Vendor Member",
+    "status": "Active",
+    "verified": true,
+    "registered": "2026-12-14",
+    "lastLogin": "2026-12-17T10:00",
+    "mfa": false,
+    "locked": false,
+    "memberships": [
+      {
+        "orgId": "ORG-2022",
+        "role": "Owner (applicant)",
+        "status": "Pending approval",
+        "joined": "2026-12-14"
+      }
+    ]
+  }
+]

@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Drawer, EmptyState, Modal, cx, focusRing } from '@/components/ui';
-import { fmtD, productOf, sectionsOf } from '@/data/seed/candidate';
+import { fmtD, productOf, sectionsOf } from '@/data/domain/candidate';
 import { useCp } from '@/features/candidate/portal/kit';
-import { NAV_TEXT, PROD_NOTE, fmtClock, sectionRanges, timeState, timeWords, type Q, type Resp } from '@/data/seed/examProfiles';
+import { NAV_TEXT, PROD_NOTE, fmtClock, sectionRanges, timeState, timeWords, type Q, type Resp } from '@/data/domain/examProfiles';
 import { answered, canEdit, canGo, clockOf, hms, profileOf, qsOf, useEx, type Session } from '@/features/examination/engine';
 import { ResponseArea, TYPE_LABEL } from '@/features/examination/questions';
 import { ResumeScreen } from '@/features/examination/start';

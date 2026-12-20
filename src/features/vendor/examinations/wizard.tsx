@@ -4,10 +4,10 @@ import { useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Field, Modal, RadioGroup, SearchField, Select, TextInput, Textarea, Toggle, Tooltip, cx, focusRing } from '@/components/ui';
 import { PageHead, Panel } from '@/features/vendor/organization/kit';
-import { taxChildren, taxName, taxDomainsUnder } from '@/data/seed/vendorIdentity';
-import { liveVersion, qtype, QTYPES, type Difficulty, type QType, type Question } from '@/data/seed/vendorQuestions';
+import { taxChildren, taxName, taxDomainsUnder } from '@/data/domain/vendorIdentity';
+import { liveVersion, qtype, QTYPES, type Difficulty, type QType, type Question } from '@/data/domain/vendorQuestions';
 import { DiffTag, QBadge, QuestionView, TypeTag } from '@/features/vendor/questions/kit';
-import { EXAM_TYPES, ecur, examType, sec, type Config, type Exam, type ExamType, type Item, type Section } from '@/data/seed/vendorExaminations';
+import { EXAM_TYPES, ecur, examType, sec, type Config, type Exam, type ExamType, type Item, type Section } from '@/data/domain/vendorExaminations';
 import { EditorFrame, PROTO_E, STEPS, eligible, fmtMin, poolByDiff, poolCandidates, totals, useEm, verOf, versionOk, vtext } from '@/features/vendor/examinations/kit';
 import { useCreateExam } from '@/features/vendor/examinations/home';
 

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "CMP-301",
+    "name": "Q1 2027 Finance Certification Drive",
+    "desc": "Management accounting readiness for the finance team ahead of the spring CMA sitting.",
+    "deptIds": [
+      "D-FIN"
+    ],
+    "group": "Finance analysts and accountants",
+    "productIds": [
+      "p-cma"
+    ],
+    "start": "2026-12-15",
+    "end": "2027-03-31",
+    "objectives": "Every participant completes one full mock by 31 January; average score of 70% or more by March.",
+    "managerId": "CM-1022",
+    "reminders": "weekly",
+    "status": "Active",
+    "created": "2026-12-12",
+    "participants": [
+      "CM-1004",
+      "CM-1006"
+    ]
+  },
+  {
+    "id": "CMP-288",
+    "name": "Warehouse Safety Readiness 2026",
+    "desc": "Site safety supervisor practice for shift and team leads before the Q4 audit.",
+    "deptIds": [
+      "D-OPS"
+    ],
+    "group": "Shift supervisors and team leads",
+    "productIds": [
+      "p-ohs"
+    ],
+    "start": "2026-09-08",
+    "end": "2026-11-30",
+    "objectives": "All team leads complete the practice exam before the November safety audit.",
+    "managerId": "CM-1010",
+    "reminders": "before-deadline",
+    "status": "Completed",
+    "created": "2026-09-03",
+    "participants": [
+      "CM-1010",
+      "CM-1011",
+      "CM-1012",
+      "CM-1013",
+      "CM-1014",
+      "CM-1016"
+    ]
+  },
+  {
+    "id": "CMP-305",
+    "name": "PMO Delivery Upskilling",
+    "desc": "Project delivery practice for the network-expansion programme team.",
+    "deptIds": [
+      "D-PMO"
+    ],
+    "group": "Project managers",
+    "productIds": [
+      "p-pdp"
+    ],
+    "start": "2027-01-11",
+    "end": "2027-04-30",
+    "objectives": "Build a shared baseline in delivery practice before the 2027 programme starts.",
+    "managerId": "CM-1024",
+    "reminders": "fortnightly",
+    "status": "Planned",
+    "created": "2026-12-10",
+    "participants": []
+  }
+]

@@ -1,0 +1,49 @@
+{
+  "ORG-2001": [
+    {
+      "id": "c-content-lead",
+      "name": "Content Lead",
+      "type": "Custom",
+      "desc": "Leads question writing and exam drafting. Cannot publish exams or see finances.",
+      "perms": [
+        "org.view",
+        "team.view",
+        "qb.view",
+        "qb.create",
+        "qb.edit",
+        "qb.io",
+        "qb.approve",
+        "exam.view",
+        "exam.create",
+        "exam.edit",
+        "an.view"
+      ],
+      "status": "Active",
+      "color": "#0E7490",
+      "icon": "layers",
+      "created": "2025-09-01",
+      "updated": "2026-10-14",
+      "createdBy": "Sophie Laurent"
+    },
+    {
+      "id": "c-contract-rev",
+      "name": "Contract Reviewer",
+      "type": "Custom",
+      "desc": "Short-term external reviewers. Retired while no contracts are active.",
+      "perms": [
+        "org.view",
+        "qb.view",
+        "qb.approve"
+      ],
+      "status": "Inactive",
+      "color": "#9F1239",
+      "icon": "eye",
+      "created": "2025-11-03",
+      "updated": "2026-11-30",
+      "createdBy": "Sophie Laurent"
+    }
+  ],
+  "ORG-2003": [],
+  "ORG-2004": [],
+  "ORG-2002": []
+}

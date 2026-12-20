@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, IconButton, Menu, Skeleton, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
 import { HelpMenu, NotificationsButton, Sidebar, type NavGroup, type Notif } from '@/layouts/AppShell';
-import { CANDIDATES, PLANS, READINESS_DISCLAIMER, categoryOf, fmtD, leftOf, mins, productOf, statusOf, usd, vendorOf, vendorWorkspacesOf, type CandidateId, type Entitlement, type EStatus, type Goal, type Order, type PlanId, type Product, type Session, type Ticket } from '@/data/seed/candidate';
+import { CANDIDATES, PLANS, READINESS_DISCLAIMER, categoryOf, fmtD, leftOf, mins, productOf, statusOf, usd, vendorOf, vendorWorkspacesOf, type CandidateId, type Entitlement, type EStatus, type Goal, type Order, type PlanId, type Product, type Session, type Ticket } from '@/data/domain/candidate';
 
 export type CRoute = { page: string; id?: string; tab?: string; q?: string; filter?: Record<string, string>; dialog?: string };
 export type DataMode = 'ready' | 'loading' | 'empty' | 'error';

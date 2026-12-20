@@ -7,9 +7,9 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, DatePicker, EmptyState, Field, Menu, Modal, Pagination, RadioGroup, SearchField, Select, Textarea, cx, focusRing } from '@/components/ui';
 import { AdminHeader, ConfirmDialog, DL, IdText, LoadError, NoResults, OrgBadge, OrgLogo, Panel, TableSkeleton, useAdmin, useLoading, userById, orgById } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
-import { ADMIN, fmtD, fullName } from '@/data/seed/admin';
+import { ADMIN, fmtD, fullName } from '@/data/domain/admin';
 import { APP_ICON, APP_TONE, AppBadge, DOC_TONE, DueText, KpiTile, ModuleTabs, PROTO_NOTE, PriorityTag, SortTh, Timeline, cmp, daysUntil, updateApp, useOps, useOpsNav, type Sort, type TimelineItem } from '@/features/admin/operations/kit';
-import { CHECKLIST, REVIEWERS, REVIEW_TARGET_DAYS, VERIFY_SERIES, type AppDoc, type AppEvent, type AppStatus, type Application, type Priority } from '@/data/seed/adminOperations';
+import { CHECKLIST, REVIEWERS, REVIEW_TARGET_DAYS, VERIFY_SERIES, type AppDoc, type AppEvent, type AppStatus, type Application, type Priority } from '@/data/domain/adminOperations';
 
 const STATUSES: AppStatus[] = ['Pending review', 'Under review', 'More information required', 'Approved', 'Rejected'];
 const OPEN = (a: Application) => a.status !== 'Approved' && a.status !== 'Rejected';

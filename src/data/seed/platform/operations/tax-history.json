@@ -1,0 +1,114 @@
+[
+  {
+    "id": "th1",
+    "at": "2026-12-10T11:04",
+    "admin": "Farida Rahman",
+    "action": "Created",
+    "itemId": "it-ai",
+    "kind": "category",
+    "name": "Artificial Intelligence",
+    "after": "Information Technology → Artificial Intelligence"
+  },
+  {
+    "id": "th2",
+    "at": "2026-12-10T10:52",
+    "admin": "Farida Rahman",
+    "action": "Created",
+    "itemId": "cyb",
+    "kind": "industry",
+    "name": "Cybersecurity",
+    "after": "Code CYB · Active"
+  },
+  {
+    "id": "th3",
+    "at": "2026-12-09T16:30",
+    "admin": "Mina Park",
+    "action": "Updated",
+    "itemId": "h-clin",
+    "kind": "category",
+    "name": "Clinical Data",
+    "field": "Description",
+    "before": "Clinical research data.",
+    "after": "Clinical research and health data management."
+  },
+  {
+    "id": "th4",
+    "at": "2026-12-08T09:15",
+    "admin": "Tomás Herrera",
+    "action": "Reordered",
+    "itemId": "it-sec",
+    "kind": "category",
+    "name": "Cybersecurity",
+    "field": "Display order",
+    "before": "2",
+    "after": "4"
+  },
+  {
+    "id": "th5",
+    "at": "2026-12-04T13:40",
+    "admin": "Farida Rahman",
+    "action": "Created",
+    "itemId": "mfg",
+    "kind": "industry",
+    "name": "Manufacturing",
+    "after": "Code MFG · Active"
+  },
+  {
+    "id": "th6",
+    "at": "2026-11-27T10:05",
+    "admin": "Jonas Weber",
+    "action": "Updated",
+    "itemId": "fin",
+    "kind": "industry",
+    "name": "Finance & Accounting",
+    "field": "Name",
+    "before": "Finance",
+    "after": "Finance & Accounting"
+  },
+  {
+    "id": "th7",
+    "at": "2026-11-18T15:22",
+    "admin": "Aisha Karim",
+    "action": "Created",
+    "itemId": "d-iam",
+    "kind": "domain",
+    "name": "Identity & Access Management",
+    "after": "Cloud Computing → Cloud Security → Identity & Access Management"
+  },
+  {
+    "id": "th8",
+    "at": "2026-10-21T17:00",
+    "admin": "Tomás Herrera",
+    "action": "Deactivated",
+    "itemId": "mar",
+    "kind": "industry",
+    "name": "Maritime",
+    "field": "Status",
+    "before": "Active",
+    "after": "Inactive"
+  },
+  {
+    "id": "th9",
+    "at": "2026-10-02T12:12",
+    "admin": "Tomás Herrera",
+    "action": "Deactivated",
+    "itemId": "it-main",
+    "kind": "category",
+    "name": "Mainframe Systems",
+    "field": "Status",
+    "before": "Active",
+    "after": "Inactive"
+  },
+  {
+    "id": "th10",
+    "at": "2026-09-14T09:00",
+    "admin": "Tomás Herrera",
+    "action": "Updated",
+    "itemId": "it-cloud",
+    "kind": "category",
+    "name": "Cloud Computing",
+    "field": "Code",
+    "before": "IT-CLD",
+    "after": "IT-CC"
+  }
+]

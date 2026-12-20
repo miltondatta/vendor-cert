@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Modal, MultiSelect, SearchField, Select, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { CERTS, FAQ, LOGINS, SESSIONS_SEC, VENDORS, fmtD, fmtDT, productOf, vendorWorkspacesOf, type Ticket } from '@/data/seed/candidate';
+import { CERTS, FAQ, LOGINS, SESSIONS_SEC, VENDORS, fmtD, fmtDT, productOf, vendorWorkspacesOf, type Ticket } from '@/data/domain/candidate';
 import { DList, PageHead, Panel, PROTO, SampleTag, useCp, type Prefs, type Profile } from '@/features/candidate/portal/kit';
 
 const COUNTRIES = ['Nigeria', 'Bangladesh', 'Ghana', 'Kenya', 'United Kingdom', 'United Arab Emirates', 'India', 'United States'];

@@ -7,7 +7,7 @@ import { ConfirmDialog, NoResults, TableSkeleton } from '@/features/admin/core/k
 import { ChartCard, HBarList } from '@/features/admin/core/charts';
 import { KpiTile, Timeline } from '@/features/admin/operations/kit';
 import { PageHead, Panel, VLoadError, fmtD, fmtDT, useLoading } from '@/features/vendor/organization/kit';
-import { QTYPES, TODAY, addDays, cur, liveVersion, personName, qtype, type Assignment, type Question, type ReviewEvent } from '@/data/seed/vendorQuestions';
+import { QTYPES, TODAY, addDays, cur, liveVersion, personName, qtype, type Assignment, type Question, type ReviewEvent } from '@/data/domain/vendorQuestions';
 import { DiffTag, PROTO_Q, QBadge, QGate, QmTabs, QuestionView, REVIEW_TABS, TypeTag, UsageWarning, excerpt, fmtDur, setCurStatus, useQm } from '@/features/vendor/questions/kit';
 import { ChangeTag, ReviewTrail, answerText, diffVersions } from '@/features/vendor/questions/questions';
 

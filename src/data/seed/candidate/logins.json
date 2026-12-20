@@ -1,0 +1,26 @@
+[
+  {
+    "at": "2026-12-18T08:02",
+    "device": "Chrome on Windows",
+    "where": "Lagos, Nigeria",
+    "result": "Success (2-step)"
+  },
+  {
+    "at": "2026-12-17T19:58",
+    "device": "VCS on Android phone",
+    "where": "Lagos, Nigeria",
+    "result": "Success (trusted device)"
+  },
+  {
+    "at": "2026-12-11T06:40",
+    "device": "Unknown browser",
+    "where": "Accra, Ghana",
+    "result": "Blocked — wrong password ×3"
+  },
+  {
+    "at": "2026-12-02T08:13",
+    "device": "Safari on iPad",
+    "where": "Abuja, Nigeria",
+    "result": "Success (2-step)"
+  }
+]

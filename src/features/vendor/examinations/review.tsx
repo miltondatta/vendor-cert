@@ -7,9 +7,9 @@ import { ConfirmDialog, DL, NoResults, TableSkeleton } from '@/features/admin/co
 import { HBarList } from '@/features/admin/core/charts';
 import { KpiTile, SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
 import { NoPermission, PageHead, Panel, fmtDT, useLoading } from '@/features/vendor/organization/kit';
-import { taxName } from '@/data/seed/vendorIdentity';
-import { liveVersion } from '@/data/seed/vendorQuestions';
-import { NOW, TODAY, ecur, elive, evalMethod, examType, type Config, type EReviewKind, type EVersion, type Exam } from '@/data/seed/vendorExaminations';
+import { taxName } from '@/data/domain/vendorIdentity';
+import { liveVersion } from '@/data/domain/vendorQuestions';
+import { NOW, TODAY, ecur, elive, evalMethod, examType, type Config, type EReviewKind, type EVersion, type Exam } from '@/data/domain/vendorExaminations';
 import { EBadge, ER_TABS, EmTabs, GuardBtn, PROTO_E, blocking, fmtD, fmtMin, pname, totals, useEm, validate, verOf, warnings } from '@/features/vendor/examinations/kit';
 import { ACT_ICON, EvalSummary, FSel, ReviewTrail, SnapshotTable, StructureTable, VersionList } from '@/features/vendor/examinations/home';
 

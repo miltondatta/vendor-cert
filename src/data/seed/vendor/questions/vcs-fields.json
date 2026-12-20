@@ -1,0 +1,62 @@
+[
+  {
+    "id": "text",
+    "label": "Question text",
+    "required": true
+  },
+  {
+    "id": "type",
+    "label": "Question type",
+    "required": true
+  },
+  {
+    "id": "optA",
+    "label": "Option A"
+  },
+  {
+    "id": "optB",
+    "label": "Option B"
+  },
+  {
+    "id": "optC",
+    "label": "Option C"
+  },
+  {
+    "id": "optD",
+    "label": "Option D"
+  },
+  {
+    "id": "answer",
+    "label": "Correct answer",
+    "required": true
+  },
+  {
+    "id": "explanation",
+    "label": "Explanation"
+  },
+  {
+    "id": "subject",
+    "label": "Subject",
+    "required": true
+  },
+  {
+    "id": "difficulty",
+    "label": "Difficulty"
+  },
+  {
+    "id": "lang",
+    "label": "Language"
+  },
+  {
+    "id": "marks",
+    "label": "Marks"
+  },
+  {
+    "id": "tags",
+    "label": "Tags"
+  },
+  {
+    "id": "ref",
+    "label": "External reference ID"
+  }
+]

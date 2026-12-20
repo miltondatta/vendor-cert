@@ -5,11 +5,11 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Drawer, EmptyState, Field, IconButton, Menu, Modal, Pagination, SearchField, Select, Tabs, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { AdminHeader, DL, IdText, LoadError, NoResults, OrgLogo, Panel, TableSkeleton, orgById, useAdmin, useLoading } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
-import { ADMIN } from '@/data/seed/admin';
+import { ADMIN } from '@/data/domain/admin';
 import { ModuleTabs, SortTh, Timeline, cmp, type Sort, type TimelineItem } from '@/features/admin/operations/kit';
-import { ADJUSTMENTS, CURS, FIN_VENDORS, HOLD_DAYS, MONTHS, TODAY, TXNS, addDays, finVendor, monthLabel, productById, round2, settlementOf, txnById, type Cur, type PayMethod, type Refund, type RefundStatus, type TxStatus, type Txn } from '@/data/seed/platformFinance';
+import { ADJUSTMENTS, CURS, FIN_VENDORS, HOLD_DAYS, MONTHS, TODAY, TXNS, addDays, finVendor, monthLabel, productById, round2, settlementOf, txnById, type Cur, type PayMethod, type Refund, type RefundStatus, type TxStatus, type Txn } from '@/data/domain/platformFinance';
 import { Breakdown, CurrencySelect, FinKpi, Money, PERIODS, PROTO, PeriodSelect, RateNote, RefundBadge, ReportPreview, SampleBadge, TxBadge, agg, payoutDone, payoutUsd, toRep, useFin, useFinNav, type PeriodKey, type ReportDoc } from '@/features/admin/finance/kit';
-import { money } from '@/data/seed/platformFinance';
+import { money } from '@/data/domain/platformFinance';
 
 const STATUS_COLOR: Record<TxStatus, string> = { Successful: '#16A34A', Pending: '#D97706', Failed: '#DC2626', Refunded: '#64748B', 'Partially refunded': '#257DE0', Chargeback: '#9F1239' };
 const vName = (orgs: ReturnType<typeof useAdmin>['orgs'], id: string) => orgById(orgs, id)?.name ?? id;

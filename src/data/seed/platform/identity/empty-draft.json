@@ -1,0 +1,25 @@
+{
+  "legal": "",
+  "display": "",
+  "orgType": null,
+  "country": null,
+  "regNo": "",
+  "founded": "",
+  "size": "",
+  "about": "",
+  "industries": [],
+  "categories": [],
+  "languages": [
+    "English"
+  ],
+  "website": "",
+  "bizEmail": "",
+  "phone": "",
+  "city": "",
+  "supportEmail": "",
+  "doc": false,
+  "authority": false,
+  "declOwn": false,
+  "declNoDumps": false,
+  "declTerms": false
+}

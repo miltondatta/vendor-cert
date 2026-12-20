@@ -6,8 +6,8 @@ import { Alert, Badge, Button, EmptyState, Field, Modal, RadioGroup, Select, Tex
 import { DL } from '@/features/admin/core/kit';
 import { PageHead, Panel, SampleTag, fmtD, fmtDT } from '@/features/vendor/organization/kit';
 import { GuardBtn } from '@/features/vendor/examinations/kit';
-import { money } from '@/data/seed/platformFinance';
-import { EXAM_PERF, GRANS, NOW, REGION, TZ_NOTE, bucketLabel, bucketOf, customersOf, figs, fmtDay, isCaptured, oline, prodOf, prodsOf, r2, refundsOf, sline, sum, txnsOf, type Gran, type Txn } from '@/data/seed/vendorFinance';
+import { money } from '@/data/domain/platformFinance';
+import { EXAM_PERF, GRANS, NOW, REGION, TZ_NOTE, bucketLabel, bucketOf, customersOf, figs, fmtDay, isCaptured, oline, prodOf, prodsOf, r2, refundsOf, sline, sum, txnsOf, type Gran, type Txn } from '@/data/domain/vendorFinance';
 import { FGate, PROTO_F, orderStatus, useFa, type ReportRun } from '@/features/vendor/finance/kit';
 
 type Need = 'dash' | 'tx' | 'earn' | 'an' | 'exam';

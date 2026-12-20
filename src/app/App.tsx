@@ -9,23 +9,25 @@ import type { CartLine } from '@/features/marketplace/market/components';
 import type { AnyRoute, Workspace } from '@/features/authentication/kit';
 import type { AdminRoute } from '@/features/admin/core/kit';
 import type { VRoute } from '@/features/vendor/organization/kit';
-import type { Persona as VPersona } from '@/data/seed/vendorIdentity';
+import type { Persona as VPersona } from '@/data/domain/vendorIdentity';
 import type { CRoute } from '@/features/candidate/portal/kit';
-import type { CandidateId } from '@/data/seed/candidate';
+import type { CandidateId } from '@/data/domain/candidate';
 import type { KRoute, PersonaId as CPersona } from '@/features/corporate/portal/kit';
 import { PublicHost } from '@/features/marketplace/PublicWorkspace';
 import { AdminHost } from '@/features/admin/AdminWorkspace';
 import { VendorHost } from '@/features/vendor/VendorWorkspace';
 import { CandidateHost } from '@/features/candidate/CandidateWorkspace';
 import { CorporateHost } from '@/features/corporate/CorporateWorkspace';
-import { PEOPLE, ROLES, WS_ICON, WS_LABEL, orgLabel, personByHost, personOf, workspacesOf, type PersonId, type WsId } from '@/data/seed/personas';
+import { PEOPLE, ROLES, WS_ICON, WS_LABEL, orgLabel, personByHost, personOf, workspacesOf, type PersonId, type WsId } from '@/data/domain/personas';
 import { decode, encode, navigate, useLocationKey } from '@/app/router';
 import { demo, readMeta, writeMeta, type Meta } from '@/services/demoStore';
 import { prepareCandidate, recordCandidatePurchase, syncCorporateFromAttempts, syncVendorListings } from '@/services/bridge';
+import { resetDemoData } from '@/services/dataInitialization';
 import { journeyOf } from '@/app/journeys';
 import { Toolbar, type JState } from '@/app/toolbar';
 import { Landing, NoAccess, NotFound, ScreenBoundary } from '@/app/screens';
 
+const RESET_NOTICE = 'vcs-demo:reset-notice';
 const HOME: Record<WsId, string> = { public: '/marketplace', admin: '/admin/dashboard', vendor: '/vendor/dashboard', candidate: '/candidate/dashboard', corporate: '/corporate/dashboard' };
 /** Persona-scoped host state that must start fresh when another person is simulated (shared business data stays). */
 const PERSON_SCOPED = ['ven:orgId', 'ven:account', 'ven:dataMode', 'corp:dataMode'];
@@ -81,7 +83,17 @@ export const VcsPrototype = () => {
   const allowed = !ws || ws === 'public' || !!person.ws[ws] || (corpRegister && person.id === 'amara');
   const hostPersona = ws === 'corporate' ? (corpRegister && person.id === 'amara' ? 'amara' : person.ws.corporate) : ws && ws !== 'public' ? person.ws[ws] : undefined;
 
-  const reset = () => { demo.clear(); syncVendorListings(); setEpoch((e) => e + 1); push({ tone: 'success', title: 'Demo data reset', body: 'All workspaces are back to the original sample data.' }); };
+  // Reset restores every seed collection and clears saved screen state, then reloads so all modules start from the seed.
+  // The simulated persona and the current page are kept. The confirmation toast is shown after the reload.
+  const reset = () => {
+    resetDemoData()
+      .then(() => { try { sessionStorage.setItem(RESET_NOTICE, '1'); } catch { /* ignore */ } location.reload(); })
+      .catch(() => push({ tone: 'error', title: 'Demo data was not reset', body: 'Browser storage could not be cleared. Try again, or clear this site\'s data in the browser.' }));
+  };
+  useEffect(() => {
+    try { if (!sessionStorage.getItem(RESET_NOTICE)) return; sessionStorage.removeItem(RESET_NOTICE); } catch { return; }
+    push({ tone: 'success', title: 'Demo data reset', body: 'All workspaces are back to the original sample data.' });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unified: UnifiedT = {
     who: person.name, signOut,

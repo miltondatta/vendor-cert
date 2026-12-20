@@ -1,0 +1,213 @@
+[
+  {
+    "id": "org.view",
+    "cat": "org",
+    "label": "View organization profile",
+    "desc": "See the organization profile, verification status and completion.",
+    "view": true
+  },
+  {
+    "id": "org.edit",
+    "cat": "org",
+    "label": "Edit organization profile",
+    "desc": "Change profile, business, contact and public vendor information."
+  },
+  {
+    "id": "org.settings",
+    "cat": "org",
+    "label": "Manage organization settings",
+    "desc": "Change workspace settings, defaults and workspace notifications.",
+    "sensitive": true
+  },
+  {
+    "id": "team.view",
+    "cat": "team",
+    "label": "View members",
+    "desc": "See team members, their roles and membership status.",
+    "view": true
+  },
+  {
+    "id": "team.invite",
+    "cat": "team",
+    "label": "Invite members",
+    "desc": "Send invitations to join the organization."
+  },
+  {
+    "id": "team.invites",
+    "cat": "team",
+    "label": "Manage invitations",
+    "desc": "Resend and revoke pending invitations."
+  },
+  {
+    "id": "team.role",
+    "cat": "team",
+    "label": "Change member roles",
+    "desc": "Assign roles to members and manage custom roles.",
+    "sensitive": true
+  },
+  {
+    "id": "team.suspend",
+    "cat": "team",
+    "label": "Suspend memberships",
+    "desc": "Suspend or reactivate a member’s access to this organization.",
+    "sensitive": true
+  },
+  {
+    "id": "team.remove",
+    "cat": "team",
+    "label": "Remove memberships",
+    "desc": "Remove a member from this organization. Their VCS account is kept.",
+    "sensitive": true
+  },
+  {
+    "id": "qb.view",
+    "cat": "qb",
+    "label": "View question bank",
+    "desc": "Browse questions and their review status.",
+    "view": true
+  },
+  {
+    "id": "qb.create",
+    "cat": "qb",
+    "label": "Create questions",
+    "desc": "Write new questions and explanations."
+  },
+  {
+    "id": "qb.edit",
+    "cat": "qb",
+    "label": "Edit questions",
+    "desc": "Change existing questions."
+  },
+  {
+    "id": "qb.delete",
+    "cat": "qb",
+    "label": "Delete questions",
+    "desc": "Retire or delete questions.",
+    "sensitive": true
+  },
+  {
+    "id": "qb.io",
+    "cat": "qb",
+    "label": "Import/export questions",
+    "desc": "Bulk import and export question files."
+  },
+  {
+    "id": "qb.approve",
+    "cat": "qb",
+    "label": "Approve questions",
+    "desc": "Approve questions after review."
+  },
+  {
+    "id": "exam.view",
+    "cat": "exam",
+    "label": "View exams",
+    "desc": "See examinations and their configuration.",
+    "view": true
+  },
+  {
+    "id": "exam.create",
+    "cat": "exam",
+    "label": "Create exams",
+    "desc": "Build new examinations from approved questions."
+  },
+  {
+    "id": "exam.edit",
+    "cat": "exam",
+    "label": "Edit exams",
+    "desc": "Change examination structure and content."
+  },
+  {
+    "id": "exam.publish",
+    "cat": "exam",
+    "label": "Publish exams",
+    "desc": "Make an examination available for products.",
+    "sensitive": true
+  },
+  {
+    "id": "exam.unpublish",
+    "cat": "exam",
+    "label": "Unpublish exams",
+    "desc": "Withdraw a published examination.",
+    "sensitive": true
+  },
+  {
+    "id": "exam.eval",
+    "cat": "exam",
+    "label": "Manage evaluation settings",
+    "desc": "Passing scores, timing and result rules."
+  },
+  {
+    "id": "mkt.view",
+    "cat": "mkt",
+    "label": "View products",
+    "desc": "See marketplace products and their status.",
+    "view": true
+  },
+  {
+    "id": "mkt.create",
+    "cat": "mkt",
+    "label": "Create products",
+    "desc": "Create new marketplace products."
+  },
+  {
+    "id": "mkt.edit",
+    "cat": "mkt",
+    "label": "Edit products",
+    "desc": "Change product listings."
+  },
+  {
+    "id": "mkt.publish",
+    "cat": "mkt",
+    "label": "Publish products",
+    "desc": "Submit products for marketplace publication.",
+    "sensitive": true
+  },
+  {
+    "id": "mkt.pricing",
+    "cat": "mkt",
+    "label": "Manage pricing",
+    "desc": "Set product prices and discounts.",
+    "sensitive": true
+  },
+  {
+    "id": "fin.dash",
+    "cat": "fin",
+    "label": "View financial dashboard",
+    "desc": "See the organization’s sales and earnings summary.",
+    "view": true
+  },
+  {
+    "id": "fin.tx",
+    "cat": "fin",
+    "label": "View transactions",
+    "desc": "See individual sales transactions.",
+    "view": true
+  },
+  {
+    "id": "fin.earn",
+    "cat": "fin",
+    "label": "View vendor earnings",
+    "desc": "See earnings, settlement and balance.",
+    "view": true
+  },
+  {
+    "id": "fin.payout",
+    "cat": "fin",
+    "label": "Manage payout requests",
+    "desc": "Request payouts of settled earnings.",
+    "sensitive": true
+  },
+  {
+    "id": "an.view",
+    "cat": "an",
+    "label": "View reports",
+    "desc": "Open organization reports and analytics.",
+    "view": true
+  },
+  {
+    "id": "an.export",
+    "cat": "an",
+    "label": "Export reports",
+    "desc": "Download report files."
+  }
+]

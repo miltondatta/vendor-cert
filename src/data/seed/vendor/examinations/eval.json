@@ -1,0 +1,134 @@
+{
+  "method": "passfail",
+  "passPct": 70,
+  "passMarks": 0,
+  "minScore": 0,
+  "sectionPass": {},
+  "rounding": "nearest",
+  "decimals": 0,
+  "grades": [
+    {
+      "id": "g1",
+      "label": "Distinction",
+      "min": 85
+    },
+    {
+      "id": "g2",
+      "label": "Merit",
+      "min": 75
+    },
+    {
+      "id": "g3",
+      "label": "Pass",
+      "min": 70
+    },
+    {
+      "id": "g4",
+      "label": "Not yet",
+      "min": 0
+    }
+  ],
+  "sectionWeights": {},
+  "domainWeights": {},
+  "weightBasis": "section",
+  "domains": [
+    {
+      "id": "d1",
+      "name": "Knowledge",
+      "weight": 30,
+      "threshold": 60,
+      "subjects": []
+    },
+    {
+      "id": "d2",
+      "name": "Practical Application",
+      "weight": 30,
+      "threshold": 60,
+      "subjects": []
+    },
+    {
+      "id": "d3",
+      "name": "Problem Solving",
+      "weight": 25,
+      "threshold": 55,
+      "subjects": []
+    },
+    {
+      "id": "d4",
+      "name": "Professional Practice",
+      "weight": 15,
+      "threshold": 50,
+      "subjects": []
+    }
+  ],
+  "scaleMin": 100,
+  "scaleMax": 1000,
+  "scalePass": 700,
+  "scaleMethod": "linear",
+  "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+  "rubric": [
+    {
+      "id": "r1",
+      "criterion": "Technical accuracy",
+      "desc": "Statements are correct and precise.",
+      "weight": 40
+    },
+    {
+      "id": "r2",
+      "criterion": "Completeness",
+      "desc": "Covers every part of the prompt.",
+      "weight": 30
+    },
+    {
+      "id": "r3",
+      "criterion": "Reasoning",
+      "desc": "Justifies choices and trade-offs.",
+      "weight": 20
+    },
+    {
+      "id": "r4",
+      "criterion": "Clarity",
+      "desc": "Well organized and easy to follow.",
+      "weight": 10
+    }
+  ],
+  "rubricScale": 4,
+  "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+  "levels": [
+    {
+      "id": "l1",
+      "label": "Ready",
+      "min": 80,
+      "feedback": "Strong across all domains.",
+      "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+    },
+    {
+      "id": "l2",
+      "label": "Nearly ready",
+      "min": 65,
+      "feedback": "Solid, with one or two weaker domains.",
+      "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+    },
+    {
+      "id": "l3",
+      "label": "Developing",
+      "min": 45,
+      "feedback": "Foundations in place; several gaps.",
+      "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+    },
+    {
+      "id": "l4",
+      "label": "Getting started",
+      "min": 0,
+      "feedback": "Early in preparation.",
+      "recommendation": "Start with the topic practice exams before attempting full mocks."
+    }
+  ],
+  "domainReq": 60,
+  "hybrid": {
+    "objective": 60,
+    "domain": 25,
+    "manual": 15,
+    "readiness": true
+  }
+}

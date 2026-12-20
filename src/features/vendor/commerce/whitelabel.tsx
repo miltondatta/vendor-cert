@@ -8,7 +8,7 @@ import { DL } from '@/features/admin/core/kit';
 import { KpiTile } from '@/features/admin/operations/kit';
 import { PageHead, Panel, fmtDT } from '@/features/vendor/organization/kit';
 import { GuardBtn } from '@/features/vendor/examinations/kit';
-import { DEFAULT_URL, DISCLOSURES, NOW, WL_FEATURES, type Brand, type Legal, type WlConfig, type WlFeature, type WlVersion } from '@/data/seed/vendorCommerce';
+import { DEFAULT_URL, DISCLOSURES, NOW, WL_FEATURES, type Brand, type Legal, type WlConfig, type WlFeature, type WlVersion } from '@/data/domain/vendorCommerce';
 import { DBadge, PROTO_M, SimNote, ViewportSwitch, WlOff, WlTabs, brandWarnings, frameWidth, useMk } from '@/features/vendor/commerce/kit';
 import { BrandForm, BrandRules, NavEditor, StorefrontView, type ViewModel } from '@/features/vendor/commerce/storefront';
 import { ILLUSTRATIVE } from '@/features/vendor/commerce/domains';

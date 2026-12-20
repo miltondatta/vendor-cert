@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Button, Drawer, Modal, cx, focusRing } from '@/components/ui';
-import { ROLES, WS_LABEL, workspacesOf, type Person, type WsId } from '@/data/seed/personas';
+import { ROLES, WS_LABEL, workspacesOf, type Person, type WsId } from '@/data/domain/personas';
 import { JOURNEYS, journeyOf } from '@/app/journeys';
 
 const sel = 'h-7 min-w-0 rounded-md border border-white/20 bg-white/10 px-2 text-[12px] text-white cursor-pointer [&_option]:text-ink [&_optgroup]:text-ink ' + focusRing;

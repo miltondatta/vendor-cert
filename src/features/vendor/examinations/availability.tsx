@@ -5,8 +5,8 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Field, Modal, RadioGroup, Select, TextInput, Toggle, cx, focusRing } from '@/components/ui';
 import { PageHead, Panel, SampleTag, fmtDT } from '@/features/vendor/organization/kit';
 import { QuestionView } from '@/features/vendor/questions/kit';
-import { qtype } from '@/data/seed/vendorQuestions';
-import { READINESS_DISCLAIMER, TODAY, ecur, evalMethod, examType, type Config, type Exam } from '@/data/seed/vendorExaminations';
+import { qtype } from '@/data/domain/vendorQuestions';
+import { READINESS_DISCLAIMER, TODAY, ecur, evalMethod, examType, type Config, type Exam } from '@/data/domain/vendorExaminations';
 import { Disclaimer, EditorFrame, GuardBtn, PROTO_E, blocking, fmtMin, poolCandidates, totals, useEm, validate, verOf, warnings } from '@/features/vendor/examinations/kit';
 import { NumIn, Opt, useSet } from '@/features/vendor/examinations/wizard';
 

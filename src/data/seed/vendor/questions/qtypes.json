@@ -1,0 +1,83 @@
+[
+  {
+    "id": "mcq",
+    "label": "Single-answer multiple choice",
+    "short": "Multiple choice",
+    "icon": "check-circle",
+    "desc": "One correct answer among several options.",
+    "example": "Which control best enforces least privilege?",
+    "auto": true
+  },
+  {
+    "id": "msq",
+    "label": "Multiple select",
+    "short": "Multiple select",
+    "icon": "list",
+    "desc": "Two or more correct answers; partial marking is configured explicitly.",
+    "example": "Select TWO controls that reduce the impact of leaked keys.",
+    "auto": true
+  },
+  {
+    "id": "tf",
+    "label": "True / False",
+    "short": "True/False",
+    "icon": "sliders",
+    "desc": "A statement the candidate marks as true or false.",
+    "example": "Encryption at rest protects data from users with valid credentials.",
+    "auto": true
+  },
+  {
+    "id": "fib",
+    "label": "Fill in the blank",
+    "short": "Fill in the blank",
+    "icon": "type",
+    "desc": "Candidates type the missing word(s); several accepted variants.",
+    "example": "The maximum tolerable data loss is the recovery ____ objective.",
+    "auto": true
+  },
+  {
+    "id": "short",
+    "label": "Short answer",
+    "short": "Short answer",
+    "icon": "edit",
+    "desc": "A brief typed answer evaluated by match, keywords, a reviewer or a rubric.",
+    "example": "Name the protocol that protects data in transit to a website.",
+    "auto": false
+  },
+  {
+    "id": "essay",
+    "label": "Essay",
+    "short": "Essay",
+    "icon": "file",
+    "desc": "An extended written response marked against a weighted rubric.",
+    "example": "Explain how you would design access for 40 engineers across three accounts.",
+    "auto": false
+  },
+  {
+    "id": "scenario",
+    "label": "Scenario-based",
+    "short": "Scenario",
+    "icon": "layers",
+    "desc": "A case description followed by one or more linked sub-questions.",
+    "example": "A public storage bucket was found exposed… answer the questions below.",
+    "auto": true
+  },
+  {
+    "id": "match",
+    "label": "Matching",
+    "short": "Matching",
+    "icon": "link",
+    "desc": "Pair each item on the left with one item on the right.",
+    "example": "Match each control to the threat it mitigates.",
+    "auto": true
+  },
+  {
+    "id": "order",
+    "label": "Ordering",
+    "short": "Ordering",
+    "icon": "arrow-down",
+    "desc": "Put items into the correct sequence.",
+    "example": "Order the phases of incident response.",
+    "auto": true
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "candidate": [],
+  "vendor1": [
+    {
+      "id": "m-northwind",
+      "org": "Northwind Certification Co.",
+      "initials": "NC",
+      "kind": "vendor",
+      "orgType": "Training provider",
+      "role": "Content manager",
+      "status": "Active",
+      "since": "Mar 2025",
+      "tone": "bg-brand-dark text-white"
+    }
+  ],
+  "corporate1": [
+    {
+      "id": "m-harbor",
+      "org": "Harbor Logistics Group",
+      "initials": "HL",
+      "kind": "corporate",
+      "orgType": "Corporate",
+      "role": "Learner",
+      "status": "Active",
+      "since": "Jan 2026",
+      "tone": "bg-warning-700 text-white"
+    }
+  ],
+  "admin": [],
+  "multi": [
+    {
+      "id": "m-northwind",
+      "org": "Northwind Certification Co.",
+      "initials": "NC",
+      "kind": "vendor",
+      "orgType": "Training provider",
+      "role": "Content manager",
+      "status": "Active",
+      "since": "Mar 2025",
+      "tone": "bg-brand-dark text-white"
+    },
+    {
+      "id": "m-meridian",
+      "org": "Meridian Health Academy",
+      "initials": "MH",
+      "kind": "vendor",
+      "orgType": "Training provider",
+      "role": "Item reviewer",
+      "status": "Pending approval",
+      "since": "Nov 2026",
+      "tone": "bg-info-700 text-white"
+    },
+    {
+      "id": "m-harbor",
+      "org": "Harbor Logistics Group",
+      "initials": "HL",
+      "kind": "corporate",
+      "orgType": "Corporate",
+      "role": "Learner",
+      "status": "Active",
+      "since": "Jan 2026",
+      "tone": "bg-warning-700 text-white"
+    },
+    {
+      "id": "m-kestrel",
+      "org": "Kestrel Hospitals Trust",
+      "initials": "KH",
+      "kind": "corporate",
+      "orgType": "Corporate",
+      "role": "Learning coordinator",
+      "status": "Suspended",
+      "since": "Jun 2025",
+      "tone": "bg-ink-2 text-white"
+    }
+  ]
+}

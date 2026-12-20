@@ -1,0 +1,38 @@
+{
+  "Information Technology": [
+    "Cloud Security",
+    "Cybersecurity",
+    "Data & Analytics",
+    "Networking"
+  ],
+  "Healthcare": [
+    "Nursing",
+    "Critical Care",
+    "Pharmacy"
+  ],
+  "Engineering": [
+    "Structural Engineering",
+    "Electrical Engineering"
+  ],
+  "Finance & Accounting": [
+    "Accounting",
+    "Audit",
+    "Risk & Compliance"
+  ],
+  "Project Management": [
+    "Agile Practice",
+    "Predictive Delivery"
+  ],
+  "Business Management": [
+    "Human Resources",
+    "Supply Chain"
+  ],
+  "Construction": [
+    "Site Safety",
+    "Estimating & Cost"
+  ],
+  "Aviation": [
+    "Aircraft Maintenance",
+    "Flight Operations"
+  ]
+}

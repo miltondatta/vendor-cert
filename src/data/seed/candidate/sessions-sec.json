@@ -1,0 +1,23 @@
+[
+  {
+    "id": "s1",
+    "device": "Chrome on Windows",
+    "where": "Lagos, Nigeria",
+    "last": "Active now",
+    "current": true
+  },
+  {
+    "id": "s2",
+    "device": "VCS on Android phone",
+    "where": "Lagos, Nigeria",
+    "last": "17 Dec 2026 · 20:41",
+    "current": false
+  },
+  {
+    "id": "s3",
+    "device": "Safari on iPad",
+    "where": "Abuja, Nigeria",
+    "last": "02 Dec 2026 · 08:15",
+    "current": false
+  }
+]

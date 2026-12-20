@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, KpiCard, Select, Skeleton, cx, focusRing } from '@/components/ui';
-import { ACTIVITY0, ADMIN, ORG_GROWTH, ORG_STATUS_DIST, PLATFORM, REG_SERIES, TODAY, USER_DIST, fmtD, fullName } from '@/data/seed/admin';
+import { ACTIVITY0, ADMIN, ORG_GROWTH, ORG_STATUS_DIST, PLATFORM, REG_SERIES, TODAY, USER_DIST, fmtD, fullName } from '@/data/domain/admin';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { ActivityList, AdminHeader, LoadError, OrgLogo, useAdmin, useLoading, type AdminRoute } from '@/features/admin/core/kit';
 

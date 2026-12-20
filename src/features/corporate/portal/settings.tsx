@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, SearchField, Select, TextInput, Textarea, Toggle, cx } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { CORP_INDUSTRIES, LOGINS, ORG_SIZES, ORG_TYPES, SESSIONS, fmtD, nameOf } from '@/data/seed/corporate';
+import { CORP_INDUSTRIES, LOGINS, ORG_SIZES, ORG_TYPES, SESSIONS, fmtD, nameOf } from '@/data/domain/corporate';
 import { DList, Field2, NoAccess, Panel, PageHead, Person, RoleChip, TableWrap, Td, Th, useCo, usePerm } from '@/features/corporate/portal/kit';
 
 type STab = 'general' | 'branding' | 'access' | 'notifications' | 'security' | 'audit';

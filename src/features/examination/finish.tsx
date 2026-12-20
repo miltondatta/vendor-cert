@@ -2,9 +2,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, cx } from '@/components/ui';
-import { fmtD, productOf, vendorOf } from '@/data/seed/candidate';
+import { fmtD, productOf, vendorOf } from '@/data/domain/candidate';
 import { DList, Panel, useCp } from '@/features/candidate/portal/kit';
-import { PROD_NOTE, timeWords } from '@/data/seed/examProfiles';
+import { PROD_NOTE, timeWords } from '@/data/domain/examProfiles';
 import { hasManual, hms, profileOf, qsOf, toAttempt, useEx, type Session, type Stage } from '@/features/examination/engine';
 import { OfficialNote } from '@/features/examination/start';
 

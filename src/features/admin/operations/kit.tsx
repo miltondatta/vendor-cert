@@ -4,8 +4,8 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Badge, Skeleton, cx, focusRing, type Tone } from '@/components/ui';
 import { TabStrip, useAdmin } from '@/features/admin/core/kit';
-import { fmtD } from '@/data/seed/admin';
-import type { AppStatus, Application, CaseStatus, DocStatus, ModCase, ModEvent, Outcome, Priority, Report, ReportStatus, TaxChange, TaxItem, TaxStatus } from '@/data/seed/adminOperations';
+import { fmtD } from '@/data/domain/admin';
+import type { AppStatus, Application, CaseStatus, DocStatus, ModCase, ModEvent, Outcome, Priority, Report, ReportStatus, TaxChange, TaxItem, TaxStatus } from '@/data/domain/adminOperations';
 
 /* ---------------- state ---------------- */
 export type OpsCtxT = {

@@ -1,0 +1,1865 @@
+[
+  {
+    "industry": "Healthcare",
+    "category": "Nursing",
+    "country": "Bangladesh",
+    "applicantId": "USR-10031",
+    "description": "Brightpath Learning is a Dhaka-based training provider preparing nurses and allied health professionals for licensing and specialty examinations. Content is written and reviewed by registered nurses.",
+    "operating": [
+      "Bangladesh",
+      "India",
+      "Nepal"
+    ],
+    "services": [
+      "Mock examinations",
+      "Readiness assessments",
+      "Bengali-language practice sets"
+    ],
+    "experience": "6 years · 3,400 learners · 12 clinical educators",
+    "targets": [
+      "Healthcare"
+    ],
+    "proposed": [
+      "Critical Care Nursing – Readiness Assessment (Bengali)",
+      "Community Nursing – Practice Question Set"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-12-18",
+        "status": "Pending check",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-12-18",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": null,
+        "status": "Missing",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-12-18",
+        "status": "Pending check",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": false,
+      "registration": false,
+      "contact": false,
+      "website": false,
+      "documents": false,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [
+      {
+        "id": "bn1",
+        "at": "2026-12-18T10:20",
+        "author": "Farida Rahman",
+        "text": "Registration certificate received. Cross-check registration number with RJSC registry before approval."
+      }
+    ],
+    "id": "VAP-SAMPLE-1042",
+    "orgId": "ORG-2004",
+    "submitted": "2026-12-18",
+    "reviewer": null,
+    "status": "Pending review",
+    "priority": "Normal",
+    "deadline": "2026-12-23",
+    "history": [
+      {
+        "id": "VAP-SAMPLE-1042-1",
+        "at": "2026-12-18T10:02",
+        "actor": "Nusrat Jahan",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Brightpath Learning",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Finance & Accounting",
+    "category": "Audit",
+    "country": "Canada",
+    "applicantId": "USR-10022",
+    "description": "Ledgerline prepares accountants and auditors for professional audit and assurance examinations across Canada and the US.",
+    "operating": [
+      "Canada",
+      "United States"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice bundles"
+    ],
+    "experience": "9 years · 11,000 learners",
+    "targets": [
+      "Finance & Accounting"
+    ],
+    "proposed": [
+      "Internal Audit Practitioner – Mock Examination",
+      "Audit & Assurance – 3 Practice Exams Bundle"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-12-15",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-12-15",
+        "status": "Verified",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2026-12-15",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-12-15",
+        "status": "Pending check",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": false,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [
+      {
+        "id": "ln1",
+        "at": "2026-12-16T09:40",
+        "author": "Tomás Herrera",
+        "text": "Ontario registry lookup matches. Waiting on authorization letter review — signatory is a director, looks fine."
+      }
+    ],
+    "id": "VAP-2026-0998",
+    "orgId": "ORG-2005",
+    "submitted": "2026-12-15",
+    "reviewer": "Tomás Herrera",
+    "status": "Under review",
+    "priority": "High",
+    "deadline": "2026-12-22",
+    "history": [
+      {
+        "id": "VAP-2026-0998-3",
+        "at": "2026-12-15T16:05",
+        "actor": "Tomás Herrera",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2026-0998-2",
+        "at": "2026-12-15T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Tomás Herrera as reviewer",
+        "detail": "Priority High · due 2026-12-22"
+      },
+      {
+        "id": "VAP-2026-0998-1",
+        "at": "2026-12-15T10:02",
+        "actor": "Sophie Tremblay",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Ledgerline Finance Institute",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Aviation",
+    "category": "Aircraft Maintenance",
+    "country": "United Arab Emirates",
+    "applicantId": "USR-10025",
+    "description": "SkyBridge runs knowledge-test preparation for aircraft maintenance technicians in the Gulf region.",
+    "operating": [
+      "United Arab Emirates",
+      "Saudi Arabia",
+      "Qatar"
+    ],
+    "services": [
+      "Mock examinations",
+      "Arabic/English question sets"
+    ],
+    "experience": "5 years · 1,800 technicians",
+    "targets": [
+      "Aviation"
+    ],
+    "proposed": [
+      "Aircraft Maintenance – Airframe Module Mock Exam"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-12-09",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-12-09",
+        "status": "Verified",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2026-12-09",
+        "status": "Verified",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-12-09",
+        "status": "Verified",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": true,
+      "industry": true,
+      "profile": true
+    },
+    "notes": [],
+    "id": "VAP-2026-0971",
+    "orgId": "ORG-2006",
+    "submitted": "2026-12-09",
+    "reviewer": "Aisha Karim",
+    "status": "Under review",
+    "priority": "Normal",
+    "deadline": "2026-12-19",
+    "history": [
+      {
+        "id": "VAP-2026-0971-3",
+        "at": "2026-12-09T16:05",
+        "actor": "Aisha Karim",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2026-0971-2",
+        "at": "2026-12-09T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Aisha Karim as reviewer",
+        "detail": "Priority Normal · due 2026-12-19"
+      },
+      {
+        "id": "VAP-2026-0971-1",
+        "at": "2026-12-09T10:02",
+        "actor": "Khalid Al-Mansouri",
+        "kind": "submitted",
+        "text": "submitted the vendor application for SkyBridge Aviation Training",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Information Technology",
+    "category": "Cloud Computing",
+    "country": "India",
+    "applicantId": "USR-10080",
+    "description": "Nimbus Cloud Academy prepares professionals for cloud computing examinations through practice tests written by working practitioners.",
+    "operating": [
+      "India",
+      "Singapore",
+      "United Arab Emirates"
+    ],
+    "services": [
+      "Mock examinations",
+      "Hands-on lab question sets"
+    ],
+    "experience": "3 years · 5,200 learners",
+    "targets": [
+      "Information Technology"
+    ],
+    "proposed": [
+      "Cloud Architecture – Full Simulation",
+      "Cloud DevOps – Practice Bundle"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-12-02",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-12-02",
+        "status": "Verified",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2026-12-02",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-12-02",
+        "status": "Pending check",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": false,
+      "contact": true,
+      "website": false,
+      "documents": false,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [],
+    "id": "VAP-2026-1031",
+    "orgId": "ORG-2015",
+    "submitted": "2026-12-02",
+    "reviewer": "Farida Rahman",
+    "status": "Under review",
+    "priority": "Normal",
+    "deadline": "2026-12-20",
+    "history": [
+      {
+        "id": "VAP-2026-1031-3",
+        "at": "2026-12-02T16:05",
+        "actor": "Farida Rahman",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2026-1031-2",
+        "at": "2026-12-02T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Farida Rahman as reviewer",
+        "detail": "Priority Normal · due 2026-12-20"
+      },
+      {
+        "id": "VAP-2026-1031-1",
+        "at": "2026-12-02T10:02",
+        "actor": "Anil Kapoor",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Nimbus Cloud Academy",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Healthcare",
+    "category": "Nursing",
+    "country": "Philippines",
+    "applicantId": "USR-10081",
+    "description": "CareBridge Nursing Institute prepares professionals for nursing examinations through practice tests written by working practitioners.",
+    "operating": [
+      "Philippines"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Healthcare"
+    ],
+    "proposed": [
+      "Nursing – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-11-24",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-11-24",
+        "status": "Needs replacement",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": null,
+        "status": "Missing",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-11-24",
+        "status": "Pending check",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": false,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [],
+    "id": "VAP-2026-0954",
+    "orgId": "ORG-2016",
+    "submitted": "2026-11-24",
+    "reviewer": "Jonas Weber",
+    "status": "More information required",
+    "priority": "High",
+    "deadline": "2026-12-23",
+    "infoRequest": {
+      "items": [
+        "Signed authorization letter",
+        "Legible tax identification document"
+      ],
+      "due": "2026-12-23",
+      "message": "Please upload a signed authorization letter for the applicant and a clearer copy of your tax identification document."
+    },
+    "history": [
+      {
+        "id": "c-vr",
+        "at": "2026-12-04T08:10",
+        "actor": "Maricel Santos",
+        "kind": "vendor-response",
+        "text": "replied to the information request",
+        "detail": "“We are getting the letter signed by our board chair and will upload it next week.”"
+      },
+      {
+        "id": "c-ir",
+        "at": "2026-11-28T12:30",
+        "actor": "Jonas Weber",
+        "kind": "info-request",
+        "text": "requested more information",
+        "detail": "Authorization letter missing · tax ID unreadable · response due 23 Dec 2026"
+      },
+      {
+        "id": "VAP-2026-0954-3",
+        "at": "2026-11-24T16:05",
+        "actor": "Jonas Weber",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2026-0954-2",
+        "at": "2026-11-24T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Jonas Weber as reviewer",
+        "detail": "Priority High · due 2026-12-23"
+      },
+      {
+        "id": "VAP-2026-0954-1",
+        "at": "2026-11-24T10:02",
+        "actor": "Maricel Santos",
+        "kind": "submitted",
+        "text": "submitted the vendor application for CareBridge Nursing Institute",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Construction",
+    "category": "Site Safety",
+    "country": "South Africa",
+    "applicantId": "USR-10082",
+    "description": "Ironclad Safety Training prepares professionals for site safety examinations through practice tests written by working practitioners.",
+    "operating": [
+      "South Africa"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Construction"
+    ],
+    "proposed": [
+      "Site Safety – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-12-16",
+        "status": "Pending check",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-12-16",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2026-12-16",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-12-16",
+        "status": "Pending check",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": false,
+      "registration": false,
+      "contact": false,
+      "website": false,
+      "documents": false,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [],
+    "id": "VAP-2026-1047",
+    "orgId": "ORG-2017",
+    "submitted": "2026-12-16",
+    "reviewer": null,
+    "status": "Pending review",
+    "priority": "Normal",
+    "deadline": "2026-12-21",
+    "history": [
+      {
+        "id": "VAP-2026-1047-1",
+        "at": "2026-12-16T10:02",
+        "actor": "Thabo Nkosi",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Ironclad Safety Training",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Information Technology",
+    "category": "Data & Analytics",
+    "country": "Germany",
+    "applicantId": "USR-10083",
+    "description": "Vertex Data Labs prepares professionals for data & analytics examinations through practice tests written by working practitioners.",
+    "operating": [
+      "Germany"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Information Technology"
+    ],
+    "proposed": [
+      "Data & Analytics – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-12-17",
+        "status": "Pending check",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-12-17",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2026-12-17",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-12-17",
+        "status": "Pending check",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": false,
+      "registration": false,
+      "contact": false,
+      "website": false,
+      "documents": false,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [
+      {
+        "id": "vn1",
+        "at": "2026-12-17T16:02",
+        "author": "Tomás Herrera",
+        "text": "Applicant asked for an expedited review ahead of a partner launch. Marked urgent; standard checks still apply."
+      }
+    ],
+    "id": "VAP-2026-1049",
+    "orgId": "ORG-2018",
+    "submitted": "2026-12-17",
+    "reviewer": null,
+    "status": "Pending review",
+    "priority": "Urgent",
+    "deadline": "2026-12-19",
+    "history": [
+      {
+        "id": "VAP-2026-1049-1",
+        "at": "2026-12-17T10:02",
+        "actor": "Lena Fischer",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Vertex Data Labs",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Manufacturing",
+    "category": "Quality Management",
+    "country": "Mexico",
+    "applicantId": "USR-10084",
+    "description": "Forge Manufacturing Skills prepares professionals for quality management examinations through practice tests written by working practitioners.",
+    "operating": [
+      "Mexico"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Manufacturing"
+    ],
+    "proposed": [
+      "Quality Management – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-11-30",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-11-30",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2026-11-30",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": null,
+        "status": "Missing",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": false,
+      "contact": true,
+      "website": false,
+      "documents": false,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [],
+    "id": "VAP-2026-0963",
+    "orgId": "ORG-2019",
+    "submitted": "2026-11-30",
+    "reviewer": "Aisha Karim",
+    "status": "More information required",
+    "priority": "Normal",
+    "deadline": "2026-12-19",
+    "infoRequest": {
+      "items": [
+        "Supporting credentials for subject-matter experts"
+      ],
+      "due": "2026-12-19",
+      "message": "Please provide CVs or credentials for the people writing your quality management content."
+    },
+    "history": [
+      {
+        "id": "f-ir",
+        "at": "2026-12-03T10:00",
+        "actor": "Aisha Karim",
+        "kind": "info-request",
+        "text": "requested more information",
+        "detail": "Supporting credentials missing · response due 19 Dec 2026"
+      },
+      {
+        "id": "VAP-2026-0963-3",
+        "at": "2026-11-30T16:05",
+        "actor": "Aisha Karim",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2026-0963-2",
+        "at": "2026-11-30T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Aisha Karim as reviewer",
+        "detail": "Priority Normal · due 2026-12-19"
+      },
+      {
+        "id": "VAP-2026-0963-1",
+        "at": "2026-11-30T10:02",
+        "actor": "Diego Ramírez",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Forge Manufacturing Skills",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Cybersecurity",
+    "category": "Security Operations",
+    "country": "Poland",
+    "applicantId": "USR-10085",
+    "description": "Sentinel Cyber Academy prepares professionals for security operations examinations through practice tests written by working practitioners.",
+    "operating": [
+      "Poland"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Cybersecurity"
+    ],
+    "proposed": [
+      "Security Operations – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-12-05",
+        "status": "Pending check",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-12-05",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2026-12-05",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-12-05",
+        "status": "Pending check",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": true,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [],
+    "id": "VAP-2026-0989",
+    "orgId": "ORG-2020",
+    "submitted": "2026-12-05",
+    "reviewer": "Jonas Weber",
+    "status": "Rejected",
+    "priority": "Normal",
+    "deadline": null,
+    "decided": "2026-12-12",
+    "history": [
+      {
+        "id": "VAP-2026-0989-5",
+        "at": "2026-12-12T14:10",
+        "actor": "Jonas Weber",
+        "kind": "decision",
+        "text": "rejected the application",
+        "detail": "Website and sample content claim an official partnership with a certification body that could not be confirmed."
+      },
+      {
+        "id": "VAP-2026-0989-3",
+        "at": "2026-12-05T16:05",
+        "actor": "Jonas Weber",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2026-0989-2",
+        "at": "2026-12-05T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Jonas Weber as reviewer",
+        "detail": "Priority Normal"
+      },
+      {
+        "id": "VAP-2026-0989-1",
+        "at": "2026-12-05T10:02",
+        "actor": "Marta Kowalczyk",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Sentinel Cyber Academy",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Education",
+    "category": "Teaching Practice",
+    "country": "Kenya",
+    "applicantId": "USR-10086",
+    "description": "EduPath Teacher Prep prepares professionals for teaching practice examinations through practice tests written by working practitioners.",
+    "operating": [
+      "Kenya"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Education"
+    ],
+    "proposed": [
+      "Teaching Practice – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-11-20",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-11-20",
+        "status": "Verified",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2026-11-20",
+        "status": "Verified",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-11-20",
+        "status": "Verified",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": true,
+      "industry": true,
+      "profile": true
+    },
+    "notes": [],
+    "id": "VAP-2026-0941",
+    "orgId": "ORG-2021",
+    "submitted": "2026-11-20",
+    "reviewer": "Farida Rahman",
+    "status": "Approved",
+    "priority": "Normal",
+    "deadline": null,
+    "decided": "2026-12-11",
+    "history": [
+      {
+        "id": "VAP-2026-0941-5",
+        "at": "2026-12-11T11:32",
+        "actor": "Farida Rahman",
+        "kind": "decision",
+        "text": "approved the application",
+        "detail": "Organization moved to Active · vendor workspace enabled"
+      },
+      {
+        "id": "VAP-2026-0941-4",
+        "at": "2026-12-11T11:20",
+        "actor": "Farida Rahman",
+        "kind": "documents",
+        "text": "marked all documents as verified"
+      },
+      {
+        "id": "VAP-2026-0941-3",
+        "at": "2026-11-20T16:05",
+        "actor": "Farida Rahman",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2026-0941-2",
+        "at": "2026-11-20T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Farida Rahman as reviewer",
+        "detail": "Priority Normal"
+      },
+      {
+        "id": "VAP-2026-0941-1",
+        "at": "2026-11-20T10:02",
+        "actor": "Wanjiru Kamau",
+        "kind": "submitted",
+        "text": "submitted the vendor application for EduPath Teacher Prep",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Information Technology",
+    "category": "Cybersecurity",
+    "country": "United Kingdom",
+    "applicantId": "USR-10033",
+    "description": "Rapid Cert Answers prepares professionals for cybersecurity examinations through practice tests written by working practitioners.",
+    "operating": [
+      "United Kingdom"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Information Technology"
+    ],
+    "proposed": [
+      "Cybersecurity – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-11-02",
+        "status": "Needs replacement",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": null,
+        "status": "Missing",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": null,
+        "status": "Missing",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": null,
+        "status": "Missing",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": false,
+      "contact": true,
+      "website": false,
+      "documents": true,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [],
+    "id": "VAP-2026-0912",
+    "orgId": "ORG-2008",
+    "submitted": "2026-11-02",
+    "reviewer": "Farida Rahman",
+    "status": "Rejected",
+    "priority": "High",
+    "deadline": null,
+    "decided": "2026-11-04",
+    "history": [
+      {
+        "id": "VAP-2026-0912-5",
+        "at": "2026-11-04T14:10",
+        "actor": "Farida Rahman",
+        "kind": "decision",
+        "text": "rejected the application",
+        "detail": "Sample content matched leaked live exam items (content policy §3.2)."
+      },
+      {
+        "id": "VAP-2026-0912-3",
+        "at": "2026-11-02T16:05",
+        "actor": "Farida Rahman",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2026-0912-2",
+        "at": "2026-11-02T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Farida Rahman as reviewer",
+        "detail": "Priority High"
+      },
+      {
+        "id": "VAP-2026-0912-1",
+        "at": "2026-11-02T10:02",
+        "actor": "Jason Pike",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Rapid Cert Answers",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Finance & Accounting",
+    "category": "Financial Analysis",
+    "country": "Nigeria",
+    "applicantId": "USR-10087",
+    "description": "Summit Finance Academy prepares professionals for financial analysis examinations through practice tests written by working practitioners.",
+    "operating": [
+      "Nigeria"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Finance & Accounting"
+    ],
+    "proposed": [
+      "Financial Analysis – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-12-14",
+        "status": "Pending check",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-12-14",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2026-12-14",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-12-14",
+        "status": "Pending check",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": false,
+      "registration": false,
+      "contact": false,
+      "website": false,
+      "documents": false,
+      "industry": false,
+      "profile": false
+    },
+    "notes": [],
+    "id": "VAP-2026-1038",
+    "orgId": "ORG-2022",
+    "submitted": "2026-12-14",
+    "reviewer": "Mina Park",
+    "status": "Pending review",
+    "priority": "Normal",
+    "deadline": "2026-12-21",
+    "history": [
+      {
+        "id": "VAP-2026-1038-2",
+        "at": "2026-12-14T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Mina Park as reviewer",
+        "detail": "Priority Normal · due 2026-12-21"
+      },
+      {
+        "id": "VAP-2026-1038-1",
+        "at": "2026-12-14T10:02",
+        "actor": "Chidi Eze",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Summit Finance Academy",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Information Technology",
+    "category": "Cloud Security",
+    "country": "United Kingdom",
+    "applicantId": "USR-10011",
+    "description": "Northwind Certification Co. prepares professionals for cloud security examinations through practice tests written by working practitioners.",
+    "operating": [
+      "United Kingdom"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Information Technology"
+    ],
+    "proposed": [
+      "Cloud Security – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2025-02-11",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2025-02-11",
+        "status": "Verified",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2025-02-11",
+        "status": "Verified",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2025-02-11",
+        "status": "Verified",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": true,
+      "industry": true,
+      "profile": true
+    },
+    "notes": [],
+    "id": "VAP-2001",
+    "orgId": "ORG-2001",
+    "submitted": "2025-02-11",
+    "reviewer": "Tomás Herrera",
+    "status": "Approved",
+    "priority": "Normal",
+    "deadline": null,
+    "decided": "2025-02-11",
+    "history": [
+      {
+        "id": "VAP-2001-3",
+        "at": "2025-02-11T16:05",
+        "actor": "Tomás Herrera",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2001-2",
+        "at": "2025-02-11T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Tomás Herrera as reviewer",
+        "detail": "Priority Normal"
+      },
+      {
+        "id": "VAP-2001-5",
+        "at": "2025-02-11T11:32",
+        "actor": "Tomás Herrera",
+        "kind": "decision",
+        "text": "approved the application",
+        "detail": "Organization moved to Active · vendor workspace enabled"
+      },
+      {
+        "id": "VAP-2001-4",
+        "at": "2025-02-11T11:20",
+        "actor": "Tomás Herrera",
+        "kind": "documents",
+        "text": "marked all documents as verified"
+      },
+      {
+        "id": "VAP-2001-1",
+        "at": "2025-02-11T10:02",
+        "actor": "Oliver Whitfield",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Northwind Certification Co.",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Healthcare",
+    "category": "Nursing",
+    "country": "Singapore",
+    "applicantId": "USR-10014",
+    "description": "Meridian Health Academy prepares professionals for nursing examinations through practice tests written by working practitioners.",
+    "operating": [
+      "Singapore"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Healthcare"
+    ],
+    "proposed": [
+      "Nursing – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2025-04-03",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2025-04-03",
+        "status": "Verified",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2025-04-03",
+        "status": "Verified",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2025-04-03",
+        "status": "Verified",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": true,
+      "industry": true,
+      "profile": true
+    },
+    "notes": [],
+    "id": "VAP-2002",
+    "orgId": "ORG-2002",
+    "submitted": "2025-04-03",
+    "reviewer": "Tomás Herrera",
+    "status": "Approved",
+    "priority": "Normal",
+    "deadline": null,
+    "decided": "2025-04-03",
+    "history": [
+      {
+        "id": "VAP-2002-3",
+        "at": "2025-04-03T16:05",
+        "actor": "Tomás Herrera",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2002-2",
+        "at": "2025-04-03T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Tomás Herrera as reviewer",
+        "detail": "Priority Normal"
+      },
+      {
+        "id": "VAP-2002-5",
+        "at": "2025-04-03T11:32",
+        "actor": "Tomás Herrera",
+        "kind": "decision",
+        "text": "approved the application",
+        "detail": "Organization moved to Active · vendor workspace enabled"
+      },
+      {
+        "id": "VAP-2002-4",
+        "at": "2025-04-03T11:20",
+        "actor": "Tomás Herrera",
+        "kind": "documents",
+        "text": "marked all documents as verified"
+      },
+      {
+        "id": "VAP-2002-1",
+        "at": "2025-04-03T10:02",
+        "actor": "Mei Ling Tan",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Meridian Health Academy",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Engineering",
+    "category": "Structural Engineering",
+    "country": "United States",
+    "applicantId": "USR-10018",
+    "description": "Atlas Engineering Group prepares professionals for structural engineering examinations through practice tests written by working practitioners.",
+    "operating": [
+      "United States"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Engineering"
+    ],
+    "proposed": [
+      "Structural Engineering – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2025-06-21",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2025-06-21",
+        "status": "Verified",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2025-06-21",
+        "status": "Verified",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2025-06-21",
+        "status": "Verified",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": true,
+      "industry": true,
+      "profile": true
+    },
+    "notes": [],
+    "id": "VAP-2003",
+    "orgId": "ORG-2003",
+    "submitted": "2025-06-21",
+    "reviewer": "Tomás Herrera",
+    "status": "Approved",
+    "priority": "Normal",
+    "deadline": null,
+    "decided": "2025-06-21",
+    "history": [
+      {
+        "id": "VAP-2003-3",
+        "at": "2025-06-21T16:05",
+        "actor": "Tomás Herrera",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2003-2",
+        "at": "2025-06-21T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Tomás Herrera as reviewer",
+        "detail": "Priority Normal"
+      },
+      {
+        "id": "VAP-2003-5",
+        "at": "2025-06-21T11:32",
+        "actor": "Tomás Herrera",
+        "kind": "decision",
+        "text": "approved the application",
+        "detail": "Organization moved to Active · vendor workspace enabled"
+      },
+      {
+        "id": "VAP-2003-4",
+        "at": "2025-06-21T11:20",
+        "actor": "Tomás Herrera",
+        "kind": "documents",
+        "text": "marked all documents as verified"
+      },
+      {
+        "id": "VAP-2003-1",
+        "at": "2025-06-21T10:02",
+        "actor": "Hannah Kowalski",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Atlas Engineering Group",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Information Technology",
+    "category": "Data & Analytics",
+    "country": "France",
+    "applicantId": "USR-10027",
+    "description": "Quantia Data School prepares professionals for data & analytics examinations through practice tests written by working practitioners.",
+    "operating": [
+      "France"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Information Technology"
+    ],
+    "proposed": [
+      "Data & Analytics – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2025-09-14",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2025-09-14",
+        "status": "Verified",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2025-09-14",
+        "status": "Verified",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2025-09-14",
+        "status": "Verified",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": true,
+      "industry": true,
+      "profile": true
+    },
+    "notes": [],
+    "id": "VAP-2007",
+    "orgId": "ORG-2007",
+    "submitted": "2025-09-14",
+    "reviewer": "Tomás Herrera",
+    "status": "Approved",
+    "priority": "Normal",
+    "deadline": null,
+    "decided": "2025-09-14",
+    "history": [
+      {
+        "id": "VAP-2007-3",
+        "at": "2025-09-14T16:05",
+        "actor": "Tomás Herrera",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2007-2",
+        "at": "2025-09-14T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Tomás Herrera as reviewer",
+        "detail": "Priority Normal"
+      },
+      {
+        "id": "VAP-2007-5",
+        "at": "2025-09-14T11:32",
+        "actor": "Tomás Herrera",
+        "kind": "decision",
+        "text": "approved the application",
+        "detail": "Organization moved to Active · vendor workspace enabled"
+      },
+      {
+        "id": "VAP-2007-4",
+        "at": "2025-09-14T11:20",
+        "actor": "Tomás Herrera",
+        "kind": "documents",
+        "text": "marked all documents as verified"
+      },
+      {
+        "id": "VAP-2007-1",
+        "at": "2025-09-14T10:02",
+        "actor": "Camille Laurent",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Quantia Data School",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  },
+  {
+    "industry": "Project Management",
+    "category": "Agile Practice",
+    "country": "Australia",
+    "applicantId": "USR-10029",
+    "description": "Cornerstone PM Partners prepares professionals for agile practice examinations through practice tests written by working practitioners.",
+    "operating": [
+      "Australia"
+    ],
+    "services": [
+      "Mock examinations",
+      "Practice question sets"
+    ],
+    "experience": "4 years preparing candidates; 2,100 learners trained",
+    "targets": [
+      "Project Management"
+    ],
+    "proposed": [
+      "Agile Practice – Mock Examination"
+    ],
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2025-11-28",
+        "status": "Verified",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2025-11-28",
+        "status": "Verified",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2025-11-28",
+        "status": "Verified",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2025-11-28",
+        "status": "Verified",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "checklist": {
+      "identity": true,
+      "registration": true,
+      "contact": true,
+      "website": true,
+      "documents": true,
+      "industry": true,
+      "profile": true
+    },
+    "notes": [],
+    "id": "VAP-2009",
+    "orgId": "ORG-2009",
+    "submitted": "2025-11-28",
+    "reviewer": "Tomás Herrera",
+    "status": "Approved",
+    "priority": "Normal",
+    "deadline": null,
+    "decided": "2025-11-28",
+    "history": [
+      {
+        "id": "VAP-2009-3",
+        "at": "2025-11-28T16:05",
+        "actor": "Tomás Herrera",
+        "kind": "status",
+        "text": "started the review",
+        "detail": "Status changed: Pending review → Under review"
+      },
+      {
+        "id": "VAP-2009-2",
+        "at": "2025-11-28T15:40",
+        "actor": "Farida Rahman",
+        "kind": "assigned",
+        "text": "assigned Tomás Herrera as reviewer",
+        "detail": "Priority Normal"
+      },
+      {
+        "id": "VAP-2009-5",
+        "at": "2025-11-28T11:32",
+        "actor": "Tomás Herrera",
+        "kind": "decision",
+        "text": "approved the application",
+        "detail": "Organization moved to Active · vendor workspace enabled"
+      },
+      {
+        "id": "VAP-2009-4",
+        "at": "2025-11-28T11:20",
+        "actor": "Tomás Herrera",
+        "kind": "documents",
+        "text": "marked all documents as verified"
+      },
+      {
+        "id": "VAP-2009-1",
+        "at": "2025-11-28T10:02",
+        "actor": "Liam O’Connor",
+        "kind": "submitted",
+        "text": "submitted the vendor application for Cornerstone PM Partners",
+        "detail": "5-step organization wizard · 4 documents · declarations accepted"
+      }
+    ]
+  }
+]

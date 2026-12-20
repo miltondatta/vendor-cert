@@ -1,0 +1,5 @@
+{
+  "free": "Free navigation — move to any question and change answers until you submit.",
+  "linear": "Sequential — questions appear in order. Once you move on, you can’t go back or change that answer.",
+  "section": "Section-based — move freely within the current section. When you finish a section you can’t return to it."
+}

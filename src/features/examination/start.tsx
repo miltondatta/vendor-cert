@@ -2,10 +2,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, cx } from '@/components/ui';
-import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, sectionsOf, statusOf, vendorOf } from '@/data/seed/candidate';
+import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, sectionsOf, statusOf, vendorOf } from '@/data/domain/candidate';
 import { DList, Disclaimer, MockLabel, PageHead, Panel, useCp } from '@/features/candidate/portal/kit';
 import { NoEntitlement, startBlock, windowState } from '@/features/candidate/portal/exams';
-import { NAV_TEXT, PROD_NOTE, profileByEnt, timeWords, type Profile } from '@/data/seed/examProfiles';
+import { NAV_TEXT, PROD_NOTE, profileByEnt, timeWords, type Profile } from '@/data/domain/examProfiles';
 import { addSec, clockOf, hms, newSession, useEx, type Session } from '@/features/examination/engine';
 
 export const OfficialNote = ({ className }: { className?: string }) => <p className={cx('flex items-start gap-1.5 text-[12px] text-ink-3', className)}><Icon name="info" size={13} className="mt-0.5 shrink-0" />This is a VCS mock examination for practice. It isn’t an official certification exam and doesn’t award a certification.</p>;

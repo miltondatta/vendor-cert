@@ -1,0 +1,23 @@
+[
+  {
+    "id": "single",
+    "label": "Single Mock Examination",
+    "icon": "clipboard",
+    "desc": "One published examination sold on its own — the most common product.",
+    "rule": "Exactly one examination."
+  },
+  {
+    "id": "bundle",
+    "label": "Multiple Examination Bundle",
+    "icon": "layers",
+    "desc": "Two or more published examinations sold together at one price.",
+    "rule": "Two to five examinations, each pinned to its own version."
+  },
+  {
+    "id": "practice",
+    "label": "Practice Package",
+    "icon": "target",
+    "desc": "A practice-mode product built from a practice or untimed examination, for repeated study.",
+    "rule": "One examination of type Practice or Randomized."
+  }
+]

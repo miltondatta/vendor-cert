@@ -1,0 +1,20 @@
+[
+  {
+    "id": "S1",
+    "device": "Chrome on Windows · Rotterdam, NL",
+    "at": "2026-12-18T08:55",
+    "current": true
+  },
+  {
+    "id": "S2",
+    "device": "Safari on iPhone · Rotterdam, NL",
+    "at": "2026-12-17T19:40",
+    "current": false
+  },
+  {
+    "id": "S3",
+    "device": "Edge on Windows · Antwerp, BE",
+    "at": "2026-12-11T09:05",
+    "current": false
+  }
+]

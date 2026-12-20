@@ -1,0 +1,19 @@
+{
+  "amara": [
+    {
+      "id": "INV-S-2026-1201",
+      "at": "2026-12-01",
+      "amount": 9,
+      "period": "Dec 2026",
+      "status": "Paid"
+    },
+    {
+      "id": "INV-S-2026-1101",
+      "at": "2026-11-01",
+      "amount": 9,
+      "period": "Nov 2026",
+      "status": "Paid"
+    }
+  ],
+  "farah": []
+}

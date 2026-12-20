@@ -1,0 +1,138 @@
+[
+  {
+    "id": "A-18",
+    "at": "2026-12-18T09:47",
+    "actor": "Aisha Bello",
+    "text": "started Management Accountant Part 1 – Mock Examination",
+    "icon": "clock",
+    "tone": "info",
+    "kind": "start",
+    "memberId": "CM-1006"
+  },
+  {
+    "id": "A-17",
+    "at": "2026-12-18T08:30",
+    "actor": "Ben Okonkwo",
+    "text": "started Project Delivery Professional – Full Simulation",
+    "icon": "clock",
+    "tone": "info",
+    "kind": "start",
+    "memberId": "CM-1026"
+  },
+  {
+    "id": "A-16",
+    "at": "2026-12-17T21:05",
+    "actor": "Farah Siddiqui",
+    "text": "joined Harbor Logistics Group with her existing VCS account",
+    "icon": "check-circle",
+    "tone": "success",
+    "kind": "join",
+    "memberId": "CM-1004"
+  },
+  {
+    "id": "A-15",
+    "at": "2026-12-17T10:14",
+    "actor": "Lotte Mulder",
+    "text": "assigned Management Accountant Part 1 to Farah Siddiqui (CMP-301)",
+    "icon": "clipboard",
+    "tone": "brand",
+    "kind": "assign",
+    "memberId": "CM-1004"
+  },
+  {
+    "id": "A-14",
+    "at": "2026-12-16T15:30",
+    "actor": "Emma de Wit",
+    "text": "generated the Department Summary Report",
+    "icon": "file",
+    "tone": "neutral",
+    "kind": "report"
+  },
+  {
+    "id": "A-13",
+    "at": "2026-12-15T11:02",
+    "actor": "Marloes Kuipers",
+    "text": "invited Jonas Weber (existing VCS account)",
+    "icon": "mail",
+    "tone": "info",
+    "kind": "invite",
+    "memberId": "CM-1020"
+  },
+  {
+    "id": "A-12",
+    "at": "2026-12-14T16:44",
+    "actor": "Sofia Rossi",
+    "text": "completed Project Delivery Professional – Full Simulation",
+    "icon": "check-circle",
+    "tone": "success",
+    "kind": "complete",
+    "memberId": "CM-1025"
+  },
+  {
+    "id": "A-11",
+    "at": "2026-12-14T09:20",
+    "actor": "Marloes Kuipers",
+    "text": "invited Tom Hendriks",
+    "icon": "mail",
+    "tone": "info",
+    "kind": "invite",
+    "memberId": "CM-1007"
+  },
+  {
+    "id": "A-10",
+    "at": "2026-12-11T13:00",
+    "actor": "Sanne Visser",
+    "text": "completed Management Accountant Part 1 – Mock Examination",
+    "icon": "check-circle",
+    "tone": "success",
+    "kind": "complete",
+    "memberId": "CM-1003"
+  },
+  {
+    "id": "A-09",
+    "at": "2026-12-11T10:00",
+    "actor": "Willem de Groot",
+    "text": "invited Kofi Boateng",
+    "icon": "mail",
+    "tone": "info",
+    "kind": "invite",
+    "memberId": "CM-1015"
+  },
+  {
+    "id": "A-08",
+    "at": "2026-12-09T16:10",
+    "actor": "Lotte Mulder",
+    "text": "purchased 5 × AML Specialist – Practice Exam (CO-ORD-7152, payment pending)",
+    "icon": "cart",
+    "tone": "warning",
+    "kind": "purchase"
+  },
+  {
+    "id": "A-07",
+    "at": "2026-12-03T17:25",
+    "actor": "Joost Jansen",
+    "text": "completed Management Accountant Part 1 – Mock Examination",
+    "icon": "check-circle",
+    "tone": "success",
+    "kind": "complete",
+    "memberId": "CM-1005"
+  },
+  {
+    "id": "A-06",
+    "at": "2026-11-22T09:00",
+    "actor": "Ravi Menon",
+    "text": "assigned Project Delivery Professional to 3 employees",
+    "icon": "clipboard",
+    "tone": "brand",
+    "kind": "assign"
+  },
+  {
+    "id": "A-05",
+    "at": "2026-11-20T11:48",
+    "actor": "Pieter de Vries",
+    "text": "purchased 8 × Project Delivery Professional – Full Simulation (CO-ORD-7139)",
+    "icon": "cart",
+    "tone": "brand",
+    "kind": "purchase"
+  }
+]

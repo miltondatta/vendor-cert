@@ -1,5 +1,5 @@
 # src/data/repositories/
 
-Planned: in-browser read/write access to demo data, wrapping the demo store keys (products, entitlements, orders, assignments, exam profiles, listings). No API or database.
+Repository interfaces and their browser implementations: `Repository<T>`, `DocumentRepository<T>`, `BaseRepository`, `JsonSeedRepository`, `PersistentRepository`, `BrowserPersistenceAdapter` / `MemoryPersistenceAdapter`, `ViteJsonSeedSource` and `createRepositoryFactory`. All asynchronous and storage-independent, so an API- or database-backed implementation can replace them later. No API or database today.
 
-Not populated yet. Today the workspaces read and write demo data through `useKeep` (`src/app/unified/embed.tsx`) and `src/services/demoStore.ts`; the cross-module flows are in `src/services/bridge.ts`.
+See `docs/DATA_ARCHITECTURE.md` §4.

@@ -6,9 +6,9 @@ import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Field, Modal, Pagination, SearchField, Select, Textarea, cx, focusRing } from '@/components/ui';
 import { AdminHeader, DL, LoadError, NoResults, OrgLogo, Panel, TableSkeleton, orgById, useAdmin, useLoading } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, HBarList, SERIES } from '@/features/admin/core/charts';
-import { ADMIN } from '@/data/seed/admin';
+import { ADMIN } from '@/data/domain/admin';
 import { ModuleTabs, SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
-import { ADJUSTMENTS, CURS, FIN_VENDORS, IN_FLIGHT, MONTHS, TODAY, TXNS, finVendor, fxUsd, monthLabel, money, productById, round2, settlementOf, vendorLedger, type Payout, type PayoutStatus, type Settlement } from '@/data/seed/platformFinance';
+import { ADJUSTMENTS, CURS, FIN_VENDORS, IN_FLIGHT, MONTHS, TODAY, TXNS, finVendor, fxUsd, monthLabel, money, productById, round2, settlementOf, vendorLedger, type Payout, type PayoutStatus, type Settlement } from '@/data/domain/platformFinance';
 import { CurrencySelect, Money, PAYOUT_ICON, PAYOUT_TONE, PERIODS, PROTO, PayoutBadge, PeriodSelect, ReportPreview, SampleBadge, payoutDone, payoutUsd, toRep, useFin, useFinNav, type PeriodKey, type ReportDoc } from '@/features/admin/finance/kit';
 import { fmtDT } from '@/features/admin/finance/finance';
 

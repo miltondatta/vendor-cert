@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Harbor Logistics Group",
+    "email": "learning@harbor-logistics.example",
+    "type": "Corporate",
+    "country": "Netherlands",
+    "billing": "Harbor Logistics Group BV · Rotterdam, Netherlands · VAT NL•••••••B01"
+  },
+  {
+    "name": "Kestrel Hospitals",
+    "email": "education@kestrel-hospitals.example",
+    "type": "Corporate",
+    "country": "United Kingdom",
+    "billing": "Kestrel Hospitals Trust · Leeds, United Kingdom · VAT GB•••••••42"
+  },
+  {
+    "name": "Lumen Analytics Ltd",
+    "email": "people@lumen-analytics.example",
+    "type": "Corporate",
+    "country": "Ireland",
+    "billing": "Lumen Analytics Limited · Dublin, Ireland · VAT IE•••••••8W"
+  }
+]

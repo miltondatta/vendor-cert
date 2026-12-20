@@ -4,7 +4,7 @@ import { Component, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Badge, Button, cx, focusRing } from '@/components/ui';
 import { BrandMark } from '@/layouts/AppShell';
-import { ROLES, WS_ICON, WS_LABEL, personOf, type RoleEntry, type WsId } from '@/data/seed/personas';
+import { ROLES, WS_ICON, WS_LABEL, personOf, type RoleEntry, type WsId } from '@/data/domain/personas';
 import { JOURNEYS } from '@/app/journeys';
 
 export function Landing({ onRole, onJourney, onMarket }: { onRole: (key: string) => void; onJourney: (id: string) => void; onMarket: () => void }) {

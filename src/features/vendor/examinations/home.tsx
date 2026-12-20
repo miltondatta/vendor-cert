@@ -6,9 +6,9 @@ import { ConfirmDialog, DL, NoResults, TableSkeleton } from '@/features/admin/co
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { KpiTile, SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
 import { OrgSwitcherV, PageHead, Panel, SampleTag, VLoadError, fmtDT, useLoading } from '@/features/vendor/organization/kit';
-import { taxName } from '@/data/seed/vendorIdentity';
-import { qtype } from '@/data/seed/vendorQuestions';
-import { TODAY, EVAL_METHODS, EXAM_TYPES, ecur, elive, evalMethod, examType, newConfig, pname, type EStatus, type Exam, type ExamType } from '@/data/seed/vendorExaminations';
+import { taxName } from '@/data/domain/vendorIdentity';
+import { qtype } from '@/data/domain/vendorQuestions';
+import { TODAY, EVAL_METHODS, EXAM_TYPES, ecur, elive, evalMethod, examType, newConfig, pname, type EStatus, type Exam, type ExamType } from '@/data/domain/vendorExaminations';
 import { EBadge, EVer, ETypeTag, EmTabs, EM_TABS, Disclaimer, GuardBtn, PROTO_E, blocking, fmtD, fmtMin, taxLine, totals, useEm, validate, verOf, vtext } from '@/features/vendor/examinations/kit';
 
 export const fsel = cx('h-10 max-w-full min-w-0 rounded-control border border-line bg-surface px-2 text-[14px] cursor-pointer', focusRing);

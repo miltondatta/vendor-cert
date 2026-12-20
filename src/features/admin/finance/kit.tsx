@@ -4,7 +4,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, DatePicker, Field, KpiCard, Modal, Select, Textarea, cx, focusRing, type Tone } from '@/components/ui';
 import { useAdmin } from '@/features/admin/core/kit';
-import { ADJUSTMENTS, CURS, MONTHS, REPORT_RATE, RATE_NOTE, TODAY, fxUsd, isCaptured, money, round2, subsUsd, type AuditEvent, type CommissionRule, type Cur, type Payout, type PayoutStatus, type Plan, type Refund, type RefundStatus, type RuleScope, type RuleStatus, type TxStatus, type Txn } from '@/data/seed/platformFinance';
+import { ADJUSTMENTS, CURS, MONTHS, REPORT_RATE, RATE_NOTE, TODAY, fxUsd, isCaptured, money, round2, subsUsd, type AuditEvent, type CommissionRule, type Cur, type Payout, type PayoutStatus, type Plan, type Refund, type RefundStatus, type RuleScope, type RuleStatus, type TxStatus, type Txn } from '@/data/domain/platformFinance';
 
 /* ---------------- context ---------------- */
 export type Settings = Record<string, unknown>;

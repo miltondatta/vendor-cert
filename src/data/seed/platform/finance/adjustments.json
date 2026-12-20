@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ADJ-0031",
+    "vendorId": "ORG-2001",
+    "amount": 25,
+    "currency": "GBP",
+    "reason": "Goodwill credit — marketplace listing outage 14–15 Aug",
+    "at": "2026-08-16T12:00",
+    "by": "Farida Rahman",
+    "payoutMonth": "2026-08"
+  },
+  {
+    "id": "ADJ-0034",
+    "vendorId": "ORG-2003",
+    "amount": -18,
+    "currency": "USD",
+    "reason": "Correction — vendor earnings recorded twice on a corporate order",
+    "at": "2026-09-22T09:40",
+    "by": "Jonas Weber",
+    "payoutMonth": "2026-09"
+  },
+  {
+    "id": "ADJ-0038",
+    "vendorId": "ORG-2002",
+    "amount": 40,
+    "currency": "USD",
+    "reason": "Platform co-funding of the Q4 nursing campaign discount",
+    "at": "2026-11-05T15:10",
+    "by": "Tomás Herrera",
+    "payoutMonth": "2026-11"
+  },
+  {
+    "id": "ADJ-0041",
+    "vendorId": "ORG-2009",
+    "amount": -12.4,
+    "currency": "USD",
+    "reason": "Commission adjustment — corrected rate on a disputed corporate order",
+    "at": "2026-12-08T10:25",
+    "by": "Farida Rahman",
+    "payoutMonth": "2026-12"
+  }
+]

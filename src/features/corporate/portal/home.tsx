@@ -4,10 +4,10 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { GroupedBars, HBarList, SERIES } from '@/features/admin/core/charts';
 import { ChartCard } from '@/features/admin/core/charts';
-import { ACTS0, CORP_INDUSTRIES, KNOWN_ACCOUNTS, ORG_SIZES, ORG_TYPES, TODAY, fmtD, monthLabel, nameOf, productOf, vendorOf, type OrgInfo } from '@/data/seed/corporate';
+import { ACTS0, CORP_INDUSTRIES, KNOWN_ACCOUNTS, ORG_SIZES, ORG_TYPES, TODAY, fmtD, monthLabel, nameOf, productOf, vendorOf, type OrgInfo } from '@/data/domain/corporate';
 import { assignStats, avg, domainPerf, inventory, memberStats, monthly, scopedAssignments, type Scope } from '@/features/corporate/portal/calc';
 import { AssignBadge, Bar, DList, Field2, Kpi, Panel, PageHead, Person, PrivacyNote, Steps, ago, inputCls, useCo, useLoading, usePerm } from '@/features/corporate/portal/kit';
-import { ORGS0 } from '@/data/seed/admin';
+import { ORGS0 } from '@/data/domain/admin';
 
 /* ======================= 1–4 · Corporate registration ======================= */
 const STEPS = ['Account', 'Organization', 'Administrator', 'Terms', 'Review'];

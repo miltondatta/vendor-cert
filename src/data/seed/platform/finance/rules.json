@@ -1,0 +1,209 @@
+[
+  {
+    "id": "CR-001",
+    "name": "Global platform default",
+    "desc": "Default commission on every marketplace sale when no industry or vendor rule applies.",
+    "scope": "Global",
+    "type": "Percentage",
+    "rate": 20,
+    "productTypes": [],
+    "from": "2025-01-01",
+    "to": null,
+    "priority": 300,
+    "status": "Active",
+    "history": [
+      {
+        "at": "2024-12-02T10:00",
+        "by": "Farida Rahman",
+        "text": "Created rule",
+        "after": "20% · from 01 Jan 2025"
+      }
+    ]
+  },
+  {
+    "id": "CR-002",
+    "name": "Marketplace launch promotion",
+    "desc": "Reduced global rate for the first quarter after launch.",
+    "scope": "Global",
+    "type": "Percentage",
+    "rate": 15,
+    "productTypes": [],
+    "from": "2025-01-01",
+    "to": "2025-03-31",
+    "priority": 290,
+    "status": "Inactive",
+    "history": [
+      {
+        "at": "2024-12-02T10:05",
+        "by": "Farida Rahman",
+        "text": "Created rule",
+        "after": "15% · 01 Jan – 31 Mar 2025"
+      },
+      {
+        "at": "2025-04-01T00:00",
+        "by": "System",
+        "text": "Expired at end date",
+        "before": "Active",
+        "after": "Inactive"
+      }
+    ]
+  },
+  {
+    "id": "CR-003",
+    "name": "Healthcare sector rate",
+    "desc": "Lower rate to grow clinical readiness content.",
+    "scope": "Industry",
+    "industry": "Healthcare",
+    "type": "Percentage",
+    "rate": 15,
+    "productTypes": [],
+    "from": "2025-06-01",
+    "to": null,
+    "priority": 200,
+    "status": "Active",
+    "history": [
+      {
+        "at": "2025-05-20T14:12",
+        "by": "Tomás Herrera",
+        "text": "Created rule",
+        "after": "15% · from 01 Jun 2025"
+      }
+    ]
+  },
+  {
+    "id": "CR-004",
+    "name": "Information Technology tiered rate",
+    "desc": "Tiered by unit price (USD equivalent): premium simulations carry a lower rate.",
+    "scope": "Industry",
+    "industry": "Information Technology",
+    "type": "Tiered",
+    "tiers": [
+      {
+        "from": 0,
+        "to": 50,
+        "rate": 22
+      },
+      {
+        "from": 50,
+        "to": 150,
+        "rate": 18
+      },
+      {
+        "from": 150,
+        "to": null,
+        "rate": 15
+      }
+    ],
+    "productTypes": [],
+    "from": "2026-03-01",
+    "to": null,
+    "priority": 210,
+    "status": "Active",
+    "history": [
+      {
+        "at": "2026-02-10T09:30",
+        "by": "Farida Rahman",
+        "text": "Created rule",
+        "after": "22% / 18% / 15% · from 01 Mar 2026"
+      },
+      {
+        "at": "2026-02-24T11:02",
+        "by": "Jonas Weber",
+        "text": "Updated top tier",
+        "before": "≥ USD 150: 16%",
+        "after": "≥ USD 150: 15%"
+      }
+    ]
+  },
+  {
+    "id": "CR-005",
+    "name": "Northwind partner rate",
+    "desc": "Negotiated vendor rate under the 2026 partner agreement.",
+    "scope": "Vendor",
+    "vendorId": "ORG-2001",
+    "type": "Percentage",
+    "rate": 12,
+    "productTypes": [],
+    "from": "2026-01-01",
+    "to": null,
+    "priority": 100,
+    "status": "Active",
+    "history": [
+      {
+        "at": "2025-12-15T16:40",
+        "by": "Farida Rahman",
+        "text": "Created rule",
+        "after": "12% · from 01 Jan 2026"
+      }
+    ]
+  },
+  {
+    "id": "CR-006",
+    "name": "Cornerstone fixed fee",
+    "desc": "Fixed platform fee per unit under the 2027 agreement.",
+    "scope": "Vendor",
+    "vendorId": "ORG-2009",
+    "type": "Fixed",
+    "fixedUsd": 4.5,
+    "productTypes": [],
+    "from": "2027-01-01",
+    "to": null,
+    "priority": 110,
+    "status": "Scheduled",
+    "history": [
+      {
+        "at": "2026-12-09T13:20",
+        "by": "Tomás Herrera",
+        "text": "Created rule",
+        "after": "USD 4.50 per unit · from 01 Jan 2027"
+      }
+    ]
+  },
+  {
+    "id": "CR-007",
+    "name": "Engineering sector rate",
+    "desc": "Standard engineering and construction rate.",
+    "scope": "Industry",
+    "industry": "Engineering",
+    "type": "Percentage",
+    "rate": 18,
+    "productTypes": [],
+    "from": "2025-01-01",
+    "to": null,
+    "priority": 220,
+    "status": "Active",
+    "history": [
+      {
+        "at": "2024-12-02T10:10",
+        "by": "Farida Rahman",
+        "text": "Created rule",
+        "after": "18% · from 01 Jan 2025"
+      }
+    ]
+  },
+  {
+    "id": "CR-008",
+    "name": "Engineering winter promotion",
+    "desc": "Seasonal rate on mock examinations and readiness assessments.",
+    "scope": "Industry",
+    "industry": "Engineering",
+    "type": "Percentage",
+    "rate": 16,
+    "productTypes": [
+      "Mock examination",
+      "Readiness assessment"
+    ],
+    "from": "2026-12-01",
+    "to": "2027-02-28",
+    "priority": 215,
+    "status": "Active",
+    "history": [
+      {
+        "at": "2026-11-25T10:45",
+        "by": "Aisha Karim",
+        "text": "Created rule",
+        "after": "16% · 01 Dec 2026 – 28 Feb 2027"
+      }
+    ]
+  }
+]

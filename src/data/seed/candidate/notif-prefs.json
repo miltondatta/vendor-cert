@@ -1,0 +1,52 @@
+[
+  {
+    "key": "exam",
+    "label": "Exam reminders",
+    "desc": "Scheduled mock exams and expiring access",
+    "email": true,
+    "inApp": true
+  },
+  {
+    "key": "study",
+    "label": "Study session reminders",
+    "desc": "Before planned study sessions",
+    "email": false,
+    "inApp": true
+  },
+  {
+    "key": "purchase",
+    "label": "Purchase confirmations",
+    "desc": "Orders, receipts and refunds",
+    "email": true,
+    "inApp": true,
+    "locked": true
+  },
+  {
+    "key": "results",
+    "label": "Result notifications",
+    "desc": "When a result or report is ready",
+    "email": true,
+    "inApp": true
+  },
+  {
+    "key": "sub",
+    "label": "Subscription notifications",
+    "desc": "Renewals and plan changes",
+    "email": true,
+    "inApp": true
+  },
+  {
+    "key": "reco",
+    "label": "Product recommendations",
+    "desc": "Exams that match your goals",
+    "email": false,
+    "inApp": true
+  },
+  {
+    "key": "news",
+    "label": "Platform announcements",
+    "desc": "New features and policy updates",
+    "email": false,
+    "inApp": false
+  }
+]

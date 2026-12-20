@@ -6,8 +6,8 @@ import { ConfirmDialog, DL, TableSkeleton, NoResults, TabStrip } from '@/feature
 import { ChartCard, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { KpiTile, SortTh, cmp, Timeline, type Sort, type TimelineItem } from '@/features/admin/operations/kit';
 import { OrgSwitcherV, PageHead, Panel, SampleTag, VLoadError, fmtD, fmtDT, useLoading, nameOf } from '@/features/vendor/organization/kit';
-import { TAX, taxChildren, taxName } from '@/data/seed/vendorIdentity';
-import { QTYPES, QSTATUSES, TODAY, addDays, cur, examById, personName, qtype, type Bank, type Difficulty, type QStatus } from '@/data/seed/vendorQuestions';
+import { TAX, taxChildren, taxName } from '@/data/domain/vendorIdentity';
+import { QTYPES, QSTATUSES, TODAY, addDays, cur, examById, personName, qtype, type Bank, type Difficulty, type QStatus } from '@/data/domain/vendorQuestions';
 import { BANK_TABS, PROTO_Q, QBadge, QmTabs, useQm } from '@/features/vendor/questions/kit';
 import { QuestionTable } from '@/features/vendor/questions/questions';
 

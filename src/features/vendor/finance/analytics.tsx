@@ -8,8 +8,8 @@ import { DL } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { PageHead, Panel, SampleTag, fmtD } from '@/features/vendor/organization/kit';
 import { FSel } from '@/features/vendor/examinations/home';
-import { money } from '@/data/seed/platformFinance';
-import { CURS, EXAM_PERF, REGION, bucketLabel, customersOf, defaultGran, figs, inRange, isCaptured, pct, prevRange, prodOf, prodsOf, r2, series, sline, sum, type Gran, type Txn } from '@/data/seed/vendorFinance';
+import { money } from '@/data/domain/platformFinance';
+import { CURS, EXAM_PERF, REGION, bucketLabel, customersOf, defaultGran, figs, inRange, isCaptured, pct, prevRange, prodOf, prodsOf, r2, series, sline, sum, type Gran, type Txn } from '@/data/domain/vendorFinance';
 import { CurrencyNote, FGate, FKpi, NoFinanceData, PeriodBar, Spark, useFa } from '@/features/vendor/finance/kit';
 import { GRAN_LABEL } from '@/features/vendor/finance/finance';
 

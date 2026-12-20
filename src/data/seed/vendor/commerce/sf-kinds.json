@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "header",
+    "label": "Header",
+    "icon": "layout",
+    "desc": "Logo, organization name and navigation.",
+    "required": true
+  },
+  {
+    "kind": "hero",
+    "label": "Hero banner",
+    "icon": "sparkle",
+    "desc": "Headline, short introduction and a call to action."
+  },
+  {
+    "kind": "about",
+    "label": "About the vendor",
+    "icon": "building",
+    "desc": "Who you are and how you write your examinations."
+  },
+  {
+    "kind": "featured",
+    "label": "Featured products",
+    "icon": "star",
+    "desc": "Up to four published products you choose."
+  },
+  {
+    "kind": "categories",
+    "label": "Product categories",
+    "icon": "grid",
+    "desc": "Category chips that filter your catalogue."
+  },
+  {
+    "kind": "certs",
+    "label": "Certifications & specializations",
+    "icon": "award",
+    "desc": "The certification areas you prepare candidates for."
+  },
+  {
+    "kind": "testimonials",
+    "label": "Testimonials",
+    "icon": "message",
+    "desc": "Candidate quotes you have permission to use."
+  },
+  {
+    "kind": "contact",
+    "label": "Contact information",
+    "icon": "mail",
+    "desc": "Support email, phone and hours."
+  },
+  {
+    "kind": "footer",
+    "label": "Footer",
+    "icon": "layout",
+    "desc": "Footer text and the required VCS disclosures.",
+    "required": true
+  }
+]

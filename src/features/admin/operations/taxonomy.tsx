@@ -5,10 +5,10 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, Field, Menu, Modal, Pagination, RadioGroup, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { AdminHeader, ConfirmDialog, LoadError, NoResults, Panel, TableSkeleton, useAdmin, useLoading } from '@/features/admin/core/kit';
-import { ADMIN, fmtD } from '@/data/seed/admin';
+import { ADMIN, fmtD } from '@/data/domain/admin';
 import { HBarList } from '@/features/admin/core/charts';
 import { KpiTile, ModuleTabs, PROTO_NOTE, SortTh, TaxStatusBadge, cmp, useOps, useOpsNav, type Sort } from '@/features/admin/operations/kit';
-import { KIND_LABEL, KIND_PLURAL, REVIEWERS, type TaxChange, type TaxItem, type TaxKind } from '@/data/seed/adminOperations';
+import { KIND_LABEL, KIND_PLURAL, REVIEWERS, type TaxChange, type TaxItem, type TaxKind } from '@/data/domain/adminOperations';
 
 type View = 'home' | 'industries' | 'categories' | 'subcategories' | 'domains' | 'explorer' | 'history';
 const KIND_ICON: Record<TaxKind, IconName> = { industry: 'building', category: 'folder', subcategory: 'layers', domain: 'target' };

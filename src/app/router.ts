@@ -2,7 +2,7 @@
    Each workspace keeps the typed route object its milestone host already uses; this file only maps those objects to readable
    URLs and back, so browser back/forward, refresh and direct links work. No server routes exist. */
 import { useEffect, useState } from 'react';
-import type { WsId } from '@/data/seed/personas';
+import type { WsId } from '@/data/domain/personas';
 
 type R = Record<string, unknown>;
 /** [path pattern, route template]. ':x' segments fill route field x; remaining route fields travel in the query string. */

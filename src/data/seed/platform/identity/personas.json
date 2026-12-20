@@ -1,0 +1,27 @@
+[
+  {
+    "id": "candidate",
+    "label": "Candidate only",
+    "hint": "No organization memberships"
+  },
+  {
+    "id": "vendor1",
+    "label": "Vendor member (1 org)",
+    "hint": "One active vendor membership"
+  },
+  {
+    "id": "corporate1",
+    "label": "Corporate member (1 org)",
+    "hint": "One active corporate membership"
+  },
+  {
+    "id": "multi",
+    "label": "Multiple memberships",
+    "hint": "2 vendor · 2 corporate · 2 invitations"
+  },
+  {
+    "id": "admin",
+    "label": "Platform administrator",
+    "hint": "Admin role · MFA required by policy"
+  }
+]

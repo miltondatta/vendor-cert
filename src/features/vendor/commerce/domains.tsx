@@ -8,7 +8,7 @@ import { KpiTile, Timeline } from '@/features/admin/operations/kit';
 import { PageHead, Panel, fmtD, fmtDT, useLoading } from '@/features/vendor/organization/kit';
 import { FSel } from '@/features/vendor/examinations/home';
 import { GuardBtn } from '@/features/vendor/examinations/kit';
-import { DEFAULT_URL, EDGE, EDGE_IP, NOW, TODAY, type DEvent, type DStatus, type DnsRecord, type Domain } from '@/data/seed/vendorCommerce';
+import { DEFAULT_URL, EDGE, EDGE_IP, NOW, TODAY, type DEvent, type DStatus, type DnsRecord, type Domain } from '@/data/domain/vendorCommerce';
 import { DBadge, PROTO_M, SimNote, WlOff, WlTabs, useMk } from '@/features/vendor/commerce/kit';
 
 const D_EV: Record<DEvent['kind'], { icon: 'plus' | 'edit' | 'refresh' | 'check-circle' | 'lock' | 'globe' | 'trash' | 'x-circle' | 'star'; tone: 'brand' | 'neutral' | 'info' | 'success' | 'warning' | 'error' }> = {

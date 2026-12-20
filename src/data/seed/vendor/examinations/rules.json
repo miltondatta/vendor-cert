@@ -1,0 +1,13 @@
+{
+  "duration": 90,
+  "navigation": "free",
+  "prevNext": true,
+  "markReview": true,
+  "changeAnswers": true,
+  "randQ": false,
+  "randOpts": true,
+  "sectionInstr": true,
+  "showMarks": true,
+  "timer": true,
+  "autoSubmit": true
+}

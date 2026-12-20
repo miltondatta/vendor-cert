@@ -1,0 +1,39 @@
+[
+  {
+    "id": "S-1",
+    "admin": "Farida Rahman",
+    "role": "Platform Admin",
+    "device": "Chrome · Windows",
+    "ip": "203.0.113.••",
+    "location": "Dhaka, BD",
+    "started": "2026-12-18T09:42",
+    "current": true
+  },
+  {
+    "id": "S-2",
+    "admin": "Tomás Herrera",
+    "role": "Platform Admin",
+    "device": "Safari · macOS",
+    "ip": "203.0.113.••",
+    "location": "Madrid, ES",
+    "started": "2026-12-18T08:15"
+  },
+  {
+    "id": "S-3",
+    "admin": "Aisha Karim",
+    "role": "Finance reviewer",
+    "device": "Edge · Windows",
+    "ip": "198.51.100.••",
+    "location": "Lagos, NG",
+    "started": "2026-12-18T07:58"
+  },
+  {
+    "id": "S-4",
+    "admin": "Jonas Weber",
+    "role": "Finance reviewer",
+    "device": "Firefox · Linux",
+    "ip": "198.51.100.••",
+    "location": "Berlin, DE",
+    "started": "2026-12-17T22:10"
+  }
+]

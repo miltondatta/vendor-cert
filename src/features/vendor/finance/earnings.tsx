@@ -8,9 +8,9 @@ import { ChartCard, GroupedBars, SERIES } from '@/features/admin/core/charts';
 import { SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
 import { PageHead, Panel, SampleTag, fmtD, fmtDT } from '@/features/vendor/organization/kit';
 import { FSel } from '@/features/vendor/examinations/home';
-import { money } from '@/data/seed/platformFinance';
-import { ADJUSTMENTS } from '@/data/seed/platformFinance';
-import { ILLUSTRATION, balances, basisOf, bucketLabel, bucketOf, buckets, defaultGran, figs, inRange, isCaptured, oline, prodOf, prodsOf, r2, ruleById, rulesFor, sline, sum, type Gran, type Txn } from '@/data/seed/vendorFinance';
+import { money } from '@/data/domain/platformFinance';
+import { ADJUSTMENTS } from '@/data/domain/platformFinance';
+import { ILLUSTRATION, balances, basisOf, bucketLabel, bucketOf, buckets, defaultGran, figs, inRange, isCaptured, oline, prodOf, prodsOf, r2, ruleById, rulesFor, sline, sum, type Gran, type Txn } from '@/data/domain/vendorFinance';
 import { Breakdown, CurrencyNote, ExportModal, FGate, FKpi, NoFinanceData, PeriodBar, useFa } from '@/features/vendor/finance/kit';
 import { GRAN_LABEL } from '@/features/vendor/finance/finance';
 

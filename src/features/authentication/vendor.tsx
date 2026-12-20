@@ -3,8 +3,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Field, Modal, Select, Spinner, Stepper, TextInput, Textarea, cx, focusRing } from '@/components/ui';
-import { TAXONOMY } from '@/data/seed/marketplace';
-import { CONTENT_LANGS, COUNTRIES, EMPTY_DRAFT, ME, SAMPLE_DRAFT as SAMPLE, ORG_SIZES, ORG_TYPES, maskEmail, type Membership, type VendorDraft } from '@/data/seed/authentication';
+import { TAXONOMY } from '@/data/domain/marketplace';
+import { CONTENT_LANGS, COUNTRIES, EMPTY_DRAFT, ME, SAMPLE_DRAFT as SAMPLE, ORG_SIZES, ORG_TYPES, maskEmail, type Membership, type VendorDraft } from '@/data/domain/authentication';
 import { AccountShell, AuthSuccess, JourneySteps, OrgLogo, ProtoPanel, Seg, VENDOR_JOURNEY, useAuth } from '@/features/authentication/kit';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Modal, SearchField, Select, Skeleton, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, DL, NoResults, StatStrip, TabStrip, TableSkeleton } from '@/features/admin/core/kit';
 import { SortTh, cmp, type Sort } from '@/features/admin/operations/kit';
-import { PERMS, PLATFORM_ONLY, TODAY, fullName, type Role, type RoleEvent } from '@/data/seed/vendorIdentity';
+import { PERMS, PLATFORM_ONLY, TODAY, fullName, type Role, type RoleEvent } from '@/data/domain/vendorIdentity';
 import { CATS, Guarded, LEVEL_STYLE, LevelChip, MemberBadge, NoPermission, PageHead, Panel, PROTO, RoleTag, SuspendedNote, VLoadError, fmtD, fmtDT, levelOf, nameOf, permDiff, useLoading, useOrg, type Level } from '@/features/vendor/organization/kit';
 import { ChangeSummary, LastOwnerDialog, TransferDialog, useGuard } from '@/features/vendor/organization/team';
 

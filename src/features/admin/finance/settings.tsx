@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, MultiSelect, Pagination, RadioGroup, SearchField, Select, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
 import { AdminHeader, ConfirmDialog, DL, LoadError, NoResults, TableSkeleton, useAdmin, useLoading } from '@/features/admin/core/kit';
 import { ModuleTabs, SortTh, cmp, type Sort } from '@/features/admin/operations/kit';
-import { ADMIN_SESSIONS, TODAY, money, type AuditEvent, type Plan } from '@/data/seed/platformFinance';
+import { ADMIN_SESSIONS, TODAY, money, type AuditEvent, type Plan } from '@/data/domain/platformFinance';
 import { ChangeReview, PERIODS, PROTO, ReportPreview, Section, useFin, useFinNav, type Change, type FinSection, type PeriodKey, type ReportDoc } from '@/features/admin/finance/kit';
 import { fmtDT } from '@/features/admin/finance/finance';
 

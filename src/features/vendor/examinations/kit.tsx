@@ -4,10 +4,10 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Tooltip, cx, focusRing, type Tone } from '@/components/ui';
 import { TabStrip } from '@/features/admin/core/kit';
 import { NoPermission, PageHead, fmtD, useOrg } from '@/features/vendor/organization/kit';
-import { taxName } from '@/data/seed/vendorIdentity';
-import { liveVersion, type Difficulty, type Question } from '@/data/seed/vendorQuestions';
+import { taxName } from '@/data/domain/vendorIdentity';
+import { liveVersion, type Difficulty, type Question } from '@/data/domain/vendorQuestions';
 import { useQm } from '@/features/vendor/questions/kit';
-import { NOW, READINESS_DISCLAIMER, TODAY, ecur, elive, examType, pname, type Config, type EAct, type EReview, type EStatus, type EVStatus, type Exam } from '@/data/seed/vendorExaminations';
+import { NOW, READINESS_DISCLAIMER, TODAY, ecur, elive, examType, pname, type Config, type EAct, type EReview, type EStatus, type EVStatus, type Exam } from '@/data/domain/vendorExaminations';
 
 export type EmCtxT = { exams: Exam[]; setExams: (f: (e: Exam[]) => Exam[]) => void; eact: EAct[]; logE: (a: Omit<EAct, 'id' | 'at' | 'orgId' | 'who'>) => void };
 export const EmCtx = createContext<EmCtxT | null>(null);

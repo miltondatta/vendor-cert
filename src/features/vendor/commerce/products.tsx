@@ -7,13 +7,13 @@ import { ConfirmDialog, DL, NoResults, TableSkeleton } from '@/features/admin/co
 import { ChartCard, GroupedBars, HBarList, SERIES } from '@/features/admin/core/charts';
 import { KpiTile, SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
 import { PageHead, Panel, SampleTag, VLoadError, fmtD, fmtDT, useLoading } from '@/features/vendor/organization/kit';
-import { TAX, taxName, taxChildren } from '@/data/seed/vendorIdentity';
+import { TAX, taxName, taxChildren } from '@/data/domain/vendorIdentity';
 import { FSel } from '@/features/vendor/examinations/home';
 import { GuardBtn, fmtMin } from '@/features/vendor/examinations/kit';
 import { EBadge } from '@/features/vendor/examinations/kit';
-import { examType, type Exam } from '@/data/seed/vendorExaminations';
-import { money } from '@/data/seed/platformFinance';
-import { COVERS, CURRENCIES, LSTATUSES, PROD_TYPES, PSTATUSES, P_TREND, TODAY, promoStatus, prodType, type ExamRef, type LEvent, type MAct, type PStatus, type Product, type ProdType } from '@/data/seed/vendorCommerce';
+import { examType, type Exam } from '@/data/domain/vendorExaminations';
+import { money } from '@/data/domain/platformFinance';
+import { COVERS, CURRENCIES, LSTATUSES, PROD_TYPES, PSTATUSES, P_TREND, TODAY, promoStatus, prodType, type ExamRef, type LEvent, type MAct, type PStatus, type Product, type ProdType } from '@/data/domain/vendorCommerce';
 import { CheckList, Cover, ExamStateBadge, LBadge, MarketCard, MarketDetail, MkTabs, PBadge, PROTO_M, TypeTag, blockers, eligibleExams, examInfo, fmtM, liveOf, listPrice, pricingErrors, productChecks, pstatus, useMk, warns } from '@/features/vendor/commerce/kit';
 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)];

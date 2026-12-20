@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, IconButton, Menu, Skeleton, Tooltip, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
 import { HelpMenu, NotificationsButton, Sidebar, type NavGroup, type Notif } from '@/layouts/AppShell';
-import { CROLES, fmtD, nameOf, roleOf, type Act, type Assignment, type Audit, type COrder, type Campaign, type Dept, type Member, type OrgInfo, type Perm, type RoleId, type Unit, type UStatus, type AStatus, type CStatus, type MStatus } from '@/data/seed/corporate';
+import { CROLES, fmtD, nameOf, roleOf, type Act, type Assignment, type Audit, type COrder, type Campaign, type Dept, type Member, type OrgInfo, type Perm, type RoleId, type Unit, type UStatus, type AStatus, type CStatus, type MStatus } from '@/data/domain/corporate';
 
 export type KRoute = { page: string; id?: string; tab?: string; step?: number; dialog?: string; filter?: Record<string, string> };
 export type DataMode = 'ready' | 'loading' | 'empty' | 'error';

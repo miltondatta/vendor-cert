@@ -1,7 +1,7 @@
 /* VCS Interactive Prototype · end-to-end demonstration journeys.
    Each step names the prototype persona (role entry) and the screen to open; the reviewer performs the action on that screen.
    Steps without a screen change keep the current page. All workflows are simulated in the browser. */
-import { FARAH_ENT } from '@/data/seed/corporate';
+import { FARAH_ENT } from '@/data/domain/corporate';
 import { demo } from '@/services/demoStore';
 
 export type JStep = { title: string; hint: string; role?: string; url?: string | (() => string) };

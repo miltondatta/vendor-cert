@@ -5,7 +5,7 @@ import { Alert, Badge, Button, EmptyState, Field, Select, Tabs, cx, focusRing } 
 import { AdminHeader, LoadError, Panel, TableSkeleton, orgById, useAdmin, useLoading } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { ModuleTabs } from '@/features/admin/operations/kit';
-import { CURS, FIN_VENDORS, MONTHS, TXNS, isCaptured, monthLabel, money, productById, round2, settlementOf, vendorLedger, type Cur } from '@/data/seed/platformFinance';
+import { CURS, FIN_VENDORS, MONTHS, TXNS, isCaptured, monthLabel, money, productById, round2, settlementOf, vendorLedger, type Cur } from '@/data/domain/platformFinance';
 import { CurrencySelect, Money, PERIODS, PeriodSelect, RateNote, ReportPreview, SampleBadge, agg, payoutDone, toRep, useFin, useFinNav, type PeriodKey, type ReportDoc } from '@/features/admin/finance/kit';
 
 type View = 'home' | 'revenue' | 'vendors' | 'commission' | 'payouts';

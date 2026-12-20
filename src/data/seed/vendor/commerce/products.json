@@ -1,0 +1,2084 @@
+[
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "A full-length, timed mock across three cloud security domains. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "cloud security",
+      "mock exam",
+      "CSA"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Three domains, section-based",
+      "Domain-level results",
+      "Answer explanations",
+      "3 attempts · 90-day access"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1001",
+        "at": "2026-11-14T09:00",
+        "from": 29,
+        "to": 34,
+        "currency": "USD",
+        "by": "Oliver Whitfield",
+        "reason": "Exam v2 adds a third domain and section timing.",
+        "effective": "2026-11-14",
+        "kind": "base"
+      },
+      {
+        "id": "PH-1000",
+        "at": "2026-09-10T10:00",
+        "from": null,
+        "to": 29,
+        "currency": "USD",
+        "by": "Oliver Whitfield",
+        "reason": "Launch price.",
+        "effective": "2026-09-10",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1006",
+        "at": "2026-12-02T10:15",
+        "kind": "promotion",
+        "by": "Elena Petrova",
+        "text": "added to promotion PROMO-201 Winter Exam Prep"
+      },
+      {
+        "id": "PE-1005",
+        "at": "2026-11-14T09:05",
+        "kind": "exam",
+        "by": "Oliver Whitfield",
+        "text": "moved to EX-NW-01 v2 (new product version, listing re-reviewed)"
+      },
+      {
+        "id": "PE-1004",
+        "at": "2026-11-14T09:00",
+        "kind": "price",
+        "by": "Oliver Whitfield",
+        "text": "changed the price from USD 29.00 to USD 34.00"
+      },
+      {
+        "id": "PE-1003",
+        "at": "2026-09-14T08:00",
+        "kind": "published",
+        "by": "Oliver Whitfield",
+        "text": "published the marketplace listing"
+      },
+      {
+        "id": "PE-1002",
+        "at": "2026-09-13T16:20",
+        "kind": "approved",
+        "by": "VCS Marketplace Review",
+        "text": "approved the listing"
+      },
+      {
+        "id": "PE-1001",
+        "at": "2026-09-10T10:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the product from EX-NW-01 v1"
+      }
+    ],
+    "id": "PRD-NW-001",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Full Mock Examination",
+    "short": "A full-length, timed mock across three cloud security domains.",
+    "image": "cover-shield",
+    "type": "single",
+    "exams": [
+      {
+        "examId": "EX-NW-01",
+        "v": 2
+      }
+    ],
+    "certId": "c-csa",
+    "featured": true,
+    "created": "2026-09-10",
+    "updated": "2026-12-02",
+    "pricing": {
+      "free": false,
+      "base": 34,
+      "currency": "USD",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Cloud Security Associate – Full Mock Examination",
+      "short": "A full-length, timed mock across three cloud security domains.",
+      "detail": "A full-length, timed mock across three cloud security domains. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-shield"
+      ],
+      "highlights": [
+        "Three domains, section-based",
+        "Domain-level results",
+        "Answer explanations",
+        "3 attempts · 90-day access"
+      ],
+      "features": [
+        "Section-based, 2 h 10 min",
+        "Answer explanations after submission",
+        "Results by domain",
+        "Three attempts within 90 days"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "cloud security",
+        "CSA-200 practice",
+        "mock exam",
+        "IAM"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": true,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1006",
+          "at": "2026-11-15T10:20",
+          "kind": "published",
+          "by": "Oliver Whitfield"
+        },
+        {
+          "id": "LE-1005",
+          "at": "2026-11-15T09:40",
+          "kind": "approved",
+          "by": "Grace Liu (VCS)",
+          "note": "Listing updated for exam v2 — approved."
+        },
+        {
+          "id": "LE-1004",
+          "at": "2026-11-14T09:10",
+          "kind": "submitted",
+          "by": "Oliver Whitfield",
+          "note": "Updated for examination v2."
+        },
+        {
+          "id": "LE-1003",
+          "at": "2026-09-14T08:00",
+          "kind": "published",
+          "by": "Oliver Whitfield"
+        },
+        {
+          "id": "LE-1002",
+          "at": "2026-09-13T16:20",
+          "kind": "approved",
+          "by": "Grace Liu (VCS)"
+        },
+        {
+          "id": "LE-1001",
+          "at": "2026-09-11T11:00",
+          "kind": "submitted",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 2,
+      "status": "Published",
+      "submitted": "2026-11-14",
+      "reviewer": "VCS Marketplace Review · Grace Liu",
+      "reviewed": "2026-11-15",
+      "published": "2026-11-15"
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "The full mock examination plus an untimed practice exam, at one price. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "bundle",
+      "cloud security"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "2 examinations",
+      "Timed mock + untimed practice",
+      "Progress across attempts"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1010",
+        "at": "2026-10-18T14:00",
+        "from": null,
+        "to": 79,
+        "currency": "USD",
+        "by": "Oliver Whitfield",
+        "reason": "Launch price (bundle saving vs separate purchase).",
+        "effective": "2026-10-18",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1013",
+        "at": "2026-12-02T10:15",
+        "kind": "promotion",
+        "by": "Elena Petrova",
+        "text": "added to promotion PROMO-201 Winter Exam Prep"
+      },
+      {
+        "id": "PE-1012",
+        "at": "2026-10-20T09:00",
+        "kind": "published",
+        "by": "Oliver Whitfield",
+        "text": "published the marketplace listing"
+      },
+      {
+        "id": "PE-1011",
+        "at": "2026-10-18T14:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the bundle from EX-NW-01 v2 and EX-NW-02 v1"
+      }
+    ],
+    "id": "PRD-NW-002",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Mock & Practice Bundle",
+    "short": "The full mock examination plus an untimed practice exam, at one price.",
+    "image": "cover-layers",
+    "type": "bundle",
+    "exams": [
+      {
+        "examId": "EX-NW-01",
+        "v": 2
+      },
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2026-10-18",
+    "updated": "2026-12-02",
+    "pricing": {
+      "free": false,
+      "base": 79,
+      "currency": "USD",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Cloud Security Associate – Mock & Practice Bundle",
+      "short": "The full mock examination plus an untimed practice exam, at one price.",
+      "detail": "The full mock examination plus an untimed practice exam, at one price. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-layers"
+      ],
+      "highlights": [
+        "2 examinations",
+        "Timed mock + untimed practice",
+        "Progress across attempts"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "bundle",
+        "cloud security practice"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": true,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1012",
+          "at": "2026-10-20T09:00",
+          "kind": "published",
+          "by": "Oliver Whitfield"
+        },
+        {
+          "id": "LE-1011",
+          "at": "2026-10-19T15:00",
+          "kind": "approved",
+          "by": "Grace Liu (VCS)"
+        },
+        {
+          "id": "LE-1010",
+          "at": "2026-10-18T14:20",
+          "kind": "submitted",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 1,
+      "status": "Published",
+      "submitted": "2026-10-18",
+      "reviewer": "VCS Marketplace Review · Grace Liu",
+      "reviewed": "2026-10-19",
+      "published": "2026-10-20"
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Beginner",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "Untimed practice with explanations after each answer. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "practice"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1021",
+        "at": "2026-10-09T00:00",
+        "from": 16.15,
+        "to": 19,
+        "currency": "EUR",
+        "by": "System",
+        "reason": "Launch-week discount PROMO-204 ended.",
+        "effective": "2026-10-09",
+        "kind": "sale"
+      },
+      {
+        "id": "PH-1020",
+        "at": "2026-09-28T12:00",
+        "from": null,
+        "to": 19,
+        "currency": "EUR",
+        "by": "Elena Petrova",
+        "reason": "Launch price for EU candidates.",
+        "effective": "2026-09-28",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1022",
+        "at": "2026-12-02T10:15",
+        "kind": "promotion",
+        "by": "Elena Petrova",
+        "text": "added to promotion PROMO-201 Winter Exam Prep"
+      },
+      {
+        "id": "PE-1021",
+        "at": "2026-10-01T08:00",
+        "kind": "published",
+        "by": "Oliver Whitfield",
+        "text": "published the marketplace listing"
+      },
+      {
+        "id": "PE-1020",
+        "at": "2026-09-28T12:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the product from EX-NW-02 v1"
+      }
+    ],
+    "id": "PRD-NW-003",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Practice Exam 2",
+    "short": "Untimed practice with explanations after each answer.",
+    "image": "cover-key",
+    "type": "practice",
+    "exams": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2026-09-28",
+    "updated": "2026-12-02",
+    "pricing": {
+      "free": false,
+      "base": 19,
+      "currency": "EUR",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Cloud Security Associate – Practice Exam 2",
+      "short": "Untimed practice with explanations after each answer.",
+      "detail": "Untimed practice with explanations after each answer. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-key"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Untimed practice",
+        "Explanation after each answer",
+        "Unlimited attempts within 90 days"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "cloud security"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": true,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1022",
+          "at": "2026-10-01T08:00",
+          "kind": "published",
+          "by": "Oliver Whitfield"
+        },
+        {
+          "id": "LE-1021",
+          "at": "2026-09-30T13:00",
+          "kind": "approved",
+          "by": "Omar Haddad (VCS)"
+        },
+        {
+          "id": "LE-1020",
+          "at": "2026-09-28T12:30",
+          "kind": "submitted",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 1,
+      "status": "Published",
+      "submitted": "2026-09-28",
+      "reviewer": "VCS Marketplace Review · Omar Haddad",
+      "reviewed": "2026-09-30",
+      "published": "2026-10-01"
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Beginner",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "A fifteen-minute identity and access practice set — free. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "iam",
+      "free"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1030",
+        "at": "2026-12-12T09:00",
+        "from": null,
+        "to": 0,
+        "currency": "USD",
+        "by": "Oliver Whitfield",
+        "reason": "Free lead-in product.",
+        "effective": "2026-12-12",
+        "kind": "free"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1031",
+        "at": "2026-12-15T16:00",
+        "kind": "submitted",
+        "by": "Oliver Whitfield",
+        "text": "submitted the listing for marketplace review"
+      },
+      {
+        "id": "PE-1030",
+        "at": "2026-12-12T09:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the product from EX-NW-06 v1 (scheduled from 10 Jan 2027)"
+      }
+    ],
+    "id": "PRD-NW-004",
+    "orgId": "ORG-2001",
+    "name": "Identity & Access – Quick Practice",
+    "short": "A fifteen-minute identity and access practice set — free.",
+    "image": "cover-lock",
+    "type": "practice",
+    "exams": [
+      {
+        "examId": "EX-NW-06",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2026-12-12",
+    "updated": "2026-12-15",
+    "pricing": {
+      "free": true,
+      "base": 0,
+      "currency": "USD",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Identity & Access – Quick Practice",
+      "short": "A fifteen-minute identity and access practice set — free.",
+      "detail": "A fifteen-minute identity and access practice set — free. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-lock"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "15-minute practice",
+        "Free with a VCS account"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "cloud security"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": false,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1031",
+          "at": "2026-12-16T09:30",
+          "kind": "review",
+          "by": "Grace Liu (VCS)",
+          "note": "Review started."
+        },
+        {
+          "id": "LE-1030",
+          "at": "2026-12-15T16:00",
+          "kind": "submitted",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 1,
+      "status": "Under Review",
+      "submitted": "2026-12-15",
+      "reviewer": "VCS Marketplace Review · Grace Liu"
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "The original two-domain mock, kept for candidates who bought it in 2025. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "legacy"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1040",
+        "at": "2025-11-02T10:00",
+        "from": null,
+        "to": 29,
+        "currency": "GBP",
+        "by": "Oliver Whitfield",
+        "reason": "Launch price.",
+        "effective": "2025-11-02",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1042",
+        "at": "2026-11-14T09:30",
+        "kind": "unpublished",
+        "by": "Oliver Whitfield",
+        "text": "unpublished the listing — EX-NW-01 v1 was superseded by v2"
+      },
+      {
+        "id": "PE-1041",
+        "at": "2025-11-06T09:00",
+        "kind": "published",
+        "by": "Oliver Whitfield",
+        "text": "published the marketplace listing"
+      },
+      {
+        "id": "PE-1040",
+        "at": "2025-11-02T10:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the product from EX-NW-01 v1"
+      }
+    ],
+    "id": "PRD-NW-005",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Exam Day Simulation (2025 edition)",
+    "short": "The original two-domain mock, kept for candidates who bought it in 2025.",
+    "image": "cover-server",
+    "type": "single",
+    "exams": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2025-11-02",
+    "updated": "2026-11-14",
+    "pricing": {
+      "free": false,
+      "base": 29,
+      "currency": "GBP",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Cloud Security Associate – Exam Day Simulation (2025 edition)",
+      "short": "The original two-domain mock, kept for candidates who bought it in 2025.",
+      "detail": "The original two-domain mock, kept for candidates who bought it in 2025. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-server"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "cloud security"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": true,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1042",
+          "at": "2026-11-14T09:30",
+          "kind": "unpublished",
+          "by": "Oliver Whitfield",
+          "note": "Superseded by PRD-NW-001 on exam v2. Past purchasers keep access."
+        },
+        {
+          "id": "LE-1041",
+          "at": "2025-11-06T09:00",
+          "kind": "published",
+          "by": "Oliver Whitfield"
+        },
+        {
+          "id": "LE-1040",
+          "at": "2025-11-05T11:00",
+          "kind": "approved",
+          "by": "Omar Haddad (VCS)"
+        }
+      ],
+      "version": 1,
+      "status": "Unpublished",
+      "submitted": "2025-11-03",
+      "reviewer": "VCS Marketplace Review · Omar Haddad",
+      "reviewed": "2025-11-05",
+      "published": "2025-11-06"
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "A focused practice pack for the weekend before your exam. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "practice",
+      "sprint"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1050",
+        "at": "2026-12-14T15:00",
+        "from": null,
+        "to": 24,
+        "currency": "USD",
+        "by": "Oliver Whitfield",
+        "reason": "Draft price.",
+        "effective": "2026-12-14",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1051",
+        "at": "2026-12-17T11:00",
+        "kind": "price",
+        "by": "Elena Petrova",
+        "text": "set a discounted price of USD 30.00 (higher than the base price)"
+      },
+      {
+        "id": "PE-1050",
+        "at": "2026-12-14T15:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the product from EX-NW-02 v1"
+      }
+    ],
+    "id": "PRD-NW-006",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Weekend Sprint Pack",
+    "short": "A focused practice pack for the weekend before your exam.",
+    "image": "cover-target",
+    "type": "practice",
+    "exams": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2026-12-14",
+    "updated": "2026-12-17",
+    "pricing": {
+      "free": false,
+      "base": 24,
+      "currency": "USD",
+      "sale": 30,
+      "saleFrom": "2026-12-20",
+      "saleTo": "2026-12-31",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Cloud Security Associate – Weekend Sprint Pack",
+      "short": "A focused practice pack for the weekend before your exam.",
+      "detail": "A focused practice pack for the weekend before your exam. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-target"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "cloud security"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": false,
+        "claims": false,
+        "affiliation": false,
+        "images": false,
+        "price": false,
+        "exam": false,
+        "faq": false,
+        "lang": false
+      },
+      "events": [
+        {
+          "id": "LE-1050",
+          "at": "2026-12-14T15:00",
+          "kind": "created",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 1,
+      "status": "Draft"
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-cc",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "Shared responsibility, audit evidence and data residency. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "compliance"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1060",
+        "at": "2026-12-09T10:00",
+        "from": null,
+        "to": 29,
+        "currency": "GBP",
+        "by": "Oliver Whitfield",
+        "reason": "Draft price.",
+        "effective": "2026-12-09",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1060",
+        "at": "2026-12-09T10:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created a draft for EX-NW-05 v1 (approved, not yet published)"
+      }
+    ],
+    "id": "PRD-NW-007",
+    "orgId": "ORG-2001",
+    "name": "Cloud Compliance Practitioner – Mock Exam",
+    "short": "Shared responsibility, audit evidence and data residency.",
+    "image": "cover-badge",
+    "type": "single",
+    "exams": [
+      {
+        "examId": "EX-NW-05",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2026-12-09",
+    "updated": "2026-12-09",
+    "pricing": {
+      "free": false,
+      "base": 29,
+      "currency": "GBP",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Cloud Compliance Practitioner – Mock Exam",
+      "short": "Shared responsibility, audit evidence and data residency.",
+      "detail": "Shared responsibility, audit evidence and data residency. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-badge"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "cloud security"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": false,
+        "claims": false,
+        "affiliation": false,
+        "images": false,
+        "price": false,
+        "exam": false,
+        "faq": false,
+        "lang": false
+      },
+      "events": [
+        {
+          "id": "LE-1060",
+          "at": "2026-12-09T10:00",
+          "kind": "created",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 1,
+      "status": "Draft"
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-net",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": true,
+    "createdBy": "Oliver Whitfield",
+    "desc": "Retired final examination from the 2019 programme. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "legacy"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1070",
+        "at": "2019-06-01T09:00",
+        "from": null,
+        "to": 25,
+        "currency": "GBP",
+        "by": "Oliver Whitfield",
+        "reason": "Launch price.",
+        "effective": "2019-06-01",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1072",
+        "at": "2024-03-01T09:00",
+        "kind": "archived",
+        "by": "Oliver Whitfield",
+        "text": "archived the product"
+      },
+      {
+        "id": "PE-1071",
+        "at": "2024-02-28T09:00",
+        "kind": "unpublished",
+        "by": "Oliver Whitfield",
+        "text": "unpublished the listing"
+      },
+      {
+        "id": "PE-1070",
+        "at": "2019-06-01T09:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the product"
+      }
+    ],
+    "id": "PRD-NW-008",
+    "orgId": "ORG-2001",
+    "name": "Network Security Final – 2019 Programme",
+    "short": "Retired final examination from the 2019 programme.",
+    "image": "cover-server",
+    "type": "single",
+    "exams": [
+      {
+        "examId": "EX-NW-08",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2019-06-01",
+    "updated": "2024-03-01",
+    "pricing": {
+      "free": false,
+      "base": 25,
+      "currency": "GBP",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Network Security Final – 2019 Programme",
+      "short": "Retired final examination from the 2019 programme.",
+      "detail": "Retired final examination from the 2019 programme. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-server"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "cloud security"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": true,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1071",
+          "at": "2024-02-28T09:00",
+          "kind": "unpublished",
+          "by": "Oliver Whitfield",
+          "note": "Programme retired."
+        }
+      ],
+      "version": 1,
+      "status": "Unpublished",
+      "published": "2019-06-03"
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "The full mock plus a quick identity practice set. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "bundle",
+      "zero trust"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1080",
+        "at": "2026-12-05T12:00",
+        "from": null,
+        "to": 45,
+        "currency": "USD",
+        "by": "Oliver Whitfield",
+        "reason": "Draft price.",
+        "effective": "2026-12-05",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1082",
+        "at": "2026-12-16T14:00",
+        "kind": "updated",
+        "by": "VCS Marketplace Review",
+        "text": "requested changes to the listing"
+      },
+      {
+        "id": "PE-1081",
+        "at": "2026-12-10T09:00",
+        "kind": "submitted",
+        "by": "Oliver Whitfield",
+        "text": "submitted the listing for review"
+      },
+      {
+        "id": "PE-1080",
+        "at": "2026-12-05T12:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the bundle"
+      }
+    ],
+    "id": "PRD-NW-009",
+    "orgId": "ORG-2001",
+    "name": "Zero Trust Starter Bundle",
+    "short": "The full mock plus a quick identity practice set.",
+    "image": "cover-thirdparty",
+    "type": "bundle",
+    "exams": [
+      {
+        "examId": "EX-NW-01",
+        "v": 2
+      },
+      {
+        "examId": "EX-NW-06",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2026-12-05",
+    "updated": "2026-12-16",
+    "pricing": {
+      "free": false,
+      "base": 45,
+      "currency": "USD",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Zero Trust Starter Bundle",
+      "short": "The full mock plus a quick identity practice set.",
+      "detail": "The full mock plus a quick identity practice set. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-thirdparty"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [],
+      "keywords": [
+        "cloud security"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": false,
+        "price": true,
+        "exam": true,
+        "faq": false,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1082",
+          "at": "2026-12-16T14:00",
+          "kind": "changes",
+          "by": "Omar Haddad (VCS)",
+          "note": "Third-party logo in the cover image; FAQ missing refund information."
+        },
+        {
+          "id": "LE-1081",
+          "at": "2026-12-12T10:00",
+          "kind": "review",
+          "by": "Omar Haddad (VCS)",
+          "note": "Review started."
+        },
+        {
+          "id": "LE-1080",
+          "at": "2026-12-10T09:00",
+          "kind": "submitted",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 1,
+      "status": "Changes Requested",
+      "submitted": "2026-12-10",
+      "reviewer": "VCS Marketplace Review · Omar Haddad",
+      "reviewed": "2026-12-16",
+      "feedback": "The cover image shows the Sample Cloud Security Council logo, and the FAQ has no refund or access information. Replace the image with your own artwork and add support details, then resubmit."
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "Pass first time, guaranteed — the real exam questions you will see. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "practice"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1090",
+        "at": "2026-11-20T12:00",
+        "from": null,
+        "to": 39,
+        "currency": "USD",
+        "by": "Oliver Whitfield",
+        "reason": "Draft price.",
+        "effective": "2026-11-20",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1091",
+        "at": "2026-11-27T11:00",
+        "kind": "updated",
+        "by": "VCS Marketplace Review",
+        "text": "rejected the listing"
+      },
+      {
+        "id": "PE-1090",
+        "at": "2026-11-20T12:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the product"
+      }
+    ],
+    "id": "PRD-NW-010",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Guaranteed Pass Pack",
+    "short": "Pass first time, guaranteed — the real exam questions you will see.",
+    "image": "cover-key",
+    "type": "practice",
+    "exams": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2026-11-20",
+    "updated": "2026-11-27",
+    "pricing": {
+      "free": false,
+      "base": 39,
+      "currency": "USD",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Cloud Security Associate – Guaranteed Pass Pack",
+      "short": "Pass first time, guaranteed — the real exam questions you will see.",
+      "detail": "Pass first time, guaranteed — the real exam questions you will see. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-key"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "cloud security"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": false,
+        "claims": false,
+        "affiliation": false,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": true,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1091",
+          "at": "2026-11-27T11:00",
+          "kind": "rejected",
+          "by": "Grace Liu (VCS)",
+          "note": "Guaranteed-pass claim and implied official exam content."
+        },
+        {
+          "id": "LE-1090",
+          "at": "2026-11-21T09:00",
+          "kind": "submitted",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 1,
+      "status": "Rejected",
+      "submitted": "2026-11-21",
+      "reviewer": "VCS Marketplace Review · Grace Liu",
+      "reviewed": "2026-11-27",
+      "feedback": "The listing promises a guaranteed pass and claims to contain the real examination questions. VCS products are independent practice material and can’t imply official content or guaranteed results. Create a new listing with accurate claims."
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "A second full-length mock for the final week of preparation. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "mock exam"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1100",
+        "at": "2026-12-08T10:00",
+        "from": null,
+        "to": 27,
+        "currency": "GBP",
+        "by": "Oliver Whitfield",
+        "reason": "Launch price for UK candidates.",
+        "effective": "2026-12-08",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1102",
+        "at": "2026-12-17T15:00",
+        "kind": "approved",
+        "by": "VCS Marketplace Review",
+        "text": "approved the listing — ready to publish"
+      },
+      {
+        "id": "PE-1101",
+        "at": "2026-12-09T09:00",
+        "kind": "submitted",
+        "by": "Oliver Whitfield",
+        "text": "submitted the listing for review"
+      },
+      {
+        "id": "PE-1100",
+        "at": "2026-12-08T10:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the product from EX-NW-01 v2"
+      }
+    ],
+    "id": "PRD-NW-011",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Final Review Mock",
+    "short": "A second full-length mock for the final week of preparation.",
+    "image": "cover-shield",
+    "type": "single",
+    "exams": [
+      {
+        "examId": "EX-NW-01",
+        "v": 2
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2026-12-08",
+    "updated": "2026-12-17",
+    "pricing": {
+      "free": false,
+      "base": 27,
+      "currency": "GBP",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Cloud Security Associate – Final Review Mock",
+      "short": "A second full-length mock for the final week of preparation.",
+      "detail": "A second full-length mock for the final week of preparation. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-shield"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "final review",
+        "cloud security mock"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": true,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1102",
+          "at": "2026-12-17T15:00",
+          "kind": "approved",
+          "by": "Grace Liu (VCS)",
+          "note": "Approved. You can publish when ready."
+        },
+        {
+          "id": "LE-1101",
+          "at": "2026-12-12T10:00",
+          "kind": "review",
+          "by": "Grace Liu (VCS)",
+          "note": "Review started."
+        },
+        {
+          "id": "LE-1100",
+          "at": "2026-12-09T09:00",
+          "kind": "submitted",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 1,
+      "status": "Approved",
+      "submitted": "2026-12-09",
+      "reviewer": "VCS Marketplace Review · Grace Liu",
+      "reviewed": "2026-12-17"
+    }
+  },
+  {
+    "industry": "it",
+    "category": "it-cloud",
+    "domain": "d-iam",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Oliver Whitfield",
+    "desc": "Practice Exam 2 with a team-oriented description for corporate buyers. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "practice",
+      "teams"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-1110",
+        "at": "2026-12-11T10:00",
+        "from": null,
+        "to": 22,
+        "currency": "GBP",
+        "by": "Oliver Whitfield",
+        "reason": "Draft price.",
+        "effective": "2026-12-11",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-1111",
+        "at": "2026-12-11T10:00",
+        "kind": "submitted",
+        "by": "Oliver Whitfield",
+        "text": "submitted the listing for review"
+      },
+      {
+        "id": "PE-1110",
+        "at": "2026-12-11T09:00",
+        "kind": "created",
+        "by": "Oliver Whitfield",
+        "text": "created the product from EX-NW-02 v1"
+      }
+    ],
+    "id": "PRD-NW-012",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Practice Exam 2 (Team Edition)",
+    "short": "Practice Exam 2 with a team-oriented description for corporate buyers.",
+    "image": "cover-layers",
+    "type": "practice",
+    "exams": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ],
+    "certId": "c-csa",
+    "created": "2026-12-11",
+    "updated": "2026-12-11",
+    "pricing": {
+      "free": false,
+      "base": 22,
+      "currency": "GBP",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "signed-in",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Cloud Security Associate – Practice Exam 2 (Team Edition)",
+      "short": "Practice Exam 2 with a team-oriented description for corporate buyers.",
+      "detail": "Practice Exam 2 with a team-oriented description for corporate buyers. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-layers"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "cloud security"
+      ],
+      "category": "it-cloud-sec",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": true,
+        "lang": true
+      },
+      "events": [
+        {
+          "id": "LE-1110",
+          "at": "2026-12-11T10:00",
+          "kind": "submitted",
+          "by": "Oliver Whitfield"
+        }
+      ],
+      "version": 1,
+      "status": "Submitted",
+      "submitted": "2026-12-11"
+    }
+  },
+  {
+    "industry": "eng",
+    "category": "e-struct",
+    "domain": "",
+    "lang": "English",
+    "difficulty": "Intermediate",
+    "archived": false,
+    "createdBy": "Hannah Kowalski",
+    "desc": "Practice examination on beams, supports and materials. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+    "tags": [
+      "structural"
+    ],
+    "outcomes": [
+      "Identify gaps across the exam domains",
+      "Practise under realistic conditions",
+      "Review explanations for every answer"
+    ],
+    "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+    "highlights": [
+      "Detailed answer explanations",
+      "Domain-level results"
+    ],
+    "priceHistory": [
+      {
+        "id": "PH-2000",
+        "at": "2026-06-03T10:00",
+        "from": null,
+        "to": 39,
+        "currency": "USD",
+        "by": "Hannah Kowalski",
+        "reason": "Launch price.",
+        "effective": "2026-06-03",
+        "kind": "base"
+      }
+    ],
+    "events": [
+      {
+        "id": "PE-2001",
+        "at": "2026-06-05T09:00",
+        "kind": "published",
+        "by": "Hannah Kowalski",
+        "text": "published the marketplace listing"
+      },
+      {
+        "id": "PE-2000",
+        "at": "2026-06-03T10:00",
+        "kind": "created",
+        "by": "Hannah Kowalski",
+        "text": "created the product from EX-AT-01 v1"
+      }
+    ],
+    "id": "PRD-AT-001",
+    "orgId": "ORG-2003",
+    "name": "Structural Engineering – Practice Examination",
+    "short": "Practice examination on beams, supports and materials.",
+    "image": "cover-badge",
+    "type": "practice",
+    "exams": [
+      {
+        "examId": "EX-AT-01",
+        "v": 1
+      }
+    ],
+    "certId": "c-sef",
+    "created": "2026-06-03",
+    "updated": "2026-06-05",
+    "pricing": {
+      "free": false,
+      "base": 39,
+      "currency": "USD",
+      "sale": null,
+      "saleFrom": "",
+      "saleTo": "",
+      "tax": "exclusive",
+      "validFrom": "2026-01-01",
+      "validTo": "",
+      "visibility": "public",
+      "showCompare": true
+    },
+    "listing": {
+      "title": "Structural Engineering – Practice Examination",
+      "short": "Practice examination on beams, supports and materials.",
+      "detail": "Practice examination on beams, supports and materials. Written by working cloud architects at Northwind Certification Co. Independent practice material — not affiliated with any certification body.",
+      "images": [
+        "cover-badge"
+      ],
+      "highlights": [
+        "Detailed answer explanations",
+        "Domain-level results"
+      ],
+      "features": [
+        "Timed, full-length simulation",
+        "Answer explanations after submission",
+        "Results by domain"
+      ],
+      "outcomes": [
+        "Identify gaps across the exam domains",
+        "Practise under realistic conditions",
+        "Review explanations for every answer"
+      ],
+      "audience": "Cloud and security professionals preparing for an associate-level cloud security certification.",
+      "faq": [
+        {
+          "q": "How long do I have access?",
+          "a": "You can start the examination any time within 90 days of purchase."
+        },
+        {
+          "q": "Is this the official exam?",
+          "a": "No. This is an independent practice examination written by Northwind Certification Co. It is not affiliated with any certification body."
+        },
+        {
+          "q": "Can I get a refund?",
+          "a": "Refunds follow the VCS marketplace refund policy: within 14 days if you haven’t started an attempt."
+        }
+      ],
+      "keywords": [
+        "structural engineering"
+      ],
+      "category": "e-struct",
+      "lang": "English",
+      "checks": {
+        "accurate": true,
+        "claims": true,
+        "affiliation": true,
+        "images": true,
+        "price": true,
+        "exam": true,
+        "faq": true,
+        "lang": true
+      },
+      "events": [],
+      "version": 1,
+      "status": "Published",
+      "published": "2026-06-05"
+    }
+  }
+]

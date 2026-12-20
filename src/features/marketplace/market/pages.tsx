@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, SearchField, Select, Skeleton, Stepper, Tabs, TextInput, cx, focusRing } from '@/components/ui';
-import { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, vendorOf, findPath, descendants, industryOfCert, categoryOfCert, fmtPrice, fmtDuration, certCountUnder, productCountUnder, countNodes, type Product } from '@/data/seed/marketplace';
+import { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, vendorOf, findPath, descendants, industryOfCert, categoryOfCert, fmtPrice, fmtDuration, certCountUnder, productCountUnder, countNodes, type Product } from '@/data/domain/marketplace';
 import { CategoryCard, CertificationCard, CheckoutSummary, ConfirmationPanel, Container, CouponInput, CartItem, DisclaimerNote, FilterSidebar, IndustryCard, MarketBreadcrumb, MarketSearch, PricingPanel, ProductCard, SampleBadge, SectionHead, SortDropdown, SpecList, Thumb, VendorCard, VendorHeader, emptyFilters, industryIcon, quoteFor, tr, useApp, type Coupon, type Filters, type PayStatus, type SortKey } from '@/features/marketplace/market/components';
 
 /* =============== PAGE 1 · HOMEPAGE =============== */
@@ -219,7 +219,7 @@ export function CategoryPage({ id }: { id: string }) {
     </Container>
   );
 }
-function TreeNav({ nodes, activePath, depth = 0 }: { nodes: import('@/data/seed/marketplace').TaxNode[]; activePath: string[]; depth?: number }) {
+function TreeNav({ nodes, activePath, depth = 0 }: { nodes: import('@/data/domain/marketplace').TaxNode[]; activePath: string[]; depth?: number }) {
   const { go } = useApp();
   return (
     <ul className={cx(depth > 0 && 'ms-3 border-s border-line ps-2')}>

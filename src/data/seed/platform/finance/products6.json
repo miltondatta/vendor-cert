@@ -1,0 +1,114 @@
+[
+  {
+    "id": "p-csa-mock",
+    "vendorId": "ORG-2001",
+    "title": "Cloud Security Associate – Full Mock Examination",
+    "type": "Mock examination",
+    "usd": 34
+  },
+  {
+    "id": "p-csa-bundle",
+    "vendorId": "ORG-2001",
+    "title": "Cloud Security Associate – 3 Practice Exams Bundle",
+    "type": "Practice bundle",
+    "usd": 79
+  },
+  {
+    "id": "p-cap-sim",
+    "vendorId": "ORG-2001",
+    "title": "Cloud Architecture Professional – Full Simulation",
+    "type": "Mock examination",
+    "usd": 159
+  },
+  {
+    "id": "p-ccn-ready",
+    "vendorId": "ORG-2002",
+    "title": "Critical Care Nursing – Readiness Assessment",
+    "type": "Readiness assessment",
+    "usd": 42
+  },
+  {
+    "id": "p-pccn",
+    "vendorId": "ORG-2002",
+    "title": "Paediatric Critical Care Nursing – Mock Examination",
+    "type": "Mock examination",
+    "usd": 45
+  },
+  {
+    "id": "p-ptc-qs",
+    "vendorId": "ORG-2002",
+    "title": "Pharmacy Technician – Practice Question Set",
+    "type": "Question set",
+    "usd": 19
+  },
+  {
+    "id": "p-sef-mock",
+    "vendorId": "ORG-2003",
+    "title": "Structural Engineering Fundamentals – Mock Exam",
+    "type": "Mock examination",
+    "usd": 39
+  },
+  {
+    "id": "p-ees",
+    "vendorId": "ORG-2003",
+    "title": "Electrical Engineering Safety – Readiness Assessment",
+    "type": "Readiness assessment",
+    "usd": 32
+  },
+  {
+    "id": "p-ohs",
+    "vendorId": "ORG-2003",
+    "title": "Site Safety Supervisor – Practice Exam",
+    "type": "Mock examination",
+    "usd": 27
+  },
+  {
+    "id": "p-qda",
+    "vendorId": "ORG-2007",
+    "title": "Data Analyst Associate – Mock Exam",
+    "type": "Mock examination",
+    "usd": 29
+  },
+  {
+    "id": "p-qml",
+    "vendorId": "ORG-2007",
+    "title": "Machine Learning Engineer – Practice Bundle",
+    "type": "Practice bundle",
+    "usd": 89
+  },
+  {
+    "id": "p-qdpa",
+    "vendorId": "ORG-2007",
+    "title": "Data Platform Architect – Full Simulation",
+    "type": "Mock examination",
+    "usd": 169
+  },
+  {
+    "id": "p-pdp-qs",
+    "vendorId": "ORG-2009",
+    "title": "Project Delivery Professional – Practice Questions",
+    "type": "Question set",
+    "usd": 25
+  },
+  {
+    "id": "p-asp-full",
+    "vendorId": "ORG-2009",
+    "title": "Agile Scrum Practitioner – Full Mock",
+    "type": "Mock examination",
+    "usd": 36
+  },
+  {
+    "id": "p-tlr",
+    "vendorId": "ORG-2021",
+    "title": "Teaching Licensure Readiness – Assessment",
+    "type": "Readiness assessment",
+    "usd": 31
+  },
+  {
+    "id": "p-cmq",
+    "vendorId": "ORG-2021",
+    "title": "Classroom Management – Question Set",
+    "type": "Question set",
+    "usd": 15
+  }
+]

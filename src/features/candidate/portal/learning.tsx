@@ -5,7 +5,7 @@ import { Alert, Badge, Button, EmptyState, Field, Modal, MultiSelect, Select, Te
 import { ConfirmDialog } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, SERIES } from '@/features/admin/core/charts';
 import { Timeline } from '@/features/admin/operations/kit';
-import { TODAY, addDays, daysBetween, fmtD, fmtDT, mins, productOf, r1, sectionsOf, statusOf, type Session } from '@/data/seed/candidate';
+import { TODAY, addDays, daysBetween, fmtD, fmtDT, mins, productOf, r1, sectionsOf, statusOf, type Session } from '@/data/domain/candidate';
 import { Bar, BandBadge, DList, Kpi, LoadError, PageHead, Panel, SampleTag, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 import { avg, scoredRows, submittedRows } from '@/features/candidate/portal/home';
 

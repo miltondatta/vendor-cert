@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Modal, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { CROLES, CSV_HEADERS, CSV_ROWS, KNOWN_ACCOUNTS, PERM_LABEL, TODAY, fmtD, nameOf, productOf, roleOf, type Dept, type Employment, type Member, type Perm, type RoleId } from '@/data/seed/corporate';
+import { CROLES, CSV_HEADERS, CSV_ROWS, KNOWN_ACCOUNTS, PERM_LABEL, TODAY, fmtD, nameOf, productOf, roleOf, type Dept, type Employment, type Member, type Perm, type RoleId } from '@/data/domain/corporate';
 import { assignStats, avg } from '@/features/corporate/portal/calc';
 import { AssignBadge, Can, DList, Field2, Id, Kpi, MemberBadge, NoAccess, Panel, PageHead, Person, PrivacyNote, RoleChip, Steps, TableWrap, Td, Th, ago, useCo, useLoading, usePerm, LoadError } from '@/features/corporate/portal/kit';
 

@@ -1,0 +1,176 @@
+[
+  [
+    "Least privilege",
+    "granting only the permissions required to perform a task",
+    "QB-101",
+    "Identity & access"
+  ],
+  [
+    "Separation of duties",
+    "splitting a critical task so that no single person can complete it alone",
+    "QB-101",
+    "Identity & access"
+  ],
+  [
+    "Role-based access control",
+    "assigning permissions to roles rather than to individual users",
+    "QB-101",
+    "Identity & access"
+  ],
+  [
+    "Attribute-based access control",
+    "evaluating user, resource and environment attributes at request time",
+    "QB-101",
+    "Identity & access"
+  ],
+  [
+    "Federation",
+    "trusting identities issued by an external identity provider",
+    "QB-101",
+    "Identity & access"
+  ],
+  [
+    "Just-in-time access",
+    "granting elevated permissions only for a limited time when needed",
+    "QB-101",
+    "Identity & access"
+  ],
+  [
+    "Multi-factor authentication",
+    "verifying identity with two or more independent types of factor",
+    "QB-101",
+    "Identity & access"
+  ],
+  [
+    "Security group",
+    "a stateful virtual firewall attached to cloud resources",
+    "QB-101",
+    "Network security"
+  ],
+  [
+    "Bastion host",
+    "a hardened server used as the single entry point for administrative access",
+    "QB-101",
+    "Network security"
+  ],
+  [
+    "Defense in depth",
+    "layering independent controls so that one failure is not fatal",
+    "QB-101",
+    "Network security"
+  ],
+  [
+    "Audit logging",
+    "recording who did what, and when, for later investigation",
+    "QB-101",
+    "Network security"
+  ],
+  [
+    "Encryption in transit",
+    "protecting data while it moves between systems, typically with TLS",
+    "QB-104",
+    "Data protection"
+  ],
+  [
+    "Encryption at rest",
+    "protecting stored data so it is unreadable without the key",
+    "QB-104",
+    "Data protection"
+  ],
+  [
+    "Key rotation",
+    "replacing cryptographic keys on a schedule to limit exposure",
+    "QB-104",
+    "Data protection"
+  ],
+  [
+    "Tokenization",
+    "replacing sensitive values with substitutes mapped in a secure vault",
+    "QB-104",
+    "Data protection"
+  ],
+  [
+    "Data classification",
+    "labelling data by sensitivity to decide how it must be handled",
+    "QB-104",
+    "Data protection"
+  ],
+  [
+    "Secrets manager",
+    "a service that stores and rotates credentials outside application code",
+    "QB-104",
+    "Data protection"
+  ],
+  [
+    "Microsegmentation",
+    "dividing a network into small zones with individual access policies",
+    "QB-102",
+    "Zero Trust"
+  ],
+  [
+    "Continuous verification",
+    "re-evaluating trust for every request rather than once at sign-in",
+    "QB-102",
+    "Zero Trust"
+  ],
+  [
+    "Policy enforcement point",
+    "the component that allows or blocks a connection based on a policy decision",
+    "QB-102",
+    "Zero Trust"
+  ],
+  [
+    "Device posture check",
+    "confirming a device meets security requirements before granting access",
+    "QB-102",
+    "Zero Trust"
+  ],
+  [
+    "Recovery time objective",
+    "the maximum acceptable time to restore a service after a disruption",
+    "QB-103",
+    "Resilience"
+  ],
+  [
+    "Availability zone",
+    "an isolated location in a region with independent power and networking",
+    "QB-103",
+    "Resilience"
+  ],
+  [
+    "Immutable infrastructure",
+    "replacing servers instead of modifying them after deployment",
+    "QB-103",
+    "Architecture"
+  ],
+  [
+    "Auto scaling",
+    "adding or removing capacity automatically in response to demand",
+    "QB-103",
+    "Architecture"
+  ],
+  [
+    "Shared responsibility model",
+    "the division of security duties between the provider and the customer",
+    "QB-105",
+    "Compliance"
+  ],
+  [
+    "Data residency",
+    "keeping data within a specific geographic or legal boundary",
+    "QB-105",
+    "Compliance"
+  ],
+  [
+    "Audit evidence",
+    "records that demonstrate a control operated as designed during a period",
+    "QB-105",
+    "Governance"
+  ],
+  [
+    "Cloud security posture management",
+    "continuously detecting misconfigurations across cloud accounts",
+    "QB-105",
+    "Governance"
+  ]
+]

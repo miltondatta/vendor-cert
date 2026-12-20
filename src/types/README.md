@@ -1,5 +1,5 @@
 # src/types/
 
-Planned home for shared domain and route types.
+Domain types moved out of the data files in Milestone 3 (`<module>.ts`, one per data module), plus a `…Seed` shape type per JSON collection, used by the seed manifest. The data modules in `src/data/domain` re-export these types, so imports from them keep working.
 
-Not populated yet. Types are still declared next to their data and modules: route types (`AnyRoute`, `AdminRoute`, `VRoute`, `CRoute`, `KRoute`) in the feature `kit.tsx` files, entity types in `src/data/seed/*.ts`.
+Route types (`AnyRoute`, `AdminRoute`, `VRoute`, `CRoute`, `KRoute`) are still in the feature `kit.tsx` files.

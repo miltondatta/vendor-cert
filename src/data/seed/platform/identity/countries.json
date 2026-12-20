@@ -1,0 +1,38 @@
+[
+  {
+    "value": "bd",
+    "label": "Bangladesh"
+  },
+  {
+    "value": "ae",
+    "label": "United Arab Emirates"
+  },
+  {
+    "value": "eg",
+    "label": "Egypt"
+  },
+  {
+    "value": "fr",
+    "label": "France"
+  },
+  {
+    "value": "es",
+    "label": "Spain"
+  },
+  {
+    "value": "mx",
+    "label": "Mexico"
+  },
+  {
+    "value": "ng",
+    "label": "Nigeria"
+  },
+  {
+    "value": "gb",
+    "label": "United Kingdom"
+  },
+  {
+    "value": "us",
+    "label": "United States"
+  }
+]

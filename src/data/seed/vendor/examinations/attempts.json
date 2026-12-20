@@ -1,0 +1,10 @@
+{
+  "max": 3,
+  "unlimited": false,
+  "retake": true,
+  "wait": 2,
+  "showPrevious": true,
+  "policy": "best",
+  "release": "immediate",
+  "releaseDate": ""
+}

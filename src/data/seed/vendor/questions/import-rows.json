@@ -1,0 +1,176 @@
+[
+  {
+    "row": 2,
+    "text": "Which control limits a compromised workload to its own network segment?",
+    "type": "MCQ",
+    "answer": "B",
+    "subject": "Network security",
+    "difficulty": "Medium",
+    "marks": "1",
+    "issues": []
+  },
+  {
+    "row": 3,
+    "text": "Which credential type expires automatically after a short period?",
+    "type": "MCQ",
+    "answer": "A",
+    "subject": "Identity & access",
+    "difficulty": "Easy",
+    "marks": "1",
+    "issues": []
+  },
+  {
+    "row": 4,
+    "text": "",
+    "type": "MCQ",
+    "answer": "C",
+    "subject": "Data protection",
+    "difficulty": "Easy",
+    "marks": "1",
+    "issues": [
+      {
+        "level": "error",
+        "msg": "Missing question text",
+        "field": "Question text"
+      }
+    ]
+  },
+  {
+    "row": 5,
+    "text": "Envelope encryption protects data keys with a key-encryption key.",
+    "type": "True-False",
+    "answer": "True",
+    "subject": "Data protection",
+    "difficulty": "Easy",
+    "marks": "1",
+    "issues": [
+      {
+        "level": "error",
+        "msg": "Invalid question type “True-False” (use TF or True/False)",
+        "field": "Question type"
+      }
+    ]
+  },
+  {
+    "row": 6,
+    "text": "Which TWO practices reduce secret sprawl?",
+    "type": "MSQ",
+    "answer": "",
+    "subject": "Identity & access",
+    "difficulty": "Medium",
+    "marks": "2",
+    "issues": [
+      {
+        "level": "error",
+        "msg": "No correct answer selected",
+        "field": "Correct answer"
+      }
+    ]
+  },
+  {
+    "row": 7,
+    "text": "Which term describes verifying identity using two or more independent types of factor?",
+    "type": "MCQ",
+    "answer": "A",
+    "subject": "Identity & access",
+    "difficulty": "Easy",
+    "marks": "1",
+    "issues": [
+      {
+        "level": "duplicate",
+        "msg": "Looks similar to Q-NW-1106 (same stem)",
+        "field": "Question text"
+      }
+    ]
+  },
+  {
+    "row": 8,
+    "text": "What does RTO measure?",
+    "type": "MCQ",
+    "answer": "D",
+    "subject": "Resilience",
+    "difficulty": "Easy",
+    "marks": "1",
+    "issues": [
+      {
+        "level": "error",
+        "msg": "Missing required answer options (only A and B provided)",
+        "field": "Option C, Option D"
+      }
+    ]
+  },
+  {
+    "row": 9,
+    "text": "Which service stores and rotates database passwords?",
+    "type": "MCQ",
+    "answer": "C",
+    "subject": "Data protection",
+    "difficulty": "Medium",
+    "marks": "two",
+    "issues": [
+      {
+        "level": "error",
+        "msg": "Invalid marks value “two” (use a number)",
+        "field": "Marks"
+      }
+    ]
+  },
+  {
+    "row": 10,
+    "text": "Which evidence shows a control operated throughout the audit period?",
+    "type": "MCQ",
+    "answer": "A",
+    "subject": "Cloud auditing",
+    "difficulty": "Medium",
+    "marks": "1",
+    "issues": [
+      {
+        "level": "error",
+        "msg": "Unknown taxonomy value “Cloud auditing” for Subject",
+        "field": "Subject"
+      }
+    ]
+  },
+  {
+    "row": 11,
+    "text": "Which design keeps a service available if one availability zone fails?",
+    "type": "MCQ",
+    "answer": "B",
+    "subject": "Resilience",
+    "difficulty": "Medium",
+    "marks": "1",
+    "issues": [
+      {
+        "level": "warning",
+        "msg": "No explanation provided",
+        "field": "Explanation"
+      }
+    ]
+  },
+  {
+    "row": 12,
+    "text": "Order the steps for rotating an encryption key without downtime.",
+    "type": "Ordering",
+    "answer": "2,1,3,4",
+    "subject": "Data protection",
+    "difficulty": "Hard",
+    "marks": "2",
+    "issues": []
+  },
+  {
+    "row": 13,
+    "text": "Which ID is duplicated in this file?",
+    "type": "MCQ",
+    "answer": "A",
+    "subject": "Identity & access",
+    "difficulty": "Easy",
+    "marks": "1",
+    "issues": [
+      {
+        "level": "error",
+        "msg": "Duplicate question reference NW-IMP-07 (also row 7)",
+        "field": "External reference ID"
+      }
+    ]
+  }
+]

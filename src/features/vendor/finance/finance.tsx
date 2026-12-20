@@ -7,8 +7,8 @@ import { ChartCard, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
 import { PageHead, Panel, SampleTag, VLoadError, fmtD, fmtDT, useLoading } from '@/features/vendor/organization/kit';
 import { FSel } from '@/features/vendor/examinations/home';
-import { money } from '@/data/seed/platformFinance';
-import { activityOf, balances, customersOf, defaultGran, examRefOf, figs, inRange, isCaptured, maskEmail, nextPayoutDate, oline, pct, prevRange, prodOf, prodsOf, refundsOf, series, sline, type FAct, type Gran, type Txn } from '@/data/seed/vendorFinance';
+import { money } from '@/data/domain/platformFinance';
+import { activityOf, balances, customersOf, defaultGran, examRefOf, figs, inRange, isCaptured, maskEmail, nextPayoutDate, oline, pct, prevRange, prodOf, prodsOf, refundsOf, series, sline, type FAct, type Gran, type Txn } from '@/data/domain/vendorFinance';
 import { Breakdown, CUR_OPTS, CurrencyNote, ExportModal, FGate, FKpi, NoFinanceData, OrderBadge, PeriodBar, RefundBadge, SettleBadge, TxBadge, TxnDrawer, orderStatus, useFa } from '@/features/vendor/finance/kit';
 
 const ACT_ICON: Record<FAct['kind'], { icon: IconName; tone: 'brand' | 'success' | 'warning' | 'error' | 'info' | 'neutral' }> = { purchase: { icon: 'cart', tone: 'success' }, refund: { icon: 'refresh', tone: 'warning' }, commission: { icon: 'percent', tone: 'neutral' }, 'payout-req': { icon: 'wallet', tone: 'info' }, 'payout-paid': { icon: 'banknote', tone: 'brand' }, adjustment: { icon: 'sliders', tone: 'info' }, dispute: { icon: 'flag', tone: 'error' } };

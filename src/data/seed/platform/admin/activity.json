@@ -1,0 +1,115 @@
+[
+  {
+    "id": "a1",
+    "at": "2026-12-18T10:02",
+    "actor": "Nusrat Jahan",
+    "text": "submitted a vendor application for Brightpath Learning",
+    "kind": "org",
+    "status": "Pending",
+    "target": {
+      "kind": "org",
+      "id": "ORG-2004"
+    }
+  },
+  {
+    "id": "a2",
+    "at": "2026-12-18T09:48",
+    "actor": "Zainab Bello",
+    "text": "registered as a new candidate",
+    "kind": "user",
+    "status": "Pending",
+    "target": {
+      "kind": "user",
+      "id": "USR-10072"
+    }
+  },
+  {
+    "id": "a3",
+    "at": "2026-12-18T08:41",
+    "actor": "Farida Rahman",
+    "text": "signed in to Platform Administration",
+    "kind": "security"
+  },
+  {
+    "id": "a4",
+    "at": "2026-12-17T16:20",
+    "actor": "Tomás Herrera",
+    "text": "approved Cornerstone PM Partners profile update",
+    "kind": "org",
+    "status": "Active",
+    "target": {
+      "kind": "org",
+      "id": "ORG-2009"
+    }
+  },
+  {
+    "id": "a5",
+    "at": "2026-12-17T11:05",
+    "actor": "Mateo Rossi",
+    "text": "registered as a new candidate",
+    "kind": "user",
+    "status": "Pending",
+    "target": {
+      "kind": "user",
+      "id": "USR-10065"
+    }
+  },
+  {
+    "id": "a6",
+    "at": "2026-12-16T15:31",
+    "actor": "Tomás Herrera",
+    "text": "suspended the account of Isabella Moreno",
+    "kind": "admin",
+    "status": "Suspended",
+    "target": {
+      "kind": "user",
+      "id": "USR-10070"
+    }
+  },
+  {
+    "id": "a7",
+    "at": "2026-12-15T13:02",
+    "actor": "Sophie Tremblay",
+    "text": "submitted a vendor application for Ledgerline Finance Institute",
+    "kind": "org",
+    "status": "Pending",
+    "target": {
+      "kind": "org",
+      "id": "ORG-2005"
+    }
+  },
+  {
+    "id": "a8",
+    "at": "2026-12-14T10:10",
+    "actor": "Rebecca Hughes",
+    "text": "invited Samuel Adeyemi to Kestrel Hospitals",
+    "kind": "org",
+    "target": {
+      "kind": "org",
+      "id": "ORG-2011"
+    }
+  },
+  {
+    "id": "a9",
+    "at": "2026-12-12T09:00",
+    "actor": "Moussa Diop",
+    "text": "registered a new corporate organization, Sahel Construction Corp",
+    "kind": "org",
+    "status": "Pending",
+    "target": {
+      "kind": "org",
+      "id": "ORG-2013"
+    }
+  },
+  {
+    "id": "a10",
+    "at": "2026-12-11T14:22",
+    "actor": "Mei Ling Tan",
+    "text": "updated the Meridian Health Academy profile",
+    "kind": "org",
+    "target": {
+      "kind": "org",
+      "id": "ORG-2002"
+    }
+  }
+]

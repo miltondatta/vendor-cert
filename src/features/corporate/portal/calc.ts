@@ -1,7 +1,7 @@
 /* VCS · M14 · Derived corporate figures. Every dashboard, analytics view and report uses these, so the numbers reconcile.
    Assigned ≠ completed: completion counts only assignments whose attempt was submitted. */
-import { MONTHS, PASS_MARK, productOf, type Assignment, type COrder, type Dept, type Member, type Unit } from '@/data/seed/corporate';
-import { sectionsOf } from '@/data/seed/candidate';
+import { MONTHS, PASS_MARK, productOf, type Assignment, type COrder, type Dept, type Member, type Unit } from '@/data/domain/corporate';
+import { sectionsOf } from '@/data/domain/candidate';
 
 export type Scope = string[] | null;
 export const scoped = <T extends { deptId: string }>(xs: T[], scope: Scope) => (scope == null ? xs : xs.filter((x) => scope.includes(x.deptId)));

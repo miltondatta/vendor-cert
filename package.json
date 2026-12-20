@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "validate:data": "node scripts/validate-demo-data.mjs",
     "prototype:setup": "cd magicpath/_preview && npm install && npm run sync",
     "prototype:sync": "cd magicpath/_preview && npm run sync",
     "prototype:dev": "cd magicpath/_preview && npm run dev",

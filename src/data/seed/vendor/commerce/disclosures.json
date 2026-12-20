@@ -1,0 +1,32 @@
+[
+  {
+    "id": "powered",
+    "label": "Powered by VCS",
+    "text": "Practice examinations delivered by the Vendor Certification Simulator (VCS) platform.",
+    "mandatory": true
+  },
+  {
+    "id": "independent",
+    "label": "Independent practice material",
+    "text": "Products are independent practice material and are not affiliated with or endorsed by any certification body.",
+    "mandatory": true
+  },
+  {
+    "id": "payments",
+    "label": "Payments processed by VCS",
+    "text": "Payments are processed by VCS through its payment provider. Card details are never shared with the vendor.",
+    "mandatory": true
+  },
+  {
+    "id": "vcsTerms",
+    "label": "VCS candidate terms & privacy",
+    "text": "Use of this portal is also subject to the VCS Candidate Terms and Privacy Notice.",
+    "mandatory": true
+  },
+  {
+    "id": "cookies",
+    "label": "Cookie notice",
+    "text": "This portal uses essential cookies. Optional analytics cookies are off unless you allow them.",
+    "mandatory": false
+  }
+]

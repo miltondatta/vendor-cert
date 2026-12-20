@@ -1,0 +1,88 @@
+[
+  {
+    "id": "PL-VS",
+    "name": "Vendor Starter",
+    "audience": "Vendor",
+    "desc": "List products on the marketplace with standard commission.",
+    "price": 0,
+    "cycle": "Monthly",
+    "features": [
+      "Up to 5 published products",
+      "Standard analytics",
+      "Email support"
+    ],
+    "limits": "5 products · 1,000 questions",
+    "status": "Active",
+    "available": true,
+    "subscribers": 3
+  },
+  {
+    "id": "PL-VP",
+    "name": "Vendor Professional",
+    "audience": "Vendor",
+    "desc": "For established vendors with larger catalogues.",
+    "price": 149,
+    "cycle": "Monthly",
+    "features": [
+      "Up to 40 published products",
+      "Advanced analytics",
+      "Coupon campaigns",
+      "Priority support"
+    ],
+    "limits": "40 products · 15,000 questions",
+    "status": "Active",
+    "available": true,
+    "subscribers": 4
+  },
+  {
+    "id": "PL-VE",
+    "name": "Vendor Enterprise",
+    "audience": "Vendor",
+    "desc": "Unlimited catalogue with a dedicated partner manager.",
+    "price": 4900,
+    "cycle": "Annual",
+    "features": [
+      "Unlimited products",
+      "Custom reporting",
+      "Dedicated partner manager"
+    ],
+    "limits": "Unlimited",
+    "status": "Active",
+    "available": true,
+    "subscribers": 1
+  },
+  {
+    "id": "PL-CT",
+    "name": "Corporate Team",
+    "audience": "Corporate",
+    "desc": "Buy and assign practice exams to employees.",
+    "price": 299,
+    "cycle": "Monthly",
+    "features": [
+      "Up to 200 seats",
+      "Assignment dashboard",
+      "Invoice billing"
+    ],
+    "limits": "200 seats",
+    "status": "Active",
+    "available": true,
+    "subscribers": 3
+  },
+  {
+    "id": "PL-CE",
+    "name": "Corporate Enterprise (pilot)",
+    "audience": "Corporate",
+    "desc": "Pilot plan for large employers. Not yet on sale.",
+    "price": 0,
+    "cycle": "Annual",
+    "features": [
+      "Unlimited seats",
+      "SSO",
+      "Custom contract"
+    ],
+    "limits": "Custom",
+    "status": "Draft",
+    "available": false,
+    "subscribers": 0
+  }
+]

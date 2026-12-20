@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { cx, focusRing } from '@/components/ui';
-import type { Q, Resp } from '@/data/seed/examProfiles';
+import type { Q, Resp } from '@/data/domain/examProfiles';
 
 type P = { q: Q; value: Resp | undefined; onChange: (r: Resp) => void; disabled: boolean };
 const optCls = (on: boolean, disabled: boolean) => cx('flex min-h-[52px] w-full items-start gap-3 rounded-control border px-4 py-3 text-start text-[15px] leading-6 transition-colors', disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer hover:border-brand-200', on ? 'border-brand bg-brand-50' : 'border-line bg-surface');

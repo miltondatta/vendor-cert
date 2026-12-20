@@ -8,7 +8,7 @@ import { Icon } from '@/components/icons';
 import { useKeep, type Embed } from '@/app/unified/embed';
 import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
 import type { Notif } from '@/layouts/AppShell';
-import { CANDIDATES, CERT_GOALS0, ENTITLEMENTS0, GOAL0, NOTIF_PREFS0, NOW, ORDERS0, SESSIONS0, TICKETS0, WISHLIST0, productOf, type Attempt, type CandidateId, type Entitlement, type Goal, type Order, type PlanId, type Session as StudySession, type Ticket } from '@/data/seed/candidate';
+import { CANDIDATES, CERT_GOALS0, ENTITLEMENTS0, GOAL0, NOTIF_PREFS0, NOW, ORDERS0, SESSIONS0, TICKETS0, WISHLIST0, productOf, type Attempt, type CandidateId, type Entitlement, type Goal, type Order, type PlanId, type Session as StudySession, type Ticket } from '@/data/domain/candidate';
 import { CandidateShell, CpCtx, type CRoute, type CpCtxT, type DataMode, type Prefs, type Profile } from '@/features/candidate/portal/kit';
 import { Dashboard, Explore, ProductDetails, Wishlist } from '@/features/candidate/portal/home';
 import { ExamDetails, MyExams, PreExam } from '@/features/candidate/portal/exams';
@@ -16,7 +16,7 @@ import { Calendar, MyLearning, PlannerDashboard, SessionDetails, SessionForm, St
 import { Performance, ReadinessReport, ResultDetails, ResultsList, findAttempt } from '@/features/candidate/portal/results';
 import { InvoicePreview, PurchaseDetails, PurchaseHistory, SubscriptionBilling } from '@/features/candidate/portal/billing';
 import { BecomeVendor, CertGoals, HelpSupport, MyProfile, NotificationSettings, Preferences, Security, WorkspaceDone, WorkspaceSwitch } from '@/features/candidate/portal/account';
-import { PROFILES, creditOf, profileByEnt, type Resp } from '@/data/seed/examProfiles';
+import { PROFILES, creditOf, profileByEnt, type Resp } from '@/data/domain/examProfiles';
 import { ExCtx, newSession, qsOf, type Session } from '@/features/examination/engine';
 import { ExamStart, ResumeScreen, type ResumeReason } from '@/features/examination/start';
 import { ExamRoom } from '@/features/examination/room';

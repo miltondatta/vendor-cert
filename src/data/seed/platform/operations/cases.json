@@ -1,0 +1,338 @@
+[
+  {
+    "id": "MOD-3101",
+    "type": "Product Listing",
+    "title": "Cloud Security Associate – Full Mock Examination",
+    "orgId": "ORG-2001",
+    "submitted": "2026-12-11",
+    "priority": "High",
+    "status": "Under review",
+    "moderator": "Tomás Herrera",
+    "source": "User reports",
+    "reason": "3 reports say the listing implies endorsement by the certification body.",
+    "content": {
+      "heading": "Cloud Security Associate – Full Mock Examination",
+      "body": [
+        "65 scenario-based questions mapped to the published exam objectives, with explanations for every answer.",
+        "Built by practitioners who hold the certification. Officially aligned with the 2026 exam blueprint."
+      ],
+      "claims": [
+        "“Officially aligned with the 2026 exam blueprint”",
+        "“Written by certified practitioners”"
+      ],
+      "flagged": [
+        "Officially aligned"
+      ]
+    },
+    "decisions": [
+      {
+        "at": "2026-03-02T10:00",
+        "by": "Mina Park",
+        "action": "Approved",
+        "reason": "Initial listing review — no issues."
+      }
+    ]
+  },
+  {
+    "id": "MOD-3102",
+    "type": "Vendor Profile",
+    "title": "Brightpath Learning — public vendor profile",
+    "orgId": "ORG-2004",
+    "submitted": "2026-12-18",
+    "priority": "Normal",
+    "status": "Pending",
+    "moderator": null,
+    "source": "New submission",
+    "reason": "New vendor profile submitted with the vendor application. Publishes only after verification approval.",
+    "content": {
+      "heading": "Brightpath Learning",
+      "body": [
+        "Nursing and allied-health exam preparation from Dhaka, written by registered nurses.",
+        "Practice in Bengali or English with explanations reviewed by clinical educators."
+      ],
+      "claims": [
+        "“Written by registered nurses”"
+      ]
+    },
+    "decisions": []
+  },
+  {
+    "id": "MOD-3103",
+    "type": "Product Listing",
+    "title": "Paediatric Critical Care Nursing – Mock Examination",
+    "orgId": "ORG-2002",
+    "submitted": "2026-12-16",
+    "priority": "Normal",
+    "status": "Pending",
+    "moderator": null,
+    "source": "New submission",
+    "reason": "Updated listing description and new sample questions.",
+    "content": {
+      "heading": "Paediatric Critical Care Nursing – Mock Examination",
+      "body": [
+        "125 case-based questions covering neonatal and paediatric intensive care.",
+        "Includes a readiness score by domain."
+      ],
+      "claims": [
+        "“Case studies reviewed by PICU nurses”"
+      ]
+    },
+    "decisions": [
+      {
+        "at": "2026-06-12T09:30",
+        "by": "Aisha Karim",
+        "action": "Approved",
+        "reason": "Initial listing review — no issues."
+      }
+    ]
+  },
+  {
+    "id": "MOD-3104",
+    "type": "Public Description",
+    "title": "Quantia Data School — “About us”",
+    "orgId": "ORG-2007",
+    "submitted": "2026-11-19",
+    "priority": "Urgent",
+    "status": "Under review",
+    "moderator": "Farida Rahman",
+    "source": "User reports",
+    "reason": "5 reports of copied certification-body material in the public description.",
+    "escalated": {
+      "to": "Trust & Safety lead",
+      "at": "2026-11-21T09:15",
+      "why": "Copyright complaint received from a certification body; legal review needed."
+    },
+    "hidden": true,
+    "content": {
+      "heading": "About Quantia Data School",
+      "body": [
+        "Quantia publishes data analytics practice exams in French and English.",
+        "Our question bank reproduces the official exam guide so you know exactly what to expect."
+      ],
+      "claims": [
+        "“Reproduces the official exam guide”"
+      ],
+      "flagged": [
+        "reproduces the official exam guide"
+      ]
+    },
+    "decisions": [
+      {
+        "at": "2026-11-20T17:40",
+        "by": "Tomás Herrera",
+        "action": "Hidden temporarily",
+        "reason": "Copyright concern pending review. Organization suspended in parallel (see Organization Management)."
+      }
+    ]
+  },
+  {
+    "id": "MOD-3105",
+    "type": "Product Listing",
+    "title": "Structural Engineering Fundamentals – Mock Exam",
+    "orgId": "ORG-2003",
+    "submitted": "2026-12-14",
+    "priority": "Normal",
+    "status": "Under review",
+    "moderator": "Aisha Karim",
+    "source": "User reports",
+    "reason": "1 report: listing promises a guaranteed pass.",
+    "content": {
+      "heading": "Structural Engineering Fundamentals – Mock Exam",
+      "body": [
+        "110 questions with worked calculation explanations.",
+        "Pass first time — guaranteed, or your money back."
+      ],
+      "claims": [
+        "“Pass first time — guaranteed”"
+      ],
+      "flagged": [
+        "guaranteed"
+      ]
+    },
+    "decisions": []
+  },
+  {
+    "id": "MOD-3106",
+    "type": "Product Listing",
+    "title": "Agile Scrum Practitioner – Mock Exam",
+    "orgId": "ORG-2001",
+    "submitted": "2026-12-01",
+    "priority": "Normal",
+    "status": "Resolved",
+    "moderator": "Mina Park",
+    "source": "New submission",
+    "outcome": "Approved",
+    "reason": "New free listing.",
+    "content": {
+      "heading": "Agile Scrum Practitioner – Mock Exam",
+      "body": [
+        "A free 60-question mock exam for agile practitioners."
+      ],
+      "claims": []
+    },
+    "decisions": [
+      {
+        "at": "2026-12-02T11:10",
+        "by": "Mina Park",
+        "action": "Approved",
+        "reason": "Accurate description; no affiliation claims."
+      }
+    ]
+  },
+  {
+    "id": "MOD-3107",
+    "type": "Vendor Profile",
+    "title": "EduPath Teacher Prep — public vendor profile",
+    "orgId": "ORG-2021",
+    "submitted": "2026-12-12",
+    "priority": "Normal",
+    "status": "Pending",
+    "moderator": "Jonas Weber",
+    "source": "New submission",
+    "reason": "Profile created after verification approval.",
+    "content": {
+      "heading": "EduPath Teacher Prep",
+      "body": [
+        "Teacher licensing exam preparation for East Africa.",
+        "Practice tests written by experienced head teachers."
+      ],
+      "claims": [
+        "“Written by experienced head teachers”"
+      ]
+    },
+    "decisions": []
+  },
+  {
+    "id": "MOD-3108",
+    "type": "Product Listing",
+    "title": "Project Delivery Professional – Full Simulation",
+    "orgId": "ORG-2001",
+    "submitted": "2026-12-13",
+    "priority": "High",
+    "status": "Pending",
+    "moderator": null,
+    "source": "User reports",
+    "reason": "2 reports say buying the product “awards” a certificate.",
+    "content": {
+      "heading": "Project Delivery Professional – Full Simulation",
+      "body": [
+        "A 180-question simulation of the full exam.",
+        "Complete it to earn your VCS Project Delivery certificate."
+      ],
+      "claims": [
+        "“Earn your VCS Project Delivery certificate”"
+      ],
+      "flagged": [
+        "certificate"
+      ]
+    },
+    "decisions": []
+  },
+  {
+    "id": "MOD-3109",
+    "type": "Public Description",
+    "title": "Cornerstone PM Partners — profile tagline",
+    "orgId": "ORG-2009",
+    "submitted": "2026-12-05",
+    "priority": "Normal",
+    "status": "Resolved",
+    "moderator": "Tomás Herrera",
+    "source": "Automated flag",
+    "outcome": "Changes requested",
+    "reason": "Automated check flagged the word “official”.",
+    "content": {
+      "heading": "Cornerstone PM Partners",
+      "body": [
+        "Your official partner for agile certification success."
+      ],
+      "claims": [
+        "“official partner”"
+      ],
+      "flagged": [
+        "official partner"
+      ]
+    },
+    "decisions": [
+      {
+        "at": "2026-12-06T10:45",
+        "by": "Tomás Herrera",
+        "action": "Changes requested",
+        "reason": "Remove “official partner” — no affiliation with a certification body is on record."
+      }
+    ]
+  },
+  {
+    "id": "MOD-3110",
+    "type": "Product Listing",
+    "title": "Site Safety Supervisor – Practice Exam",
+    "orgId": "ORG-2003",
+    "submitted": "2026-12-17",
+    "priority": "Normal",
+    "status": "Pending",
+    "moderator": null,
+    "source": "New submission",
+    "reason": "New listing in Construction → Site Safety.",
+    "content": {
+      "heading": "Site Safety Supervisor – Practice Exam",
+      "body": [
+        "90 questions on site hazards, permits and incident reporting, in English and Bengali."
+      ],
+      "claims": []
+    },
+    "decisions": []
+  },
+  {
+    "id": "MOD-3111",
+    "type": "Vendor Profile",
+    "title": "Cornerstone PM Partners — public vendor profile",
+    "orgId": "ORG-2009",
+    "submitted": "2026-12-15",
+    "priority": "Normal",
+    "status": "Pending",
+    "moderator": "Mina Park",
+    "source": "Automated flag",
+    "reason": "Automated check flagged “100% pass rate” wording.",
+    "content": {
+      "heading": "Cornerstone PM Partners",
+      "body": [
+        "Agile and predictive project delivery practice exams from Melbourne.",
+        "Our learners enjoy a 100% pass rate."
+      ],
+      "claims": [
+        "“100% pass rate”"
+      ],
+      "flagged": [
+        "100% pass rate"
+      ]
+    },
+    "decisions": []
+  },
+  {
+    "id": "MOD-3112",
+    "type": "Product Listing",
+    "title": "Critical Care Nursing – Readiness Assessment",
+    "orgId": "ORG-2002",
+    "submitted": "2026-11-26",
+    "priority": "Normal",
+    "status": "Resolved",
+    "moderator": "Aisha Karim",
+    "source": "User reports",
+    "outcome": "Approved",
+    "reason": "1 report of a broken sample question.",
+    "content": {
+      "heading": "Critical Care Nursing – Readiness Assessment",
+      "body": [
+        "150 questions across cardiovascular, respiratory and neurology domains."
+      ],
+      "claims": []
+    },
+    "decisions": [
+      {
+        "at": "2026-11-28T14:00",
+        "by": "Aisha Karim",
+        "action": "Approved",
+        "reason": "Report was about a display bug (fixed by vendor). No policy issue."
+      }
+    ]
+  }
+]

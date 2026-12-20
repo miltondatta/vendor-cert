@@ -1,0 +1,51 @@
+[
+  {
+    "id": "org",
+    "label": "Organization Management",
+    "short": "Organization",
+    "icon": "building",
+    "available": true
+  },
+  {
+    "id": "team",
+    "label": "Team Management",
+    "short": "Team",
+    "icon": "users",
+    "available": true
+  },
+  {
+    "id": "qb",
+    "label": "Question Bank",
+    "short": "Questions",
+    "icon": "book",
+    "available": true
+  },
+  {
+    "id": "exam",
+    "label": "Examination Management",
+    "short": "Exams",
+    "icon": "clipboard",
+    "available": true
+  },
+  {
+    "id": "mkt",
+    "label": "Marketplace",
+    "short": "Marketplace",
+    "icon": "store",
+    "available": false
+  },
+  {
+    "id": "fin",
+    "label": "Finance",
+    "short": "Finance",
+    "icon": "wallet",
+    "available": false
+  },
+  {
+    "id": "an",
+    "label": "Analytics",
+    "short": "Analytics",
+    "icon": "chart",
+    "available": false
+  }
+]

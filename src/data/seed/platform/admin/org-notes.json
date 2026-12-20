@@ -1,0 +1,26 @@
+{
+  "ORG-2004": [
+    {
+      "id": "on1",
+      "author": "Farida Rahman",
+      "at": "2026-12-18T10:20",
+      "text": "Registration certificate received. Cross-check registration number with RJSC registry before approval."
+    }
+  ],
+  "ORG-2007": [
+    {
+      "id": "on2",
+      "author": "Tomás Herrera",
+      "at": "2026-11-20T17:45",
+      "text": "Suspended: copyright complaint from a certification body regarding 2 published exams. Awaiting vendor response."
+    }
+  ],
+  "ORG-2008": [
+    {
+      "id": "on3",
+      "author": "Farida Rahman",
+      "at": "2026-11-04T12:05",
+      "text": "Rejected: sample content matched leaked live exam items. Content policy §3.2."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "cat": "Exams",
+    "q": "Is a VCS mock exam the official certification exam?",
+    "a": "No. VCS products are independent practice exams created by vendors on the marketplace. They don’t award certifications, and practice results don’t guarantee an official result."
+  },
+  {
+    "cat": "Exams",
+    "q": "What happens if my connection drops during an attempt?",
+    "a": "Answers are saved as you go. Reopen the exam from My Exams to continue while the attempt time remains."
+  },
+  {
+    "cat": "Exams",
+    "q": "Why can’t I see the answers for some questions?",
+    "a": "Each vendor decides when answers and explanations are shown. Some secure items are never shown."
+  },
+  {
+    "cat": "Purchases",
+    "q": "How long does access last?",
+    "a": "Each product shows its access period and number of attempts. Access starts on the purchase date."
+  },
+  {
+    "cat": "Purchases",
+    "q": "Can I get a refund?",
+    "a": "Refunds are reviewed by VCS. Requests are usually accepted within 14 days if no attempt has been started. Vendor-specific terms are shown on each product."
+  },
+  {
+    "cat": "Subscription",
+    "q": "Do I need a subscription to buy exams?",
+    "a": "No. You can buy any exam individually. A subscription adds analytics and, on some plans, included practice sets."
+  }
+]

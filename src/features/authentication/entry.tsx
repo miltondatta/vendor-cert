@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, Field, Spinner, TextInput, cx, focusRing } from '@/components/ui';
-import { ME, MEMBERSHIPS, PERSONAS, maskEmail, type Persona } from '@/data/seed/authentication';
+import { ME, MEMBERSHIPS, PERSONAS, maskEmail, type Persona } from '@/data/domain/authentication';
 import { AccountShell, AuthHeading, AuthLayout, AuthSuccess, CANDIDATE_JOURNEY, CodeInput, JourneySteps, OrDivider, PasswordField, PasswordStrength, ProtoPanel, Seg, SocialButtons, VENDOR_JOURNEY, at, passwordOk, useAuth, useCooldown, type Intent } from '@/features/authentication/kit';
 import { Avatar } from '@/components/ui';
 

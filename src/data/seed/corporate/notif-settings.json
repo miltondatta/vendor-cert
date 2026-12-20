@@ -1,0 +1,37 @@
+[
+  {
+    "key": "invite",
+    "label": "Employee invitation notifications",
+    "desc": "Email sent to an employee when you invite them; copy to the inviter.",
+    "email": true,
+    "app": true
+  },
+  {
+    "key": "assign",
+    "label": "Assignment notifications",
+    "desc": "Tell employees when an exam is assigned to them.",
+    "email": true,
+    "app": true
+  },
+  {
+    "key": "deadline",
+    "label": "Deadline reminders",
+    "desc": "7 days and 1 day before an assignment deadline.",
+    "email": true,
+    "app": true
+  },
+  {
+    "key": "complete",
+    "label": "Completion notifications",
+    "desc": "Notify the assigning manager when an employee completes an exam.",
+    "email": false,
+    "app": true
+  },
+  {
+    "key": "report",
+    "label": "Report notifications",
+    "desc": "Tell the requester when a scheduled report is ready.",
+    "email": true,
+    "app": false
+  }
+]

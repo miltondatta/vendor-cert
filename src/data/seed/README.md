@@ -1,6 +1,5 @@
 # src/data/seed/
 
-Demonstration datasets (constants only, no logic). Ids and values stay identical to the MagicPath seeds.
-Migrates from the `data.ts` files, `m3/auth/identity.ts` and `pages/app/app/personas.ts`.
+The demonstration datasets as JSON (Milestone 3): one file per collection, grouped by business domain. `index.ts` is the manifest (keys, TypeScript shapes, record/document kind, seed version).
 
-See `docs/MIGRATION_MAPPING.md`. Migrated in Milestone 2 (see `docs/MIGRATION_REPORT.md`).
+Do not import these files from screens. The app reads them through `src/services/dataInitialization.ts` (`dataset()`, `repositories()`), which saves them in the browser on first launch. See `docs/DATA_ARCHITECTURE.md`.

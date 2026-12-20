@@ -4,7 +4,7 @@ import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, SearchField, Select, Skeleton, TextInput, cx, focusRing } from '@/components/ui';
 import { ChartCard, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { quoteFor, type Coupon } from '@/features/marketplace/market/components';
-import { CERTS, PRODUCTS, RECENT, REVIEWS, TAXONOMY, VENDORS, addDays, categoryOf, certOf, daysBetween, fmtD, industryOf, isGenericSections, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, sectionsOf, statusOf, subcategoryOf, usd, usd0, vendorOf, versionOf, EVAL, type Attempt, type Entitlement, type Product } from '@/data/seed/candidate';
+import { CERTS, PRODUCTS, RECENT, REVIEWS, TAXONOMY, VENDORS, addDays, categoryOf, certOf, daysBetween, fmtD, industryOf, isGenericSections, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, sectionsOf, statusOf, subcategoryOf, usd, usd0, vendorOf, versionOf, EVAL, type Attempt, type Entitlement, type Product } from '@/data/domain/candidate';
 import { Bar, BandBadge, Disclaimer, ExamCard, Kpi, LoadError, MockLabel, PageHead, Panel, ProductIcon, ReadinessDisclaimer, SampleTag, accessText, attemptsText, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 
 /* ---------------- shared stats ---------------- */

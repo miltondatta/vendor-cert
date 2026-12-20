@@ -1,0 +1,103 @@
+[
+  {
+    "id": "RH-310",
+    "orgId": "ORG-2001",
+    "at": "2026-12-16T09:20",
+    "admin": "Sophie Laurent",
+    "kind": "Role assigned",
+    "role": "Question Author",
+    "target": "Samuel Okoye",
+    "detail": "Assigned on invitation acceptance (INV-7010)"
+  },
+  {
+    "id": "RH-305",
+    "orgId": "ORG-2001",
+    "at": "2026-11-30T16:10",
+    "admin": "Sophie Laurent",
+    "kind": "Role deactivated",
+    "role": "Contract Reviewer",
+    "detail": "No active contracts"
+  },
+  {
+    "id": "RH-301",
+    "orgId": "ORG-2001",
+    "at": "2026-10-14T12:30",
+    "admin": "Sophie Laurent",
+    "kind": "Permission added",
+    "role": "Content Lead",
+    "detail": "Approve questions"
+  },
+  {
+    "id": "RH-298",
+    "orgId": "ORG-2001",
+    "at": "2026-10-14T12:30",
+    "admin": "Sophie Laurent",
+    "kind": "Permission removed",
+    "role": "Content Lead",
+    "detail": "Publish exams"
+  },
+  {
+    "id": "RH-290",
+    "orgId": "ORG-2001",
+    "at": "2026-09-01T09:00",
+    "admin": "Sophie Laurent",
+    "kind": "Role created",
+    "role": "Content Lead",
+    "detail": "11 permissions"
+  },
+  {
+    "id": "RH-288",
+    "orgId": "ORG-2001",
+    "at": "2026-09-03T10:00",
+    "admin": "Sophie Laurent",
+    "kind": "Role assigned",
+    "role": "Content Lead",
+    "target": "Lucía Romero",
+    "detail": "Previously Question Author"
+  },
+  {
+    "id": "RH-287",
+    "orgId": "ORG-2001",
+    "at": "2026-09-03T10:00",
+    "admin": "Sophie Laurent",
+    "kind": "Role revoked",
+    "role": "Question Author",
+    "target": "Lucía Romero"
+  },
+  {
+    "id": "RH-270",
+    "orgId": "ORG-2001",
+    "at": "2026-07-22T10:00",
+    "admin": "Oliver Whitfield",
+    "kind": "Role assigned",
+    "role": "Exam Manager",
+    "target": "Ben Carter"
+  },
+  {
+    "id": "RH-240",
+    "orgId": "ORG-2001",
+    "at": "2025-11-03T11:00",
+    "admin": "Sophie Laurent",
+    "kind": "Role created",
+    "role": "Contract Reviewer",
+    "detail": "3 permissions"
+  },
+  {
+    "id": "RH-401",
+    "orgId": "ORG-2003",
+    "at": "2025-09-30T10:00",
+    "admin": "Lena Brooks",
+    "kind": "Role assigned",
+    "role": "Exam Manager",
+    "target": "Carlos Vega"
+  },
+  {
+    "id": "RH-501",
+    "orgId": "ORG-2004",
+    "at": "2026-12-18T10:40",
+    "admin": "Nusrat Jahan",
+    "kind": "Role assigned",
+    "role": "Question Author",
+    "target": "Rafiq Islam"
+  }
+]

@@ -5,7 +5,7 @@ import { Alert, Badge, Button, EmptyState, Skeleton, cx, focusRing } from '@/com
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { KpiTile } from '@/features/admin/operations/kit';
 import { PageHead, Panel, VLoadError, fmtD, useLoading } from '@/features/vendor/organization/kit';
-import { DUPLICATES, EXAMS, QTYPES, TODAY, addDays, cur, examById, personName, type Question } from '@/data/seed/vendorQuestions';
+import { DUPLICATES, EXAMS, QTYPES, TODAY, addDays, cur, examById, personName, type Question } from '@/data/domain/vendorQuestions';
 import { AN_TABS, QBadge, QmTabs, TypeTag, excerpt, useQm } from '@/features/vendor/questions/kit';
 
 const sel = cx('h-9 rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing);

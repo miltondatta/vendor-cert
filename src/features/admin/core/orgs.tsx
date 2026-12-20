@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Menu, Modal, Pagination, SearchField, Select, Stepper, TextInput, Textarea, cx, focusRing, type MenuItem } from '@/components/ui';
-import { COUNTRIES, INDUSTRIES, ROLES, TODAY, daysAgo, fmtD, fullName, relD, type MemberStatus, type Org, type OrgStatus, type OrgType } from '@/data/seed/admin';
+import { COUNTRIES, INDUSTRIES, ROLES, TODAY, daysAgo, fmtD, fullName, relD, type MemberStatus, type Org, type OrgStatus, type OrgType } from '@/data/domain/admin';
 import { AccountBadge, ActivityList, AdminHeader, ConfirmDialog, DL, IdText, LoadError, MemberBadge, NoResults, NotesPanel, OrgBadge, OrgLogo, Panel, StatStrip, TabStrip, TableSkeleton, TypeLabel, orgById, useAdmin, useLoading, userById, type OrgDialog, type OrgFilters, type OrgTab } from '@/features/admin/core/kit';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

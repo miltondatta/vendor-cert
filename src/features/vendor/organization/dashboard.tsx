@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Button, EmptyState, Skeleton, cx, focusRing } from '@/components/ui';
 import { TableSkeleton } from '@/features/admin/core/kit';
 import { Timeline, type TimelineItem } from '@/features/admin/operations/kit';
-import { FUTURE_METRICS, TODAY, taxName, userById, type ActKind } from '@/data/seed/vendorIdentity';
+import { FUTURE_METRICS, TODAY, taxName, userById, type ActKind } from '@/data/domain/vendorIdentity';
 import { FUTURE, MemberBadge, OrgMark, PageHead, Panel, SampleTag, VBadge, VLoadError, ago, fmtD, nameOf, useLoading, useOrg } from '@/features/vendor/organization/kit';
 import { completionOf } from '@/features/vendor/organization/org';
 

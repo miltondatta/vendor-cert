@@ -1,0 +1,370 @@
+[
+  {
+    "initials": "NC",
+    "verification": {
+      "status": "Verified",
+      "ref": "VAP-2001",
+      "docs": [
+        {
+          "name": "certificate-of-incorporation.pdf",
+          "size": "312 KB",
+          "uploaded": "2025-02-11"
+        }
+      ]
+    },
+    "id": "ORG-2001",
+    "name": "Northwind Certification Co.",
+    "tone": "bg-brand-dark text-white",
+    "type": "Vendor",
+    "legal": "Northwind Certification Company Ltd",
+    "regNo": "GB-08814527",
+    "website": "northwind-cert.example",
+    "industry": "Information Technology",
+    "category": "Cloud Security",
+    "country": "United Kingdom",
+    "address": "18 Finsbury Square, London EC2A 1AH",
+    "contactId": "USR-10011",
+    "status": "Active",
+    "registered": "2025-02-11"
+  },
+  {
+    "initials": "MH",
+    "verification": {
+      "status": "Verified",
+      "ref": "VAP-2002",
+      "docs": [
+        {
+          "name": "certificate-of-incorporation.pdf",
+          "size": "312 KB",
+          "uploaded": "2025-04-03"
+        }
+      ]
+    },
+    "id": "ORG-2002",
+    "name": "Meridian Health Academy",
+    "tone": "bg-info-700 text-white",
+    "type": "Vendor",
+    "legal": "Meridian Health Academy Pte Ltd",
+    "regNo": "SG-201922817K",
+    "website": "meridian-health.example",
+    "industry": "Healthcare",
+    "category": "Nursing",
+    "country": "Singapore",
+    "address": "9 Raffles Place, #22-01, Singapore 048619",
+    "contactId": "USR-10014",
+    "status": "Active",
+    "registered": "2025-04-03"
+  },
+  {
+    "initials": "AE",
+    "verification": {
+      "status": "Verified",
+      "ref": "VAP-2003",
+      "docs": [
+        {
+          "name": "certificate-of-incorporation.pdf",
+          "size": "312 KB",
+          "uploaded": "2025-06-21"
+        }
+      ]
+    },
+    "id": "ORG-2003",
+    "name": "Atlas Engineering Group",
+    "tone": "bg-ink text-white",
+    "type": "Vendor",
+    "legal": "Atlas Engineering Group LLC",
+    "regNo": "US-DE-6620193",
+    "website": "atlas-eng.example",
+    "industry": "Engineering",
+    "category": "Structural Engineering",
+    "country": "United States",
+    "address": "400 Market St, Philadelphia, PA 19106",
+    "contactId": "USR-10018",
+    "status": "Active",
+    "registered": "2025-06-21"
+  },
+  {
+    "initials": "BL",
+    "verification": {
+      "status": "In review",
+      "ref": "VAP-SAMPLE-1042",
+      "docs": [
+        {
+          "name": "business-registration.pdf",
+          "size": "240 KB",
+          "uploaded": "2026-12-18"
+        }
+      ]
+    },
+    "id": "ORG-2004",
+    "name": "Brightpath Learning",
+    "tone": "bg-brand-dark text-white",
+    "type": "Vendor",
+    "legal": "Brightpath Learning Ltd",
+    "regNo": "C-SAMPLE-48213",
+    "website": "brightpath.example",
+    "industry": "Healthcare",
+    "category": "Nursing",
+    "country": "Bangladesh",
+    "address": "House 42, Road 11, Banani, Dhaka 1213",
+    "contactId": "USR-10031",
+    "status": "Pending",
+    "registered": "2026-12-18"
+  },
+  {
+    "initials": "LF",
+    "verification": {
+      "status": "In review",
+      "ref": "VAP-2026-0998",
+      "docs": [
+        {
+          "name": "articles-of-incorporation.pdf",
+          "size": "518 KB",
+          "uploaded": "2026-12-15"
+        },
+        {
+          "name": "tax-registration.pdf",
+          "size": "146 KB",
+          "uploaded": "2026-12-15"
+        }
+      ]
+    },
+    "id": "ORG-2005",
+    "name": "Ledgerline Finance Institute",
+    "tone": "bg-warning-700 text-white",
+    "type": "Vendor",
+    "legal": "Ledgerline Finance Institute Inc.",
+    "regNo": "CA-ON-2290471",
+    "website": "ledgerline.example",
+    "industry": "Finance & Accounting",
+    "category": "Audit",
+    "country": "Canada",
+    "address": "120 Adelaide St W, Toronto, ON M5H 1T1",
+    "contactId": "USR-10022",
+    "status": "Pending",
+    "registered": "2026-12-15"
+  },
+  {
+    "initials": "SA",
+    "verification": {
+      "status": "In review",
+      "ref": "VAP-2026-0971",
+      "docs": [
+        {
+          "name": "trade-licence.pdf",
+          "size": "402 KB",
+          "uploaded": "2026-12-09"
+        }
+      ]
+    },
+    "id": "ORG-2006",
+    "name": "SkyBridge Aviation Training",
+    "tone": "bg-info-700 text-white",
+    "type": "Vendor",
+    "legal": "SkyBridge Aviation Training FZ-LLC",
+    "regNo": "AE-DXB-73311",
+    "website": "skybridge.example",
+    "industry": "Aviation",
+    "category": "Aircraft Maintenance",
+    "country": "United Arab Emirates",
+    "address": "Building 6, Dubai Airport Freezone, Dubai",
+    "contactId": "USR-10025",
+    "status": "Pending",
+    "registered": "2026-12-09"
+  },
+  {
+    "initials": "QD",
+    "verification": {
+      "status": "Verified",
+      "ref": "VAP-2007",
+      "docs": [
+        {
+          "name": "certificate-of-incorporation.pdf",
+          "size": "312 KB",
+          "uploaded": "2025-09-14"
+        }
+      ]
+    },
+    "id": "ORG-2007",
+    "name": "Quantia Data School",
+    "tone": "bg-error-700 text-white",
+    "type": "Vendor",
+    "legal": "Quantia Data School SAS",
+    "regNo": "FR-852114903",
+    "website": "quantia.example",
+    "industry": "Information Technology",
+    "category": "Data & Analytics",
+    "country": "France",
+    "address": "27 Rue du Faubourg, 75010 Paris",
+    "contactId": "USR-10027",
+    "status": "Suspended",
+    "registered": "2025-09-14"
+  },
+  {
+    "initials": "RC",
+    "verification": {
+      "status": "Rejected",
+      "ref": "VAP-2026-0912",
+      "docs": [
+        {
+          "name": "company-details.pdf",
+          "size": "88 KB",
+          "uploaded": "2026-11-02"
+        }
+      ]
+    },
+    "id": "ORG-2008",
+    "name": "Rapid Cert Answers",
+    "tone": "bg-ink-3 text-white",
+    "type": "Vendor",
+    "legal": "Rapid Cert Answers Ltd",
+    "regNo": "Unverified",
+    "website": "rapid-answers.example",
+    "industry": "Information Technology",
+    "category": "Cybersecurity",
+    "country": "United Kingdom",
+    "address": "Not provided",
+    "contactId": "USR-10033",
+    "status": "Rejected",
+    "registered": "2026-11-02"
+  },
+  {
+    "initials": "CP",
+    "verification": {
+      "status": "Verified",
+      "ref": "VAP-2009",
+      "docs": [
+        {
+          "name": "certificate-of-incorporation.pdf",
+          "size": "312 KB",
+          "uploaded": "2025-11-28"
+        }
+      ]
+    },
+    "id": "ORG-2009",
+    "name": "Cornerstone PM Partners",
+    "tone": "bg-success-700 text-white",
+    "type": "Vendor",
+    "legal": "Cornerstone PM Partners Pty Ltd",
+    "regNo": "AU-ACN-618332190",
+    "website": "cornerstone-pm.example",
+    "industry": "Project Management",
+    "category": "Agile Practice",
+    "country": "Australia",
+    "address": "1 Collins St, Melbourne VIC 3000",
+    "contactId": "USR-10029",
+    "status": "Active",
+    "registered": "2025-11-28"
+  },
+  {
+    "initials": "HL",
+    "verification": {
+      "status": "Not required",
+      "docs": []
+    },
+    "id": "ORG-2010",
+    "name": "Harbor Logistics Group",
+    "tone": "bg-warning-700 text-white",
+    "type": "Corporate",
+    "legal": "Harbor Logistics Group BV",
+    "regNo": "NL-KVK-71104229",
+    "website": "harbor-logistics.example",
+    "industry": "Business Management",
+    "category": "Supply Chain",
+    "country": "Netherlands",
+    "address": "Wilhelminakade 91, 3072 AP Rotterdam",
+    "contactId": "USR-10040",
+    "status": "Active",
+    "registered": "2025-01-20"
+  },
+  {
+    "initials": "KH",
+    "verification": {
+      "status": "Not required",
+      "docs": []
+    },
+    "id": "ORG-2011",
+    "name": "Kestrel Hospitals",
+    "tone": "bg-error text-white",
+    "type": "Corporate",
+    "legal": "Kestrel Hospitals Trust",
+    "regNo": "GB-RC000771",
+    "website": "kestrel-hospitals.example",
+    "industry": "Healthcare",
+    "category": "Critical Care",
+    "country": "United Kingdom",
+    "address": "Kestrel Way, Leeds LS2 9JT",
+    "contactId": "USR-10043",
+    "status": "Active",
+    "registered": "2025-03-08"
+  },
+  {
+    "initials": "LA",
+    "verification": {
+      "status": "Not required",
+      "docs": []
+    },
+    "id": "ORG-2012",
+    "name": "Lumen Analytics Ltd",
+    "tone": "bg-brand-accent text-white",
+    "type": "Corporate",
+    "legal": "Lumen Analytics Limited",
+    "regNo": "IE-638812",
+    "website": "lumen-analytics.example",
+    "industry": "Information Technology",
+    "category": "Data & Analytics",
+    "country": "Ireland",
+    "address": "2 Grand Canal Square, Dublin D02 A342",
+    "contactId": "USR-10046",
+    "status": "Active",
+    "registered": "2025-08-16"
+  },
+  {
+    "initials": "SC",
+    "verification": {
+      "status": "In review",
+      "docs": [
+        {
+          "name": "registre-commerce.pdf",
+          "size": "290 KB",
+          "uploaded": "2026-12-12"
+        }
+      ]
+    },
+    "id": "ORG-2013",
+    "name": "Sahel Construction Corp",
+    "tone": "bg-warning-700 text-white",
+    "type": "Corporate",
+    "legal": "Sahel Construction Corporation SA",
+    "regNo": "SN-DKR-2019-B-1182",
+    "website": "sahel-construction.example",
+    "industry": "Construction",
+    "category": "Site Safety",
+    "country": "Senegal",
+    "address": "Route de Ngor, Dakar",
+    "contactId": "USR-10049",
+    "status": "Pending",
+    "registered": "2026-12-12"
+  },
+  {
+    "initials": "OR",
+    "verification": {
+      "status": "Not required",
+      "docs": []
+    },
+    "id": "ORG-2014",
+    "name": "Orion Retail Holdings",
+    "tone": "bg-info-700 text-white",
+    "type": "Corporate",
+    "legal": "Orion Retail Holdings S.A. de C.V.",
+    "regNo": "MX-ORH-150822",
+    "website": "orion-retail.example",
+    "industry": "Business Management",
+    "category": "Human Resources",
+    "country": "Mexico",
+    "address": "Av. Reforma 222, Ciudad de México",
+    "contactId": "USR-10052",
+    "status": "Suspended",
+    "registered": "2025-05-30"
+  }
+]

@@ -6,11 +6,11 @@ import { DL, NoResults, TableSkeleton } from '@/features/admin/core/kit';
 import { ChartCard, HBarList, SERIES } from '@/features/admin/core/charts';
 import { KpiTile, SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
 import { PageHead, Panel, SampleTag, VBadge, VLoadError, fmtD, useLoading } from '@/features/vendor/organization/kit';
-import { TAX, taxName } from '@/data/seed/vendorIdentity';
+import { TAX, taxName } from '@/data/domain/vendorIdentity';
 import { FSel } from '@/features/vendor/examinations/home';
 import { GuardBtn } from '@/features/vendor/examinations/kit';
-import { money } from '@/data/seed/platformFinance';
-import { COVERS, LCHECKS, LSTATUSES, TODAY, type Faq, type LEvent, type LStatus, type Product } from '@/data/seed/vendorCommerce';
+import { money } from '@/data/domain/platformFinance';
+import { COVERS, LCHECKS, LSTATUSES, TODAY, type Faq, type LEvent, type LStatus, type Product } from '@/data/domain/vendorCommerce';
 import { CheckList, Cover, ExamStateBadge, LBadge, MarketCard, MarketDetail, MkTabs, PBadge, PROTO_M, SimNote, blockers, examInfo, fmtM, listPrice, pricingErrors, productChecks, pstatus, useMk, warns } from '@/features/vendor/commerce/kit';
 import { ChipInput, ListInput, lev } from '@/features/vendor/commerce/products';
 

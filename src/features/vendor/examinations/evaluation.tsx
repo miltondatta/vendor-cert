@@ -4,8 +4,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Field, RadioGroup, Select, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
 import { Panel } from '@/features/vendor/organization/kit';
-import { liveVersion } from '@/data/seed/vendorQuestions';
-import { EVAL_METHODS, READINESS_DISCLAIMER, ecur, type Config, type Evaluation, type EvalMethod, type Exam } from '@/data/seed/vendorExaminations';
+import { liveVersion } from '@/data/domain/vendorQuestions';
+import { EVAL_METHODS, READINESS_DISCLAIMER, ecur, type Config, type Evaluation, type EvalMethod, type Exam } from '@/data/domain/vendorExaminations';
 import { Disclaimer, EditorFrame, evalErrors, totals, useEm, verOf } from '@/features/vendor/examinations/kit';
 import { NumIn, Opt, useSet } from '@/features/vendor/examinations/wizard';
 

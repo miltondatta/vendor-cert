@@ -1,0 +1,37 @@
+[
+  {
+    "k": "identity",
+    "label": "Business identity verified",
+    "hint": "Legal name matches the registration certificate"
+  },
+  {
+    "k": "registration",
+    "label": "Registration information reviewed",
+    "hint": "Number checked against the public registry"
+  },
+  {
+    "k": "contact",
+    "label": "Contact information checked",
+    "hint": "Applicant email verified; phone reachable"
+  },
+  {
+    "k": "website",
+    "label": "Website reviewed",
+    "hint": "Domain matches the business; no misleading claims"
+  },
+  {
+    "k": "documents",
+    "label": "Business documents reviewed",
+    "hint": "All required documents present and legible"
+  },
+  {
+    "k": "industry",
+    "label": "Industry / category selection reviewed",
+    "hint": "Matches the services described"
+  },
+  {
+    "k": "profile",
+    "label": "Vendor profile reviewed",
+    "hint": "Description and proposed products follow content policy"
+  }
+]

@@ -1,0 +1,222 @@
+[
+  {
+    "id": "USR-10004",
+    "first": "Amara",
+    "last": "Okafor",
+    "email": "amara.okafor@example.com",
+    "country": "Nigeria",
+    "status": "Active",
+    "mfa": true,
+    "since": "2025-03-14"
+  },
+  {
+    "id": "USR-10011",
+    "first": "Oliver",
+    "last": "Whitfield",
+    "email": "oliver.whitfield@northwind-cert.example",
+    "country": "United Kingdom",
+    "status": "Active",
+    "mfa": true,
+    "since": "2025-02-11"
+  },
+  {
+    "id": "USR-10012",
+    "first": "Priya",
+    "last": "Nair",
+    "email": "priya.nair@northwind-cert.example",
+    "country": "India",
+    "status": "Active",
+    "mfa": false,
+    "since": "2025-02-19"
+  },
+  {
+    "id": "USR-10013",
+    "first": "Daniel",
+    "last": "Mensah",
+    "email": "daniel.mensah@northwind-cert.example",
+    "country": "Ghana",
+    "status": "Active",
+    "mfa": true,
+    "since": "2025-03-01"
+  },
+  {
+    "id": "USR-10014",
+    "first": "Mei Ling",
+    "last": "Tan",
+    "email": "meiling.tan@meridian-health.example",
+    "country": "Singapore",
+    "status": "Active",
+    "mfa": true,
+    "since": "2025-04-03"
+  },
+  {
+    "id": "USR-10018",
+    "first": "Hannah",
+    "last": "Kowalski",
+    "email": "hannah.kowalski@atlas-eng.example",
+    "country": "United States",
+    "status": "Active",
+    "mfa": true,
+    "since": "2025-06-21"
+  },
+  {
+    "id": "USR-10019",
+    "first": "Marcus",
+    "last": "Bell",
+    "email": "marcus.bell@atlas-eng.example",
+    "country": "United States",
+    "status": "Active",
+    "mfa": false,
+    "since": "2025-07-08"
+  },
+  {
+    "id": "USR-10031",
+    "first": "Nusrat",
+    "last": "Jahan",
+    "email": "nusrat.jahan@brightpath.example",
+    "country": "Bangladesh",
+    "status": "Active",
+    "mfa": true,
+    "since": "2026-12-18"
+  },
+  {
+    "id": "USR-10101",
+    "first": "Sophie",
+    "last": "Laurent",
+    "email": "sophie.laurent@northwind-cert.example",
+    "country": "France",
+    "status": "Active",
+    "mfa": true,
+    "since": "2025-02-14"
+  },
+  {
+    "id": "USR-10102",
+    "first": "Kwame",
+    "last": "Asante",
+    "email": "kwame.asante@northwind-cert.example",
+    "country": "Ghana",
+    "status": "Active",
+    "mfa": false,
+    "since": "2025-05-20"
+  },
+  {
+    "id": "USR-10103",
+    "first": "Elena",
+    "last": "Petrova",
+    "email": "elena.petrova@northwind-cert.example",
+    "country": "Bulgaria",
+    "status": "Active",
+    "mfa": true,
+    "since": "2025-06-02"
+  },
+  {
+    "id": "USR-10104",
+    "first": "Tomasz",
+    "last": "Nowak",
+    "email": "tomasz.nowak@northwind-cert.example",
+    "country": "Poland",
+    "status": "Active",
+    "mfa": false,
+    "since": "2025-08-11"
+  },
+  {
+    "id": "USR-10105",
+    "first": "Lucía",
+    "last": "Romero",
+    "email": "lucía.romero@northwind-cert.example",
+    "country": "Spain",
+    "status": "Active",
+    "mfa": false,
+    "since": "2025-09-03"
+  },
+  {
+    "id": "USR-10106",
+    "first": "Jonah",
+    "last": "Fischer",
+    "email": "jonah.fischer@gmail.example",
+    "country": "Germany",
+    "status": "Inactive",
+    "mfa": false,
+    "since": "2025-10-15"
+  },
+  {
+    "id": "USR-10107",
+    "first": "Aiko",
+    "last": "Tanaka",
+    "email": "aiko.tanaka@northwind-cert.example",
+    "country": "Japan",
+    "status": "Active",
+    "mfa": false,
+    "since": "2026-01-12"
+  },
+  {
+    "id": "USR-10108",
+    "first": "Samuel",
+    "last": "Okoye",
+    "email": "samuel.okoye@northwind-cert.example",
+    "country": "Nigeria",
+    "status": "Active",
+    "mfa": false,
+    "since": "2026-12-16"
+  },
+  {
+    "id": "USR-10109",
+    "first": "Fatima",
+    "last": "Zahra",
+    "email": "fatima.zahra@northwind-cert.example",
+    "country": "Morocco",
+    "status": "Active",
+    "mfa": false,
+    "since": "2026-04-08"
+  },
+  {
+    "id": "USR-10110",
+    "first": "Ben",
+    "last": "Carter",
+    "email": "ben.carter@northwind-cert.example",
+    "country": "Australia",
+    "status": "Active",
+    "mfa": true,
+    "since": "2026-07-21"
+  },
+  {
+    "id": "USR-10111",
+    "first": "Lena",
+    "last": "Brooks",
+    "email": "lena.brooks@atlas-eng.example",
+    "country": "United States",
+    "status": "Active",
+    "mfa": true,
+    "since": "2025-06-25"
+  },
+  {
+    "id": "USR-10112",
+    "first": "Carlos",
+    "last": "Vega",
+    "email": "carlos.vega@atlas-eng.example",
+    "country": "Mexico",
+    "status": "Active",
+    "mfa": false,
+    "since": "2025-09-30"
+  },
+  {
+    "id": "USR-10113",
+    "first": "Rafiq",
+    "last": "Islam",
+    "email": "rafiq.islam@brightpath.example",
+    "country": "Bangladesh",
+    "status": "Active",
+    "mfa": false,
+    "since": "2026-12-18"
+  },
+  {
+    "id": "USR-10120",
+    "first": "Grace",
+    "last": "Achieng",
+    "email": "grace.achieng@meridian-health.example",
+    "country": "Kenya",
+    "status": "Active",
+    "mfa": false,
+    "since": "2025-04-22"
+  }
+]

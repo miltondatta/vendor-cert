@@ -1,0 +1,172 @@
+[
+  {
+    "id": "ACT-5101",
+    "orgId": "ORG-2001",
+    "at": "2026-12-18T10:48",
+    "actor": "Lucía Romero",
+    "kind": "security",
+    "text": "signed in with two-step verification",
+    "target": "Lucía Romero",
+    "detail": "New device · Madrid"
+  },
+  {
+    "id": "ACT-5100",
+    "orgId": "ORG-2001",
+    "at": "2026-12-17T15:22",
+    "actor": "Sophie Laurent",
+    "kind": "settings",
+    "text": "changed the workspace time zone",
+    "target": "Workspace settings",
+    "detail": "UTC → Europe/London"
+  },
+  {
+    "id": "ACT-5099",
+    "orgId": "ORG-2001",
+    "at": "2026-12-16T09:12",
+    "actor": "Samuel Okoye",
+    "kind": "join",
+    "text": "accepted the invitation and is awaiting approval",
+    "target": "Samuel Okoye",
+    "detail": "INV-7010 · Question Author"
+  },
+  {
+    "id": "ACT-5098",
+    "orgId": "ORG-2001",
+    "at": "2026-12-15T11:05",
+    "actor": "Sophie Laurent",
+    "kind": "invite",
+    "text": "invited r.mwangi@northwind-cert.example as Reviewer",
+    "target": "INV-7012"
+  },
+  {
+    "id": "ACT-5097",
+    "orgId": "ORG-2001",
+    "at": "2026-12-12T14:30",
+    "actor": "Oliver Whitfield",
+    "kind": "invite",
+    "text": "invited marcus.bell@atlas-eng.example as Question Author",
+    "target": "INV-7011",
+    "detail": "Existing VCS account — no new account will be created"
+  },
+  {
+    "id": "ACT-5096",
+    "orgId": "ORG-2001",
+    "at": "2026-12-10T10:40",
+    "actor": "Oliver Whitfield",
+    "kind": "profile",
+    "text": "updated the public vendor description",
+    "target": "Organization profile"
+  },
+  {
+    "id": "ACT-5095",
+    "orgId": "ORG-2001",
+    "at": "2026-11-28T09:00",
+    "actor": "System",
+    "kind": "expired",
+    "text": "invitation to h.osei@freelance.example expired",
+    "target": "INV-7006"
+  },
+  {
+    "id": "ACT-5094",
+    "orgId": "ORG-2001",
+    "at": "2026-11-30T16:10",
+    "actor": "Sophie Laurent",
+    "kind": "role",
+    "text": "deactivated the custom role Contract Reviewer",
+    "target": "Contract Reviewer"
+  },
+  {
+    "id": "ACT-5093",
+    "orgId": "ORG-2001",
+    "at": "2026-11-12T13:00",
+    "actor": "Sophie Laurent",
+    "kind": "suspended",
+    "text": "suspended Jonah Fischer’s membership",
+    "target": "Jonah Fischer",
+    "detail": "Translation contract ended"
+  },
+  {
+    "id": "ACT-5092",
+    "orgId": "ORG-2001",
+    "at": "2026-10-14T12:30",
+    "actor": "Sophie Laurent",
+    "kind": "role",
+    "text": "updated permissions of Content Lead",
+    "target": "Content Lead",
+    "detail": "+ Approve questions"
+  },
+  {
+    "id": "ACT-5091",
+    "orgId": "ORG-2001",
+    "at": "2026-09-30T08:44",
+    "actor": "System",
+    "kind": "security",
+    "text": "blocked 5 failed sign-in attempts for Tomasz Nowak",
+    "target": "Tomasz Nowak",
+    "detail": "Account locked 15 minutes (platform policy)"
+  },
+  {
+    "id": "ACT-5090",
+    "orgId": "ORG-2001",
+    "at": "2026-07-22T10:00",
+    "actor": "Oliver Whitfield",
+    "kind": "role",
+    "text": "assigned Exam Manager to Ben Carter",
+    "target": "Ben Carter"
+  },
+  {
+    "id": "ACT-6005",
+    "orgId": "ORG-2003",
+    "at": "2026-12-16T10:02",
+    "actor": "Daniel Mensah",
+    "kind": "invite",
+    "text": "invited amara.okafor@example.com as Question Author",
+    "target": "INV-8001",
+    "detail": "Existing VCS account"
+  },
+  {
+    "id": "ACT-6004",
+    "orgId": "ORG-2003",
+    "at": "2026-12-14T09:30",
+    "actor": "Lena Brooks",
+    "kind": "invite",
+    "text": "invited p.adeyemi@atlas-eng.example as Question Author",
+    "target": "INV-8003"
+  },
+  {
+    "id": "ACT-6003",
+    "orgId": "ORG-2003",
+    "at": "2026-11-02T11:00",
+    "actor": "Hannah Kowalski",
+    "kind": "profile",
+    "text": "changed the organization type",
+    "target": "Organization profile"
+  },
+  {
+    "id": "ACT-7002",
+    "orgId": "ORG-2004",
+    "at": "2026-12-18T10:40",
+    "actor": "Rafiq Islam",
+    "kind": "join",
+    "text": "joined the organization",
+    "target": "Rafiq Islam"
+  },
+  {
+    "id": "ACT-7001",
+    "orgId": "ORG-2004",
+    "at": "2026-12-18T10:30",
+    "actor": "Nusrat Jahan",
+    "kind": "invite",
+    "text": "invited tania.haque@brightpath.example as Reviewer",
+    "target": "INV-9001"
+  },
+  {
+    "id": "ACT-7000",
+    "orgId": "ORG-2004",
+    "at": "2026-12-18T10:02",
+    "actor": "Nusrat Jahan",
+    "kind": "profile",
+    "text": "submitted the organization for verification",
+    "target": "VAP-SAMPLE-1042"
+  }
+]

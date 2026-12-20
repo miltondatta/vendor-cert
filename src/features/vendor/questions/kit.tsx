@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, cx, focusRing, type Tone } from '@/components/ui';
 import { TabStrip } from '@/features/admin/core/kit';
 import { useOrg, NoPermission, PageHead } from '@/features/vendor/organization/kit';
-import { EXAMS, NOW, QTYPES, TODAY, cur, examById, liveVersion, personName, qtype, type Bank, type Content, type Difficulty, type ImportRec, type Meta, type QAct, type QStatus, type QType, type Question, type ReviewEvent, type VStatus, type Version } from '@/data/seed/vendorQuestions';
+import { EXAMS, NOW, QTYPES, TODAY, cur, examById, liveVersion, personName, qtype, type Bank, type Content, type Difficulty, type ImportRec, type Meta, type QAct, type QStatus, type QType, type Question, type ReviewEvent, type VStatus, type Version } from '@/data/domain/vendorQuestions';
 
 export type QmCtxT = {
   questions: Question[]; setQuestions: (f: (q: Question[]) => Question[]) => void;

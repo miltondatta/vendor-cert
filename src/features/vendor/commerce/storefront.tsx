@@ -6,10 +6,10 @@ import { Alert, Badge, Button, EmptyState, Field, Modal, Select, TextInput, Text
 import { DL } from '@/features/admin/core/kit';
 import { KpiTile } from '@/features/admin/operations/kit';
 import { PageHead, Panel, fmtDT } from '@/features/vendor/organization/kit';
-import { TAX, taxName } from '@/data/seed/vendorIdentity';
+import { TAX, taxName } from '@/data/domain/vendorIdentity';
 import { GuardBtn } from '@/features/vendor/examinations/kit';
-import { money } from '@/data/seed/platformFinance';
-import { DISCLOSURES, FONTS, PLATFORM_BRAND, PRESETS, SF_KINDS, TODAY, type Brand, type Legal, type NavItem, type Product, type SfContent, type SfKind, type SfSection, type Storefront, type WlFeature } from '@/data/seed/vendorCommerce';
+import { money } from '@/data/domain/platformFinance';
+import { DISCLOSURES, FONTS, PLATFORM_BRAND, PRESETS, SF_KINDS, TODAY, type Brand, type Legal, type NavItem, type Product, type SfContent, type SfKind, type SfSection, type Storefront, type WlFeature } from '@/data/domain/vendorCommerce';
 import { Cover, DBadge, PROTO_M, SimNote, ViewportSwitch, WlTabs, brandWarnings, btnRadius, cardStyle, contrast, frameWidth, listPrice, useMk, validHex } from '@/features/vendor/commerce/kit';
 import { ChipInput } from '@/features/vendor/commerce/products';
 

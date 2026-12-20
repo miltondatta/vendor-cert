@@ -5,7 +5,7 @@ import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, RadioGroup, Select, TextInput, cx, focusRing } from '@/components/ui';
 import { TabStrip } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
-import { MONTHS, NOW, REPORTS, TODAY, fmtD, monthLabel, nameOf, productOf, usd0, vendorOf, type ReportId } from '@/data/seed/corporate';
+import { MONTHS, NOW, REPORTS, TODAY, fmtD, monthLabel, nameOf, productOf, usd0, vendorOf, type ReportId } from '@/data/domain/corporate';
 import { assignStats, deptRows, domainPerf, inventory, memberStats, monthly, pct, readiness, spend } from '@/features/corporate/portal/calc';
 import { AssignBadge, Can, Field2, Kpi, NoAccess, Panel, PageHead, PrivacyNote, TableWrap, Td, Th, useCo, usePerm } from '@/features/corporate/portal/kit';
 import { useScoped } from '@/features/corporate/portal/home';

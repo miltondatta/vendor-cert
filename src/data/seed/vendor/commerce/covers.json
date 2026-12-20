@@ -1,0 +1,43 @@
+{
+  "cover-shield": {
+    "label": "Shield · teal",
+    "icon": "shield",
+    "cls": "from-[#0F766E] to-[#14B8A6]"
+  },
+  "cover-key": {
+    "label": "Key · deep teal",
+    "icon": "key",
+    "cls": "from-[#064E4B] to-[#0D9488]"
+  },
+  "cover-layers": {
+    "label": "Layers · emerald",
+    "icon": "layers",
+    "cls": "from-[#047857] to-[#10B981]"
+  },
+  "cover-target": {
+    "label": "Target · slate",
+    "icon": "target",
+    "cls": "from-[#0F172A] to-[#334155]"
+  },
+  "cover-lock": {
+    "label": "Lock · ocean",
+    "icon": "lock",
+    "cls": "from-[#0369A1] to-[#0EA5E9]"
+  },
+  "cover-server": {
+    "label": "Server · night",
+    "icon": "server",
+    "cls": "from-[#1E293B] to-[#0F766E]"
+  },
+  "cover-badge": {
+    "label": "Badge · amber",
+    "icon": "badge-check",
+    "cls": "from-[#92400E] to-[#D97706]"
+  },
+  "cover-thirdparty": {
+    "label": "Uploaded image · contains a certification body’s logo",
+    "icon": "award",
+    "cls": "from-[#7F1D1D] to-[#B91C1C]",
+    "flagged": "Shows the Sample Cloud Security Council logo. Vendors can’t use another organization’s marks."
+  }
+}

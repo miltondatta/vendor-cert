@@ -8,8 +8,8 @@ import { SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/ki
 import { PageHead, Panel, SampleTag, fmtD, fmtDT } from '@/features/vendor/organization/kit';
 import { GuardBtn } from '@/features/vendor/examinations/kit';
 import { FSel } from '@/features/vendor/examinations/home';
-import { money } from '@/data/seed/platformFinance';
-import { DESTINATIONS, PAYOUT_MIN, addDays, balances, daysBetween, disputesOf, inFlight, nextPayoutDate, payoutFee, prodOf, r2, refundsOf, TODAY, type Dispute, type Refund, type VPayout, type VStatus } from '@/data/seed/vendorFinance';
+import { money } from '@/data/domain/platformFinance';
+import { DESTINATIONS, PAYOUT_MIN, addDays, balances, daysBetween, disputesOf, inFlight, nextPayoutDate, payoutFee, prodOf, r2, refundsOf, TODAY, type Dispute, type Refund, type VPayout, type VStatus } from '@/data/domain/vendorFinance';
 import { DisputeBadge, FGate, FKpi, NoFinanceData, PROTO_F, PayoutBadge, RefundBadge, TxnDrawer, useFa } from '@/features/vendor/finance/kit';
 
 const STATUS_HELP: [VStatus | 'Available', string][] = [['Available', 'Cleared earnings you can request'], ['Requested', 'Sent to VCS Finance, not yet reviewed'], ['Under review', 'VCS Finance is checking the request'], ['Approved', 'Approved — approval alone does not transfer funds'], ['Processing', 'Sent to the payout provider'], ['Completed', 'Paid — provider confirmed settlement'], ['On hold', 'Paused by VCS pending a check'], ['Rejected', 'Declined by VCS; amount returns to your balance'], ['Failed', 'Provider could not complete it; amount returns to your balance'], ['Cancelled', 'Withdrawn by your organization before review']];

@@ -1,0 +1,18 @@
+[
+  {
+    "value": "all",
+    "label": "All candidates"
+  },
+  {
+    "value": "first",
+    "label": "First purchase from this vendor only"
+  },
+  {
+    "value": "returning",
+    "label": "Returning customers only"
+  },
+  {
+    "value": "signed-in",
+    "label": "Signed-in candidates with a verified email"
+  }
+]

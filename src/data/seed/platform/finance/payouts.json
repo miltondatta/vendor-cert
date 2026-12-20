@@ -1,0 +1,4899 @@
+[
+  {
+    "id": "PO-2612-21",
+    "vendorId": "ORG-2021",
+    "currency": "USD",
+    "period": "2026-11",
+    "requested": 305.2,
+    "payable": 305.2,
+    "fee": 1.53,
+    "requestDate": "2026-12-16",
+    "due": "2026-12-23",
+    "status": "Requested",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Kenya · USD account",
+      "masked": "•••• 7716"
+    },
+    "history": [
+      {
+        "at": "2026-12-16T18:20",
+        "by": "Wanjiru Kamau",
+        "status": "Requested",
+        "text": "Requested payout including December sales"
+      }
+    ]
+  },
+  {
+    "id": "PO-2612-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-11",
+    "requested": 1202.33,
+    "payable": 1202.33,
+    "fee": 6.01,
+    "requestDate": "2026-12-03",
+    "due": "2026-12-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-12-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2026-12-04T10:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-12-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-12-09T15:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2612-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-11",
+    "requested": 278.81,
+    "payable": 278.81,
+    "fee": 1.39,
+    "requestDate": "2026-12-03",
+    "due": "2026-12-10",
+    "status": "Processing",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-12-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2026-12-15T09:10",
+        "by": "Tomás Herrera",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-12-16T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated). Awaiting settlement confirmation."
+      }
+    ]
+  },
+  {
+    "id": "PO-2612-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-11",
+    "requested": 481.09,
+    "payable": 481.09,
+    "fee": 2.41,
+    "requestDate": "2026-12-03",
+    "due": "2026-12-10",
+    "status": "Approved",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Aisha Karim",
+    "history": [
+      {
+        "at": "2026-12-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2026-12-17T14:25",
+        "by": "Aisha Karim",
+        "status": "Approved",
+        "text": "Approved. Not yet sent — approval does not transfer funds."
+      }
+    ]
+  },
+  {
+    "id": "PO-2612-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-11",
+    "requested": 343.17,
+    "payable": 343.17,
+    "fee": 1.72,
+    "requestDate": "2026-12-03",
+    "due": "2026-12-10",
+    "status": "On hold",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-12-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2026-12-04T09:30",
+        "by": "Farida Rahman",
+        "status": "On hold",
+        "text": "On hold: organization suspended pending moderation escalation MOD-3104."
+      }
+    ],
+    "note": "Organization suspended on 20 Nov 2026 pending a moderation escalation (MOD-3104)."
+  },
+  {
+    "id": "PO-2612-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-11",
+    "requested": 577.18,
+    "payable": 577.18,
+    "fee": 11.54,
+    "requestDate": "2026-12-03",
+    "due": "2026-12-10",
+    "status": "Under review",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Jonas Weber",
+    "history": [
+      {
+        "at": "2026-12-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2026-12-16T11:00",
+        "by": "Jonas Weber",
+        "status": "Under review",
+        "text": "Checking a disputed corporate order from October before approval."
+      }
+    ]
+  },
+  {
+    "id": "PO-2611-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-10",
+    "requested": 1377.14,
+    "payable": 1377.14,
+    "fee": 6.89,
+    "requestDate": "2026-11-03",
+    "due": "2026-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-11-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2026-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2611-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-10",
+    "requested": 596.74,
+    "payable": 596.74,
+    "fee": 2.98,
+    "requestDate": "2026-11-03",
+    "due": "2026-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-11-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2026-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2611-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-10",
+    "requested": 131.61,
+    "payable": 131.61,
+    "fee": 0.66,
+    "requestDate": "2026-11-03",
+    "due": "2026-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-11-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2026-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2611-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-10",
+    "requested": 996.61,
+    "payable": 996.61,
+    "fee": 4.98,
+    "requestDate": "2026-11-03",
+    "due": "2026-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-11-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2026-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2611-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-10",
+    "requested": 1737.68,
+    "payable": 1737.68,
+    "fee": 20,
+    "requestDate": "2026-11-03",
+    "due": "2026-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-11-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2026-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2611-21",
+    "vendorId": "ORG-2021",
+    "currency": "USD",
+    "period": "2026-10",
+    "requested": 48.82,
+    "payable": 48.82,
+    "fee": 0.24,
+    "requestDate": "2026-11-03",
+    "due": "2026-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Kenya · USD account",
+      "masked": "•••• 7716"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-11-03T09:00",
+        "by": "Wanjiru Kamau",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2026-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2610-02R",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-09",
+    "requested": 964.96,
+    "payable": 964.96,
+    "fee": 4.82,
+    "requestDate": "2026-10-09",
+    "due": "2026-10-16",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-10-09T10:00",
+        "by": "Tomás Herrera",
+        "status": "Approved",
+        "text": "Re-issued after PO-2610-02 failed; vendor confirmed corrected beneficiary name"
+      },
+      {
+        "at": "2026-10-10T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-10-13T15:20",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ],
+    "replaces": "PO-2610-02"
+  },
+  {
+    "id": "PO-2610-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-09",
+    "requested": 3241.1,
+    "payable": 3241.1,
+    "fee": 16.21,
+    "requestDate": "2026-10-03",
+    "due": "2026-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-10-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2026-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2610-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-09",
+    "requested": 964.96,
+    "payable": 964.96,
+    "fee": 4.82,
+    "requestDate": "2026-10-03",
+    "due": "2026-10-10",
+    "status": "Failed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-10-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2026-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-10-08T14:05",
+        "by": "System",
+        "status": "Failed",
+        "text": "Beneficiary bank rejected the transfer: account name mismatch. Funds returned to the vendor balance."
+      }
+    ],
+    "note": "Beneficiary bank rejected the transfer: account name mismatch."
+  },
+  {
+    "id": "PO-2610-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-09",
+    "requested": 165.76,
+    "payable": 165.76,
+    "fee": 0.83,
+    "requestDate": "2026-10-03",
+    "due": "2026-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-10-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2026-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2610-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-09",
+    "requested": 225.71,
+    "payable": 225.71,
+    "fee": 1.13,
+    "requestDate": "2026-10-03",
+    "due": "2026-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-10-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2026-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2610-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-09",
+    "requested": 126.39,
+    "payable": 126.39,
+    "fee": 2.53,
+    "requestDate": "2026-10-03",
+    "due": "2026-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-10-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2026-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2610-21",
+    "vendorId": "ORG-2021",
+    "currency": "USD",
+    "period": "2026-09",
+    "requested": 24.8,
+    "payable": 24.8,
+    "fee": 0.12,
+    "requestDate": "2026-10-03",
+    "due": "2026-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Kenya · USD account",
+      "masked": "•••• 7716"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-10-03T09:00",
+        "by": "Wanjiru Kamau",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2026-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2609-09D",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-08",
+    "requested": 155.36,
+    "payable": 155.36,
+    "fee": 3.11,
+    "requestDate": "2026-09-04",
+    "due": "2026-09-11",
+    "status": "Rejected",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-09-04T08:12",
+        "by": "p••••@cornerstone-pm.example",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2026-09-04T13:40",
+        "by": "Aisha Karim",
+        "status": "Rejected",
+        "text": "Duplicate request — PO-2609-09 already covers August earnings."
+      }
+    ],
+    "note": "Duplicate request — PO-2609-09 already covers August earnings."
+  },
+  {
+    "id": "PO-2609-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-08",
+    "requested": 2664.19,
+    "payable": 2664.19,
+    "fee": 13.32,
+    "requestDate": "2026-09-03",
+    "due": "2026-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-09-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2026-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2609-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-08",
+    "requested": 381.7,
+    "payable": 381.7,
+    "fee": 1.91,
+    "requestDate": "2026-09-03",
+    "due": "2026-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-09-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2026-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2609-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-08",
+    "requested": 176.3,
+    "payable": 176.3,
+    "fee": 0.88,
+    "requestDate": "2026-09-03",
+    "due": "2026-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-09-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2026-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2609-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-08",
+    "requested": 520.9,
+    "payable": 520.9,
+    "fee": 2.6,
+    "requestDate": "2026-09-03",
+    "due": "2026-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-09-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2026-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2609-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-08",
+    "requested": 155.36,
+    "payable": 155.36,
+    "fee": 3.11,
+    "requestDate": "2026-09-03",
+    "due": "2026-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-09-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2026-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2608-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-07",
+    "requested": 1161.91,
+    "payable": 1161.91,
+    "fee": 5.81,
+    "requestDate": "2026-08-03",
+    "due": "2026-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-08-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2026-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2608-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-07",
+    "requested": 201.78,
+    "payable": 201.78,
+    "fee": 1.01,
+    "requestDate": "2026-08-03",
+    "due": "2026-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-08-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2026-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2608-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-07",
+    "requested": 110.62,
+    "payable": 110.62,
+    "fee": 0.55,
+    "requestDate": "2026-08-03",
+    "due": "2026-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-08-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2026-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2608-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-07",
+    "requested": 552.48,
+    "payable": 552.48,
+    "fee": 2.76,
+    "requestDate": "2026-08-03",
+    "due": "2026-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-08-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2026-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2608-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-07",
+    "requested": 326.02,
+    "payable": 326.02,
+    "fee": 6.52,
+    "requestDate": "2026-08-03",
+    "due": "2026-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-08-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2026-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2607-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-06",
+    "requested": 691.25,
+    "payable": 691.25,
+    "fee": 3.46,
+    "requestDate": "2026-07-03",
+    "due": "2026-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-07-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2026-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2607-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-06",
+    "requested": 255,
+    "payable": 255,
+    "fee": 1.28,
+    "requestDate": "2026-07-03",
+    "due": "2026-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-07-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2026-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2607-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-06",
+    "requested": 612.96,
+    "payable": 612.96,
+    "fee": 3.06,
+    "requestDate": "2026-07-03",
+    "due": "2026-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-07-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2026-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2607-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-06",
+    "requested": 570.17,
+    "payable": 570.17,
+    "fee": 2.85,
+    "requestDate": "2026-07-03",
+    "due": "2026-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-07-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2026-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2607-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-06",
+    "requested": 462.77,
+    "payable": 462.77,
+    "fee": 9.26,
+    "requestDate": "2026-07-03",
+    "due": "2026-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-07-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2026-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2606-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-05",
+    "requested": 944.16,
+    "payable": 944.16,
+    "fee": 4.72,
+    "requestDate": "2026-06-03",
+    "due": "2026-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-06-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2026-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2606-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-05",
+    "requested": 172.47,
+    "payable": 172.47,
+    "fee": 0.86,
+    "requestDate": "2026-06-03",
+    "due": "2026-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-06-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2026-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2606-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-05",
+    "requested": 245.17,
+    "payable": 245.17,
+    "fee": 1.23,
+    "requestDate": "2026-06-03",
+    "due": "2026-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-06-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2026-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2606-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-05",
+    "requested": 447.2,
+    "payable": 447.2,
+    "fee": 2.24,
+    "requestDate": "2026-06-03",
+    "due": "2026-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-06-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2026-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2606-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-05",
+    "requested": 654.25,
+    "payable": 654.25,
+    "fee": 13.09,
+    "requestDate": "2026-06-03",
+    "due": "2026-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-06-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2026-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2605-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-04",
+    "requested": 1052.08,
+    "payable": 1052.08,
+    "fee": 5.26,
+    "requestDate": "2026-05-03",
+    "due": "2026-05-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-05-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Apr earnings"
+      },
+      {
+        "at": "2026-05-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-05-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-05-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2605-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-04",
+    "requested": 1218.45,
+    "payable": 1218.45,
+    "fee": 6.09,
+    "requestDate": "2026-05-03",
+    "due": "2026-05-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-05-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Apr earnings"
+      },
+      {
+        "at": "2026-05-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-05-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-05-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2605-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-04",
+    "requested": 721.97,
+    "payable": 721.97,
+    "fee": 3.61,
+    "requestDate": "2026-05-03",
+    "due": "2026-05-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-05-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Apr earnings"
+      },
+      {
+        "at": "2026-05-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-05-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-05-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2605-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-04",
+    "requested": 2909.99,
+    "payable": 2909.99,
+    "fee": 14.55,
+    "requestDate": "2026-05-03",
+    "due": "2026-05-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-05-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Apr earnings"
+      },
+      {
+        "at": "2026-05-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-05-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-05-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2605-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-04",
+    "requested": 109.45,
+    "payable": 109.45,
+    "fee": 2.19,
+    "requestDate": "2026-05-03",
+    "due": "2026-05-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-05-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Apr earnings"
+      },
+      {
+        "at": "2026-05-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-05-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-05-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2604-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-03",
+    "requested": 1575.67,
+    "payable": 1575.67,
+    "fee": 7.88,
+    "requestDate": "2026-04-03",
+    "due": "2026-04-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-04-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Mar earnings"
+      },
+      {
+        "at": "2026-04-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-04-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-04-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2604-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-03",
+    "requested": 201.53,
+    "payable": 201.53,
+    "fee": 1.01,
+    "requestDate": "2026-04-03",
+    "due": "2026-04-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-04-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Mar earnings"
+      },
+      {
+        "at": "2026-04-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-04-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-04-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2604-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-03",
+    "requested": 733.95,
+    "payable": 733.95,
+    "fee": 3.67,
+    "requestDate": "2026-04-03",
+    "due": "2026-04-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-04-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Mar earnings"
+      },
+      {
+        "at": "2026-04-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-04-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-04-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2604-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-03",
+    "requested": 269.27,
+    "payable": 269.27,
+    "fee": 1.35,
+    "requestDate": "2026-04-03",
+    "due": "2026-04-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-04-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Mar earnings"
+      },
+      {
+        "at": "2026-04-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-04-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-04-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2604-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-03",
+    "requested": 28.8,
+    "payable": 28.8,
+    "fee": 0.58,
+    "requestDate": "2026-04-03",
+    "due": "2026-04-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-04-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Mar earnings"
+      },
+      {
+        "at": "2026-04-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-04-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-04-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2603-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-02",
+    "requested": 416.92,
+    "payable": 416.92,
+    "fee": 2.08,
+    "requestDate": "2026-03-03",
+    "due": "2026-03-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-03-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Feb earnings"
+      },
+      {
+        "at": "2026-03-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-03-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-03-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2603-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-02",
+    "requested": 720.05,
+    "payable": 720.05,
+    "fee": 3.6,
+    "requestDate": "2026-03-03",
+    "due": "2026-03-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-03-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Feb earnings"
+      },
+      {
+        "at": "2026-03-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-03-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-03-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2603-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-02",
+    "requested": 377.47,
+    "payable": 377.47,
+    "fee": 1.89,
+    "requestDate": "2026-03-03",
+    "due": "2026-03-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-03-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Feb earnings"
+      },
+      {
+        "at": "2026-03-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-03-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-03-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2603-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-02",
+    "requested": 102.92,
+    "payable": 102.92,
+    "fee": 0.51,
+    "requestDate": "2026-03-03",
+    "due": "2026-03-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-03-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Feb earnings"
+      },
+      {
+        "at": "2026-03-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-03-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-03-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2603-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-02",
+    "requested": 142.4,
+    "payable": 142.4,
+    "fee": 2.85,
+    "requestDate": "2026-03-03",
+    "due": "2026-03-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-03-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Feb earnings"
+      },
+      {
+        "at": "2026-03-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-03-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-03-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2602-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2026-01",
+    "requested": 1454.07,
+    "payable": 1454.07,
+    "fee": 7.27,
+    "requestDate": "2026-02-03",
+    "due": "2026-02-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-02-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Jan 26 earnings"
+      },
+      {
+        "at": "2026-02-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-02-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-02-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2602-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2026-01",
+    "requested": 159.48,
+    "payable": 159.48,
+    "fee": 0.8,
+    "requestDate": "2026-02-03",
+    "due": "2026-02-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-02-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Jan 26 earnings"
+      },
+      {
+        "at": "2026-02-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-02-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-02-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2602-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2026-01",
+    "requested": 303.26,
+    "payable": 303.26,
+    "fee": 1.52,
+    "requestDate": "2026-02-03",
+    "due": "2026-02-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-02-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Jan 26 earnings"
+      },
+      {
+        "at": "2026-02-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-02-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-02-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2602-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2026-01",
+    "requested": 184.77,
+    "payable": 184.77,
+    "fee": 0.92,
+    "requestDate": "2026-02-03",
+    "due": "2026-02-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-02-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Jan 26 earnings"
+      },
+      {
+        "at": "2026-02-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-02-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-02-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2602-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2026-01",
+    "requested": 748.02,
+    "payable": 748.02,
+    "fee": 14.96,
+    "requestDate": "2026-02-03",
+    "due": "2026-02-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-02-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Jan 26 earnings"
+      },
+      {
+        "at": "2026-02-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-02-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-02-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2601-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-12",
+    "requested": 328.12,
+    "payable": 328.12,
+    "fee": 1.64,
+    "requestDate": "2026-01-03",
+    "due": "2026-01-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-01-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Dec earnings"
+      },
+      {
+        "at": "2026-01-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-01-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-01-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2601-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-12",
+    "requested": 1380.49,
+    "payable": 1380.49,
+    "fee": 6.9,
+    "requestDate": "2026-01-03",
+    "due": "2026-01-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-01-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Dec earnings"
+      },
+      {
+        "at": "2026-01-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-01-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-01-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2601-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-12",
+    "requested": 493.65,
+    "payable": 493.65,
+    "fee": 2.47,
+    "requestDate": "2026-01-03",
+    "due": "2026-01-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-01-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Dec earnings"
+      },
+      {
+        "at": "2026-01-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-01-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-01-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2601-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2025-12",
+    "requested": 190.87,
+    "payable": 190.87,
+    "fee": 0.95,
+    "requestDate": "2026-01-03",
+    "due": "2026-01-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-01-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Dec earnings"
+      },
+      {
+        "at": "2026-01-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-01-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-01-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2601-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-12",
+    "requested": 437.61,
+    "payable": 437.61,
+    "fee": 8.75,
+    "requestDate": "2026-01-03",
+    "due": "2026-01-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2026-01-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Dec earnings"
+      },
+      {
+        "at": "2026-01-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2026-01-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2026-01-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2512-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-11",
+    "requested": 424.44,
+    "payable": 424.44,
+    "fee": 2.12,
+    "requestDate": "2025-12-03",
+    "due": "2025-12-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-12-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2025-12-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-12-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-12-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2512-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-11",
+    "requested": 240.88,
+    "payable": 240.88,
+    "fee": 1.2,
+    "requestDate": "2025-12-03",
+    "due": "2025-12-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-12-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2025-12-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-12-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-12-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2512-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-11",
+    "requested": 724.62,
+    "payable": 724.62,
+    "fee": 3.62,
+    "requestDate": "2025-12-03",
+    "due": "2025-12-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-12-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2025-12-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-12-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-12-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2512-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2025-11",
+    "requested": 171.32,
+    "payable": 171.32,
+    "fee": 0.86,
+    "requestDate": "2025-12-03",
+    "due": "2025-12-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-12-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2025-12-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-12-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-12-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2512-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-11",
+    "requested": 59.99,
+    "payable": 59.99,
+    "fee": 1.2,
+    "requestDate": "2025-12-03",
+    "due": "2025-12-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-12-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Nov earnings"
+      },
+      {
+        "at": "2025-12-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-12-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-12-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2511-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-10",
+    "requested": 3002.96,
+    "payable": 3002.96,
+    "fee": 15.01,
+    "requestDate": "2025-11-03",
+    "due": "2025-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-11-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2025-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2511-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-10",
+    "requested": 803.74,
+    "payable": 803.74,
+    "fee": 4.02,
+    "requestDate": "2025-11-03",
+    "due": "2025-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-11-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2025-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2511-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-10",
+    "requested": 51.83,
+    "payable": 51.83,
+    "fee": 0.26,
+    "requestDate": "2025-11-03",
+    "due": "2025-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-11-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2025-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2511-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2025-10",
+    "requested": 3948.9,
+    "payable": 3948.9,
+    "fee": 19.74,
+    "requestDate": "2025-11-03",
+    "due": "2025-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-11-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2025-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2511-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-10",
+    "requested": 322.04,
+    "payable": 322.04,
+    "fee": 6.44,
+    "requestDate": "2025-11-03",
+    "due": "2025-11-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-11-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Oct earnings"
+      },
+      {
+        "at": "2025-11-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-11-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-11-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2510-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-09",
+    "requested": 525.4,
+    "payable": 525.4,
+    "fee": 2.63,
+    "requestDate": "2025-10-03",
+    "due": "2025-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-10-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2025-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2510-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-09",
+    "requested": 184.78,
+    "payable": 184.78,
+    "fee": 0.92,
+    "requestDate": "2025-10-03",
+    "due": "2025-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-10-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2025-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2510-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-09",
+    "requested": 121.43,
+    "payable": 121.43,
+    "fee": 0.61,
+    "requestDate": "2025-10-03",
+    "due": "2025-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-10-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2025-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2510-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2025-09",
+    "requested": 316.29,
+    "payable": 316.29,
+    "fee": 1.58,
+    "requestDate": "2025-10-03",
+    "due": "2025-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-10-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2025-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2510-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-09",
+    "requested": 97.59,
+    "payable": 97.59,
+    "fee": 1.95,
+    "requestDate": "2025-10-03",
+    "due": "2025-10-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-10-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Sep earnings"
+      },
+      {
+        "at": "2025-10-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-10-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-10-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2509-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-08",
+    "requested": 519.82,
+    "payable": 519.82,
+    "fee": 2.6,
+    "requestDate": "2025-09-03",
+    "due": "2025-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-09-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2025-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2509-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-08",
+    "requested": 327.5,
+    "payable": 327.5,
+    "fee": 1.64,
+    "requestDate": "2025-09-03",
+    "due": "2025-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-09-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2025-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2509-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-08",
+    "requested": 1380.36,
+    "payable": 1380.36,
+    "fee": 6.9,
+    "requestDate": "2025-09-03",
+    "due": "2025-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-09-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2025-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2509-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2025-08",
+    "requested": 471.35,
+    "payable": 471.35,
+    "fee": 2.36,
+    "requestDate": "2025-09-03",
+    "due": "2025-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-09-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2025-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2509-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-08",
+    "requested": 361.38,
+    "payable": 361.38,
+    "fee": 7.23,
+    "requestDate": "2025-09-03",
+    "due": "2025-09-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-09-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Aug earnings"
+      },
+      {
+        "at": "2025-09-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-09-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-09-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2508-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-07",
+    "requested": 369.28,
+    "payable": 369.28,
+    "fee": 1.85,
+    "requestDate": "2025-08-03",
+    "due": "2025-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-08-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2025-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2508-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-07",
+    "requested": 659.75,
+    "payable": 659.75,
+    "fee": 3.3,
+    "requestDate": "2025-08-03",
+    "due": "2025-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-08-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2025-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2508-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-07",
+    "requested": 28.78,
+    "payable": 28.78,
+    "fee": 0.14,
+    "requestDate": "2025-08-03",
+    "due": "2025-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-08-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2025-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2508-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2025-07",
+    "requested": 2490.08,
+    "payable": 2490.08,
+    "fee": 12.45,
+    "requestDate": "2025-08-03",
+    "due": "2025-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-08-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2025-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2508-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-07",
+    "requested": 68.8,
+    "payable": 68.8,
+    "fee": 1.38,
+    "requestDate": "2025-08-03",
+    "due": "2025-08-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-08-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Jul earnings"
+      },
+      {
+        "at": "2025-08-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-08-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-08-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2507-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-06",
+    "requested": 768.96,
+    "payable": 768.96,
+    "fee": 3.84,
+    "requestDate": "2025-07-03",
+    "due": "2025-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-07-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2025-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2507-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-06",
+    "requested": 892.07,
+    "payable": 892.07,
+    "fee": 4.46,
+    "requestDate": "2025-07-03",
+    "due": "2025-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-07-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2025-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2507-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-06",
+    "requested": 277.75,
+    "payable": 277.75,
+    "fee": 1.39,
+    "requestDate": "2025-07-03",
+    "due": "2025-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-07-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2025-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2507-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2025-06",
+    "requested": 488.56,
+    "payable": 488.56,
+    "fee": 2.44,
+    "requestDate": "2025-07-03",
+    "due": "2025-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-07-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2025-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2507-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-06",
+    "requested": 40,
+    "payable": 40,
+    "fee": 0.8,
+    "requestDate": "2025-07-03",
+    "due": "2025-07-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-07-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Jun earnings"
+      },
+      {
+        "at": "2025-07-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-07-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-07-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2506-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-05",
+    "requested": 1480.92,
+    "payable": 1480.92,
+    "fee": 7.4,
+    "requestDate": "2025-06-03",
+    "due": "2025-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-06-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2025-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2506-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-05",
+    "requested": 790.27,
+    "payable": 790.27,
+    "fee": 3.95,
+    "requestDate": "2025-06-03",
+    "due": "2025-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-06-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2025-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2506-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-05",
+    "requested": 1304.58,
+    "payable": 1304.58,
+    "fee": 6.52,
+    "requestDate": "2025-06-03",
+    "due": "2025-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-06-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2025-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2506-07",
+    "vendorId": "ORG-2007",
+    "currency": "EUR",
+    "period": "2025-05",
+    "requested": 1582.14,
+    "payable": 1582.14,
+    "fee": 7.91,
+    "requestDate": "2025-06-03",
+    "due": "2025-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-06-03T09:00",
+        "by": "Camille Laurent",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2025-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2506-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-05",
+    "requested": 698.86,
+    "payable": 698.86,
+    "fee": 13.98,
+    "requestDate": "2025-06-03",
+    "due": "2025-06-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-06-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for May earnings"
+      },
+      {
+        "at": "2025-06-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-06-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-06-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2505-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-04",
+    "requested": 1461.89,
+    "payable": 1461.89,
+    "fee": 7.31,
+    "requestDate": "2025-05-03",
+    "due": "2025-05-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-05-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Apr earnings"
+      },
+      {
+        "at": "2025-05-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-05-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-05-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2505-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-04",
+    "requested": 62.79,
+    "payable": 62.79,
+    "fee": 0.31,
+    "requestDate": "2025-05-03",
+    "due": "2025-05-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-05-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Apr earnings"
+      },
+      {
+        "at": "2025-05-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-05-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-05-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2505-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-04",
+    "requested": 31.98,
+    "payable": 31.98,
+    "fee": 0.16,
+    "requestDate": "2025-05-03",
+    "due": "2025-05-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-05-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Apr earnings"
+      },
+      {
+        "at": "2025-05-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-05-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-05-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2505-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-04",
+    "requested": 28.8,
+    "payable": 28.8,
+    "fee": 0.58,
+    "requestDate": "2025-05-03",
+    "due": "2025-05-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-05-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Apr earnings"
+      },
+      {
+        "at": "2025-05-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-05-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-05-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2504-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-03",
+    "requested": 1194.92,
+    "payable": 1194.92,
+    "fee": 5.97,
+    "requestDate": "2025-04-03",
+    "due": "2025-04-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-04-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Mar earnings"
+      },
+      {
+        "at": "2025-04-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-04-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-04-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2504-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-03",
+    "requested": 1095.85,
+    "payable": 1095.85,
+    "fee": 5.48,
+    "requestDate": "2025-04-03",
+    "due": "2025-04-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-04-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Mar earnings"
+      },
+      {
+        "at": "2025-04-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-04-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-04-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2504-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-03",
+    "requested": 31.98,
+    "payable": 31.98,
+    "fee": 0.16,
+    "requestDate": "2025-04-03",
+    "due": "2025-04-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-04-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Mar earnings"
+      },
+      {
+        "at": "2025-04-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-04-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-04-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2504-09",
+    "vendorId": "ORG-2009",
+    "currency": "USD",
+    "period": "2025-03",
+    "requested": 46.67,
+    "payable": 46.67,
+    "fee": 0.93,
+    "requestDate": "2025-04-03",
+    "due": "2025-04-10",
+    "status": "Completed",
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-04-03T09:00",
+        "by": "Liam O’Connor",
+        "status": "Requested",
+        "text": "Requested payout for Mar earnings"
+      },
+      {
+        "at": "2025-04-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-04-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-04-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2503-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-02",
+    "requested": 1498.44,
+    "payable": 1498.44,
+    "fee": 7.49,
+    "requestDate": "2025-03-03",
+    "due": "2025-03-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-03-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Feb earnings"
+      },
+      {
+        "at": "2025-03-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-03-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-03-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2503-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-02",
+    "requested": 105.06,
+    "payable": 105.06,
+    "fee": 0.53,
+    "requestDate": "2025-03-03",
+    "due": "2025-03-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-03-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Feb earnings"
+      },
+      {
+        "at": "2025-03-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-03-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-03-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2503-03",
+    "vendorId": "ORG-2003",
+    "currency": "USD",
+    "period": "2025-02",
+    "requested": 102.83,
+    "payable": 102.83,
+    "fee": 0.51,
+    "requestDate": "2025-03-03",
+    "due": "2025-03-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-03-03T09:00",
+        "by": "Michael Torres",
+        "status": "Requested",
+        "text": "Requested payout for Feb earnings"
+      },
+      {
+        "at": "2025-03-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-03-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-03-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2502-01",
+    "vendorId": "ORG-2001",
+    "currency": "GBP",
+    "period": "2025-01",
+    "requested": 350.7,
+    "payable": 350.7,
+    "fee": 1.75,
+    "requestDate": "2025-02-03",
+    "due": "2025-02-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-02-03T09:00",
+        "by": "Daniel Mensah",
+        "status": "Requested",
+        "text": "Requested payout for Jan 25 earnings"
+      },
+      {
+        "at": "2025-02-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-02-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-02-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  },
+  {
+    "id": "PO-2502-02",
+    "vendorId": "ORG-2002",
+    "currency": "USD",
+    "period": "2025-01",
+    "requested": 1177.89,
+    "payable": 1177.89,
+    "fee": 5.89,
+    "requestDate": "2025-02-03",
+    "due": "2025-02-10",
+    "status": "Completed",
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "reviewer": "Farida Rahman",
+    "history": [
+      {
+        "at": "2025-02-03T09:00",
+        "by": "Priya Raman",
+        "status": "Requested",
+        "text": "Requested payout for Jan 25 earnings"
+      },
+      {
+        "at": "2025-02-04T11:00",
+        "by": "Farida Rahman",
+        "status": "Approved",
+        "text": "Approved after balance check"
+      },
+      {
+        "at": "2025-02-05T08:30",
+        "by": "System",
+        "status": "Processing",
+        "text": "Sent to the payout provider (simulated)"
+      },
+      {
+        "at": "2025-02-07T16:00",
+        "by": "System",
+        "status": "Completed",
+        "text": "Provider confirmed settlement (simulated)"
+      }
+    ]
+  }
+]

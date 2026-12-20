@@ -1,7 +1,7 @@
 /* VCS · M13 · Attempt session state (prototype only). In production the attempt, timer and responses live on the server. */
 import { createContext, useContext } from 'react';
-import { productOf, sectionCounts, type Attempt, type Entitlement } from '@/data/seed/candidate';
-import { PROFILES, creditOf, isAnswered, questionsOf, type Profile, type Q, type Resp } from '@/data/seed/examProfiles';
+import { productOf, sectionCounts, type Attempt, type Entitlement } from '@/data/domain/candidate';
+import { PROFILES, creditOf, isAnswered, questionsOf, type Profile, type Q, type Resp } from '@/data/domain/examProfiles';
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'offline' | 'reconnecting' | 'syncing' | 'pending';
 export type Stage = 'processing' | 'received' | 'auto' | 'manual' | 'completed' | 'failed';

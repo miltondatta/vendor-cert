@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Breadcrumb, Button, ErrorState, IconButton, Menu, SearchField, Tooltip, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
 import { HelpMenu, NotificationsButton, type Notif } from '@/layouts/AppShell';
-import { CATS, CUSTOM_ROLES0, PERMS, SYSTEM_ROLES, TODAY, userById, fullName, type Activity, type GUser, type Invite, type Member, type MStatus, type OrgProfile, type Persona, type PERSONAS, type Role, type RoleEvent, type VStatus, type WsSettings, type InvStatus } from '@/data/seed/vendorIdentity';
+import { CATS, CUSTOM_ROLES0, PERMS, SYSTEM_ROLES, TODAY, userById, fullName, type Activity, type GUser, type Invite, type Member, type MStatus, type OrgProfile, type Persona, type PERSONAS, type Role, type RoleEvent, type VStatus, type WsSettings, type InvStatus } from '@/data/domain/vendorIdentity';
 
 /* ---------------- routing ---------------- */
 export type Page = 'dashboard' | 'org' | 'team' | 'roles' | 'ws-settings' | 'account' | 'notify' | 'activity' | 'qm' | 'em' | 'mk' | 'wl' | 'fin' | 'an';

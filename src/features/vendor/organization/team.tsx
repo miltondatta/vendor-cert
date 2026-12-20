@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, Drawer, EmptyState, Field, IconButton, Menu, Modal, MultiSelect, Pagination, SearchField, Select, Skeleton, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, DL, NoResults, StatStrip, TabStrip, TableSkeleton } from '@/features/admin/core/kit';
 import { SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
-import { GLOBAL_USERS, PERMS, TODAY, userById, fullName, type Invite, type Member, type Role } from '@/data/seed/vendorIdentity';
+import { GLOBAL_USERS, PERMS, TODAY, userById, fullName, type Invite, type Member, type Role } from '@/data/domain/vendorIdentity';
 import { CATS, Guarded, InviteBadge, LevelChip, MemberBadge, NoPermission, PageHead, Panel, PROTO, RoleTag, SuspendedNote, VLoadError, ago, fmtD, fmtDT, levelOf, nameOf, permDiff, useLoading, useOrg } from '@/features/vendor/organization/kit';
 import { ACT_ICON, ACT_TONE } from '@/features/vendor/organization/dashboard';
 

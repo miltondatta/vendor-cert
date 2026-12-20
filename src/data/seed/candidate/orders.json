@@ -1,0 +1,107 @@
+{
+  "amara": [
+    {
+      "id": "ORD-C-612131",
+      "at": "2026-12-13T20:11",
+      "lines": [
+        {
+          "productId": "p-aml",
+          "qty": 1,
+          "price": 36
+        }
+      ],
+      "subtotal": 36,
+      "discount": 3.6,
+      "discountNote": "SAMPLE10 coupon",
+      "tax": 0,
+      "taxNote": "No tax applies (Nigeria)",
+      "total": 32.4,
+      "status": "Paid",
+      "method": "Card •• 42",
+      "ref": "PAY-8F2K-1131",
+      "invoice": "INV-C-2026-0412"
+    },
+    {
+      "id": "ORD-C-611161",
+      "at": "2026-11-16T10:02",
+      "lines": [
+        {
+          "productId": "p-idp",
+          "qty": 1,
+          "price": 25
+        }
+      ],
+      "subtotal": 25,
+      "discount": 25,
+      "discountNote": "Lumen workshop access code (vendor-issued)",
+      "tax": 0,
+      "taxNote": "No tax applies (Nigeria)",
+      "total": 0,
+      "status": "Free",
+      "method": "Vendor access code",
+      "ref": "—",
+      "invoice": "INV-C-2026-0377"
+    },
+    {
+      "id": "ORD-C-610051",
+      "at": "2026-10-05T08:47",
+      "lines": [
+        {
+          "productId": "p-cma",
+          "qty": 1,
+          "price": 42
+        }
+      ],
+      "subtotal": 42,
+      "discount": 0,
+      "tax": 0,
+      "taxNote": "No tax applies (Nigeria)",
+      "total": 42,
+      "status": "Paid",
+      "method": "Card •• 42",
+      "ref": "PAY-3Q9D-0005",
+      "invoice": "INV-C-2026-0298"
+    },
+    {
+      "id": "ORD-C-609031",
+      "at": "2026-09-03T21:30",
+      "lines": [
+        {
+          "productId": "p-hrp",
+          "qty": 1,
+          "price": 32
+        }
+      ],
+      "subtotal": 32,
+      "discount": 0,
+      "tax": 0,
+      "taxNote": "No tax applies (Nigeria)",
+      "total": 32,
+      "status": "Paid",
+      "method": "Digital wallet",
+      "ref": "PAY-7M1C-0903",
+      "invoice": "INV-C-2026-0231"
+    },
+    {
+      "id": "ORD-C-608220",
+      "at": "2026-08-22T14:05",
+      "lines": [
+        {
+          "productId": "p-cma",
+          "qty": 1,
+          "price": 42
+        }
+      ],
+      "subtotal": 42,
+      "discount": 0,
+      "tax": 0,
+      "taxNote": "No tax applies (Nigeria)",
+      "total": 42,
+      "status": "Refunded",
+      "method": "Card •• 42",
+      "ref": "PAY-2B6H-0822",
+      "invoice": "INV-C-2026-0197"
+    }
+  ],
+  "farah": []
+}

@@ -9,8 +9,8 @@ import { KpiTile, SortTh, cmp, type Sort } from '@/features/admin/operations/kit
 import { PageHead, Panel, SampleTag, fmtD, useLoading } from '@/features/vendor/organization/kit';
 import { FSel } from '@/features/vendor/examinations/home';
 import { GuardBtn } from '@/features/vendor/examinations/kit';
-import { PLANS0, money, type Cur } from '@/data/seed/platformFinance';
-import { CURRENCIES, ELIGIBILITY, TODAY, promoStatus, type Eligib, type PriceChange, type Pricing, type Product, type Promo, type PromoStatus } from '@/data/seed/vendorCommerce';
+import { PLANS0, money, type Cur } from '@/data/domain/platformFinance';
+import { CURRENCIES, ELIGIBILITY, TODAY, promoStatus, type Eligib, type PriceChange, type Pricing, type Product, type Promo, type PromoStatus } from '@/data/domain/vendorCommerce';
 import { Cover, MkTabs, PBadge, PROTO_M, PromoBadge, SimNote, commissionRef, discounted, fmtM, listPrice, pricingErrors, promoErrors, pstatus, useMk } from '@/features/vendor/commerce/kit';
 import { ProductFrame } from '@/features/vendor/commerce/products';
 

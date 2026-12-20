@@ -5,13 +5,13 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, cx, focusRing, type Tone } from '@/components/ui';
 import { TabStrip } from '@/features/admin/core/kit';
 import { NoPermission, PageHead, useOrg } from '@/features/vendor/organization/kit';
-import { taxName } from '@/data/seed/vendorIdentity';
+import { taxName } from '@/data/domain/vendorIdentity';
 import { EmCtx, totals, fmtMin } from '@/features/vendor/examinations/kit';
-import { ecur, examType, type Exam, type EVersion } from '@/data/seed/vendorExaminations';
+import { ecur, examType, type Exam, type EVersion } from '@/data/domain/vendorExaminations';
 import { AppCtx, DisclaimerNote, SampleBadge, SpecList, Thumb, type Ctx } from '@/features/marketplace/market/components';
-import { CERTS, VENDORS } from '@/data/seed/marketplace';
-import { RULES0, money, resolveRule, ruleSummary, type Cur } from '@/data/seed/platformFinance';
-import { COVERS, TODAY, NOW, prodType, promoStatus, type Brand, type DEvent, type Domain, type LStatus, type MAct, type PStatus, type Pricing, type Product, type Promo, type Storefront, type WhiteLabel } from '@/data/seed/vendorCommerce';
+import { CERTS, VENDORS } from '@/data/domain/marketplace';
+import { RULES0, money, resolveRule, ruleSummary, type Cur } from '@/data/domain/platformFinance';
+import { COVERS, TODAY, NOW, prodType, promoStatus, type Brand, type DEvent, type Domain, type LStatus, type MAct, type PStatus, type Pricing, type Product, type Promo, type Storefront, type WhiteLabel } from '@/data/domain/vendorCommerce';
 
 /* ---------------- context ---------------- */
 export type MkCtxT = {

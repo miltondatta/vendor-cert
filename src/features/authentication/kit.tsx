@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Menu, Select, Toggle, cx, focusRing, controlBase, controlState, type MenuItem } from '@/components/ui';
 import { BrandMark, LANGS, type Lang } from '@/layouts/AppShell';
 import type { Route } from '@/features/marketplace/market/components';
-import { TIMEZONES, type Invitation, type Membership, type Persona, type VendorApp } from '@/data/seed/authentication';
+import { TIMEZONES, type Invitation, type Membership, type Persona, type VendorApp } from '@/data/domain/authentication';
 
 /* ---------------- routing & context ---------------- */
 export type StateKind = 'session-expired' | 'unauthorized' | 'suspended' | 'deactivated' | 'verification-required' | 'invite-expired' | 'offline' | 'unavailable' | 'profile-incomplete' | 'org-denied';

@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Field, Modal, Select, Stepper, cx, focusRing } from '@/components/ui';
 import { NoResults, TableSkeleton } from '@/features/admin/core/kit';
 import { PageHead, Panel, VLoadError, fmtDT, useLoading } from '@/features/vendor/organization/kit';
-import { AUTO_MAP, IMPORT_FILE, IMPORT_ROWS, NOW, QTYPES, SOURCE_COLUMNS, TEMPLATES, VCS_FIELDS, cur, personName, qtype, type ImportRec, type ImportRow } from '@/data/seed/vendorQuestions';
+import { AUTO_MAP, IMPORT_FILE, IMPORT_ROWS, NOW, QTYPES, SOURCE_COLUMNS, TEMPLATES, VCS_FIELDS, cur, personName, qtype, type ImportRec, type ImportRow } from '@/data/domain/vendorQuestions';
 import { IO_TABS, PROTO_Q, QGate, QmTabs, excerpt, useQm } from '@/features/vendor/questions/kit';
 import { answerText } from '@/features/vendor/questions/questions';
 

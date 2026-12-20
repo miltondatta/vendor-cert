@@ -1,0 +1,130 @@
+[
+  {
+    "id": "RPT-5501",
+    "caseId": "MOD-3101",
+    "reporter": {
+      "name": "Arjun Mehta",
+      "role": "Candidate",
+      "userId": "USR-10060"
+    },
+    "category": "Misrepresentation of vendor affiliation",
+    "description": "The listing says “officially aligned”, which made me think it is from the exam provider. It is not.",
+    "at": "2026-12-11T19:20",
+    "status": "Under review"
+  },
+  {
+    "id": "RPT-5502",
+    "caseId": "MOD-3101",
+    "reporter": {
+      "name": "Chloé Dubois",
+      "role": "Candidate",
+      "userId": "USR-10061"
+    },
+    "category": "Misleading information",
+    "description": "Wording suggests endorsement by the certification body.",
+    "at": "2026-12-12T08:04",
+    "status": "Under review"
+  },
+  {
+    "id": "RPT-5503",
+    "caseId": "MOD-3101",
+    "reporter": {
+      "name": "Anonymous visitor",
+      "role": "Signed-out visitor"
+    },
+    "category": "Misleading information",
+    "description": "“Official” claim on a third-party practice test.",
+    "at": "2026-12-13T22:41",
+    "status": "Open"
+  },
+  {
+    "id": "RPT-5504",
+    "caseId": "MOD-3104",
+    "reporter": {
+      "name": "Certification body legal team",
+      "role": "Rights holder"
+    },
+    "category": "Copyright concern",
+    "description": "Text in the public description and sample questions reproduces our copyrighted exam guide.",
+    "at": "2026-11-19T09:00",
+    "status": "Upheld"
+  },
+  {
+    "id": "RPT-5505",
+    "caseId": "MOD-3104",
+    "reporter": {
+      "name": "Kwame Asante",
+      "role": "Candidate",
+      "userId": "USR-10062"
+    },
+    "category": "Copyright concern",
+    "description": "Sample questions look copied from the official guide.",
+    "at": "2026-11-19T14:12",
+    "status": "Under review"
+  },
+  {
+    "id": "RPT-5506",
+    "caseId": "MOD-3105",
+    "reporter": {
+      "name": "Hannah Kowalski",
+      "role": "Vendor member",
+      "userId": "USR-10018"
+    },
+    "category": "Misleading information",
+    "description": "A pass cannot be guaranteed by any practice exam.",
+    "at": "2026-12-14T11:30",
+    "status": "Under review"
+  },
+  {
+    "id": "RPT-5507",
+    "caseId": "MOD-3108",
+    "reporter": {
+      "name": "Pieter de Vries",
+      "role": "Corporate learning manager",
+      "userId": "USR-10040"
+    },
+    "category": "False certification claim",
+    "description": "Our staff thought they would get a certificate from VCS by completing this simulation.",
+    "at": "2026-12-13T09:50",
+    "status": "Open"
+  },
+  {
+    "id": "RPT-5508",
+    "caseId": "MOD-3108",
+    "reporter": {
+      "name": "Omar Haddad",
+      "role": "Candidate",
+      "userId": "USR-10067"
+    },
+    "category": "False certification claim",
+    "description": "Listing says I will “earn a certificate”. Is VCS an awarding body?",
+    "at": "2026-12-14T17:05",
+    "status": "Open"
+  },
+  {
+    "id": "RPT-5509",
+    "caseId": "MOD-3112",
+    "reporter": {
+      "name": "Grace Achieng",
+      "role": "Vendor member",
+      "userId": "USR-10015"
+    },
+    "category": "Other",
+    "description": "Sample question 3 shows a broken image.",
+    "at": "2026-11-26T08:20",
+    "status": "No violation found"
+  },
+  {
+    "id": "RPT-5510",
+    "caseId": "MOD-3104",
+    "reporter": {
+      "name": "Sara Lindqvist",
+      "role": "Candidate",
+      "userId": "USR-10066"
+    },
+    "category": "Inappropriate content",
+    "description": "Vendor replied to a review with abusive language.",
+    "at": "2026-11-20T10:00",
+    "status": "Open"
+  }
+]

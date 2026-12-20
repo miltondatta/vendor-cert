@@ -3,7 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Breadcrumb, Button, Checkbox, IconButton, Menu, RadioGroup, TextInput, cx, focusRing, useClickOutside, type MenuItem } from '@/components/ui';
 import { BrandMark, LANGS, type Lang } from '@/layouts/AppShell';
-import { CERTS, PRODUCTS, TAXONOMY, VENDORS, ALL_LANGS, certOf, vendorOf, categoryOfCert, industryOfCert, fmtPrice, fmtDuration, productCountUnder, certCountUnder, countNodes, type Cert, type Product, type TaxNode, type Vendor } from '@/data/seed/marketplace';
+import { CERTS, PRODUCTS, TAXONOMY, VENDORS, ALL_LANGS, certOf, vendorOf, categoryOfCert, industryOfCert, fmtPrice, fmtDuration, productCountUnder, certCountUnder, countNodes, type Cert, type Product, type TaxNode, type Vendor } from '@/data/domain/marketplace';
 
 /* ---------------- Routing / app context ---------------- */
 export type Route =

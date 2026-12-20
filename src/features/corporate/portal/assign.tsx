@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, RadioGroup, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { TODAY, addDays, fmtD, nameOf, productOf, vendorOf, type Assignment, type Campaign, type Member } from '@/data/seed/corporate';
+import { TODAY, addDays, fmtD, nameOf, productOf, vendorOf, type Assignment, type Campaign, type Member } from '@/data/domain/corporate';
 import { assignStats, inventory, pct } from '@/features/corporate/portal/calc';
 import { AssignBadge, CampaignBadge, Can, DList, Field2, Id, Kpi, NoAccess, Panel, PageHead, Person, PrivacyNote, Steps, TableWrap, Td, Th, useCo, usePerm } from '@/features/corporate/portal/kit';
 import { useScoped } from '@/features/corporate/portal/home';
