@@ -14,3 +14,4 @@ magicpath/_snapshots/
 # Milestone progress notes are kept local (an unanchored *MAGICPATH* also matched magicpath/ on Windows)
 /VCS_MAGICPATH_PROGRESS.md
 .claude/
+docs/

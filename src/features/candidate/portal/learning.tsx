@@ -1,6 +1,5 @@
 /* VCS · M12 · My Learning, Study Planner (dashboard, calendar month/week/day, session create/edit/details) and study goals. Local state only. */
 import { useState } from 'react';
-import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, Field, Modal, MultiSelect, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, SERIES } from '@/features/admin/core/charts';

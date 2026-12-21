@@ -7,16 +7,18 @@
 
    After initializeDemoData() resolves, the data modules (src/data/domain) read their collections with dataset(),
    and other code can use repositories() for asynchronous CRUD access. */
-import { SEED_KEYS, SEED_VERSION, type SeedCollections, type SeedKey } from '@/data/seed';
+import { SEED_COLLECTIONS, SEED_KEYS, SEED_VERSION, type SeedCollections, type SeedKey } from '@/data/seed';
 import {
   BrowserPersistenceAdapter, MemoryPersistenceAdapter, RepositoryError, ViteJsonSeedSource, createRepositoryFactory,
   type PersistenceAdapter, type RepositoryFactory, type SeedSource,
 } from '@/data/repositories';
-import { demo } from '@/services/demoStore';
+import { demo, reportIssue } from '@/services/demoStore';
 
 const META_KEY = '__meta';
+/** Storage format of the saved collections. 1 = Milestone 3 (no schema field). Increase when the saved shape changes. */
+export const COLLECTIONS_SCHEMA = 2;
 /** Kept with the saved collections. */
-export type DataMeta = { seedVersion: string; createdAt: string; resetAt?: string };
+export type DataMeta = { schema?: number; seedVersion: string; createdAt: string; resetAt?: string };
 
 export type DataStatus = {
   /** True when nothing was saved before this launch (or after a reset). */
@@ -29,34 +31,60 @@ export type DataStatus = {
   seeded: SeedKey[];
   /** Collections that could not be saved (storage full or blocked); they live in memory for this launch. */
   unsaved: SeedKey[];
+  /** Saved collections that were damaged or had the wrong shape, and were restored from the seed. */
+  repaired: SeedKey[];
 };
 
 type State = { adapter: PersistenceAdapter; seed: SeedSource; values: Map<SeedKey, unknown>; repos: RepositoryFactory; status: DataStatus };
 let state: State | null = null;
 
-const defaultAdapter = (): PersistenceAdapter => (BrowserPersistenceAdapter.isAvailable() ? new BrowserPersistenceAdapter() : new MemoryPersistenceAdapter());
+const defaultAdapter = (): PersistenceAdapter => {
+  if (BrowserPersistenceAdapter.isAvailable()) return new BrowserPersistenceAdapter();
+  reportIssue({ kind: 'unavailable', detail: 'Browser storage is blocked, so changes last only until the page is closed.' });
+  return new MemoryPersistenceAdapter();
+};
 
 /** Loads saved demo data, seeding whatever is missing. Call once, before the application modules are loaded. */
 export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; seed?: SeedSource } = {}): Promise<DataStatus> {
   const adapter = opts.adapter ?? state?.adapter ?? defaultAdapter();
   const seed = opts.seed ?? state?.seed ?? new ViteJsonSeedSource();
-  const meta = await adapter.read<DataMeta>(META_KEY);
+  let meta = await adapter.read<DataMeta>(META_KEY);
   const seeded: SeedKey[] = [];
   const unsaved: SeedKey[] = [];
+  const repaired: SeedKey[] = [];
+
+  // Saved by a newer build of the prototype: its collections may not fit this version, so start from the seed.
+  if (meta && (meta.schema ?? 1) > COLLECTIONS_SCHEMA) {
+    await adapter.clear();
+    meta = undefined;
+    reportIssue({ kind: 'newer-version', detail: 'Saved sample data comes from a newer version of the prototype and was replaced with this version’s sample data.' });
+  }
+
+  const missing: SeedKey[] = [];
+  const loadSeed = async (key: SeedKey) => { try { return await seed.load(key); } catch { missing.push(key); return undefined; } };
+  const shapeOk = (key: SeedKey, v: unknown) => SEED_COLLECTIONS[key].kind !== 'records' || Array.isArray(v);
 
   const entries = await Promise.all(SEED_KEYS.map(async (key): Promise<[SeedKey, unknown]> => {
     const saved = await adapter.read<unknown>(key);
-    if (saved !== undefined) return [key, saved];
-    const fresh = await seed.load(key);
-    seeded.push(key);
+    if (saved !== undefined && saved !== null && shapeOk(key, saved)) return [key, saved];
+    const damaged = saved !== undefined || ('damaged' in adapter && (adapter.damaged as Set<string>).has(key));
+    const fresh = await loadSeed(key);
+    if (fresh === undefined) return [key, undefined];
+    (damaged ? repaired : seeded).push(key);
     try { await adapter.write(key, fresh); } catch { unsaved.push(key); }
     return [key, structuredClone(fresh)];
   }));
+  if (missing.length) {
+    throw new RepositoryError(`Sample data files are missing from this build: ${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ` and ${missing.length - 5} more` : ''}.`, 'seed-missing');
+  }
+  if (repaired.length) reportIssue({ kind: 'damaged', detail: `${repaired.length} saved data collection${repaired.length > 1 ? 's were' : ' was'} damaged and restored from the sample data (${repaired.slice(0, 3).join(', ')}${repaired.length > 3 ? ', …' : ''}).` });
+  if (unsaved.length) reportIssue({ kind: 'unsaved', detail: 'Some sample data could not be saved in this browser (storage full or blocked). Changes are kept until the page is closed.' });
+  if (meta && meta.seedVersion !== SEED_VERSION) reportIssue({ kind: 'seed-changed', detail: 'Saved data was created with a different version of the sample data. Some screens may not match until you reset the demo data.' });
 
-  const nextMeta: DataMeta = meta ?? { seedVersion: SEED_VERSION, createdAt: new Date().toISOString() };
-  if (!meta) { try { await adapter.write(META_KEY, nextMeta); } catch { /* reported through `unsaved` */ } }
+  const nextMeta: DataMeta = meta ? { ...meta, schema: COLLECTIONS_SCHEMA } : { schema: COLLECTIONS_SCHEMA, seedVersion: SEED_VERSION, createdAt: new Date().toISOString() };
+  if (!meta || meta.schema !== COLLECTIONS_SCHEMA) { try { await adapter.write(META_KEY, nextMeta); } catch { /* reported through `unsaved` */ } }
 
-  const status: DataStatus = { firstLaunch: !meta, adapter: adapter.name, seedVersion: SEED_VERSION, savedSeedVersion: nextMeta.seedVersion, seeded, unsaved };
+  const status: DataStatus = { firstLaunch: !meta, adapter: adapter.name, seedVersion: SEED_VERSION, savedSeedVersion: nextMeta.seedVersion, seeded, unsaved, repaired };
   state = { adapter, seed, values: new Map(entries), repos: createRepositoryFactory({ seed, adapter }), status };
   return status;
 }

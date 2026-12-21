@@ -1,86 +1,80 @@
-# vendor-cert
+# vendor-cert — Vendor Certification Simulator (VCS)
 
-Vendor Certification Simulator (VCS) — frontend-only. The repository holds two things while the code is being restructured:
+A frontend-only, fully navigable demonstration of the Vendor Certification Simulator: a marketplace where vendors publish
+certification practice exams, candidates buy and take them, organizations assign them to employees, and VCS administers
+the platform. It is built from the 15 approved MagicPath design milestones and runs as one React application from this
+folder.
 
-| | Where | Command | URL |
-|---|---|---|---|
-| **VCS application** (React + TypeScript + Vite, conventional structure — the migrated prototype) | `src/`, `index.html`, root `package.json` | `npm run dev` | http://localhost:5173/ |
-| **Original MagicPath prototype** (reference for comparison) | `magicpath/` | `npm run prototype:dev` | http://localhost:5199/ |
+> **Frontend only.** There is no backend, API, database, real authentication, payment, email, SMS, file storage,
+> DNS/SSL or report service. All data is demonstration data held in this browser (`localStorage`). Nothing is sent,
+> charged or stored on a server, and the interface says so where it matters ("simulated").
 
-Milestone 2 migrated the unified prototype (all seven areas, routing, personas, toolbar, journeys) into `src/` without design changes; `magicpath/` is kept unchanged for comparison. The personas, journeys, toolbar and limitations described below apply to both. See `docs/MIGRATION_REPORT.md`. See `docs/SOURCE_CODE_AUDIT.md`, `docs/MIGRATION_MAPPING.md`, `docs/MIGRATION_CHECKLIST.md` and `docs/DEVELOPMENT_PROGRESS.md`.
+## Technology stack
 
-> **Frontend only.** There is no backend, API, database, real authentication, payment, email, SMS, file storage, DNS/SSL or report service. All data is demonstration data held in the browser (memory + `localStorage`). Nothing is sent, charged or stored on a server.
+| | |
+|---|---|
+| UI | React 18, TypeScript 5 (strict) |
+| Build / dev server | Vite 5 |
+| Styling | Tailwind CSS 4 with the MagicPath design tokens (`src/styles/index.css`) |
+| Routing | small History-API router (`src/app/router.ts`), no dependency |
+| Data | JSON seed files + repository layer over browser storage (`src/data`) |
+| Runtime dependencies | `react`, `react-dom` only |
 
-### Prerequisites
+## Installation
 
-- Node.js 18 or later (with npm)
-- Git for Windows / Git Bash, only for the prototype (used to assemble it from its sources)
-
-## VCS application
-
-From the repository root (for example `D:\vendor-cert`):
+Prerequisite: Node.js 18 or later (with npm). From the repository root (for example `D:\vendor-cert`):
 
 ```powershell
 npm install
 ```
 
+## Development commands
+
 ```powershell
 npm run dev
 ```
 
-Then open **http://localhost:5173/**. Other scripts: `npm run build` (type-check and production build into `dist/`), `npm run preview`, `npm run typecheck`, `npm run validate:data` (demo-data validation suite).
+Opens on **http://localhost:5173/** (landing page with personas and demo journeys).
 
-The M1 design-system reference pages are at http://localhost:5173/design-system.
+| Command | What it does |
+|---|---|
+| `npm run dev` | development server on port 5173 |
+| `npm run typecheck` | TypeScript check (strict) |
+| `npm run build` | type-check and production build into `dist/` |
+| `npm run preview` | serve the production build |
+| `npm run validate:data` | demo-data suite: JSON seeds, ids, relationships, CRUD, persistence, recovery, reset |
+| `npm run validate:workflows` | business-workflow suite: purchases, duplicate guards, publishing, corporate sales, admin reviews |
 
-Source layout: `src/app` (root, router, toolbar, screens, journeys), `src/components`, `src/layouts`, `src/features/{marketplace,authentication,admin,vendor,candidate,examination,corporate}`, `src/data/{seed (JSON), domain, repositories, legacy, validation}`, `src/services`, `src/hooks`, `src/types`, `src/utils`, `src/styles` (theme tokens), `public/assets`.
+Any page can be opened directly, refreshed or bookmarked (for example `/marketplace`, `/vendor/questions`,
+`/candidate/exams`, `/corporate/assignments`); back and forward work; unknown addresses show a Not Found page.
+The M1 design-system reference pages are at `/design-system`.
 
-## VCS Interactive Prototype
+## Application modules
 
-One navigable prototype integrating the 15 approved MagicPath design milestones: the public marketplace, sign-in and onboarding, Platform Admin, the Vendor, Candidate and Corporate workspaces, and the examination environment.
+| Module | Folder | Main screens |
+|---|---|---|
+| Public Marketplace | `src/features/marketplace` | home, industries and categories, search, product, vendor, cart, simulated checkout |
+| Authentication & onboarding | `src/features/authentication` | sign-in, sign-up, registration, two-step, workspaces, preferences, vendor application |
+| Platform Admin | `src/features/admin` | dashboard, users, organizations, vendor verification, taxonomy, moderation, finance, settings |
+| Vendor Workspace | `src/features/vendor` | organization, team, roles, question bank and review, examinations, products, listings, pricing, storefront, white-label, domains, finance, analytics |
+| Candidate Workspace | `src/features/candidate` | dashboard, explore, My Exams, learning, study planner, results, performance, readiness, purchases, profile |
+| Examination environment | `src/features/examination` | instructions, exam room, resume, submission, automatic evaluation |
+| Corporate Workspace | `src/features/corporate` | employees, departments, roles, marketplace and purchases, entitlements, assignments, campaigns, monitoring, analytics, reports, finance |
 
-### Install (first time)
+The single entry point is `index.html` → `src/main.tsx` → `src/app/App.tsx`. Each workspace is loaded on first use.
+Cross-workspace business workflows live in `src/services/workflows` (see `docs/BUSINESS_WORKFLOWS.md`).
 
-From the repository root:
+## Demo personas
 
-```powershell
-npm run prototype:setup
-```
-
-This installs the prototype's dependencies and assembles the milestone sources in `magicpath/pages` and `magicpath/shared` into `magicpath/_preview/src` (generated, not tracked in git).
-
-### Run
-
-```powershell
-npm run prototype:start
-```
-
-This opens **http://localhost:5199/**, the prototype landing page. `npm run prototype:dev` does the same without opening a browser. Press `Ctrl+C` to stop. There is no backend command.
-
-Any page can be opened directly, refreshed or bookmarked, for example `http://localhost:5199/marketplace`, `/vendor/dashboard`, `/candidate/exams` or `/corporate/assignments`. Back and forward work. Unknown addresses show a Not Found page.
-
-The individual milestone builds are still available for comparison at `http://localhost:5199/?b=m14` (or `p01`–`p08`, `m2`–`m14`).
-
-If port 5199 is already in use, stop the other server first (the port is fixed so bookmarked links keep working).
-
-### Reviewer toolbar
-
-The dark strip above the application belongs to the prototype, not the product:
-
-- **Prototype Persona – Simulated User:** choose who you are. This is not authentication. Switching persona changes the workspace, navigation, profile, organization, accessible pages and available actions.
-- **Workspace:** switch between the workspaces the current person belongs to. The account menu inside each workspace offers the same switch.
-- **Demo Journeys:** guided walkthroughs. The second row shows the current step, with Back, Open step, Next and End.
-- **Screen tools:** the current module's "Jump to" screen list and sample-data controls, for reviewers only.
-- **Reset demo data:** returns every workspace to the original sample data (the page reloads; the selected persona is kept).
-- **Hide / Show tools:** collapses the toolbar to one line. On phones the controls fold behind "Tools".
-
-### Personas
+Choose a persona on the landing page or in the dark **reviewer toolbar** above the app. This is a simulated user, not
+authentication.
 
 | Persona | Person | Workspaces |
 |---|---|---|
-| Public Visitor | not signed in | Public marketplace |
+| Public Visitor | not signed in | Public Marketplace |
 | Platform Administrator | Farida Rahman | Platform Admin |
 | Vendor Owner | Oliver Whitfield, Northwind | Vendor |
-| Vendor Exam Manager | Amara Okafor, Northwind | Vendor + Candidate (one account, two memberships) |
+| Vendor Exam Manager | Amara Okafor, Northwind | Vendor + Candidate |
 | Vendor Question Author | Lucía Romero | Vendor |
 | Vendor Reviewer | Daniel Mensah | Vendor |
 | Vendor Finance Manager | Elena Petrova | Vendor |
@@ -89,28 +83,70 @@ The dark strip above the application belongs to the prototype, not the product:
 | Corporate Admin | Ravi Menon, Harbor Logistics | Corporate |
 | Corporate Employee | Farah Siddiqui, Harbor Logistics | Corporate (employee view) + Candidate |
 
-"More personas" in the selector adds a new candidate (Farah's own view), the vendor admin and analyst, and the corporate training, finance, HR, department, analyst and read-only roles. Platform Admin is never offered to vendor, candidate or corporate users.
+"More personas" adds further vendor and corporate roles. Platform Admin is never offered to vendor, candidate or
+corporate users. **Demo Journeys** in the toolbar walk through the main workflows step by step.
 
-### Demo journeys
+## Demo-data architecture
 
-1. **Candidate buys and takes an exam:** marketplace search → product → cart → simulated checkout → order and entitlement → My Exams → start → submit → automatic evaluation → result → readiness report.
-2. **Vendor creates and publishes an exam:** write a question → reviewer approves → exam manager builds and publishes an exam → product → listing published. Published USD-priced products appear in the public marketplace.
-3. **Corporate assigns an exam to an employee:** buy licences → assign to Farah → Farah sees it in her Candidate workspace and takes it → the assignment and monitoring show her attempt.
-4. **Platform Admin oversight:** vendor application review, moderation case, users, organizations, finance.
-5. **Vendor finance:** earnings → payout request (simulated) → payout history.
+- **Initial data:** 198 JSON collections in `src/data/seed/<domain>/` (manifest `src/data/seed/index.ts`, types in `src/types`).
+- **Access:** repositories (`src/data/repositories`) with `getAll / getById / create / update / delete`, created by one
+  factory and shared by all workspaces. Replacing the browser adapter with an API adapter is the planned path to a
+  real backend.
+- **Runtime changes:** saved in `localStorage`, versioned —
+  `vcs-demo:collections:v1:*` (collections, schema 2), `vcs-prototype:data:v2` (workspace data, schema 2) and
+  `vcs-prototype:meta:v1` (selected persona and toolbar). Older formats are upgraded automatically; damaged data is
+  repaired from the seed and reported.
 
-### Data and reset
+Details: `docs/DATA_ARCHITECTURE.md`.
 
-Changes persist across page reloads in `localStorage`. The sample datasets are saved on first launch under `vcs-demo:collections:v1:*`, screen state under `vcs-prototype:data:v1` and the reviewer session under `vcs-prototype:meta:v1`. Use **Reset demo data** in the toolbar to return to the original sample data; the page reloads and the selected persona is kept. See `docs/DATA_ARCHITECTURE.md`. Clearing site data for `localhost:5199` does the same and also resets the persona.
+## Reset instructions
 
-### Known limitations
+- **Toolbar → Reset demo data → All demonstration data:** every workspace returns to the original JSON seed data; the
+  page reloads and the selected persona is kept.
+- **Toolbar → Reset demo data → Only the current workspace:** clears that workspace's saved changes; transaction
+  history, record ids and other workspaces are kept (not offered when it would leave broken links).
+- If the app cannot start, its error screen offers **Clear saved demo data and reload**. Clearing this site's data in
+  the browser has the same effect and also resets the persona.
 
-- Everything is simulated. Payments, refunds, payouts, invitations, emails, file uploads, DNS/SSL, report delivery and sign-in all run in the browser only. Permissions are not enforced by a server.
-- The public marketplace lists USD prices only. Vendor products priced in GBP or EUR stay in the Vendor Portal; no exchange rate is invented.
-- Vendor product ids (`PRD-NW-001`) and marketplace ids (`p-csa-mock`) are separate demonstration datasets. Products published during a session get a marketplace id `p-prd-…`.
-- Exams other than the three authored M13 profiles and Northwind products use sample placeholder questions for unauthored question numbers.
-- Some secondary records (for example some detail ids typed by hand into the address bar) fall back to the first sample record, as in the original milestones.
+## Known limitations
 
-### Rebuilding from source
+- Everything is simulated: payments, refunds, payouts, invitations, emails, uploads, DNS/SSL, report delivery and
+  sign-in run in the browser only. Permissions are enforced in the interface, not by a server.
+- The public marketplace shows USD prices only; vendor products priced in GBP or EUR stay in the Vendor workspace (no
+  exchange rate is invented).
+- Platform transactions are recorded only for products in the platform finance sample catalogue. 7 of the 15 paid
+  marketplace products (`p-cma`, `p-aml`, `p-pdp`, `p-idp`, `p-hrp`, `p-amt`, `p-fsm`) create the order, entitlement
+  and access, but no platform transaction.
+- The full exam room runs for products with an exam profile (Northwind products and three profiled sample exams);
+  other vendors' products stop at the approved pre-exam hand-off screen. Northwind exams draw from Northwind's
+  approved (cloud-security) question bank.
+- The simulated evaluation completes only while the "Exam submitted" page is open; reopening that page finishes it.
+- The simulated persona is not part of the URL: going back to another workspace's page after switching persona
+  shows that persona's "can't open" screen.
+- The vendor application uses the sample reference `VAP-SAMPLE-1042`, which is linked to the seeded admin
+  application.
+- Some detail pages opened with an unknown id typed into the address bar show the first sample record, as in the
+  approved milestones (see `docs/FINAL_QA_REPORT.md`).
+- The Vendor workspace is downloaded as one 1 MB chunk (268 kB gzipped) on its first visit.
+- `npm audit` reports advisories for the Vite/esbuild **development server**; the fix needs a major Vite upgrade
+  (see `docs/FINAL_QA_REPORT.md`). The production build is not affected.
 
-Milestone sources live in `magicpath/pages` and `magicpath/shared`. The unified app is `magicpath/pages/app`. After editing them, run `npm run prototype:sync` from the repository root and reload the browser. The generated folders `magicpath/build/` and `magicpath/_preview/src/` are git-ignored.
+## Documentation
+
+`docs/SOURCE_CODE_AUDIT.md`, `docs/MIGRATION_MAPPING.md`, `docs/DATA_ARCHITECTURE.md`, `docs/BUSINESS_WORKFLOWS.md`,
+`docs/WORKSPACE_FUNCTIONALITY_REPORT.md`, `docs/FRONTEND_REFINEMENT_REPORT.md`, `docs/FINAL_QA_REPORT.md`,
+`docs/DEVELOPMENT_PROGRESS.md`.
+
+## Original MagicPath prototype (reference)
+
+The original milestone sources are kept unchanged in `magicpath/` for comparison:
+
+```powershell
+npm run prototype:setup
+```
+
+```powershell
+npm run prototype:start
+```
+
+It runs on http://localhost:5199/ (needs Git Bash to assemble the sources). It is not needed to run the application.

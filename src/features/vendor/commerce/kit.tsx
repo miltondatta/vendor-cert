@@ -251,7 +251,7 @@ export function MarketCard({ p, vendorName, layout = 'grid' }: { p: Product; ven
         <p className="text-[15px] font-semibold leading-snug text-ink">{v.title}</p>
         <p className="mt-1 text-[12px] text-ink-3">{v.cert?.name ?? 'Independent practice'} · {vendorName}</p>
         <div className="mt-3">{meta}</div>
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-4 mt-4">{priceEl}{cta}</div>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 mt-4">{priceEl}{cta}</div>
       </div>
     </article>
   );

@@ -1,11 +1,12 @@
 /* VCS · M12 · Dashboard, Explore Exams (discovery + search), product details & reviews, wishlist, candidate checkout. */
 import { useMemo, useState } from 'react';
+import { purchaseForCandidate } from '@/services/workflows';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, SearchField, Select, Skeleton, TextInput, cx, focusRing } from '@/components/ui';
 import { ChartCard, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { quoteFor, type Coupon } from '@/features/marketplace/market/components';
 import { CERTS, PRODUCTS, RECENT, REVIEWS, TAXONOMY, VENDORS, addDays, categoryOf, certOf, daysBetween, fmtD, industryOf, isGenericSections, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, sectionsOf, statusOf, subcategoryOf, usd, usd0, vendorOf, versionOf, EVAL, type Attempt, type Entitlement, type Product } from '@/data/domain/candidate';
-import { Bar, BandBadge, Disclaimer, ExamCard, Kpi, LoadError, MockLabel, PageHead, Panel, ProductIcon, ReadinessDisclaimer, SampleTag, accessText, attemptsText, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
+import { Bar, BandBadge, Disclaimer, ExamCard, Kpi, LoadError, MockLabel, PageHead, Panel, ProductIcon, SampleTag, accessText, attemptsText, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 
 /* ---------------- shared stats ---------------- */
 export type Row = { e: Entitlement; p: Product; a: Attempt; s: NonNullable<ReturnType<typeof scoreOf>> };
@@ -97,7 +98,7 @@ export function Dashboard() {
               <li className="flex gap-2"><Icon name="book" size={15} className="mt-0.5 text-info-700" /><span><b>Revision topics:</b> {weakest ? `${weakest.name.split(' & ')[0]}, flexible budgeting, variance analysis` : 'Start with an exam to get topic suggestions'}.</span></li>
               <li className="flex gap-2"><Icon name="calendar" size={15} className="mt-0.5 text-warning-700" /><span><b>Preparation:</b> keep {goal?.hours ?? 4} study hours a week to stay on track.</span></li>
             </ul>
-            <div className="grid gap-3 sm:grid-cols-3">{recos.map((p) => <ExamCard key={p.id} p={p} compact />)}</div>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,190px),1fr))] gap-3">{recos.map((p) => <ExamCard key={p.id} p={p} compact />)}</div>
           </div>
           <p className="mt-3 text-[12px] text-ink-3">Suggestions are based on your practice activity. They don’t guarantee success in any official certification.</p>
         </Panel></div>
@@ -268,7 +269,7 @@ function Reviews({ p }: { p: Product }) {
 
 /* ---------------- candidate checkout (simulated; reuses the Milestone 2 quote rules) ---------------- */
 export function Checkout({ p, open, onClose }: { p: Product; open: boolean; onClose: () => void }) {
-  const { setEnts, setOrders, setWish, toast, go, cand, orders } = useCp();
+  const { setEnts, setOrders, setWish, toast, go, cand, cid } = useCp();
   const [step, setStep] = useState<'review' | 'paying' | 'done' | 'failed'>('review');
   const [code, setCode] = useState(''); const [coupon, setCoupon] = useState<Coupon>(null); const [err, setErr] = useState(''); const [terms, setTerms] = useState(false);
   const [entId, setEntId] = useState('');
@@ -279,11 +280,16 @@ export function Checkout({ p, open, onClose }: { p: Product; open: boolean; onCl
     setStep('paying');
     setTimeout(() => {
       if (!ok) { setStep('failed'); return; }
-      const n = orders.length + 1; const oid = `ORD-C-6121${80 + n}`; const eid = `ENT-307${10 + n}`; const ver = versionOf(p.id);
-      setOrders((o) => [{ id: oid, at: '2026-12-18T10:35', lines: [{ productId: p.id, qty: 1, price: p.price }], subtotal: q.subtotal, discount: q.discount, discountNote: coupon ? `${coupon.code} coupon` : undefined, tax: q.tax, taxNote: q.taxNote, total: q.total, status: p.price === 0 ? 'Free' : 'Paid', method: p.price === 0 ? 'Free product' : 'Card •• 42 (simulated)', ref: p.price === 0 ? '—' : `PAY-SIM-${1000 + n}`, invoice: `INV-C-2026-04${20 + n}` }, ...o]);
-      setEnts((e) => [{ id: eid, productId: p.id, orderId: oid, source: 'Purchase', purchased: '2026-12-18', expires: addDays('2026-12-18', p.accessDays), version: { id: ver.id, v: ver.v }, attempts: p.attempts, history: [], lastAccess: '2026-12-18T10:35' }, ...e]);
-      setWish((w) => w.filter((x) => x.productId !== p.id));
-      setEntId(eid); setStep('done'); toast({ tone: 'success', title: p.price === 0 ? 'Access added' : 'Purchase confirmed (simulated)', body: 'The exam is now in My Exams.' });
+      // Shared purchase workflow: same order/entitlement/transaction records as the marketplace checkout, stable ids,
+      // and no second purchase of a product the candidate already has active access to.
+      purchaseForCandidate(cid, [{ productId: p.id, qty: 1 }], { origin: 'candidate', quote: q, discountNote: coupon ? `${coupon.code} coupon` : undefined }).then((res) => {
+        if (!res.order) { close(); toast({ tone: 'info', title: 'Already in My Exams', body: 'You already have active access to this product, so it was not purchased again.' }); return; }
+        const order = res.order;
+        setOrders((o) => [order, ...o.filter((x) => x.id !== order.id)]);
+        setEnts((e) => [...res.ents, ...e.filter((x) => !res.ents.some((n) => n.id === x.id))]);
+        setWish((w) => w.filter((x) => x.productId !== p.id));
+        setEntId(res.ents[0].id); setStep('done'); toast({ tone: 'success', title: p.price === 0 ? 'Access added' : 'Purchase confirmed (simulated)', body: 'The exam is now in My Exams.' });
+      }).catch(() => setStep('failed'));
     }, 900);
   };
   return (

@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Drawer, EmptyState, Field, IconButton, Menu, Modal, Pagination, SearchField, Select, Tabs, TextInput, Textarea, cx, focusRing } from '@/components/ui';
-import { AdminHeader, DL, IdText, LoadError, NoResults, OrgLogo, Panel, TableSkeleton, orgById, useAdmin, useLoading } from '@/features/admin/core/kit';
+import { AdminHeader, DL, LoadError, NoResults, OrgLogo, Panel, TableSkeleton, orgById, useAdmin, useLoading } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
-import { ADMIN } from '@/data/domain/admin';
 import { ModuleTabs, SortTh, Timeline, cmp, type Sort, type TimelineItem } from '@/features/admin/operations/kit';
 import { ADJUSTMENTS, CURS, FIN_VENDORS, HOLD_DAYS, MONTHS, TODAY, TXNS, addDays, finVendor, monthLabel, productById, round2, settlementOf, txnById, type Cur, type PayMethod, type Refund, type RefundStatus, type TxStatus, type Txn } from '@/data/domain/platformFinance';
 import { Breakdown, CurrencySelect, FinKpi, Money, PERIODS, PROTO, PeriodSelect, RateNote, RefundBadge, ReportPreview, SampleBadge, TxBadge, agg, payoutDone, payoutUsd, toRep, useFin, useFinNav, type PeriodKey, type ReportDoc } from '@/features/admin/finance/kit';

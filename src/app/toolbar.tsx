@@ -3,7 +3,8 @@
    the current module's screen jumps, reset. Collapsible; on small screens the controls fold behind a "Tools" toggle. */
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
-import { Button, Drawer, Modal, cx, focusRing } from '@/components/ui';
+import { Button, Drawer, Modal, RadioGroup, cx, focusRing } from '@/components/ui';
+import type { ResetPlan } from '@/services/dataRecovery';
 import { ROLES, WS_LABEL, workspacesOf, type Person, type WsId } from '@/data/domain/personas';
 import { JOURNEYS, journeyOf } from '@/app/journeys';
 
@@ -14,12 +15,17 @@ export type JState = { id: string; step: number } | null;
 
 export function Toolbar(p: {
   role: string; person: Person; ws: WsId | null; minimized: boolean; journey: JState;
-  onRole: (key: string) => void; onWs: (w: WsId) => void; onMinimize: (m: boolean) => void; onReset: () => void;
+  onRole: (key: string) => void; onWs: (w: WsId) => void; onMinimize: (m: boolean) => void;
+  /** Full reset, or (with the plan shown in the dialog) the current workspace only. */
+  onReset: (plan: ResetPlan | null) => void; planWorkspace: () => ResetPlan | null;
   onJourney: (j: JState) => void; onStep: (n: number) => void; toolsRef: (el: HTMLDivElement | null) => void;
 }) {
   const [open, setOpen] = useState(false); // small-screen tools
   const [picker, setPicker] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [plan, setPlan] = useState<ResetPlan | null>(null);
+  const [scope, setScope] = useState<'all' | 'ws'>('all');
+  const openReset = () => { setPlan(p.planWorkspace()); setScope('all'); setConfirm(true); };
   const j = journeyOf(p.journey?.id); const step = j && p.journey ? j.steps[p.journey.step] : undefined;
   const roleEntry = ROLES.find((r) => r.key === p.role);
   return (
@@ -45,7 +51,7 @@ export function Toolbar(p: {
                   {workspacesOf(p.person).map((w) => <option key={w} value={w}>{WS_LABEL[w]}</option>)}
                 </select></label>
               <button className={btn} onClick={() => setPicker(true)}><Icon name="target" size={14} />Demo Journeys</button>
-              <button className={btn} onClick={() => setConfirm(true)}><Icon name="refresh" size={14} />Reset demo data</button>
+              <button className={btn} onClick={openReset}><Icon name="refresh" size={14} />Reset demo data</button>
               <button className={btn} onClick={() => p.onMinimize(true)} aria-label="Hide prototype tools"><Icon name="chevron-up" size={14} /><span className="hidden lg:inline">Hide</span></button>
             </div>
           </>
@@ -77,9 +83,13 @@ export function Toolbar(p: {
           ))}
         </ul>
       </Drawer>
-      <Modal open={confirm} onClose={() => setConfirm(false)} title="Reset demo data?" icon="refresh"
-        footer={<><Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button><Button onClick={() => { setConfirm(false); p.onReset(); }}>Reset demo data</Button></>}>
-        <p className="text-[14px] text-ink-2">Every change made in this browser — purchases, questions, exams, assignments, attempts, payouts — returns to the original sample data. The persona and current page stay.</p>
+      <Modal open={confirm} onClose={() => setConfirm(false)} title="Reset demo data?" icon="refresh" tone="warning"
+        footer={<><Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button><Button onClick={() => { setConfirm(false); p.onReset(scope === 'ws' ? plan : null); }}>{scope === 'ws' && plan ? `Reset ${plan.label}` : 'Reset all demo data'}</Button></>}>
+        <RadioGroup name="vcs-reset-scope" value={scope} onChange={(v) => setScope(v as 'all' | 'ws')} options={[
+          { value: 'all', label: 'All demonstration data', hint: 'Every workspace returns to the original sample data: purchases, questions, exams, assignments, attempts, payouts and transactions. The persona and current page stay.' },
+          ...(plan ? [{ value: 'ws', label: `Only the ${plan.label}`, disabled: !plan.safe, hint: plan.safe ? `${plan.keys.length ? `${plan.keys.length} saved screen record${plan.keys.length > 1 ? 's in this workspace return' : ' in this workspace returns'} to the sample data.` : 'Nothing has been changed in this workspace yet.'} Kept: ${plan.keeps.join(', ').toLowerCase()}.` : `Not available: ${plan.reason}` }] : []),
+        ]} />
+        <p className="mt-4 text-[13px] text-ink-3">This can’t be undone. Nothing outside this browser is affected.</p>
       </Modal>
     </div>
   );

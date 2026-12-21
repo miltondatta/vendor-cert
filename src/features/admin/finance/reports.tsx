@@ -1,11 +1,11 @@
 /* VCS · M6 · Module E — Financial reports (screens 15–20). Every report reads the same ledger as the dashboard. */
 import { useMemo, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
-import { Alert, Badge, Button, EmptyState, Field, Select, Tabs, cx, focusRing } from '@/components/ui';
-import { AdminHeader, LoadError, Panel, TableSkeleton, orgById, useAdmin, useLoading } from '@/features/admin/core/kit';
+import { Badge, Button, EmptyState, Field, Select, Tabs, cx, focusRing } from '@/components/ui';
+import { AdminHeader, LoadError, TableSkeleton, orgById, useAdmin, useLoading } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { ModuleTabs } from '@/features/admin/operations/kit';
-import { CURS, FIN_VENDORS, MONTHS, TXNS, isCaptured, monthLabel, money, productById, round2, settlementOf, vendorLedger, type Cur } from '@/data/domain/platformFinance';
+import { CURS, FIN_VENDORS, MONTHS, TXNS, isCaptured, monthLabel, money, productById, round2, vendorLedger, type Cur } from '@/data/domain/platformFinance';
 import { CurrencySelect, Money, PERIODS, PeriodSelect, RateNote, ReportPreview, SampleBadge, agg, payoutDone, toRep, useFin, useFinNav, type PeriodKey, type ReportDoc } from '@/features/admin/finance/kit';
 
 type View = 'home' | 'revenue' | 'vendors' | 'commission' | 'payouts';

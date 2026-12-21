@@ -2,7 +2,7 @@
    Each report type is gated by the permission that protects its underlying data; exporting needs an.export. */
 import { useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
-import { Alert, Badge, Button, EmptyState, Field, Modal, RadioGroup, Select, TextInput, cx, focusRing } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, Field, Modal, RadioGroup, Select, TextInput, cx } from '@/components/ui';
 import { DL } from '@/features/admin/core/kit';
 import { PageHead, Panel, SampleTag, fmtD, fmtDT } from '@/features/vendor/organization/kit';
 import { GuardBtn } from '@/features/vendor/examinations/kit';

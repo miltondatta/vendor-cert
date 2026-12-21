@@ -4,10 +4,8 @@
    All content is original sample material. Nothing here is a real exam, timer, autosave or result. */
 /* Milestone 3: sample records are loaded from src/data/seed/examination/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
-import type { Item, Policy, Profile, Q, Resp } from '@/types/examProfiles';
+import type { Policy, Profile, Q, Resp } from '@/types/examProfiles';
 export type * from '@/types/examProfiles';
-import type { QType } from '@/data/domain/vendorQuestions';
-import type { Rules, Scoring } from '@/data/domain/vendorExaminations';
 import { productOf, sectionCounts, sectionsOf, type Product } from '@/data/domain/candidate';
 
 export const PROFILES: Profile[] = dataset('examination/profiles');
@@ -21,7 +19,8 @@ export function questionsOf(pr: Profile): Q[] {
     return { n, type: 'mcq', placeholder: true, text: `Sample item ${n} · ${names[secOf(n)]}`, instructions: 'Question content for this number isn’t authored in the prototype. Choose any option to see how answering works.', options: ['Option A', 'Option B', 'Option C', 'Option D'], key: (n * 7) % 4, marks: 1, section: secOf(n) } as Q;
   });
 }
-export const sectionRanges = (p: Product) => { const c = sectionCounts(p); let s = 0; return c.map((k) => { const r = { from: s + 1, to: s + k }; s += k; return r; }); };export function isAnswered(q: Q, r: Resp | undefined): boolean {
+export const sectionRanges = (p: Product) => { const c = sectionCounts(p); let s = 0; return c.map((k) => { const r = { from: s + 1, to: s + k }; s += k; return r; }); };
+export function isAnswered(q: Q, r: Resp | undefined): boolean {
   if (r == null) return false;
   switch (q.type) {
     case 'mcq': case 'scenario': return typeof r === 'number';

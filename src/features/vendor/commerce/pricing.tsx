@@ -2,7 +2,7 @@
    promotion management (11), create promotion wizard (12) and promotion performance preview (13). */
 import { useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
-import { Alert, Badge, Button, Checkbox, EmptyState, Field, Menu, Modal, RadioGroup, SearchField, Select, Stepper, TextInput, Toggle, cx, focusRing } from '@/components/ui';
+import { Alert, Badge, Button, Checkbox, EmptyState, Field, Menu, RadioGroup, SearchField, Select, Stepper, TextInput, Toggle, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, DL, NoResults, TableSkeleton } from '@/features/admin/core/kit';
 import { ChartCard, HBarList, SERIES } from '@/features/admin/core/charts';
 import { KpiTile, SortTh, cmp, type Sort } from '@/features/admin/operations/kit';

@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, cx } from '@/components/ui';
 import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, sectionsOf, statusOf, vendorOf } from '@/data/domain/candidate';
-import { DList, Disclaimer, MockLabel, PageHead, Panel, useCp } from '@/features/candidate/portal/kit';
+import { DList, MockLabel, PageHead, Panel, useCp } from '@/features/candidate/portal/kit';
 import { NoEntitlement, startBlock, windowState } from '@/features/candidate/portal/exams';
 import { NAV_TEXT, PROD_NOTE, profileByEnt, timeWords, type Profile } from '@/data/domain/examProfiles';
 import { addSec, clockOf, hms, newSession, useEx, type Session } from '@/features/examination/engine';

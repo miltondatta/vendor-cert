@@ -254,7 +254,7 @@ export function ListingPublish({ id }: { id?: string }) {
   const publish = () => {
     update(p.id, (x) => ({ ...x, listing: { ...x.listing, status: 'Published', published: TODAY, events: [lev('published', myName), ...x.listing.events] }, events: [{ id: `PE-${Date.now() % 100000}`, at: `${TODAY}T11:40`, kind: 'published', by: myName, text: 'published the marketplace listing (simulated)' }, ...x.events] }));
     logM({ kind: 'published', text: `published ${p.id} (simulated)`, ref: p.id });
-    setOpen(false); toast({ tone: 'success', title: `${p.id} marked as published (simulated)`, body: 'Nothing was published to the real marketplace and no purchases are possible.' });
+    setOpen(false); toast({ tone: 'success', title: `${p.id} marked as published (simulated)`, body: p.pricing.currency === 'USD' ? 'Listed in this demo’s public marketplace, where candidates can buy it with simulated checkout. Nothing was published to a real marketplace.' : `Only USD listings appear in this demo’s public marketplace (no exchange rate is invented), so this ${p.pricing.currency} listing stays in the Vendor workspace. Nothing was published to a real marketplace.` });
     go({ page: 'mk', view: 'product', id: p.id });
   };
   return (

@@ -1,0 +1,150 @@
+/* Business-workflow validation suite (Milestone 5). Run with `npm run validate:workflows`
+   (scripts/validate-workflows.mjs: Node, in-memory storage; the browser's saved data is not touched).
+   Imported only after initializeDemoData() has run, because the data modules read their datasets at load time. */
+import { PRODUCTS } from '@/data/domain/marketplace';
+import { PRODUCTS6, TXNS } from '@/data/domain/platformFinance';
+import { PROFILES } from '@/data/domain/examProfiles';
+import { ORG0, ORDERS0 as CORP_ORDERS0, type COrder } from '@/data/domain/corporate';
+import { SAMPLE_DRAFT, type VendorApp } from '@/data/domain/authentication';
+import { APPS0, ORGS_M5, type Application, type ModCase } from '@/data/domain/adminOperations';
+import { PRODUCTS0 as VPRODUCTS0, type Product as VProduct } from '@/data/domain/vendorCommerce';
+import { repositories } from '@/services/dataInitialization';
+import { demo } from '@/services/demoStore';
+import { syncReviews, syncVendorListings } from '@/services/bridge';
+import {
+  corporateSale, ownsActive, purchaseForCandidate, readEntitlements, readKeep, recordCorporatePurchase, workflowEvents, writeKeep,
+} from '@/services/workflows';
+import type { CheckResult } from './validateDemoData';
+
+export async function runWorkflowValidation(): Promise<CheckResult[]> {
+  const out: CheckResult[] = [];
+  const attempt = async (area: string, name: string, fn: () => Promise<string | void> | string | void) => {
+    try { const d = await fn(); out.push({ area, name, ok: true, detail: d || undefined }); } catch (e) { out.push({ area, name, ok: false, detail: e instanceof Error ? e.message : String(e) }); }
+  };
+  const fail = (m: string): never => { throw new Error(m); };
+  const txnRepo = () => repositories().records('platform/finance/txns');
+
+  /* Workflow 1 · marketplace purchase */
+  let firstEnt = '';
+  await attempt('W1 Purchase', 'checkout creates order, entitlement, transaction and exam profile', async () => {
+    const before = TXNS.length;
+    const res = await purchaseForCandidate('amara', [{ productId: 'p-csa-bundle', qty: 1 }], { origin: 'marketplace' });
+    if (!res.order) fail(`no order (skipped: ${res.skipped.map((s) => s.productId).join(', ')})`);
+    if (!/^ORD-C-7\d{5}$/.test(res.order!.id)) fail(`unexpected order id ${res.order!.id}`);
+    if (res.ents.length !== 1 || !/^ENT-5\d{4}$/.test(res.ents[0].id)) fail('entitlement missing or unexpected id');
+    firstEnt = res.ents[0].id;
+    if (!readEntitlements('amara').some((e) => e.id === firstEnt)) fail('entitlement not in the candidate workspace store');
+    if (!(readKeep<{ id: string }[]>('cand:amara:orders', () => [])).some((o) => o.id === res.order!.id)) fail('order not in the candidate workspace store');
+    if (TXNS.length !== before + 1 || res.txns.length !== 1) fail('transaction not added to the shared ledger');
+    if (!(await txnRepo().getById(res.txns[0].id))) fail('transaction not saved in the transactions collection');
+    const t = res.txns[0];
+    if (t.vendorId !== 'ORG-2001' || t.customer.type !== 'Candidate' || t.status !== 'Successful') fail('transaction fields wrong');
+    if (Math.abs(t.gross - t.discount - t.commission - t.vendorEarn) > 0.011) fail('vendor earnings do not reconcile');
+    if (!PROFILES.some((p) => p.entId === firstEnt)) fail('no exam profile: the exam could not be started');
+    return `${res.order!.id} → ${firstEnt} → ${t.id}`;
+  });
+  await attempt('W1 Purchase', 'buying the same product again is refused (no duplicate entitlement or purchase)', async () => {
+    const orders = readKeep<unknown[]>('cand:amara:orders', () => []).length; const txns = TXNS.length;
+    const res = await purchaseForCandidate('amara', [{ productId: 'p-csa-bundle', qty: 1 }], { origin: 'candidate' });
+    if (res.order || !res.skipped.length) fail('second purchase was accepted');
+    if (readKeep<unknown[]>('cand:amara:orders', () => []).length !== orders || TXNS.length !== txns) fail('records were added');
+    if (!ownsActive('amara', 'p-csa-bundle')) fail('ownsActive() does not report the entitlement');
+  });
+  await attempt('W1 Purchase', 'concurrent confirmations create one order', async () => {
+    const [a, b] = await Promise.all([
+      purchaseForCandidate('farah', [{ productId: 'p-csa-mock', qty: 1 }], { origin: 'marketplace' }),
+      purchaseForCandidate('farah', [{ productId: 'p-csa-mock', qty: 1 }], { origin: 'marketplace' }),
+    ]);
+    if ([a, b].filter((r) => r.order).length !== 1) fail(`${[a, b].filter((r) => r.order).length} orders created`);
+  });
+  await attempt('W1 Purchase', 'ids keep increasing (counters are saved)', async () => {
+    const seq = readKeep<Record<string, number>>('wf:seq', () => ({}));
+    if (!(seq.entitlement >= 2 && seq['candidate-order'] >= 2)) fail(JSON.stringify(seq));
+  });
+
+  /* Workflow 2 · vendor product publishing */
+  const vp = VPRODUCTS0.find((p) => p.orgId === 'ORG-2001' && p.pricing.currency === 'USD' && p.listing.status !== 'Published' && !p.archived);
+  await attempt('W2 Publishing', 'a published vendor listing appears in the marketplace and finance catalogue and can be bought', async () => {
+    if (!vp) fail('no unpublished USD Northwind product in the sample data');
+    const list = readKeep<VProduct[]>('ven:products', () => VPRODUCTS0).map((p) => (p.id === vp!.id ? { ...p, listing: { ...p.listing, status: 'Published' as const } } : p));
+    writeKeep('ven:products', list);
+    syncVendorListings();
+    const id = `p-${vp!.id.toLowerCase()}`;
+    if (!PRODUCTS.some((p) => p.id === id)) fail('not in the marketplace catalogue');
+    if (!PRODUCTS6.some((p) => p.id === id)) fail('not in the finance catalogue');
+    const res = await purchaseForCandidate('amara', [{ productId: id, qty: 1 }], { origin: 'marketplace' });
+    const price = PRODUCTS.find((p) => p.id === id)!.price;
+    if (!res.order) fail('purchase failed');
+    if (price > 0 && res.txns[0]?.vendorId !== 'ORG-2001') fail('sale not attributed to the vendor');
+    return `${vp!.id} → ${id}`;
+  });
+
+  /* Workflow 4 · corporate purchase */
+  await attempt('W4 Corporate', 'a corporate order becomes a Corporate platform transaction', async () => {
+    const base = CORP_ORDERS0.find((x) => PRODUCTS6.some((p) => p.id === x.productId));
+    if (!base) fail('no corporate sample order for a product in the finance catalogue');
+    const o: COrder = { ...base!, id: 'CO-ORD-VALIDATE', at: '2026-12-18T11:00', status: 'Paid' };
+    const t = corporateSale(o, ORG0);
+    if (!t) fail('no transaction built');
+    const saved = await recordCorporatePurchase([o], [t]);
+    if (saved.length !== 1 || saved[0].customer.type !== 'Corporate' || saved[0].qty !== o.qty) fail('transaction fields wrong');
+  });
+
+  /* Workflow 6 · platform administration */
+  await attempt('W6 Admin', 'vendor application: submitted → one admin application (linked by reference) → approved → applicant activated', async () => {
+    const app: VendorApp = { status: 'pending', draft: SAMPLE_DRAFT, ref: 'VAP-SAMPLE-1042', submitted: '18 Dec 2026' };
+    writeKeep('pub:vendorApp', app);
+    writeKeep('pub:memberships', [{ id: 'm-applicant', org: 'Brightpath Learning', initials: 'BL', kind: 'vendor', orgType: 'Training company', role: 'Owner (applicant)', status: 'Pending approval', since: 'Dec 2026', tone: '' }]);
+    syncReviews('admin'); syncReviews('admin');
+    // The sample admin data already holds this application (same reference), so the sync links to it instead of adding a copy.
+    const apps = readKeep<Application[]>('adm:apps', () => APPS0);
+    const mine = apps.filter((x) => x.id === app.ref);
+    if (mine.length !== 1) fail(`${mine.length} applications with ${app.ref}`);
+    if (!readKeep<{ id: string }[]>('adm:orgs', () => ORGS_M5).some((o) => o.id === mine[0].orgId)) fail('applicant organization missing');
+    writeKeep('adm:apps', apps.map((x) => (x.id === app.ref ? { ...x, status: 'Approved' as const } : x)));
+    syncReviews('public');
+    if (readKeep<VendorApp>('pub:vendorApp', () => app).status !== 'approved') fail('applicant not approved');
+    if (readKeep<{ id: string; status: string }[]>('pub:memberships', () => []).find((m) => m.id === 'm-applicant')?.status !== 'Active') fail('membership not activated');
+  });
+  await attempt('W6 Admin', 'a new vendor application (new reference) is added to the admin queue with its organization', async () => {
+    writeKeep('pub:vendorApp', { status: 'pending', draft: { ...SAMPLE_DRAFT, legal: 'Validation Training Ltd', display: 'Validation Training' }, ref: 'VAP-TEST-0001', submitted: '18 Dec 2026' } satisfies VendorApp);
+    syncReviews('admin');
+    const a = readKeep<Application[]>('adm:apps', () => APPS0).find((x) => x.id === 'VAP-TEST-0001');
+    if (!a) fail('application not in the admin queue');
+    if (!readKeep<{ id: string; name: string }[]>('adm:orgs', () => ORGS_M5).some((o) => o.id === a!.orgId && o.name === 'Validation Training')) fail('applicant organization missing');
+  });
+  await attempt('W6 Admin', 'product listing: submitted → moderation case → approved → vendor listing approved', async () => {
+    const p = readKeep<VProduct[]>('ven:products', () => VPRODUCTS0).find((x) => x.orgId === 'ORG-2001' && !x.archived && x.listing.status !== 'Published' && x.id !== vp?.id);
+    if (!p) fail('no other Northwind product to submit');
+    writeKeep('ven:products', readKeep<VProduct[]>('ven:products', () => VPRODUCTS0).map((x) => (x.id === p!.id ? { ...x, listing: { ...x.listing, status: 'Submitted' as const } } : x)));
+    syncReviews('admin');
+    const id = `MOD-L-${p!.id}-v${p!.listing.version}`;
+    const cases = readKeep<ModCase[]>('adm:cases', () => []);
+    if (!cases.some((c) => c.id === id)) fail('no moderation case');
+    writeKeep('adm:cases', cases.map((c) => (c.id === id ? { ...c, status: 'Resolved' as const, outcome: 'Approved' as const, moderator: 'Mina Park', decisions: [{ at: '2026-12-18T12:00', by: 'Mina Park', action: 'Approved', reason: 'Meets the listing guidelines.' }, ...c.decisions] } : c)));
+    syncReviews('vendor');
+    const after = readKeep<VProduct[]>('ven:products', () => []).find((x) => x.id === p!.id);
+    if (after?.listing.status !== 'Approved') fail(`listing is ${after?.listing.status}`);
+    return `${p!.id} → ${id}`;
+  });
+
+  /* Consistency */
+  await attempt('Consistency', 'every transaction product is in the finance catalogue', () => {
+    const bad = TXNS.filter((t) => !PRODUCTS6.some((p) => p.id === t.productId)).map((t) => t.id);
+    if (bad.length) fail(bad.slice(0, 5).join(', '));
+  });
+  await attempt('Consistency', 'every candidate entitlement points to a marketplace product', () => {
+    const bad = (['amara', 'farah'] as const).flatMap((c) => readEntitlements(c)).filter((e) => !PRODUCTS.some((p) => p.id === e.productId)).map((e) => e.id);
+    if (bad.length) fail(bad.join(', '));
+  });
+  await attempt('Consistency', 'workflow history recorded', () => {
+    const kinds = new Set(workflowEvents().map((e) => e.kind));
+    const need = ['purchase', 'entitlement', 'transaction', 'duplicate-blocked', 'corporate-purchase', 'vendor-application', 'application-decision', 'listing-review', 'listing-decision', 'listing-published'];
+    const missing = need.filter((k) => !kinds.has(k as never));
+    if (missing.length) fail(`missing: ${missing.join(', ')}`);
+    return `${workflowEvents().length} events`;
+  });
+
+  demo.clear();
+  return out;
+}

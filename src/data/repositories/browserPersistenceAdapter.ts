@@ -9,6 +9,9 @@ export class BrowserPersistenceAdapter implements PersistenceAdapter {
 
   constructor(private readonly storage: Storage = window.localStorage, private readonly prefix = COLLECTION_PREFIX) {}
 
+  /** Keys whose saved value could not be parsed during this launch (they were treated as missing). */
+  readonly damaged = new Set<string>();
+
   /** False when storage is disabled (private mode settings, blocked cookies) — use MemoryPersistenceAdapter then. */
   static isAvailable(): boolean {
     try {
@@ -27,6 +30,7 @@ export class BrowserPersistenceAdapter implements PersistenceAdapter {
     try {
       return JSON.parse(raw) as T;
     } catch {
+      this.damaged.add(key);
       return undefined; // damaged entry: treated as missing, so the seed is used again
     }
   }

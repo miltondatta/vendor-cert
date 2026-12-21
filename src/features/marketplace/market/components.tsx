@@ -4,6 +4,9 @@ import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Breadcrumb, Button, Checkbox, IconButton, Menu, RadioGroup, TextInput, cx, focusRing, useClickOutside, type MenuItem } from '@/components/ui';
 import { BrandMark, LANGS, type Lang } from '@/layouts/AppShell';
 import { CERTS, PRODUCTS, TAXONOMY, VENDORS, ALL_LANGS, certOf, vendorOf, categoryOfCert, industryOfCert, fmtPrice, fmtDuration, productCountUnder, certCountUnder, countNodes, type Cert, type Product, type TaxNode, type Vendor } from '@/data/domain/marketplace';
+import { quoteFor, type Coupon, type Quote } from './pricing';
+export { quoteFor };
+export type { Coupon, Quote };
 
 /* ---------------- Routing / app context ---------------- */
 export type Route =
@@ -17,7 +20,8 @@ export type Ctx = {
   route: Route; go: (r: Route) => void; lang: Lang; setLang: (l: Lang) => void; dir: 'ltr' | 'rtl';
   cart: CartLine[]; add: (id: string) => void; remove: (id: string) => void; setQty: (id: string, q: number) => void; clearCart: () => void;
   /** Unified prototype only: told when a simulated order is confirmed, so the purchase can reach the candidate workspace. */
-  confirmed?: (lines: CartLine[]) => void;
+  /** Records a confirmed order; resolves to the demo order it created (none for a free re-add or a person without a candidate workspace). */
+  confirmed?: (lines: CartLine[]) => Promise<{ id: string; at: string } | undefined> | void;
   toast: (t: { tone: 'success' | 'warning' | 'error' | 'info'; title: string; body?: string }) => void;
   lastOrder: CartLine[]; setLastOrder: (c: CartLine[]) => void;
   /* Optional identity hooks (provided by the Milestone 3 auth prototype; absent in the M2 prototype). */
@@ -287,13 +291,13 @@ export function ProductCard({ p, layout = 'grid' }: { p: Product; layout?: 'grid
   );
   return (
     <article className="flex h-full flex-col rounded-card border border-line bg-surface shadow-card transition-shadow hover:shadow-pop">
-      <div className="flex items-start justify-between gap-3 p-5 pb-0"><Thumb icon={industryIcon(ind)} /><div className="flex flex-wrap justify-end gap-1.5"><Badge tone="brand">{p.type}</Badge>{soon && <Badge tone="warning" dot>Coming soon</Badge>}</div></div>
+      <div className="flex flex-wrap items-start justify-between gap-3 p-5 pb-0"><Thumb icon={industryIcon(ind)} /><div className="flex min-w-0 flex-wrap justify-end gap-1.5"><Badge tone="brand">{p.type}</Badge>{soon && <Badge tone="warning" dot>Coming soon</Badge>}</div></div>
       <div className="flex flex-1 flex-col p-5 pt-3">
         <button onClick={() => go({ name: 'product', id: p.id })} className={cx('text-start text-[15px] font-semibold leading-snug text-ink hover:text-brand-dark cursor-pointer rounded', focusRing)}>{p.title}</button>
         <p className="mt-1 text-[12px] text-ink-3">{c.name} · {v.name}</p>
         <div className="mt-3">{meta}</div>
         {rating && <div className="mt-2">{rating}</div>}
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-4 mt-4"><p className="text-h2 font-semibold tabular text-ink">{fmtPrice(p.price)}</p>{actions}</div>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 mt-4"><p className="text-h2 font-semibold tabular text-ink">{fmtPrice(p.price)}</p>{actions}</div>
       </div>
     </article>
   );
@@ -426,7 +430,6 @@ export function MarketBreadcrumb({ items }: { items: { label: string; route?: Ro
 }
 
 /* ---------------- 14. Coupon input ---------------- */
-export type Coupon = { code: string; pct: number } | null;
 export function CouponInput({ value, onApply, eligible }: { value: Coupon; onApply: (c: Coupon) => void; eligible: boolean }) {
   const [code, setCode] = useState('');
   const [state, setState] = useState<'idle' | 'checking' | 'error'>('idle');
@@ -489,15 +492,6 @@ export function CartItem({ line, onRemove, onQty }: { line: { productId: string;
 }
 
 /* ---------------- 16. Checkout summary ---------------- */
-export type Quote = { subtotal: number; discount: number; tax: number; total: number; taxNote: string };
-export function quoteFor(lines: { productId: string; qty: number }[], coupon: Coupon, country: string | null): Quote {
-  const items = lines.map((l) => ({ p: PRODUCTS.find((x) => x.id === l.productId)!, q: l.qty }));
-  const subtotal = items.reduce((a, i) => a + i.p.price * i.q, 0);
-  const discount = coupon ? Math.round(items.filter((i) => i.p.couponEligible).reduce((a, i) => a + i.p.price * i.q, 0) * coupon.pct) / 100 : 0;
-  const rate = country === 'gb' || country === 'fr' || country === 'es' ? 0.2 : country === 'bd' ? 0.15 : country === 'ae' ? 0.05 : 0;
-  const tax = Math.round((subtotal - discount) * rate * 100) / 100;
-  return { subtotal, discount, tax, total: Math.round((subtotal - discount + tax) * 100) / 100, taxNote: country ? (rate ? `${Math.round(rate * 100)}% digital services tax` : 'No tax applies') : 'Calculated after billing country' };
-}
 export function CheckoutSummary({ q, count, children, confirmedByServer }: { q: Quote; count: number; children?: ReactNode; confirmedByServer?: boolean }) {
   return (
     <section aria-label="Order summary" className="rounded-card border border-line bg-surface shadow-card">
@@ -518,6 +512,8 @@ export function CheckoutSummary({ q, count, children, confirmedByServer }: { q: 
 }
 
 /* ---------------- 17. Purchase confirmation panel ---------------- */
+/** '2026-12-18T10:35' → '18 Dec 2026, 10:35' (demo clock; no time zone is claimed). */
+const demoTime = (at: string) => { const [d, t = ''] = at.split('T'); const [y, m, day] = d.split('-'); return `${Number(day)} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m) - 1]} ${y}${t ? `, ${t.slice(0, 5)}` : ''}`; };
 const STATUS_UI: Record<PayStatus, { icon: IconName; tone: string; ring: string; title: string; body: string; badge: { tone: 'success' | 'warning' | 'error' | 'info' | 'neutral'; label: string }; ent: { tone: 'success' | 'warning' | 'error' | 'info' | 'neutral'; label: string } }> = {
   processing: { icon: 'clock', tone: 'text-info', ring: 'bg-info-50', title: 'Confirming your payment…', body: 'We are waiting for the payment provider to notify VCS. This usually takes a few seconds — you can safely leave this page.', badge: { tone: 'info', label: 'Processing' }, ent: { tone: 'neutral', label: 'Not yet granted' } },
   confirmed: { icon: 'check-circle', tone: 'text-success', ring: 'bg-success-50', title: 'Purchase confirmed', body: 'Payment was confirmed by the VCS server and your access is active.', badge: { tone: 'success', label: 'Paid · server-confirmed' }, ent: { tone: 'success', label: 'Active' } },
@@ -525,7 +521,7 @@ const STATUS_UI: Record<PayStatus, { icon: IconName; tone: string; ring: string;
   failed: { icon: 'x-circle', tone: 'text-error', ring: 'bg-error-50', title: 'Payment failed', body: 'The payment provider declined the payment. You have not been charged. Try again or use a different payment method.', badge: { tone: 'error', label: 'Failed' }, ent: { tone: 'neutral', label: 'Not granted' } },
   cancelled: { icon: 'x', tone: 'text-ink-2', ring: 'bg-surface-2', title: 'Payment cancelled', body: 'You cancelled the payment at the provider. Your cart has been kept so you can complete checkout later.', badge: { tone: 'neutral', label: 'Cancelled' }, ent: { tone: 'neutral', label: 'Not granted' } },
 };
-export function ConfirmationPanel({ status, lines, amount, onRetry, onStart, onDashboard, onHistory, onCart }: { status: PayStatus; lines: { productId: string; qty: number }[]; amount?: Quote; onRetry: () => void; onStart: () => void; onDashboard: () => void; onHistory: () => void; onCart: () => void }) {
+export function ConfirmationPanel({ status, lines, amount, order, onRetry, onStart, onDashboard, onHistory, onCart }: { status: PayStatus; lines: { productId: string; qty: number }[]; amount?: Quote; order?: { id: string; at: string }; onRetry: () => void; onStart: () => void; onDashboard: () => void; onHistory: () => void; onCart: () => void }) {
   const s = STATUS_UI[status];
   const q = amount ?? quoteFor(lines, null, null);
   return (
@@ -536,7 +532,7 @@ export function ConfirmationPanel({ status, lines, amount, onRetry, onStart, onD
         <p className="mt-2 max-w-lg text-[14px] text-ink-2">{s.body}</p>
       </div>
       <dl className="grid grid-cols-2 gap-px border-y border-line bg-line text-[13px] sm:grid-cols-4">
-        {[['Order reference', <span key="o" className="font-mono">ORD-SAMPLE-0001</span>], ['Order date', '18 Dec 2026, 14:32 UTC'], ['Payment status', <Badge key="p" tone={s.badge.tone} dot>{s.badge.label}</Badge>], ['Access', <Badge key="e" tone={s.ent.tone} dot>{s.ent.label}</Badge>]].map(([k, v]) => <div key={k as string} className="bg-surface px-5 py-3"><dt className="text-ink-3">{k}</dt><dd className="mt-1 font-medium text-ink">{v}</dd></div>)}
+        {[['Order reference', <span key="o" className="font-mono">{order?.id ?? 'ORD-SAMPLE-0001'}</span>], ['Order date', order ? demoTime(order.at) : '18 Dec 2026, 14:32 UTC'], ['Payment status', <Badge key="p" tone={s.badge.tone} dot>{s.badge.label}</Badge>], ['Access', <Badge key="e" tone={s.ent.tone} dot>{s.ent.label}</Badge>]].map(([k, v]) => <div key={k as string} className="bg-surface px-5 py-3"><dt className="text-ink-3">{k}</dt><dd className="mt-1 font-medium text-ink">{v}</dd></div>)}
       </dl>
       <div className="px-5 py-4 sm:px-6">
         <p className="mb-2 text-[13px] font-semibold">Products</p>

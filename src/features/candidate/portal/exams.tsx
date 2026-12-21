@@ -4,7 +4,7 @@ import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, Skeleton, Tooltip, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
 import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, reviewOf, scoreOf, sectionsOf, statusOf, vendorOf, versionOf, type EStatus, type Entitlement } from '@/data/domain/candidate';
-import { DList, Disclaimer, LoadError, MockLabel, PageHead, Panel, ProductIcon, ResultBadge, SampleTag, StatusBadge, accessText, attemptsText, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
+import { DList, Disclaimer, LoadError, MockLabel, PageHead, Panel, ProductIcon, ResultBadge, SampleTag, StatusBadge, accessText, attemptsText, useCp, useLoading } from '@/features/candidate/portal/kit';
 
 /** Why an action is unavailable — null when allowed. Every Start/Retake path goes through this. */
 export function startBlock(e: Entitlement): string | null {

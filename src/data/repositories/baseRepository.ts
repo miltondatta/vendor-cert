@@ -11,6 +11,10 @@ export abstract class BaseRepository<T extends Entity> implements Repository<T> 
 
   protected abstract readAll(): Promise<T[]>;
   protected abstract writeAll(rows: T[]): Promise<void>;
+  /** Where create() puts a new record. Default: at the end. */
+  protected place(rows: T[], row: T): T[] {
+    return [...rows, row];
+  }
 
   private serial<R>(job: () => Promise<R>): Promise<R> {
     const run = this.queue.then(job, job);
@@ -34,7 +38,7 @@ export abstract class BaseRepository<T extends Entity> implements Repository<T> 
       const rows = await this.readAll();
       if (rows.some((r) => r.id === data.id)) throw new RepositoryError(`${this.key}: a record with id "${data.id}" already exists`, 'duplicate-id');
       const row = copy(data);
-      await this.writeAll([...rows, row]);
+      await this.writeAll(this.place(rows, row));
       return copy(row);
     });
   }

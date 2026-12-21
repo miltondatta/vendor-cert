@@ -1,6 +1,7 @@
 /* VCS · M14 · Corporate marketplace (reuses the marketplace catalogue), cart & simulated checkout, purchases, entitlement inventory and
    details, finance & billing with invoices. USD only; VAT shown separately; no vendor earnings or commission are exposed. */
 import { useState } from 'react';
+import { corporateSale, recordCorporatePurchase } from '@/services/workflows';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, Modal, RadioGroup, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { TabStrip } from '@/features/admin/core/kit';
@@ -117,6 +118,8 @@ export function Cart() {
   const place = () => { setBusy(true); setTimeout(() => {
     const os: COrder[] = lines.map((l, i) => { const subtotal = Math.round(l.qty * l.p.price * 100) / 100; const t = Math.round(subtotal * VAT * 100) / 100; const n = 7160 + c.orders.length + i; return { id: `CO-ORD-${n}`, at: NOW, productId: l.productId, qty: l.qty, unit: l.p.price, subtotal, tax: t, total: Math.round((subtotal + t) * 100) / 100, status: method === 'card' ? 'Paid' : 'Pending', method: method === 'card' ? 'Company card ···· 4417' : 'Bank transfer (invoice)', txn: `TXN-HLG-${64300 + i}`, invoice: `INV-HLG-2026-12${18 + i}`, buyer: c.me ? nameOf(c.me) : '—', due: method === 'card' ? undefined : addDays(TODAY, 30), window: addDays(TODAY, 365) }; });
     const us: Unit[] = os.flatMap((o) => Array.from({ length: o.qty }, (_, k) => ({ id: `CE-${o.id.slice(7)}-${String(k + 1).padStart(2, '0')}`, orderId: o.id, productId: o.productId, version: { id: versionOf(o.productId).id, v: versionOf(o.productId).v }, status: o.status === 'Paid' ? 'Available' : 'Awaiting payment', assignmentId: null, expires: o.window } as Unit)));
+    const sales = os.map((o) => corporateSale(o, c.org)); sales.forEach((t, i) => { if (t) os[i] = { ...os[i], txn: t.id }; });
+    void recordCorporatePurchase(os, sales);
     c.setUnits((u) => [...u, ...us]);
     c.setOrders((o) => [...os, ...o]); c.setCart(() => []); os.forEach((o) => c.log({ text: `purchased ${o.qty} × ${short(o.productId)} (${o.id}${o.status === 'Pending' ? ', payment pending' : ''})`, icon: 'cart', tone: o.status === 'Paid' ? 'brand' : 'warning', kind: 'purchase' }, { action: 'Placed order', target: o.id }));
     setBusy(false); setDone(os); }, 900); };

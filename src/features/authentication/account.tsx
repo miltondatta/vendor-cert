@@ -1,7 +1,7 @@
 /* VCS · Milestone 3 — signed-in onboarding: profile wizard, workspace selection, invitation acceptance, account preferences, account states. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
-import { Alert, Avatar, Badge, Button, Checkbox, Field, Modal, MultiSelect, RadioGroup, Select, Spinner, Stepper, Tabs, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
+import { Alert, Avatar, Badge, Button, Checkbox, Field, Modal, MultiSelect, RadioGroup, Select, Spinner, Stepper, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
 import { LANGS, type Lang } from '@/layouts/AppShell';
 import { CERTS, TAXONOMY } from '@/data/domain/marketplace';
 import { COUNTRIES, ME, OBJECTIVES, PERSONAS, PROFESSIONS, SAMPLE_INVITE, SESSIONS, TIMEZONES, maskEmail, type Membership, type Persona } from '@/data/domain/authentication';

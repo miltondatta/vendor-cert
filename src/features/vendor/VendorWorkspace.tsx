@@ -17,7 +17,7 @@ import { InvitationsPage, MemberList, MemberPage, TeamHome } from '@/features/ve
 import { AssignPage, HistoryPage, MatrixPage, RoleEditor, RoleList, RolePage, RolesHome } from '@/features/vendor/organization/roles';
 import { AccountSettings, ActivityLog, NOTIF_DEFAULT, NotificationPrefs, WorkspaceSettings } from '@/features/vendor/organization/settings';
 import { BANKS0, IMPORTS0, QACTIVITY0, QUESTIONS0, type Bank, type ImportRec, type QAct, type Question } from '@/data/domain/vendorQuestions';
-import { QmCtx, useQm, type QmCtxT } from '@/features/vendor/questions/kit';
+import { QGate, QmCtx, useQm, type QmCtxT } from '@/features/vendor/questions/kit';
 import { BankDetails, BankForm, BankList, QmDashboard } from '@/features/vendor/questions/home';
 import { AllQuestions, ComparePage, QuestionDetails, RestorePage, VersionsPage } from '@/features/vendor/questions/questions';
 import { PreviewPage, QuestionEditor, TypeSelect } from '@/features/vendor/questions/editor';
@@ -41,7 +41,7 @@ import { LegalSupport, PortalDomain, PortalFeatures, PortalIdentity, PortalPrevi
 import { AddDomain, DnsInstructions, DomainDashboard, DomainHistory, DomainStatus } from '@/features/vendor/commerce/domains';
 import { useOrg, VLoadError } from '@/features/vendor/organization/kit';
 import { FaCtx, type FaCtxT, type ReportRun } from '@/features/vendor/finance/kit';
-import { PAYOUTS_ALL, TODAY as FTODAY, rangeOf, type Range, type VPayout } from '@/data/domain/vendorFinance';
+import { PAYOUTS_ALL, rangeOf, type Range, type VPayout } from '@/data/domain/vendorFinance';
 import { CustomerHistory, FinanceOverview, OrderDetails, Orders, Transactions } from '@/features/vendor/finance/finance';
 import { CommissionHistory, CommissionOverview, CommissionTxnDetails, EarningsHistory, EarningsOverview } from '@/features/vendor/finance/earnings';
 import { PayoutDetails, PayoutRequest, Payouts, RefundDetails, Refunds } from '@/features/vendor/finance/payouts';
@@ -151,7 +151,8 @@ function QmRoutes({ r }: { r: VRoute }) {
     review: <ReviewDashboard />, 'review-queue': <ReviewQueue />, 'review-ws': <ReviewWorkspace id={r.id} />, 'review-history': <ReviewHistory />,
     analytics: <AnalyticsPage />, quality: <QualityPage />, usage: <UsagePage />,
   };
-  return <>{M[v] ?? <QmDashboard />}</>;
+  // Every question screen needs “View question bank”; write actions keep their own gates inside the screens.
+  return <QGate need="view" what="view the question bank">{M[v] ?? <QmDashboard />}</QGate>;
 }
 function ExamEdit({ r }: { r: VRoute }) {
   const { examById } = useEm();

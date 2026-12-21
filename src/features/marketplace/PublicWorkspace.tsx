@@ -7,8 +7,9 @@ import { Icon } from '@/components/icons';
 import { useKeep, type Embed } from '@/app/unified/embed';
 import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
 import { LANGS, type Lang } from '@/layouts/AppShell';
-import { AppCtx, MarketFooter, MarketHeader, type CartLine, type Route } from '@/features/marketplace/market/components';
-import { CartPage, CategoryPage, ConfirmationPage, HomePage, IndustriesPage, ProductPage, SearchPage, VendorPage, VendorsPage } from '@/features/marketplace/market/pages';
+import { AppCtx, MarketFooter, MarketHeader, type CartLine, type PayStatus, type Route } from '@/features/marketplace/market/components';
+import { CartPage, CategoryPage, ConfirmationPage, HomePage, IndustriesPage, MarketNotFound, ProductPage, SearchPage, VendorPage, VendorsPage } from '@/features/marketplace/market/pages';
+import { VENDORS } from '@/data/domain/marketplace';
 import { AuthCtx, type AnyRoute, type AuthCtxT, type AuthRoute, type Intent, type Workspace } from '@/features/authentication/kit';
 import { ForgotPage, LoginPage, MfaChallengePage, MfaSetupPage, RedirectPage, RegisterPage, ResetPage, SignUpChoicePage, VerifyPage } from '@/features/authentication/entry';
 import { HandoffPage, InvitePage, OnboardedPage, OrgsPage, PrefsPage, ProfileWizardPage, StatesPage } from '@/features/authentication/account';
@@ -19,6 +20,8 @@ const AUTH_NAMES = ['signup', 'vendor-apply', 'vendor-status', 'onboarded', 'reg
 const isAuth = (r: AnyRoute): r is AuthRoute => AUTH_NAMES.includes(r.name);
 const NEEDS_SESSION = ['profile', 'orgs', 'prefs', 'handoff', 'mfa', 'vendor-apply', 'vendor-status', 'onboarded'];
 const SIGNED_OUT = ['signup', 'register', 'login', 'verify', 'forgot', 'reset'];
+/** Checkout outcomes the confirmation page can show; any other value in the address bar is not a page. */
+const PAY_STATUSES: PayStatus[] = ['processing', 'confirmed', 'failed', 'cancelled', 'pending'];
 const NO_APP: VendorApp = { status: 'none', draft: null, ref: '', submitted: '' };
 const sampleApplicant = (status: 'Pending approval' | 'Active'): Membership => ({ id: 'm-applicant', org: 'Brightpath Learning', initials: 'BL', kind: 'vendor', orgType: 'Training company', role: status === 'Active' ? 'Owner' : 'Owner (applicant)', status, since: 'Dec 2026', tone: 'bg-brand-dark text-white' });
 
@@ -51,7 +54,9 @@ const keyOf = (r: AnyRoute) => JSON.stringify(r);
 /** Unified prototype hooks: the signed-in person comes from the prototype persona; sign-in, workspace hand-off and confirmed orders are reported back. */
 export type PublicEmbed = Embed<AnyRoute, string> & {
   session: AuthCtxT['session']; signIn: (s: NonNullable<AuthCtxT['session']>) => void; signOut: () => void;
-  handoff: (w: Workspace) => void; purchased: (lines: CartLine[]) => void;
+  handoff: (w: Workspace) => void; purchased: (lines: CartLine[]) => Promise<{ id: string; at: string } | undefined> | void;
+  /** Unified prototype: true when the signed-in candidate already has active access to the product (no second purchase). */
+  owned?: (productId: string) => boolean;
 };
 export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; embed?: PublicEmbed }) => {
   const [route0, setRoute0] = useState<AnyRoute>(initialRoute ?? { name: 'home' });
@@ -113,7 +118,10 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
   const authCtx: AuthCtxT = { route, go, lang, setLang, dir, toast: push, persona, setPersona, session, signOut, completeSignIn, returnTo, setReturnTo, pendingEmail, setPendingEmail, pendingName, setPendingName, profileDone, setProfileDone, workspace, setWorkspace, memberships, setMemberships, invites, setInvites, mfaOn, setMfaOn, social, setSocial, verifyMethod, setVerifyMethod, intent, setIntent, vendorApp, setVendorApp };
   const marketCtx = {
     route: (isAuth(route) ? { name: 'home' } : route) as Route, go, lang, setLang, dir, cart, toast: push, lastOrder, setLastOrder,
-    add: (id: string) => { setCart((c) => (c.some((l) => l.productId === id) ? c : [...c, { productId: id, qty: 1 }])); push({ tone: 'success', title: 'Added to cart' }); },
+    add: (id: string) => {
+      if (embed?.owned?.(id)) { push({ tone: 'info', title: 'Already in My Exams', body: 'You already have active access to this product, so it was not added to the cart.' }); return; }
+      setCart((c) => (c.some((l) => l.productId === id) ? c : [...c, { productId: id, qty: 1 }])); push({ tone: 'success', title: 'Added to cart' });
+    },
     remove: (id: string) => setCart((c) => c.filter((l) => l.productId !== id)),
     setQty: (id: string, q: number) => setCart((c) => c.map((l) => (l.productId === id ? { ...l, qty: Math.max(1, Math.min(10, q)) } : l))),
     clearCart: () => setCart([]),
@@ -177,10 +185,10 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
                 {r.name === 'category' && <CategoryPage id={r.id} />}
                 {r.name === 'search' && <SearchPage q={r.q} industry={r.industry} type={r.type} vendor={r.vendor} />}
                 {r.name === 'vendors' && <VendorsPage />}
-                {r.name === 'vendor' && <VendorPage id={r.id} />}
+                {r.name === 'vendor' && (VENDORS.some((v) => v.id === r.id) ? <VendorPage id={r.id} /> : <MarketNotFound title="Vendor not found" body="This vendor isn’t in the marketplace. The link may be mistyped or the vendor may no longer be listed." label="Browse vendors" to={{ name: 'vendors' }} />)}
                 {r.name === 'product' && <ProductPage id={r.id} />}
                 {r.name === 'cart' && <CartPage />}
-                {r.name === 'confirmation' && <ConfirmationPage status={r.status} />}
+                {r.name === 'confirmation' && (PAY_STATUSES.includes(r.status) ? <ConfirmationPage status={r.status} /> : <MarketNotFound title="Order status not found" body="This checkout address doesn’t match an order step. Your cart is kept." label="Go to cart" to={{ name: 'cart' }} />)}
               </main>
               <MarketFooter />
             </>

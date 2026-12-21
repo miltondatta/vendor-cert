@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, SearchField, Select, Skeleton, Stepper, Tabs, TextInput, cx, focusRing } from '@/components/ui';
 import { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, vendorOf, findPath, descendants, industryOfCert, categoryOfCert, fmtPrice, fmtDuration, certCountUnder, productCountUnder, countNodes, type Product } from '@/data/domain/marketplace';
-import { CategoryCard, CertificationCard, CheckoutSummary, ConfirmationPanel, Container, CouponInput, CartItem, DisclaimerNote, FilterSidebar, IndustryCard, MarketBreadcrumb, MarketSearch, PricingPanel, ProductCard, SampleBadge, SectionHead, SortDropdown, SpecList, Thumb, VendorCard, VendorHeader, emptyFilters, industryIcon, quoteFor, tr, useApp, type Coupon, type Filters, type PayStatus, type SortKey } from '@/features/marketplace/market/components';
+import { CategoryCard, CertificationCard, CheckoutSummary, ConfirmationPanel, Container, CouponInput, CartItem, DisclaimerNote, FilterSidebar, IndustryCard, MarketBreadcrumb, MarketSearch, PricingPanel, ProductCard, SampleBadge, SectionHead, SortDropdown, SpecList, Thumb, VendorCard, VendorHeader, emptyFilters, industryIcon, quoteFor, tr, useApp, type Coupon, type Filters, type PayStatus, type Route, type SortKey } from '@/features/marketplace/market/components';
 
 /* =============== PAGE 1 · HOMEPAGE =============== */
 export function HomePage() {
@@ -611,12 +611,13 @@ export const sessionOutcome: { value: PayStatus; amount?: import('@/features/mar
 export function ConfirmationPage({ status }: { status: PayStatus }) {
   const { go, lastOrder, cart, toast, clearCart, confirmed } = useApp();
   const [s, setS] = useState<PayStatus>(status);
+  const [order, setOrder] = useState<{ id: string; at: string } | undefined>();
   const lines = lastOrder.length ? lastOrder : cart.length ? cart : [{ productId: 'p-csa-mock', qty: 1 }];
   useEffect(() => { setS(status); }, [status]);
   // Processing → poll the order endpoint until the server reports a final status (simulated).
   useEffect(() => {
     if (s !== 'processing') return;
-    const t = setTimeout(() => { const next = sessionOutcome.value === 'cancelled' ? 'confirmed' : sessionOutcome.value; setS(next); if (next === 'confirmed') { clearCart(); confirmed?.(lines); } }, 2200);
+    const t = setTimeout(() => { const next = sessionOutcome.value === 'cancelled' ? 'confirmed' : sessionOutcome.value; setS(next); if (next === 'confirmed') { clearCart(); Promise.resolve(confirmed?.(lines)).then((o) => { if (o) setOrder(o); }); } }, 2200);
     return () => clearTimeout(t);
   }, [s]);
   const later = (what: string) => toast({ tone: 'info', title: what, body: 'Designed in a later milestone.' });
@@ -625,7 +626,7 @@ export function ConfirmationPage({ status }: { status: PayStatus }) {
       <MarketBreadcrumb items={[{ label: 'Home', route: { name: 'home' } }, { label: 'Order status' }]} />
       <div className="mx-auto mt-6 max-w-3xl">
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-control border border-dashed border-warning/50 bg-warning-50 px-3 py-2 text-[12px] text-warning-700"><Icon name="info" size={14} /><b>Prototype</b> — no real transaction has taken place. Status shown reflects the backend order record, never the browser redirect.</div>
-        <ConfirmationPanel status={s} lines={lines} amount={lastOrder.length ? sessionOutcome.amount : undefined} onRetry={() => (s === 'processing' || s === 'pending' ? setS('processing') : go({ name: 'cart' }))} onStart={() => later('Examination environment')} onDashboard={() => later('Candidate dashboard')} onHistory={() => later('Purchase history')} onCart={() => go({ name: 'cart' })} />
+        <ConfirmationPanel status={s} lines={lines} order={order} amount={lastOrder.length ? sessionOutcome.amount : undefined} onRetry={() => (s === 'processing' || s === 'pending' ? setS('processing') : go({ name: 'cart' }))} onStart={() => later('Examination environment')} onDashboard={() => later('Candidate dashboard')} onHistory={() => later('Purchase history')} onCart={() => go({ name: 'cart' })} />
         <div className="mt-6"><p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-ink-3">Prototype: preview payment states</p>
           <Tabs variant="pill" value={s} onChange={(v) => { sessionOutcome.value = v === 'processing' ? 'confirmed' : (v as PayStatus); setS(v as PayStatus); }} tabs={[{ value: 'processing', label: 'Processing' }, { value: 'confirmed', label: 'Confirmed' }, { value: 'pending', label: 'Pending verification' }, { value: 'failed', label: 'Failed' }, { value: 'cancelled', label: 'Cancelled' }]} />
         </div>
@@ -635,3 +636,13 @@ export function ConfirmationPage({ status }: { status: PayStatus }) {
   );
 }
 
+
+/* =============== Unknown vendor or checkout status typed into the address bar =============== */
+export function MarketNotFound({ title, body, label, to }: { title: string; body: string; label: string; to: Route }) {
+  const { go } = useApp();
+  return (
+    <Container className="py-12">
+      <EmptyState icon="search" title={title} body={body} action={<Button onClick={() => go(to)}>{label}</Button>} />
+    </Container>
+  );
+}

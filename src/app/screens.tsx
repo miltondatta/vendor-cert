@@ -6,6 +6,7 @@ import { Badge, Button, cx, focusRing } from '@/components/ui';
 import { BrandMark } from '@/layouts/AppShell';
 import { ROLES, WS_ICON, WS_LABEL, personOf, type RoleEntry, type WsId } from '@/data/domain/personas';
 import { JOURNEYS } from '@/app/journeys';
+import type { StorageIssue } from '@/services/demoStore';
 
 export function Landing({ onRole, onJourney, onMarket }: { onRole: (key: string) => void; onJourney: (id: string) => void; onMarket: () => void }) {
   const main = ROLES.filter((r) => r.group === 'Main personas' && r.key !== 'visitor');
@@ -109,18 +110,61 @@ export function NoAccess({ ws, who, signedIn, options, onRole, onHome, onSignIn 
   );
 }
 
+/** Shown once after launch when saved demo data had to be repaired, comes from another version, or cannot be saved. */
+export function RecoveryBanner({ issues, onDismiss, onReset }: { issues: StorageIssue[]; onDismiss: () => void; onReset: () => void }) {
+  const serious = issues.some((i) => i.kind === 'seed-changed' || i.kind === 'damaged' || i.kind === 'newer-version');
+  return (
+    <div role="status" aria-live="polite" className="flex shrink-0 flex-wrap items-start gap-x-3 gap-y-2 border-b border-warning-500/40 bg-warning-50 px-3 py-2 text-[13px] text-ink md:px-4">
+      <Icon name="alert" size={16} className="mt-0.5 shrink-0 text-warning-700" />
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">Saved demo data needed attention</p>
+        <ul className="mt-0.5 space-y-0.5 text-ink-2">{issues.map((i) => <li key={i.kind + i.detail}>{i.detail}</li>)}</ul>
+      </div>
+      <div className="flex shrink-0 gap-2">
+        {serious && <Button size="sm" variant="outline" onClick={onReset} leftIcon="refresh">Reset demo data</Button>}
+        <Button size="sm" variant="ghost" onClick={onDismiss}>Dismiss</Button>
+      </div>
+    </div>
+  );
+}
+
+/** Shown while a workspace's code is loading (first visit only). */
+export function WorkspaceLoading({ label }: { label: string }) {
+  return (
+    <div role="status" aria-live="polite" className="grid min-h-0 flex-1 place-items-center bg-app px-4">
+      <div className="flex items-center gap-3 text-[14px] text-ink-2">
+        <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-line border-t-brand" />
+        Opening the {label}…
+      </div>
+    </div>
+  );
+}
+
+const isChunkError = (e: Error) => /dynamically imported module|Importing a module script failed|Loading chunk|error loading dynamically/i.test(e.message);
+
 /** Contains a failing screen so the rest of the prototype (toolbar, navigation) keeps working. */
-export class ScreenBoundary extends Component<{ resetKey: string; onHome: () => void; children: ReactNode }, { error: Error | null }> {
+export class ScreenBoundary extends Component<{ resetKey: string; onHome: () => void; onReset?: () => void; children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidCatch(error: Error) { console.error('[VCS] screen error', error); }
   componentDidUpdate(prev: { resetKey: string }) { if (prev.resetKey !== this.props.resetKey && this.state.error) this.setState({ error: null }); }
   render() {
-    if (!this.state.error) return this.props.children;
+    const e = this.state.error;
+    if (!e) return this.props.children;
+    const chunk = isChunkError(e);
     return (
-      <Frame icon="search" title="This prototype screen couldn’t be shown">
-        <p className="mt-2 text-[14px] text-ink-2">The screen hit a problem with its demonstration data. The rest of the prototype still works.</p>
-        <p className="mt-2 text-[12px] text-ink-3 [overflow-wrap:anywhere]">{this.state.error.message}</p>
-        <div className="mt-5 flex flex-wrap gap-2"><Button onClick={this.props.onHome} leftIcon="home">Prototype home</Button></div>
+      <Frame icon="search" title={chunk ? 'This workspace couldn’t be loaded' : 'This prototype screen couldn’t be shown'}>
+        <p className="mt-2 text-[14px] text-ink-2">
+          {chunk
+            ? 'Part of the application could not be downloaded (connection lost, or the prototype was updated). Reloading the page usually fixes this; your demonstration data is kept.'
+            : 'The screen hit a problem with its demonstration data. The rest of the prototype still works. If it keeps happening, resetting the demonstration data restores the original sample.'}
+        </p>
+        <p className="mt-2 text-[12px] text-ink-3 [overflow-wrap:anywhere]">{e.message}</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Button onClick={() => location.reload()} leftIcon="refresh">Reload page</Button>
+          <Button variant="outline" onClick={this.props.onHome} leftIcon="home">Prototype home</Button>
+          {!chunk && this.props.onReset && <Button variant="outline" onClick={this.props.onReset}>Reset demo data…</Button>}
+        </div>
       </Frame>
     );
   }

@@ -77,11 +77,14 @@ export async function runDemoDataValidation(input: ValidationInput): Promise<Che
   check('JSON', 'all seed files parse', parseErrors === 0, `${seedValues.size} parsed`);
 
   /* 2 · equivalence with the original TypeScript datasets */
-  const unequal = SEED_KEYS.filter((k) => {
+  // Collections that were private constants in the original module cannot be compared by name; they are covered by the
+  // module-equivalence check at the end (every exported value built from them is compared).
+  const privateKeys = SEED_KEYS.filter((k) => { const [mod, name] = SEED_COLLECTIONS[k].source.split('.'); return !(input.legacy[mod] && name in input.legacy[mod]); });
+  const unequal = SEED_KEYS.filter((k) => !privateKeys.includes(k)).filter((k) => {
     const [mod, name] = SEED_COLLECTIONS[k].source.split('.');
     return !sameData(seedValues.get(k), input.legacy[mod]?.[name]);
   });
-  check('Original data', 'JSON equals the original datasets (ids, relationships, dates, amounts, questions and answers)', unequal.length === 0, unequal.join(', ') || `${SEED_KEYS.length} collections`);
+  check('Original data', 'JSON equals the original datasets (ids, relationships, dates, amounts, questions and answers)', unequal.length === 0, unequal.join(', ') || `${SEED_KEYS.length - privateKeys.length} collections compared directly; ${privateKeys.length} private to their module, covered by the module check`);
 
   /* 3 · record collections */
   const badIds = SEED_KEYS.filter((k) => SEED_COLLECTIONS[k].kind === 'records').filter((k) => {
@@ -147,6 +150,22 @@ export async function runDemoDataValidation(input: ValidationInput): Promise<Che
     const s = await initializeDemoData({ adapter, seed: input.seed });
     if (s.seeded.join() !== 'marketplace/products') fail(`seeded: ${s.seeded.join(', ')}`);
     if (field(dataset('corporate/depts'), 'name').indexOf('Finance (edited)') < 0) fail('other saved changes were lost');
+  });
+  await attempt('Recovery', 'a saved collection with the wrong shape is restored from the seed, others are kept', async () => {
+    await adapter.write('marketplace/products', { broken: true });
+    const s = await initializeDemoData({ adapter, seed: input.seed });
+    if (s.repaired.join() !== 'marketplace/products') fail(`repaired: ${s.repaired.join(', ')}`);
+    if (!Array.isArray(dataset('marketplace/products'))) fail('collection still damaged');
+    if (field(dataset('corporate/depts'), 'name').indexOf('Finance (edited)') < 0) fail('other saved changes were lost');
+  });
+  await attempt('Recovery', 'collections saved by a newer storage version are replaced with the seed', async () => {
+    const meta = await adapter.read<Record<string, unknown>>('__meta');
+    await adapter.write('__meta', { ...meta, schema: 999 });
+    const s = await initializeDemoData({ adapter, seed: input.seed });
+    if (s.seeded.length !== SEED_KEYS.length) fail(`seeded ${s.seeded.length} of ${SEED_KEYS.length}`);
+    if (field(dataset('corporate/depts'), 'name').indexOf('Finance (edited)') >= 0) fail('newer data was used');
+    const after = await adapter.read<{ schema?: number }>('__meta');
+    if (after?.schema !== 2) fail(`schema saved as ${after?.schema}`);
   });
 
   /* 7 · reset */

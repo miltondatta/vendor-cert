@@ -8,7 +8,7 @@ import { AdminHeader, ConfirmDialog, DL, LoadError, NoResults, Panel, TableSkele
 import { ChartCard, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { ADMIN } from '@/data/domain/admin';
 import { ModuleTabs, SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
-import { ADJUSTMENTS, FIN_VENDORS, MONTHS, TODAY, TXNS, fxUsd, isCaptured, monthLabel, money, rateFor, resolveRule, round2, ruleMatches, ruleSummary, settlementOf, sortRules, type CommissionRule, type ProductType, type RuleScope, type RuleStatus, type RuleType, type Tier } from '@/data/domain/platformFinance';
+import { ADJUSTMENTS, FIN_VENDORS, MONTHS, TODAY, TXNS, fxUsd, isCaptured, monthLabel, money, rateFor, resolveRule, round2, ruleMatches, ruleSummary, settlementOf, sortRules, type CommissionRule, type ProductType, type RuleScope, type RuleStatus, type RuleType } from '@/data/domain/platformFinance';
 import { Breakdown, CurrencySelect, FinKpi, Money, PERIODS, PROTO, PeriodSelect, RuleBadge, SampleBadge, ScopeBadge, toRep, useFin, useFinNav, type PeriodKey } from '@/features/admin/finance/kit';
 
 const INDUSTRIES = [...new Set(FIN_VENDORS.map((v) => v.industry))].concat(['Finance & Accounting', 'Aviation', 'Construction']).filter((x, i, a) => a.indexOf(x) === i);

@@ -1,7 +1,7 @@
 /* VCS · M11 · Finance overview (custom range), transactions (+ details drawer), orders, order details, customer purchase history. */
 import { useMemo, useState } from 'react';
-import { Icon, type IconName } from '@/components/icons';
-import { Alert, Badge, Button, Drawer, EmptyState, Field, Modal, Pagination, SearchField, Select, TextInput, cx, focusRing } from '@/components/ui';
+import { type IconName } from '@/components/icons';
+import { Alert, Button, Drawer, EmptyState, Modal, Pagination, SearchField, TextInput, cx, focusRing } from '@/components/ui';
 import { DL, NoResults, TableSkeleton } from '@/features/admin/core/kit';
 import { ChartCard, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';

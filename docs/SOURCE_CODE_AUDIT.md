@@ -295,3 +295,7 @@ Full file-level mapping: [`docs/MIGRATION_MAPPING.md`](MIGRATION_MAPPING.md).
 | `m13/ex` | `src/features/examination/` |
 | `m14/co`, `m14/corp` | `src/features/corporate/` |
 | `*/data.ts` seed constants | `src/data/seed/<area>.ts`; helpers → `src/utils/`; types → `src/types/` |
+
+## Milestone 7 status
+
+The audited structure is unchanged by M7 except for the six targeted fixes listed in `docs/FINAL_QA_REPORT.md` §9. The type-check and production build pass from the repository root.

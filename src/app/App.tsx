@@ -2,7 +2,7 @@
    Routing, simulated identity, the reviewer toolbar and the cross-module demo flows live here; every screen is the approved
    milestone implementation running in embedded mode (shared design system, one shell per workspace, one toolbar).
    Frontend only: no backend, API, database, real authentication, payment, email, storage or DNS. */
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ToastViewport, useToasts } from '@/components/ui';
 import { KeepCtx, UnifiedCtx, type UnifiedT } from '@/app/unified/embed';
 import type { CartLine } from '@/features/marketplace/market/components';
@@ -13,19 +13,23 @@ import type { Persona as VPersona } from '@/data/domain/vendorIdentity';
 import type { CRoute } from '@/features/candidate/portal/kit';
 import type { CandidateId } from '@/data/domain/candidate';
 import type { KRoute, PersonaId as CPersona } from '@/features/corporate/portal/kit';
-import { PublicHost } from '@/features/marketplace/PublicWorkspace';
-import { AdminHost } from '@/features/admin/AdminWorkspace';
-import { VendorHost } from '@/features/vendor/VendorWorkspace';
-import { CandidateHost } from '@/features/candidate/CandidateWorkspace';
-import { CorporateHost } from '@/features/corporate/CorporateWorkspace';
 import { PEOPLE, ROLES, WS_ICON, WS_LABEL, orgLabel, personByHost, personOf, workspacesOf, type PersonId, type WsId } from '@/data/domain/personas';
 import { decode, encode, navigate, useLocationKey } from '@/app/router';
-import { demo, readMeta, writeMeta, type Meta } from '@/services/demoStore';
-import { prepareCandidate, recordCandidatePurchase, syncCorporateFromAttempts, syncVendorListings } from '@/services/bridge';
+import { demo, readMeta, storageIssues, writeMeta, type Meta, type StorageIssue } from '@/services/demoStore';
+import { resetWorkspace, workspaceResetPlan, type ResetPlan } from '@/services/dataRecovery';
+import { prepareCandidate, recordCandidatePurchase, syncCorporateFromAttempts, syncReviews, syncVendorListings } from '@/services/bridge';
+import { ownsActive } from '@/services/workflows';
 import { resetDemoData } from '@/services/dataInitialization';
 import { journeyOf } from '@/app/journeys';
 import { Toolbar, type JState } from '@/app/toolbar';
-import { Landing, NoAccess, NotFound, ScreenBoundary } from '@/app/screens';
+import { Landing, NoAccess, NotFound, RecoveryBanner, ScreenBoundary, WorkspaceLoading } from '@/app/screens';
+
+/* Each workspace is its own code chunk, loaded the first time it is opened (the shared data layer is already loaded). */
+const PublicHost = lazy(() => import('@/features/marketplace/PublicWorkspace').then((m) => ({ default: m.PublicHost })));
+const AdminHost = lazy(() => import('@/features/admin/AdminWorkspace').then((m) => ({ default: m.AdminHost })));
+const VendorHost = lazy(() => import('@/features/vendor/VendorWorkspace').then((m) => ({ default: m.VendorHost })));
+const CandidateHost = lazy(() => import('@/features/candidate/CandidateWorkspace').then((m) => ({ default: m.CandidateHost })));
+const CorporateHost = lazy(() => import('@/features/corporate/CorporateWorkspace').then((m) => ({ default: m.CorporateHost })));
 
 const RESET_NOTICE = 'vcs-demo:reset-notice';
 const HOME: Record<WsId, string> = { public: '/marketplace', admin: '/admin/dashboard', vendor: '/vendor/dashboard', candidate: '/candidate/dashboard', corporate: '/corporate/dashboard' };
@@ -38,7 +42,11 @@ demo.subscribe((k) => { if (k === 'ven:products' || k === 'ven:exams') syncVendo
 export const VcsPrototype = () => {
   const lk = useLocationKey();
   const loc = useMemo(() => decode(location.pathname, location.search), [lk]);
-  const [meta, setMetaRaw] = useState<Meta>(() => readMeta() ?? { role: 'visitor', person: 'visitor', toolbar: 'open', journey: null });
+  const [meta, setMetaRaw] = useState<Meta>(() => {
+    const m = readMeta();
+    // A saved persona or role that no longer exists (older prototype version, edited storage) falls back to the visitor.
+    return m && PEOPLE.some((p) => p.id === m.person) && ROLES.some((r) => r.key === m.role) ? m : { role: 'visitor', person: 'visitor', toolbar: m?.toolbar ?? 'open', journey: null };
+  });
   const setMeta = (f: (m: Meta) => Meta) => setMetaRaw((m) => { const n = f(m); writeMeta(n); return n; });
   const [epoch, setEpoch] = useState(0);
   const [tools, setTools] = useState<HTMLDivElement | null>(null);
@@ -79,21 +87,40 @@ export const VcsPrototype = () => {
   const setJourney = (j: JState) => { setMeta((m) => ({ ...m, journey: j })); if (j) applyStep(j); };
 
   /* ---------- access ---------- */
+  // Amara may open the corporate registration, and — once she has registered an organization in this demo
+  // (corporate org mode 'new' or 'pending') — that organization's workspace as its owner.
+  const corpOrgMode = useSyncExternalStore(demo.subscribe, () => demo.get('corp:orgMode'));
+  const corpOwnOrg = corpOrgMode === 'new' || corpOrgMode === 'pending';
   const corpRegister = ws === 'corporate' && route.page === 'register';
-  const allowed = !ws || ws === 'public' || !!person.ws[ws] || (corpRegister && person.id === 'amara');
-  const hostPersona = ws === 'corporate' ? (corpRegister && person.id === 'amara' ? 'amara' : person.ws.corporate) : ws && ws !== 'public' ? person.ws[ws] : undefined;
+  const amaraCorp = ws === 'corporate' && person.id === 'amara' && (corpRegister || corpOwnOrg);
+  const allowed = !ws || ws === 'public' || !!person.ws[ws] || amaraCorp;
+  const hostPersona = ws === 'corporate' ? (amaraCorp ? 'amara' : person.ws.corporate) : ws && ws !== 'public' ? person.ws[ws] : undefined;
 
   // Reset restores every seed collection and clears saved screen state, then reloads so all modules start from the seed.
+  // A workspace reset removes only that workspace's saved screen data (see services/dataRecovery.ts).
   // The simulated persona and the current page are kept. The confirmation toast is shown after the reload.
-  const reset = () => {
+  const reset = (plan: ResetPlan | null) => {
+    const done = (label: string) => { try { sessionStorage.setItem(RESET_NOTICE, label); } catch { /* ignore */ } location.reload(); };
+    if (plan) {
+      try { resetWorkspace(plan); done(plan.label); } catch (e) { push({ tone: 'error', title: `${plan.label} was not reset`, body: e instanceof Error ? e.message : 'Try again.' }); }
+      return;
+    }
     resetDemoData()
-      .then(() => { try { sessionStorage.setItem(RESET_NOTICE, '1'); } catch { /* ignore */ } location.reload(); })
+      .then(() => done('all'))
       .catch(() => push({ tone: 'error', title: 'Demo data was not reset', body: 'Browser storage could not be cleared. Try again, or clear this site\'s data in the browser.' }));
   };
+  const planWorkspace = () => (ws && allowed ? workspaceResetPlan(ws, ws === 'candidate' ? `${WS_LABEL[ws]} (${person.name})` : WS_LABEL[ws], ws === 'candidate' ? hostPersona : undefined) : null);
   useEffect(() => {
-    try { if (!sessionStorage.getItem(RESET_NOTICE)) return; sessionStorage.removeItem(RESET_NOTICE); } catch { return; }
-    push({ tone: 'success', title: 'Demo data reset', body: 'All workspaces are back to the original sample data.' });
+    let what: string | null = null;
+    try { what = sessionStorage.getItem(RESET_NOTICE); if (!what) return; sessionStorage.removeItem(RESET_NOTICE); } catch { return; }
+    push(what === 'all' || what === '1'
+      ? { tone: 'success', title: 'Demo data reset', body: 'All workspaces are back to the original sample data.' }
+      : { tone: 'success', title: `${what} reset`, body: 'This workspace is back to the original sample data. Other workspaces were not changed.' });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ---------- storage problems ---------- */
+  const [recovery, setRecovery] = useState<StorageIssue[]>(() => storageIssues().filter((i) => i.kind !== 'migrated'));
+  useEffect(() => demo.onSaveError(() => push({ tone: 'warning', title: 'Changes can’t be saved in this browser', body: 'Browser storage is full or blocked. Your changes stay until the page is closed.' })), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unified: UnifiedT = {
     who: person.name, signOut,
@@ -104,11 +131,13 @@ export const VcsPrototype = () => {
   const ns = ws === 'public' ? 'pub' : ws === 'admin' ? 'adm' : ws === 'vendor' ? 'ven' : ws === 'corporate' ? 'corp' : `cand:${hostPersona}`;
   const keep = useMemo(() => ({ store: demo, ns }), [ns]);
   const hostKey = `${ws}:${ws === 'public' || ws === 'admin' ? '' : hostPersona}:${epoch}`;
-  useMemo(() => { // bring linked records up to date before a workspace mounts
-    if (!allowed) return;
+  const notices = useMemo(() => { // bring linked records up to date before a workspace mounts
+    if (!allowed || !ws) return [];
     if (ws === 'candidate' && hostPersona) prepareCandidate(hostPersona as CandidateId);
     if (ws === 'corporate') syncCorporateFromAttempts();
+    return syncReviews(ws);
   }, [hostKey, allowed]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { notices.forEach((n) => push(n)); }, [notices]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setRouteIn = (w: WsId) => (r: object) => navigate(encode(w, r as Record<string, unknown>));
   let content: ReactNode;
@@ -135,9 +164,15 @@ export const VcsPrototype = () => {
           purchased: (lines: CartLine[]) => {
             const cid = person.ws.candidate as CandidateId | undefined;
             if (!cid) { push({ tone: 'info', title: 'Order confirmed (simulated)', body: `${person.name} has no candidate workspace, so no exam access was added.` }); return; }
-            const res = recordCandidatePurchase(cid, lines);
-            if (res) push({ tone: 'success', title: 'Added to My Exams', body: `${res.ents.length} exam${res.ents.length > 1 ? 's are' : ' is'} now in ${person.name.split(' ')[0]}’s Candidate workspace.` });
+            const first = person.name.split(' ')[0];
+            return recordCandidatePurchase(cid, lines).then((res) => {
+              if (!res) return undefined;
+              if (res.ents.length) push({ tone: 'success', title: 'Added to My Exams', body: `${res.ents.length} exam${res.ents.length > 1 ? 's are' : ' is'} now in ${first}’s Candidate workspace.` });
+              if (res.skipped.length) push({ tone: 'info', title: 'Already in My Exams', body: `${res.skipped.map((x) => x.title).join(', ')} — ${first} already has active access, so it was not purchased again.` });
+              return res.order ? { id: res.order.id, at: res.order.at } : undefined;
+            }).catch(() => { push({ tone: 'error', title: 'The order could not be recorded', body: 'Browser storage may be full or blocked. No payment was taken.' }); return undefined; });
           },
+          owned: (productId: string) => { const cid = person.ws.candidate as CandidateId | undefined; return !!cid && ownsActive(cid, productId); },
         }} />}
         {ws === 'admin' && <AdminHost embed={{ ...base, route: route as unknown as AdminRoute, setRoute: setRouteIn('admin'), setPersona: () => undefined }} />}
         {ws === 'vendor' && <VendorHost embed={{ ...base, persona: hostPersona as VPersona, route: route as unknown as VRoute, setRoute: setRouteIn('vendor'), setPersona: (p) => fromHost('vendor', p) }} />}
@@ -153,9 +188,10 @@ export const VcsPrototype = () => {
   return (
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-app text-ink" style={{ fontFamily: 'var(--font-body)' }}>
       <Toolbar role={meta.role} person={person} ws={ws} minimized={meta.toolbar === 'min'} journey={meta.journey ?? null}
-        onRole={(k) => chooseRole(k)} onWs={chooseWs} onMinimize={(x) => setMeta((m) => ({ ...m, toolbar: x ? 'min' : 'open' }))} onReset={reset}
+        onRole={(k) => chooseRole(k)} onWs={chooseWs} onMinimize={(x) => setMeta((m) => ({ ...m, toolbar: x ? 'min' : 'open' }))} onReset={reset} planWorkspace={planWorkspace}
         onJourney={setJourney} onStep={(n) => { const j = { id: meta.journey!.id, step: n }; setMeta((m) => ({ ...m, journey: j })); applyStep(j); }} toolsRef={setTools} />
-      <UnifiedCtx.Provider value={unified}><ScreenBoundary resetKey={`${lk}:${hostKey}`} onHome={() => navigate('/')}>{content}</ScreenBoundary></UnifiedCtx.Provider>
+      {recovery.length > 0 && <RecoveryBanner issues={recovery} onDismiss={() => setRecovery([])} onReset={() => { setRecovery([]); reset(null); }} />}
+      <UnifiedCtx.Provider value={unified}><ScreenBoundary resetKey={`${lk}:${hostKey}`} onHome={() => navigate('/')} onReset={() => reset(null)}><Suspense fallback={<WorkspaceLoading label={ws ? WS_LABEL[ws] : 'Prototype'} />}>{content}</Suspense></ScreenBoundary></UnifiedCtx.Provider>
       <ToastViewport toasts={toasts.slice(-3)} dismiss={dismiss} />
     </div>
   );

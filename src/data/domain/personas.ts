@@ -6,7 +6,8 @@ import { dataset } from '@/services/dataInitialization';
 import type { Person, PersonId, RoleEntry, WsId } from '@/types/personas';
 export type * from '@/types/personas';
 export const PEOPLE: Person[] = dataset('platform/personas/people');
-export const personOf = (id: PersonId) => PEOPLE.find((p) => p.id === id) ?? PEOPLE[0];export const ROLES: RoleEntry[] = dataset('platform/personas/roles');
+export const personOf = (id: PersonId) => PEOPLE.find((p) => p.id === id) ?? PEOPLE[0];
+export const ROLES: RoleEntry[] = dataset('platform/personas/roles');
 
 export const WS_LABEL: Record<WsId, string> = dataset('platform/personas/ws-label');
 export const WS_ICON = dataset('platform/personas/ws-icon');

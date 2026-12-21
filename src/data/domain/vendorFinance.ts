@@ -5,9 +5,9 @@
    settlement currency (Northwind: GBP). Original-currency views never mix currencies. */
 /* Milestone 3: sample records are loaded from src/data/seed/vendor/finance/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
-import type { Cust, DStatus, Dispute, ExamPerf, FAct, Gran, Range, VPayout, VStatus } from '@/types/vendorFinance';
+import type { Cust, Dispute, ExamPerf, FAct, Gran, Range, VPayout, VStatus } from '@/types/vendorFinance';
 export type * from '@/types/vendorFinance';
-import { ADJUSTMENTS, FIN_VENDORS, IN_FLIGHT, PAYOUTS0, REFUNDS0, RULES0, TXNS, addDays, isCaptured, productById, settlementOf, type CommissionRule, type Cur, type Payout, type PayoutEvent, type PayoutMethod, type PayoutStatus, type ProductType, type Refund, type Txn } from '@/data/domain/platformFinance';
+import { ADJUSTMENTS, FIN_VENDORS, IN_FLIGHT, PAYOUTS0, REFUNDS0, RULES0, TXNS, addDays, isCaptured, productById, settlementOf, type CommissionRule, type Cur, type PayoutMethod, type ProductType, type Refund, type Txn } from '@/data/domain/platformFinance';
 
 export const TODAY = '2026-12-18';
 export const NOW = '2026-12-18T11:40';
@@ -62,7 +62,9 @@ export function figs(txs: Txn[], mode: 'settle' | Cur = 'settle'): Fig {
   const cap = sel.filter(isCaptured);
   return { gross: k('gross'), discount: k('discount'), refund: k('refund'), chargeback: k('chargeback'), eligible: k('eligible'), commission: k('commission'), net: k('net'), tax: k('tax'),
     orders: cap.length, units: cap.reduce((a, t) => a + t.qty, 0), refunded: cap.filter((t) => t.refund > 0).length, customers: new Set(cap.map((t) => t.customer.email)).size };
-}export const GRANS: { value: Gran; label: string }[] = dataset('vendor/finance/grans');export const PRESETS = dataset('vendor/finance/presets');
+}
+export const GRANS: { value: Gran; label: string }[] = dataset('vendor/finance/grans');
+export const PRESETS = dataset('vendor/finance/presets');
 export const FIRST_DAY = '2025-01-01';
 export function rangeOf(preset: string, from?: string, to?: string): Range {
   const t = TODAY;
@@ -99,7 +101,8 @@ export const pct = (now: number, prev: number) => (prev === 0 ? (now === 0 ? 0 :
 export const rulesFor = (orgId: string, industry: string) => RULES0.filter((r) => r.scope === 'Global' || (r.scope === 'Industry' && r.industry === industry) || (r.scope === 'Vendor' && r.vendorId === orgId));
 export const ruleById = (id: string) => RULES0.find((r) => r.id === id) as CommissionRule;
 export const basisOf = (r: CommissionRule) => (r.type === 'Fixed' ? 'Fixed amount per unit sold, capped at the eligible sale amount' : r.type === 'Tiered' ? 'Percentage of eligible sales; rate depends on the unit price (USD equivalent)' : 'Percentage of eligible sales (gross − discounts − refunds − chargebacks)');
-export const ILLUSTRATION = dataset('vendor/finance/illustration');export const PAYOUT_MIN = 50;
+export const ILLUSTRATION = dataset('vendor/finance/illustration');
+export const PAYOUT_MIN = 50;
 export const payoutFee = (m: PayoutMethod, amt: number) => (m.type === 'PayPal' ? Math.min(20, r2(amt * 0.02)) : Math.min(25, r2(amt * 0.005)));
 export const payoutsOf = (orgId: string): VPayout[] => PAYOUTS0.filter((p) => p.vendorId === orgId).map((p) => ({ ...p, history: [...p.history] }));
 export const PAYOUTS_ALL: VPayout[] = PAYOUTS0.map((p) => ({ ...p, history: [...p.history] }));
@@ -122,7 +125,8 @@ export function balances(orgId: string, payouts: VPayout[]) {
 export const nextPayoutDate = () => '2027-01-04';
 
 /* ---------------- refunds & disputes ---------------- */
-export const refundsOf = (orgId: string): Refund[] => { const ids = new Set(txnsOf(orgId).map((t) => t.id)); return REFUNDS0.filter((r) => ids.has(r.txnId)); };export function disputesOf(orgId: string): Dispute[] {
+export const refundsOf = (orgId: string): Refund[] => { const ids = new Set(txnsOf(orgId).map((t) => t.id)); return REFUNDS0.filter((r) => ids.has(r.txnId)); };
+export function disputesOf(orgId: string): Dispute[] {
   const txs = txnsOf(orgId).filter((t) => t.status === 'Successful' && t.qty === 1);
   const lost = txnsOf(orgId).filter((t) => t.status === 'Chargeback').map((t, i): Dispute => ({ id: `DSP-${1150 + i}`, txnId: t.id, amount: t.chargeback, currency: t.currency, reason: 'Cardholder disputed the charge with their bank', opened: addDays(t.at, 20), status: 'Lost', resolution: `Card issuer ruled for the cardholder. ${t.chargeback.toFixed(2)} ${t.currency} and the dispute fee were deducted as a chargeback.`, events: [{ at: `${addDays(t.at, 20)}T09:00`, by: 'Payment provider', text: 'Dispute opened by the card issuer' }, { at: `${addDays(t.at, 41)}T15:00`, by: 'Payment provider', text: 'Resolved in favour of the cardholder' }] }));
   const open = txs.find((t) => t.month === '2026-12' && settlementOf(t) === 'Settled');
@@ -133,7 +137,8 @@ export const refundsOf = (orgId: string): Refund[] => { const ids = new Set(txns
   if (won) out.push({ id: 'DSP-1174', txnId: won.id, amount: r2(won.gross - won.discount), currency: won.currency, reason: 'Product or service not received', opened: '2026-10-21', status: 'Won', resolution: 'Evidence of exam access accepted by the card issuer. No amount was deducted.',
     events: [{ at: '2026-10-21T10:00', by: 'Payment provider', text: 'Dispute opened by the card issuer' }, { at: '2026-10-23T14:30', by: 'Northwind (via VCS)', text: 'Access evidence submitted: account sign-ins and two completed attempts' }, { at: '2026-11-12T11:00', by: 'Payment provider', text: 'Resolved in favour of the merchant' }] });
   return out.sort((a, b) => (a.opened < b.opened ? 1 : -1));
-}export function customersOf(txs: Txn[]): Cust[] {
+}
+export function customersOf(txs: Txn[]): Cust[] {
   const m = new Map<string, Txn[]>();
   txs.filter(isCaptured).forEach((t) => { const k = t.customer.email; m.set(k, [...(m.get(k) ?? []), t]); });
   return [...m.entries()].map(([key, ts]) => { const s = [...ts].sort((a, b) => (a.at < b.at ? -1 : 1)); const c = s[0].customer;
@@ -141,7 +146,9 @@ export const refundsOf = (orgId: string): Refund[] => { const ids = new Set(txns
     .sort((a, b) => b.spend - a.spend);
 }
 export const REGION: Record<string, string> = dataset('vendor/finance/region');
-export const maskEmail = (e: string) => { const [u, d] = e.split('@'); return `${u[0]}•••@${d}`; };export const EXAM_PERF: Record<string, ExamPerf[]> = dataset('vendor/finance/exam-perf');export function activityOf(orgId: string, payouts: VPayout[]): FAct[] {
+export const maskEmail = (e: string) => { const [u, d] = e.split('@'); return `${u[0]}•••@${d}`; };
+export const EXAM_PERF: Record<string, ExamPerf[]> = dataset('vendor/finance/exam-perf');
+export function activityOf(orgId: string, payouts: VPayout[]): FAct[] {
   const txs = txnsOf(orgId).filter(isCaptured).slice(0, 14);
   const out: FAct[] = [];
   txs.forEach((t) => { out.push({ id: `a-${t.id}`, at: t.at, kind: 'purchase', text: `${t.customer.type === 'Corporate' ? `${t.customer.name} bought ${t.qty} seats of` : 'Purchase of'} ${productById(t.productId).title}`, amount: r2(t.gross - t.discount), currency: t.currency, ref: t.id });

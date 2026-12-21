@@ -1,11 +1,11 @@
 /* VCS · M12 · Performance (KPIs, charts, domains, attempt analysis), Results & Reports (list, details, domain results, question review) and the readiness report. */
 import { useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
-import { Alert, Badge, Button, Checkbox, EmptyState, Modal, RadioGroup, SearchField, Select, cx, focusRing } from '@/components/ui';
+import { Alert, Badge, Button, Checkbox, EmptyState, Modal, RadioGroup, SearchField, Select, cx } from '@/components/ui';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { TabStrip } from '@/features/admin/core/kit';
 import { QUESTIONS, READINESS_DISCLAIMER, TODAY, band, daysBetween, fmtD, fmtDT, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, statusOf, vendorOf, type Entitlement } from '@/data/domain/candidate';
-import { BandBadge, Bar, DList, Kpi, LoadError, PageHead, Panel, ReadinessDisclaimer, ResultBadge, SampleTag, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
+import { BandBadge, DList, Kpi, LoadError, PageHead, Panel, ReadinessDisclaimer, ResultBadge, SampleTag, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 import { avg, scoredRows, submittedRows, type Row } from '@/features/candidate/portal/home';
 
 const RANGES = [{ value: 'all', label: 'All time' }, { value: '90', label: 'Last 90 days' }, { value: '30', label: 'Last 30 days' }];

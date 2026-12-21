@@ -61,7 +61,7 @@ export function LineMultiples({ labels, panels, height = 120, format }: { labels
               <path d={`${d} L${x(p.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={p.color} opacity="0.08" />
               <path d={d} fill="none" stroke={p.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               {hover != null && <><line x1={x(hover)} x2={x(hover)} y1={padT} y2={H - padB} stroke="#94A3B8" strokeWidth="1" /><circle cx={x(hover)} cy={y(p.values[hover])} r="4.5" fill={p.color} stroke="#fff" strokeWidth="2" /></>}
-              {labels.map((_, i) => <rect key={i} x={x(i) - (W - padL - padR) / (labels.length - 1) / 2} y={0} width={(W - padL - padR) / (labels.length - 1)} height={H} fill="transparent" onMouseEnter={() => setHover(i)} />)}
+              {labels.map((_, i) => { const half = (W - padL - padR) / (labels.length - 1) / 2; const x0 = Math.max(0, x(i) - half); const x1 = Math.min(W, x(i) + half); /* hit areas stay inside the chart, so they never widen the page */ return <rect key={i} x={x0} y={0} width={Math.max(0, x1 - x0)} height={H} fill="transparent" onMouseEnter={() => setHover(i)} />; })}
             </svg>
           </div>
         );

@@ -9,8 +9,7 @@ import { ChartCard, GroupedBars, HBarList, SERIES } from '@/features/admin/core/
 import { ADMIN } from '@/data/domain/admin';
 import { ModuleTabs, SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
 import { ADJUSTMENTS, CURS, FIN_VENDORS, IN_FLIGHT, MONTHS, TODAY, TXNS, finVendor, fxUsd, monthLabel, money, productById, round2, settlementOf, vendorLedger, type Payout, type PayoutStatus, type Settlement } from '@/data/domain/platformFinance';
-import { CurrencySelect, Money, PAYOUT_ICON, PAYOUT_TONE, PERIODS, PROTO, PayoutBadge, PeriodSelect, ReportPreview, SampleBadge, payoutDone, payoutUsd, toRep, useFin, useFinNav, type PeriodKey, type ReportDoc } from '@/features/admin/finance/kit';
-import { fmtDT } from '@/features/admin/finance/finance';
+import { CurrencySelect, Money, PAYOUT_ICON, PAYOUT_TONE, PERIODS, PROTO, PayoutBadge, ReportPreview, SampleBadge, payoutDone, payoutUsd, toRep, useFin, useFinNav, type PeriodKey, type ReportDoc } from '@/features/admin/finance/kit';
 
 const STATUSES: PayoutStatus[] = ['Requested', 'Under review', 'Approved', 'Processing', 'Completed', 'Failed', 'On hold', 'Rejected'];
 const STATUS_COLOR: Record<PayoutStatus, string> = { Requested: '#D97706', 'Under review': '#257DE0', Approved: '#0D9488', Processing: '#6A4CE2', Completed: '#16A34A', Failed: '#DC2626', 'On hold': '#64748B', Rejected: '#9F1239' };

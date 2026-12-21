@@ -3,7 +3,7 @@
    from the existing marketplace catalogue (USD). No vendor has configured volume pricing, so none is shown. */
 /* Milestone 3: sample records are loaded from src/data/seed/corporate/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
-import type { AS, AStatus, Act, Assignment, Audit, COrder, CRole, CStatus, Campaign, Dept, Employment, MStatus, Member, OrgInfo, PayStatus, Perm, ReportId, RoleId, UStatus, Unit } from '@/types/corporate';
+import type { AS, Act, Assignment, Audit, COrder, CRole, Campaign, Dept, Member, OrgInfo, Perm, ReportId, RoleId, Unit } from '@/types/corporate';
 export type * from '@/types/corporate';
 import type { IconName } from '@/components/icons';
 import { ORGS0 } from '@/data/domain/admin';
@@ -11,18 +11,24 @@ import { TODAY, addDays, fmtD, productOf, sectionsOf, usd0, versionOf, vendorOf,
 
 export { TODAY, addDays, fmtD, productOf, usd0, vendorOf };
 export const NOW = '2026-12-18T10:30';
-export const ORG_BASE = ORGS0.find((o) => o.id === 'ORG-2010')!;export const ORG0: OrgInfo = { id: ORG_BASE.id, name: ORG_BASE.name, legal: ORG_BASE.legal, type: 'Company', industry: 'Logistics & Supply Chain', country: ORG_BASE.country, website: ORG_BASE.website, email: 'learning@harbor-logistics.example', phone: '+31 10 555 0142', size: '1,000 – 4,999 employees', address: ORG_BASE.address, regNo: ORG_BASE.regNo, taxId: 'NL-SAMPLE-8812.B01', contact: 'Pieter de Vries', designation: 'Chief People Officer', status: 'Active', created: ORG_BASE.registered, initials: 'HL', logo: true, brandOnCertificates: false, brandInEmails: true };
+export const ORG_BASE = ORGS0.find((o) => o.id === 'ORG-2010')!;
+export const ORG0: OrgInfo = { id: ORG_BASE.id, name: ORG_BASE.name, legal: ORG_BASE.legal, type: 'Company', industry: 'Logistics & Supply Chain', country: ORG_BASE.country, website: ORG_BASE.website, email: 'learning@harbor-logistics.example', phone: '+31 10 555 0142', size: '1,000 – 4,999 employees', address: ORG_BASE.address, regNo: ORG_BASE.regNo, taxId: 'NL-SAMPLE-8812.B01', contact: 'Pieter de Vries', designation: 'Chief People Officer', status: 'Active', created: ORG_BASE.registered, initials: 'HL', logo: true, brandOnCertificates: false, brandInEmails: true };
 export const ORG_TYPES = dataset('corporate/org-types');
 export const ORG_SIZES = dataset('corporate/org-sizes');
-export const CORP_INDUSTRIES = dataset('corporate/corp-industries');export const PERM_LABEL: Record<Perm, string> = dataset('corporate/perm-label');export const CROLES: CRole[] = dataset('corporate/croles');
-export const roleOf = (id: RoleId) => CROLES.find((r) => r.id === id)!;export const DEPTS0: Dept[] = dataset('corporate/depts');export const MEMBERS0: Member[] = dataset('corporate/members');
+export const CORP_INDUSTRIES = dataset('corporate/corp-industries');
+export const PERM_LABEL: Record<Perm, string> = dataset('corporate/perm-label');
+export const CROLES: CRole[] = dataset('corporate/croles');
+export const roleOf = (id: RoleId) => CROLES.find((r) => r.id === id)!;
+export const DEPTS0: Dept[] = dataset('corporate/depts');
+export const MEMBERS0: Member[] = dataset('corporate/members');
 export const nameOf = (m: Pick<Member, 'first' | 'last'>) => `${m.first} ${m.last}`;
 /** Global VCS accounts outside Harbor that an invitation by email can match (identity is never duplicated). */
 export const KNOWN_ACCOUNTS: { email: string; name: string; userId: string; since: string }[] = dataset('corporate/known-accounts');
 
 /* ---------------- purchases & entitlement units (USD only) ---------------- */
 export const VAT = 0.21;
-export const VAT_NOTE = 'VAT 21% (Netherlands, sample rate)';const r2 = (n: number) => Math.round(n * 100) / 100;
+export const VAT_NOTE = 'VAT 21% (Netherlands, sample rate)';
+const r2 = (n: number) => Math.round(n * 100) / 100;
 export const ORDERS0: COrder[] = dataset('corporate/orders');
 export const ASSIGN_WINDOW_NOTE = 'Units can be assigned for 12 months after purchase (VCS corporate purchasing rule). The employee’s access period then follows the product’s own access period.';// [memberId, productId, status, assigned, deadline, score, campaignId, completed/started]
 const SEED: AS[] = [
@@ -51,9 +57,13 @@ export function buildInventory(): { units: Unit[]; assignments: Assignment[] } {
   });
   // Units whose 12-month assignment window passed while unassigned (HRP lot) stay expired; consumed units keep their status.
   return { units, assignments };
-}export const CAMPAIGNS0: Campaign[] = dataset('corporate/campaigns');export const ACTS0: Act[] = dataset('corporate/acts');export const AUDIT0: Audit[] = dataset('corporate/audit');
+}
+export const CAMPAIGNS0: Campaign[] = dataset('corporate/campaigns');
+export const ACTS0: Act[] = dataset('corporate/acts');
+export const AUDIT0: Audit[] = dataset('corporate/audit');
 export const SESSIONS = dataset('corporate/sessions');
-export const LOGINS = dataset('corporate/logins');export const REPORTS: { id: ReportId; name: string; desc: string; icon: IconName; perm: Perm[]; personal: boolean }[] = dataset('corporate/reports');
+export const LOGINS = dataset('corporate/logins');
+export const REPORTS: { id: ReportId; name: string; desc: string; icon: IconName; perm: Perm[]; personal: boolean }[] = dataset('corporate/reports');
 export const NOTIF_SETTINGS0 = dataset('corporate/notif-settings');
 /** Sample CSV rows for the bulk-import simulation (no file is read). */
 export const CSV_HEADERS = dataset('corporate/csv-headers');

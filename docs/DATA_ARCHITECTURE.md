@@ -162,3 +162,7 @@ Run `npm run validate:data`. It runs `src/data/validation/validateDemoData.ts` i
 In-browser checks are listed in `docs/DEVELOPMENT_PROGRESS.md`. They cover refresh persistence, Reset, and that all workspaces show the same data.
 
 `src/data/legacy/` (the original datasets) is kept until validation passes and the app has been checked in the browser. Remove it only after approval. `magicpath/` keeps the MagicPath originals regardless.
+
+## Milestone 7 status
+
+M7 verified, in the browser: JSON seed loading (198 collections), persistence across reloads, *Reset demo data* (all), linked IDs across order, entitlement, transaction, assignment and attempt, and duplicate-purchase prevention. `validate:data` 32/32 and `validate:workflows` 12/12. No data-layer code changed in M7. Gap found: 7 marketplace products have no finance-catalogue record (`FINAL_QA_REPORT.md` §10-1).

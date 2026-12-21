@@ -3,13 +3,13 @@
    accounts, buys marketplace exams, assigns entitlements and follows results. The employee persona (Farah Siddiqui) switches to her own
    Candidate workspace (the approved Milestone 12 portal and Milestone 13 exam environment) with the same account; the assigned exam appears
    there once, marked as assigned by her organization. All state is local to the browser; nothing is sent, charged or stored. */
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/icons';
 import { useKeep, type Embed } from '@/app/unified/embed';
 import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
 import type { Notif } from '@/layouts/AppShell';
-import { CANDIDATES, NOTIF_PREFS0, productOf as cpProduct, scoreOf, type Entitlement, type Order, type PlanId, type Session as StudySession, type Ticket } from '@/data/domain/candidate';
+import { CANDIDATES, NOTIF_PREFS0, type Entitlement, type Order, type PlanId, type Session as StudySession, type Ticket } from '@/data/domain/candidate';
 import { CandidateShell, CpCtx, type CRoute, type CpCtxT, type Prefs, type Profile } from '@/features/candidate/portal/kit';
 import { Dashboard as CDashboard, Explore, ProductDetails } from '@/features/candidate/portal/home';
 import { ExamDetails, MyExams, PreExam } from '@/features/candidate/portal/exams';
@@ -125,17 +125,8 @@ const AMARA_ID = 'USR-10004';
 const NEW_ORG: OrgInfo = { ...ORG0, id: 'ORG-2031', name: 'Lagos Port Services Ltd', legal: 'Lagos Port Services Ltd', country: 'Nigeria', website: 'lagosport.example', email: 'training@lagosport.example', phone: '+234 1 555 0190', size: '250 – 999 employees', address: '14 Wharf Road, Apapa, Lagos', regNo: 'Not provided', taxId: 'Not provided', contact: 'Amara Okafor', designation: 'Head of Learning', status: 'New', created: TODAY, initials: 'LP', logo: false, brandOnCertificates: false, brandInEmails: false };
 const ownerOf = (o: OrgInfo): Member => ({ id: 'CM-3001', userId: AMARA_ID, first: 'Amara', last: 'Okafor', email: 'amara.okafor@example.com', empId: '—', deptId: '', title: o.designation || 'Corporate Owner', managerId: null, location: o.country, roleId: 'owner', employment: 'Full-time', status: 'Active', joined: TODAY, invited: TODAY, lastActive: NOW, accountSince: '2025-03-02' });
 
-/** Farah's organization-assigned exams as entitlements in her own Candidate Portal (one entitlement per assignment, never duplicated). */
-export const orgEnts = (as: Assignment[], orgName: string, prev: Entitlement[]): Entitlement[] => as.filter((a) => a.memberId === 'CM-1004' && a.entId && (a.status === 'Not started' || a.status === 'In progress' || a.status === 'Completed')).map((a) => {
-  const old = prev.find((e) => e.id === a.entId);
-  return { id: a.entId!, productId: a.productId, source: 'Organization', org: { name: orgName, assignment: a.id, deadline: a.deadline, instructions: a.instructions || undefined }, purchased: a.assigned, expires: a.accessEnd, version: a.version, attempts: a.attempts, history: old?.history ?? [], lastAccess: old?.lastAccess ?? a.assigned };
-});
-
-/** Attempt status flows back to the organization's assignment record (linked by entitlement id, never copied). */
-export const assignmentsFromAttempts = (as: Assignment[], ents: Entitlement[]): Assignment[] => as.map((a) => { const e = ents.find((x) => x.id === a.entId); if (!e || a.status === 'Completed') return a; const open = e.history.find((h) => h.status === 'In progress'); const done = [...e.history].reverse().find((h) => h.status === 'Submitted');
-      if (done) { const sc = scoreOf(cpProduct(a.productId), done); return sc ? { ...a, status: 'Completed', started: a.started ?? done.started.slice(0, 10), completed: (done.submitted ?? NOW).slice(0, 10), score: Math.round(sc.pct), domains: sc.domains.map((d) => Math.round(d.pct)), attemptId: done.id } : { ...a, status: 'In progress', started: a.started ?? done.started.slice(0, 10), attemptId: done.id }; }
-      if (open) return { ...a, status: 'In progress', started: a.started ?? open.started.slice(0, 10), attemptId: open.id }; return a; });
-export const unitsFromAttempts = (us: Unit[], assignments: Assignment[], ents: Entitlement[]): Unit[] => us.map((u) => { const a = assignments.find((x) => x.unitId === u.id); const e = a && ents.find((x) => x.id === a.entId); return e && e.history.length && u.status === 'Assigned' ? { ...u, status: 'In use' } : u; });
+import { assignmentsFromAttempts, orgEnts, unitsFromAttempts } from '@/features/corporate/sync';
+export { assignmentsFromAttempts, orgEnts, unitsFromAttempts };
 
 export type CorporateEmbed = Embed<KRoute, PersonaId> & { openCandidate: (r: CRoute) => void };
 export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
@@ -186,6 +177,9 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
   const resetAll = () => { const i = buildInventory(); setOrg(ORG0); setOrgMode('harbor'); setMembers(MEMBERS0); setDepts(DEPTS0); setUnits(i.units); setAssignments(i.assignments); setCampaigns(CAMPAIGNS0); setOrders(ORDERS0); setActs(ACTS0); setAudit(AUDIT0); setNotif(NOTIF_SETTINGS0); setCart([{ productId: 'p-aml', qty: 4 }]); setEnts([]); setEx({}); setWs('corporate'); return i; };
   const createOrg = (o: OrgInfo, verified: boolean) => { setOrg(o); setOrgMode(verified ? 'new' : 'pending'); setMembers([ownerOf(o)]); setDepts([]); setUnits([]); setAssignments([]); setCampaigns([]); setOrders([]); setActs([{ id: 'A-NEW', at: NOW, actor: 'Amara Okafor', text: `registered ${o.name}`, icon: 'building', tone: 'brand', kind: 'other' }]); setAudit([{ id: 'AU-1', at: NOW, actor: 'Amara Okafor', action: 'Registered organization', target: `${o.name} (${o.id})`, result: 'Success', ip: '102.89.x.x' }]); setCart([]); setPersona('amara'); go({ page: 'dashboard' }); };
   const activate = () => { setOrg((o) => ({ ...o, status: 'New' })); setOrgMode('new'); push({ tone: 'success', title: 'Organization verified (prototype)', body: 'The workspace is active. No verification service was called.' }); };
+  // Embedded, a persona change comes from the reviewer toolbar and skips switchPersona. When someone other than Amara opens the
+  // workspace while it holds her demo registration (she is its only member), restore Harbor Logistics as switchPersona does.
+  useEffect(() => { if (embed && persona !== 'amara' && orgMode !== 'harbor') resetAll(); }, [embed, persona, orgMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---- workspace switch: corporate ⇄ Farah's own Candidate workspace ---- */
   const toCandidate = (r: CRoute = { page: 'my-exams' }) => {

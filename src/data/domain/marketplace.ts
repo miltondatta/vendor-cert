@@ -4,9 +4,8 @@
    Organizations, certification names and figures are fictional. */
 /* Milestone 3: sample records are loaded from src/data/seed/marketplace/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
-import type { Cert, Product, ProductType, TaxNode, Vendor } from '@/types/marketplace';
+import type { Cert, Product, TaxNode, Vendor } from '@/types/marketplace';
 export type * from '@/types/marketplace';
-import type { IconName } from '@/components/icons';
 export const TAXONOMY: TaxNode[] = dataset('marketplace/taxonomy');
 
 /* generic tree helpers — work at any depth */
@@ -15,7 +14,10 @@ export const findPath = (id: string, nodes = TAXONOMY, trail: TaxNode[] = []): T
   return null;
 };
 export const descendants = (n: TaxNode): string[] => [n.id, ...(n.children ?? []).flatMap(descendants)];
-export const countNodes = (n: TaxNode): number => (n.children ?? []).reduce((a, c) => a + 1 + countNodes(c), 0);export const VENDORS: Vendor[] = dataset('marketplace/vendors');export const CERTS: Cert[] = dataset('marketplace/certs');export const PRODUCTS: Product[] = dataset('marketplace/products');
+export const countNodes = (n: TaxNode): number => (n.children ?? []).reduce((a, c) => a + 1 + countNodes(c), 0);
+export const VENDORS: Vendor[] = dataset('marketplace/vendors');
+export const CERTS: Cert[] = dataset('marketplace/certs');
+export const PRODUCTS: Product[] = dataset('marketplace/products');
 
 export const vendorOf = (id: string) => VENDORS.find((v) => v.id === id)!;
 export const certOf = (id: string) => CERTS.find((c) => c.id === id)!;

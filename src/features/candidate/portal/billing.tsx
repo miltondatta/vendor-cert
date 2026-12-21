@@ -1,7 +1,7 @@
 /* VCS · M12 · Purchase history, purchase details, invoices and subscription & billing. The candidate's own orders only. No real payments. */
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
-import { Alert, Badge, Button, EmptyState, Modal, SearchField, Select, cx, type Tone } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, SearchField, Select, cx, type Tone } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
 import { PLANS, REFUND_NOTE, SUB_INVOICES, SUBSCRIPTION, TODAY, fmtD, fmtDT, productOf, statusOf, usd0, vendorOf, type Order } from '@/data/domain/candidate';
 import { Bar, DList, LoadError, PageHead, Panel, SampleTag, useCp, useLoading } from '@/features/candidate/portal/kit';

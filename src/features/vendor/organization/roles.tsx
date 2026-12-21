@@ -6,7 +6,7 @@ import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Modal, Searc
 import { ConfirmDialog, DL, NoResults, StatStrip, TabStrip, TableSkeleton } from '@/features/admin/core/kit';
 import { SortTh, cmp, type Sort } from '@/features/admin/operations/kit';
 import { PERMS, PLATFORM_ONLY, TODAY, fullName, type Role, type RoleEvent } from '@/data/domain/vendorIdentity';
-import { CATS, Guarded, LEVEL_STYLE, LevelChip, MemberBadge, NoPermission, PageHead, Panel, PROTO, RoleTag, SuspendedNote, VLoadError, fmtD, fmtDT, levelOf, nameOf, permDiff, useLoading, useOrg, type Level } from '@/features/vendor/organization/kit';
+import { CATS, Guarded, LEVEL_STYLE, LevelChip, MemberBadge, NoPermission, PageHead, Panel, RoleTag, SuspendedNote, VLoadError, fmtD, fmtDT, levelOf, nameOf, permDiff, useLoading, useOrg, type Level } from '@/features/vendor/organization/kit';
 import { ChangeSummary, LastOwnerDialog, TransferDialog, useGuard } from '@/features/vendor/organization/team';
 
 const COLORS = ['#0F766E', '#0E7490', '#257DE0', '#6A4CE2', '#9F1239', '#B45309', '#15803D', '#64748B'];

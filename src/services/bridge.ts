@@ -1,85 +1,41 @@
-/* VCS Interactive Prototype · cross-module demonstration flows.
-   Connects the approved modules through the demo store (browser state only):
-   - a confirmed public-marketplace order creates the purchase record and exam entitlement in the buyer's Candidate workspace;
-   - every candidate entitlement gets an exam profile for the M13 exam environment (approved M13 profiles, or Northwind's own
-     approved M8 questions for Northwind products, so vendor-authored questions are what the candidate answers);
+/* VCS · cross-workspace synchronisation (Milestone 5). Connects the approved modules; all data stays in the browser.
+   The business workflows themselves live in src/services/workflows; this file runs the synchronisation steps the
+   unified app calls before a workspace opens, and the vendor-listing → marketplace catalogue link:
+   - a confirmed public-marketplace order creates the order, exam entitlements and platform transactions
+     (workflows/purchases.ts; no duplicate access is sold);
+   - every candidate entitlement gets an exam profile for the exam environment (workflows/examProfiles.ts);
    - corporate assignments for Farah appear in her Candidate workspace, and her attempts flow back to corporate monitoring;
-   - products a vendor publishes in the Vendor Portal appear in the public marketplace catalogue. */
-import { quoteFor, type CartLine } from '@/features/marketplace/market/components';
+   - products a vendor publishes appear in the public marketplace and in the finance catalogue;
+   - vendor applications and product listings go to Platform Admin review and the decisions come back (workflows/reviews.ts). */
+import type { CartLine } from '@/features/marketplace/market/components';
 import { CERTS, PRODUCTS, type Product as MProduct } from '@/data/domain/marketplace';
-import { ENTITLEMENTS0, ORDERS0, addDays, productOf, versionOf, type CandidateId, type Entitlement, type Order } from '@/data/domain/candidate';
-import { PROFILES, type Item, type Profile } from '@/data/domain/examProfiles';
+import type { CandidateId, Entitlement } from '@/data/domain/candidate';
+import { PRODUCTS6, type ProductType } from '@/data/domain/platformFinance';
 import { FARAH_ENT, ORG0, buildInventory, type Assignment, type Unit } from '@/data/domain/corporate';
-import { assignmentsFromAttempts, orgEnts, unitsFromAttempts } from '@/features/corporate/CorporateWorkspace';
-import { QUESTIONS0, type Question } from '@/data/domain/vendorQuestions';
+import { assignmentsFromAttempts, orgEnts, unitsFromAttempts } from '@/features/corporate/sync';
 import { PRODUCTS0 as VPRODUCTS0, type Product as VProduct } from '@/data/domain/vendorCommerce';
 import { EXAMS0, elive, type Exam } from '@/data/domain/vendorExaminations';
 import { demo } from '@/services/demoStore';
+import {
+  candKey, ensureProfile, logWorkflow, purchaseForCandidate, readEntitlements, readKeep, writeKeep,
+  syncApplicantFromAdmin, syncApplicationsToAdmin, syncListingDecisionsToVendor, syncListingsToAdmin,
+  type Notice, type PurchaseResult,
+} from '@/services/workflows';
 
 const DAY = '2026-12-18';
-const AT = '2026-12-18T10:35';
 
 /* ---------------- candidate purchases ---------------- */
-const candKey = (cid: CandidateId, k: string) => `cand:${cid}:${k}`;
-const candEnts = (cid: CandidateId) => (demo.get(candKey(cid, 'ents')) as Entitlement[] | undefined) ?? ENTITLEMENTS0[cid];
-const candOrders = (cid: CandidateId) => (demo.get(candKey(cid, 'orders')) as Order[] | undefined) ?? ORDERS0[cid];
-
-/** Simulated order → purchase record + one entitlement per product (same shapes the M12 checkout creates). */
-export function recordCandidatePurchase(cid: CandidateId, lines: CartLine[]) {
+/** Public-marketplace checkout → order, entitlements and platform transactions (no duplicate access is sold). */
+export async function recordCandidatePurchase(cid: CandidateId, lines: CartLine[]): Promise<PurchaseResult | null> {
   if (!lines.length) return null;
-  const orders = candOrders(cid); const ents = candEnts(cid);
-  const n = orders.length + 1; const oid = `ORD-C-6122${10 + n}`;
-  const q = quoteFor(lines, null, null);
-  const order: Order = {
-    id: oid, at: AT, lines: lines.map((l) => ({ productId: l.productId, qty: l.qty, price: productOf(l.productId).price })),
-    subtotal: q.subtotal, discount: q.discount, tax: q.tax, taxNote: q.taxNote, total: q.total, status: q.total === 0 ? 'Free' : 'Paid',
-    method: 'Card •• 42 (simulated, public marketplace checkout)', ref: `SIM-${oid.slice(-4)}`,
-  };
-  const fresh: Entitlement[] = lines.map((l, i) => {
-    const p = productOf(l.productId); const ver = versionOf(p.id);
-    return { id: `ENT-308${String(10 + n * 3 + i)}`, productId: p.id, orderId: oid, source: 'Purchase', purchased: DAY, expires: addDays(DAY, p.accessDays), version: { id: ver.id, v: ver.v }, attempts: p.attempts, history: [], lastAccess: AT };
-  });
-  demo.set(candKey(cid, 'orders'), [order, ...orders]);
-  demo.set(candKey(cid, 'ents'), [...fresh, ...ents]);
-  demo.set(`bridge:lastPurchase:${cid}`, { entId: fresh[0].id, orderId: oid });
-  fresh.forEach(ensureProfile);
-  return { order, ents: fresh };
+  const res = await purchaseForCandidate(cid, lines, { origin: 'marketplace' });
+  if (res.order && res.ents.length) demo.set(`bridge:lastPurchase:${cid}`, { entId: res.ents[0].id, orderId: res.order.id });
+  return res;
 }
-
-/* ---------------- exam profiles ---------------- */
-type Opt = { text: string; correct: boolean };
-const latest = (q: Question) => q.versions[q.versions.length - 1];
-function itemsFromVendorQuestions(): Item[] {
-  const qs = (demo.get('ven:questions') as Question[] | undefined) ?? QUESTIONS0;
-  const ok = qs.filter((q) => q.orgId === 'ORG-2001' && (q.status === 'Approved' || q.status === 'Published') && ['mcq', 'msq', 'tf'].includes(q.type));
-  // newest first, so a question approved during the demo is part of the exam
-  const sorted = [...ok].sort((a, b) => (b.updated > a.updated ? 1 : b.updated < a.updated ? -1 : 0)).slice(0, 12);
-  return sorted.map((q, i): Item | null => {
-    const c = latest(q).content; const opts = (c.options ?? []) as Opt[];
-    if (q.type === 'tf') return { n: i + 1, type: 'tf', text: c.text, key: !!c.tf, marks: 1 };
-    if (!opts.length) return null;
-    const keys = opts.map((o, k) => (o.correct ? k : -1)).filter((k) => k >= 0);
-    return q.type === 'msq'
-      ? { n: i + 1, type: 'msq', text: c.text, instructions: `Select ${keys.length} answers.`, select: keys.length, options: opts.map((o) => o.text), key: keys, marks: 1 }
-      : { n: i + 1, type: 'mcq', text: c.text, options: opts.map((o) => o.text), key: keys[0] ?? 0, marks: 1 };
-  }).filter((x): x is Item => !!x).map((x, i) => ({ ...x, n: i + 1 }));
-}
-/** Makes sure the M13 exam environment can run this entitlement. */
-export function ensureProfile(e: Entitlement) {
-  if (PROFILES.some((p) => p.entId === e.id)) return;
-  const same = PROFILES.find((p) => p.productId === e.productId);
-  if (same) { PROFILES.push({ ...same, entId: e.id }); return; }
-  const prod = PRODUCTS.find((p) => p.id === e.productId);
-  if (prod?.vendorId !== 'v-northwind') return; // other vendors: the approved M12 pre-exam screen is shown
-  const base = PROFILES.find((p) => p.id === 'cma')!;
-  const authored = itemsFromVendorQuestions();
-  if (!authored.length) return;
-  const pr: Profile = { ...base, id: `nw-${e.id}`, productId: e.productId, entId: e.id, label: 'Free navigation · objective · automatic evaluation · questions from Northwind’s approved bank', authored, sectionNotes: prod.sections.map((s) => `${s.name} questions.`), prior: undefined };
-  PROFILES.push(pr);
-}
+export { ensureProfile };
 
 /* ---------------- corporate ⇄ employee (Farah) ---------------- */
-const corp = <T,>(k: string, seed: () => T) => (demo.get(`corp:${k}`) as T | undefined) ?? seed();
+const corp = <T,>(k: string, seed: () => T) => readKeep<T>(`corp:${k}`, seed);
 let inv: ReturnType<typeof buildInventory> | null = null;
 const seedInv = () => (inv ??= buildInventory());
 
@@ -87,10 +43,10 @@ const seedInv = () => (inv ??= buildInventory());
 export function syncEmployeeEntitlements() {
   const assignments = corp<Assignment[]>('assignments', () => seedInv().assignments);
   const org = corp<{ name: string }>('org', () => ORG0);
-  const prev = candEnts('farah');
+  const prev = readEntitlements('farah');
   const own = prev.filter((e) => e.source !== 'Organization');
   const assigned = orgEnts(assignments, org.name, prev);
-  demo.set(candKey('farah', 'ents'), [...assigned, ...own]);
+  writeKeep(candKey('farah', 'ents'), [...assigned, ...own]);
   [...assigned, ...own].forEach(ensureProfile);
 }
 /** Before the Corporate workspace opens: Farah's attempts update the assignment and entitlement-unit records. */
@@ -99,18 +55,32 @@ export function syncCorporateFromAttempts() {
   if (!ents) return;
   const assignments = corp<Assignment[]>('assignments', () => seedInv().assignments);
   const units = corp<Unit[]>('units', () => seedInv().units);
-  demo.set('corp:assignments', assignmentsFromAttempts(assignments, ents));
-  demo.set('corp:units', unitsFromAttempts(units, assignments, ents));
+  const next = assignmentsFromAttempts(assignments, ents);
+  const done = (as: Assignment[]) => as.filter((a) => a.status === 'Completed').map((a) => a.id);
+  const newly = done(next).filter((id) => !done(assignments).includes(id));
+  if (newly.length) logWorkflow('assignment-result', `corporate monitoring updated from Farah’s attempts: ${newly.join(', ')} completed`, newly);
+  writeKeep('corp:assignments', next);
+  writeKeep('corp:units', unitsFromAttempts(units, assignments, ents));
 }
 /** Entitlements of the candidate about to be shown, each with an exam profile. */
 export function prepareCandidate(cid: CandidateId) {
   if (cid === 'farah') syncEmployeeEntitlements();
-  candEnts(cid).forEach(ensureProfile);
+  readEntitlements(cid).forEach(ensureProfile);
 }
 export { FARAH_ENT };
 
-/* ---------------- vendor-published products → marketplace ---------------- */
+/* ---------------- platform reviews ---------------- */
+/** Runs the review synchronisation for the workspace about to open and returns notifications for the reviewer. */
+export function syncReviews(ws: 'public' | 'admin' | 'vendor' | 'candidate' | 'corporate'): Notice[] {
+  if (ws === 'admin') return [...syncApplicationsToAdmin(), ...syncListingsToAdmin()];
+  if (ws === 'vendor') return syncListingDecisionsToVendor();
+  if (ws === 'public') return syncApplicantFromAdmin();
+  return [];
+}
+
+/* ---------------- vendor-published products → marketplace and finance catalogue ---------------- */
 const VENDOR_OF: Record<string, string> = { 'ORG-2001': 'v-northwind', 'ORG-2003': 'v-atlas' };
+const TYPE_OF: Record<string, ProductType> = { bundle: 'Practice bundle', practice: 'Question set' };
 const seededPublished = new Set(VPRODUCTS0.filter((p) => p.listing.status === 'Published').map((p) => p.id));
 const added = new Set<string>();
 const examSize = (exams: Exam[], ref?: { examId: string }) => {
@@ -118,25 +88,39 @@ const examSize = (exams: Exam[], ref?: { examId: string }) => {
   const cfg = v?.cfg as { questions?: number; duration?: number; minutes?: number } | undefined;
   return { questions: cfg?.questions ?? 65, duration: cfg?.duration ?? cfg?.minutes ?? 90 };
 };
-/** Products whose listing was published during the demo are added to the shared catalogue (USD prices only; no conversion is invented). */
+/** Products whose listing was published during the demo are added to the shared catalogue (USD prices only; no conversion is invented).
+    Unpublishing or archiving removes them again; buyers keep the entitlements they already have. */
 export function syncVendorListings() {
   const vps = demo.get('ven:products') as VProduct[] | undefined;
-  for (const id of added) { const i = PRODUCTS.findIndex((p) => p.id === id); if (i >= 0) PRODUCTS.splice(i, 1); }
+  for (const id of added) {
+    const i = PRODUCTS.findIndex((p) => p.id === id); if (i >= 0) PRODUCTS.splice(i, 1);
+    const j = PRODUCTS6.findIndex((p) => p.id === id); if (j >= 0) PRODUCTS6.splice(j, 1);
+  }
   added.clear();
   if (!vps) return;
   const exams = (demo.get('ven:exams') as Exam[] | undefined) ?? EXAMS0;
+  const logged = readKeep<string[]>('wf:published', () => []);
+  const newlyLogged: string[] = [];
   for (const v of vps) {
     if (v.archived || v.listing.status !== 'Published' || seededPublished.has(v.id)) continue;
     const vendorId = VENDOR_OF[v.orgId]; if (!vendorId || v.pricing.currency !== 'USD') continue;
     const id = `p-${v.id.toLowerCase()}`; if (PRODUCTS.some((p) => p.id === id)) continue;
     const size = examSize(exams, v.exams[0]);
+    const type: MProduct['type'] = v.type === 'bundle' ? 'Practice bundle' : v.type === 'practice' ? 'Question set' : 'Mock examination';
+    const price = v.pricing.free ? 0 : v.pricing.sale ?? v.pricing.base;
     const mp: MProduct = {
       id, title: v.listing.title || v.name, certId: CERTS.some((c) => c.id === v.certId) ? v.certId : 'c-csa', vendorId,
-      type: v.type === 'bundle' ? 'Practice bundle' : v.type === 'practice' ? 'Question set' : 'Mock examination',
-      questions: size.questions, duration: size.duration, languages: ['English'], price: v.pricing.free ? 0 : v.pricing.sale ?? v.pricing.base, currency: 'USD',
+      type, questions: size.questions, duration: size.duration, languages: ['English'], price, currency: 'USD',
       difficulty: v.difficulty, availability: 'Available', added: DAY, popularity: 1, sections: [{ name: v.domain || 'General', weight: 100 }],
       questionTypes: ['Multiple choice'], attempts: 3, accessDays: 90, includes: [...v.listing.features.slice(0, 3), 'Published from the Vendor Portal in this prototype session'], couponEligible: false,
     };
     PRODUCTS.push(mp); added.add(id);
+    // the finance catalogue uses the same product id, so sales of this product reach admin and vendor finance
+    if (!PRODUCTS6.some((p) => p.id === id)) PRODUCTS6.push({ id, vendorId: v.orgId, title: mp.title, type: TYPE_OF[v.type] ?? 'Mock examination', usd: price });
+    if (!logged.includes(v.id)) newlyLogged.push(v.id);
+  }
+  if (newlyLogged.length) {
+    writeKeep('wf:published', [...logged, ...newlyLogged]);
+    newlyLogged.forEach((pid) => logWorkflow('listing-published', `${pid} published by the vendor and listed in the public marketplace as p-${pid.toLowerCase()}`, [pid]));
   }
 }

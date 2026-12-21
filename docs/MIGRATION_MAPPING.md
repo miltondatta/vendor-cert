@@ -164,3 +164,7 @@ Each module's `data.ts` is split three ways: **seed constants → `src/data/seed
 4. **Admin** (M4–M6), **Vendor** (M7–M11), **Candidate + Examination** (M12–M13), **Corporate** (M14).
 5. **Unified app:** router, personas, bridge, toolbar, journeys → replace the skeleton `App.tsx`.
 6. **Parity check** against the prototype, then a separate approval to retire `magicpath/` tooling.
+
+## Milestone 7 status
+
+Every migrated screen was reached in the M7 QA run: 233 URLs loaded directly and all Jump-to screens swept for 7 personas, with 0 runtime errors. `magicpath/` remains as the unchanged reference. See `docs/FINAL_QA_REPORT.md` §3–4.

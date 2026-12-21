@@ -4,20 +4,24 @@
    Exam references are demonstration only — the Exam Builder arrives in a later milestone. */
 /* Milestone 3: sample records are loaded from src/data/seed/vendor/questions/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
-import type { Assignment, Bank, Content, Difficulty, EvalMethod, Exam, ImportRec, ImportRow, Meta, Opt, QAct, QStatus, QType, Question, ReviewEvent, ReviewKind, Rubric, Seed, Usage, VStatus, Version } from '@/types/vendorQuestions';
+import type { Bank, Exam, ImportRec, ImportRow, QAct, QStatus, QType, Question } from '@/types/vendorQuestions';
 export type * from '@/types/vendorQuestions';
 import { CATS } from '@/data/domain/vendorIdentity';
 
 /* In this milestone the Question Bank module is available, so its permissions now take effect. */
-const qbCat = CATS.find((c) => c.id === 'qb'); if (qbCat) qbCat.available = true;
+const qbCat = CATS.find((c) => c.id === 'qb'); 
+if (qbCat) qbCat.available = true;
 
 export const TODAY = '2026-12-18';
 export const NOW = '2026-12-18T11:40';
 const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 export const addDays = (d: string, n: number) => { const x = new Date(`${d.slice(0, 10)}T12:00`); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
 let seed = 924046848 /* continues after the records built into the JSON seed */;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };export const QTYPES: { id: QType; label: string; short: string; icon: string; desc: string; example: string; auto: boolean }[] = dataset('vendor/questions/qtypes');
-export const qtype = (t: QType) => QTYPES.find((x) => x.id === t)!;export const QSTATUSES: QStatus[] = dataset('vendor/questions/qstatuses');export const cur = (q: Question) => q.versions[q.versions.length - 1];
+const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+export const QTYPES: { id: QType; label: string; short: string; icon: string; desc: string; example: string; auto: boolean }[] = dataset('vendor/questions/qtypes');
+export const qtype = (t: QType) => QTYPES.find((x) => x.id === t)!;
+export const QSTATUSES: QStatus[] = dataset('vendor/questions/qstatuses');
+export const cur = (q: Question) => q.versions[q.versions.length - 1];
 export const liveVersion = (q: Question) => [...q.versions].reverse().find((v) => v.status === 'Published' || v.status === 'Approved');
 /* ---------------- exams (references only) ---------------- */
 export const EXAMS: Exam[] = dataset('vendor/questions/exams');
@@ -52,5 +56,7 @@ export const IMPORTS0: ImportRec[] = dataset('vendor/questions/imports');
 export const IMPORT_FILE = dataset('vendor/questions/import-file');
 export const SOURCE_COLUMNS = dataset('vendor/questions/source-columns');
 export const VCS_FIELDS: { id: string; label: string; required?: boolean }[] = dataset('vendor/questions/vcs-fields');
-export const AUTO_MAP: Record<string, string> = dataset('vendor/questions/auto-map');export const IMPORT_ROWS: ImportRow[] = dataset('vendor/questions/import-rows');
-export const TEMPLATES: { type: QType; required: string[]; optional: string[] }[] = dataset('vendor/questions/templates');export const QACTIVITY0: QAct[] = dataset('vendor/questions/qactivity');
+export const AUTO_MAP: Record<string, string> = dataset('vendor/questions/auto-map');
+export const IMPORT_ROWS: ImportRow[] = dataset('vendor/questions/import-rows');
+export const TEMPLATES: { type: QType; required: string[]; optional: string[] }[] = dataset('vendor/questions/templates');
+export const QACTIVITY0: QAct[] = dataset('vendor/questions/qactivity');

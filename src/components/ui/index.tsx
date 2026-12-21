@@ -607,14 +607,14 @@ export function KpiCard({ label, value, delta, trend = 'up', icon, hint, spark, 
         <span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-50 text-brand-dark"><Icon name={icon} size={16} /></span>
       </div>
       <div className="mt-2 flex items-end justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <p className="text-display font-semibold text-ink tabular tracking-tight">{value}</p>
-          <div className="mt-1 flex items-center gap-2">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             {delta && <span className={cx('inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[12px] font-semibold tabular', tcls)}>{trend !== 'flat' && <Icon name={trend === 'up' ? 'arrow-up' : 'arrow-down'} size={12} strokeWidth={2.5} />}{delta}</span>}
             {hint && <span className="text-[12px] text-ink-3">{hint}</span>}
           </div>
         </div>
-        {spark && <svg viewBox="0 0 100 32" className="h-8 w-24 shrink-0 text-brand-accent" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></svg>}
+        {spark && <svg viewBox="0 0 100 32" className="h-8 w-24 min-w-10 shrink text-brand-accent" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></svg>}
       </div>
     </div>
   );
