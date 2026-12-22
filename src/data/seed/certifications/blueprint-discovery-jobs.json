@@ -1,0 +1,883 @@
+[
+  {
+    "id": "JOB-0001",
+    "providerId": "PRV-PMI",
+    "certificationId": "CERT-PMP",
+    "certificationName": "Project Management Professional (PMP)",
+    "certificationCode": "PMP",
+    "officialWebsite": "https://www.pmi.org/certifications/project-management-pmp",
+    "instructions": "Research the July 2026 PMP exam update. Compare with the January 2021 outline. Use PMI documents only.",
+    "status": "Approved for review",
+    "requestedBy": "Platform Admin (demo)",
+    "requestedAt": "2026-12-22T09:05",
+    "completedAt": "2026-12-22T09:24",
+    "steps": [
+      {
+        "key": "identify-sources",
+        "label": "Identify official provider documentation",
+        "status": "done",
+        "summary": "4 official PMI locations identified."
+      },
+      {
+        "key": "retrieve-guides",
+        "label": "Retrieve exam guides and content outlines",
+        "status": "warning",
+        "summary": "3 PDFs retrieved and read. The “new exam” web page refused automated access (HTTP 403)."
+      },
+      {
+        "key": "extract-parameters",
+        "label": "Extract examination parameters",
+        "status": "done",
+        "summary": "Duration, question counts and delivery modes extracted with page references."
+      },
+      {
+        "key": "domains-weights",
+        "label": "Identify domains and weights",
+        "status": "done",
+        "summary": "3 domains (33 / 41 / 26 %) and 26 tasks extracted."
+      },
+      {
+        "key": "question-formats",
+        "label": "Identify question formats",
+        "status": "done",
+        "summary": "8 question types extracted (pp. 18–20)."
+      },
+      {
+        "key": "timing-breaks",
+        "label": "Identify timing and break arrangements",
+        "status": "warning",
+        "summary": "Break placement differs between the July 2026 edition and the 11 August 2026 revision. Flagged as a conflict."
+      },
+      {
+        "key": "navigation",
+        "label": "Identify navigation restrictions",
+        "status": "done",
+        "summary": "No return to the previous section after a break."
+      },
+      {
+        "key": "scoring",
+        "label": "Identify scoring information",
+        "status": "warning",
+        "summary": "No passing score in the outline; it refers to the PMI Certification Handbook, not retrieved. Marked “Needs verification”."
+      },
+      {
+        "key": "version-changes",
+        "label": "Identify changes between blueprint versions",
+        "status": "done",
+        "summary": "10 changes against the January 2021 outline."
+      },
+      {
+        "key": "structured-draft",
+        "label": "Produce structured JSON blueprint draft",
+        "status": "done",
+        "summary": "Draft BPV-PMP-2026 produced; 21 evidence statements attached."
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-0001-1",
+        "title": "PMP Examination Content Outline – revised 11 August 2026",
+        "url": "https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/pmp/pmp-examination-content-outline.pdf",
+        "organization": "Project Management Institute (PMI)",
+        "sourceType": "Exam content outline",
+        "official": true,
+        "retrieval": "retrieved"
+      },
+      {
+        "id": "DS-0001-2",
+        "title": "PMP Examination Content Outline – July 2026",
+        "url": "https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/new-pmp-examination-content-outline-2026.pdf",
+        "organization": "Project Management Institute (PMI)",
+        "sourceType": "Exam content outline",
+        "official": true,
+        "retrieval": "retrieved",
+        "note": "Earlier edition of the 2026 outline; used to detect revisions."
+      },
+      {
+        "id": "DS-0001-3",
+        "title": "PMP Examination Content Outline – January 2021",
+        "url": "https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/project-management-professional-handbook.pdf",
+        "organization": "Project Management Institute (PMI)",
+        "sourceType": "Exam content outline",
+        "official": true,
+        "retrieval": "retrieved",
+        "note": "At retrieval this address served the January 2021 outline; used as the comparison baseline."
+      },
+      {
+        "id": "DS-0001-4",
+        "title": "Learn what the new PMP® exam, launched in July 2026, means for you",
+        "url": "https://www.pmi.org/certifications/project-management-pmp/new-exam",
+        "organization": "Project Management Institute (PMI)",
+        "sourceType": "Announcement",
+        "official": true,
+        "retrieval": "blocked",
+        "note": "HTTP 403 for automated retrieval. Needs manual review by an admin."
+      }
+    ],
+    "evidenceIds": [
+      "EV-PMP26-01",
+      "EV-PMP26-02",
+      "EV-PMP26-03",
+      "EV-PMP26-04",
+      "EV-PMP26-05",
+      "EV-PMP26-06",
+      "EV-PMP26-07",
+      "EV-PMP26-08",
+      "EV-PMP26-09",
+      "EV-PMP26-10",
+      "EV-PMP26-11",
+      "EV-PMP26-12",
+      "EV-PMP26-13",
+      "EV-PMP26-14",
+      "EV-PMP26-15",
+      "EV-PMP26-16",
+      "EV-PMP26-17",
+      "EV-PMP26-18",
+      "EV-PMP26-19",
+      "EV-PMP26-20",
+      "EV-PMP26-21",
+      "EV-PMP21-01",
+      "EV-PMP21-02",
+      "EV-PMP21-03",
+      "EV-PMP21-04",
+      "EV-PMP21-05",
+      "EV-PMP21-06",
+      "EV-PMP21-07",
+      "EV-PMP21-08",
+      "EV-PMP21-09",
+      "EV-PMP21-10"
+    ],
+    "resultVersionId": "BPV-PMP-2026",
+    "comparedWithVersionId": "BPV-PMP-2021",
+    "conflicts": [
+      {
+        "id": "CF-0001-1",
+        "field": "parameters.breakPolicy",
+        "summary": "July 2026 edition states break placement (after the case-study section; midway through independent questions). The 11 August 2026 revision does not.",
+        "evidenceIds": [
+          "EV-PMP26-08",
+          "EV-PMP26-09"
+        ]
+      }
+    ],
+    "versionChanges": [
+      {
+        "id": "VC-0001-01",
+        "area": "parameter",
+        "field": "Duration",
+        "previous": "230 minutes",
+        "current": "240 minutes",
+        "evidenceIds": [
+          "EV-PMP21-05",
+          "EV-PMP26-07"
+        ]
+      },
+      {
+        "id": "VC-0001-02",
+        "area": "parameter",
+        "field": "Scored questions",
+        "previous": "175",
+        "current": "170",
+        "evidenceIds": [
+          "EV-PMP21-04",
+          "EV-PMP26-06"
+        ]
+      },
+      {
+        "id": "VC-0001-03",
+        "area": "parameter",
+        "field": "Unscored (pretest) questions",
+        "previous": "5",
+        "current": "10",
+        "evidenceIds": [
+          "EV-PMP21-04",
+          "EV-PMP26-06"
+        ]
+      },
+      {
+        "id": "VC-0001-04",
+        "area": "domain",
+        "field": "People weight",
+        "previous": "42%",
+        "current": "33%",
+        "evidenceIds": [
+          "EV-PMP21-02",
+          "EV-PMP26-03"
+        ]
+      },
+      {
+        "id": "VC-0001-05",
+        "area": "domain",
+        "field": "Process weight",
+        "previous": "50%",
+        "current": "41%",
+        "evidenceIds": [
+          "EV-PMP21-02",
+          "EV-PMP26-03"
+        ]
+      },
+      {
+        "id": "VC-0001-06",
+        "area": "domain",
+        "field": "Business Environment weight",
+        "previous": "8%",
+        "current": "26%",
+        "evidenceIds": [
+          "EV-PMP21-02",
+          "EV-PMP26-03"
+        ]
+      },
+      {
+        "id": "VC-0001-07",
+        "area": "domain",
+        "field": "Number of tasks",
+        "previous": "35 (14 / 17 / 4)",
+        "current": "26 (8 / 10 / 8)",
+        "evidenceIds": [
+          "EV-PMP21-07",
+          "EV-PMP21-08",
+          "EV-PMP21-09",
+          "EV-PMP26-14",
+          "EV-PMP26-15",
+          "EV-PMP26-16"
+        ]
+      },
+      {
+        "id": "VC-0001-08",
+        "area": "rule",
+        "field": "Approach mix",
+        "previous": "About half predictive, half agile/hybrid",
+        "current": "About 40% predictive, 60% adaptive/agile and hybrid",
+        "evidenceIds": [
+          "EV-PMP21-03",
+          "EV-PMP26-04"
+        ]
+      },
+      {
+        "id": "VC-0001-09",
+        "area": "rule",
+        "field": "Break placement",
+        "previous": "After questions 60 and 120",
+        "current": "Not stated in the current revision (conflict)",
+        "evidenceIds": [
+          "EV-PMP21-06",
+          "EV-PMP26-08",
+          "EV-PMP26-09"
+        ]
+      },
+      {
+        "id": "VC-0001-10",
+        "area": "rule",
+        "field": "Question formats",
+        "previous": "Listed on a separate PMI page (not retrieved)",
+        "current": "8 types, including new Case or Scenario and Graphic-Based items",
+        "evidenceIds": [
+          "EV-PMP26-10"
+        ]
+      }
+    ],
+    "reviewNote": "Approved for human review. Field-level verification still required."
+  },
+  {
+    "id": "JOB-0002",
+    "providerId": "PRV-CISCO",
+    "certificationId": "CERT-CCNA",
+    "certificationName": "Cisco Certified Network Associate (CCNA)",
+    "certificationCode": "200-301",
+    "officialWebsite": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+    "instructions": "Capture the current 200-301 v1.1 exam and the announced v2.0 exam. Identify what changes and when.",
+    "status": "AI Research Completed",
+    "requestedBy": "Platform Admin (demo)",
+    "requestedAt": "2026-12-22T09:35",
+    "completedAt": "2026-12-22T09:55",
+    "steps": [
+      {
+        "key": "identify-sources",
+        "label": "Identify official provider documentation",
+        "status": "done",
+        "summary": "5 official Cisco locations identified."
+      },
+      {
+        "key": "retrieve-guides",
+        "label": "Retrieve exam guides and content outlines",
+        "status": "warning",
+        "summary": "Both exam topics PDFs and the CCNA exams page read. Learning Network pages returned no readable content."
+      },
+      {
+        "key": "extract-parameters",
+        "label": "Extract examination parameters",
+        "status": "warning",
+        "summary": "Duration (120 min) found. Question counts, breaks and sections are not stated in any reviewed source → “Unknown”."
+      },
+      {
+        "key": "domains-weights",
+        "label": "Identify domains and weights",
+        "status": "done",
+        "summary": "v1.1: 6 domains (20/20/25/10/15/10). v2.0: 5 domains (25/25/20/20/10)."
+      },
+      {
+        "key": "question-formats",
+        "label": "Identify question formats",
+        "status": "done",
+        "summary": "Formats stated for v2.0 only; v1.1 marked “Needs verification”."
+      },
+      {
+        "key": "timing-breaks",
+        "label": "Identify timing and break arrangements",
+        "status": "warning",
+        "summary": "No break information in the reviewed sources."
+      },
+      {
+        "key": "navigation",
+        "label": "Identify navigation restrictions",
+        "status": "warning",
+        "summary": "No navigation rules in the reviewed sources."
+      },
+      {
+        "key": "scoring",
+        "label": "Identify scoring information",
+        "status": "done",
+        "summary": "Pass/fail; results online within 48 hours. Passing score not stated."
+      },
+      {
+        "key": "version-changes",
+        "label": "Identify changes between blueprint versions",
+        "status": "done",
+        "summary": "10 changes from v1.1 to v2.0, effective 3 February 2027."
+      },
+      {
+        "key": "structured-draft",
+        "label": "Produce structured JSON blueprint draft",
+        "status": "warning",
+        "summary": "Drafts produced for v1.1 and v2.0. One conflict (v1.1 languages)."
+      }
+    ],
+    "sources": [
+      {
+        "id": "DS-0002-1",
+        "title": "CCNA Exam v1.1 (200-301) exam topics",
+        "url": "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301-CCNA-v1.1.pdf",
+        "organization": "Cisco Systems, Inc.",
+        "sourceType": "Exam topics",
+        "official": true,
+        "retrieval": "retrieved"
+      },
+      {
+        "id": "DS-0002-2",
+        "title": "Implementing and Administering Cisco Solutions (200-301 CCNA) v2.0 exam topics",
+        "url": "https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf",
+        "organization": "Cisco Systems, Inc.",
+        "sourceType": "Exam topics",
+        "official": true,
+        "retrieval": "retrieved"
+      },
+      {
+        "id": "DS-0002-3",
+        "title": "CCNA — Exams and training",
+        "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/exams-and-training.html",
+        "organization": "Cisco Systems, Inc.",
+        "sourceType": "Official web page",
+        "official": true,
+        "retrieval": "retrieved"
+      },
+      {
+        "id": "DS-0002-4",
+        "title": "CCNA v2.0 Exam Topics (Cisco Learning Network)",
+        "url": "https://learningnetwork.cisco.com/s/ccna-v2-exam-topics",
+        "organization": "Cisco Systems, Inc.",
+        "sourceType": "Official web page",
+        "official": true,
+        "retrieval": "not-readable",
+        "note": "Page needs a browser to render; no content retrieved."
+      },
+      {
+        "id": "DS-0002-5",
+        "title": "200-301 CCNA Exam Topics and Study Guide (Cisco Learning Network)",
+        "url": "https://learningnetwork.cisco.com/s/ccna-exam-topics",
+        "organization": "Cisco Systems, Inc.",
+        "sourceType": "Official web page",
+        "official": true,
+        "retrieval": "not-readable",
+        "note": "Page needs a browser to render; no content retrieved."
+      }
+    ],
+    "evidenceIds": [
+      "EV-CCNA11-01",
+      "EV-CCNA11-02",
+      "EV-CCNA11-03",
+      "EV-CCNA11-04",
+      "EV-CCNA11-05",
+      "EV-CCNA11-06",
+      "EV-CCNA11-07",
+      "EV-CCNA11-08",
+      "EV-CCNA11-09",
+      "EV-CCNA11-10",
+      "EV-CCNA-11",
+      "EV-CCNA-12",
+      "EV-CCNA-13",
+      "EV-CCNA11-14",
+      "EV-CCNA20-01",
+      "EV-CCNA20-02",
+      "EV-CCNA20-03",
+      "EV-CCNA20-04",
+      "EV-CCNA20-05",
+      "EV-CCNA20-06",
+      "EV-CCNA20-07",
+      "EV-CCNA20-08",
+      "EV-CCNA20-09",
+      "EV-CCNA20-10",
+      "EV-CCNA20-11",
+      "EV-CCNA20-12"
+    ],
+    "resultVersionId": "BPV-CCNA-20",
+    "comparedWithVersionId": "BPV-CCNA-11",
+    "conflicts": [
+      {
+        "id": "CF-0002-1",
+        "field": "parameters.languages (v1.1)",
+        "summary": "The v1.1 section lists English only; the general FAQ says English and Japanese without naming a version.",
+        "evidenceIds": [
+          "EV-CCNA11-10",
+          "EV-CCNA-11"
+        ]
+      }
+    ],
+    "versionChanges": [
+      {
+        "id": "VC-0002-01",
+        "area": "identity",
+        "field": "Availability",
+        "previous": "v1.1: last date to test 2 Feb 2027",
+        "current": "v2.0: first date to test 3 Feb 2027",
+        "evidenceIds": [
+          "EV-CCNA11-09",
+          "EV-CCNA20-07"
+        ]
+      },
+      {
+        "id": "VC-0002-02",
+        "area": "identity",
+        "field": "Exam name",
+        "previous": "CCNA Exam v1.1 (200-301)",
+        "current": "Implementing and Administering Cisco Solutions (200-301 CCNA) v2.0",
+        "evidenceIds": [
+          "EV-CCNA11-01",
+          "EV-CCNA20-01"
+        ]
+      },
+      {
+        "id": "VC-0002-03",
+        "area": "parameter",
+        "field": "Languages",
+        "previous": "English (conflict: FAQ also lists Japanese)",
+        "current": "English, Japanese",
+        "evidenceIds": [
+          "EV-CCNA11-10",
+          "EV-CCNA20-08"
+        ]
+      },
+      {
+        "id": "VC-0002-04",
+        "area": "parameter",
+        "field": "Duration",
+        "previous": "120 minutes",
+        "current": "120 minutes (unchanged)",
+        "evidenceIds": [
+          "EV-CCNA11-01",
+          "EV-CCNA20-01"
+        ]
+      },
+      {
+        "id": "VC-0002-05",
+        "area": "domain",
+        "field": "Number of domains",
+        "previous": "6",
+        "current": "5",
+        "evidenceIds": [
+          "EV-CCNA11-02",
+          "EV-CCNA20-02"
+        ]
+      },
+      {
+        "id": "VC-0002-06",
+        "area": "domain",
+        "field": "Infrastructure / fundamentals",
+        "previous": "Network Fundamentals 20%",
+        "current": "Network Infrastructure and Connectivity 25%",
+        "evidenceIds": [
+          "EV-CCNA11-02",
+          "EV-CCNA20-02"
+        ]
+      },
+      {
+        "id": "VC-0002-07",
+        "area": "domain",
+        "field": "Switching / access",
+        "previous": "Network Access 20%",
+        "current": "Switching and Network Access 25%",
+        "evidenceIds": [
+          "EV-CCNA11-03",
+          "EV-CCNA20-03"
+        ]
+      },
+      {
+        "id": "VC-0002-08",
+        "area": "domain",
+        "field": "Routing",
+        "previous": "IP Connectivity 25%",
+        "current": "IP Routing 20%",
+        "evidenceIds": [
+          "EV-CCNA11-04",
+          "EV-CCNA20-04"
+        ]
+      },
+      {
+        "id": "VC-0002-09",
+        "area": "domain",
+        "field": "Services and security",
+        "previous": "IP Services 10% + Security Fundamentals 15%",
+        "current": "Network Services and Security 20%",
+        "evidenceIds": [
+          "EV-CCNA11-05",
+          "EV-CCNA11-06",
+          "EV-CCNA20-05"
+        ]
+      },
+      {
+        "id": "VC-0002-10",
+        "area": "domain",
+        "field": "Automation / AI",
+        "previous": "Automation and Programmability 10%",
+        "current": "AI, and Network Operations and Management 10%",
+        "evidenceIds": [
+          "EV-CCNA11-07",
+          "EV-CCNA20-06"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "JOB-0003",
+    "providerId": "PRV-AWS",
+    "certificationId": "CERT-AWS-SAA",
+    "certificationName": "AWS Certified Solutions Architect – Associate",
+    "certificationCode": "SAA-C03",
+    "officialWebsite": "https://aws.amazon.com/certification/certified-solutions-architect-associate/",
+    "instructions": "Find the current official exam guide. Extract parameters only where the provider states them.",
+    "status": "Queued",
+    "requestedBy": "Platform Admin (demo)",
+    "requestedAt": "2026-12-22T10:05",
+    "completedAt": null,
+    "steps": [
+      {
+        "key": "identify-sources",
+        "label": "Identify official provider documentation",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "retrieve-guides",
+        "label": "Retrieve exam guides and content outlines",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "extract-parameters",
+        "label": "Extract examination parameters",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "domains-weights",
+        "label": "Identify domains and weights",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "question-formats",
+        "label": "Identify question formats",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "timing-breaks",
+        "label": "Identify timing and break arrangements",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "navigation",
+        "label": "Identify navigation restrictions",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "scoring",
+        "label": "Identify scoring information",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "version-changes",
+        "label": "Identify changes between blueprint versions",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "structured-draft",
+        "label": "Produce structured JSON blueprint draft",
+        "status": "pending",
+        "summary": ""
+      }
+    ],
+    "sources": [],
+    "evidenceIds": [],
+    "resultVersionId": null,
+    "comparedWithVersionId": null,
+    "conflicts": [],
+    "versionChanges": []
+  },
+  {
+    "id": "JOB-0004",
+    "providerId": "PRV-MSFT",
+    "certificationId": "CERT-AZ-900",
+    "certificationName": "Microsoft Certified: Azure Fundamentals",
+    "certificationCode": "AZ-900",
+    "officialWebsite": "https://learn.microsoft.com/credentials/certifications/azure-fundamentals/",
+    "instructions": "Find the current official exam guide. Extract parameters only where the provider states them.",
+    "status": "Queued",
+    "requestedBy": "Platform Admin (demo)",
+    "requestedAt": "2026-12-22T10:05",
+    "completedAt": null,
+    "steps": [
+      {
+        "key": "identify-sources",
+        "label": "Identify official provider documentation",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "retrieve-guides",
+        "label": "Retrieve exam guides and content outlines",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "extract-parameters",
+        "label": "Extract examination parameters",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "domains-weights",
+        "label": "Identify domains and weights",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "question-formats",
+        "label": "Identify question formats",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "timing-breaks",
+        "label": "Identify timing and break arrangements",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "navigation",
+        "label": "Identify navigation restrictions",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "scoring",
+        "label": "Identify scoring information",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "version-changes",
+        "label": "Identify changes between blueprint versions",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "structured-draft",
+        "label": "Produce structured JSON blueprint draft",
+        "status": "pending",
+        "summary": ""
+      }
+    ],
+    "sources": [],
+    "evidenceIds": [],
+    "resultVersionId": null,
+    "comparedWithVersionId": null,
+    "conflicts": [],
+    "versionChanges": []
+  },
+  {
+    "id": "JOB-0005",
+    "providerId": "PRV-COMPTIA",
+    "certificationId": "CERT-SECPLUS",
+    "certificationName": "CompTIA Security+",
+    "certificationCode": "SY0-701",
+    "officialWebsite": "https://www.comptia.org/certifications/security",
+    "instructions": "Find the current official exam guide. Extract parameters only where the provider states them.",
+    "status": "Queued",
+    "requestedBy": "Platform Admin (demo)",
+    "requestedAt": "2026-12-22T10:05",
+    "completedAt": null,
+    "steps": [
+      {
+        "key": "identify-sources",
+        "label": "Identify official provider documentation",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "retrieve-guides",
+        "label": "Retrieve exam guides and content outlines",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "extract-parameters",
+        "label": "Extract examination parameters",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "domains-weights",
+        "label": "Identify domains and weights",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "question-formats",
+        "label": "Identify question formats",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "timing-breaks",
+        "label": "Identify timing and break arrangements",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "navigation",
+        "label": "Identify navigation restrictions",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "scoring",
+        "label": "Identify scoring information",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "version-changes",
+        "label": "Identify changes between blueprint versions",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "structured-draft",
+        "label": "Produce structured JSON blueprint draft",
+        "status": "pending",
+        "summary": ""
+      }
+    ],
+    "sources": [],
+    "evidenceIds": [],
+    "resultVersionId": null,
+    "comparedWithVersionId": null,
+    "conflicts": [],
+    "versionChanges": []
+  },
+  {
+    "id": "JOB-0006",
+    "providerId": "PRV-PEOPLECERT",
+    "certificationId": "CERT-ITIL4F",
+    "certificationName": "ITIL 4 Foundation",
+    "certificationCode": "",
+    "officialWebsite": "https://www.peoplecert.org",
+    "instructions": "Find the current official exam guide. Extract parameters only where the provider states them.",
+    "status": "Queued",
+    "requestedBy": "Platform Admin (demo)",
+    "requestedAt": "2026-12-22T10:05",
+    "completedAt": null,
+    "steps": [
+      {
+        "key": "identify-sources",
+        "label": "Identify official provider documentation",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "retrieve-guides",
+        "label": "Retrieve exam guides and content outlines",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "extract-parameters",
+        "label": "Extract examination parameters",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "domains-weights",
+        "label": "Identify domains and weights",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "question-formats",
+        "label": "Identify question formats",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "timing-breaks",
+        "label": "Identify timing and break arrangements",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "navigation",
+        "label": "Identify navigation restrictions",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "scoring",
+        "label": "Identify scoring information",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "version-changes",
+        "label": "Identify changes between blueprint versions",
+        "status": "pending",
+        "summary": ""
+      },
+      {
+        "key": "structured-draft",
+        "label": "Produce structured JSON blueprint draft",
+        "status": "pending",
+        "summary": ""
+      }
+    ],
+    "sources": [],
+    "evidenceIds": [],
+    "resultVersionId": null,
+    "comparedWithVersionId": null,
+    "conflicts": [],
+    "versionChanges": []
+  }
+]

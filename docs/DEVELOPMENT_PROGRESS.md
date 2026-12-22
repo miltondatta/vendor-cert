@@ -4,6 +4,57 @@ Resume point for the frontend restructuring. Update at the end of every work ses
 
 ## Current milestone
 
+**Blueprint initiative · Milestone 2: Standard and Custom Certification Examination Creation.**
+Complete (2026-12-23), **approved by the user (2026-12-23)**, uncommitted. Milestone 3 not started — waiting for its spec.
+- Scope: Examination Management creation flow only. Question Management, question banks and the question
+  workflow are unchanged (empty diff). No new exam model: `Config.certification?` is optional metadata.
+- Create examination now offers Standard Certification (catalogue → blueprint preview → mock type → draft) or
+  Custom Certification (the existing manual wizard; templates also create Custom drafts).
+- `createExamFromBlueprint()` (`src/services/examCreation/`) fills the existing Config (basic, sections, rules,
+  items, pool, evaluation, scoring, availability, attempts, access, eligibility) from a **published** blueprint
+  version plus mock settings (full-length, short practice, domain-based). Items are always empty; official values
+  only where the provider states them; metadata: creationMode, certificationId, blueprintId, blueprintVersion,
+  officialBlueprintSnapshot, mockConfigurationOverrides.
+- Wizard: new optional sub-step *Certification blueprint* (Standard only) to view the snapshot and re-apply mock
+  settings; deviation warning in the validation checklist. List: Certification + Mock format columns, Creation filter.
+  Details: Certification summary.
+- Prototype control: "Simulate platform publication" (catalogue browser, only while nothing is published) publishes
+  CCNA v2.0 through the real M1 workflow as a simulated reviewer, in the browser store only.
+- Results: type-check 0 errors · build OK (existing chunk warning) · `validate:data` 38/38 ·
+  `validate:workflows` 16/16 (4 new M2 checks). Browser: Standard path (simulate → preview → create CCNA full-length
+  with vendor count 100 → switch to domain practice → structure/evaluation/validation/list), Custom path and a
+  template draft; no new console errors.
+- Docs: `docs/EXAM_CREATION_INTEGRATION.md`.
+- Next (after approval): Milestone 3 (question selection against the blueprint plan) — not started.
+
+**Blueprint initiative · Milestone 1: Certification Blueprint Catalogue and AI-Assisted Discovery Architecture.**
+Complete (2026-12-22), **approved by the user (2026-12-23)**, uncommitted. Milestone 2 not started — waiting for its spec.
+- Scope: exam blueprint catalogue only. Question Management, question banks and the exam wizard are unchanged;
+  wizard integration is not started.
+- Data: `src/data/seed/certifications/` — `providers.json` (6), `certifications.json` (6), `blueprints.json`
+  (2 blueprints, 4 versions), `blueprint-sources.json` (57 evidence statements), `blueprint-discovery-jobs.json` (6).
+  Registered in `src/data/seed/index.ts` (SEED_VERSION updated). Never written at runtime.
+- Research (2026-12-22, official sources only): PMP 2026 (ECO July 2026 and rev. 11 Aug 2026) + PMP 2021 baseline;
+  CCNA 200-301 v1.1 and v2.0 (exam topics PDFs, Cisco CCNA exams page). Values not stated by the provider are
+  Unknown / Needs verification. Two source conflicts recorded (PMP break placement; CCNA v1.1 languages).
+  AWS, Azure, CompTIA Security+, ITIL 4 Foundation: catalogue records only, research queued, codes unverified.
+- Nothing is published in the seed: no person has verified the fields yet.
+- Code: `src/types/certifications.ts`, `src/data/domain/certifications.ts`, `src/services/blueprints/`
+  (model, validation, workflow, research adapter), `src/features/admin/blueprints/` (catalogue, review workspace,
+  discovery). Wired into `src/features/admin/AdminWorkspace.tsx` (nav group, Jump-to group, provider) and
+  `src/app/router.ts` (`/admin/certifications…`).
+- Validation: `src/data/validation/validateDemoData.ts` section 9 (6 blueprint checks).
+- Results: type-check 0 errors · `npm run build` OK (existing chunk-size warning) · `validate:data` 38/38 ·
+  `validate:workflows` 12/12. Browser check: catalogue, review workspace, field verify, conflict resolution,
+  discovery job and simulated research run; no console errors.
+- Full verify → publish was run as a script against the real workflow code (CCNA v2.0): verification blocked until
+  every field and cited source was reviewed; publish made only that version vendor-selectable; a new version reset all
+  verifications; a known value without evidence was refused. Not clicked through field-by-field in the browser.
+- Docs: `CERTIFICATION_BLUEPRINT_ARCHITECTURE.md`, `AI_BLUEPRINT_DISCOVERY_DESIGN.md`, `BLUEPRINT_VERIFICATION_POLICY.md`.
+- Dev note: after editing `src/data/seed/index.ts` with the dev server running, reload the page fully (hot reload
+  re-runs the data modules before initialization).
+- Milestone 2 followed (see above).
+
 **Milestone 7: Final Frontend QA and Delivery.** QA complete (2026-12-21), **uncommitted**. Milestones 5 and 6 are
 also still uncommitted.
 - Results: `docs/FINAL_QA_REPORT.md` (completed / incomplete / deferred) and `docs/WORKSPACE_FUNCTIONALITY_REPORT.md`.

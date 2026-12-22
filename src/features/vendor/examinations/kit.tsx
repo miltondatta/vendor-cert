@@ -7,7 +7,8 @@ import { NoPermission, PageHead, fmtD, useOrg } from '@/features/vendor/organiza
 import { taxName } from '@/data/domain/vendorIdentity';
 import { liveVersion, type Difficulty, type Question } from '@/data/domain/vendorQuestions';
 import { useQm } from '@/features/vendor/questions/kit';
-import { NOW, READINESS_DISCLAIMER, TODAY, ecur, elive, examType, pname, type Config, type EAct, type EReview, type EStatus, type EVStatus, type Exam } from '@/data/domain/vendorExaminations';
+import { officialDeviations } from '@/services/examCreation/createExamFromBlueprint';
+import { NOW, READINESS_DISCLAIMER, TODAY, ecur, elive, examType, isStandard, pname, type Config, type EAct, type EReview, type EStatus, type EVStatus, type Exam } from '@/data/domain/vendorExaminations';
 
 export type EmCtxT = { exams: Exam[]; setExams: (f: (e: Exam[]) => Exam[]) => void; eact: EAct[]; logE: (a: Omit<EAct, 'id' | 'at' | 'orgId' | 'who'>) => void };
 export const EmCtx = createContext<EmCtxT | null>(null);
@@ -88,6 +89,7 @@ export function validate(c: Config, qs: Question[]): Check[] {
   if (!c.attempts.unlimited && c.attempts.max < 1) avErr.push('Allow at least one attempt.');
   add('availability', 'Availability configured', 'availability', avErr, av.mode === 'scheduled' && av.start && av.start.slice(0, 10) < TODAY ? ['The start date is in the past.'] : []);
   add('instructions', 'Candidate instructions available', 'rules', [!b.instructions.trim() && 'Add candidate instructions.', c.rules.timer && !(c.rules.duration > 0) && 'Set the exam duration (the timer is on).'].filter(Boolean) as string[]);
+  if (isStandard(c)) add('blueprint', 'Certification blueprint settings', 'blueprint', [], officialDeviations(c));
   add('preview', 'Preview completed', 'validate', [], c.previewed ? [] : ['Run the candidate preview at least once before submitting.']);
   return ch;
 }
@@ -124,7 +126,7 @@ export function EmTabs({ tabs, value }: { tabs: { value: string; label: string; 
 
 /* ---------------- editor frame (wizard steps 1–7 and their sub-screens) ---------------- */
 export const STEPS: { id: string; label: string; subs: { id: string; label: string; only?: (c: Config) => boolean }[] }[] = [
-  { id: 'basic', label: 'Basic information', subs: [{ id: 'basic', label: 'Basic information' }] },
+  { id: 'basic', label: 'Basic information', subs: [{ id: 'basic', label: 'Basic information' }, { id: 'blueprint', label: 'Certification blueprint', only: isStandard }] },
   { id: 'structure', label: 'Exam structure', subs: [{ id: 'structure', label: 'Sections' }, { id: 'rules', label: 'Rules & instructions' }] },
   { id: 'questions', label: 'Question selection', subs: [{ id: 'pool', label: 'Question pool' }, { id: 'select', label: 'Selection workspace', only: (c) => c.basic.type !== 'random' }, { id: 'random', label: 'Randomized pool', only: (c) => c.basic.type === 'random' }, { id: 'sections', label: 'Section distribution', only: (c) => c.multi }, { id: 'snapshot', label: 'Eligibility & versions' }] },
   { id: 'evaluation', label: 'Evaluation', subs: [{ id: 'eval', label: 'Evaluation method' }, { id: 'scoring', label: 'Negative marking & partial credit' }] },

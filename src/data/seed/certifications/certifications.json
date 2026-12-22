@@ -1,0 +1,105 @@
+[
+  {
+    "id": "CERT-PMP",
+    "providerId": "PRV-PMI",
+    "name": "Project Management Professional (PMP)",
+    "code": "PMP",
+    "codeVerification": "source-matched",
+    "category": "Project Management",
+    "level": "Professional",
+    "description": "Professional certification for project managers covering people, process and business environment across predictive, agile and hybrid approaches.",
+    "officialWebsite": "https://www.pmi.org/certifications/project-management-pmp",
+    "status": "Active",
+    "blueprintId": "BP-PMP",
+    "tags": [
+      "project management",
+      "agile",
+      "hybrid"
+    ]
+  },
+  {
+    "id": "CERT-CCNA",
+    "providerId": "PRV-CISCO",
+    "name": "Cisco Certified Network Associate (CCNA)",
+    "code": "200-301",
+    "codeVerification": "source-matched",
+    "category": "Networking",
+    "level": "Associate",
+    "description": "Associate-level networking certification earned by passing the 200-301 CCNA exam.",
+    "officialWebsite": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+    "status": "Active",
+    "blueprintId": "BP-CCNA",
+    "tags": [
+      "networking",
+      "routing",
+      "switching"
+    ]
+  },
+  {
+    "id": "CERT-AWS-SAA",
+    "providerId": "PRV-AWS",
+    "name": "AWS Certified Solutions Architect – Associate",
+    "code": "SAA-C03",
+    "codeVerification": "unverified",
+    "category": "Cloud Computing",
+    "level": "Associate",
+    "description": "Catalogue record only. Exam parameters have not been researched yet; nothing is published.",
+    "officialWebsite": "https://aws.amazon.com/certification/certified-solutions-architect-associate/",
+    "status": "Active",
+    "blueprintId": null,
+    "tags": [
+      "cloud",
+      "architecture"
+    ]
+  },
+  {
+    "id": "CERT-AZ-900",
+    "providerId": "PRV-MSFT",
+    "name": "Microsoft Certified: Azure Fundamentals",
+    "code": "AZ-900",
+    "codeVerification": "unverified",
+    "category": "Cloud Computing",
+    "level": "Fundamentals",
+    "description": "Catalogue record only. Exam parameters have not been researched yet; nothing is published.",
+    "officialWebsite": "https://learn.microsoft.com/credentials/certifications/azure-fundamentals/",
+    "status": "Active",
+    "blueprintId": null,
+    "tags": [
+      "cloud",
+      "azure"
+    ]
+  },
+  {
+    "id": "CERT-SECPLUS",
+    "providerId": "PRV-COMPTIA",
+    "name": "CompTIA Security+",
+    "code": "SY0-701",
+    "codeVerification": "unverified",
+    "category": "Cybersecurity",
+    "level": "Core",
+    "description": "Catalogue record only. Exam parameters have not been researched yet; nothing is published.",
+    "officialWebsite": "https://www.comptia.org/certifications/security",
+    "status": "Active",
+    "blueprintId": null,
+    "tags": [
+      "security"
+    ]
+  },
+  {
+    "id": "CERT-ITIL4F",
+    "providerId": "PRV-PEOPLECERT",
+    "name": "ITIL 4 Foundation",
+    "code": "",
+    "codeVerification": "unverified",
+    "category": "IT Service Management",
+    "level": "Foundation",
+    "description": "Catalogue record only. Exam code and parameters have not been researched yet; nothing is published.",
+    "officialWebsite": "https://www.peoplecert.org",
+    "status": "Active",
+    "blueprintId": null,
+    "tags": [
+      "itsm",
+      "service management"
+    ]
+  }
+]

@@ -4,7 +4,7 @@
    Candidate results, attempts and products are demonstration figures only. */
 /* Milestone 3: sample records are loaded from src/data/seed/vendor/examinations/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
-import type { Access, Attempts, Availability, Basic, CfgX, Config, EAct, EStatus, EvalMethod, Evaluation, Exam, ExamType, Pool, Rules, Scoring, Section } from '@/types/vendorExaminations';
+import type { Access, Attempts, Availability, Basic, CertificationMeta, CfgX, Config, EAct, EStatus, EvalMethod, Evaluation, Exam, ExamType, Pool, Rules, Scoring, Section } from '@/types/vendorExaminations';
 export type * from '@/types/vendorExaminations';
 import { QUESTIONS0, liveVersion, type Question } from '@/data/domain/vendorQuestions';
 
@@ -53,6 +53,11 @@ let rv = 45 /* continues after the records built into the JSON seed */;
 /* ---------------- other Northwind exams ---------------- */
 
 export const EXAMS0: Exam[] = dataset('vendor/examinations/exams');
-export const newConfig = (type: ExamType, b: Partial<Basic> = {}): Config => cfg({ ...B('', '', '', type, { desc: '', instructions: 'Read each question carefully and choose the best answer.' }), ...b }, { previewed: false, eligibility: { mode: 'purchase', note: '' }, rules: { duration: type === 'practice' ? 30 : 60, timer: type !== 'practice', autoSubmit: type !== 'practice', navigation: type === 'timed' ? 'linear' : 'free' }, multi: type === 'section', sections: type === 'section' ? [sec(1, 'Section 1'), sec(2, 'Section 2')] : [sec(1, 'All questions')] });
+/** Certification metadata of a Custom Certification examination (manual configuration, no blueprint). */
+export const CUSTOM_CERTIFICATION: CertificationMeta = { creationMode: 'custom', certificationId: null, blueprintId: null, blueprintVersion: null, officialBlueprintSnapshot: null, mockConfigurationOverrides: null };
+/** Certification metadata of any Config. Examinations saved before Milestone 2 have none and are Custom Certification examinations. */
+export const certificationOf = (c: Config): CertificationMeta => c.certification ?? CUSTOM_CERTIFICATION;
+export const isStandard = (c: Config) => certificationOf(c).creationMode === 'standard';
+export const newConfig = (type: ExamType, b: Partial<Basic> = {}): Config => cfg({ ...B('', '', '', type, { desc: '', instructions: 'Read each question carefully and choose the best answer.' }), ...b }, { previewed: false, certification: CUSTOM_CERTIFICATION, eligibility: { mode: 'purchase', note: '' }, rules: { duration: type === 'practice' ? 30 : 60, timer: type !== 'practice', autoSubmit: type !== 'practice', navigation: type === 'timed' ? 'linear' : 'free' }, multi: type === 'section', sections: type === 'section' ? [sec(1, 'Section 1'), sec(2, 'Section 2')] : [sec(1, 'All questions')] });
 export const EACT0: EAct[] = dataset('vendor/examinations/eact');
 export { qById };

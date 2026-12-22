@@ -1,0 +1,56 @@
+[
+  {
+    "id": "PRV-PMI",
+    "name": "Project Management Institute",
+    "shortName": "PMI",
+    "type": "Professional body",
+    "officialWebsite": "https://www.pmi.org",
+    "description": "Global professional association for project management; issues the PMP, CAPM and other credentials.",
+    "status": "Active"
+  },
+  {
+    "id": "PRV-CISCO",
+    "name": "Cisco Systems, Inc.",
+    "shortName": "Cisco",
+    "type": "Technology vendor",
+    "officialWebsite": "https://www.cisco.com",
+    "description": "Networking vendor; runs the Cisco certification program (CCNA, CCNP, CCIE and others).",
+    "status": "Active"
+  },
+  {
+    "id": "PRV-AWS",
+    "name": "Amazon Web Services",
+    "shortName": "AWS",
+    "type": "Technology vendor",
+    "officialWebsite": "https://aws.amazon.com/certification/",
+    "description": "Cloud provider; runs the AWS Certification program.",
+    "status": "Active"
+  },
+  {
+    "id": "PRV-MSFT",
+    "name": "Microsoft",
+    "shortName": "Microsoft",
+    "type": "Technology vendor",
+    "officialWebsite": "https://learn.microsoft.com/credentials/",
+    "description": "Technology vendor; runs Microsoft Certifications, including Azure role-based and fundamentals certifications.",
+    "status": "Active"
+  },
+  {
+    "id": "PRV-COMPTIA",
+    "name": "CompTIA",
+    "shortName": "CompTIA",
+    "type": "Certification body",
+    "officialWebsite": "https://www.comptia.org",
+    "description": "Vendor-neutral IT certification body (A+, Network+, Security+ and others).",
+    "status": "Active"
+  },
+  {
+    "id": "PRV-PEOPLECERT",
+    "name": "PeopleCert",
+    "shortName": "PeopleCert",
+    "type": "Certification body",
+    "officialWebsite": "https://www.peoplecert.org",
+    "description": "Examination institute for the ITIL best-practice framework.",
+    "status": "Active"
+  }
+]

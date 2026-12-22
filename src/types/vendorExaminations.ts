@@ -1,5 +1,6 @@
 /* Types for the vendorExaminations demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
 import type { Difficulty, QType } from '@/types/vendorQuestions';
+import type { FieldState } from '@/types/certifications';
 
 /* ---------------- types ---------------- */
 export type ExamType = 'fixed' | 'random' | 'section' | 'practice' | 'timed';
@@ -30,7 +31,45 @@ export type Attempts = { max: number; unlimited: boolean; retake: boolean; wait:
 export type Access = { identity: boolean; accessCode: boolean; code: string; timeout: number; browserWarning: boolean; period: number; acknowledge: boolean };
 export type Eligibility = { mode: 'all' | 'restricted' | 'purchase' | 'invite'; note: string };
 export type Basic = { name: string; code: string; short: string; desc: string; industry: string; category: string; subcategory: string; domain: string; lang: string; type: ExamType; difficulty: Difficulty | 'Mixed'; instructions: string; tags: string[] };
-export type Config = { basic: Basic; multi: boolean; sections: Section[]; rules: Rules; items: Item[]; pool: Pool; evaluation: Evaluation; scoring: Scoring; availability: Availability; attempts: Attempts; access: Access; eligibility: Eligibility; previewed: boolean };
+/* ---------------- certification metadata (Blueprint initiative · Milestone 2) ----------------
+   Optional and backward compatible: a Config without `certification` is a Custom Certification examination. */
+export type CreationMode = 'standard' | 'custom';
+/** Full-length mock, short practice examination, or domain-based practice. */
+export type MockFormat = 'full' | 'short' | 'domain';
+/** A blueprint value as it was when the draft was created: its state, value and the evidence ids that support it. */
+export type SnapshotField<T = unknown> = { state: FieldState; value: T | null; evidenceIds: string[] };
+export type SnapshotDomain = { id: string; code: string; name: string; weight: SnapshotField<number>; topics: string[]; recommendedMockQuestionCount: SnapshotField<number> };
+export type SnapshotSource = { id: string; title: string; url: string; organization: string; reference: string };
+/** Read-only copy of the published blueprint version used to create the examination. It never contains questions. */
+export type OfficialBlueprintSnapshot = {
+  capturedAt: string;
+  certificationName: string; certificationCode: string; provider: string;
+  blueprintId: string; versionId: string; versionLabel: string; versionNumber: string; publishedAt: string | null;
+  identity: Record<string, SnapshotField>; parameters: Record<string, SnapshotField>; rules: Record<string, SnapshotField>;
+  domains: SnapshotDomain[]; sources: SnapshotSource[];
+};
+/** Where a mock setting came from: the official blueprint or the vendor. */
+export type SettingSource = 'official' | 'vendor';
+export type MockConfigurationOverrides = {
+  format: MockFormat;
+  questionCount: { value: number; source: SettingSource };
+  durationMinutes: { value: number; source: SettingSource };
+  /** Blueprint domains included (all for full-length and short practice). */
+  domainIds: string[];
+  /** Planned questions per domain, from the official weights. A planning target only: no questions are attached. */
+  domainAllocation: Record<string, number>;
+  appliedAt: string;
+};
+export type CertificationMeta = {
+  creationMode: CreationMode;
+  certificationId: string | null;
+  blueprintId: string | null;
+  /** Blueprint version id, e.g. BPV-CCNA-20. */
+  blueprintVersion: string | null;
+  officialBlueprintSnapshot: OfficialBlueprintSnapshot | null;
+  mockConfigurationOverrides: MockConfigurationOverrides | null;
+};
+export type Config = { basic: Basic; multi: boolean; sections: Section[]; rules: Rules; items: Item[]; pool: Pool; evaluation: Evaluation; scoring: Scoring; availability: Availability; attempts: Attempts; access: Access; eligibility: Eligibility; previewed: boolean; certification?: CertificationMeta };
 export type EVersion = { v: number; status: EVStatus; authorId: string; reviewerId?: string; created: string; approved?: string; published?: string; summary: string; cfg: Config };
 export type EReviewKind = 'Submitted' | 'Assigned' | 'Review started' | 'Changes requested' | 'Resubmitted' | 'Approved' | 'Rejected' | 'Published' | 'Note' | 'New version';
 export type EReview = { id: string; at: string; kind: EReviewKind; by: string; v: number; note?: string };

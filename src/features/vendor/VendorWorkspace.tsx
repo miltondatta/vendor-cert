@@ -27,6 +27,7 @@ import { AnalyticsPage, QualityPage, UsagePage } from '@/features/vendor/questio
 import { EACT0, EXAMS0, type EAct, type Exam } from '@/data/domain/vendorExaminations';
 import { EGate, EmCtx, useEm, type EmCtxT } from '@/features/vendor/examinations/kit';
 import { EvalSettingsPage, ExamDashboard, ExamDetails, ExamList, TemplatesPage as ExamTemplates } from '@/features/vendor/examinations/home';
+import { BlueprintPreviewPage, BlueprintStep, StandardCatalogue } from '@/features/vendor/examinations/standard';
 import { BasicStep as EBasic, PoolStep, RandomStep, RulesStep, SectionsStep, SelectStep, SnapshotStep, StructureStep, WizardIntro } from '@/features/vendor/examinations/wizard';
 import { EvalStep, ScoringStep } from '@/features/vendor/examinations/evaluation';
 import { AccessStep, AttemptsStep, AvailabilityStep, EligibilityStep, ExamPreview, SimSummary, SubmitStep, ValidateStep } from '@/features/vendor/examinations/availability';
@@ -61,7 +62,7 @@ const PERSONAS: { id: Persona; userId: string; label: string; hint: string }[] =
 
 /* ---------------- navigation ---------------- */
 const QSEC: Record<string, string> = { home: 'qb', banks: 'qb', 'bank-new': 'qb', bank: 'qb', 'bank-edit': 'qb', questions: 'all', question: 'all', edit: 'all', preview: 'all', versions: 'all', compare: 'all', restore: 'all', new: 'create', create: 'create', import: 'io', templates: 'io', 'import-upload': 'io', 'import-history': 'io', export: 'io', review: 'review', 'review-queue': 'review', 'review-ws': 'review', 'review-history': 'review', analytics: 'an', quality: 'an', usage: 'an' };
-const ESEC: Record<string, string> = { home: 'e-home', list: 'e-list', exam: 'e-list', edit: 'e-list', preview: 'e-list', sim: 'e-list', versions: 'e-list', compare: 'e-list', 'new-version': 'e-list', publish: 'e-list', new: 'e-new', templates: 'e-tpl', 'eval-settings': 'e-eval', review: 'e-rev', 'review-queue': 'e-rev', 'review-ws': 'e-rev', 'review-history': 'e-rev' };
+const ESEC: Record<string, string> = { home: 'e-home', list: 'e-list', exam: 'e-list', edit: 'e-list', preview: 'e-list', sim: 'e-list', versions: 'e-list', compare: 'e-list', 'new-version': 'e-list', publish: 'e-list', new: 'e-new', standard: 'e-new', blueprint: 'e-new', templates: 'e-tpl', 'eval-settings': 'e-eval', review: 'e-rev', 'review-queue': 'e-rev', 'review-ws': 'e-rev', 'review-history': 'e-rev' };
 const MSEC: Record<string, string> = { home: 'm-home', list: 'm-list', product: 'm-list', edit: 'm-list', new: 'm-new', pricing: 'm-price', 'price-history': 'm-price', discount: 'm-price', listings: 'm-listings', 'listing-list': 'm-listings', 'listing-edit': 'm-listings', 'listing-review': 'm-listings', 'listing-publish': 'm-listings', promotions: 'm-promo', promo: 'm-promo', 'promo-new': 'm-promo' };
 const WSEC: Record<string, string> = { 'sf-home': 'w-sf', 'sf-builder': 'w-sf', 'sf-nav': 'w-sf', 'sf-content': 'w-sf', 'sf-brand': 'w-brand', 'wl-theme': 'w-brand', domains: 'w-dom', 'domain-add': 'w-dom', 'domain-dns': 'w-dom', domain: 'w-dom', 'domain-history': 'w-dom', 'sf-preview': 'w-prev', 'wl-preview': 'w-prev' };
 const FSEC: Record<string, string> = { home: 'f-home', transactions: 'f-tx', orders: 'f-orders', order: 'f-orders', customers: 'f-orders', earnings: 'f-earn', 'earnings-history': 'f-earn', commission: 'f-com', 'commission-history': 'f-com', 'commission-txn': 'f-com', payouts: 'f-pay', payout: 'f-pay', 'payout-request': 'f-pay', refunds: 'f-ref', refund: 'f-ref' };
@@ -69,7 +70,7 @@ const ASEC: Record<string, string> = { sales: 'a-sales', breakdown: 'a-sales', p
 const FLABEL: Record<string, string> = { transactions: 'Transactions', orders: 'Orders', order: 'Order details', customers: 'Customer purchase history', earnings: 'Earnings', 'earnings-history': 'Earnings history', commission: 'Commission breakdown', 'commission-history': 'Commission history', 'commission-txn': 'Commission details', payouts: 'Payouts', payout: 'Payout details', 'payout-request': 'Request payout', refunds: 'Refunds & disputes', refund: 'Refund details' };
 const ALABEL: Record<string, string> = { sales: 'Sales analytics', breakdown: 'Sales breakdown', products: 'Product performance', product: 'Product details', compare: 'Product comparison', exams: 'Exam performance', customers: 'Customer analytics', reports: 'Reports', 'report-new': 'Configure report', report: 'Report preview' };
 const QLABEL: Record<string, string> = { home: 'Dashboard', banks: 'Question banks', questions: 'All questions', new: 'Create question', import: 'Import', review: 'Review', analytics: 'Analytics' };
-const ELABEL: Record<string, string> = { home: 'Dashboard', list: 'All examinations', new: 'Create examination', templates: 'Exam templates', 'eval-settings': 'Evaluation settings', review: 'Exam review' };
+const ELABEL: Record<string, string> = { home: 'Dashboard', list: 'All examinations', new: 'Create examination', standard: 'Choose a certification', blueprint: 'Blueprint preview', templates: 'Exam templates', 'eval-settings': 'Evaluation settings', review: 'Exam review' };
 const MLABEL: Record<string, string> = { list: 'All products', new: 'Create product', edit: 'Edit product', pricing: 'Pricing & discounts', 'price-history': 'Pricing history', discount: 'Discount configuration', listings: 'Marketplace listings', 'listing-list': 'All listings', 'listing-edit': 'Listing editor', 'listing-review': 'Listing review', 'listing-publish': 'Publish listing', promotions: 'Promotions', promo: 'Promotion performance', 'promo-new': 'Create promotion' };
 const WLABEL: Record<string, string> = { 'wl-home': 'White-Label', 'wl-setup': 'Portal setup', 'wl-identity': 'Portal identity', 'wl-theme': 'Portal theme', 'wl-features': 'Features & navigation', 'wl-domain': 'Portal domain', 'wl-legal': 'Legal & support', 'wl-preview': 'Portal preview', 'wl-checklist': 'Publication checklist', 'wl-publish': 'Publish portal', 'wl-versions': 'Version history', 'sf-home': 'Storefront', 'sf-builder': 'Storefront builder', 'sf-brand': 'Storefront branding', 'sf-nav': 'Storefront navigation', 'sf-content': 'Storefront content', 'sf-preview': 'Storefront preview', domains: 'Custom domains', 'domain-add': 'Add domain', 'domain-dns': 'DNS configuration', domain: 'Domain status', 'domain-history': 'Domain history' };
 function useNav(): NavExt {
@@ -159,7 +160,7 @@ function ExamEdit({ r }: { r: VRoute }) {
   const e = examById(r.id);
   if (!e) return <PageHead title="Examination not found" />;
   const S: Record<string, ReactNode> = {
-    basic: <EBasic e={e} />, structure: <StructureStep e={e} />, rules: <RulesStep e={e} />, pool: <PoolStep e={e} />, select: <SelectStep e={e} />, random: <RandomStep e={e} />, sections: <SectionsStep e={e} />, snapshot: <SnapshotStep e={e} />,
+    basic: <EBasic e={e} />, blueprint: <BlueprintStep e={e} />, structure: <StructureStep e={e} />, rules: <RulesStep e={e} />, pool: <PoolStep e={e} />, select: <SelectStep e={e} />, random: <RandomStep e={e} />, sections: <SectionsStep e={e} />, snapshot: <SnapshotStep e={e} />,
     eval: <EvalStep e={e} />, scoring: <ScoringStep e={e} />, availability: <AvailabilityStep e={e} />, attempts: <AttemptsStep e={e} />, access: <AccessStep e={e} />, eligibility: <EligibilityStep e={e} />, validate: <ValidateStep e={e} />, submit: <SubmitStep e={e} />,
   };
   return <>{S[r.filter?.step ?? 'basic'] ?? S.basic}</>;
@@ -168,7 +169,7 @@ function EmRoutes({ r }: { r: VRoute }) {
   const v = r.view ?? 'home';
   const M: Record<string, ReactNode> = {
     home: <ExamDashboard />, list: <ExamList />, exam: <ExamDetails id={r.id} />, templates: <ExamTemplates />, 'eval-settings': <EvalSettingsPage />,
-    new: <EGate need="create" what="create examinations"><WizardIntro /></EGate>, edit: <ExamEdit r={r} />, preview: <ExamPreview id={r.id} />, sim: <SimSummary id={r.id} />,
+    new: <EGate need="create" what="create examinations"><WizardIntro /></EGate>, standard: <EGate need="create" what="create examinations"><StandardCatalogue /></EGate>, blueprint: <EGate need="create" what="create examinations"><BlueprintPreviewPage id={r.id} /></EGate>, edit: <ExamEdit r={r} />, preview: <ExamPreview id={r.id} />, sim: <SimSummary id={r.id} />,
     review: <ExamReviewDashboard />, 'review-queue': <ExamReviewQueue />, 'review-ws': <ExamReviewWorkspace id={r.id} />, 'review-history': <ExamReviewHistory />,
     publish: <PublishPage id={r.id} />, versions: <ExamVersions id={r.id} />, compare: <ExamCompare id={r.id} />, 'new-version': <NewVersionPage id={r.id} />,
   };

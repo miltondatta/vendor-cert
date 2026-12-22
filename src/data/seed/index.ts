@@ -16,6 +16,7 @@ import type * as T_vendorFinance from '@/types/vendorFinance';
 import type * as T_candidate from '@/types/candidate';
 import type * as T_examProfiles from '@/types/examProfiles';
 import type * as T_corporate from '@/types/corporate';
+import type * as T_certifications from '@/types/certifications';
 
 export interface SeedCollections {
   'platform/personas/people': T_personas.PeopleSeed;
@@ -216,6 +217,11 @@ export interface SeedCollections {
   'corporate/csv-headers': T_corporate.CsvHeadersSeed;
   'corporate/csv-rows': T_corporate.CsvRowsSeed;
   'corporate/months': T_corporate.MonthsSeed;
+  'certifications/providers': T_certifications.ProvidersSeed;
+  'certifications/certifications': T_certifications.CertificationsSeed;
+  'certifications/blueprints': T_certifications.BlueprintsSeed;
+  'certifications/blueprint-sources': T_certifications.BlueprintSourcesSeed;
+  'certifications/blueprint-discovery-jobs': T_certifications.BlueprintDiscoveryJobsSeed;
 }
 
 export type SeedKey = keyof SeedCollections;
@@ -421,6 +427,11 @@ export const SEED_COLLECTIONS: Record<SeedKey, SeedInfo> = {
   'corporate/csv-headers': { kind: 'document', source: 'corporate.CSV_HEADERS' },
   'corporate/csv-rows': { kind: 'document', source: 'corporate.CSV_ROWS' },
   'corporate/months': { kind: 'document', source: 'corporate.MONTHS' },
+  'certifications/providers': { kind: 'records', source: 'certifications.PROVIDERS' },
+  'certifications/certifications': { kind: 'records', source: 'certifications.CERTIFICATIONS' },
+  'certifications/blueprints': { kind: 'records', source: 'certifications.BLUEPRINTS' },
+  'certifications/blueprint-sources': { kind: 'records', source: 'certifications.BLUEPRINT_SOURCES' },
+  'certifications/blueprint-discovery-jobs': { kind: 'records', source: 'certifications.DISCOVERY_JOBS' },
 };
 
 export const SEED_KEYS = Object.keys(SEED_COLLECTIONS) as SeedKey[];
@@ -497,10 +508,15 @@ export type RecordKey =
   | 'corporate/acts'
   | 'corporate/audit'
   | 'corporate/sessions'
-  | 'corporate/reports';
+  | 'corporate/reports'
+  | 'certifications/providers'
+  | 'certifications/certifications'
+  | 'certifications/blueprints'
+  | 'certifications/blueprint-sources'
+  | 'certifications/blueprint-discovery-jobs';
 
 /** Every other collection: a JSON document (lookup table, settings, chart series, …). */
 export type DocumentKey = Exclude<SeedKey, RecordKey>;
 
 /** Changes whenever the seed JSON changes (recorded with the saved demo data). */
-export const SEED_VERSION = '2c6107bc6fa7f549';
+export const SEED_VERSION = 'f68697160326d1aa';

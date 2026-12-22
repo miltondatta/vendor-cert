@@ -35,6 +35,7 @@ export const TABLES: Record<Exclude<WsId, 'public'> | 'market' | 'auth', Entry[]
     ['/admin/dashboard', { name: 'dashboard' }], ['/admin/users/new', { name: 'user-new' }], ['/admin/users/import', { name: 'user-import' }],
     ['/admin/users/:id', { name: 'user' }], ['/admin/users', { name: 'users' }],
     ['/admin/organizations/new', { name: 'org-new' }], ['/admin/organizations/:id', { name: 'org' }], ['/admin/organizations', { name: 'orgs' }],
+    ...ext('/admin/certifications/discovery', 'bp-discovery'), ...ext('/admin/certifications', 'bp-catalog'),
     ...ext('/admin/vendors', 'verify'), ...ext('/admin/taxonomy', 'taxonomy'), ...ext('/admin/moderation', 'moderation'),
     ...ext('/admin/finance/transactions', 'fin-tx'), ...ext('/admin/finance/commission', 'fin-commission'), ...ext('/admin/finance/payouts', 'fin-payouts'),
     ...ext('/admin/finance/reports', 'fin-reports'), ...ext('/admin/finance', 'fin-home'),

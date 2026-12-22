@@ -15,6 +15,10 @@ import {
   corporateSale, ownsActive, purchaseForCandidate, readEntitlements, readKeep, recordCorporatePurchase, workflowEvents, writeKeep,
 } from '@/services/workflows';
 import type { CheckResult } from './validateDemoData';
+import { newConfig, certificationOf } from '@/data/domain/vendorExaminations';
+import { CERTIFICATIONS0, PROVIDERS } from '@/data/domain/certifications';
+import { ExamCreationError, applyMockSettings, createExamFromBlueprint, defaultMockSettings, findSelectableVersion, mockSettingIssues, readBlueprintCatalogue, simulatePlatformPublication, snapshotBlueprint } from '@/services/examCreation';
+import { findQuestionContent } from '@/services/blueprints/validation';
 
 export async function runWorkflowValidation(): Promise<CheckResult[]> {
   const out: CheckResult[] = [];
@@ -126,6 +130,67 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     const after = readKeep<VProduct[]>('ven:products', () => []).find((x) => x.id === p!.id);
     if (after?.listing.status !== 'Approved') fail(`listing is ${after?.listing.status}`);
     return `${p!.id} → ${id}`;
+  });
+
+  /* Blueprint initiative · M2 · Standard / Custom examination creation */
+  await attempt('M2 Exam creation', 'nothing is selectable before Platform Admin publishes a blueprint', () => {
+    const sel = readBlueprintCatalogue().entries.filter((e) => e.published);
+    if (sel.length) fail(`selectable before publication: ${sel.map((e) => e.certification.id).join(', ')}`);
+    if (findSelectableVersion('BPV-PMP-2026')) fail('a Needs Review version was offered');
+  });
+  await attempt('M2 Exam creation', 'custom drafts keep the manual wizard defaults and are marked Custom', () => {
+    const c = newConfig('section');
+    if (certificationOf(c).creationMode !== 'custom' || c.certification?.blueprintId !== null) fail('new config is not custom');
+    if (certificationOf({ ...c, certification: undefined }).creationMode !== 'custom') fail('a config without metadata is not treated as custom');
+    if (c.sections.length !== 2 || c.items.length) fail('manual defaults changed');
+  });
+  await attempt('M2 Exam creation', 'published blueprint creates a Config-compatible draft with no questions', () => {
+    simulatePlatformPublication('BPV-CCNA-20', '2026-12-23T10:00');
+    const found = findSelectableVersion('BPV-CCNA-20') ?? fail('published CCNA v2.0 is not selectable');
+    const certification = CERTIFICATIONS0.find((x) => x.id === found.entry.certification.id)!;
+    const sel = { certification, provider: PROVIDERS.find((p) => p.id === certification.providerId), blueprint: found.blueprint, version: found.version, evidence: found.evidence };
+    // Full-length: CCNA does not disclose a question count, so the vendor must set it.
+    const full0 = { ...defaultMockSettings(createExamFromBlueprint(sel, { format: 'domain', questionCount: 10, durationMinutes: 20, domainIds: [found.version.domains[0].id] }, newConfig('fixed'), { at: 'x', takenCodes: [] }).certification!.officialBlueprintSnapshot!, 'full') };
+    if (full0.questionCount !== null) fail('a question count was invented for CCNA');
+    if (full0.durationMinutes !== 120) fail(`official duration not used (${full0.durationMinutes})`);
+    let refused = '';
+    try { createExamFromBlueprint(sel, full0, newConfig('timed'), { at: 'x', takenCodes: [] }); } catch (e) { refused = e instanceof ExamCreationError ? e.message : String(e); }
+    if (!refused) fail('full-length without a question count was accepted');
+    const cfg = createExamFromBlueprint(sel, { ...full0, questionCount: 100 }, newConfig('timed'), { at: 'x', takenCodes: ['200-301-MOCK'] });
+    const keys = ['basic', 'sections', 'rules', 'items', 'pool', 'evaluation', 'scoring', 'availability', 'attempts', 'access', 'eligibility'];
+    const missing = keys.filter((k) => !(k in cfg));
+    if (missing.length) fail(`missing Config fields: ${missing.join(', ')}`);
+    if (cfg.items.length || cfg.pool.banks.length || cfg.pool.draw) fail('questions were inserted');
+    if (findQuestionContent(cfg.certification).length) fail('snapshot holds question content');
+    const m = cfg.certification!;
+    if (m.creationMode !== 'standard' || m.blueprintVersion !== 'BPV-CCNA-20' || m.certificationId !== 'CERT-CCNA' || !m.officialBlueprintSnapshot || !m.mockConfigurationOverrides) fail('certification metadata incomplete');
+    const ov = m.mockConfigurationOverrides!; const snap = m.officialBlueprintSnapshot!;
+    if (cfg.rules.duration !== 120 || ov.durationMinutes.source !== 'official' || ov.questionCount.source !== 'vendor') fail('official/vendor sources wrong');
+    if (cfg.basic.code !== '200-301-MOCK-2') fail(`exam code not unique (${cfg.basic.code})`);
+    const alloc = Object.values(ov.domainAllocation).reduce((a, b) => a + b, 0);
+    if (alloc !== 100 || cfg.evaluation.domains.reduce((a, d) => a + d.weight, 0) !== 100) fail('domain plan does not add up');
+    if (snap.parameters.totalQuestions.value !== null) fail('an undisclosed value was copied as known');
+    // Short practice and domain practice.
+    if (!mockSettingIssues(snap, { format: 'short', questionCount: 30, durationMinutes: 120, domainIds: [] }).length) fail('short practice at official duration accepted');
+    const d2 = applyMockSettings(cfg, { format: 'domain', questionCount: 40, durationMinutes: 50, domainIds: snap.domains.slice(0, 2).map((d) => d.id) }, 'y');
+    if (d2.sections.length !== 2 || d2.basic.type !== 'section' || d2.sections.reduce((a, x) => a + x.count, 0) !== 40 || d2.items.length) fail('domain practice structure wrong');
+    if (d2.scoring !== cfg.scoring || d2.availability !== cfg.availability || d2.attempts !== cfg.attempts) fail('vendor policies were not kept');
+    return `${cfg.basic.code}: ${cfg.sections[0].count} planned, ${cfg.rules.duration} min, 0 questions`;
+  });
+
+  await attempt('M2 Exam creation', 'official values are used where stated; unpublished versions are refused', () => {
+    const { blueprints, evidence } = readBlueprintCatalogue();
+    const bp = blueprints.find((b) => b.id === 'BP-PMP')!; const v = bp.versions.find((x) => x.id === 'BPV-PMP-2026')!;
+    const certification = CERTIFICATIONS0.find((c) => c.id === 'CERT-PMP')!;
+    const sel = { certification, blueprint: bp, version: v, evidence };
+    const snap = snapshotBlueprint(sel, 'x');
+    const full = defaultMockSettings(snap, 'full'); const short = defaultMockSettings(snap, 'short');
+    if (full.questionCount !== 180 || full.durationMinutes !== 240) fail(`PMP full-length ${full.questionCount}/${full.durationMinutes}`);
+    if (!(short.questionCount! < 180 && short.durationMinutes! < 240) || mockSettingIssues(snap, short).length) fail('short practice defaults invalid');
+    if (!mockSettingIssues(snap, { ...full, questionCount: 150 }).length) fail('full-length accepted a non-official count');
+    let refused = false; try { createExamFromBlueprint(sel, full, newConfig('timed'), { at: 'x', takenCodes: [] }); } catch { refused = true; }
+    if (!refused) fail('a Needs Review blueprint created an examination');
+    return `PMP full ${full.questionCount} q / ${full.durationMinutes} min; short ${short.questionCount} q / ${short.durationMinutes} min`;
   });
 
   /* Consistency */

@@ -1,0 +1,2383 @@
+[
+  {
+    "id": "BP-PMP",
+    "certificationId": "CERT-PMP",
+    "title": "PMP examination blueprint",
+    "publishedVersionId": null,
+    "versions": [
+      {
+        "id": "BPV-PMP-2026",
+        "blueprintId": "BP-PMP",
+        "label": "2026 · July 2026 exam update (ECO rev. 11 Aug 2026)",
+        "versionNumber": "2026.1",
+        "status": "Needs Review",
+        "supersedesVersionId": "BPV-PMP-2021",
+        "discoveryJobId": "JOB-0001",
+        "createdAt": "2026-12-22T09:10",
+        "updatedAt": "2026-12-22T09:30",
+        "identity": {
+          "examCode": {
+            "state": "known",
+            "value": "PMP",
+            "evidenceIds": [
+              "EV-PMP26-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "PMI uses the credential abbreviation; no separate exam number is printed in the outline."
+          },
+          "examName": {
+            "state": "known",
+            "value": "Project Management Professional (PMP)®",
+            "evidenceIds": [
+              "EV-PMP26-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "issuingOrganization": {
+            "state": "known",
+            "value": "Project Management Institute (PMI)",
+            "evidenceIds": [
+              "EV-PMP26-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "effectiveFrom": {
+            "state": "known",
+            "value": "July 2026",
+            "evidenceIds": [
+              "EV-PMP26-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "effectiveTo": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "No end date is stated in the 2026 outline."
+          },
+          "documentRevision": {
+            "state": "known",
+            "value": "revised 11 August 2026",
+            "evidenceIds": [
+              "EV-PMP26-02"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "An earlier “July 2026” edition of the same outline is also published; see the break-placement conflict."
+          }
+        },
+        "parameters": {
+          "durationMinutes": {
+            "state": "known",
+            "value": 240,
+            "evidenceIds": [
+              "EV-PMP26-07",
+              "EV-PMP26-19"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "Center-based exam time; optional tutorial and survey are not included."
+          },
+          "totalQuestions": {
+            "state": "known",
+            "value": 180,
+            "evidenceIds": [
+              "EV-PMP26-05",
+              "EV-PMP26-06"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "scoredQuestions": {
+            "state": "known",
+            "value": 170,
+            "evidenceIds": [
+              "EV-PMP26-06"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "unscoredQuestions": {
+            "state": "known",
+            "value": 10,
+            "evidenceIds": [
+              "EV-PMP26-05",
+              "EV-PMP26-06"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "Pretest questions; they do not affect the score."
+          },
+          "deliveryModes": {
+            "state": "known",
+            "value": [
+              "Test center (computer-based)",
+              "Test center (paper-based)",
+              "Online proctored"
+            ],
+            "evidenceIds": [
+              "EV-PMP26-11",
+              "EV-PMP26-20"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "breakPolicy": {
+            "state": "needs-verification",
+            "value": "Two 10-minute breaks.",
+            "evidenceIds": [
+              "EV-PMP26-08",
+              "EV-PMP26-09"
+            ],
+            "origin": "ai-extraction",
+            "verification": "conflict",
+            "note": "Both editions state two 10-minute breaks. Only the July 2026 edition states where the breaks fall.",
+            "conflict": {
+              "note": "The July 2026 edition places the first break after the case-study section and the second about midway through the independent questions; the 11 August 2026 revision no longer states placement.",
+              "candidates": [
+                {
+                  "value": "Two 10-minute breaks (placement not stated).",
+                  "state": "known",
+                  "evidenceId": "EV-PMP26-08"
+                },
+                {
+                  "value": "Two 10-minute breaks: after the case-study section, and approximately midway through the independent question portion.",
+                  "state": "known",
+                  "evidenceId": "EV-PMP26-09"
+                }
+              ]
+            }
+          },
+          "languages": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [
+              "EV-PMP26-18"
+            ],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "The outline only mentions local-language online proctoring in Japan and South Korea. The full language list is published elsewhere (PMI Certification Handbook) and has not been retrieved."
+          },
+          "sectionCount": {
+            "state": "needs-verification",
+            "value": 3,
+            "evidenceIds": [
+              "EV-PMP26-08"
+            ],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Breaks separate the exam into sections (“previous section”), which implies three sections, but the outline does not state a number."
+          }
+        },
+        "domains": [
+          {
+            "id": "DOM-PMP26-1",
+            "code": "I",
+            "name": "People",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "The official outline lists tasks and enablers for this domain; it gives no separate domain description."
+            },
+            "weight": {
+              "state": "known",
+              "value": 33,
+              "evidenceIds": [
+                "EV-PMP26-03",
+                "EV-PMP26-14"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-PMP26-1-1",
+                "code": "I.1",
+                "title": "Develop a common vision"
+              },
+              {
+                "id": "TOP-PMP26-1-2",
+                "code": "I.2",
+                "title": "Manage conflicts"
+              },
+              {
+                "id": "TOP-PMP26-1-3",
+                "code": "I.3",
+                "title": "Lead the project team"
+              },
+              {
+                "id": "TOP-PMP26-1-4",
+                "code": "I.4",
+                "title": "Engage stakeholders"
+              },
+              {
+                "id": "TOP-PMP26-1-5",
+                "code": "I.5",
+                "title": "Align stakeholder expectations"
+              },
+              {
+                "id": "TOP-PMP26-1-6",
+                "code": "I.6",
+                "title": "Manage stakeholder expectations"
+              },
+              {
+                "id": "TOP-PMP26-1-7",
+                "code": "I.7",
+                "title": "Help ensure knowledge transfer"
+              },
+              {
+                "id": "TOP-PMP26-1-8",
+                "code": "I.8",
+                "title": "Plan and manage communication"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-PMP26-14"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 59,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × 180 official questions, rounded to a 180-question mock. Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-PMP26-2",
+            "code": "II",
+            "name": "Process",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "The official outline lists tasks and enablers for this domain; it gives no separate domain description."
+            },
+            "weight": {
+              "state": "known",
+              "value": 41,
+              "evidenceIds": [
+                "EV-PMP26-03",
+                "EV-PMP26-15"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-PMP26-2-1",
+                "code": "II.1",
+                "title": "Develop an integrated project management plan and plan delivery"
+              },
+              {
+                "id": "TOP-PMP26-2-2",
+                "code": "II.2",
+                "title": "Develop and manage project scope"
+              },
+              {
+                "id": "TOP-PMP26-2-3",
+                "code": "II.3",
+                "title": "Help ensure value-based delivery"
+              },
+              {
+                "id": "TOP-PMP26-2-4",
+                "code": "II.4",
+                "title": "Plan and manage resources"
+              },
+              {
+                "id": "TOP-PMP26-2-5",
+                "code": "II.5",
+                "title": "Plan and manage procurement"
+              },
+              {
+                "id": "TOP-PMP26-2-6",
+                "code": "II.6",
+                "title": "Plan and manage finance"
+              },
+              {
+                "id": "TOP-PMP26-2-7",
+                "code": "II.7",
+                "title": "Plan and optimize quality of products/deliverables"
+              },
+              {
+                "id": "TOP-PMP26-2-8",
+                "code": "II.8",
+                "title": "Plan and manage schedule"
+              },
+              {
+                "id": "TOP-PMP26-2-9",
+                "code": "II.9",
+                "title": "Evaluate project status"
+              },
+              {
+                "id": "TOP-PMP26-2-10",
+                "code": "II.10",
+                "title": "Manage project closure"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-PMP26-15"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 74,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × 180 official questions, rounded to a 180-question mock. Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-PMP26-3",
+            "code": "III",
+            "name": "Business Environment",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "The official outline lists tasks and enablers for this domain; it gives no separate domain description."
+            },
+            "weight": {
+              "state": "known",
+              "value": 26,
+              "evidenceIds": [
+                "EV-PMP26-03",
+                "EV-PMP26-16"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-PMP26-3-1",
+                "code": "III.1",
+                "title": "Define and establish project governance"
+              },
+              {
+                "id": "TOP-PMP26-3-2",
+                "code": "III.2",
+                "title": "Plan and manage project compliance"
+              },
+              {
+                "id": "TOP-PMP26-3-3",
+                "code": "III.3",
+                "title": "Manage and control changes"
+              },
+              {
+                "id": "TOP-PMP26-3-4",
+                "code": "III.4",
+                "title": "Remove impediments and manage issues"
+              },
+              {
+                "id": "TOP-PMP26-3-5",
+                "code": "III.5",
+                "title": "Plan and manage risk"
+              },
+              {
+                "id": "TOP-PMP26-3-6",
+                "code": "III.6",
+                "title": "Continuous improvement"
+              },
+              {
+                "id": "TOP-PMP26-3-7",
+                "code": "III.7",
+                "title": "Support organizational change"
+              },
+              {
+                "id": "TOP-PMP26-3-8",
+                "code": "III.8",
+                "title": "Evaluate external business environment changes"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-PMP26-16"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 47,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × 180 official questions, rounded to a 180-question mock. Not an official figure."
+            }
+          }
+        ],
+        "domainsEvidenceIds": [
+          "EV-PMP26-03",
+          "EV-PMP26-12"
+        ],
+        "rules": {
+          "questionFormats": {
+            "state": "known",
+            "value": [
+              "Case or Scenario",
+              "Enhanced Matching (CBT only)",
+              "Graphic-Based",
+              "Multiple-Choice Single Response",
+              "Multiple-Response",
+              "Point and Click (CBT only)",
+              "Matching (CBT only)",
+              "Pull-down List (CBT only)"
+            ],
+            "evidenceIds": [
+              "EV-PMP26-10",
+              "EV-PMP26-05"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "approachMix": {
+            "state": "known",
+            "value": "About 40% predictive; about 60% adaptive/agile and hybrid. Exact numbers vary by form.",
+            "evidenceIds": [
+              "EV-PMP26-04"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "navigationRules": {
+            "state": "known",
+            "value": "Questions are randomly placed. After reviewing responses and starting a break, the candidate cannot return to questions from the previous section.",
+            "evidenceIds": [
+              "EV-PMP26-17",
+              "EV-PMP26-08"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "scoringMethod": {
+            "state": "known",
+            "value": "Pretest questions do not affect the score. The scoring model is reviewed periodically; details are in the exam reporting section of the PMI Certification Handbook.",
+            "evidenceIds": [
+              "EV-PMP26-05",
+              "EV-PMP26-13"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "passingScore": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [
+              "EV-PMP26-13"
+            ],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "No passing score is stated in the outline. It points to the PMI Certification Handbook (exam reporting), which has not been retrieved."
+          },
+          "sectionRestrictions": {
+            "state": "known",
+            "value": "Each exam addresses all tasks of every domain at the published domain percentages.",
+            "evidenceIds": [
+              "EV-PMP26-12",
+              "EV-PMP26-03"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "breakRestrictions": {
+            "state": "known",
+            "value": "Once a break starts, questions from the previous section cannot be revisited. Online candidates may have to show identification again after a break.",
+            "evidenceIds": [
+              "EV-PMP26-08",
+              "EV-PMP26-21"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          }
+        },
+        "verification": {
+          "reviewer": null,
+          "verifiedAt": null,
+          "publishedAt": null,
+          "rejectedReason": null,
+          "decisions": []
+        },
+        "history": [
+          {
+            "id": "CH-PMP26-01",
+            "at": "2026-12-22T09:10",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "created",
+            "note": "Draft created by discovery job JOB-0001."
+          },
+          {
+            "id": "CH-PMP26-02",
+            "at": "2026-12-22T09:24",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "ai-research",
+            "note": "3 official PDFs retrieved and read; 1 page blocked (HTTP 403). 21 evidence statements extracted."
+          },
+          {
+            "id": "CH-PMP26-03",
+            "at": "2026-12-22T09:24",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "status-changed",
+            "from": "Draft",
+            "to": "AI Research Completed"
+          },
+          {
+            "id": "CH-PMP26-04",
+            "at": "2026-12-22T09:30",
+            "actor": "Platform Admin (demo)",
+            "kind": "status-changed",
+            "from": "AI Research Completed",
+            "to": "Needs Review",
+            "note": "Discovery result approved for human review. No field has been human-verified yet."
+          }
+        ]
+      },
+      {
+        "id": "BPV-PMP-2021",
+        "blueprintId": "BP-PMP",
+        "label": "2021 · January 2021 exam update",
+        "versionNumber": "2021.1",
+        "status": "Superseded",
+        "supersedesVersionId": null,
+        "discoveryJobId": "JOB-0001",
+        "createdAt": "2026-12-22T09:12",
+        "updatedAt": "2026-12-22T09:24",
+        "identity": {
+          "examCode": {
+            "state": "known",
+            "value": "PMP",
+            "evidenceIds": [
+              "EV-PMP21-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "examName": {
+            "state": "known",
+            "value": "Project Management Professional (PMP)®",
+            "evidenceIds": [
+              "EV-PMP21-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "issuingOrganization": {
+            "state": "known",
+            "value": "Project Management Institute (PMI)",
+            "evidenceIds": [
+              "EV-PMP21-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "effectiveFrom": {
+            "state": "known",
+            "value": "January 2021",
+            "evidenceIds": [
+              "EV-PMP21-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "effectiveTo": {
+            "state": "needs-verification",
+            "value": "July 2026 (replaced by the July 2026 exam update)",
+            "evidenceIds": [
+              "EV-PMP26-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Inferred from the 2026 outline’s “July 2026 PMP® Certification Exam Update”; the exact last test date is not stated."
+          },
+          "documentRevision": {
+            "state": "known",
+            "value": "January 2021 (©2023 print)",
+            "evidenceIds": [
+              "EV-PMP21-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          }
+        },
+        "parameters": {
+          "durationMinutes": {
+            "state": "known",
+            "value": 230,
+            "evidenceIds": [
+              "EV-PMP21-05"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "totalQuestions": {
+            "state": "known",
+            "value": 180,
+            "evidenceIds": [
+              "EV-PMP21-04"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "scoredQuestions": {
+            "state": "known",
+            "value": 175,
+            "evidenceIds": [
+              "EV-PMP21-04"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "unscoredQuestions": {
+            "state": "known",
+            "value": 5,
+            "evidenceIds": [
+              "EV-PMP21-04"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "deliveryModes": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Delivery modes were not re-checked for the retired 2021 outline."
+          },
+          "breakPolicy": {
+            "state": "known",
+            "value": "Two 10-minute breaks: after questions 1–60 and after question 120.",
+            "evidenceIds": [
+              "EV-PMP21-06"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "languages": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not re-checked for the retired 2021 outline."
+          },
+          "sectionCount": {
+            "state": "known",
+            "value": 3,
+            "evidenceIds": [
+              "EV-PMP21-06"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "Questions 1–60, 61–120 and 121–180, separated by the two breaks."
+          }
+        },
+        "domains": [
+          {
+            "id": "DOM-PMP21-1",
+            "code": "I",
+            "name": "People",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "The official outline lists tasks and enablers for this domain; it gives no separate domain description."
+            },
+            "weight": {
+              "state": "known",
+              "value": 42,
+              "evidenceIds": [
+                "EV-PMP21-02",
+                "EV-PMP21-07"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-PMP21-1-1",
+                "code": "I.1",
+                "title": "Manage conflict"
+              },
+              {
+                "id": "TOP-PMP21-1-2",
+                "code": "I.2",
+                "title": "Lead a team"
+              },
+              {
+                "id": "TOP-PMP21-1-3",
+                "code": "I.3",
+                "title": "Support team performance"
+              },
+              {
+                "id": "TOP-PMP21-1-4",
+                "code": "I.4",
+                "title": "Empower team members and stakeholders"
+              },
+              {
+                "id": "TOP-PMP21-1-5",
+                "code": "I.5",
+                "title": "Ensure team members/stakeholders are adequately trained"
+              },
+              {
+                "id": "TOP-PMP21-1-6",
+                "code": "I.6",
+                "title": "Build a team"
+              },
+              {
+                "id": "TOP-PMP21-1-7",
+                "code": "I.7",
+                "title": "Address and remove impediments, obstacles, and blockers for the team"
+              },
+              {
+                "id": "TOP-PMP21-1-8",
+                "code": "I.8",
+                "title": "Negotiate project agreements"
+              },
+              {
+                "id": "TOP-PMP21-1-9",
+                "code": "I.9",
+                "title": "Collaborate with stakeholders"
+              },
+              {
+                "id": "TOP-PMP21-1-10",
+                "code": "I.10",
+                "title": "Build shared understanding"
+              },
+              {
+                "id": "TOP-PMP21-1-11",
+                "code": "I.11",
+                "title": "Engage and support virtual teams"
+              },
+              {
+                "id": "TOP-PMP21-1-12",
+                "code": "I.12",
+                "title": "Define team ground rules"
+              },
+              {
+                "id": "TOP-PMP21-1-13",
+                "code": "I.13",
+                "title": "Mentor relevant stakeholders"
+              },
+              {
+                "id": "TOP-PMP21-1-14",
+                "code": "I.14",
+                "title": "Promote team performance through the application of emotional intelligence"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-PMP21-07"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 76,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × 180 official questions. Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-PMP21-2",
+            "code": "II",
+            "name": "Process",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "The official outline lists tasks and enablers for this domain; it gives no separate domain description."
+            },
+            "weight": {
+              "state": "known",
+              "value": 50,
+              "evidenceIds": [
+                "EV-PMP21-02",
+                "EV-PMP21-08"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-PMP21-2-1",
+                "code": "II.1",
+                "title": "Execute project with the urgency required to deliver business value"
+              },
+              {
+                "id": "TOP-PMP21-2-2",
+                "code": "II.2",
+                "title": "Manage communications"
+              },
+              {
+                "id": "TOP-PMP21-2-3",
+                "code": "II.3",
+                "title": "Assess and manage risks"
+              },
+              {
+                "id": "TOP-PMP21-2-4",
+                "code": "II.4",
+                "title": "Engage stakeholders"
+              },
+              {
+                "id": "TOP-PMP21-2-5",
+                "code": "II.5",
+                "title": "Plan and manage budget and resources"
+              },
+              {
+                "id": "TOP-PMP21-2-6",
+                "code": "II.6",
+                "title": "Plan and manage schedule"
+              },
+              {
+                "id": "TOP-PMP21-2-7",
+                "code": "II.7",
+                "title": "Plan and manage quality of products/deliverables"
+              },
+              {
+                "id": "TOP-PMP21-2-8",
+                "code": "II.8",
+                "title": "Plan and manage scope"
+              },
+              {
+                "id": "TOP-PMP21-2-9",
+                "code": "II.9",
+                "title": "Integrate project planning activities"
+              },
+              {
+                "id": "TOP-PMP21-2-10",
+                "code": "II.10",
+                "title": "Manage project changes"
+              },
+              {
+                "id": "TOP-PMP21-2-11",
+                "code": "II.11",
+                "title": "Plan and manage procurement"
+              },
+              {
+                "id": "TOP-PMP21-2-12",
+                "code": "II.12",
+                "title": "Manage project artifacts"
+              },
+              {
+                "id": "TOP-PMP21-2-13",
+                "code": "II.13",
+                "title": "Determine appropriate project methodology/methods and practices"
+              },
+              {
+                "id": "TOP-PMP21-2-14",
+                "code": "II.14",
+                "title": "Establish project governance structure"
+              },
+              {
+                "id": "TOP-PMP21-2-15",
+                "code": "II.15",
+                "title": "Manage project issues"
+              },
+              {
+                "id": "TOP-PMP21-2-16",
+                "code": "II.16",
+                "title": "Ensure knowledge transfer for project continuity"
+              },
+              {
+                "id": "TOP-PMP21-2-17",
+                "code": "II.17",
+                "title": "Plan and manage project/phase closure or transitions"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-PMP21-08"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 90,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × 180 official questions. Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-PMP21-3",
+            "code": "III",
+            "name": "Business Environment",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "The official outline lists tasks and enablers for this domain; it gives no separate domain description."
+            },
+            "weight": {
+              "state": "known",
+              "value": 8,
+              "evidenceIds": [
+                "EV-PMP21-02",
+                "EV-PMP21-09"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-PMP21-3-1",
+                "code": "III.1",
+                "title": "Plan and manage project compliance"
+              },
+              {
+                "id": "TOP-PMP21-3-2",
+                "code": "III.2",
+                "title": "Evaluate and deliver project benefits and value"
+              },
+              {
+                "id": "TOP-PMP21-3-3",
+                "code": "III.3",
+                "title": "Evaluate and address external business environment changes for impact on scope"
+              },
+              {
+                "id": "TOP-PMP21-3-4",
+                "code": "III.4",
+                "title": "Support organizational change"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-PMP21-09"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 14,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × 180 official questions. Not an official figure."
+            }
+          }
+        ],
+        "domainsEvidenceIds": [
+          "EV-PMP21-02"
+        ],
+        "rules": {
+          "questionFormats": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "The 2021 outline refers to the PMP Exam Updates page for item types; that page was not retrieved."
+          },
+          "approachMix": {
+            "state": "known",
+            "value": "About half predictive; the other half agile or hybrid.",
+            "evidenceIds": [
+              "EV-PMP21-03"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "navigationRules": {
+            "state": "known",
+            "value": "Questions are randomly placed; no return to the previous section after starting a break.",
+            "evidenceIds": [
+              "EV-PMP21-10",
+              "EV-PMP21-06"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "scoringMethod": {
+            "state": "known",
+            "value": "Pretest questions do not affect the score.",
+            "evidenceIds": [
+              "EV-PMP21-04"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "passingScore": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the 2021 outline."
+          },
+          "sectionRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not re-checked for the retired 2021 outline."
+          },
+          "breakRestrictions": {
+            "state": "known",
+            "value": "No return to questions from the previous section after starting a break.",
+            "evidenceIds": [
+              "EV-PMP21-06"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          }
+        },
+        "verification": {
+          "reviewer": null,
+          "verifiedAt": null,
+          "publishedAt": null,
+          "rejectedReason": null,
+          "decisions": []
+        },
+        "history": [
+          {
+            "id": "CH-PMP21-01",
+            "at": "2026-12-22T09:12",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "created",
+            "note": "Imported by JOB-0001 as the comparison baseline for the 2026 update."
+          },
+          {
+            "id": "CH-PMP21-02",
+            "at": "2026-12-22T09:24",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "status-changed",
+            "from": "Draft",
+            "to": "Superseded",
+            "note": "Replaced by the July 2026 exam update. Kept for historical comparison only; never selectable by vendors."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BP-CCNA",
+    "certificationId": "CERT-CCNA",
+    "title": "CCNA 200-301 examination blueprint",
+    "publishedVersionId": null,
+    "versions": [
+      {
+        "id": "BPV-CCNA-20",
+        "blueprintId": "BP-CCNA",
+        "label": "v2.0 · 200-301 CCNA (from 3 Feb 2027)",
+        "versionNumber": "2.0",
+        "status": "AI Research Completed",
+        "supersedesVersionId": "BPV-CCNA-11",
+        "discoveryJobId": "JOB-0002",
+        "createdAt": "2026-12-22T09:42",
+        "updatedAt": "2026-12-22T09:55",
+        "identity": {
+          "examCode": {
+            "state": "known",
+            "value": "200-301",
+            "evidenceIds": [
+              "EV-CCNA20-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "examName": {
+            "state": "known",
+            "value": "Implementing and Administering Cisco Solutions (200-301 CCNA) v2.0",
+            "evidenceIds": [
+              "EV-CCNA20-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "issuingOrganization": {
+            "state": "known",
+            "value": "Cisco Systems, Inc.",
+            "evidenceIds": [
+              "EV-CCNA20-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "effectiveFrom": {
+            "state": "known",
+            "value": "2027-02-03 (first date to test)",
+            "evidenceIds": [
+              "EV-CCNA20-07"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "effectiveTo": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "No end date announced in the reviewed sources."
+          },
+          "documentRevision": {
+            "state": "known",
+            "value": "Exam topics ©2026",
+            "evidenceIds": [
+              "EV-CCNA20-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          }
+        },
+        "parameters": {
+          "totalQuestions": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources (exam topics PDF and CCNA exams page)."
+          },
+          "scoredQuestions": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "unscoredQuestions": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "deliveryModes": {
+            "state": "needs-verification",
+            "value": [
+              "Test center (computer-based)"
+            ],
+            "evidenceIds": [
+              "EV-CCNA-13"
+            ],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Pearson VUE test center delivery is stated. Online proctored delivery is not stated in the reviewed sources."
+          },
+          "breakPolicy": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "sectionCount": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "durationMinutes": {
+            "state": "known",
+            "value": 120,
+            "evidenceIds": [
+              "EV-CCNA20-01",
+              "EV-CCNA20-12"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "languages": {
+            "state": "known",
+            "value": [
+              "English",
+              "Japanese"
+            ],
+            "evidenceIds": [
+              "EV-CCNA20-08",
+              "EV-CCNA-11"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          }
+        },
+        "domains": [
+          {
+            "id": "DOM-CCNA20-1",
+            "code": "1.0",
+            "name": "Network Infrastructure and Connectivity",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 25,
+              "evidenceIds": [
+                "EV-CCNA20-02"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA20-1-1",
+                "code": "1.1",
+                "title": "Diagnose interface and cable (copper and fiber) issues"
+              },
+              {
+                "id": "TOP-CCNA20-1-2",
+                "code": "1.2",
+                "title": "Describe the role and function of hypervisors, virtual machines, and containers"
+              },
+              {
+                "id": "TOP-CCNA20-1-3",
+                "code": "1.3",
+                "title": "Troubleshoot IPv4 address configuration, assignment, and subnetting"
+              },
+              {
+                "id": "TOP-CCNA20-1-4",
+                "code": "1.4",
+                "title": "Troubleshoot IPv6 address configuration, assignment, and prefix sizing"
+              },
+              {
+                "id": "TOP-CCNA20-1-5",
+                "code": "1.5",
+                "title": "Describe wireless principles"
+              },
+              {
+                "id": "TOP-CCNA20-1-6",
+                "code": "1.6",
+                "title": "Troubleshoot wired and wireless client connectivity"
+              },
+              {
+                "id": "TOP-CCNA20-1-7",
+                "code": "1.7",
+                "title": "Troubleshoot DHCPv4 client, server, and relay on IOS devices"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA20-02"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 25,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-CCNA20-2",
+            "code": "2.0",
+            "name": "Switching and Network Access",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 25,
+              "evidenceIds": [
+                "EV-CCNA20-03"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA20-2-1",
+                "code": "2.1",
+                "title": "Configure network infrastructure connectivity (switch-to-switch and switch-to-router)"
+              },
+              {
+                "id": "TOP-CCNA20-2-2",
+                "code": "2.2",
+                "title": "Configure Layer 2 switch port attributes for edge-host connectivity"
+              },
+              {
+                "id": "TOP-CCNA20-2-3",
+                "code": "2.3",
+                "title": "Validate the accuracy of network documentation using CDP and LLDP"
+              },
+              {
+                "id": "TOP-CCNA20-2-4",
+                "code": "2.4",
+                "title": "Troubleshoot basic Layer 2/Layer 3 connectivity and device operations"
+              },
+              {
+                "id": "TOP-CCNA20-2-5",
+                "code": "2.5",
+                "title": "Configure operations of the Rapid Per VLAN Spanning Tree Protocol (Rapid PVST+)"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA20-03"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 25,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-CCNA20-3",
+            "code": "3.0",
+            "name": "IP Routing",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 20,
+              "evidenceIds": [
+                "EV-CCNA20-04"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA20-3-1",
+                "code": "3.1",
+                "title": "Interpret a routing table to identify the next hop for a packet"
+              },
+              {
+                "id": "TOP-CCNA20-3-2",
+                "code": "3.2",
+                "title": "Troubleshoot IPv4 and IPv6 static routing"
+              },
+              {
+                "id": "TOP-CCNA20-3-3",
+                "code": "3.3",
+                "title": "Configure single area OSPFv2 for IPv4 and OSPFv3 for IPv6"
+              },
+              {
+                "id": "TOP-CCNA20-3-4",
+                "code": "3.4",
+                "title": "Interpret the operational status of First Hop Redundancy Protocols (HSRP and VRRP)"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA20-04"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 20,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-CCNA20-4",
+            "code": "4.0",
+            "name": "Network Services and Security",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 20,
+              "evidenceIds": [
+                "EV-CCNA20-05"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA20-4-1",
+                "code": "4.1",
+                "title": "Configure network devices with local usernames and as an AAA client"
+              },
+              {
+                "id": "TOP-CCNA20-4-2",
+                "code": "4.2",
+                "title": "Manage device configuration and software files using SFTP/SCP"
+              },
+              {
+                "id": "TOP-CCNA20-4-3",
+                "code": "4.3",
+                "title": "Configure NAT/PAT on IOS XE routers"
+              },
+              {
+                "id": "TOP-CCNA20-4-4",
+                "code": "4.4",
+                "title": "Diagnose issues with DNS records"
+              },
+              {
+                "id": "TOP-CCNA20-4-5",
+                "code": "4.5",
+                "title": "Describe IPsec remote access and site-to-site VPNs"
+              },
+              {
+                "id": "TOP-CCNA20-4-6",
+                "code": "4.6",
+                "title": "Configure IPv4 access control lists"
+              },
+              {
+                "id": "TOP-CCNA20-4-7",
+                "code": "4.7",
+                "title": "Configure Layer 2 security features"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA20-05"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 20,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-CCNA20-5",
+            "code": "5.0",
+            "name": "AI, and Network Operations and Management",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 10,
+              "evidenceIds": [
+                "EV-CCNA20-06"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA20-5-1",
+                "code": "5.1",
+                "title": "Describe the role of agentic AI in network operations"
+              },
+              {
+                "id": "TOP-CCNA20-5-2",
+                "code": "5.2",
+                "title": "Select a prompt to send to a generative AI system to support network operations"
+              },
+              {
+                "id": "TOP-CCNA20-5-3",
+                "code": "5.3",
+                "title": "Describe network management approaches"
+              },
+              {
+                "id": "TOP-CCNA20-5-4",
+                "code": "5.4",
+                "title": "Describe the function of SNMP in network operations"
+              },
+              {
+                "id": "TOP-CCNA20-5-5",
+                "code": "5.5",
+                "title": "Use configuration management mechanisms such as Ansible to execute commands"
+              },
+              {
+                "id": "TOP-CCNA20-5-6",
+                "code": "5.6",
+                "title": "Interpret syslog message content, severity levels, and facilities"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA20-06"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 10,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          }
+        ],
+        "domainsEvidenceIds": [
+          "EV-CCNA20-02",
+          "EV-CCNA20-03",
+          "EV-CCNA20-04",
+          "EV-CCNA20-05",
+          "EV-CCNA20-06"
+        ],
+        "rules": {
+          "questionFormats": {
+            "state": "known",
+            "value": [
+              "Performance-based",
+              "Multiple choice",
+              "Drag-and-drop"
+            ],
+            "evidenceIds": [
+              "EV-CCNA20-09"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "Cisco says “including”, so the list may be incomplete."
+          },
+          "approachMix": {
+            "state": "not-applicable",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "Not applicable to this exam: Cisco does not define delivery approaches."
+          },
+          "navigationRules": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Whether candidates can return to earlier questions is not stated in the reviewed official sources."
+          },
+          "scoringMethod": {
+            "state": "known",
+            "value": "Pass/fail; results available online within 48 hours.",
+            "evidenceIds": [
+              "EV-CCNA-12",
+              "EV-CCNA-11"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "passingScore": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "breakRestrictions": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "sectionRestrictions": {
+            "state": "known",
+            "value": "Topics are a general guide; additional related topics may be included. Candidates may have to evaluate output from agentic AI and digital network assistants.",
+            "evidenceIds": [
+              "EV-CCNA20-11",
+              "EV-CCNA20-10"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          }
+        },
+        "verification": {
+          "reviewer": null,
+          "verifiedAt": null,
+          "publishedAt": null,
+          "rejectedReason": null,
+          "decisions": []
+        },
+        "history": [
+          {
+            "id": "CH-CCNA20-01",
+            "at": "2026-12-22T09:42",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "created",
+            "note": "Created by discovery job JOB-0002 (new version detected)."
+          },
+          {
+            "id": "CH-CCNA20-02",
+            "at": "2026-12-22T09:55",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "ai-research",
+            "note": "v2.0 exam topics PDF and CCNA exams page read; 10 changes against v1.1 identified."
+          },
+          {
+            "id": "CH-CCNA20-03",
+            "at": "2026-12-22T09:55",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "status-changed",
+            "from": "Draft",
+            "to": "AI Research Completed",
+            "note": "Waiting for an admin to approve the discovery result for review."
+          }
+        ]
+      },
+      {
+        "id": "BPV-CCNA-11",
+        "blueprintId": "BP-CCNA",
+        "label": "v1.1 · 200-301 CCNA",
+        "versionNumber": "1.1",
+        "status": "Needs Review",
+        "supersedesVersionId": null,
+        "discoveryJobId": "JOB-0002",
+        "createdAt": "2026-12-22T09:40",
+        "updatedAt": "2026-12-22T09:58",
+        "identity": {
+          "examCode": {
+            "state": "known",
+            "value": "200-301",
+            "evidenceIds": [
+              "EV-CCNA11-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "examName": {
+            "state": "known",
+            "value": "CCNA Exam v1.1 (200-301) — Implementing and Administering Cisco Solutions",
+            "evidenceIds": [
+              "EV-CCNA11-01",
+              "EV-CCNA-11"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "issuingOrganization": {
+            "state": "known",
+            "value": "Cisco Systems, Inc.",
+            "evidenceIds": [
+              "EV-CCNA11-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "effectiveFrom": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "The v1.1 start date is not stated in the reviewed sources."
+          },
+          "effectiveTo": {
+            "state": "known",
+            "value": "2027-02-02 (last date to test)",
+            "evidenceIds": [
+              "EV-CCNA11-09"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "documentRevision": {
+            "state": "known",
+            "value": "Exam topics ©2024",
+            "evidenceIds": [
+              "EV-CCNA11-01"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          }
+        },
+        "parameters": {
+          "totalQuestions": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources (exam topics PDF and CCNA exams page)."
+          },
+          "scoredQuestions": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "unscoredQuestions": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "deliveryModes": {
+            "state": "needs-verification",
+            "value": [
+              "Test center (computer-based)"
+            ],
+            "evidenceIds": [
+              "EV-CCNA-13"
+            ],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Pearson VUE test center delivery is stated. Online proctored delivery is not stated in the reviewed sources."
+          },
+          "breakPolicy": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "sectionCount": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "durationMinutes": {
+            "state": "known",
+            "value": 120,
+            "evidenceIds": [
+              "EV-CCNA11-01",
+              "EV-CCNA11-14"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "languages": {
+            "state": "needs-verification",
+            "value": [
+              "English"
+            ],
+            "evidenceIds": [
+              "EV-CCNA11-10",
+              "EV-CCNA-11"
+            ],
+            "origin": "ai-extraction",
+            "verification": "conflict",
+            "note": "The v1.1 exam section lists English only; the general FAQ says English and Japanese without naming a version.",
+            "conflict": {
+              "note": "Version-specific section and general FAQ disagree on Japanese.",
+              "candidates": [
+                {
+                  "value": [
+                    "English"
+                  ],
+                  "state": "known",
+                  "evidenceId": "EV-CCNA11-10"
+                },
+                {
+                  "value": [
+                    "English",
+                    "Japanese"
+                  ],
+                  "state": "known",
+                  "evidenceId": "EV-CCNA-11"
+                }
+              ]
+            }
+          }
+        },
+        "domains": [
+          {
+            "id": "DOM-CCNA11-1",
+            "code": "1.0",
+            "name": "Network Fundamentals",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 20,
+              "evidenceIds": [
+                "EV-CCNA11-02"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA11-1-1",
+                "code": "1.1",
+                "title": "Explain the role and function of network components"
+              },
+              {
+                "id": "TOP-CCNA11-1-2",
+                "code": "1.2",
+                "title": "Describe characteristics of network topology architectures"
+              },
+              {
+                "id": "TOP-CCNA11-1-3",
+                "code": "1.3",
+                "title": "Compare physical interface and cabling types"
+              },
+              {
+                "id": "TOP-CCNA11-1-4",
+                "code": "1.4",
+                "title": "Identify interface and cable issues"
+              },
+              {
+                "id": "TOP-CCNA11-1-5",
+                "code": "1.5",
+                "title": "Compare TCP to UDP"
+              },
+              {
+                "id": "TOP-CCNA11-1-6",
+                "code": "1.6",
+                "title": "Configure and verify IPv4 addressing and subnetting"
+              },
+              {
+                "id": "TOP-CCNA11-1-7",
+                "code": "1.7",
+                "title": "Describe private IPv4 addressing"
+              },
+              {
+                "id": "TOP-CCNA11-1-8",
+                "code": "1.8",
+                "title": "Configure and verify IPv6 addressing and prefix"
+              },
+              {
+                "id": "TOP-CCNA11-1-9",
+                "code": "1.9",
+                "title": "Describe IPv6 address types"
+              },
+              {
+                "id": "TOP-CCNA11-1-10",
+                "code": "1.10",
+                "title": "Verify IP parameters for Client OS (Windows, Mac OS, Linux)"
+              },
+              {
+                "id": "TOP-CCNA11-1-11",
+                "code": "1.11",
+                "title": "Describe wireless principles"
+              },
+              {
+                "id": "TOP-CCNA11-1-12",
+                "code": "1.12",
+                "title": "Explain virtualization fundamentals"
+              },
+              {
+                "id": "TOP-CCNA11-1-13",
+                "code": "1.13",
+                "title": "Describe switching concepts"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA11-02"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 20,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-CCNA11-2",
+            "code": "2.0",
+            "name": "Network Access",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 20,
+              "evidenceIds": [
+                "EV-CCNA11-03"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA11-2-1",
+                "code": "2.1",
+                "title": "Configure and verify VLANs (normal range) spanning multiple switches"
+              },
+              {
+                "id": "TOP-CCNA11-2-2",
+                "code": "2.2",
+                "title": "Configure and verify interswitch connectivity"
+              },
+              {
+                "id": "TOP-CCNA11-2-3",
+                "code": "2.3",
+                "title": "Configure and verify Layer 2 discovery protocols"
+              },
+              {
+                "id": "TOP-CCNA11-2-4",
+                "code": "2.4",
+                "title": "Configure and verify (Layer 2/Layer 3) EtherChannel (LACP)"
+              },
+              {
+                "id": "TOP-CCNA11-2-5",
+                "code": "2.5",
+                "title": "Interpret basic operations of Rapid PVST+ Spanning Tree Protocol"
+              },
+              {
+                "id": "TOP-CCNA11-2-6",
+                "code": "2.6",
+                "title": "Describe Cisco Wireless Architectures and AP modes"
+              },
+              {
+                "id": "TOP-CCNA11-2-7",
+                "code": "2.7",
+                "title": "Describe physical infrastructure connections of WLAN components"
+              },
+              {
+                "id": "TOP-CCNA11-2-8",
+                "code": "2.8",
+                "title": "Describe network device management access"
+              },
+              {
+                "id": "TOP-CCNA11-2-9",
+                "code": "2.9",
+                "title": "Interpret the wireless LAN GUI configuration for client connectivity"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA11-03"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 20,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-CCNA11-3",
+            "code": "3.0",
+            "name": "IP Connectivity",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 25,
+              "evidenceIds": [
+                "EV-CCNA11-04"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA11-3-1",
+                "code": "3.1",
+                "title": "Interpret the components of routing table"
+              },
+              {
+                "id": "TOP-CCNA11-3-2",
+                "code": "3.2",
+                "title": "Determine how a router makes a forwarding decision by default"
+              },
+              {
+                "id": "TOP-CCNA11-3-3",
+                "code": "3.3",
+                "title": "Configure and verify IPv4 and IPv6 static routing"
+              },
+              {
+                "id": "TOP-CCNA11-3-4",
+                "code": "3.4",
+                "title": "Configure and verify single area OSPFv2"
+              },
+              {
+                "id": "TOP-CCNA11-3-5",
+                "code": "3.5",
+                "title": "Describe the purpose, functions, and concepts of first hop redundancy protocols"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA11-04"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 25,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-CCNA11-4",
+            "code": "4.0",
+            "name": "IP Services",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 10,
+              "evidenceIds": [
+                "EV-CCNA11-05"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA11-4-1",
+                "code": "4.1",
+                "title": "Configure and verify inside source NAT using static and pools"
+              },
+              {
+                "id": "TOP-CCNA11-4-2",
+                "code": "4.2",
+                "title": "Configure and verify NTP operating in a client and server mode"
+              },
+              {
+                "id": "TOP-CCNA11-4-3",
+                "code": "4.3",
+                "title": "Explain the role of DHCP and DNS within the network"
+              },
+              {
+                "id": "TOP-CCNA11-4-4",
+                "code": "4.4",
+                "title": "Explain the function of SNMP in network operations"
+              },
+              {
+                "id": "TOP-CCNA11-4-5",
+                "code": "4.5",
+                "title": "Describe the use of syslog features"
+              },
+              {
+                "id": "TOP-CCNA11-4-6",
+                "code": "4.6",
+                "title": "Configure and verify DHCP client and relay"
+              },
+              {
+                "id": "TOP-CCNA11-4-7",
+                "code": "4.7",
+                "title": "Explain the forwarding per-hop behavior (PHB) for QoS"
+              },
+              {
+                "id": "TOP-CCNA11-4-8",
+                "code": "4.8",
+                "title": "Configure network devices for remote access using SSH"
+              },
+              {
+                "id": "TOP-CCNA11-4-9",
+                "code": "4.9",
+                "title": "Describe the capabilities and functions of TFTP/FTP in the network"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA11-05"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 10,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-CCNA11-5",
+            "code": "5.0",
+            "name": "Security Fundamentals",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 15,
+              "evidenceIds": [
+                "EV-CCNA11-06"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA11-5-1",
+                "code": "5.1",
+                "title": "Define key security concepts"
+              },
+              {
+                "id": "TOP-CCNA11-5-2",
+                "code": "5.2",
+                "title": "Describe security program elements"
+              },
+              {
+                "id": "TOP-CCNA11-5-3",
+                "code": "5.3",
+                "title": "Configure and verify device access control using local passwords"
+              },
+              {
+                "id": "TOP-CCNA11-5-4",
+                "code": "5.4",
+                "title": "Describe security password policy elements"
+              },
+              {
+                "id": "TOP-CCNA11-5-5",
+                "code": "5.5",
+                "title": "Describe IPsec remote access and site-to-site VPNs"
+              },
+              {
+                "id": "TOP-CCNA11-5-6",
+                "code": "5.6",
+                "title": "Configure and verify access control lists"
+              },
+              {
+                "id": "TOP-CCNA11-5-7",
+                "code": "5.7",
+                "title": "Configure and verify Layer 2 security features"
+              },
+              {
+                "id": "TOP-CCNA11-5-8",
+                "code": "5.8",
+                "title": "Compare authentication, authorization, and accounting concepts"
+              },
+              {
+                "id": "TOP-CCNA11-5-9",
+                "code": "5.9",
+                "title": "Describe wireless security protocols (WPA, WPA2, and WPA3)"
+              },
+              {
+                "id": "TOP-CCNA11-5-10",
+                "code": "5.10",
+                "title": "Configure and verify WLAN within the GUI using WPA2 PSK"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA11-06"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 15,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          },
+          {
+            "id": "DOM-CCNA11-6",
+            "code": "6.0",
+            "name": "Automation and Programmability",
+            "description": {
+              "state": "not-applicable",
+              "value": null,
+              "evidenceIds": [],
+              "origin": "ai-extraction",
+              "verification": "source-matched",
+              "note": "Cisco’s exam topics list numbered sub-topics only; no separate domain description is given."
+            },
+            "weight": {
+              "state": "known",
+              "value": 10,
+              "evidenceIds": [
+                "EV-CCNA11-07"
+              ],
+              "origin": "ai-extraction",
+              "verification": "source-matched"
+            },
+            "topics": [
+              {
+                "id": "TOP-CCNA11-6-1",
+                "code": "6.1",
+                "title": "Explain how automation impacts network management"
+              },
+              {
+                "id": "TOP-CCNA11-6-2",
+                "code": "6.2",
+                "title": "Compare traditional networks with controller-based networking"
+              },
+              {
+                "id": "TOP-CCNA11-6-3",
+                "code": "6.3",
+                "title": "Describe controller-based, software defined architecture"
+              },
+              {
+                "id": "TOP-CCNA11-6-4",
+                "code": "6.4",
+                "title": "Explain AI (generative and predictive) and machine learning in network operations"
+              },
+              {
+                "id": "TOP-CCNA11-6-5",
+                "code": "6.5",
+                "title": "Describe characteristics of REST-based APIs"
+              },
+              {
+                "id": "TOP-CCNA11-6-6",
+                "code": "6.6",
+                "title": "Recognize the capabilities of configuration management mechanisms such as Ansible and Terraform"
+              },
+              {
+                "id": "TOP-CCNA11-6-7",
+                "code": "6.7",
+                "title": "Recognize components of JSON-encoded data"
+              }
+            ],
+            "topicsEvidenceIds": [
+              "EV-CCNA11-07"
+            ],
+            "recommendedMockQuestionCount": {
+              "state": "known",
+              "value": 10,
+              "evidenceIds": [],
+              "origin": "derived",
+              "verification": "unverified",
+              "note": "Platform recommendation: domain weight × a 100-question mock (Cisco does not state a question count). Not an official figure."
+            }
+          }
+        ],
+        "domainsEvidenceIds": [
+          "EV-CCNA11-02",
+          "EV-CCNA11-03",
+          "EV-CCNA11-04",
+          "EV-CCNA11-05",
+          "EV-CCNA11-06",
+          "EV-CCNA11-07"
+        ],
+        "rules": {
+          "questionFormats": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Question formats are listed for v2.0 only on the CCNA exams page; not stated for v1.1 in the reviewed sources."
+          },
+          "approachMix": {
+            "state": "not-applicable",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "Not applicable to this exam: Cisco does not define delivery approaches."
+          },
+          "navigationRules": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Whether candidates can return to earlier questions is not stated in the reviewed official sources."
+          },
+          "scoringMethod": {
+            "state": "known",
+            "value": "Pass/fail; results available online within 48 hours.",
+            "evidenceIds": [
+              "EV-CCNA-12",
+              "EV-CCNA-11"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          },
+          "passingScore": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "breakRestrictions": {
+            "state": "unknown",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not stated in the reviewed official sources."
+          },
+          "sectionRestrictions": {
+            "state": "known",
+            "value": "Topics are general guidelines; other related topics may also appear on any delivery of the exam.",
+            "evidenceIds": [
+              "EV-CCNA11-08"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched"
+          }
+        },
+        "verification": {
+          "reviewer": null,
+          "verifiedAt": null,
+          "publishedAt": null,
+          "rejectedReason": null,
+          "decisions": []
+        },
+        "history": [
+          {
+            "id": "CH-CCNA11-01",
+            "at": "2026-12-22T09:40",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "created",
+            "note": "Created by discovery job JOB-0002 as the current CCNA version."
+          },
+          {
+            "id": "CH-CCNA11-02",
+            "at": "2026-12-22T09:55",
+            "actor": "AI Blueprint Discovery (simulated)",
+            "kind": "ai-research",
+            "note": "Exam topics PDF and CCNA exams page read. Language conflict flagged."
+          },
+          {
+            "id": "CH-CCNA11-03",
+            "at": "2026-12-22T09:58",
+            "actor": "Platform Admin (demo)",
+            "kind": "status-changed",
+            "from": "AI Research Completed",
+            "to": "Needs Review"
+          }
+        ]
+      }
+    ]
+  }
+]

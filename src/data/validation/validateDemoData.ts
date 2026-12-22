@@ -5,6 +5,8 @@
 import { SEED_COLLECTIONS, SEED_KEYS, type SeedKey } from '@/data/seed';
 import { MemoryPersistenceAdapter, RepositoryError, type SeedSource } from '@/data/repositories';
 import { dataset, initializeDemoData, repositories, resetDemoData } from '@/services/dataInitialization';
+import { findQuestionContent, vendorSelectableVersions, versionIssues } from '@/services/blueprints/validation';
+import type { BlueprintsSeed, BlueprintSourcesSeed, BlueprintDiscoveryJobsSeed, CertificationsSeed } from '@/types/certifications';
 
 type Mod = Record<string, unknown>;
 export type ValidationInput = {
@@ -194,6 +196,28 @@ export async function runDemoDataValidation(input: ValidationInput): Promise<Che
     if (domain.corporate?.PRODUCTS !== undefined && domain.corporate.PRODUCTS !== domain.marketplace?.PRODUCTS) fail('corporate and marketplace hold different product lists');
     return `${Object.keys(domain).length} modules compared`;
   });
+
+  /* 9 · certification blueprints (Blueprint Milestone 1) */
+  {
+    const bps = (seedValues.get('certifications/blueprints') ?? []) as BlueprintsSeed;
+    const ev = (seedValues.get('certifications/blueprint-sources') ?? []) as BlueprintSourcesSeed;
+    const certs = (seedValues.get('certifications/certifications') ?? []) as CertificationsSeed;
+    const jobs = (seedValues.get('certifications/blueprint-discovery-jobs') ?? []) as BlueprintDiscoveryJobsSeed;
+    const versions = bps.flatMap((b) => b.versions);
+    const qc = findQuestionContent(bps);
+    check('Blueprints', 'no exam questions, options or answer keys in blueprints', qc.length === 0, qc.slice(0, 5).join(', ') || `${versions.length} versions checked`);
+    const errs = versions.flatMap((v) => versionIssues(v, ev).filter((i) => i.severity === 'error').map((i) => `${v.id}: ${i.message}`));
+    check('Blueprints', 'every known value cites existing official evidence; numbers valid; weights total 100%', errs.length === 0, errs.slice(0, 5).join(' | ') || undefined);
+    const ids = new Set(versions.map((v) => v.id));
+    check('Blueprints', 'version ids unique', ids.size === versions.length);
+    const badEv = ev.filter((e) => !/^https:\/\//.test(e.url) || !e.reference || !e.statement || !e.extractedAt);
+    check('Blueprints', 'evidence has an https URL, reference, statement and extraction date', badEv.length === 0, badEv.map((e) => e.id).join(', ') || `${ev.length} statements`);
+    const certIds = new Set(certs.map((c) => c.id));
+    const orphan = [...bps.filter((b) => !certIds.has(b.certificationId)).map((b) => b.id), ...jobs.filter((j) => j.certificationId && !certIds.has(j.certificationId)).map((j) => j.id), ...jobs.filter((j) => j.resultVersionId && !ids.has(j.resultVersionId)).map((j) => j.id)];
+    check('Blueprints', 'blueprints and jobs reference catalogue records and versions', orphan.length === 0, orphan.join(', ') || undefined);
+    const sel = vendorSelectableVersions(bps);
+    check('Blueprints', 'only Published versions are vendor-selectable', sel.every((v) => v.status === 'Published'), `${sel.length} selectable in the seed`);
+  }
 
   return out;
 }

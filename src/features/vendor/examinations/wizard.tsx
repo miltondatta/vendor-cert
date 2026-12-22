@@ -10,6 +10,7 @@ import { DiffTag, QBadge, QuestionView, TypeTag } from '@/features/vendor/questi
 import { EXAM_TYPES, ecur, examType, sec, type Config, type Exam, type ExamType, type Item, type Section } from '@/data/domain/vendorExaminations';
 import { EditorFrame, PROTO_E, STEPS, TAX_SUBJ, eligible, fmtMin, poolByDiff, poolCandidates, subjectHit, totals, useEm, verOf, versionOk, vtext } from '@/features/vendor/examinations/kit';
 import { useCreateExam } from '@/features/vendor/examinations/home';
+import { CreationPathChoice, type CreationPath } from '@/features/vendor/examinations/standard';
 
 const DIFFS: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 const LANGS = ['English', 'French', 'Spanish', 'German', 'Arabic', 'Hindi', 'Japanese'].map((l) => ({ value: l, label: l }));
@@ -24,14 +25,22 @@ export const Opt = ({ title, desc, children }: { title: string; desc: string; ch
 
 /* ======================= 4 · Introduction ======================= */
 export function WizardIntro() {
-  const { can, go } = useEm();
+  const { can, go, route } = useEm();
   const create = useCreateExam();
   const [type, setType] = useState<ExamType>('section');
   const [name, setName] = useState('');
+  const [path, setPath] = useState<CreationPath>(route.filter?.path === 'standard' ? 'standard' : 'custom');
   if (!can.create) return null;
   return (
     <div>
       <PageHead back={{ label: 'Examinations', onClick: () => go({ page: 'em', view: 'home' }) }} title="Create examination" description="Build a mock certification examination from approved questions. The wizard saves a draft as you go, and nothing is published until it has been validated, reviewed and approved." />
+      <section aria-labelledby="wi-path" className="mb-5"><h2 id="wi-path" className="mb-2 text-h3 font-semibold">How do you want to create it?</h2><CreationPathChoice value={path} onChange={setPath} /></section>
+      {path === 'standard' ? (
+        <Panel title="Standard Certification">
+          <p className="text-[14px] text-ink-2">Pick a certification from the platform catalogue, review its published blueprint, and choose a full-length mock, a short practice examination or domain-based practice. The draft opens in this same wizard with the blueprint’s structure filled in and no questions selected.</p>
+          <div className="mt-4 flex flex-wrap gap-2"><Button rightIcon="arrow-right" onClick={() => go({ page: 'em', view: 'standard' })}>Browse certification catalogue</Button><Button variant="ghost" onClick={() => setPath('custom')}>Configure manually instead</Button></div>
+        </Panel>
+      ) : (
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Panel title="How it works">
           <ol className="grid gap-3 sm:grid-cols-2">{STEPS.map((s, i) => <li key={s.id} className="flex gap-3 rounded-control border border-line p-3">
@@ -49,6 +58,7 @@ export function WizardIntro() {
           <Button className="mt-2 w-full" variant="ghost" onClick={() => go({ page: 'em', view: 'templates' })}>Use a template instead</Button>
         </Panel>
       </div>
+      )}
     </div>
   );
 }

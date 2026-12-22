@@ -24,6 +24,7 @@ import { FinanceHome, RefundsPage, TransactionPage, TransactionsPage } from '@/f
 import { CommissionHome, RulePage, RulesPage, SimulationPage } from '@/features/admin/finance/commission';
 import { AccountPage, AccountsPage, PayoutListPage, PayoutPage, PayoutsHome } from '@/features/admin/finance/payouts';
 import { CommissionReport, PayoutReport, ReportsHome, RevenueReport, VendorEarningsReport } from '@/features/admin/finance/reports';
+import { BlueprintModule, BlueprintProvider } from '@/features/admin/blueprints/BlueprintModule';
 import { AuditLogs, GeneralSettings, NotificationSettings, PaymentSettings, PricingSettings, SecuritySettings } from '@/features/admin/finance/settings';
 
 const U = 'USR-10004', O = 'ORG-2004';
@@ -96,14 +97,33 @@ const JUMP_PREV: { g: string; label: string; r: AdminRoute }[] = [
   { g: 'M4 · Platform Administration', label: '14 · Org details', r: { name: 'org', id: O, tab: 'overview' } },
   { g: 'M4 · Platform Administration', label: '19 · Create organization wizard', r: { name: 'org-new' } },
 ];
-const JUMP = [...JUMP_M6, ...JUMP_PREV];
-const GROUPS = [F, C, P, R, S, 'M5 · Platform Operations', 'M4 · Platform Administration'];
+const B = 'Blueprints · Catalogue & discovery';
+const JUMP_BP: { g: string; label: string; r: AdminRoute }[] = [
+  { g: B, label: 'B1 · Certification catalogue', r: X('bp-catalog') },
+  { g: B, label: 'B2 · Certification details (PMP)', r: X('bp-catalog', 'cert', { id: 'CERT-PMP' }) },
+  { g: B, label: 'B3 · PMP 2026 blueprint (needs review)', r: X('bp-catalog', 'version', { id: 'BPV-PMP-2026' }) },
+  { g: B, label: 'B3b · PMP 2026 domains', r: X('bp-catalog', 'version', { id: 'BPV-PMP-2026', tab: 'domains' }) },
+  { g: B, label: 'B3c · PMP 2026 evidence review', r: X('bp-catalog', 'version', { id: 'BPV-PMP-2026', tab: 'evidence' }) },
+  { g: B, label: 'B3d · PMP 2021 → 2026 comparison', r: X('bp-catalog', 'version', { id: 'BPV-PMP-2026', tab: 'compare' }) },
+  { g: B, label: 'B4 · CCNA v2.0 draft (AI research completed)', r: X('bp-catalog', 'version', { id: 'BPV-CCNA-20' }) },
+  { g: B, label: 'B5 · Blueprint discovery', r: X('bp-discovery') },
+  { g: B, label: 'B6 · New research request', r: X('bp-discovery', 'new') },
+  { g: B, label: 'B7 · Research job (PMP, approved)', r: X('bp-discovery', 'job', { id: 'JOB-0001' }) },
+  { g: B, label: 'B7b · Research job (CCNA, awaiting approval)', r: X('bp-discovery', 'job', { id: 'JOB-0002' }) },
+  { g: B, label: 'B7c · Queued research job (AWS)', r: X('bp-discovery', 'job', { id: 'JOB-0003' }) },
+];
+const JUMP = [...JUMP_BP, ...JUMP_M6, ...JUMP_PREV];
+const GROUPS = [B, F, C, P, R, S, 'M5 · Platform Operations', 'M4 · Platform Administration'];
 const NAV_M6: NavGroup[] = [
   NAV[0],
   { id: 'ops', label: 'Platform Operations', items: [
     { id: 'verify', label: 'Vendor Verification', icon: 'clipboard', badge: 4 },
     { id: 'taxonomy', label: 'Industry & Taxonomy', icon: 'tags' },
     { id: 'moderation', label: 'Content Moderation', icon: 'flag' },
+  ] },
+  { id: 'blueprints', label: 'Certification Blueprints', items: [
+    { id: 'bp-catalog', label: 'Certification Catalogue', icon: 'award' },
+    { id: 'bp-discovery', label: 'Blueprint Discovery', icon: 'sparkle' },
   ] },
   { id: 'finance', label: 'Finance', items: [
     { id: 'fin-home', label: 'Finance Dashboard', icon: 'chart' },
@@ -127,9 +147,9 @@ const NOTIFS_M6: Notif[] = [
   { id: 23, icon: 'percent', tone: 'text-info', title: 'CR-008 overlaps CR-007 for Engineering mock exams', time: 'Yesterday', unread: true },
   ...ADMIN_NOTIFS.slice(0, 2),
 ];
-const SECTION_LABEL: Record<string, string> = { verify: 'Vendor Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Vendor Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
-const VIEW_LABEL: Record<string, string> = { list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Vendor accounts', revenue: 'Revenue report', vendors: 'Vendor earnings report', commission: 'Commission report', payouts: 'Payout report' };
-const GROUP_OF = (s: string) => (s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
+const SECTION_LABEL: Record<string, string> = { 'bp-catalog': 'Certification Catalogue', 'bp-discovery': 'Blueprint Discovery', verify: 'Vendor Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Vendor Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
+const VIEW_LABEL: Record<string, string> = { new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Vendor accounts', revenue: 'Revenue report', vendors: 'Vendor earnings report', commission: 'Commission report', payouts: 'Payout report' };
+const GROUP_OF = (s: string) => (s.startsWith('bp-') ? 'Certification Blueprints' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
 const keyOf = (r: AdminRoute) => JSON.stringify(r);
 let seq = 0;
 
@@ -209,7 +229,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
     if (x.name !== 'ext') return { title: '', crumbs: [] };
     const Sx = SECTION_LABEL[x.section] ?? x.section;
     const home = { label: Sx, onClick: () => go({ name: 'ext', section: x.section, view: 'home' }) };
-    const detail: Record<string, [string, string, string]> = { app: ['Applications', 'verify', 'list'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Vendor accounts', 'fin-payouts', 'accounts'] };
+    const detail: Record<string, [string, string, string]> = { cert: ['Certification Catalogue', 'bp-catalog', 'home'], version: ['Certification Catalogue', 'bp-catalog', 'home'], job: ['Blueprint Discovery', 'bp-discovery', 'home'], app: ['Applications', 'verify', 'list'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Vendor accounts', 'fin-payouts', 'accounts'] };
     const d = x.view ? detail[x.view] : undefined;
     const leaf = d ? x.id ?? x.view! : x.view && x.view !== 'home' ? VIEW_LABEL[x.view] : undefined;
     const mid = d && d[1] === x.section && d[0] !== Sx ? [{ label: d[0], onClick: () => go({ name: 'ext', section: d[1], view: d[2] }) }] : [];
@@ -221,6 +241,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
     <AdminCtx.Provider value={ctx}>
     <OpsCtx.Provider value={ops}>
     <FinCtx.Provider value={fin}>
+    <BlueprintProvider>
       <div ref={top} className={cx('flex w-full flex-col overflow-hidden bg-app text-ink', embed ? 'min-h-0 flex-1' : 'h-screen min-h-[600px]')} style={{ fontFamily: 'var(--font-body)' }}>
         {(() => { const bar = (<>
             {!embed && <><span className="inline-flex items-center gap-1.5 font-semibold"><Icon name="shield" size={13} /><span className="hidden sm:inline">VCS Platform Admin prototype</span><span className="sm:hidden">Prototype</span></span>
@@ -246,6 +267,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
             {r.name === 'orgs' && <OrgsPage filter={r.filter} />}
             {r.name === 'org' && <OrgDetailPage id={r.id} tab={r.tab} dialog={r.dialog} />}
             {r.name === 'org-new' && <CreateOrgPage step={r.step} />}
+            {r.name === 'ext' && r.section.startsWith('bp-') && <BlueprintModule section={r.section} view={v} />}
             {r.name === 'ext' && r.section === 'verify' && (r.view === 'list' ? <VerifyListPage /> : r.view === 'app' ? <AppDetailPage /> : <VerifyDashboard />)}
             {r.name === 'ext' && r.section === 'taxonomy' && ({ industries: <IndustriesPage />, categories: <CategoriesPage />, subcategories: <SubcategoriesPage />, domains: <DomainsPage />, explorer: <ExplorerPage />, history: <TaxHistoryPage /> }[v] ?? <TaxonomyHome />)}
             {r.name === 'ext' && r.section === 'moderation' && ({ queue: <QueuePage />, case: <CasePage />, reports: <ReportsPage />, history: <ModHistoryPage /> }[v] ?? <ModerationHome />)}
@@ -264,6 +286,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
         </AdminShell>
         <ToastViewport toasts={toasts.slice(-3)} dismiss={dismiss} />
       </div>
+    </BlueprintProvider>
     </FinCtx.Provider>
     </OpsCtx.Provider>
     </AdminCtx.Provider>

@@ -8,8 +8,9 @@ import { KpiTile, SortTh, Timeline, cmp, type Sort } from '@/features/admin/oper
 import { OrgSwitcherV, PageHead, Panel, SampleTag, VLoadError, fmtDT, useLoading } from '@/features/vendor/organization/kit';
 import { taxName } from '@/data/domain/vendorIdentity';
 import { qtype } from '@/data/domain/vendorQuestions';
-import { TODAY, EVAL_METHODS, EXAM_TYPES, ecur, elive, evalMethod, examType, newConfig, pname, type EStatus, type Exam, type ExamType } from '@/data/domain/vendorExaminations';
+import { TODAY, EVAL_METHODS, EXAM_TYPES, ecur, elive, evalMethod, examType, newConfig, pname, certificationOf, type Config, type EStatus, type Exam, type ExamType } from '@/data/domain/vendorExaminations';
 import { EBadge, EVer, ETypeTag, EmTabs, EM_TABS, Disclaimer, GuardBtn, PROTO_E, blocking, fmtD, fmtMin, taxLine, totals, useEm, validate, verOf, vtext } from '@/features/vendor/examinations/kit';
+import { CertCell, CertificationSummary, mockFormatOf } from '@/features/vendor/examinations/certMeta';
 import { examProductId, invitePath, inviteUrl } from '@/services/examAccess';
 
 export const fsel = cx('h-10 max-w-full min-w-0 rounded-control border border-line bg-surface px-2 text-[14px] cursor-pointer', focusRing);
@@ -19,19 +20,27 @@ export function FSel({ label, value, onChange, options, all }: { label: string; 
 const uniq = <T,>(xs: T[]) => [...new Set(xs)];
 export const ACT_ICON: Record<string, { icon: IconName; tone: 'brand' | 'success' | 'warning' | 'error' | 'info' | 'neutral' }> = { created: { icon: 'plus', tone: 'brand' }, questions: { icon: 'list', tone: 'info' }, evaluation: { icon: 'sliders', tone: 'neutral' }, submitted: { icon: 'eye', tone: 'info' }, approved: { icon: 'check-circle', tone: 'success' }, published: { icon: 'badge-check', tone: 'brand' }, version: { icon: 'layers', tone: 'neutral' }, changes: { icon: 'refresh', tone: 'warning' }, rejected: { icon: 'x-circle', tone: 'error' }, archived: { icon: 'inbox', tone: 'neutral' } };
 
-/** New draft examination (wizard start, templates). */
-export function useCreateExam() {
+/** Adds a new draft examination with the given Config and opens it in the wizard (custom wizard start, templates, standard certification). */
+export function useInsertExam() {
   const { setExams, allExams, meId, org, go, toast, logE } = useEm();
-  return (type: ExamType, name = '', extra: Partial<ReturnType<typeof newConfig>['basic']> = {}) => {
+  return (c: Config, opts: { step?: string; summary?: string; note?: string } = {}) => {
     const prefix = org.id === 'ORG-2003' ? 'EX-AT-' : 'EX-NW-';
     const n = Math.max(...allExams.filter((x) => x.id.startsWith(prefix)).map((x) => Number(x.id.slice(-2)) || 0), 0) + 1;
     const id = `${prefix}${String(n).padStart(2, '0')}`;
-    const c = newConfig(type, { name, industry: org.industry ?? 'it', category: org.category ?? '', ...extra });
-    const e: Exam = { id, orgId: org.id, status: 'Draft', authorId: meId, created: TODAY, updated: TODAY, versions: [{ v: 1, status: 'Draft', authorId: meId, created: TODAY, summary: 'Initial version', cfg: c }], review: [], products: [] };
+    const e: Exam = { id, orgId: org.id, status: 'Draft', authorId: meId, created: TODAY, updated: TODAY, versions: [{ v: 1, status: 'Draft', authorId: meId, created: TODAY, summary: opts.summary ?? 'Initial version', cfg: c }], review: [], products: [] };
     setExams((xs) => [e, ...xs]);
-    logE({ kind: 'created', text: `created ${id} ${name || 'Untitled examination'}`, ref: id });
-    toast({ tone: 'success', title: `Draft ${id} created`, body: PROTO_E });
-    go({ page: 'em', view: 'edit', id, filter: { step: 'basic' } });
+    logE({ kind: 'created', text: `created ${id} ${c.basic.name || 'Untitled examination'}`, ref: id });
+    toast({ tone: 'success', title: `Draft ${id} created`, body: opts.note ? `${opts.note} ${PROTO_E}` : PROTO_E });
+    go({ page: 'em', view: 'edit', id, filter: { step: opts.step ?? 'basic' } });
+    return id;
+  };
+}
+/** New Custom Certification draft (manual wizard start, templates). */
+export function useCreateExam() {
+  const { org } = useEm();
+  const insert = useInsertExam();
+  return (type: ExamType, name = '', extra: Partial<ReturnType<typeof newConfig>['basic']> = {}) => {
+    insert(newConfig(type, { name, industry: org.industry ?? 'it', category: org.category ?? '', ...extra }));
   };
 }
 
@@ -116,7 +125,7 @@ export function ExamDashboard() {
 
 /* ======================= 2 · All examinations ======================= */
 type K = 'id' | 'name' | 'type' | 'q' | 'dur' | 'status' | 'updated';
-const COLS = [['industry', 'Industry'], ['category', 'Category'], ['domain', 'Certification domain'], ['type', 'Exam type'], ['questions', 'Questions'], ['duration', 'Duration'], ['version', 'Version'], ['updated', 'Updated']] as const;
+const COLS = [['cert', 'Certification'], ['format', 'Mock format'], ['industry', 'Industry'], ['category', 'Category'], ['domain', 'Certification domain'], ['type', 'Exam type'], ['questions', 'Questions'], ['duration', 'Duration'], ['version', 'Version'], ['updated', 'Updated']] as const;
 export function ExamList() {
   const { exams, route, go, can, dataMode, toast, setStatus, questions, logE, org, setExams, allExams, meId } = useEm();
   const f = route.filter ?? {};
@@ -129,7 +138,7 @@ export function ExamList() {
   };
   const loading = useLoading('em-list');
   const [q, setQ] = useState(f.q ?? '');
-  const [fl, setFl] = useState({ industry: f.industry ?? '', category: f.category ?? '', domain: f.domain ?? '', type: f.type ?? '', difficulty: f.difficulty ?? '', status: f.status ?? '', published: f.published ?? '' });
+  const [fl, setFl] = useState({ industry: f.industry ?? '', category: f.category ?? '', domain: f.domain ?? '', type: f.type ?? '', difficulty: f.difficulty ?? '', status: f.status ?? '', published: f.published ?? '', creation: f.creation ?? '' });
   const [sort, setSort] = useState<Sort<K>>({ k: 'updated', d: -1 });
   const [page, setPage] = useState(1); const [size, setSize] = useState(10);
   const [sel, setSel] = useState<string[]>(route.select ?? []);
@@ -138,7 +147,7 @@ export function ExamList() {
   const C = (e: Exam) => ecur(e).cfg;
   const rows = useMemo(() => exams.filter((e) => { const b = C(e).basic; const st = fl.status === 'Draft' ? ['Draft', 'Changes Requested'].includes(e.status) : !fl.status || e.status === fl.status;
     const pub = elive(e)?.published; const pubOk = !fl.published || (fl.published === 'none' ? !pub : !!pub && (fl.published === '90' ? pub >= '2026-09-19' : pub >= '2026-01-01'));
-    return (!q || `${e.id} ${b.name} ${b.code}`.toLowerCase().includes(q.toLowerCase())) && (!fl.industry || b.industry === fl.industry) && (!fl.category || b.category === fl.category) && (!fl.domain || b.domain === fl.domain) && (!fl.type || b.type === fl.type) && (!fl.difficulty || b.difficulty === fl.difficulty) && st && pubOk; })
+    const cm = certificationOf(C(e)); return (!q || `${e.id} ${b.name} ${b.code} ${cm.officialBlueprintSnapshot?.certificationName ?? ''}`.toLowerCase().includes(q.toLowerCase())) && (!fl.creation || cm.creationMode === fl.creation) && (!fl.industry || b.industry === fl.industry) && (!fl.category || b.category === fl.category) && (!fl.domain || b.domain === fl.domain) && (!fl.type || b.type === fl.type) && (!fl.difficulty || b.difficulty === fl.difficulty) && st && pubOk; })
     .sort(cmp<Exam>((e) => ({ id: e.id, name: C(e).basic.name, type: C(e).basic.type, q: totals(C(e)).questions, dur: C(e).rules.duration, status: e.status, updated: e.updated }[sort.k]), sort.d)), [exams, q, fl, sort]);
   const shown = rows.slice((page - 1) * size, page * size);
   const selected = exams.filter((e) => sel.includes(e.id));
@@ -156,6 +165,7 @@ export function ExamList() {
       <EmTabs tabs={EM_TABS.map((t) => (t.value === 'list' ? { ...t, count: exams.length } : t))} value="list" />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <SearchField value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search by exam name, code or ID" className="w-full sm:w-72" />
+        <FSel label="Creation" value={fl.creation} onChange={(v) => setF('creation', v)} all="Standard & Custom" options={[{ value: 'standard', label: 'Standard Certification' }, { value: 'custom', label: 'Custom Certification' }]} />
         <FSel label="Industry" value={fl.industry} onChange={(v) => { setF('industry', v); setF('category', ''); }} all="All industries" options={opt(exams.map((e) => C(e).basic.industry))} />
         <FSel label="Category" value={fl.category} onChange={(v) => setF('category', v)} all="All categories" options={opt(exams.filter((e) => !fl.industry || C(e).basic.industry === fl.industry).map((e) => C(e).basic.category))} />
         <FSel label="Certification domain" value={fl.domain} onChange={(v) => setF('domain', v)} all="All domains" options={opt(exams.map((e) => C(e).basic.domain))} />
@@ -165,7 +175,7 @@ export function ExamList() {
         <FSel label="Published date" value={fl.published} onChange={(v) => setF('published', v)} all="Any published date" options={[{ value: '90', label: 'Published in last 90 days' }, { value: 'year', label: 'Published in 2026' }, { value: 'none', label: 'Never published' }]} />
         <Menu width="w-56" trigger={({ toggle, open }) => <Button variant="outline" leftIcon="sliders" onClick={toggle} aria-expanded={open}>Columns</Button>}
           items={COLS.map(([c, l]) => ({ label: l, checked: vis(c), onSelect: () => setHidden((h) => (h.includes(c) ? h.filter((x) => x !== c) : [...h, c])) }))} />
-        {anyF && <Button variant="ghost" onClick={() => { setQ(''); setFl({ industry: '', category: '', domain: '', type: '', difficulty: '', status: '', published: '' }); }}>Clear filters</Button>}
+        {anyF && <Button variant="ghost" onClick={() => { setQ(''); setFl({ industry: '', category: '', domain: '', type: '', difficulty: '', status: '', published: '', creation: '' }); }}>Clear filters</Button>}
       </div>
       {sel.length > 0 && (
         <div role="region" aria-label="Bulk actions" className="mb-3 flex flex-wrap items-center gap-2 rounded-control border border-brand-200 bg-brand-50 px-3 py-2 text-[14px]">
@@ -177,12 +187,13 @@ export function ExamList() {
           <span className="w-full text-[12px] text-ink-2 md:ms-auto md:w-auto">Bulk actions never change the content of a published version.</span>
         </div>)}
       <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
-        {loading ? <TableSkeleton rows={8} cols={7} /> : !rows.length ? (exams.length ? <NoResults q={q} filtered={!!anyF} onClear={() => { setQ(''); setFl({ industry: '', category: '', domain: '', type: '', difficulty: '', status: '', published: '' }); }} /> : <EmptyState icon="clipboard" title="No examinations yet" body="Create your first examination from approved questions." action={can.create ? <Button leftIcon="plus" onClick={() => go({ page: 'em', view: 'new' })}>Create examination</Button> : undefined} />) : (
+        {loading ? <TableSkeleton rows={8} cols={7} /> : !rows.length ? (exams.length ? <NoResults q={q} filtered={!!anyF} onClear={() => { setQ(''); setFl({ industry: '', category: '', domain: '', type: '', difficulty: '', status: '', published: '', creation: '' }); }} /> : <EmptyState icon="clipboard" title="No examinations yet" body="Create your first examination from approved questions." action={can.create ? <Button leftIcon="plus" onClick={() => go({ page: 'em', view: 'new' })}>Create examination</Button> : undefined} />) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1080px] text-start text-[14px]">
+            <table className="w-full min-w-[1320px] text-start text-[14px]">
               <thead className="bg-surface-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3"><tr>
                 <th className="w-10 px-3 py-2.5"><Checkbox checked={shown.length > 0 && shown.every((e) => sel.includes(e.id))} indeterminate={shown.some((e) => sel.includes(e.id)) && !shown.every((e) => sel.includes(e.id))} onChange={(v) => setSel(v ? uniq([...sel, ...shown.map((e) => e.id)]) : sel.filter((x) => !shown.some((e) => e.id === x)))} label={<span className="sr-only">Select all on page</span>} /></th>
                 <SortTh k="id" label="Exam ID" sort={sort} setSort={setSort} /><SortTh k="name" label="Examination name" sort={sort} setSort={setSort} />
+                {vis('cert') && <SortTh label="Certification" sort={sort} setSort={setSort} />}{vis('format') && <SortTh label="Mock format" sort={sort} setSort={setSort} />}
                 {vis('industry') && <SortTh label="Industry" sort={sort} setSort={setSort} />}{vis('category') && <SortTh label="Category" sort={sort} setSort={setSort} />}{vis('domain') && <SortTh label="Domain" sort={sort} setSort={setSort} />}
                 {vis('type') && <SortTh k="type" label="Type" sort={sort} setSort={setSort} />}{vis('questions') && <SortTh k="q" label="Questions" sort={sort} setSort={setSort} className="text-end" />}{vis('duration') && <SortTh k="dur" label="Duration" sort={sort} setSort={setSort} />}
                 {vis('version') && <SortTh label="Version" sort={sort} setSort={setSort} />}<SortTh k="status" label="Status" sort={sort} setSort={setSort} />{vis('updated') && <SortTh k="updated" label="Updated" sort={sort} setSort={setSort} />}
@@ -192,6 +203,8 @@ export function ExamList() {
                   <td className="px-3 py-3"><Checkbox checked={sel.includes(e.id)} onChange={(v) => setSel((s) => (v ? [...s, e.id] : s.filter((x) => x !== e.id)))} label={<span className="sr-only">Select {c.basic.name}</span>} /></td>
                   <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px] text-ink-3">{e.id}</td>
                   <td className="max-w-[300px] px-3 py-3"><button onClick={() => go({ page: 'em', view: 'exam', id: e.id })} className={cx('text-start font-medium hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{c.basic.name || 'Untitled examination'}</button><span className="block font-mono text-[11px] text-ink-3">{c.basic.code || 'No code'}</span></td>
+                  {vis('cert') && <td className="px-3 py-3"><CertCell c={c} /></td>}
+                  {vis('format') && <td className="px-3 py-3 text-[13px] text-ink-2">{mockFormatOf(c) ?? <span className="text-ink-3">—</span>}</td>}
                   {vis('industry') && <td className="px-3 py-3 text-[13px] text-ink-2">{taxName(c.basic.industry || null)}</td>}
                   {vis('category') && <td className="px-3 py-3 text-[13px] text-ink-2">{taxName(c.basic.category || null)}</td>}
                   {vis('domain') && <td className="px-3 py-3 text-[13px] text-ink-2">{c.basic.domain ? taxName(c.basic.domain) : <span className="text-ink-3">—</span>}</td>}
@@ -286,6 +299,7 @@ export function ExamDetails({ id }: { id?: string }) {
             <DL rows={[['Exam ID', <span className="font-mono">{e.id}</span>], ['Exam code', c.basic.code || '—'], ['Organization', org.name], ['Industry & category', taxLine(c)], ['Certification domain', c.basic.domain ? taxName(c.basic.domain) : '—'], ['Exam type', examType(c.basic.type).label], ['Language', c.basic.lang], ['Difficulty', c.basic.difficulty], ['Total questions', `${t.questions}${t.random ? ' (drawn per attempt)' : ''}`], ['Total marks', t.marks], ['Duration', c.rules.duration ? fmtMin(c.rules.duration) : 'Not set'], ['Passing score', `${c.evaluation.method === 'scaled' ? `${c.evaluation.scalePass} on ${c.evaluation.scaleMin}–${c.evaluation.scaleMax}` : `${c.evaluation.passPct}%`} · ${evalMethod(c.evaluation.method).label}`], ['Current version', `v${v.v} · ${v.status}`], ['Status', <EBadge s={e.status} />], ['Created by', pname(e.authorId)], ['Reviewer', pname(e.assignment?.reviewerId ?? v.reviewerId)], ['Created', fmtD(e.created)], ['Last updated', fmtD(e.updated)]]} />
             <h3 className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-ink-3">Description</h3><p className="mt-1 whitespace-pre-line text-[14px] text-ink-2">{c.basic.desc || 'No detailed description yet.'}</p>
             {c.basic.tags.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{c.basic.tags.map((x) => <Badge key={x}>#{x}</Badge>)}</div>}
+            <h3 className="mb-2 mt-5 text-[13px] font-semibold uppercase tracking-wide text-ink-3">Certification</h3><CertificationSummary c={c} />
           </Panel>
           <Panel title="Validation">
             <p className="mb-3 text-[13px] text-ink-2">{blocking(ch).length ? `${blocking(ch).length} blocking issue${blocking(ch).length === 1 ? '' : 's'}` : 'No blocking issues'} · {ch.filter((x) => x.level === 'warning').length} warnings</p>
