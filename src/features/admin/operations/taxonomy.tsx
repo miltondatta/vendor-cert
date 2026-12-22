@@ -1,7 +1,7 @@
 /* VCS · M5 · Module B — Industry & Certification Taxonomy Management.
    One flat, parent-linked item model (industry → category → subcategory → certification domain) so new levels or
    industries never need a redesign. Items are activated/deactivated, never cascade-deleted; historical references stay. */
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, Field, Menu, Modal, Pagination, RadioGroup, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { AdminHeader, ConfirmDialog, LoadError, NoResults, Panel, TableSkeleton, useAdmin, useLoading } from '@/features/admin/core/kit';
@@ -107,13 +107,13 @@ export function TaxForm({ kind, item, parentId, onClose, onSaved }: { kind: TaxK
       const label: Record<string, string> = { name: 'Name', code: 'Code', desc: 'Description', order: 'Display order', status: 'Status', parentId: 'Parent' };
       const show = (k: string, v: unknown) => (k === 'parentId' ? pathText(tax, String(v)) : String(v));
       changed.forEach((k) => logTax({ action: k === 'status' ? (base.status === 'Active' ? 'Activated' : 'Deactivated') : 'Updated', itemId: item.id, kind, name: base.name, field: label[k], before: show(k, item[k]), after: show(k, base[k]) }));
-      toast({ tone: 'success', title: `${KIND_LABEL[kind]} updated`, body: changed.length ? `${changed.length} field${changed.length === 1 ? '' : 's'} changed. ${PROTO_NOTE}` : 'No changes.' });
+      toast({ tone: 'success', title: `${KIND_LABEL[kind]} updated`, body: changed.length ? `${base.name}: ${changed.length} field${changed.length === 1 ? '' : 's'} changed and saved.` : 'No changes.' });
       onSaved?.({ ...item, ...base });
     } else {
       const it: TaxItem = { id: `new-${Date.now()}`, kind, vendors: 0, products: 0, ...base };
       setTax((ts) => [...ts, it]);
       logTax({ action: 'Created', itemId: it.id, kind, name: it.name, after: `${parent ? `${pathText(tax, parent)} → ` : ''}${it.name} · ${it.code} · ${it.status}` });
-      toast({ tone: 'success', title: `${KIND_LABEL[kind]} created`, body: `${it.name} is ${it.status === 'Active' ? 'available to vendors' : 'saved as inactive'}. ${PROTO_NOTE}` });
+      toast({ tone: 'success', title: `${KIND_LABEL[kind]} created`, body: `${it.name} was saved${it.status === 'Active' ? ' and is available to vendors' : ' as inactive'}.` });
       onSaved?.(it);
     }
     onClose();
@@ -227,6 +227,13 @@ function LevelTable({ kind, items, showPath, emptyTitle, emptyBody, onCreate }: 
   const [page, setPage] = useState(1);
   const rows = [...items].sort(cmp((t) => (sort.k === 'order' ? (showPath ? pathText(tax, t.id) : t.order) : sort.k === 'products' ? t.products + descOf(tax, t.id).reduce((a, x) => a + x.products, 0) : t[sort.k]), sort.d));
   useEffect(() => setPage(1), [items.length]);
+  // A newly created item is added at the end of the list, often on a later page: open the page that shows it.
+  const knownIds = useRef(new Set(tax.map((t) => t.id)));
+  useEffect(() => {
+    const created = rows.findIndex((t) => !knownIds.current.has(t.id));
+    knownIds.current = new Set(tax.map((t) => t.id));
+    if (created >= 0) setPage(Math.floor(created / 12) + 1);
+  }, [tax.length]);
   const visible = rows.slice((page - 1) * 12, page * 12);
   const childKind: Partial<Record<TaxKind, TaxKind>> = { industry: 'category', category: 'subcategory', subcategory: 'domain' };
   const childCount = (t: TaxItem) => kidsOf(tax, t.id).length;

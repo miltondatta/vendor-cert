@@ -6,7 +6,7 @@
 import { dataset } from '@/services/dataInitialization';
 import type { Activity, GUser, Invite, Member, OrgProfile, Perm, PermCat, Persona, Role, RoleEvent, Verification, WsSettings } from '@/types/vendorIdentity';
 export type * from '@/types/vendorIdentity';
-import { TAX0 } from '@/data/domain/adminOperations';
+import { TAX0, type TaxItem } from '@/data/domain/adminOperations';
 
 export const TODAY = '2026-12-18';
 export const NOW = '2026-12-18T11:40';
@@ -28,7 +28,9 @@ export const ORGS0: OrgProfile[] = dataset('vendor/organization/orgs');
 export const VERIFICATIONS: Record<string, Verification> = dataset('vendor/organization/verifications');
 
 /* ---------------- taxonomy (Milestone 5, Platform Admin maintained) ---------------- */
-export const TAX = TAX0;
+/** The live taxonomy for the vendor screens. Starts from the sample data; services/bridge.ts syncTaxonomy() keeps it
+    equal to what Platform Admin saved (a separate array, so the admin sample data TAX0 is never modified). */
+export const TAX: TaxItem[] = [...TAX0];
 export const taxName = (id: string | null) => (id ? TAX.find((t) => t.id === id)?.name ?? id : '—');
 export const taxChildren = (parentId: string | null, kind: string) => TAX.filter((t) => t.parentId === parentId && t.kind === kind).sort((a, b) => a.order - b.order);
 export const taxDomainsUnder = (ids: (string | null)[]) => TAX.filter((t) => t.kind === 'domain' && ids.includes(t.parentId));

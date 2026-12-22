@@ -15,6 +15,8 @@ import { FARAH_ENT, ORG0, buildInventory, type Assignment, type Unit } from '@/d
 import { assignmentsFromAttempts, orgEnts, unitsFromAttempts } from '@/features/corporate/sync';
 import { PRODUCTS0 as VPRODUCTS0, type Product as VProduct } from '@/data/domain/vendorCommerce';
 import { EXAMS0, elive, type Exam } from '@/data/domain/vendorExaminations';
+import { TAX0, type TaxItem } from '@/data/domain/adminOperations';
+import { TAX } from '@/data/domain/vendorIdentity';
 import { demo } from '@/services/demoStore';
 import {
   candKey, ensureProfile, logWorkflow, purchaseForCandidate, readEntitlements, readKeep, writeKeep,
@@ -123,4 +125,12 @@ export function syncVendorListings() {
     writeKeep('wf:published', [...logged, ...newlyLogged]);
     newlyLogged.forEach((pid) => logWorkflow('listing-published', `${pid} published by the vendor and listed in the public marketplace as p-${pid.toLowerCase()}`, [pid]));
   }
+}
+
+/* ---------------- Platform Admin taxonomy → vendor screens ---------------- */
+/** Industries, categories, subcategories and certification domains saved by Platform Admin (Industry & Taxonomy)
+    become the taxonomy the Vendor workspace classifies question banks, exams and products with. */
+export function syncTaxonomy() {
+  const saved = demo.get('adm:tax') as TaxItem[] | undefined;
+  TAX.splice(0, TAX.length, ...(Array.isArray(saved) ? saved : TAX0));
 }
