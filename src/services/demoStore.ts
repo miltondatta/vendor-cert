@@ -50,7 +50,32 @@ class DemoStore implements KeepStore {
   private errs = new Set<ErrorListener>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private failed = false;
-  constructor() { this.load(); }
+  /** Keys this tab changed or removed since its last write. Every other key is taken from what other tabs saved,
+      so two tabs (e.g. Platform Admin and a Vendor) never overwrite each other's changes. */
+  private dirty = new Set<string>();
+  private removed = new Set<string>();
+  constructor() {
+    this.load();
+    if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue !== null) this.adopt(e.newValue); });
+  }
+
+  /** The data currently saved in browser storage (by any tab), or null when there is none or it cannot be read. */
+  private readSaved(raw = safeGet(KEY)): Record<string, unknown> | null {
+    if (raw === null) return null;
+    try { const env: unknown = JSON.parse(raw, reviver); return isRecord(env) && isRecord(env.data) ? env.data : null; } catch { return null; }
+  }
+  /** Takes over what another tab saved, except keys this tab has changed and not written yet. Listeners are told. */
+  private adopt(raw: string) {
+    const data = this.readSaved(raw); if (!data) return;
+    const changed: string[] = [];
+    const same = (a: unknown, b: unknown) => { try { return JSON.stringify(a, replacer) === JSON.stringify(b, replacer); } catch { return false; } };
+    for (const [k, v] of Object.entries(data)) {
+      if (this.dirty.has(k) || this.removed.has(k)) continue;
+      if (!this.m.has(k) || !same(this.m.get(k), v)) { this.m.set(k, v); changed.push(k); }
+    }
+    for (const k of [...this.m.keys()]) if (!(k in data) && !this.dirty.has(k)) { this.m.delete(k); changed.push(k); }
+    changed.forEach((k) => this.ls.forEach((f) => f(k)));
+  }
 
   private load() {
     const raw = safeGet(KEY);
@@ -89,19 +114,22 @@ class DemoStore implements KeepStore {
 
   has = (k: string) => this.m.has(k);
   get = (k: string) => this.m.get(k);
-  set = (k: string, v: unknown) => { this.m.set(k, v); this.ls.forEach((f) => f(k)); this.save(); };
-  delete = (k: string) => { if (!this.m.delete(k)) return; this.ls.forEach((f) => f(k)); this.save(); };
+  set = (k: string, v: unknown) => { this.m.set(k, v); this.dirty.add(k); this.removed.delete(k); this.ls.forEach((f) => f(k)); this.save(); };
+  delete = (k: string) => { if (!this.m.delete(k)) return; this.removed.add(k); this.dirty.delete(k); this.ls.forEach((f) => f(k)); this.save(); };
   /** Removes several keys with one save (workspace reset). */
-  deleteMany = (ks: string[]) => { let any = false; for (const k of ks) any = this.m.delete(k) || any; if (any) { ks.forEach((k) => this.ls.forEach((f) => f(k))); this.save(); } };
+  deleteMany = (ks: string[]) => { let any = false; for (const k of ks) if (this.m.delete(k)) { any = true; this.removed.add(k); this.dirty.delete(k); } if (any) { ks.forEach((k) => this.ls.forEach((f) => f(k))); this.save(); } };
   keys = (prefix: string) => [...this.m.keys()].filter((k) => k.startsWith(prefix));
   subscribe = (f: Listener) => { this.ls.add(f); return () => { this.ls.delete(f); }; };
   /** Called once per session when saving fails (storage full or blocked). */
   onSaveError = (f: ErrorListener) => { this.errs.add(f); return () => { this.errs.delete(f); }; };
-  clear = () => { if (this.timer) clearTimeout(this.timer); this.timer = null; this.m.clear(); [KEY, LEGACY_KEY, BACKUP_KEY].forEach(safeRemove); };
+  clear = () => { if (this.timer) clearTimeout(this.timer); this.timer = null; this.m.clear(); this.dirty.clear(); this.removed.clear(); [KEY, LEGACY_KEY, BACKUP_KEY].forEach(safeRemove); };
   /** Writes pending changes immediately (before a reload). */
   flush = () => { if (this.timer) { clearTimeout(this.timer); this.timer = null; this.writeNow(); } };
 
   private writeNow() {
+    // Merge first: keep what other tabs saved for every key this tab did not change.
+    const saved = this.readSaved();
+    if (saved) for (const [k, v] of Object.entries(saved)) if (!this.dirty.has(k) && !this.removed.has(k)) this.m.set(k, v);
     const env: Envelope = { schema: STORE_SCHEMA, seedVersion: SEED_VERSION, savedAt: new Date().toISOString(), data: Object.fromEntries(this.m) };
     let ok = false; let err: unknown;
     try { localStorage.setItem(KEY, JSON.stringify(env, replacer)); ok = true; } catch (e) { err = e; }
@@ -110,7 +138,7 @@ class DemoStore implements KeepStore {
       reportIssue({ kind: 'unsaved', detail: 'Changes could not be saved in this browser (storage full or blocked). They are kept until the page is closed.' });
       this.errs.forEach((f) => f(err));
     }
-    if (ok) this.failed = false;
+    if (ok) { this.failed = false; this.dirty.clear(); this.removed.clear(); }
   }
   private save() {
     if (this.timer) clearTimeout(this.timer);

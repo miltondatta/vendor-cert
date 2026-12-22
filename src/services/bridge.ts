@@ -8,7 +8,7 @@
    - products a vendor publishes appear in the public marketplace and in the finance catalogue;
    - vendor applications and product listings go to Platform Admin review and the decisions come back (workflows/reviews.ts). */
 import type { CartLine } from '@/features/marketplace/market/components';
-import { CERTS, PRODUCTS, type Product as MProduct } from '@/data/domain/marketplace';
+import { CERTS, PRODUCTS, TAXONOMY, type Product as MProduct, type TaxNode } from '@/data/domain/marketplace';
 import type { CandidateId, Entitlement } from '@/data/domain/candidate';
 import { PRODUCTS6, type ProductType } from '@/data/domain/platformFinance';
 import { FARAH_ENT, ORG0, buildInventory, type Assignment, type Unit } from '@/data/domain/corporate';
@@ -133,4 +133,36 @@ export function syncVendorListings() {
 export function syncTaxonomy() {
   const saved = demo.get('adm:tax') as TaxItem[] | undefined;
   TAX.splice(0, TAX.length, ...(Array.isArray(saved) ? saved : TAX0));
+  syncMarketplaceTaxonomy(Array.isArray(saved) ? saved : null);
+}
+
+/* The public marketplace, vendor registration and candidate pages browse the marketplace tree (industry → category →
+   subcategory). It is rebuilt from the original sample tree plus what Platform Admin saved:
+   - names, descriptions and icons edited by the admin are shown;
+   - new active industries, categories and subcategories are added under their parent;
+   - sample nodes are never removed (products and certifications point at them); certification domains are not part
+     of the marketplace tree. */
+const MARKET_TAX0: TaxNode[] = structuredClone(TAXONOMY);
+function syncMarketplaceTaxonomy(admin: TaxItem[] | null) {
+  const tree = structuredClone(MARKET_TAX0);
+  if (admin) {
+    const byId = new Map<string, TaxNode>();
+    const index = (ns: TaxNode[]) => ns.forEach((n) => { byId.set(n.id, n); if (n.children) index(n.children); });
+    index(tree);
+    for (const t of admin) {
+      const n = byId.get(t.id); if (!n) continue;
+      n.name = t.name; n.desc = t.desc; if (t.icon) n.icon = t.icon;
+    }
+    const added = admin.filter((t) => t.kind !== 'domain' && t.status === 'Active' && !byId.has(t.id)).sort((a, b) => a.order - b.order);
+    // parents first, so a new category under a new industry finds its parent
+    for (const kind of ['industry', 'category', 'subcategory'] as const) {
+      for (const t of added.filter((x) => x.kind === kind)) {
+        const node: TaxNode = { id: t.id, name: t.name, desc: t.desc, ...(t.icon ? { icon: t.icon } : {}) };
+        if (t.parentId === null) { tree.push(node); byId.set(t.id, node); continue; }
+        const parent = byId.get(t.parentId); if (!parent) continue;
+        (parent.children ??= []).push(node); byId.set(t.id, node);
+      }
+    }
+  }
+  TAXONOMY.splice(0, TAXONOMY.length, ...tree);
 }
