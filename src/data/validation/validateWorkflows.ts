@@ -15,10 +15,14 @@ import {
   corporateSale, ownsActive, purchaseForCandidate, readEntitlements, readKeep, recordCorporatePurchase, workflowEvents, writeKeep,
 } from '@/services/workflows';
 import type { CheckResult } from './validateDemoData';
+import { runRuntimeAcceptance } from './validateRuntime';
 import { newConfig, certificationOf } from '@/data/domain/vendorExaminations';
 import { CERTIFICATIONS0, PROVIDERS } from '@/data/domain/certifications';
 import { ExamCreationError, applyMockSettings, createExamFromBlueprint, defaultMockSettings, findSelectableVersion, mockSettingIssues, readBlueprintCatalogue, simulatePlatformPublication, snapshotBlueprint } from '@/services/examCreation';
 import { findQuestionContent } from '@/services/blueprints/validation';
+import { AttachmentError, attachQuestion, blueprintTotals, domainIssues, domainLabel, domainRows, emptyPool, includedDomains, isBlueprintExam, questionDomain, setMapping, setMethod, setOverride, setPool, setQuestionDomain } from '@/services/examCreation';
+import { QUESTIONS0, liveVersion } from '@/data/domain/vendorQuestions';
+import { EXAMS0 } from '@/data/domain/vendorExaminations';
 
 export async function runWorkflowValidation(): Promise<CheckResult[]> {
   const out: CheckResult[] = [];
@@ -192,6 +196,77 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     if (!refused) fail('a Needs Review blueprint created an examination');
     return `PMP full ${full.questionCount} q / ${full.durationMinutes} min; short ${short.questionCount} q / ${short.durationMinutes} min`;
   });
+
+  /* Blueprint initiative · M3 · vendor-owned question attachment per blueprint domain */
+  await attempt('M3 Attachment', 'vendor questions attach to blueprint domains under the existing eligibility rules', () => {
+    const found = findSelectableVersion('BPV-CCNA-20') ?? fail('CCNA v2.0 not published (run after the M2 check)');
+    const certification = CERTIFICATIONS0.find((x) => x.id === 'CERT-CCNA')!;
+    const sel = { certification, blueprint: found.blueprint, version: found.version, evidence: found.evidence };
+    const ORG = 'ORG-2001';
+    const Q = (id: string) => QUESTIONS0.find((q) => q.id === id)!;
+    let c = createExamFromBlueprint(sel, { format: 'full', questionCount: 20, durationMinutes: 120, domainIds: [] }, newConfig('timed'), { at: 'x', takenCodes: [] });
+    if (c.items.length) fail('questions were inserted at creation');
+    const [d1, d2, d3, d4] = includedDomains(c).map((d) => d.id);
+    const rows0 = domainRows(c, QUESTIONS0, ORG);
+    if (rows0.map((r) => r.required).join() !== '5,5,4,4,2') fail(`distribution ${rows0.map((r) => r.required).join()}`);
+    if (rows0.some((r) => r.available)) fail('questions counted as available before any mapping');
+    // Mapping uses existing question metadata (subject), never guessed.
+    c = setMapping(c, d4, ['Network security']);
+    if (questionDomain(c, Q('Q-NW-1109')).domainId !== d4) fail('rule mapping not applied');
+    if (questionDomain(c, Q('Q-NW-1100')).domainId !== null) fail('an unrelated question was given a domain');
+    if (domainRows(c, QUESTIONS0, ORG).find((r) => r.domain.id === d4)!.available !== 5) fail('available approved count wrong (expected 5 approved Network security questions)');
+    // Manual attachment.
+    c = attachQuestion(c, Q('Q-NW-1109'), d4, ORG);
+    const it = c.items[0];
+    if (it.domainId !== d4 || it.v !== liveVersion(Q('Q-NW-1109'))!.v) fail('item not pinned to the approved version and domain');
+    const refuse = (f: () => unknown, what: string) => { try { f(); } catch (e) { if (e instanceof AttachmentError) return; throw e; } fail(`${what} was accepted`); };
+    refuse(() => attachQuestion(c, Q('Q-NW-1107'), d1, ORG), 'a question mapped to another domain');
+    refuse(() => attachQuestion(c, Q('Q-NW-1109'), d4, ORG), 'a duplicate');
+    refuse(() => attachQuestion(c, Q('Q-NW-1104'), d4, ORG), 'a draft question');
+    refuse(() => attachQuestion(c, Q('Q-NW-1010'), d4, ORG), 'a rejected question');
+    refuse(() => attachQuestion(c, Q('Q-NW-1011'), d4, ORG), 'an archived question');
+    refuse(() => attachQuestion(c, Q('Q-NW-1109'), d4, 'ORG-2003'), 'another organization’s question');
+    // Validation: duplicates, incompatible mapping, unmet counts.
+    const dupCfg = { ...c, items: [...c.items, c.items[0]] };
+    if (!domainIssues(dupCfg, QUESTIONS0, ORG).errors.some((m) => m.startsWith('Duplicate'))) fail('duplicate not reported');
+    const wrong = { ...c, items: [{ ...c.items[0], domainId: d1 }] };
+    if (!domainIssues(wrong, QUESTIONS0, ORG).errors.some((m) => m.includes('but its mapping says'))) fail('incompatible domain not reported');
+    const unmapped = { ...c, items: [...c.items, { qid: 'Q-NW-1100', v: liveVersion(Q('Q-NW-1100'))!.v, sectionId: 's1', marks: 1 }] };
+    if (!domainIssues(unmapped, QUESTIONS0, ORG).errors.some((m) => m.includes('not mapped to a blueprint domain'))) fail('unmapped attached question not reported');
+    if (!domainIssues(c, QUESTIONS0, ORG).count.some((m) => m.includes('1 of 4 required'))) fail('unmet domain requirement not reported');
+    // Individual mapping for a question no rule covers.
+    c = setQuestionDomain(c, 'Q-NW-1100', d1);
+    c = attachQuestion(c, Q('Q-NW-1100'), d1, ORG);
+    // Randomized pool for a domain (existing pool settings and candidate rules).
+    c = setMapping(c, d2, ['Identity & access']);
+    c = setMethod(c, d2, 'random');
+    c = setPool(c, d2, { ...emptyPool(5), banks: ['QB-101'], diff: { Easy: 2, Medium: 2, Hard: 1 } });
+    const r2 = domainRows(c, QUESTIONS0, ORG).find((r) => r.domain.id === d2)!;
+    if (r2.poolCandidates !== 6 || r2.attached !== 5) fail(`pool candidates ${r2.poolCandidates}, drawn ${r2.attached}`);
+    if (domainIssues(c, QUESTIONS0, ORG).count.some((m) => m.startsWith(domainLabel(includedDomains(c)[1])))) fail(`valid pool reported: ${domainIssues(c, QUESTIONS0, ORG).count.join(' | ')}`);
+    const t = blueprintTotals(c);
+    if (t.questions !== 2 + 5) fail(`totals ${t.questions}`);
+    // Overrides and shortages.
+    c = setOverride(c, d3, 0);
+    if (!domainIssues(c, QUESTIONS0, ORG).warnings.some((m) => m.includes('add up to'))) fail('override total mismatch not reported');
+    // Switching to domain-based practice keeps attached questions with their domains.
+    const dp = applyMockSettings(c, { format: 'domain', questionCount: 10, durationMinutes: 30, domainIds: [d1, d4] }, 'y');
+    const secOf = (d: string) => Object.entries(dp.certification!.mockConfigurationOverrides!.sectionDomains!).find(([, v]) => v === d)![0];
+    if (dp.items.length !== 2 || dp.items.find((i) => i.qid === 'Q-NW-1109')!.sectionId !== secOf(d4) || dp.items.find((i) => i.qid === 'Q-NW-1100')!.sectionId !== secOf(d1)) fail('attached questions did not follow their domains');
+    // Ownership: questions are only referenced, never copied or modified.
+    if (JSON.stringify(Q('Q-NW-1109')).includes(d4)) fail('the question record was modified');
+    return `CCNA: ${t.questions} questions (2 attached, 5 drawn); ${domainRows(c, QUESTIONS0, ORG).map((r) => `${r.domain.code} ${r.attached}/${r.required}`).join(', ')}`;
+  });
+  await attempt('M3 Attachment', 'custom examinations keep the existing selection and count rules', () => {
+    const ex = EXAMS0.find((x) => x.id === 'EX-NW-01') ?? EXAMS0[0];
+    const cfg = ex.versions[ex.versions.length - 1].cfg;
+    if (isBlueprintExam(cfg)) fail('a seed exam is treated as standard');
+    if (blueprintTotals(cfg).draws !== 0) fail('custom totals changed');
+    if (domainIssues(cfg, QUESTIONS0, ex.orgId).errors.length) fail('domain checks ran on a custom exam');
+  });
+
+  /* Blueprint initiative · M4 · runtime acceptance tests */
+  await runRuntimeAcceptance(attempt, fail);
 
   /* Consistency */
   await attempt('Consistency', 'every transaction product is in the finance catalogue', () => {

@@ -8,6 +8,10 @@ import { taxName } from '@/data/domain/vendorIdentity';
 import { liveVersion, type Difficulty, type Question } from '@/data/domain/vendorQuestions';
 import { useQm } from '@/features/vendor/questions/kit';
 import { officialDeviations } from '@/services/examCreation/createExamFromBlueprint';
+import { runtimeIssues } from '@/services/examRuntime';
+import { blueprintTotals, domainIssues, domainOfSection, isBlueprintExam, methodOf } from '@/services/examCreation/domainAttachment';
+import { TAX_SUBJ, eligible, poolByDiff, poolCandidates, subjectHit, verOf, versionOk, vtext } from '@/services/examCreation/questionEligibility';
+export { TAX_SUBJ, eligible, poolByDiff, poolCandidates, subjectHit, verOf, versionOk, vtext };
 import { NOW, READINESS_DISCLAIMER, TODAY, ecur, elive, examType, isStandard, pname, type Config, type EAct, type EReview, type EStatus, type EVStatus, type Exam } from '@/data/domain/vendorExaminations';
 
 export type EmCtxT = { exams: Exam[]; setExams: (f: (e: Exam[]) => Exam[]) => void; eact: EAct[]; logE: (a: Omit<EAct, 'id' | 'at' | 'orgId' | 'who'>) => void };
@@ -34,22 +38,13 @@ export function useEm() {
 }
 
 /* ---------------- totals & eligibility ---------------- */
-export const verOf = (q: Question | undefined, v: number) => q?.versions.find((x) => x.v === v);
-/** A pinned question version is usable in an exam only if it was approved (Approved, Published, or a Superseded version that had been approved). */
-export const versionOk = (q: Question | undefined, v: number) => { const x = verOf(q, v); return !!x && (x.status === 'Approved' || x.status === 'Published' || (x.status === 'Superseded' && !!x.approved)); };
-export const vtext = (q: Question | undefined, v: number, n = 110) => { const x = verOf(q, v); if (!q || !x) return '—'; const c = x.content; const t = (q.type === 'scenario' ? `${c.scenario?.title}: ${c.scenario?.body}` : c.text).replace(/\*\*|__|`/g, ''); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
-export const eligible = (q: Question) => q.status !== 'Archived' && !!liveVersion(q);
 export const totals = (c: Config) => {
   const random = c.basic.type === 'random';
+  if (!random && isBlueprintExam(c)) { const b = blueprintTotals(c); return { questions: b.questions, marks: b.marks, duration: c.rules.duration, random }; }
   const questions = random ? c.pool.draw : c.items.length;
   const marks = random ? c.pool.draw : c.items.reduce((a, b) => a + b.marks, 0);
   return { questions, marks, duration: c.rules.duration, random };
 };
-/** A pool subject is either a question subject (free text) or a taxonomy item stored as `tax:<id>` (industry, category, subcategory or certification domain). */
-export const TAX_SUBJ = 'tax:';
-export const subjectHit = (q: Question, s: string) => s.startsWith(TAX_SUBJ) ? [q.industry, q.category, q.subcategory, q.domain].includes(s.slice(TAX_SUBJ.length)) : (liveVersion(q) ?? q.versions[q.versions.length - 1]).meta.subject === s;
-export const poolCandidates = (c: Config, qs: Question[]) => qs.filter((q) => c.pool.banks.includes(q.bankId) && eligible(q) && (!c.pool.types.length || c.pool.types.includes(q.type)) && (!c.pool.subjects.length || c.pool.subjects.some((s) => subjectHit(q, s))) && (!c.pool.tags.length || liveVersion(q)!.meta.tags.some((t) => c.pool.tags.includes(t))));
-export const poolByDiff = (c: Config, qs: Question[]) => { const p = poolCandidates(c, qs); return (['Easy', 'Medium', 'Hard'] as Difficulty[]).reduce((a, d) => ({ ...a, [d]: p.filter((q) => liveVersion(q)!.meta.difficulty === d).length }), {} as Record<Difficulty, number>); };
 
 /* ---------------- validation (screen 29, also used by review and publish) ---------------- */
 export type Check = { id: string; label: string; step: string; ok: boolean; level: 'error' | 'warning' | 'ok'; msgs: string[] };
@@ -67,18 +62,25 @@ export function evalErrors(c: Config): string[] {
   if (ev.method === 'hybrid') { const s = ev.hybrid.objective + ev.hybrid.domain + ev.hybrid.manual; if (s !== 100) m.push(`Hybrid components must total 100% (now ${s}%).`); }
   return m;
 }
-export function validate(c: Config, qs: Question[]): Check[] {
+/** `orgId` (optional) enables the organization-ownership checks of Standard Certification examinations. */
+export function validate(c: Config, qs: Question[], orgId?: string): Check[] {
   const Q = (id: string) => qs.find((q) => q.id === id);
   const b = c.basic; const t = totals(c);
   const ch: Check[] = [];
   const add = (id: string, label: string, step: string, errs: string[], warns: string[] = []) => ch.push({ id, label, step, ok: !errs.length, level: errs.length ? 'error' : warns.length ? 'warning' : 'ok', msgs: errs.length ? errs : warns });
   add('basic', 'Basic information complete', 'basic', [!b.name.trim() && 'Enter an examination name.', !b.code.trim() && 'Enter an exam code.', !b.short.trim() && 'Enter a short description.'].filter(Boolean) as string[], [!b.desc.trim() && 'No detailed description — candidates see it on the exam introduction.'].filter(Boolean) as string[]);
   add('taxonomy', 'Taxonomy selected', 'basic', [!b.industry && 'Choose an industry.', !b.category && 'Choose a category.'].filter(Boolean) as string[], [!b.domain && 'No certification domain selected.'].filter(Boolean) as string[]);
-  add('structure', 'Examination structure valid', 'structure', [!c.sections.length && 'Add at least one section.', c.multi && c.sections.length < 2 && 'A multiple-section exam needs at least two sections.', c.sections.some((s) => !s.name.trim()) && 'Name every section.', !t.random && c.sections.some((s) => s.mandatory && !c.items.some((i) => i.sectionId === s.id)) && 'A mandatory section has no questions.'].filter(Boolean) as string[]);
+  add('structure', 'Examination structure valid', 'structure', [!c.sections.length && 'Add at least one section.', c.multi && c.sections.length < 2 && 'A multiple-section exam needs at least two sections.', c.sections.some((s) => !s.name.trim()) && 'Name every section.', !t.random && c.sections.some((s) => s.mandatory && !c.items.some((i) => i.sectionId === s.id) && !(isBlueprintExam(c) && domainOfSection(c, s.id) && methodOf(c, domainOfSection(c, s.id)!) === 'random')) && 'A mandatory section has no questions.'].filter(Boolean) as string[]);
   const countErr: string[] = []; const countWarn: string[] = [];
   if (t.random) { const have = poolCandidates(c, qs).length; const byD = poolByDiff(c, qs); if (!c.pool.banks.length) countErr.push('Choose at least one source bank.'); if (c.pool.draw <= 0) countErr.push('Set how many questions to draw.'); if (have < c.pool.draw) countErr.push(`Insufficient eligible questions: ${have} available, ${c.pool.draw} required.`); (['Easy', 'Medium', 'Hard'] as Difficulty[]).forEach((d) => { if (byD[d] < c.pool.diff[d]) countErr.push(`${d}: ${c.pool.diff[d]} required but only ${byD[d]} eligible.`); }); if (sum(c.pool.diff) !== c.pool.draw) countErr.push(`Difficulty distribution (${sum(c.pool.diff)}) doesn’t match the draw (${c.pool.draw}).`); if (have < c.pool.draw * 2 && have >= c.pool.draw) countWarn.push('The pool has fewer than twice the questions drawn, so attempts will overlap a lot.'); }
   else { if (!c.items.length) countErr.push('Select at least one question.'); if (c.multi) c.sections.forEach((s) => { const n = c.items.filter((i) => i.sectionId === s.id).length; if (s.count && n !== s.count) countWarn.push(`${s.name}: ${n} selected, ${s.count} planned.`); }); }
-  add('count', 'Required question count satisfied', t.random ? 'random' : 'select', countErr, countWarn);
+  if (isBlueprintExam(c) && !t.random) {
+    // Standard Certification: requirements per blueprint domain replace the generic count check.
+    const owner = orgId ?? qs.find((q) => c.items.some((i) => i.qid === q.id))?.orgId ?? '';
+    const di = domainIssues(c, qs, owner);
+    add('count', 'Required question count satisfied', 'domains', di.count, []);
+    add('domains', 'Blueprint domain coverage and mapping', 'domains', di.errors, di.warnings);
+  } else add('count', 'Required question count satisfied', t.random ? 'random' : 'select', countErr, countWarn);
   const bad = t.random ? [] : c.items.filter((i) => !versionOk(Q(i.qid), i.v));
   const newer = t.random ? [] : c.items.filter((i) => { const lv = liveVersion(Q(i.qid)!); return lv && lv.v > i.v; });
   add('versions', 'Question versions approved', 'snapshot', bad.map((i) => `${i.qid} v${i.v} is ${verOf(Q(i.qid), i.v)?.status.toLowerCase() ?? 'missing'} — only approved versions can be used.`), newer.map((i) => `${i.qid}: v${liveVersion(Q(i.qid)!)!.v} is newer than the pinned v${i.v}.`));
@@ -90,6 +92,9 @@ export function validate(c: Config, qs: Question[]): Check[] {
   add('availability', 'Availability configured', 'availability', avErr, av.mode === 'scheduled' && av.start && av.start.slice(0, 10) < TODAY ? ['The start date is in the past.'] : []);
   add('instructions', 'Candidate instructions available', 'rules', [!b.instructions.trim() && 'Add candidate instructions.', c.rules.timer && !(c.rules.duration > 0) && 'Set the exam duration (the timer is on).'].filter(Boolean) as string[]);
   if (isStandard(c)) add('blueprint', 'Certification blueprint settings', 'blueprint', [], officialDeviations(c));
+  // Blueprint initiative · M4: rules the candidate engine can't run are never claimed; Standard mocks also list adaptations
+  const rti = runtimeIssues(c).filter((x) => x.level === 'unsupported' || isStandard(c));
+  add('runtime', 'Candidate engine compatibility', 'validate', [], rti.map((x) => `${x.rule}: ${x.detail} ${x.alternative}`));
   add('preview', 'Preview completed', 'validate', [], c.previewed ? [] : ['Run the candidate preview at least once before submitting.']);
   return ch;
 }
@@ -128,7 +133,7 @@ export function EmTabs({ tabs, value }: { tabs: { value: string; label: string; 
 export const STEPS: { id: string; label: string; subs: { id: string; label: string; only?: (c: Config) => boolean }[] }[] = [
   { id: 'basic', label: 'Basic information', subs: [{ id: 'basic', label: 'Basic information' }, { id: 'blueprint', label: 'Certification blueprint', only: isStandard }] },
   { id: 'structure', label: 'Exam structure', subs: [{ id: 'structure', label: 'Sections' }, { id: 'rules', label: 'Rules & instructions' }] },
-  { id: 'questions', label: 'Question selection', subs: [{ id: 'pool', label: 'Question pool' }, { id: 'select', label: 'Selection workspace', only: (c) => c.basic.type !== 'random' }, { id: 'random', label: 'Randomized pool', only: (c) => c.basic.type === 'random' }, { id: 'sections', label: 'Section distribution', only: (c) => c.multi }, { id: 'snapshot', label: 'Eligibility & versions' }] },
+  { id: 'questions', label: 'Question selection', subs: [{ id: 'domains', label: 'Blueprint domains', only: isStandard }, { id: 'pool', label: 'Question pool' }, { id: 'select', label: 'Selection workspace', only: (c) => c.basic.type !== 'random' }, { id: 'random', label: 'Randomized pool', only: (c) => c.basic.type === 'random' || isStandard(c) }, { id: 'sections', label: 'Section distribution', only: (c) => c.multi }, { id: 'snapshot', label: 'Eligibility & versions' }] },
   { id: 'evaluation', label: 'Evaluation', subs: [{ id: 'eval', label: 'Evaluation method' }, { id: 'scoring', label: 'Negative marking & partial credit' }] },
   { id: 'availability', label: 'Availability', subs: [{ id: 'availability', label: 'Schedule' }, { id: 'attempts', label: 'Attempt policy' }, { id: 'access', label: 'Access & security' }, { id: 'eligibility', label: 'Candidate eligibility' }] },
   { id: 'validate', label: 'Preview & validation', subs: [{ id: 'validate', label: 'Validation checklist' }] },
@@ -138,7 +143,7 @@ export const stepOf = (sub: string) => STEPS.findIndex((s) => s.subs.some((x) =>
 export function EditorFrame({ exam, sub, children, title, description }: { exam: Exam; sub: string; children: ReactNode; title: string; description?: string }) {
   const { go, editBlock, questions, can } = useEm();
   const c = ecur(exam).cfg;
-  const ch = validate(c, questions);
+  const ch = validate(c, questions, exam.orgId);
   const idx = stepOf(sub);
   const flat = STEPS.flatMap((s) => s.subs.filter((x) => !x.only || x.only(c)).map((x) => x.id));
   const i = flat.indexOf(sub);

@@ -11,6 +11,7 @@ import { EXAM_TYPES, ecur, examType, sec, type Config, type Exam, type ExamType,
 import { EditorFrame, PROTO_E, STEPS, TAX_SUBJ, eligible, fmtMin, poolByDiff, poolCandidates, subjectHit, totals, useEm, verOf, versionOk, vtext } from '@/features/vendor/examinations/kit';
 import { useCreateExam } from '@/features/vendor/examinations/home';
 import { CreationPathChoice, type CreationPath } from '@/features/vendor/examinations/standard';
+import { attachQuestion, domainLabel, domainPoolCandidates, domainRows, emptyPool, includedDomains, isBlueprintExam, itemDomain, methodOf, planOf, questionDomain, setMethod, setPool } from '@/services/examCreation';
 
 const DIFFS: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 const LANGS = ['English', 'French', 'Spanish', 'German', 'Arabic', 'Hindi', 'Japanese'].map((l) => ({ value: l, label: l }));
@@ -276,17 +277,28 @@ export function PoolStep({ e }: { e: Exam }) {
 
 /* ======================= 9 · Selection workspace ======================= */
 export function SelectStep({ e }: { e: Exam }) {
-  const { questions, banks } = useEm();
+  const { questions, banks, route, toast } = useEm();
   const set = useSet(e);
   const c = ecur(e).cfg;
+  /* Standard Certification (Blueprint M3): questions are attached to a blueprint domain chosen here. */
+  const std = isBlueprintExam(c);
+  const manualDoms = std ? includedDomains(c).filter((d) => methodOf(c, d.id) === 'manual') : [];
+  const [dom, setDom] = useState(route.filter?.domain && manualDoms.some((d) => d.id === route.filter!.domain) ? route.filter.domain : manualDoms[0]?.id ?? '');
+  const [onlyDom, setOnlyDom] = useState(true);
+  const domName = (id: string | null | undefined) => { const d = includedDomains(c).find((x) => x.id === id); return d ? domainLabel(d) : '—'; };
   const [q, setQ] = useState(''); const [bank, setBank] = useState(c.pool.banks[0] ?? ''); const [type, setType] = useState(''); const [diff, setDiff] = useState(''); const [subj, setSubj] = useState(''); const [tag, setTag] = useState('');
   const [preview, setPreview] = useState<{ q: Question; v: number } | null>(null);
   const [target, setTarget] = useState(c.sections[0]?.id ?? 's1');
   const mine = orgQs(questions, e.orgId);
   const lv = (x: Question) => liveVersion(x) ?? x.versions[x.versions.length - 1];
-  const list = mine.filter((x) => x.status !== 'Archived' && (!bank || x.bankId === bank) && (!type || x.type === type) && (!diff || lv(x).meta.difficulty === diff) && (!subj || lv(x).meta.subject === subj) && (!tag || lv(x).meta.tags.includes(tag)) && (!q || `${x.id} ${vtext(x, lv(x).v, 400)}`.toLowerCase().includes(q.toLowerCase())));
+  const list = mine.filter((x) => x.status !== 'Archived' && (!std || !onlyDom || !dom || questionDomain(c, x).domainId === dom) && (!bank || x.bankId === bank) && (!type || x.type === type) && (!diff || lv(x).meta.difficulty === diff) && (!subj || lv(x).meta.subject === subj) && (!tag || lv(x).meta.tags.includes(tag)) && (!q || `${x.id} ${vtext(x, lv(x).v, 400)}`.toLowerCase().includes(q.toLowerCase())));
   const inExam = (id: string) => c.items.some((i) => i.qid === id);
-  const add = (x: Question) => { const v = liveVersion(x); if (!v) return; set((y) => ({ ...y, items: [...y.items, { qid: x.id, v: v.v, sectionId: target, marks: v.meta.marks }] })); };
+  const add = (x: Question) => {
+    if (std) {
+      try { attachQuestion(c, x, dom, e.orgId); } catch (err) { toast({ tone: 'error', title: 'Not attached', body: err instanceof Error ? err.message : String(err) }); return; }
+      set((y) => { try { return attachQuestion(y, x, dom, e.orgId); } catch { return y; } }); return;
+    }
+    const v = liveVersion(x); if (!v) return; set((y) => ({ ...y, items: [...y.items, { qid: x.id, v: v.v, sectionId: target, marks: v.meta.marks }] })); };
   const rm = (id: string) => set((y) => ({ ...y, items: y.items.filter((i) => i.qid !== id) }));
   const mv = (idx: number, d: -1 | 1) => set((y) => { const it = [...y.items]; const [m] = it.splice(idx, 1); it.splice(idx + d, 0, m); return { ...y, items: it }; });
   const I = (id: string, p: Partial<Item>) => set((y) => ({ ...y, items: y.items.map((i) => (i.qid === id ? { ...i, ...p } : i)) }));
@@ -295,6 +307,12 @@ export function SelectStep({ e }: { e: Exam }) {
   const t = totals(c);
   return (
     <EditorFrame exam={e} sub="select" title="Question selection workspace" description="Add approved questions, assign them to sections and set their order. The version shown is pinned to this examination version.">
+      {std && <div className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-brand-200 bg-brand-50/40 p-3">
+        {manualDoms.length ? <><label className="text-[13px] font-medium">Attach to blueprint domain<select aria-label="Blueprint domain" value={dom} onChange={(x) => setDom(x.target.value)} className={cx('mt-1 block h-9 min-w-[280px] rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing)}>{manualDoms.map((d) => { const r = domainRows(c, questions, e.orgId).find((y) => y.domain.id === d.id); return <option key={d.id} value={d.id}>{domainLabel(d)} — {r?.attached ?? 0}/{r?.required ?? 0}</option>; })}</select></label>
+          <Checkbox checked={onlyDom} onChange={setOnlyDom} label="Only questions mapped to this domain" /></>
+          : <p className="text-[13px] text-ink-2">Every domain uses a randomized pool. Switch a domain to manual selection in Blueprint domains to attach questions here.</p>}
+        <span className="text-[12px] text-ink-3 md:ms-auto">Only approved questions of your organization can be attached. Mapping rules are set in Blueprint domains.</span>
+      </div>}
       <div className="grid gap-4 xl:grid-cols-2">
         <section aria-label="Available questions" className="flex min-w-0 flex-col rounded-card border border-line bg-surface shadow-card">
           <header className="border-b border-line p-4"><h3 className="text-h3 font-semibold">Available questions <span className="text-[13px] font-normal text-ink-3">{list.length}</span></h3>
@@ -305,20 +323,21 @@ export function SelectStep({ e }: { e: Exam }) {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]"><span className="font-mono text-ink-3">{x.id}</span><TypeTag t={x.type} /><DiffTag d={v.meta.difficulty} /><span className="tabular text-ink-2">{v.meta.marks} mark{v.meta.marks === 1 ? '' : 's'}</span><span className="font-mono">v{v.v}</span>{ok ? <Badge tone="success">Approved</Badge> : <QBadge s={x.status} />}</div>
               <p className="mt-1.5 line-clamp-2 text-[13px]">{vtext(x, v.v, 200)}</p>
               <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="ghost" leftIcon="eye" onClick={() => setPreview({ q: x, v: v.v })}>Preview</Button>
-                {added ? <Button size="sm" variant="outline" leftIcon="minus" onClick={() => rm(x.id)}>Remove</Button> : ok ? <Button size="sm" leftIcon="plus" onClick={() => add(x)}>Add{c.multi ? ` to ${c.sections.find((s) => s.id === target)?.name}` : ''}</Button> : <Tooltip label="Only approved question versions can be added."><span tabIndex={0}><Button size="sm" disabled leftIcon="lock">Not approved</Button></span></Tooltip>}</div>
+                {std && !added && <span className="self-center text-[12px] text-ink-3">{(() => { const qd = questionDomain(c, x); return qd.domainId ? `Mapped: ${domName(qd.domainId)}` : qd.via === 'ambiguous' ? 'Matches several domains' : 'Not mapped'; })()}</span>}
+                {added ? <Button size="sm" variant="outline" leftIcon="minus" onClick={() => rm(x.id)}>Remove</Button> : std && (!dom || x.status === 'Rejected' || (questionDomain(c, x).domainId ?? dom) !== dom) ? <Tooltip label={!dom ? 'Choose a domain first.' : x.status === 'Rejected' ? 'Rejected questions can’t be used.' : 'This question is mapped to another domain.'}><span tabIndex={0}><Button size="sm" disabled leftIcon="lock">Can’t attach here</Button></span></Tooltip> : ok ? <Button size="sm" leftIcon="plus" onClick={() => add(x)}>{std ? `Attach to ${includedDomains(c).find((d) => d.id === dom)?.code ?? 'domain'}` : `Add${c.multi ? ` to ${c.sections.find((s) => s.id === target)?.name}` : ''}`}</Button> : <Tooltip label="Only approved question versions can be added."><span tabIndex={0}><Button size="sm" disabled leftIcon="lock">Not approved</Button></span></Tooltip>}</div>
             </li>); }) : <EmptyState compact icon="search" title="No questions match" body="Try another bank or clear a filter." />}</ul>
         </section>
         <section aria-label="Selected questions" className="flex min-w-0 flex-col rounded-card border border-line bg-surface shadow-card">
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-4"><h3 className="text-h3 font-semibold">Selected questions <span className="text-[13px] font-normal text-ink-3">{t.questions} · {t.marks} marks</span></h3>
-            {c.multi && <label className="flex items-center gap-2 text-[13px]">Add to<select value={target} onChange={(x) => setTarget(x.target.value)} className={cx('h-9 rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing)}>{c.sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}</header>
+            {c.multi && !std && <label className="flex items-center gap-2 text-[13px]">Add to<select value={target} onChange={(x) => setTarget(x.target.value)} className={cx('h-9 rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing)}>{c.sections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}</header>
           {c.items.length ? <ol className="max-h-[620px] flex-1 overflow-y-auto p-3">{c.sections.map((s) => { const its = c.items.map((it, idx) => ({ it, idx })).filter(({ it }) => it.sectionId === s.id); return (
             <li key={s.id} className="mb-3"><p className="mb-1.5 flex items-center justify-between text-[12px] font-semibold uppercase tracking-wide text-ink-3"><span>{s.name}</span><span className="tabular">{its.length} · {its.reduce((a, b) => a + b.it.marks, 0)} marks</span></p>
               {its.length ? <ol className="space-y-1.5">{its.map(({ it, idx }, n) => { const qq = questions.find((x) => x.id === it.qid); const ok = versionOk(qq, it.v); return (
                 <li key={it.qid} className={cx('flex flex-wrap items-center gap-2 rounded-control border p-2', ok ? 'border-line' : 'border-error/40 bg-error-50/40')}>
                   <span className="w-6 text-center text-[12px] tabular text-ink-3">{n + 1}</span>
-                  <div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-2 text-[12px]"><span className="font-mono text-ink-3">{it.qid}</span><span className="font-mono">v{it.v}</span>{qq && <TypeTag t={qq.type} />}{!ok && <Badge tone="error">{verOf(qq, it.v)?.status ?? 'Missing'} — not approved</Badge>}</p><p className="truncate text-[13px]">{vtext(qq, it.v, 120)}</p></div>
+                  <div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-2 text-[12px]"><span className="font-mono text-ink-3">{it.qid}</span><span className="font-mono">v{it.v}</span>{qq && <TypeTag t={qq.type} />}{!ok && <Badge tone="error">{verOf(qq, it.v)?.status ?? 'Missing'} — not approved</Badge>}{std && (() => { const d = itemDomain(c, it, qq); return <Badge tone={d.domainId ? 'brand' : 'warning'}>{d.domainId ? domName(d.domainId) : 'No domain'}</Badge>; })()}</p><p className="truncate text-[13px]">{vtext(qq, it.v, 120)}</p></div>
                   <label className="flex items-center gap-1 text-[12px] text-ink-3">Marks<input type="number" min={0} aria-label={`Marks for ${it.qid}`} value={it.marks} onChange={(x) => I(it.qid, { marks: num(x.target.value) })} className={cx('h-8 w-14 rounded border border-line bg-surface px-1.5 text-[13px] tabular', focusRing)} /></label>
-                  {c.multi && <select aria-label={`Section for ${it.qid}`} value={it.sectionId} onChange={(x) => I(it.qid, { sectionId: x.target.value })} className={cx('h-8 max-w-[140px] rounded border border-line bg-surface px-1 text-[12px] cursor-pointer', focusRing)}>{c.sections.map((s2) => <option key={s2.id} value={s2.id}>{s2.name}</option>)}</select>}
+                  {c.multi && !std && <select aria-label={`Section for ${it.qid}`} value={it.sectionId} onChange={(x) => I(it.qid, { sectionId: x.target.value })} className={cx('h-8 max-w-[140px] rounded border border-line bg-surface px-1 text-[12px] cursor-pointer', focusRing)}>{c.sections.map((s2) => <option key={s2.id} value={s2.id}>{s2.name}</option>)}</select>}
                   <div className="flex">
                     <button type="button" aria-label={`Move ${it.qid} up`} disabled={idx === 0} onClick={() => mv(idx, -1)} className={cx('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-3 hover:bg-surface-2 disabled:opacity-30 cursor-pointer', focusRing)}><Icon name="arrow-up" size={14} /></button>
                     <button type="button" aria-label={`Move ${it.qid} down`} disabled={idx === c.items.length - 1} onClick={() => mv(idx, 1)} className={cx('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-3 hover:bg-surface-2 disabled:opacity-30 cursor-pointer', focusRing)}><Icon name="arrow-down" size={14} /></button>
@@ -337,11 +356,20 @@ export function SelectStep({ e }: { e: Exam }) {
 
 /* ======================= 10 · Randomized pool ======================= */
 export function RandomStep({ e }: { e: Exam }) {
-  const { questions, banks } = useEm();
+  const { questions, banks, route } = useEm();
   const set = useSet(e);
-  const c = ecur(e).cfg; const p = c.pool;
-  const P = (patch: Partial<typeof p>) => set((x) => ({ ...x, pool: { ...x.pool, ...patch } }));
-  const cand = poolCandidates(c, questions); const byD = poolByDiff(c, questions);
+  const c = ecur(e).cfg;
+  /* Standard Certification (Blueprint M3): the same pool settings and rules, one pool per blueprint domain. Candidates are
+     the vendor's approved questions in the chosen banks that are mapped to that domain. */
+  const std = isBlueprintExam(c);
+  const doms = std ? includedDomains(c) : [];
+  const [dom, setDom] = useState(route.filter?.domain ?? doms.find((d) => methodOf(c, d.id) === 'random')?.id ?? doms[0]?.id ?? '');
+  const row = std ? domainRows(c, questions, e.orgId).find((x) => x.domain.id === dom) : undefined;
+  const domRandom = std && !!dom && methodOf(c, dom) === 'random';
+  const p = std ? planOf(c).pools[dom] ?? emptyPool(row?.required ?? 0) : c.pool;
+  const P = (patch: Partial<typeof p>) => (std ? set((x) => setPool(x, dom, { ...(planOf(x).pools[dom] ?? emptyPool(row?.required ?? 0)), ...patch })) : set((x) => ({ ...x, pool: { ...x.pool, ...patch } })));
+  const cand = std ? domainPoolCandidates(c, questions, e.orgId, dom) : poolCandidates(c, questions);
+  const byD = std ? DIFFS.reduce((a, d) => ({ ...a, [d]: cand.filter((q) => liveVersion(q)!.meta.difficulty === d).length }), {} as Record<Difficulty, number>) : poolByDiff(c, questions);
   const req = DIFFS.reduce((a, d) => a + p.diff[d], 0);
   const subjects = [...new Set(cand.map((q) => liveVersion(q)!.meta.subject))];
   const bySubj = (s: string) => cand.filter((q) => liveVersion(q)!.meta.subject === s).length;
@@ -350,11 +378,17 @@ export function RandomStep({ e }: { e: Exam }) {
   const short = DIFFS.filter((d) => byD[d] < p.diff[d]);
   return (
     <EditorFrame exam={e} sub="random" title="Question pool configuration" description="For randomized examinations, each attempt draws questions from approved versions following this distribution.">
-      {c.basic.type !== 'random' && <div className="mb-4"><Alert tone="info" title="This examination isn’t randomized">Change the exam type to Randomized in Basic information to use a pool.</Alert></div>}
+      {!std && c.basic.type !== 'random' && <div className="mb-4"><Alert tone="info" title="This examination isn’t randomized">Change the exam type to Randomized in Basic information to use a pool.</Alert></div>}
+      {std && <div className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-brand-200 bg-brand-50/40 p-3">
+        <label className="text-[13px] font-medium">Blueprint domain<select aria-label="Blueprint domain" value={dom} onChange={(x) => setDom(x.target.value)} className={cx('mt-1 block h-9 min-w-[280px] rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing)}>{doms.map((d) => <option key={d.id} value={d.id}>{domainLabel(d)} — {methodOf(c, d.id) === 'random' ? 'randomized' : 'manual'}</option>)}</select></label>
+        {row && <span className="text-[13px] text-ink-2">Required for this domain: <b className="tabular">{row.required}</b>{p.draw !== row.required && domRandom && <Button size="sm" variant="ghost" className="ms-2" onClick={() => P({ draw: row.required })}>Draw {row.required}</Button>}</span>}
+      </div>}
+      {std && !domRandom && <Alert tone="info" title="This domain uses manual selection" action={dom ? <Button size="sm" variant="outline" onClick={() => set((x) => setMethod(x, dom, 'random'))}>Use a randomized pool</Button> : undefined}>Questions for this domain are attached in the selection workspace. Switch to a randomized pool to draw them from your question banks instead.</Alert>}
+      {(!std || domRandom) && <>
       <div className="grid gap-4 xl:grid-cols-2">
         <Panel title="Source and draw">
           <p className="mb-1.5 text-[13px] font-medium">Source question banks</p>
-          <div className="mb-4 space-y-1.5">{banks.filter((b) => b.orgId === e.orgId && b.status === 'Active').map((b) => <Checkbox key={b.id} checked={p.banks.includes(b.id)} onChange={(v) => P({ banks: v ? [...p.banks, b.id] : p.banks.filter((x) => x !== b.id) })} label={b.name} description={`${questions.filter((q) => q.bankId === b.id && eligible(q)).length} approved questions`} />)}</div>
+          <div className="mb-4 space-y-1.5">{banks.filter((b) => b.orgId === e.orgId && b.status === 'Active').map((b) => <Checkbox key={b.id} checked={p.banks.includes(b.id)} onChange={(v) => P({ banks: v ? [...p.banks, b.id] : p.banks.filter((x) => x !== b.id) })} label={b.name} description={std ? `${questions.filter((q) => q.bankId === b.id && eligible(q) && questionDomain(c, q).domainId === dom).length} approved questions mapped to this domain` : `${questions.filter((q) => q.bankId === b.id && eligible(q)).length} approved questions`} />)}</div>
           <Field label="Number of questions to draw" htmlFor="rp-draw" required><NumIn id="rp-draw" value={p.draw} onChange={(v) => P({ draw: v })} invalid={p.draw <= 0 || cand.length < p.draw} /></Field>
           <Field label="Randomization method" htmlFor="rp-m" className="mt-3"><Select id="rp-m" value={p.method} onChange={(v) => P({ method: v as typeof p.method })} options={[{ value: 'per-attempt', label: 'New draw for every attempt' }, { value: 'per-candidate', label: 'One draw per candidate (retakes see the same set)' }, { value: 'fixed-form', label: 'Generate one fixed form at publishing' }]} /></Field>
         </Panel>
@@ -369,7 +403,8 @@ export function RandomStep({ e }: { e: Exam }) {
         </Panel>
         <Panel title="Question types in the pool">
           <ul className="space-y-1.5">{types.map((tp) => <li key={tp} className="flex items-center justify-between text-[14px]"><TypeTag t={tp} /><span className="tabular text-ink-2">{cand.filter((q) => q.type === tp).length}</span></li>)}</ul>
-          <p className="mt-3 text-[12px] text-ink-3">Restrict types in Question pool selection. Each drawn question keeps its own marks.</p>
+          {std ? <div className="mt-3"><p className="mb-1.5 text-[13px] font-medium">Eligible question types <span className="font-normal text-ink-3">{p.types.length ? `${p.types.length} chosen` : 'Any'}</span></p><div className="flex flex-wrap gap-1.5">{QTYPES.map((t) => { const on = p.types.includes(t.id); return <button type="button" key={t.id} aria-pressed={on} onClick={() => P({ types: on ? p.types.filter((x) => x !== t.id) : [...p.types, t.id] })} className={cx('rounded-full border px-2.5 py-1 text-[12px] cursor-pointer', focusRing, on ? 'border-brand bg-brand-50 text-brand-dark' : 'border-line text-ink-2 hover:border-line-strong')}>{t.label}</button>; })}</div></div>
+            : <p className="mt-3 text-[12px] text-ink-3">Restrict types in Question pool selection. Each drawn question keeps its own marks.</p>}
         </Panel>
       </div>
       <div className="mt-4 space-y-2" aria-live="polite">
@@ -378,6 +413,7 @@ export function RandomStep({ e }: { e: Exam }) {
         {req !== p.draw && <Alert tone="warning" title="Distribution mismatch">The difficulty distribution adds up to {req}, but {p.draw} questions are drawn.</Alert>}
         {!short.length && cand.length >= p.draw && req === p.draw && p.draw > 0 && <Alert tone="success" title="Pool is valid">{cand.length} eligible questions for a draw of {p.draw}.{cand.length < p.draw * 2 ? ' Attempts will overlap a lot because the pool is small.' : ''}</Alert>}
       </div>
+      </>}
     </EditorFrame>
   );
 }

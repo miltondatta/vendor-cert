@@ -28,6 +28,7 @@ import { EACT0, EXAMS0, type EAct, type Exam } from '@/data/domain/vendorExamina
 import { EGate, EmCtx, useEm, type EmCtxT } from '@/features/vendor/examinations/kit';
 import { EvalSettingsPage, ExamDashboard, ExamDetails, ExamList, TemplatesPage as ExamTemplates } from '@/features/vendor/examinations/home';
 import { BlueprintPreviewPage, BlueprintStep, StandardCatalogue } from '@/features/vendor/examinations/standard';
+import { DomainsStep } from '@/features/vendor/examinations/domains';
 import { BasicStep as EBasic, PoolStep, RandomStep, RulesStep, SectionsStep, SelectStep, SnapshotStep, StructureStep, WizardIntro } from '@/features/vendor/examinations/wizard';
 import { EvalStep, ScoringStep } from '@/features/vendor/examinations/evaluation';
 import { AccessStep, AttemptsStep, AvailabilityStep, EligibilityStep, ExamPreview, SimSummary, SubmitStep, ValidateStep } from '@/features/vendor/examinations/availability';
@@ -160,7 +161,7 @@ function ExamEdit({ r }: { r: VRoute }) {
   const e = examById(r.id);
   if (!e) return <PageHead title="Examination not found" />;
   const S: Record<string, ReactNode> = {
-    basic: <EBasic e={e} />, blueprint: <BlueprintStep e={e} />, structure: <StructureStep e={e} />, rules: <RulesStep e={e} />, pool: <PoolStep e={e} />, select: <SelectStep e={e} />, random: <RandomStep e={e} />, sections: <SectionsStep e={e} />, snapshot: <SnapshotStep e={e} />,
+    basic: <EBasic e={e} />, blueprint: <BlueprintStep e={e} />, structure: <StructureStep e={e} />, rules: <RulesStep e={e} />, domains: <DomainsStep e={e} />, pool: <PoolStep e={e} />, select: <SelectStep e={e} />, random: <RandomStep e={e} />, sections: <SectionsStep e={e} />, snapshot: <SnapshotStep e={e} />,
     eval: <EvalStep e={e} />, scoring: <ScoringStep e={e} />, availability: <AvailabilityStep e={e} />, attempts: <AttemptsStep e={e} />, access: <AccessStep e={e} />, eligibility: <EligibilityStep e={e} />, validate: <ValidateStep e={e} />, submit: <SubmitStep e={e} />,
   };
   return <>{S[r.filter?.step ?? 'basic'] ?? S.basic}</>;

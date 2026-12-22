@@ -48,6 +48,8 @@ export const PLANS: { id: PlanId; name: string; price: number; blurb: string; be
 export const SUBSCRIPTION = dataset('candidate/subscription');
 /** Section question counts: largest-remainder split of the question total by published weight. */
 export function sectionCounts(p: Product) {
+  // a product that delivers a vendor examination knows its exact counts (Blueprint initiative · Milestone 4)
+  if (p.sections.length && p.sections.every((x) => x.count != null) && p.sections.reduce((a, x) => a + (x.count ?? 0), 0) === p.questions) return p.sections.map((x) => x.count!);
   const sec = sectionsOf(p); const raw = sec.map((s) => (p.questions * s.weight) / 100); const base = raw.map(Math.floor);
   let left = p.questions - base.reduce((a, b) => a + b, 0);
   raw.map((x, i) => ({ i, f: x - Math.floor(x) })).sort((a, b) => b.f - a.f).forEach(({ i }) => { if (left > 0) { base[i]++; left--; } });

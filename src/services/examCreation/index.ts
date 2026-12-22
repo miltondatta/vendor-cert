@@ -2,3 +2,5 @@
 export * from './catalogue';
 export * from './createExamFromBlueprint';
 export * from './demoPublication';
+export * from './questionEligibility';
+export * from './domainAttachment';

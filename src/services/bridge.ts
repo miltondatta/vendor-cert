@@ -19,6 +19,11 @@ import { EXAMS0, elive, type Exam } from '@/data/domain/vendorExaminations';
 import { TAX0, type TaxItem } from '@/data/domain/adminOperations';
 import { TAX } from '@/data/domain/vendorIdentity';
 import { demo } from '@/services/demoStore';
+import { buildRuntimeExam, mockIdentity } from '@/services/examRuntime';
+import { isBlueprintExam } from '@/services/examCreation/domainAttachment';
+import { CERTIFICATIONS0 } from '@/data/domain/certifications';
+import { QUESTIONS0, type Question } from '@/data/domain/vendorQuestions';
+import { VERSION } from '@/data/domain/candidate';
 import {
   candKey, ensureProfile, logWorkflow, purchaseForCandidate, readEntitlements, readKeep, writeKeep,
   syncApplicantFromAdmin, syncApplicationsToAdmin, syncListingDecisionsToVendor, syncListingsToAdmin,
@@ -109,14 +114,21 @@ export function syncVendorListings() {
     const vendorId = VENDOR_OF[v.orgId]; if (!vendorId || v.pricing.currency !== 'USD') continue;
     const id = `p-${v.id.toLowerCase()}`; if (PRODUCTS.some((p) => p.id === id)) continue;
     const size = examSize(exams, v.exams[0]);
+    // Blueprint initiative · M4: a listing whose examination is a published Standard Certification mock delivers that
+    // examination through the runtime adapter (custom listings keep their existing behaviour)
+    const lex = v.exams[0] && exams.find((e) => e.id === v.exams[0].examId); const llive = lex && elive(lex);
+    const lrt = llive && isBlueprintExam(llive.cfg) ? buildRuntimeExam(llive.cfg, readKeep<Question[]>('ven:questions', () => QUESTIONS0), lex!.orgId, `catalogue:${lex!.id}`) : null;
     const type: MProduct['type'] = v.type === 'bundle' ? 'Practice bundle' : v.type === 'practice' ? 'Question set' : 'Mock examination';
     const price = v.pricing.free ? 0 : v.pricing.sale ?? v.pricing.base;
     const mp: MProduct = {
-      id, title: v.listing.title || v.name, certId: CERTS.some((c) => c.id === v.certId) ? v.certId : 'c-csa', vendorId,
-      type, questions: size.questions, duration: size.duration, languages: ['English'], price, currency: 'USD',
-      difficulty: v.difficulty, availability: 'Available', added: DAY, popularity: 1, sections: [{ name: v.domain || 'General', weight: 100 }],
-      questionTypes: ['Multiple choice'], attempts: 3, accessDays: 90, includes: [...v.listing.features.slice(0, 3), 'Published from the Vendor Portal in this prototype session'], couponEligible: false,
+      id, title: v.listing.title || v.name, certId: (lrt && llive ? blueprintCert(llive.cfg) : null) ?? (CERTS.some((c) => c.id === v.certId) ? v.certId : 'c-csa'), vendorId,
+      type, questions: lrt ? lrt.items.length : size.questions, duration: lrt ? lrt.duration : size.duration, languages: ['English'], price, currency: 'USD',
+      difficulty: v.difficulty, availability: 'Available', added: DAY, popularity: 1,
+      sections: lrt ? lrt.sections.map((x) => ({ name: x.name, weight: x.weight, count: x.count })) : [{ name: v.domain || 'General', weight: 100 }],
+      questionTypes: lrt ? lrt.questionTypes : ['Multiple choice'], attempts: 3, accessDays: 90, includes: [...v.listing.features.slice(0, 3), 'Published from the Vendor Portal in this prototype session'], couponEligible: false,
+      ...(lrt && lrt.items.length ? { examId: lex!.id, passMark: llive!.cfg.evaluation.passPct } : {}),
     };
+    if (lrt && lrt.items.length) VERSION[id] = { id: lex!.id, v: llive!.v, published: (llive!.published ?? DAY).slice(0, 10) };
     PRODUCTS.push(mp); added.add(id);
     // the finance catalogue uses the same product id, so sales of this product reach admin and vendor finance
     if (!PRODUCTS6.some((p) => p.id === id)) PRODUCTS6.push({ id, vendorId: v.orgId, title: mp.title, type: TYPE_OF[v.type] ?? 'Mock examination', usd: price });
@@ -134,6 +146,19 @@ const certFor = (b: { industry: string; category: string; subcategory: string },
   CERTS.find((c) => b.subcategory && c.categoryId === b.subcategory) ?? CERTS.find((c) => c.categoryId === b.category)
   ?? CERTS.find((c) => findPath(c.categoryId)?.some((n) => n.id === b.category)) ?? CERTS.find((c) => findPath(c.categoryId)?.[0]?.id === b.industry)
   ?? CERTS.find((c) => PRODUCTS.some((p) => p.vendorId === vendorId && p.certId === c.id)) ?? CERTS[0];
+/** Blueprint initiative · M4: a Standard Certification mock is listed under the certification its blueprint describes,
+    never under an unrelated marketplace certification. The entry is added to the catalogue in memory only. */
+function blueprintCert(c: Exam['versions'][number]['cfg']): string | null {
+  const s = c.certification?.officialBlueprintSnapshot; if (!isBlueprintExam(c) || !s) return null;
+  const id = `c-bp-${(c.certification!.certificationId ?? s.certificationCode).toLowerCase()}`;
+  if (!CERTS.some((x) => x.id === id)) {
+    const rec = CERTIFICATIONS0.find((x) => x.id === c.certification!.certificationId);
+    const cat = [c.basic.subcategory, c.basic.category, c.basic.industry].find((t) => t && findPath(t)) ?? CERTS[0].categoryId;
+    const lvl = (['Foundation', 'Associate', 'Professional', 'Expert'] as const).find((l) => l === rec?.level) ?? 'Professional';
+    CERTS.push({ id, name: s.certificationName, code: s.certificationCode, categoryId: cat, body: s.provider.replace(/\.$/, ''), level: lvl });
+  }
+  return id;
+}
 /** A published examination whose eligibility is "Available to all eligible candidates" or "Invitation-based access" gives
     candidates free access without a marketplace listing. Both are listed in Explore Exams; invitation exams can also be
     shared with the invitation link shown to the vendor. Scheduled exams show as "Coming soon" until they are published. "Purchase required" exams still reach candidates
@@ -142,6 +167,7 @@ export function syncPublishedExams() {
   for (const id of examAdded) { const i = PRODUCTS.findIndex((p) => p.id === id); if (i >= 0) PRODUCTS.splice(i, 1); }
   examAdded.clear();
   const exams = (demo.get('ven:exams') as Exam[] | undefined) ?? EXAMS0;
+  const qs = readKeep<Question[]>('ven:questions', () => QUESTIONS0);
   for (const ex of exams) {
     if (ex.status !== 'Published' && ex.status !== 'Scheduled') continue;
     const live = elive(ex); if (!live) continue;
@@ -149,20 +175,25 @@ export function syncPublishedExams() {
     if (mode !== 'all' && mode !== 'invite') continue;
     const vendorId = VENDOR_OF[ex.orgId]; if (!vendorId) continue;
     const id = examProductId(ex.id); if (PRODUCTS.some((p) => p.id === id)) continue;
-    const marks = c.items.reduce((a, i) => a + i.marks, 0);
-    const random = c.basic.type === 'random';
-    const per = c.sections.length ? Math.round(100 / c.sections.length) : 100;
+    // Blueprint initiative · M4: the product describes exactly what the candidate engine will run (runtime adapter)
+    const rt = buildRuntimeExam(c, qs, ex.orgId, `catalogue:${ex.id}`);
+    const mock = mockIdentity(ex, live.v)?.certification;
     PRODUCTS.push({
-      id, title: c.basic.name || ex.id, certId: certFor(c.basic, vendorId).id, vendorId,
+      id, title: c.basic.name || ex.id, certId: blueprintCert(c) ?? certFor(c.basic, vendorId).id, vendorId,
       type: c.basic.type === 'practice' ? 'Question set' : 'Mock examination',
-      questions: random ? c.pool.draw : c.items.length, duration: c.rules.duration, languages: [c.basic.lang || 'English'], price: 0, currency: 'USD',
+      questions: rt.items.length, duration: rt.duration, languages: [c.basic.lang || 'English'], price: 0, currency: 'USD',
       difficulty: c.basic.difficulty === 'Easy' ? 'Beginner' : c.basic.difficulty === 'Hard' ? 'Advanced' : 'Intermediate',
       availability: ex.status === 'Scheduled' ? 'Coming soon' : 'Available', added: live.published ?? DAY, popularity: 1,
-      sections: c.sections.map((s) => ({ name: s.name, weight: per })), questionTypes: ['Multiple choice'],
+      sections: rt.sections.map((s) => ({ name: s.name, weight: s.weight, count: s.count })), questionTypes: rt.questionTypes.length ? rt.questionTypes : ['Multiple choice'],
       attempts: c.attempts.unlimited ? 99 : Math.max(1, c.attempts.max), accessDays: 365, passMark: c.evaluation.passPct,
-      includes: [`${random ? c.pool.draw : c.items.length} questions · ${marks || '—'} marks`, mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published from the Vendor Portal in this prototype session'],
+      includes: [
+        `${rt.items.length} questions · ${rt.sections.length} ${mock ? 'blueprint domain' : 'section'}${rt.sections.length === 1 ? '' : 's'}`,
+        ...(mock ? [`Independent mock based on the ${mock.provider} ${mock.code} blueprint ${mock.versionLabel.split(' · ')[0]} — not an official exam`, `Pass mark ${c.evaluation.passPct}% set by the vendor, not the official passing score`] : []),
+        mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published from the Vendor Portal in this prototype session',
+      ],
       couponEligible: false, examId: ex.id,
     });
+    VERSION[id] = { id: ex.id, v: live.v, published: (live.published ?? DAY).slice(0, 10) };
     examAdded.add(id);
   }
 }

@@ -8,7 +8,9 @@ export type EStatus = 'Draft' | 'In Review' | 'Changes Requested' | 'Approved' |
 export type EVStatus = EStatus | 'Superseded';
 export type EvalMethod = 'passfail' | 'percent' | 'weighted' | 'domain' | 'scaled' | 'rubric' | 'readiness' | 'hybrid';
 export type Section = { id: string; name: string; desc: string; count: number; marks: number; duration: number | null; mandatory: boolean; nav: 'free' | 'linear'; diff: Record<Difficulty, number>; types: Partial<Record<QType, number>>; source: string[]; instructions: string };
-export type Item = { qid: string; v: number; sectionId: string; marks: number };
+/** An attached question, pinned to one approved version. `domainId` (Blueprint initiative M3, optional) is the blueprint
+    domain the vendor attached it to in a Standard Certification examination. */
+export type Item = { qid: string; v: number; sectionId: string; marks: number; domainId?: string };
 export type Pool = { banks: string[]; subjects: string[]; tags: string[]; types: QType[]; draw: number; diff: Record<Difficulty, number>; method: 'per-attempt' | 'per-candidate' | 'fixed-form'; subjectDist: Record<string, number> };
 export type Rules = { duration: number; navigation: 'free' | 'linear' | 'section'; prevNext: boolean; markReview: boolean; changeAnswers: boolean; randQ: boolean; randOpts: boolean; sectionInstr: boolean; showMarks: boolean; timer: boolean; autoSubmit: boolean };
 export type Grade = { id: string; label: string; min: number };
@@ -58,7 +60,22 @@ export type MockConfigurationOverrides = {
   domainIds: string[];
   /** Planned questions per domain, from the official weights. A planning target only: no questions are attached. */
   domainAllocation: Record<string, number>;
+  /** Domain-based practice: which section holds which domain (Milestone 3; absent in drafts made before it). */
+  sectionDomains?: Record<string, string>;
   appliedAt: string;
+};
+/** How one blueprint domain gets its questions (Milestone 3). Questions always come from the vendor's own banks. */
+export type DomainMethod = 'manual' | 'random';
+export type DomainPlan = {
+  /** Manual override of the required question count per domain (vendor decision). */
+  overrides: Record<string, number>;
+  methods: Record<string, DomainMethod>;
+  /** Randomized pool per domain, using the existing Pool settings (banks, types, difficulty distribution, draw, method). */
+  pools: Record<string, Pool>;
+  /** Mapping rules: question subjects (free text) or taxonomy items (`tax:<id>`) that belong to each blueprint domain. */
+  mapping: Record<string, string[]>;
+  /** Explicit domain of individual questions whose metadata matches no rule (or more than one). */
+  questionDomains: Record<string, string>;
 };
 export type CertificationMeta = {
   creationMode: CreationMode;
@@ -68,6 +85,8 @@ export type CertificationMeta = {
   blueprintVersion: string | null;
   officialBlueprintSnapshot: OfficialBlueprintSnapshot | null;
   mockConfigurationOverrides: MockConfigurationOverrides | null;
+  /** Question attachment plan per blueprint domain (Milestone 3). Absent until the vendor configures it. */
+  domainPlan?: DomainPlan;
 };
 export type Config = { basic: Basic; multi: boolean; sections: Section[]; rules: Rules; items: Item[]; pool: Pool; evaluation: Evaluation; scoring: Scoring; availability: Availability; attempts: Attempts; access: Access; eligibility: Eligibility; previewed: boolean; certification?: CertificationMeta };
 export type EVersion = { v: number; status: EVStatus; authorId: string; reviewerId?: string; created: string; approved?: string; published?: string; summary: string; cfg: Config };

@@ -6,10 +6,13 @@ import { Alert, Badge, Button, Checkbox, EmptyState, Field, Modal, RadioGroup, S
 import { PageHead, Panel, SampleTag, fmtDT } from '@/features/vendor/organization/kit';
 import { QuestionView } from '@/features/vendor/questions/kit';
 import { qtype } from '@/data/domain/vendorQuestions';
-import { READINESS_DISCLAIMER, TODAY, ecur, evalMethod, examType, type Exam } from '@/data/domain/vendorExaminations';
+import { READINESS_DISCLAIMER, TODAY, ecur, evalMethod, examType, type Config, type Exam } from '@/data/domain/vendorExaminations';
 import { Disclaimer, EditorFrame, GuardBtn, PROTO_E, blocking, fmtMin, poolCandidates, totals, useEm, validate, verOf, warnings } from '@/features/vendor/examinations/kit';
 import { inviteUrl } from '@/services/examAccess';
 import { NumIn, Opt, useSet } from '@/features/vendor/examinations/wizard';
+import { BlueprintCoverage } from '@/features/vendor/examinations/domains';
+import { domainLabel, includedDomains, isBlueprintExam, itemDomain, previewItems, sectionTotals } from '@/services/examCreation';
+import { runtimeIssues } from '@/services/examRuntime';
 
 const TZ = ['Europe/London (GMT)', 'Europe/Paris (CET)', 'America/New_York (ET)', 'America/Chicago (CT)', 'Asia/Kolkata (IST)', 'Asia/Singapore (SGT)', 'Australia/Sydney (AET)', 'UTC'].map((t) => ({ value: t, label: t }));
 const DT = ({ id, label, value, onChange, invalid, hint }: { id: string; label: string; value: string; onChange: (v: string) => void; invalid?: boolean; hint?: string }) => (
@@ -116,7 +119,7 @@ export function EligibilityStep({ e }: { e: Exam }) {
 /* ======================= 29 · Validation checklist ======================= */
 export function ValidateStep({ e }: { e: Exam }) {
   const { questions, go } = useEm();
-  const c = ecur(e).cfg; const ch = validate(c, questions);
+  const c = ecur(e).cfg; const ch = validate(c, questions, e.orgId);
   const errs = blocking(ch); const warns = warnings(ch);
   const fix = (step: string) => go({ page: 'em', view: 'edit', id: e.id, filter: { step } });
   return (
@@ -124,15 +127,37 @@ export function ValidateStep({ e }: { e: Exam }) {
       <div className="mb-4 grid grid-cols-3 gap-3">{([['Passed', ch.filter((x) => x.level === 'ok').length, 'text-success-700', 'check-circle'], ['Blocking errors', errs.length, 'text-error', 'x-circle'], ['Warnings', warns.length, 'text-warning-700', 'alert']] as [string, number, string, IconName][]).map(([l, n, cls, i]) => <div key={l} className="rounded-card border border-line bg-surface p-4 shadow-card"><p className="flex items-center gap-1.5 text-[13px] text-ink-2"><Icon name={i} size={15} className={cls} />{l}</p><p className={cx('text-[26px] font-semibold tabular', cls)}>{n}</p></div>)}</div>
       {errs.length > 0 && <Panel title={`Blocking errors (${errs.length})`} className="mb-4 border-error/40"><ul className="divide-y divide-line">{errs.map((k) => <li key={k.id} className="flex flex-wrap items-start gap-3 py-3"><Icon name="x-circle" size={18} className="mt-0.5 text-error" /><div className="min-w-0 flex-1"><p className="text-[14px] font-medium">{k.label}</p><ul className="mt-0.5 list-disc ps-5 text-[13px] text-ink-2">{k.msgs.map((m) => <li key={m}>{m}</li>)}</ul></div><Button size="sm" variant="outline" onClick={() => fix(k.step)}>Fix</Button></li>)}</ul></Panel>}
       {warns.length > 0 && <Panel title={`Non-blocking warnings (${warns.length})`} className="mb-4"><ul className="divide-y divide-line">{warns.map((k) => <li key={k.id} className="flex flex-wrap items-start gap-3 py-3"><Icon name="alert" size={18} className="mt-0.5 text-warning-700" /><div className="min-w-0 flex-1"><p className="text-[14px] font-medium">{k.label}</p><ul className="mt-0.5 list-disc ps-5 text-[13px] text-ink-2">{k.msgs.map((m) => <li key={m}>{m}</li>)}</ul></div>{k.id === 'preview' ? <Button size="sm" variant="outline" onClick={() => go({ page: 'em', view: 'preview', id: e.id })}>Open preview</Button> : <Button size="sm" variant="ghost" onClick={() => fix(k.step)}>Review</Button>}</li>)}</ul></Panel>}
+      <RuntimePanel c={c} />
       <Panel title="All checks"><ul className="grid gap-2 md:grid-cols-2">{ch.map((k) => <li key={k.id} className="flex items-center gap-2 text-[14px]"><Icon name={k.level === 'error' ? 'x-circle' : k.level === 'warning' ? 'alert' : 'check-circle'} size={16} className={k.level === 'error' ? 'text-error' : k.level === 'warning' ? 'text-warning-700' : 'text-success'} />{k.label}</li>)}</ul></Panel>
     </EditorFrame>
+  );
+}
+
+/* Blueprint initiative · M4: what the Candidate Examination Engine will run for this configuration. */
+function RuntimePanel({ c }: { c: Config }) {
+  const issues = runtimeIssues(c);
+  const runs = [
+    `Duration ${c.rules.duration} min with a countdown timer${c.rules.autoSubmit ? ' and automatic submission' : ''}`,
+    `${c.rules.navigation === 'free' ? 'Free' : c.rules.navigation === 'linear' ? 'Sequential' : 'Section-locked'} navigation${c.rules.markReview && c.rules.navigation !== 'linear' ? ', flag for review' : ''}`,
+    isBlueprintExam(c) ? 'Each blueprint domain runs as a section; domain results use the domain weights' : `${c.sections.length || 1} section${c.sections.length === 1 ? '' : 's'}; results per section`,
+    c.basic.type === 'random' || (isBlueprintExam(c) && Object.values(c.certification?.domainPlan?.methods ?? {}).includes('random')) ? 'Random draws keep the difficulty split, fixed per candidate access' : 'Questions at their pinned approved versions',
+    [c.rules.randQ && 'Question order randomized', c.rules.randOpts && 'answer options shuffled', `overall pass mark ${c.evaluation.passPct}%`].filter(Boolean).join(', ').replace(/^./, (x) => x.toUpperCase()),
+  ];
+  return (
+    <Panel title="Candidate engine compatibility" className="mb-4">
+      <p className="mb-3 text-[13px] text-ink-2">What candidates get when this examination runs in the existing examination engine. Nothing below is presented to candidates as official.</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div><p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wide text-success-700">Runs as configured</p><ul className="space-y-1 text-[13px]">{runs.map((r) => <li key={r} className="flex gap-2"><Icon name="check-circle" size={14} className="mt-0.5 shrink-0 text-success" />{r}</li>)}</ul></div>
+        <div><p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wide text-warning-700">Not supported or adapted</p>{issues.length ? <ul className="space-y-2 text-[13px]">{issues.map((x) => <li key={x.id} className="flex gap-2"><Icon name={x.level === 'unsupported' ? 'x-circle' : 'info'} size={14} className={cx('mt-0.5 shrink-0', x.level === 'unsupported' ? 'text-error' : 'text-info-700')} /><span><b>{x.rule}</b> <Badge tone={x.level === 'unsupported' ? 'error' : 'info'}>{x.level === 'unsupported' ? 'Not supported' : 'Adapted'}</Badge><span className="block text-ink-2">{x.detail}</span><span className="block text-ink-3">Mock alternative: {x.alternative}</span></span></li>)}</ul> : <p className="text-[13px] text-ink-3">Nothing — every setting is supported.</p>}</div>
+      </div>
+    </Panel>
   );
 }
 
 /* ======================= Step 7 · Submit or publish ======================= */
 export function SubmitStep({ e }: { e: Exam }) {
   const { questions, go, setStatus, toast, logE, can, editBlock } = useEm();
-  const c = ecur(e).cfg; const errs = blocking(validate(c, questions));
+  const c = ecur(e).cfg; const errs = blocking(validate(c, questions, e.orgId));
   const [open, setOpen] = useState(false); const [note, setNote] = useState('');
   return (
     <EditorFrame exam={e} sub="submit" title="Review and publish" description="Examinations are reviewed by someone other than the author before they can be published.">
@@ -164,7 +189,7 @@ export function ExamPreview({ id }: { id?: string }) {
   const [confirm, setConfirm] = useState(false);
   if (!e) return <EmptyState icon="clipboard" title="Examination not found" />;
   const c = ecur(e).cfg; const t = totals(c);
-  const items = c.basic.type === 'random' ? poolCandidates(c, questions).slice(0, Math.max(1, Math.min(c.pool.draw, 12))).map((q) => { const lv = [...q.versions].reverse().find((v) => v.status === 'Published' || v.status === 'Approved')!; return { qid: q.id, v: lv.v, sectionId: c.sections[0].id, marks: lv.meta.marks }; }) : c.items;
+  const items = isBlueprintExam(c) && c.basic.type !== 'random' ? previewItems(c, questions, e.orgId) : c.basic.type === 'random' ? poolCandidates(c, questions).slice(0, Math.max(1, Math.min(c.pool.draw, 12))).map((q) => { const lv = [...q.versions].reverse().find((v) => v.status === 'Published' || v.status === 'Approved')!; return { qid: q.id, v: lv.v, sectionId: c.sections[0].id, marks: lv.meta.marks }; }) : c.items;
   const cur = items[idx]; const q = cur && questions.find((x) => x.id === cur.qid); const ver = q && verOf(q, cur.v);
   const sectionOf = (sid: string) => c.sections.find((s) => s.id === sid);
   const answered = Object.keys(ans).length;
@@ -178,7 +203,8 @@ export function ExamPreview({ id }: { id?: string }) {
         {stage === 'intro' && <div className="p-6 md:p-8">
           <p className="text-[12px] font-semibold uppercase tracking-wide text-brand-dark">{examType(c.basic.type).label}</p><h2 className="mt-1 text-h1 font-semibold">{c.basic.name}</h2><p className="mt-2 max-w-2xl text-[15px] text-ink-2">{c.basic.desc || c.basic.short}</p>
           <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">{([['list', 'Questions', t.questions], ['award', 'Total marks', t.marks], ['clock', 'Duration', c.rules.duration ? fmtMin(c.rules.duration) : 'Untimed'], ['target', 'To pass', c.evaluation.method === 'scaled' ? `${c.evaluation.scalePass}` : c.evaluation.method === 'readiness' ? 'Readiness levels' : `${c.evaluation.passPct}%`]] as [IconName, string, ReactNode][]).map(([i, l, v]) => <div key={l} className="rounded-control border border-line p-3"><Icon name={i} size={16} className="text-brand" /><p className="mt-1 text-[12px] text-ink-3">{l}</p><p className="text-[18px] font-semibold">{v}</p></div>)}</div>
-          {c.sections.length > 1 && <><h3 className="mb-2 mt-6 text-[15px] font-semibold">Sections</h3><ol className="space-y-2">{c.sections.map((s, i) => <li key={s.id} className="flex flex-wrap items-center gap-3 rounded-control border border-line p-3"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50 text-[12px] font-semibold text-brand-dark">{i + 1}</span><span className="min-w-0 flex-1"><b className="text-[14px] font-medium">{s.name}</b>{s.desc && <span className="block text-[12px] text-ink-3">{s.desc}</span>}</span><span className="text-[13px] tabular text-ink-2">{c.items.filter((x) => x.sectionId === s.id).length} questions{s.duration ? ` · ${fmtMin(s.duration)}` : ''}</span></li>)}</ol></>}
+          {c.sections.length > 1 && <><h3 className="mb-2 mt-6 text-[15px] font-semibold">Sections</h3><ol className="space-y-2">{c.sections.map((s, i) => <li key={s.id} className="flex flex-wrap items-center gap-3 rounded-control border border-line p-3"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50 text-[12px] font-semibold text-brand-dark">{i + 1}</span><span className="min-w-0 flex-1"><b className="text-[14px] font-medium">{s.name}</b>{s.desc && <span className="block text-[12px] text-ink-3">{s.desc}</span>}</span><span className="text-[13px] tabular text-ink-2">{sectionTotals(c, s.id).questions} questions{sectionTotals(c, s.id).draw ? ' (drawn at random)' : ''}{s.duration ? ` · ${fmtMin(s.duration)}` : ''}</span></li>)}</ol></>}
+          <BlueprintCoverage e={e} c={c} />
           {(c.evaluation.method === 'readiness' || (c.evaluation.method === 'hybrid' && c.evaluation.hybrid.readiness)) && <div className="mt-5"><Disclaimer /></div>}
           <Button className="mt-6" rightIcon="arrow-right" onClick={() => setStage('instructions')}>Continue to instructions</Button>
         </div>}
@@ -190,7 +216,7 @@ export function ExamPreview({ id }: { id?: string }) {
         </div>}
         {stage === 'exam' && (items.length ? <div className="grid md:grid-cols-[minmax(0,1fr)_220px]">
           <div className="min-w-0 p-5 md:p-6">
-            <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-3"><span>Question {idx + 1} of {items.length}</span>{c.sections.length > 1 && <span>· {sectionOf(cur.sectionId)?.name}</span>}{c.rules.showMarks && <span>· {cur.marks} mark{cur.marks === 1 ? '' : 's'}</span>}{q && <span>· {qtype(q.type).label}</span>}</p>
+            <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-3"><span>Question {idx + 1} of {items.length}</span>{c.sections.length > 1 && <span>· {sectionOf(cur.sectionId)?.name}</span>}{isBlueprintExam(c) && (() => { const d = includedDomains(c).find((x) => x.id === itemDomain(c, cur, q).domainId); return d && c.sections.length < 2 ? <span>· {domainLabel(d)}</span> : null; })()}{c.rules.showMarks && <span>· {cur.marks} mark{cur.marks === 1 ? '' : 's'}</span>}{q && <span>· {qtype(q.type).label}</span>}</p>
             {c.rules.sectionInstr && sectionOf(cur.sectionId)?.instructions && (idx === 0 || items[idx - 1].sectionId !== cur.sectionId) && <div className="mt-3"><Alert tone="info" title={sectionOf(cur.sectionId)!.name}>{sectionOf(cur.sectionId)!.instructions}</Alert></div>}
             <div className="mt-4" onClick={(ev) => { if ((ev.target as HTMLElement).closest('input,button,label,textarea,select,[role="option"]')) setAns((a) => ({ ...a, [cur.qid]: 'answered' })); }} onInput={() => setAns((a) => ({ ...a, [cur.qid]: 'answered' }))}>{q && ver ? <QuestionView key={cur.qid} type={q.type} content={ver.content} meta={ver.meta} show={false} /> : <p>Question unavailable.</p>}</div>
             <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-4">

@@ -4,8 +4,51 @@ Resume point for the frontend restructuring. Update at the end of every work ses
 
 ## Current milestone
 
+**Blueprint initiative · Milestone 4: Standard Certification Examination Runtime Compatibility.**
+Complete (2026-12-23), **approved by the user (2026-12-23)**, uncommitted. Milestone 5 not started — waiting for its spec.
+- The candidate engine and Question Management are unchanged (empty diff). The new adapter
+  `src/services/examRuntime.ts` turns a published examination version into what the engine already consumes:
+  product sizes, sections and weights, and an engine profile with pinned-version items, navigation and scoring.
+  Standard exams run one engine section per blueprint domain.
+- Only real behaviour is configured. `runtimeIssues()` reports unsupported rules (untimed, negative marking,
+  scaled/rubric/readiness/hybrid evaluation, domain/section thresholds, official breaks, official formats without an
+  engine equivalent) and adapted rules (per-question marks, per-attempt draws, official navigation, unscored
+  questions, passing score), each with a mock alternative. Shown in validation and on the validation page.
+- Candidate screens show "Independent mock examination — not an official … exam": blueprint, vendor exam, vendor
+  pass threshold (official only if published), mock performance, and domain performance. Results carry a
+  "Mock result" badge. Blueprint mocks are listed under their own certification.
+- Results: type-check 0 errors · build OK · `validate:data` 38/38 · `validate:workflows` 31/31 (M4 setup + 12
+  acceptance tests). Browser: CCNA EX-NW-12 approved → published → bought → started → refreshed mid-exam →
+  submitted → mock result with domain results. Demo data reset afterwards.
+- Known limitations (documented, not fixed): no breaks / untimed / negative marking / per-question marks / domain
+  thresholds; draws per entitlement; product section weights follow the latest published exam version.
+- Docs: `docs/STANDARD_EXAM_RUNTIME_REPORT.md`, `docs/STANDARD_CERTIFICATION_QA.md`.
+
+**Blueprint initiative · Milestone 3: Vendor-Owned Question Attachment and Blueprint-Based Examination Configuration.**
+Complete (2026-12-23), **approved by the user (2026-12-23)**, uncommitted.
+- Rule kept: the vendor owns and creates every question; the blueprint supplies domains and weights only. No AI or
+  seed questions were added. Question Management, banks, review, approval and versioning are unchanged (empty diff).
+- Wizard step 3 gains *Blueprint domains* (Standard only): distribution table (official weight → weight-based count
+  by largest remainder → Required with per-domain override and reset; Available / Attached / Remaining / status),
+  Manual or Randomized method per domain, mapping rules (question subject or taxonomy item, suggestions by name only,
+  never auto-applied), and individual mapping for unmapped or ambiguous questions.
+- Method A reuses the existing selection workspace: a domain selector, a "mapped to this domain" filter, and
+  `attachQuestion()` (same org, approved live version, not archived/rejected, no duplicate, mapping must agree).
+- Method B reuses the existing randomized-pool step and rules: one pool per domain (banks, types, difficulty split,
+  draw), candidates = the existing pool candidates filtered to the domain.
+- Validation (existing checklist): per-domain required count, shortages, duplicates, ownership/approval, unmapped or
+  incompatible domains, pool validity, total vs mock total. Preview: blueprint coverage panel (identity, version,
+  domains, required/attached/missing, bank sources, duration, coverage %, missing requirements).
+- Service: `src/services/examCreation/domainAttachment.ts` (pure), `questionEligibility.ts` (moved unchanged from
+  kit.tsx and re-exported). Types: `Item.domainId?`, `CertificationMeta.domainPlan?`, `sectionDomains?`.
+- Results: type-check 0 errors · build OK · `validate:data` 38/38 · `validate:workflows` 18/18 (2 new M3 checks).
+  Browser: CCNA 20-question mock → accept "Network security" → 4.0 → attach 4 questions manually → map
+  "Identity & access" → 2.0 → randomized pool 2/2/1 (valid) → preview coverage 45% with missing requirements listed;
+  custom exam EX-NW-02 selection unchanged. Demo data reset afterwards.
+- Docs: `docs/BLUEPRINT_QUESTION_ATTACHMENT.md`.
+
 **Blueprint initiative · Milestone 2: Standard and Custom Certification Examination Creation.**
-Complete (2026-12-23), **approved by the user (2026-12-23)**, uncommitted. Milestone 3 not started — waiting for its spec.
+Complete (2026-12-23), **approved by the user (2026-12-23)**, uncommitted.
 - Scope: Examination Management creation flow only. Question Management, question banks and the question
   workflow are unchanged (empty diff). No new exam model: `Config.certification?` is optional metadata.
 - Create examination now offers Standard Certification (catalogue → blueprint preview → mock type → draft) or
@@ -25,7 +68,6 @@ Complete (2026-12-23), **approved by the user (2026-12-23)**, uncommitted. Miles
   with vendor count 100 → switch to domain practice → structure/evaluation/validation/list), Custom path and a
   template draft; no new console errors.
 - Docs: `docs/EXAM_CREATION_INTEGRATION.md`.
-- Next (after approval): Milestone 3 (question selection against the blueprint plan) — not started.
 
 **Blueprint initiative · Milestone 1: Certification Blueprint Catalogue and AI-Assisted Discovery Architecture.**
 Complete (2026-12-22), **approved by the user (2026-12-23)**, uncommitted. Milestone 2 not started — waiting for its spec.

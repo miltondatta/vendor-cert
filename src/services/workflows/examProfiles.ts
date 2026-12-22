@@ -7,6 +7,7 @@ import { QUESTIONS0, type Question } from '@/data/domain/vendorQuestions';
 import type { Entitlement } from '@/data/domain/candidate';
 import { EXAMS0, elive, type Exam } from '@/data/domain/vendorExaminations';
 import { readKeep } from './keepRepository';
+import { buildRuntimeExam, examVersionFor } from '@/services/examRuntime';
 
 type Opt = { text: string; correct: boolean };
 const latest = (q: Question) => q.versions[q.versions.length - 1];
@@ -39,13 +40,35 @@ function itemsFromVendorQuestions(only?: string[]): Item[] {
 /** Makes sure the M13 exam environment can run this entitlement. */
 export function ensureProfile(e: Entitlement) {
   if (PROFILES.some((p) => p.entId === e.id)) return;
+  const prod = PRODUCTS.find((p) => p.id === e.productId);
+  // Blueprint initiative · M4: a product that delivers one vendor examination runs that examination version as configured
+  if (prod?.examId && examProfile(e, prod.examId, prod.id)) return;
   const same = PROFILES.find((p) => p.productId === e.productId);
   if (same) { PROFILES.push({ ...same, entId: e.id }); return; }
-  const prod = PRODUCTS.find((p) => p.id === e.productId);
   if (prod?.vendorId !== 'v-northwind' && !prod?.examId) return; // other vendors: the approved M12 pre-exam screen is shown
   const base = PROFILES.find((p) => p.id === 'cma')!;
   const authored = itemsFromVendorQuestions(prod.examId ? examQuestionIds(prod.examId) : undefined);
   if (!authored.length) return;
   const pr: Profile = { ...base, id: `nw-${e.id}`, productId: e.productId, entId: e.id, label: 'Free navigation · objective · automatic evaluation · questions from Northwind’s approved bank', authored, sectionNotes: prod.sections.map((s) => `${s.name} questions.`), prior: undefined };
   PROFILES.push(pr);
+}
+
+/** Builds the exam profile for an entitlement to a vendor examination through the runtime adapter: the pinned question
+    versions, the examination's own navigation and scoring, and random draws seeded by the entitlement (refresh-safe). */
+function examProfile(e: Entitlement, examId: string, productId: string): boolean {
+  const ex = readKeep<Exam[]>('ven:exams', () => EXAMS0).find((x) => x.id === examId);
+  const ver = ex && examVersionFor(ex, e.version?.v);
+  if (!ex || !ver) return false;
+  const qs = readKeep<Question[]>('ven:questions', () => QUESTIONS0);
+  const rt = buildRuntimeExam(ver.cfg, qs, ex.orgId, e.id);
+  if (!rt.items.length) return false;
+  const base = PROFILES.find((p) => p.id === 'cma')!;
+  const kind = rt.sections.some((s) => s.domainId) ? 'blueprint domains as sections' : `${rt.sections.length} section${rt.sections.length === 1 ? '' : 's'}`;
+  PROFILES.push({
+    ...base, id: `ex-${e.id}`, productId, entId: e.id, prior: undefined,
+    label: `${ex.id} v${ver.v} · ${ver.cfg.rules.navigation} navigation · ${kind} · ${rt.policy.evaluation === 'hybrid' ? 'some answers reviewed by the vendor' : 'automatic evaluation'}`,
+    policy: { ...base.policy, ...rt.policy, calculator: 'Not specified by the vendor', references: 'No reference materials', fullscreen: false, scheduled: false, exit: 'warn', timerOnLeave: 'continues', resume: 'while-time-remains', confirmStart: true, unansweredAllowed: true, accommodations: 'None configured for this attempt' },
+    scoring: rt.scoring, authored: rt.items, sectionNotes: rt.sections.map((s) => s.note),
+  });
+  return true;
 }

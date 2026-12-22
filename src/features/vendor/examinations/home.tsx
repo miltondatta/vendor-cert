@@ -12,6 +12,7 @@ import { TODAY, EVAL_METHODS, EXAM_TYPES, ecur, elive, evalMethod, examType, new
 import { EBadge, EVer, ETypeTag, EmTabs, EM_TABS, Disclaimer, GuardBtn, PROTO_E, blocking, fmtD, fmtMin, taxLine, totals, useEm, validate, verOf, vtext } from '@/features/vendor/examinations/kit';
 import { CertCell, CertificationSummary, mockFormatOf } from '@/features/vendor/examinations/certMeta';
 import { examProductId, invitePath, inviteUrl } from '@/services/examAccess';
+import { sectionTotals } from '@/services/examCreation';
 
 export const fsel = cx('h-10 max-w-full min-w-0 rounded-control border border-line bg-surface px-2 text-[14px] cursor-pointer', focusRing);
 export function FSel({ label, value, onChange, options, all }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; all: string }) {
@@ -155,7 +156,7 @@ export function ExamList() {
   const setF = (k: keyof typeof fl, v: string) => { setFl((x) => ({ ...x, [k]: v })); setPage(1); };
   const anyF = q || Object.values(fl).some(Boolean);
   const vis = (c: string) => !hidden.includes(c);
-  const submittable = selected.filter((e) => ['Draft', 'Changes Requested'].includes(e.status) && !blocking(validate(C(e), questions)).length);
+  const submittable = selected.filter((e) => ['Draft', 'Changes Requested'].includes(e.status) && !blocking(validate(C(e), questions, e.orgId)).length);
   const archivable = selected.filter((e) => e.status !== 'Archived' && e.status !== 'In Review');
   if (dataMode === 'error') return <><PageHead title="All examinations" /><VLoadError what="examinations" onRetry={() => toast({ tone: 'info', title: 'Retrying…' })} /></>;
   return (
@@ -232,7 +233,7 @@ export function ExamList() {
         <DL cols={1} rows={[['Examinations', `${sel.length ? `${sel.length} selected` : `${rows.length} in the current view`}`], ['Includes', 'ID, name, taxonomy, type, question count, duration, version, status, dates'], ['Excludes', 'Question content and answers — export those from Question Management']]} />
       </Modal>
       <ConfirmDialog open={dialog === 'submit'} onClose={() => setDialog('')} title={`Submit ${submittable.length} of ${sel.length} for review`} icon="eye" tone="info" body={null} confirmLabel="Submit for review"
-        consequences={[`${submittable.length} draft${submittable.length === 1 ? '' : 's'} with no blocking validation errors will move to In Review.`, ...selected.filter((e) => !submittable.includes(e)).map((e) => `${e.id} skipped — ${['Draft', 'Changes Requested'].includes(e.status) ? `${blocking(validate(C(e), questions)).length} blocking validation errors` : `status is ${e.status}`}.`)]}
+        consequences={[`${submittable.length} draft${submittable.length === 1 ? '' : 's'} with no blocking validation errors will move to In Review.`, ...selected.filter((e) => !submittable.includes(e)).map((e) => `${e.id} skipped — ${['Draft', 'Changes Requested'].includes(e.status) ? `${blocking(validate(C(e), questions, e.orgId)).length} blocking validation errors` : `status is ${e.status}`}.`)]}
         onConfirm={() => { submittable.forEach((e) => setStatus(e.id, 'In Review', { kind: e.status === 'Changes Requested' ? 'Resubmitted' : 'Submitted' })); setDialog(''); setSel([]); toast({ tone: 'success', title: `${submittable.length} submitted for review (simulated)`, body: PROTO_E }); }} />
       <ConfirmDialog open={dialog === 'archive'} onClose={() => setDialog('')} title={`Archive ${archivable.length} examination${archivable.length === 1 ? '' : 's'}`} icon="inbox" tone="warning" body={null} confirmLabel="Archive" destructive reason="required" reasonLabel="Reason for archiving"
         consequences={[`Archived examinations stop being available for new enrollments. Their versions and question snapshots are kept unchanged.`, ...selected.filter((e) => ['Published', 'Scheduled'].includes(e.status)).map((e) => `${e.id} is ${e.status.toLowerCase()} and linked to ${e.products.length} product${e.products.length === 1 ? '' : 's'} — candidates who already have access keep their records.`), ...selected.filter((e) => !archivable.includes(e)).map((e) => `${e.id} skipped — ${e.status}.`)]}
@@ -266,7 +267,7 @@ export function ExamDetails({ id }: { id?: string }) {
   const loading = useLoading(`ex-${id}`);
   if (!e || e.orgId !== org.id) return <><PageHead title="Examination not found" back={{ label: 'All examinations', onClick: () => go({ page: 'em', view: 'list' }) }} /><Panel><EmptyState icon="clipboard" title="This examination isn’t in this organization" body="It may belong to another organization you’re a member of, or the link is out of date." /></Panel></>;
   const v = ecur(e); const c = v.cfg; const t = totals(c); const live = elive(e);
-  const ch = validate(c, questions);
+  const ch = validate(c, questions, e.orgId);
   const editable = !editBlock(e);
   const outdated = c.items.filter((i) => { const q = questions.find((x) => x.id === i.qid); const lv = q && [...q.versions].reverse().find((x) => x.status === 'Published' || x.status === 'Approved'); return lv && lv.v > i.v; });
   return (
@@ -330,7 +331,7 @@ export function StructureTable({ e, cfg }: { e: Exam; cfg?: ReturnType<typeof ec
   const c = cfg ?? ecur(e).cfg;
   return (
     <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-[14px]"><thead className="text-[12px] uppercase tracking-wide text-ink-3"><tr className="border-b border-line"><th className="py-2 text-start">#</th><th className="py-2 text-start">Section</th><th className="py-2 text-end">Questions</th><th className="py-2 text-end">Marks</th><th className="py-2 text-end">Duration</th><th className="py-2 text-start ps-4">Required</th><th className="py-2 text-start">Navigation</th></tr></thead>
-      <tbody>{c.sections.map((s, i) => { const n = c.basic.type === 'random' ? s.count : c.items.filter((x) => x.sectionId === s.id).length; const m = c.basic.type === 'random' ? s.marks : c.items.filter((x) => x.sectionId === s.id).reduce((a, b) => a + b.marks, 0); return <tr key={s.id} className="border-b border-line last:border-0"><td className="py-2.5 text-ink-3">{i + 1}</td><td className="py-2.5"><b className="font-medium">{s.name}</b>{s.desc && <span className="block text-[12px] text-ink-3">{s.desc}</span>}</td><td className="py-2.5 text-end tabular">{n}</td><td className="py-2.5 text-end tabular">{m}</td><td className="py-2.5 text-end tabular">{s.duration ? fmtMin(s.duration) : '—'}</td><td className="py-2.5 ps-4">{s.mandatory ? 'Mandatory' : 'Optional'}</td><td className="py-2.5">{s.nav === 'linear' ? 'Forward only' : 'Free'}</td></tr>; })}
+      <tbody>{c.sections.map((s, i) => { const st = sectionTotals(c, s.id); const n = c.basic.type === 'random' ? s.count : st.questions; const m = c.basic.type === 'random' ? s.marks : st.marks; return <tr key={s.id} className="border-b border-line last:border-0"><td className="py-2.5 text-ink-3">{i + 1}</td><td className="py-2.5"><b className="font-medium">{s.name}</b>{s.desc && <span className="block text-[12px] text-ink-3">{s.desc}</span>}</td><td className="py-2.5 text-end tabular">{n}</td><td className="py-2.5 text-end tabular">{m}</td><td className="py-2.5 text-end tabular">{s.duration ? fmtMin(s.duration) : '—'}</td><td className="py-2.5 ps-4">{s.mandatory ? 'Mandatory' : 'Optional'}</td><td className="py-2.5">{s.nav === 'linear' ? 'Forward only' : 'Free'}</td></tr>; })}
         <tr className="font-semibold"><td /><td className="py-2.5">Total</td><td className="py-2.5 text-end tabular">{totals(c).questions}</td><td className="py-2.5 text-end tabular">{totals(c).marks}</td><td className="py-2.5 text-end tabular">{fmtMin(c.rules.duration)}</td><td colSpan={2} /></tr></tbody></table></div>
   );
 }

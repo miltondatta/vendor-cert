@@ -133,7 +133,7 @@ export function ExamReviewWorkspace({ id }: { id?: string }) {
   const blk = reviewBlock(e);
   if (!can.publish) return <><PageHead title="Exam review" /><NoPermission perm="exam.publish" what="review examinations" /></>;
   const v = ecur(e); const c = v.cfg; const t = totals(c);
-  const ch = validate(c, questions); const errs = blocking(ch);
+  const ch = validate(c, questions, e.orgId); const errs = blocking(ch);
   const all = checks.length === CHECKS.length;
   const done = (kind: 'Approved' | 'Rejected' | 'Changes Requested', why?: string) => {
     const status = kind; setStatus(e.id, status, { kind: kind === 'Changes Requested' ? 'Changes requested' : kind, note: why }, kind === 'Approved' ? { approved: TODAY } : {});
@@ -215,7 +215,7 @@ export function PublishPage({ id }: { id?: string }) {
   const [ack, setAck] = useState(false);
   if (!e) return <EmptyState icon="clipboard" title="Examination not found" />;
   if (!can.publish) return <><PageHead title="Publish examination" /><NoPermission perm="exam.publish" what="publish examinations" /></>;
-  const v = ecur(e); const c = v.cfg; const ch = validate(c, questions); const live = elive(e);
+  const v = ecur(e); const c = v.cfg; const ch = validate(c, questions, e.orgId); const live = elive(e);
   const sched = c.availability.mode === 'scheduled';
   const items: [string, boolean, string][] = [
     ['Approved examination', e.status === 'Approved', e.status === 'Approved' ? `Approved ${fmtD(v.approved)} by ${pname(v.reviewerId)}` : `Status is ${e.status}`],

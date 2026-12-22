@@ -143,6 +143,18 @@ export function applyMockSettings(cfg: Config, m: MockSettings, at: string): Con
       })];
   const multi = sections.length > 1;
   const keep = new Set(sections.map((x) => x.id));
+  // Which section holds which domain. Full-length and short practice have one section that covers every domain.
+  const sectionDomains: Record<string, string> = m.format === 'domain' ? Object.fromEntries(included.map((d, i) => [sections[i].id, d.id])) : {};
+  const sectionOfDomain = (d: string) => (m.format === 'domain' ? Object.keys(sectionDomains).find((k) => sectionDomains[k] === d) ?? null : sections[0].id);
+  // Attached questions follow their blueprint domain into the new structure; a question whose domain is no longer
+  // included is removed. Questions without a domain stay only if their section still exists.
+  const oldSecDom = meta.mockConfigurationOverrides?.sectionDomains ?? {};
+  const items = cfg.items.flatMap((i) => {
+    const d = i.domainId ?? oldSecDom[i.sectionId];
+    if (!d) return keep.has(i.sectionId) ? [i] : [];
+    const sid = ov.domainIds.includes(d) ? sectionOfDomain(d) : null;
+    return sid ? [{ ...i, sectionId: sid, domainId: d }] : [];
+  });
   const prevDomains = new Map(cfg.evaluation.domains.map((d) => [d.id, d]));
   return {
     ...cfg,
@@ -154,7 +166,7 @@ export function applyMockSettings(cfg: Config, m: MockSettings, at: string): Con
     multi, sections,
     rules: { ...cfg.rules, duration: ov.durationMinutes.value, timer: true, autoSubmit: true, navigation: cfg.rules.navigation === 'section' && !multi ? 'free' : cfg.rules.navigation },
     // Questions are never generated from a blueprint. Anything the vendor attached later stays if its section still exists.
-    items: cfg.items.filter((i) => keep.has(i.sectionId)),
+    items,
     evaluation: {
       ...cfg.evaluation, method: 'domain', weightBasis: 'domain',
       domains: included.map((d) => ({ id: d.id, name: `${d.code} ${d.name}`.trim(), weight: weights[d.id] ?? 0, threshold: prevDomains.get(d.id)?.threshold ?? 0, subjects: prevDomains.get(d.id)?.subjects ?? [] })),
@@ -162,7 +174,7 @@ export function applyMockSettings(cfg: Config, m: MockSettings, at: string): Con
       sectionPass: Object.fromEntries(Object.entries(cfg.evaluation.sectionPass).filter(([k]) => keep.has(k))),
       sectionWeights: Object.fromEntries(Object.entries(cfg.evaluation.sectionWeights).filter(([k]) => keep.has(k))),
     },
-    certification: { ...meta, mockConfigurationOverrides: ov },
+    certification: { ...meta, mockConfigurationOverrides: { ...ov, sectionDomains } },
   };
 }
 
@@ -193,7 +205,7 @@ export function createExamFromBlueprint(sel: BlueprintSelection, m: MockSettings
     officialBlueprintSnapshot: snapshot, mockConfigurationOverrides: null,
   };
   const label = mockFormatLabel(m.format);
-  const provider = snapshot.provider;
+  const provider = snapshot.provider.replace(/\.$/, '');
   const examCode = officialText(snapshot.identity.examCode) ?? certification.code;
   const named: Config = {
     ...base,

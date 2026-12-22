@@ -7,6 +7,7 @@ import { DList, Panel, useCp } from '@/features/candidate/portal/kit';
 import { PROD_NOTE, timeWords } from '@/data/domain/examProfiles';
 import { hasManual, hms, profileOf, qsOf, toAttempt, useEx, type Session, type Stage } from '@/features/examination/engine';
 import { OfficialNote } from '@/features/examination/start';
+import { MockIdentityPanel } from '@/features/examination/mock';
 
 function Step({ state, label, detail }: { state: 'done' | 'active' | 'todo' | 'fail' | 'wait'; label: string; detail?: ReactNode }) {
   const M: Record<string, [IconName, string]> = { done: ['check', 'bg-success-700 text-white'], active: ['refresh', 'bg-brand-50 text-brand-dark'], todo: ['minus', 'bg-surface-2 text-ink-3'], fail: ['x', 'bg-error text-white'], wait: ['clock', 'bg-warning-50 text-warning-700'] };
@@ -71,6 +72,7 @@ export function ExamDone({ id }: { id?: string }) {
           <Button variant={stage === 'completed' ? 'ghost' : 'primary'} onClick={() => go({ page: 'my-exams' })}>{stage === 'completed' ? 'Return to My Exams' : 'View My Exams'}</Button>
           {stage === 'failed' && <Button variant="outline" onClick={() => go({ page: 'help', tab: 'contact' })}>Contact support</Button>}
         </div>
+        <MockIdentityPanel productId={p.id} stage="result" className="mt-4" />
         <OfficialNote className="mt-4" />
       </>)}
       <p className="mt-3 text-[11px] text-ink-3">{PROD_NOTE}</p>

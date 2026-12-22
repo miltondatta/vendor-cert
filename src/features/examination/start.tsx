@@ -1,4 +1,5 @@
 /* VCS · M13 · Exam start screen (information, rules, simulated readiness, checklist, confirmation) and resume screens. */
+import { MockIdentityPanel } from '@/features/examination/mock';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, cx } from '@/components/ui';
@@ -84,6 +85,7 @@ export function ExamStart({ id }: { id?: string }) {
               {ready && !allChecked && !winBlock && <p className="mt-2 text-[12px] text-ink-3">Tick all three to continue.</p>}
             </>}
           </Panel>
+          <MockIdentityPanel productId={e.productId} v={e.version.v} stage="start" />
           <OfficialNote />
           <p className="text-[11px] text-ink-3">{PROD_NOTE}</p>
         </aside>
