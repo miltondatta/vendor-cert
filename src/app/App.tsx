@@ -17,7 +17,7 @@ import { PEOPLE, ROLES, WS_ICON, WS_LABEL, orgLabel, personByHost, personOf, wor
 import { decode, encode, navigate, useLocationKey } from '@/app/router';
 import { demo, readMeta, storageIssues, writeMeta, type Meta, type StorageIssue } from '@/services/demoStore';
 import { resetWorkspace, workspaceResetPlan, type ResetPlan } from '@/services/dataRecovery';
-import { prepareCandidate, recordCandidatePurchase, syncCorporateFromAttempts, syncReviews, syncTaxonomy, syncVendorListings } from '@/services/bridge';
+import { prepareCandidate, recordCandidatePurchase, syncCorporateFromAttempts, syncPublishedExams, syncReviews, syncTaxonomy, syncVendorListings } from '@/services/bridge';
 import { ownsActive } from '@/services/workflows';
 import { resetDemoData } from '@/services/dataInitialization';
 import { journeyOf } from '@/app/journeys';
@@ -37,8 +37,9 @@ const HOME: Record<WsId, string> = { public: '/marketplace', admin: '/admin/dash
 const PERSON_SCOPED = ['ven:orgId', 'ven:account', 'ven:dataMode', 'corp:dataMode'];
 
 syncVendorListings();
+syncPublishedExams();
 syncTaxonomy();
-demo.subscribe((k) => { if (k === 'ven:products' || k === 'ven:exams') syncVendorListings(); if (k === 'adm:tax') syncTaxonomy(); });
+demo.subscribe((k) => { if (k === 'ven:products' || k === 'ven:exams') syncVendorListings(); if (k === 'ven:exams') syncPublishedExams(); if (k === 'adm:tax') syncTaxonomy(); });
 
 export const VcsPrototype = () => {
   const lk = useLocationKey();

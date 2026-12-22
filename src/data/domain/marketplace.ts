@@ -22,10 +22,12 @@ export const PRODUCTS: Product[] = dataset('marketplace/products');
 export const vendorOf = (id: string) => VENDORS.find((v) => v.id === id)!;
 export const certOf = (id: string) => CERTS.find((c) => c.id === id)!;
 export const productOf = (id: string) => PRODUCTS.find((p) => p.id === id)!;
+/** Products shown in catalogue browse lists (invitation-only exam products are left out). */
+export const listedProducts = () => PRODUCTS.filter((p) => !p.unlisted);
 export const industryOfCert = (c: Cert) => findPath(c.categoryId)![0];
 export const categoryOfCert = (c: Cert) => { const p = findPath(c.categoryId)!; return p[p.length - 1]; };
 export const certCountUnder = (n: TaxNode) => { const ids = descendants(n); return CERTS.filter((c) => ids.includes(c.categoryId)).length; };
-export const productCountUnder = (n: TaxNode) => { const ids = descendants(n); return PRODUCTS.filter((p) => ids.includes(certOf(p.certId).categoryId)).length; };
+export const productCountUnder = (n: TaxNode) => { const ids = descendants(n); return listedProducts().filter((p) => ids.includes(certOf(p.certId).categoryId)).length; };
 export const fmtPrice = (n: number, cur = 'USD') => (n === 0 ? 'Free' : new Intl.NumberFormat('en-US', { style: 'currency', currency: cur }).format(n));
 export const fmtDuration = (m: number) => (m === 0 ? 'Untimed' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
 export const ALL_LANGS = dataset('marketplace/all-langs');

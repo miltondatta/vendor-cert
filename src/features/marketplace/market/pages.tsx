@@ -2,15 +2,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, SearchField, Select, Skeleton, Stepper, Tabs, TextInput, cx, focusRing } from '@/components/ui';
-import { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, vendorOf, findPath, descendants, industryOfCert, categoryOfCert, fmtPrice, fmtDuration, certCountUnder, productCountUnder, countNodes, type Product } from '@/data/domain/marketplace';
+import { CERTS, PRODUCTS, listedProducts, TAXONOMY, VENDORS, certOf, vendorOf, findPath, descendants, industryOfCert, categoryOfCert, fmtPrice, fmtDuration, certCountUnder, productCountUnder, countNodes, type Product } from '@/data/domain/marketplace';
 import { CategoryCard, CertificationCard, CheckoutSummary, ConfirmationPanel, Container, CouponInput, CartItem, DisclaimerNote, FilterSidebar, IndustryCard, MarketBreadcrumb, MarketSearch, PricingPanel, ProductCard, SampleBadge, SectionHead, SortDropdown, SpecList, Thumb, VendorCard, VendorHeader, emptyFilters, industryIcon, quoteFor, tr, useApp, type Coupon, type Filters, type PayStatus, type Route, type SortKey } from '@/features/marketplace/market/components';
 
 /* =============== PAGE 1 · HOMEPAGE =============== */
 export function HomePage() {
   const { go, lang, startVendor, toast } = useApp();
   const featuredCerts = ['c-csa', 'c-rccn', 'c-sef', 'c-ppp'].map(certOf);
-  const popular = [...PRODUCTS].filter((p) => p.availability === 'Available').sort((a, b) => b.popularity - a.popularity).slice(0, 4);
-  const latest = [...PRODUCTS].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 3);
+  const popular = listedProducts().filter((p) => p.availability === 'Available').sort((a, b) => b.popularity - a.popularity).slice(0, 4);
+  const latest = listedProducts().sort((a, b) => b.added.localeCompare(a.added)).slice(0, 3);
   const popularCats = TAXONOMY.flatMap((t) => (t.children ?? []).map((c) => ({ c, t }))).sort((a, b) => productCountUnder(b.c) - productCountUnder(a.c)).slice(0, 10);
   const [faq, setFaq] = useState<number | null>(0);
   return (
@@ -177,7 +177,7 @@ export function CategoryPage({ id }: { id: string }) {
   const [view, setView] = useState('certs');
   const ids = descendants(node);
   const certs = CERTS.filter((c) => ids.includes(c.categoryId) && c.name.toLowerCase().includes(q.toLowerCase()));
-  const prods = sortProducts(PRODUCTS.filter((p) => ids.includes(certOf(p.certId).categoryId) && p.title.toLowerCase().includes(q.toLowerCase())), sort);
+  const prods = sortProducts(listedProducts().filter((p) => ids.includes(certOf(p.certId).categoryId) && p.title.toLowerCase().includes(q.toLowerCase())), sort);
   return (
     <Container className="py-8">
       <MarketBreadcrumb items={[{ label: 'Home', route: { name: 'home' } }, { label: 'Industries', route: { name: 'industries' } }, ...path.map((n, i) => ({ label: n.name, route: i < path.length - 1 ? ({ name: 'category', id: n.id } as const) : undefined }))]} />
@@ -271,8 +271,8 @@ export function SearchPage({ q: q0 = '', industry, type, vendor }: { q?: string;
   const [loading, setLoading] = useState(false);
   useEffect(() => { setQ(q0); setF({ ...emptyFilters, industries: industry ? [industry] : [], types: type ? [type] : [], vendors: vendor ? [vendor] : [] }); }, [q0, industry, type, vendor]);
   useEffect(() => { setLoading(true); setShown(6); const t = setTimeout(() => setLoading(false), 350); return () => clearTimeout(t); }, [q, f, sort]);
-  const results = useMemo(() => sortProducts(PRODUCTS.filter((p) => matches(p, f, q)), sort), [f, q, sort]);
-  const counts = (key: keyof Filters, value: string) => PRODUCTS.filter((p) => matches(p, f, q, key)).filter((p) => {
+  const results = useMemo(() => sortProducts(listedProducts().filter((p) => matches(p, f, q)), sort), [f, q, sort]);
+  const counts = (key: keyof Filters, value: string) => listedProducts().filter((p) => matches(p, f, q, key)).filter((p) => {
     const c = certOf(p.certId);
     return key === 'industries' ? industryOfCert(c).id === value : key === 'categories' ? findPath(c.categoryId)!.some((n) => n.id === value) : key === 'certs' ? c.id === value : key === 'vendors' ? p.vendorId === value : key === 'langs' ? p.languages.includes(value) : key === 'types' ? p.type === value : key === 'difficulty' ? p.difficulty === value : false;
   }).length;
@@ -342,7 +342,7 @@ export function VendorsPage() {
 export function VendorPage({ id }: { id: string }) {
   const { go, toast } = useApp();
   const v = vendorOf(id);
-  const prods = PRODUCTS.filter((p) => p.vendorId === v.id);
+  const prods = listedProducts().filter((p) => p.vendorId === v.id);
   const certs = [...new Set(prods.map((p) => p.certId))].map(certOf);
   const cats = [...new Set(certs.map((c) => categoryOfCert(c).name))];
   const [tab, setTab] = useState('products');
@@ -406,7 +406,7 @@ export function ProductPage({ id }: { id: string }) {
   const { go, add, cart } = useApp();
   const p = PRODUCTS.find((x) => x.id === id) ?? PRODUCTS[0];
   const c = certOf(p.certId), v = vendorOf(p.vendorId), path = findPath(c.categoryId)!;
-  const related = PRODUCTS.filter((x) => x.id !== p.id && (x.certId === p.certId || industryOfCert(certOf(x.certId)).id === path[0].id)).slice(0, 3);
+  const related = listedProducts().filter((x) => x.id !== p.id && (x.certId === p.certId || industryOfCert(certOf(x.certId)).id === path[0].id)).slice(0, 3);
   const inCart = cart.some((l) => l.productId === p.id);
   const soon = p.availability === 'Coming soon';
   const [faq, setFaq] = useState<number | null>(null);

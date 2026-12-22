@@ -164,7 +164,7 @@ export function ExamReviewWorkspace({ id }: { id?: string }) {
         </div>
         <aside className="min-w-0 xl:sticky xl:top-4 xl:self-start">
           <Panel title="Review checklist" actions={<span className="text-[13px] tabular text-ink-3">{checks.length}/{CHECKS.length}</span>}>
-            <fieldset disabled={!!blk || e.status !== 'In Review'} className="space-y-2">{CHECKS.map((k) => <Checkbox key={k} checked={checks.includes(k)} onChange={(on) => setChecks((x) => (on ? [...x, k] : x.filter((y) => y !== k)))} label={k} />)}</fieldset>
+            <fieldset disabled={!!blk || e.status !== 'In Review'} className="flex flex-col items-start gap-2">{CHECKS.map((k) => <Checkbox key={k} checked={checks.includes(k)} onChange={(on) => setChecks((x) => (on ? [...x, k] : x.filter((y) => y !== k)))} label={k} />)}</fieldset>
             {errs.length > 0 && <p className="mt-3 text-[12px] text-error">Approval is disabled: {errs.length} blocking validation error{errs.length === 1 ? '' : 's'}.</p>}
             <div className="mt-4 grid gap-2">
               <GuardBtn reason={blk ?? (e.status !== 'In Review' ? 'Not in review.' : errs.length ? 'Blocking validation errors remain.' : !all ? 'Complete every checklist item to approve.' : null)} leftIcon="check-circle" onClick={() => setDialog('approve')}>Approve</GuardBtn>

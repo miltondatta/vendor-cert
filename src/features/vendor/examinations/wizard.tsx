@@ -4,11 +4,11 @@ import { useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Field, Modal, RadioGroup, SearchField, Select, TextInput, Textarea, Toggle, Tooltip, cx, focusRing } from '@/components/ui';
 import { PageHead, Panel } from '@/features/vendor/organization/kit';
-import { taxChildren, taxName, taxDomainsUnder } from '@/data/domain/vendorIdentity';
+import { TAX, taxChildren, taxName, taxDomainsUnder } from '@/data/domain/vendorIdentity';
 import { liveVersion, qtype, QTYPES, type Difficulty, type QType, type Question } from '@/data/domain/vendorQuestions';
 import { DiffTag, QBadge, QuestionView, TypeTag } from '@/features/vendor/questions/kit';
 import { EXAM_TYPES, ecur, examType, sec, type Config, type Exam, type ExamType, type Item, type Section } from '@/data/domain/vendorExaminations';
-import { EditorFrame, PROTO_E, STEPS, eligible, fmtMin, poolByDiff, poolCandidates, totals, useEm, verOf, versionOk, vtext } from '@/features/vendor/examinations/kit';
+import { EditorFrame, PROTO_E, STEPS, TAX_SUBJ, eligible, fmtMin, poolByDiff, poolCandidates, subjectHit, totals, useEm, verOf, versionOk, vtext } from '@/features/vendor/examinations/kit';
 import { useCreateExam } from '@/features/vendor/examinations/home';
 
 const DIFFS: Difficulty[] = ['Easy', 'Medium', 'Hard'];
@@ -111,7 +111,9 @@ export function StructureStep({ e }: { e: Exam }) {
   const c = ecur(e).cfg; const t = totals(c);
   const [edit, setEdit] = useState<Section | null>(null);
   const [remove, setRemove] = useState<Section | null>(null);
-  const S = (id: string, p: Partial<Section>) => set((x) => ({ ...x, sections: x.sections.map((s) => (s.id === id ? { ...s, ...p } : s)) }));
+  /** Section minutes define the exam duration: when any section has a duration, the exam duration follows their sum. */
+  const fit = <X extends { sections: Section[]; rules: typeof c.rules }>(x: X): X => { const d = x.sections.reduce((a, s) => a + (s.duration ?? 0), 0); return d > 0 && d !== x.rules.duration ? { ...x, rules: { ...x.rules, duration: d } } : x; };
+  const S = (id: string, p: Partial<Section>) => set((x) => fit({ ...x, sections: x.sections.map((s) => (s.id === id ? { ...s, ...p } : s)) }));
   const move = (i: number, d: -1 | 1) => set((x) => { const s = [...x.sections]; const [m] = s.splice(i, 1); s.splice(i + d, 0, m); return { ...x, sections: s }; });
   const add = () => set((x) => { const n = Math.max(0, ...x.sections.map((s) => Number(s.id.slice(1)) || 0)) + 1; return { ...x, multi: true, sections: [...x.sections, sec(n, `Section ${x.sections.length + 1}`)] }; });
   const secDur = c.sections.reduce((a, s) => a + (s.duration ?? 0), 0);
@@ -148,16 +150,15 @@ export function StructureStep({ e }: { e: Exam }) {
           {c.multi && <Button variant="outline" leftIcon="plus" onClick={add}>Add section</Button>}
         </div>
         <Panel title="Live summary" className="xl:sticky xl:top-4 xl:self-start">
-          <dl className="space-y-2 text-[14px]">{([['Sections', c.sections.length], ['Questions', `${t.questions}${plannedQ ? ` (planned ${plannedQ})` : ''}`], ['Total marks', t.marks], ['Exam duration', c.rules.duration ? fmtMin(c.rules.duration) : 'Not set'], ['Section durations', secDur ? fmtMin(secDur) : '—']] as [string, ReactNode][]).map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="text-ink-3">{k}</dt><dd className="font-medium tabular">{v}</dd></div>)}</dl>
-          <ul className="mt-3 space-y-1">{c.sections.map((s, i) => <li key={s.id} className="flex items-center gap-2 text-[13px]"><span className="h-2 w-2 rounded-full bg-brand" style={{ opacity: 1 - i * 0.2 }} />{s.name}<span className="ms-auto tabular text-ink-3">{s.duration ? fmtMin(s.duration) : '—'}</span></li>)}</ul>
-          {c.rules.duration > 0 && secDur > c.rules.duration && <div className="mt-3"><Alert tone="error" title="Durations don’t fit">Sections add up to {fmtMin(secDur)}, more than the {fmtMin(c.rules.duration)} exam duration.</Alert></div>}
+          <dl className="space-y-2 text-[14px]">{([['Sections', c.sections.length], ['Questions', `${t.questions}${plannedQ ? ` (planned ${plannedQ})` : ''}`], ['Total marks', t.marks], ['Exam duration', secDur ? fmtMin(secDur) : c.rules.duration ? fmtMin(c.rules.duration) : 'Not set']] as [string, ReactNode][]).map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="text-ink-3">{k}</dt><dd className="font-medium tabular">{v}</dd></div>)}</dl>
+          <ul className="mt-3 space-y-1">{c.sections.map((s, i) => <li key={s.id} className="flex items-center gap-2 text-[13px]"><span className="h-2 w-2 rounded-full bg-brand" style={{ opacity: 1 - i * 0.2 }} />{s.name}</li>)}</ul>
         </Panel>
       </div>
       <Modal open={!!edit} onClose={() => setEdit(null)} title="Edit section" icon="edit" footer={<><Button variant="outline" onClick={() => setEdit(null)}>Cancel</Button><Button disabled={!edit?.name.trim()} onClick={() => { if (edit) S(edit.id, edit); setEdit(null); }}>Save section</Button></>}>
         {edit && <div className="space-y-3"><Field label="Section name" htmlFor="se-n" required error={!edit.name.trim() ? 'Enter a section name.' : undefined}><TextInput id="se-n" value={edit.name} onChange={(x) => setEdit({ ...edit, name: x.target.value })} /></Field><Field label="Description" htmlFor="se-d" optional><TextInput id="se-d" value={edit.desc} onChange={(x) => setEdit({ ...edit, desc: x.target.value })} /></Field><Field label="Section instructions" htmlFor="se-i" optional><Textarea id="se-i" rows={3} value={edit.instructions} onChange={(x) => setEdit({ ...edit, instructions: x.target.value })} /></Field></div>}
       </Modal>
       <Modal open={!!remove} onClose={() => setRemove(null)} title={`Remove ${remove?.name}?`} icon="trash" tone="error" description={`${c.items.filter((x) => x.sectionId === remove?.id).length} selected questions will move to ${c.sections.find((s) => s.id !== remove?.id)?.name}.`}
-        footer={<><Button variant="outline" onClick={() => setRemove(null)}>Cancel</Button><Button variant="destructive" onClick={() => { const to = c.sections.find((s) => s.id !== remove!.id)!.id; set((x) => { const sections = x.sections.filter((s) => s.id !== remove!.id); return { ...x, sections, multi: sections.length > 1, items: x.items.map((i) => (i.sectionId === remove!.id ? { ...i, sectionId: to } : i)) }; }); setRemove(null); }}>Remove section</Button></>} />
+        footer={<><Button variant="outline" onClick={() => setRemove(null)}>Cancel</Button><Button variant="destructive" onClick={() => { const to = c.sections.find((s) => s.id !== remove!.id)!.id; set((x) => { const sections = x.sections.filter((s) => s.id !== remove!.id); return fit({ ...x, sections, multi: sections.length > 1, items: x.items.map((i) => (i.sectionId === remove!.id ? { ...i, sectionId: to } : i)) }); }); setRemove(null); }}>Remove section</Button></>} />
     </EditorFrame>
   );
 }
@@ -207,7 +208,7 @@ export function PoolStep({ e }: { e: Exam }) {
   const c = ecur(e).cfg; const p = c.pool;
   const mine = orgQs(questions, e.orgId);
   const myBanks = banks.filter((b) => b.orgId === e.orgId);
-  const scope = mine.filter((q) => (!p.banks.length || p.banks.includes(q.bankId)) && (!p.types.length || p.types.includes(q.type)) && (!p.subjects.length || p.subjects.includes((liveVersion(q) ?? q.versions[q.versions.length - 1]).meta.subject)) && (!p.tags.length || (liveVersion(q) ?? q.versions[q.versions.length - 1]).meta.tags.some((t) => p.tags.includes(t))));
+  const scope = mine.filter((q) => (!p.banks.length || p.banks.includes(q.bankId)) && (!p.types.length || p.types.includes(q.type)) && (!p.subjects.length || p.subjects.some((s) => subjectHit(q, s))) && (!p.tags.length || (liveVersion(q) ?? q.versions[q.versions.length - 1]).meta.tags.some((t) => p.tags.includes(t))));
   const avail = scope.filter(eligible);
   const needReview = scope.filter((q) => !liveVersion(q) && ['Draft', 'In Review', 'Changes Requested'].includes(q.status));
   const inel = scope.filter((q) => q.status === 'Archived' || q.status === 'Rejected');
@@ -215,7 +216,18 @@ export function PoolStep({ e }: { e: Exam }) {
   const P = (k: keyof typeof p, v: unknown) => set((x) => ({ ...x, pool: { ...x.pool, [k]: v } }));
   const toggle = (k: 'banks' | 'types' | 'subjects' | 'tags', v: string) => P(k, (p[k] as string[]).includes(v) ? (p[k] as string[]).filter((x) => x !== v) : [...(p[k] as string[]), v]);
   const subjects = [...new Set(mine.map((q) => (liveVersion(q) ?? q.versions[0]).meta.subject))].sort();
-  const tags = [...new Set(mine.flatMap((q) => (liveVersion(q) ?? q.versions[0]).meta.tags))].sort().slice(0, 14);
+  const tags = [...new Set([...mine.flatMap((q) => (liveVersion(q) ?? q.versions[0]).meta.tags), ...p.tags])].sort();
+  /* Subject picker: industry → category → subcategory → certification domain, from the platform taxonomy. */
+  const [ti, setTi] = useState(''); const [tc, setTc] = useState(''); const [ts, setTs] = useState(''); const [td, setTd] = useState('');
+  const [newTag, setNewTag] = useState('');
+  const act = (xs: typeof TAX) => xs.filter((t) => t.status === 'Active').map((t) => ({ value: t.id, label: t.name }));
+  const tInd = act(taxChildren(null, 'industry')); const tCat = ti ? act(taxChildren(ti, 'category')) : []; const tSub = tc ? act(taxChildren(tc, 'subcategory')) : [];
+  const tDom = tc ? act(taxDomainsUnder(ts ? [ts] : [tc, ...tSub.map((o) => o.value)])) : [];
+  const pick = td || ts || tc || ti;
+  const taxPath = (id: string) => { const out: string[] = []; let n = TAX.find((t) => t.id === id); while (n) { out.unshift(n.name); n = n.parentId ? TAX.find((t) => t.id === n!.parentId) : undefined; } return out.join(' › ') || id; };
+  const addSubject = () => { if (!pick) return; const v = `${TAX_SUBJ}${pick}`; if (!p.subjects.includes(v)) P('subjects', [...p.subjects, v]); setTi(''); setTc(''); setTs(''); setTd(''); };
+  const addTag = () => { const t = newTag.trim().replace(/^#/, '').toLowerCase().replace(/\s+/g, '-'); if (!t) return; if (!p.tags.includes(t)) P('tags', [...p.tags, t]); setNewTag(''); };
+  const subjOpts = [...p.subjects.filter((s) => s.startsWith(TAX_SUBJ)).map((s) => ({ value: s, label: taxPath(s.slice(TAX_SUBJ.length)) })), ...[...new Set([...subjects, ...p.subjects.filter((s) => !s.startsWith(TAX_SUBJ))])].sort().map((s) => ({ value: s, label: s }))];
   const Chips = ({ label, k, opts }: { label: string; k: 'banks' | 'types' | 'subjects' | 'tags'; opts: { value: string; label: string }[] }) => <div className="mb-4"><p className="mb-1.5 text-[13px] font-medium">{label} <span className="font-normal text-ink-3">{(p[k] as string[]).length ? `${(p[k] as string[]).length} chosen` : 'Any'}</span></p><div className="flex flex-wrap gap-1.5">{opts.map((o) => { const on = (p[k] as string[]).includes(o.value); return <button type="button" key={o.value} aria-pressed={on} onClick={() => toggle(k, o.value)} className={cx('rounded-full border px-2.5 py-1 text-[12px] cursor-pointer', focusRing, on ? 'border-brand-dark bg-brand-dark text-white' : 'border-line bg-surface text-ink-2 hover:border-line-strong')}>{o.label}</button>; })}</div></div>;
   const next = c.basic.type === 'random' ? 'random' : 'select';
   return (
@@ -224,8 +236,19 @@ export function PoolStep({ e }: { e: Exam }) {
         <Panel>
           <Chips label="Question banks" k="banks" opts={myBanks.map((b) => ({ value: b.id, label: `${b.name}${b.status === 'Archived' ? ' (archived)' : ''}` }))} />
           <Chips label="Question types" k="types" opts={QTYPES.map((t) => ({ value: t.id, label: t.label }))} />
-          <Chips label="Subjects" k="subjects" opts={subjects.map((s) => ({ value: s, label: s }))} />
+          <div className="mb-2 rounded-control border border-line bg-surface-2/40 p-3">
+            <p className="mb-2 text-[13px] font-medium">Add a subject from the taxonomy <span className="font-normal text-ink-3">industry, category, subcategory or certification domain</span></p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <Select id="pl-ind" value={ti || null} placeholder="Industry" options={tInd} onChange={(v) => { setTi(v); setTc(''); setTs(''); setTd(''); }} />
+              <Select id="pl-cat" value={tc || null} placeholder="Category" disabled={!ti} options={tCat} onChange={(v) => { setTc(v); setTs(''); setTd(''); }} />
+              <Select id="pl-sub" value={ts || null} placeholder={tc && !tSub.length ? 'No subcategories' : 'Subcategory (optional)'} disabled={!tSub.length} options={tSub} onChange={(v) => { setTs(v); setTd(''); }} />
+              <Select id="pl-dom" value={td || null} placeholder={tc && !tDom.length ? 'No certification domains' : 'Certification domain (optional)'} disabled={!tDom.length} options={tDom} onChange={setTd} />
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2"><Button size="sm" variant="outline" leftIcon="plus" disabled={!pick} onClick={addSubject}>Add subject</Button>{pick && <span className="text-[12px] text-ink-3">{taxPath(pick)}</span>}</div>
+          </div>
+          <Chips label="Subjects" k="subjects" opts={subjOpts} />
           <Chips label="Tags" k="tags" opts={tags.map((s) => ({ value: s, label: `#${s}` }))} />
+          <div className="-mt-2 mb-4 flex max-w-md items-center gap-2"><TextInput aria-label="New tag" placeholder="Add a tag, e.g. agile" value={newTag} onChange={(x) => setNewTag(x.target.value)} onKeyDown={(x) => { if (x.key === 'Enter') { x.preventDefault(); addTag(); } }} /><Button size="sm" variant="outline" leftIcon="plus" disabled={!newTag.trim()} onClick={addTag}>Add tag</Button></div>
           <p className="text-[12px] text-ink-3">Certification domain: {c.basic.domain ? taxName(c.basic.domain) : 'not set'} · difficulty is set per question or in the randomized distribution.</p>
         </Panel>
         <Panel title="Pool summary" className="xl:sticky xl:top-4 xl:self-start">
@@ -365,7 +388,7 @@ export function SectionsStep({ e }: { e: Exam }) {
             <div className="grid gap-5 lg:grid-cols-3">
               <div><p className="mb-2 text-[13px] font-medium">Difficulty</p><table className="w-full text-[13px]"><thead className="text-[11px] uppercase text-ink-3"><tr><th className="text-start">Level</th><th className="text-end">Planned</th><th className="text-end">Selected</th></tr></thead><tbody>{DIFFS.map((d) => <tr key={d}><td className="py-1"><DiffTag d={d} /></td><td className="py-1 text-end"><NumIn label={`${s.name}: ${d} questions`} value={s.diff[d]} onChange={(v) => S(s.id, { diff: { ...s.diff, [d]: v } })} w="ms-auto w-16" /></td><td className={cx('py-1 text-end tabular', s.diff[d] && actualD(d) !== s.diff[d] && 'text-warning-700')}>{actualD(d)}</td></tr>)}</tbody></table></div>
               <div><p className="mb-2 text-[13px] font-medium">Question types</p><table className="w-full text-[13px]"><tbody>{(typesUsed.length ? typesUsed : QTYPES.slice(0, 3)).map((t) => <tr key={t.id}><td className="py-1"><TypeTag t={t.id} /></td><td className="py-1 text-end"><NumIn label={`${s.name}: ${t.id} questions`} value={s.types[t.id] ?? 0} onChange={(v) => S(s.id, { types: { ...s.types, [t.id]: v } })} w="ms-auto w-16" /></td><td className="py-1 text-end tabular">{actualT(t.id)}</td></tr>)}</tbody></table></div>
-              <div><p className="mb-2 text-[13px] font-medium">Question selection source</p><div className="space-y-1.5">{banks.filter((b) => b.orgId === e.orgId && b.status === 'Active').map((b) => <Checkbox key={b.id} checked={s.source.includes(b.id)} onChange={(v) => S(s.id, { source: v ? [...s.source, b.id] : s.source.filter((x) => x !== b.id) })} label={b.name} />)}</div></div>
+              <div><p className="mb-2 text-[13px] font-medium">Question selection source</p><div className="flex flex-col items-start gap-1.5">{banks.filter((b) => b.orgId === e.orgId && b.status === 'Active').map((b) => <Checkbox key={b.id} checked={s.source.includes(b.id)} onChange={(v) => S(s.id, { source: v ? [...s.source, b.id] : s.source.filter((x) => x !== b.id) })} label={b.name} />)}</div></div>
             </div>
           </Panel>); })}</div>
       <Panel title="Examination summary" className="mt-4" pad={false}>

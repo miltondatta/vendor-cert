@@ -5,16 +5,26 @@ import { PRODUCTS } from '@/data/domain/marketplace';
 import { PROFILES, type Item, type Profile } from '@/data/domain/examProfiles';
 import { QUESTIONS0, type Question } from '@/data/domain/vendorQuestions';
 import type { Entitlement } from '@/data/domain/candidate';
+import { EXAMS0, elive, type Exam } from '@/data/domain/vendorExaminations';
 import { readKeep } from './keepRepository';
 
 type Opt = { text: string; correct: boolean };
 const latest = (q: Question) => q.versions[q.versions.length - 1];
 
-function itemsFromVendorQuestions(): Item[] {
+function examQuestionIds(examId: string): string[] {
+  const ex = readKeep<Exam[]>('ven:exams', () => EXAMS0).find((x) => x.id === examId);
+  const v = ex && (elive(ex) ?? ex.versions[ex.versions.length - 1]);
+  return v ? v.cfg.items.map((i) => i.qid) : [];
+}
+function itemsFromVendorQuestions(only?: string[]): Item[] {
   const qs = readKeep<Question[]>('ven:questions', () => QUESTIONS0);
-  const ok = qs.filter((q) => q.orgId === 'ORG-2001' && (q.status === 'Approved' || q.status === 'Published') && ['mcq', 'msq', 'tf'].includes(q.type));
-  // newest first, so a question approved during the demo is part of the exam
-  const sorted = [...ok].sort((a, b) => (b.updated > a.updated ? 1 : b.updated < a.updated ? -1 : 0)).slice(0, 12);
+  // an exam published with direct candidate access uses exactly its own selected questions, in exam order
+  const sorted = only ? only.map((id) => qs.find((q) => q.id === id)).filter((q): q is Question => !!q && ['mcq', 'msq', 'tf'].includes(q.type))
+    : (() => {
+      const ok = qs.filter((q) => q.orgId === 'ORG-2001' && (q.status === 'Approved' || q.status === 'Published') && ['mcq', 'msq', 'tf'].includes(q.type));
+      // newest first, so a question approved during the demo is part of the exam
+      return [...ok].sort((a, b) => (b.updated > a.updated ? 1 : b.updated < a.updated ? -1 : 0)).slice(0, 12);
+    })();
   return sorted.map((q, i): Item | null => {
     const c = latest(q).content; const opts = (c.options ?? []) as Opt[];
     if (q.type === 'tf') return { n: i + 1, type: 'tf', text: c.text, key: !!c.tf, marks: 1 };
@@ -32,9 +42,9 @@ export function ensureProfile(e: Entitlement) {
   const same = PROFILES.find((p) => p.productId === e.productId);
   if (same) { PROFILES.push({ ...same, entId: e.id }); return; }
   const prod = PRODUCTS.find((p) => p.id === e.productId);
-  if (prod?.vendorId !== 'v-northwind') return; // other vendors: the approved M12 pre-exam screen is shown
+  if (prod?.vendorId !== 'v-northwind' && !prod?.examId) return; // other vendors: the approved M12 pre-exam screen is shown
   const base = PROFILES.find((p) => p.id === 'cma')!;
-  const authored = itemsFromVendorQuestions();
+  const authored = itemsFromVendorQuestions(prod.examId ? examQuestionIds(prod.examId) : undefined);
   if (!authored.length) return;
   const pr: Profile = { ...base, id: `nw-${e.id}`, productId: e.productId, entId: e.id, label: 'Free navigation · objective · automatic evaluation · questions from Northwind’s approved bank', authored, sectionNotes: prod.sections.map((s) => `${s.name} questions.`), prior: undefined };
   PROFILES.push(pr);

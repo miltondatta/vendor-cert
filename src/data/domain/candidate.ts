@@ -5,7 +5,7 @@
 import { dataset } from '@/services/dataInitialization';
 import type { Attempt, CandidateId, EStatus, Entitlement, Goal, Order, PlanId, QItem, ReviewPolicy, Session, Ticket } from '@/types/candidate';
 export type * from '@/types/candidate';
-import { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, findPath, productOf, vendorOf, type Product } from '@/data/domain/marketplace';
+import { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, findPath, listedProducts, productOf, vendorOf, type Product } from '@/data/domain/marketplace';
 import { GLOBAL_USERS, MEMBERS0, ORGS0, type GUser } from '@/data/domain/vendorIdentity';
 
 export const TODAY = '2026-12-18';
@@ -21,7 +21,7 @@ export const usd0 = (n: number) => new Intl.NumberFormat('en-US', { style: 'curr
 export const mins = (m: number) => (m === 0 ? 'Untimed' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
 
 /* ---------------- catalogue helpers ---------------- */
-export { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, productOf, vendorOf, findPath };
+export { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, productOf, vendorOf, findPath, listedProducts };
 export type { Product };
 export const industryOf = (p: Product) => findPath(certOf(p.certId).categoryId)?.[0]?.name ?? '—';
 export const categoryOf = (p: Product) => { const t = findPath(certOf(p.certId).categoryId) ?? []; return t[1]?.name ?? t[0]?.name ?? '—'; };

@@ -9,6 +9,8 @@ export type Product = {
   id: string; title: string; certId: string; vendorId: string; type: ProductType; questions: number; duration: number; languages: string[];
   price: number; currency: 'USD'; difficulty: 'Beginner' | 'Intermediate' | 'Advanced'; availability: 'Available' | 'Coming soon'; added: string; popularity: number;
   rating?: { avg: number; count: number }; sections: { name: string; weight: number }[]; questionTypes: string[]; attempts: number; accessDays: number; passMark?: number; includes: string[]; couponEligible: boolean; featured?: boolean;
+  /** Not shown in browse lists (invitation-based exam access); opened through its link. */ unlisted?: boolean;
+  /** Set when the product gives access to one vendor examination published with direct candidate access. */ examId?: string;
 };
 
 /* ---------------- seed dataset shapes ---------------- */

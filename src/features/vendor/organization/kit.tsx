@@ -176,7 +176,7 @@ export function OrgSwitcherV({ compact }: { compact?: boolean }) {
   );
   if (!multi) return <div className={cx('flex items-center gap-2 rounded-control', !compact && 'border border-line bg-surface p-2')} aria-label={`Active organization: ${org.name}`}>{card}</div>;
   return (
-    <Menu width="w-80" align="start"
+    <Menu width="w-80" align="start" block={!compact}
       header={<p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-3">Your vendor organizations</p>}
       items={[
         ...list.map(({ m, o }) => ({ label: `${o.name} · ${m.status === 'Active' ? [...SYSTEM_ROLES, ...(c.custom[o.id] ?? [])].find((r) => r.id === m.roleId)?.name ?? 'Member' : m.status === 'Suspended' ? 'Membership suspended' : 'Membership pending approval'}`, icon: (o.id === c.orgId ? 'check' : 'building') as IconName, checked: o.id === c.orgId, disabled: m.status !== 'Active',

@@ -176,7 +176,7 @@ export function ReviewWorkspace({ id }: { id?: string }) {
             </div>
             <aside className="space-y-4 xl:sticky xl:top-4 xl:self-start">
               <Panel title="Review checklist" actions={<span className={cx('text-[13px] font-semibold tabular', done === CHECKS.length ? 'text-success-700' : 'text-ink-3')}>{done}/{CHECKS.length}</span>}>
-                <fieldset disabled={!open || !!blk} className="space-y-2.5">{CHECKS.map((t, i) => <Checkbox key={t} checked={checks[i]} onChange={(v) => setChecks(checks.map((y, k) => (k === i ? v : y)))} label={t} />)}</fieldset>
+                <fieldset disabled={!open || !!blk} className="flex flex-col items-start gap-2.5">{CHECKS.map((t, i) => <Checkbox key={t} checked={checks[i]} onChange={(v) => setChecks(checks.map((y, k) => (k === i ? v : y)))} label={t} />)}</fieldset>
                 {open && !blk && <button onClick={() => setChecks(CHECKS.map(() => true))} className={cx('mt-3 text-[13px] font-medium text-brand-dark hover:underline cursor-pointer', focusRing)}>Mark all as checked</button>}
               </Panel>
               <Panel title="Decision"><div className="space-y-2">

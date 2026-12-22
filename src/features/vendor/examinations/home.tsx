@@ -10,6 +10,7 @@ import { taxName } from '@/data/domain/vendorIdentity';
 import { qtype } from '@/data/domain/vendorQuestions';
 import { TODAY, EVAL_METHODS, EXAM_TYPES, ecur, elive, evalMethod, examType, newConfig, pname, type EStatus, type Exam, type ExamType } from '@/data/domain/vendorExaminations';
 import { EBadge, EVer, ETypeTag, EmTabs, EM_TABS, Disclaimer, GuardBtn, PROTO_E, blocking, fmtD, fmtMin, taxLine, totals, useEm, validate, verOf, vtext } from '@/features/vendor/examinations/kit';
+import { examProductId, invitePath, inviteUrl } from '@/services/examAccess';
 
 export const fsel = cx('h-10 max-w-full min-w-0 rounded-control border border-line bg-surface px-2 text-[14px] cursor-pointer', focusRing);
 export function FSel({ label, value, onChange, options, all }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; all: string }) {
@@ -227,6 +228,22 @@ export function ExamList() {
   );
 }
 
+/* How candidates reach a published examination: the invitation link (invitation-based access), Explore Exams (all eligible
+   candidates) or a marketplace product (purchase required). */
+function CandidateAccess({ examId, mode }: { examId: string; mode: 'all' | 'restricted' | 'purchase' | 'invite' }) {
+  const { toast, go } = useEm();
+  const copy = (text: string) => { try { void navigator.clipboard?.writeText(text); } catch { /* ignore */ } toast({ tone: 'success', title: 'Invitation link copied', body: 'Share it with the candidates you want to invite.' }); };
+  if (mode === 'invite') { const url = inviteUrl(examId); return (
+    <Alert tone="success" title="Invitation link">
+      <span className="block">Share this link with candidates; it opens the examination in the Candidate workspace, where they get free access. The exam is also listed in Explore Exams.</span>
+      <span className="mt-2 flex flex-wrap items-center gap-2"><input readOnly aria-label="Invitation link" value={url} onFocus={(x) => x.currentTarget.select()} className={cx('h-9 min-w-0 flex-1 rounded-control border border-line bg-surface px-2 font-mono text-[12px] text-ink', focusRing)} />
+        <Button size="sm" leftIcon="link" onClick={() => copy(url)}>Copy link</Button><Button size="sm" variant="outline" onClick={() => window.open(invitePath(examId), '_blank', 'noopener')}>Open as candidate</Button></span>
+    </Alert>); }
+  if (mode === 'all') return <Alert tone="success" title="Available to candidates">Listed for free in the Candidate workspace under Explore Exams. <button type="button" className={cx('font-medium text-brand-dark hover:underline cursor-pointer', focusRing)} onClick={() => window.open(`/candidate/explore/${examProductId(examId)}`, '_blank', 'noopener')}>Open the candidate page</button></Alert>;
+  if (mode === 'purchase') return <Alert tone="info" title="Purchase required" action={<Button size="sm" variant="outline" onClick={() => go({ page: 'mk', view: 'list' })}>Products & Marketplace</Button>}>Candidates get access by buying a marketplace product that includes this examination. Create a product in Products & Marketplace and publish its listing; it appears to candidates once Platform Admin approves it.</Alert>;
+  return <Alert tone="info" title="Restricted access">Only candidates on the allow list can take this examination. Allow lists aren’t managed in this prototype.</Alert>;
+}
+
 /* ======================= 3 · Examination details ======================= */
 const DTABS = [['overview', 'Overview', 'dashboard'], ['structure', 'Exam structure', 'layers'], ['pool', 'Question pool', 'book'], ['evaluation', 'Evaluation', 'sliders'], ['availability', 'Availability', 'calendar'], ['review', 'Review history', 'eye'], ['versions', 'Version history', 'clock'], ['usage', 'Usage & performance', 'chart']] as const;
 export function ExamDetails({ id }: { id?: string }) {
@@ -260,6 +277,7 @@ export function ExamDetails({ id }: { id?: string }) {
         {e.status === 'Scheduled' && <Alert tone="info" title={`Scheduled — becomes available ${fmtDT(c.availability.start)}`}>{`Window ends ${c.availability.end ? fmtDT(c.availability.end) : 'never'} (${c.availability.tz}).`}</Alert>}
         {outdated.length > 0 && <Alert tone="warning" title={`Newer approved versions exist for ${outdated.length} question${outdated.length === 1 ? '' : 's'}`} action={<Button size="sm" variant="outline" onClick={() => go(editable ? { page: 'em', view: 'edit', id: e.id, filter: { step: 'snapshot' } } : { page: 'em', view: 'exam', id: e.id, filter: { tab: 'pool' } })}>Review versions</Button>}>This version keeps its pinned question versions. {editable ? 'Decide for each question whether this draft should use the newer version.' : 'Updating them needs a new examination version.'}</Alert>}
         {e.status === 'Archived' && <Alert tone="info" title="Archived">This examination is read-only. Its versions are kept for records.</Alert>}
+        {(e.status === 'Published' || e.status === 'Scheduled') && live && <CandidateAccess examId={e.id} mode={live.cfg.eligibility.mode} />}
       </div>
       <div className="mb-4 overflow-x-auto"><div role="tablist" aria-label="Examination details" className="flex min-w-max gap-1 border-b border-line">{DTABS.map(([k, l, i]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx('-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-[14px] font-medium cursor-pointer', focusRing, tab === k ? 'border-brand text-brand-dark' : 'border-transparent text-ink-2 hover:text-ink')}><Icon name={i} size={15} />{l}</button>)}</div></div>
       {loading ? <Skeleton className="h-64 w-full" /> : <>

@@ -8,6 +8,7 @@ import { QuestionView } from '@/features/vendor/questions/kit';
 import { qtype } from '@/data/domain/vendorQuestions';
 import { READINESS_DISCLAIMER, TODAY, ecur, evalMethod, examType, type Exam } from '@/data/domain/vendorExaminations';
 import { Disclaimer, EditorFrame, GuardBtn, PROTO_E, blocking, fmtMin, poolCandidates, totals, useEm, validate, verOf, warnings } from '@/features/vendor/examinations/kit';
+import { inviteUrl } from '@/services/examAccess';
 import { NumIn, Opt, useSet } from '@/features/vendor/examinations/wizard';
 
 const TZ = ['Europe/London (GMT)', 'Europe/Paris (CET)', 'America/New_York (ET)', 'America/Chicago (CT)', 'Asia/Kolkata (IST)', 'Asia/Singapore (SGT)', 'Australia/Sydney (AET)', 'UTC'].map((t) => ({ value: t, label: t }));
@@ -36,7 +37,7 @@ export function AvailabilityStep({ e }: { e: Exam }) {
         <p className="mb-3 text-[13px] text-ink-3">When candidates can enroll. Leave empty to use the availability window.</p>
         <div className="grid gap-4 md:grid-cols-2"><DT id="av-es" label="Enrollment opens" value={a.enrollStart} onChange={(v) => A({ enrollStart: v })} invalid={enrollOrder} /><DT id="av-ee" label="Enrollment closes" value={a.enrollEnd} onChange={(v) => A({ enrollEnd: v })} invalid={enrollBad || enrollOrder} hint={enrollBad ? 'Enrollment can’t close after the exam window ends.' : enrollOrder ? 'Enrollment closes before it opens.' : undefined} /></div>
       </Panel>
-      <Panel title="Access conditions" className="mt-4"><div className="space-y-2">{conds.map((x) => <Checkbox key={x} checked={a.conditions.includes(x)} onChange={(v) => A({ conditions: v ? [...a.conditions, x] : a.conditions.filter((y) => y !== x) })} label={x} />)}</div></Panel>
+      <Panel title="Access conditions" className="mt-4"><div className="flex flex-col items-start gap-2">{conds.map((x) => <Checkbox key={x} checked={a.conditions.includes(x)} onChange={(v) => A({ conditions: v ? [...a.conditions, x] : a.conditions.filter((y) => y !== x) })} label={x} />)}</div></Panel>
       <div className="mt-4 space-y-2" aria-live="polite">
         {(endBad || enrollBad || enrollOrder || (a.mode === 'scheduled' && !a.start)) && <Alert tone="error" title="Invalid scheduling">{[!a.start && a.mode === 'scheduled' && 'Choose a start date.', endBad && 'The end date is before the start date.', enrollOrder && 'The enrollment window ends before it starts.', enrollBad && 'Enrollment closes after the exam window ends.'].filter(Boolean).join(' ')}</Alert>}
         {past && <Alert tone="warning" title="Start date in the past">The exam would become available as soon as it’s published.</Alert>}
@@ -107,7 +108,7 @@ export function EligibilityStep({ e }: { e: Exam }) {
           <span className="min-w-0"><span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-medium">{o.title}{o.future && <Badge>Future corporate integration</Badge>}</span><span className="block text-[13px] text-ink-2">{o.desc}</span></span></button>); })}</div>
       {el.mode === 'purchase' && <div className="mt-4"><Alert tone="info" title="Pricing is configured in Milestone 10">Publishing makes this examination eligible to be added to a marketplace product. Product pricing and purchase configuration are managed in Products & Marketplace (Milestone 10). No payment is processed here.</Alert></div>}
       {el.mode === 'restricted' && <Panel title="Allow list" className="mt-4"><p className="text-[13px] text-ink-2">Candidates are added after publishing. 0 candidates on the list.</p></Panel>}
-      {el.mode === 'invite' && <Panel title="Invitations" className="mt-4"><p className="text-[13px] text-ink-2">An invitation link is created when the exam is published. Nothing is sent from the prototype.</p></Panel>}
+      {el.mode === 'invite' && <Panel title="Invitations" className="mt-4">{e.status === 'Published' ? <><p className="text-[13px] text-ink-2">Share this link with candidates; it opens the examination in the Candidate workspace with free access. The exam is also listed in Explore Exams. Nothing is sent from the prototype.</p><p className="mt-2 break-all rounded-control border border-line bg-surface-2 px-3 py-2 font-mono text-[12px]">{inviteUrl(e.id)}</p></> : <p className="text-[13px] text-ink-2">The invitation link appears here and on the examination’s overview once the exam is published. Nothing is sent from the prototype.</p>}</Panel>}
     </EditorFrame>
   );
 }

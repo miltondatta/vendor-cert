@@ -385,11 +385,11 @@ export function FileUpload({ accept = '.pdf,.png,.jpg,.csv', maxMb = 10, disable
 
 /* ---------------- Menus / Tabs / Breadcrumb ---------------- */
 export type MenuItem = { label: string; icon?: IconName; onSelect?: () => void; danger?: boolean; shortcut?: string; divider?: boolean; disabled?: boolean; checked?: boolean };
-export function Menu({ trigger, items, align = 'end', header, width = 'w-56' }: { trigger: (p: { open: boolean; toggle: () => void }) => ReactNode; items: MenuItem[]; align?: 'start' | 'end'; header?: ReactNode; width?: string }) {
+export function Menu({ trigger, items, align = 'end', header, width = 'w-56', block }: { trigger: (p: { open: boolean; toggle: () => void }) => ReactNode; items: MenuItem[]; align?: 'start' | 'end'; header?: ReactNode; width?: string; block?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useClickOutside<HTMLDivElement>(open, () => setOpen(false));
   return (
-    <div className="relative inline-flex" ref={ref}>
+    <div className={cx('relative', block ? 'flex w-full min-w-0' : 'inline-flex')} ref={ref}>
       {trigger({ open, toggle: () => setOpen((o) => !o) })}
       {open && (
         <div role="menu" className={cx('absolute top-full z-50 mt-1.5 rounded-card border border-line bg-surface p-1 shadow-pop', width, align === 'end' ? 'end-0' : 'start-0')}>

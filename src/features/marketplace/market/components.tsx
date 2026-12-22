@@ -3,7 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Breadcrumb, Button, Checkbox, IconButton, Menu, RadioGroup, TextInput, cx, focusRing, useClickOutside, type MenuItem } from '@/components/ui';
 import { BrandMark, LANGS, type Lang } from '@/layouts/AppShell';
-import { CERTS, PRODUCTS, TAXONOMY, VENDORS, ALL_LANGS, certOf, vendorOf, categoryOfCert, industryOfCert, fmtPrice, fmtDuration, productCountUnder, certCountUnder, countNodes, type Cert, type Product, type TaxNode, type Vendor } from '@/data/domain/marketplace';
+import { CERTS, PRODUCTS, listedProducts, TAXONOMY, VENDORS, ALL_LANGS, certOf, vendorOf, categoryOfCert, industryOfCert, fmtPrice, fmtDuration, productCountUnder, certCountUnder, countNodes, type Cert, type Product, type TaxNode, type Vendor } from '@/data/domain/marketplace';
 import { quoteFor, type Coupon, type Quote } from './pricing';
 export { quoteFor };
 export type { Coupon, Quote };
@@ -226,7 +226,7 @@ export function CategoryCard({ n }: { n: TaxNode }) {
 export function CertificationCard({ c }: { c: Cert }) {
   const { go } = useApp();
   const ind = industryOfCert(c), cat = categoryOfCert(c);
-  const prods = PRODUCTS.filter((p) => p.certId === c.id);
+  const prods = listedProducts().filter((p) => p.certId === c.id);
   const vendors = [...new Set(prods.map((p) => p.vendorId))].map(vendorOf);
   return (
     <article className="flex h-full min-w-0 flex-col rounded-card border border-line bg-surface p-5 shadow-card transition-shadow hover:shadow-pop">
@@ -244,7 +244,7 @@ export function CertificationCard({ c }: { c: Cert }) {
 /* ---------------- 6. Vendor card ---------------- */
 export function VendorCard({ v }: { v: Vendor }) {
   const { go } = useApp();
-  const n = PRODUCTS.filter((p) => p.vendorId === v.id && p.availability === 'Available').length;
+  const n = listedProducts().filter((p) => p.vendorId === v.id && p.availability === 'Available').length;
   return (
     <article className="flex h-full min-w-0 flex-col rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="flex items-center gap-3"><VendorLogo v={v} size={44} /><div className="min-w-0"><h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink"><span className="truncate">{v.name}</span>{v.verified && <Icon name="badge-check" size={16} className="shrink-0 text-brand" aria-label="Verified vendor" />}</h3><p className="text-[12px] text-ink-3">{n} published product{n === 1 ? '' : 's'}</p></div></div>
@@ -402,7 +402,7 @@ export function SpecList({ items }: { items: { icon: IconName; label: string; va
 /* ---------------- 12. Vendor profile header ---------------- */
 export function VendorHeader({ v }: { v: Vendor }) {
   const { toast } = useApp();
-  const n = PRODUCTS.filter((p) => p.vendorId === v.id && p.availability === 'Available').length;
+  const n = listedProducts().filter((p) => p.vendorId === v.id && p.availability === 'Available').length;
   return (
     <section className="rounded-card border border-line bg-surface shadow-card">
       <div className="h-20 rounded-t-card bg-nav sm:h-24" aria-hidden="true" />

@@ -5,7 +5,8 @@ import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, SearchField, Select, Skeleton, TextInput, cx, focusRing } from '@/components/ui';
 import { ChartCard, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { quoteFor, type Coupon } from '@/features/marketplace/market/components';
-import { CERTS, PRODUCTS, RECENT, REVIEWS, TAXONOMY, VENDORS, addDays, categoryOf, certOf, daysBetween, fmtD, industryOf, isGenericSections, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, sectionsOf, statusOf, subcategoryOf, usd, usd0, vendorOf, versionOf, EVAL, type Attempt, type Entitlement, type Product } from '@/data/domain/candidate';
+import { CERTS, PRODUCTS, listedProducts, RECENT, REVIEWS, TAXONOMY, VENDORS, addDays, categoryOf, certOf, daysBetween, fmtD, industryOf, isGenericSections, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, sectionsOf, statusOf, subcategoryOf, usd, usd0, vendorOf, versionOf, EVAL, type Attempt, type Entitlement, type Product } from '@/data/domain/candidate';
+import { inviteToken } from '@/services/examAccess';
 import { Bar, BandBadge, Disclaimer, ExamCard, Kpi, LoadError, MockLabel, PageHead, Panel, ProductIcon, SampleTag, accessText, attemptsText, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 
 /* ---------------- shared stats ---------------- */
@@ -35,7 +36,7 @@ export function Dashboard() {
     .sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1)).slice(0, 6);
   const weakest = rows.length ? [...rows[rows.length - 1].s.domains].sort((a, b) => a.pct - b.pct)[0] : null;
   const ownedIds = new Set(ents.map((e) => e.productId));
-  const recos = PRODUCTS.filter((p) => !ownedIds.has(p.id) && p.availability === 'Available' && (isNew ? p.featured : ['v-harbor', 'v-lumen'].includes(p.vendorId) || p.featured)).slice(0, 3);
+  const recos = listedProducts().filter((p) => !ownedIds.has(p.id) && p.availability === 'Available' && (isNew ? p.featured : ['v-harbor', 'v-lumen'].includes(p.vendorId) || p.featured)).slice(0, 3);
   const trend = rows.map((r) => r.s.pct);
   return (
     <div>
@@ -113,7 +114,7 @@ function NewCandidate() {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{steps.map(([icon, t, b, f], i) => <button key={t} onClick={f} className={cx('rounded-card border border-line bg-surface p-4 text-start shadow-card hover:border-brand-200 cursor-pointer', focusRing)}><span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-dark"><Icon name={icon as 'user'} size={17} /></span><p className="mt-2 text-[12px] font-semibold text-ink-3">Step {i + 1}</p><p className="text-[15px] font-semibold">{t}</p><p className="mt-1 text-[13px] text-ink-2">{b}</p></button>)}</div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">{['Purchased exams', 'Exams completed', 'Exams in progress', 'Average score', 'Readiness estimate', 'Study hours'].map((l) => <Kpi key={l} label={l} value="—" icon="minus" tone="neutral" hint="No activity yet" />)}</div>
-      <Panel title="Popular mock exams to start with"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{PRODUCTS.filter((p) => p.featured).slice(0, 3).map((p) => <ExamCard key={p.id} p={p} />)}</div><Disclaimer className="mt-3" /></Panel>
+      <Panel title="Popular mock exams to start with"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{listedProducts().filter((p) => p.featured).slice(0, 3).map((p) => <ExamCard key={p.id} p={p} />)}</div><Disclaimer className="mt-3" /></Panel>
     </div>
   );
 }
@@ -131,7 +132,7 @@ export function Explore() {
   const [sort, setSort] = useState('relevance');
   const [drawer, setDrawer] = useState(false);
   const searching = route.page === 'search' || !!q || Object.values(f).some(Boolean);
-  const list = useMemo(() => PRODUCTS.filter((p) => {
+  const list = useMemo(() => listedProducts().filter((p) => {
     const c = certOf(p.certId); const v = vendorOf(p.vendorId); const hay = `${p.title} ${c.name} ${c.code} ${v.name}`.toLowerCase();
     return (!q || q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) && (!f.industry || industryOf(p) === f.industry) && (!f.category || categoryOf(p) === f.category) && (!f.sub || subcategoryOf(p) === f.sub) && (!f.difficulty || p.difficulty === f.difficulty) && (!f.lang || p.languages.includes(f.lang)) && (!f.type || p.type === f.type)
       && (!f.price || (f.price === 'free' ? p.price === 0 : f.price === 'u30' ? p.price > 0 && p.price < 30 : f.price === '30-40' ? p.price >= 30 && p.price <= 40 : p.price > 40))
@@ -141,7 +142,7 @@ export function Explore() {
   if (dataMode === 'error') return <><PageHead title="Explore Exams" /><LoadError what="the exam catalogue" /></>;
   const filters = (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-      {([['industry', 'Industry', opt([...new Set(PRODUCTS.map(industryOf))])], ['category', 'Category', opt([...new Set(PRODUCTS.map(categoryOf))])], ['sub', 'Subcategory', opt([...new Set(PRODUCTS.map(subcategoryOf))].filter((x) => x !== '—'))], ['difficulty', 'Difficulty', opt(['Beginner', 'Intermediate', 'Advanced'])], ['lang', 'Language', opt(['English', 'Bengali', 'Arabic', 'French', 'Spanish'])],
+      {([['industry', 'Industry', opt([...new Set(listedProducts().map(industryOf))])], ['category', 'Category', opt([...new Set(listedProducts().map(categoryOf))])], ['sub', 'Subcategory', opt([...new Set(listedProducts().map(subcategoryOf))].filter((x) => x !== '—'))], ['difficulty', 'Difficulty', opt(['Beginner', 'Intermediate', 'Advanced'])], ['lang', 'Language', opt(['English', 'Bengali', 'Arabic', 'French', 'Spanish'])],
         ['price', 'Price', [{ value: 'free', label: 'Free' }, { value: 'u30', label: 'Under $30' }, { value: '30-40', label: '$30 – $40' }, { value: 'o40', label: 'Over $40' }]], ['duration', 'Exam duration', [{ value: 'untimed', label: 'Untimed' }, { value: 'short', label: 'Up to 90 min' }, { value: 'mid', label: '91 – 180 min' }, { value: 'long', label: 'Over 3 hours' }]],
         ['type', 'Exam type', opt(['Mock examination', 'Practice bundle', 'Readiness assessment', 'Question set'])], ['rating', 'Rating', [{ value: '4.5', label: '4.5 and above' }, { value: '4', label: '4.0 and above' }]]] as [keyof F, string, { value: string; label: string }[]][]).map(([k, l, o]) => (
         <Field key={k} label={l} htmlFor={`f-${k}`}><Select id={`f-${k}`} value={f[k]} onChange={(v) => setF({ ...f, [k]: v })} options={[{ value: '', label: 'Any' }, ...o]} /></Field>))}
@@ -174,9 +175,9 @@ export function Explore() {
 }
 function Discovery({ owned }: { owned: Set<string> }) {
   const { go } = useCp();
-  const avail = PRODUCTS.filter((p) => p.availability === 'Available');
+  const avail = listedProducts().filter((p) => p.availability === 'Available');
   const Row = ({ title, items, action }: { title: string; items: Product[]; action?: () => void }) => <section className="mb-6"><div className="mb-2 flex items-center justify-between"><h2 className="text-[17px] font-semibold">{title}</h2>{action && <Button size="sm" variant="ghost" onClick={action}>See all</Button>}</div><div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">{items.map((p) => <ExamCard key={p.id} p={p} />)}</div></section>;
-  const cats = [...new Set(PRODUCTS.map(categoryOf))].map((c) => ({ c, n: PRODUCTS.filter((p) => categoryOf(p) === c).length, pop: PRODUCTS.filter((p) => categoryOf(p) === c).reduce((a, p) => a + p.popularity, 0) })).sort((a, b) => b.pop - a.pop).slice(0, 6);
+  const cats = [...new Set(listedProducts().map(categoryOf))].map((c) => ({ c, n: listedProducts().filter((p) => categoryOf(p) === c).length, pop: listedProducts().filter((p) => categoryOf(p) === c).reduce((a, p) => a + p.popularity, 0) })).sort((a, b) => b.pop - a.pop).slice(0, 6);
   return <>
     <Row title="Featured mock exams" items={avail.filter((p) => p.featured).slice(0, 4)} action={() => go({ page: 'search', filter: {} })} />
     <Row title="Recommended for you" items={avail.filter((p) => !owned.has(p.id) && ['v-harbor', 'v-lumen', 'v-northwind'].includes(p.vendorId)).slice(0, 4)} />
@@ -184,7 +185,7 @@ function Discovery({ owned }: { owned: Set<string> }) {
     <Row title="Recently added" items={RECENT.map(productOf).slice(0, 4)} />
     <div className="grid gap-4 [&>*]:min-w-0 lg:grid-cols-2">
       <Panel title="Trending certification categories"><div className="flex flex-wrap gap-2">{cats.map(({ c, n }) => <button key={c} onClick={() => go({ page: 'search', filter: { category: c } })} className={cx('rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[13px] hover:border-brand-200 cursor-pointer', focusRing)}>{c} <span className="text-ink-3">· {n}</span></button>)}</div></Panel>
-      <Panel title="Featured vendors"><ul className="grid gap-2 sm:grid-cols-2">{VENDORS.slice(0, 6).map((v) => <li key={v.id}><button onClick={() => go({ page: 'search', q: v.name.split(' ')[0] })} className={cx('flex w-full items-center gap-2 rounded-control border border-line px-3 py-2 text-start hover:border-brand-200 cursor-pointer', focusRing)}><span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-dark text-[12px] font-semibold text-white">{v.initials}</span><span className="min-w-0"><span className="block truncate text-[13px] font-medium">{v.name}</span><span className="block text-[11px] text-ink-3">{PRODUCTS.filter((p) => p.vendorId === v.id).length} exams{v.verified ? ' · Verified' : ''}</span></span></button></li>)}</ul></Panel>
+      <Panel title="Featured vendors"><ul className="grid gap-2 sm:grid-cols-2">{VENDORS.slice(0, 6).map((v) => <li key={v.id}><button onClick={() => go({ page: 'search', q: v.name.split(' ')[0] })} className={cx('flex w-full items-center gap-2 rounded-control border border-line px-3 py-2 text-start hover:border-brand-200 cursor-pointer', focusRing)}><span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-dark text-[12px] font-semibold text-white">{v.initials}</span><span className="min-w-0"><span className="block truncate text-[13px] font-medium">{v.name}</span><span className="block text-[11px] text-ink-3">{listedProducts().filter((p) => p.vendorId === v.id).length} exams{v.verified ? ' · Verified' : ''}</span></span></button></li>)}</ul></Panel>
     </div>
   </>;
 }
@@ -197,7 +198,9 @@ export function ProductDetails({ id }: { id?: string }) {
   const [buy, setBuy] = useState(route.dialog === 'buy');
   const [cmp, setCmp] = useState(false);
   if (dataMode === 'error') return <><PageHead title="Exam details" /><LoadError what="this exam" /></>;
-  if (!p) return <><PageHead title="Exam not found" back={{ label: 'Explore Exams', onClick: () => go({ page: 'explore' }) }} /><EmptyState icon="search" title="This exam isn’t available" /></>;
+  // invitation-based exams are unlisted: open only with the vendor's invitation link, or once the candidate has access
+  const invited = !!p?.examId && !!route.invite && route.invite === inviteToken(p.examId);
+  if (!p || (p.unlisted && !invited && !owned(p.id) && !entOf(p.id))) return <><PageHead title="Exam not found" back={{ label: 'Explore Exams', onClick: () => go({ page: 'explore' }) }} /><EmptyState icon="search" title="This exam isn’t available" body={p?.unlisted ? 'This examination is available by invitation only. Open the invitation link you received from the vendor.' : undefined} /></>;
   const v = vendorOf(p.vendorId); const c = certOf(p.certId); const ent = owned(p.id); const past = entOf(p.id); const inWish = wish.some((w) => w.productId === p.id);
   const sec = sectionsOf(p); const rv = REVIEWS[p.id]; const open = ent?.history.find((a) => a.status === 'In progress'); const st = ent ? statusOf(ent) : null;
   const tabs = [['overview', 'Overview'], ['specs', 'Specifications'], ['coverage', 'Coverage'], ['reviews', `Reviews${p.rating ? ` (${p.rating.count})` : ''}`]];
@@ -239,14 +242,14 @@ export function ProductDetails({ id }: { id?: string }) {
             <div className="mt-4">{actions}</div>
             <dl className="mt-4 space-y-1.5 border-t border-line pt-3 text-[12px]"><div className="flex justify-between gap-2"><dt className="text-ink-3">Access</dt><dd>{p.accessDays} days · {p.attempts} attempts</dd></div><div className="flex justify-between gap-2"><dt className="text-ink-3">Refunds</dt><dd className="text-end">Within 14 days if no attempt started</dd></div><div className="flex justify-between gap-2"><dt className="text-ink-3">Subscription</dt><dd className="text-end">{p.type === 'Question set' ? 'Included in Plus/Pro allowance' : 'Not required'}</dd></div></dl>
           </Panel>
-          <Panel title="Vendor"><p className="text-[14px] font-semibold">{v.name}</p><p className="mt-1 text-[13px] text-ink-2">{v.tagline}</p><p className="mt-2 text-[12px] text-ink-3">On VCS since {v.since} · {PRODUCTS.filter((x) => x.vendorId === v.id).length} exams</p></Panel>
+          <Panel title="Vendor"><p className="text-[14px] font-semibold">{v.name}</p><p className="mt-1 text-[13px] text-ink-2">{v.tagline}</p><p className="mt-2 text-[12px] text-ink-3">On VCS since {v.since} · {listedProducts().filter((x) => x.vendorId === v.id).length} exams</p></Panel>
           <Disclaimer />
         </aside>
       </div>
       <Checkout p={p} open={buy} onClose={() => setBuy(false)} />
       <Modal open={cmp} onClose={() => setCmp(false)} size="lg" title="Compare with similar exams" icon="layers" footer={<Button onClick={() => setCmp(false)}>Close</Button>}>
         <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-[13px]"><thead><tr className="border-b border-line text-[12px] text-ink-3"><th className="py-2 text-start">Exam</th><th className="py-2 text-end">Price</th><th className="py-2 text-end">Questions</th><th className="py-2 text-end">Duration</th><th className="py-2 text-end">Attempts</th><th className="py-2 text-end">Rating</th></tr></thead>
-          <tbody>{[p, ...PRODUCTS.filter((x) => x.id !== p.id && (categoryOf(x) === categoryOf(p) || x.vendorId === p.vendorId)).slice(0, 2)].map((x) => <tr key={x.id} className={cx('border-b border-line/70', x.id === p.id && 'bg-brand-50/50 font-medium')}><td className="py-2 pe-2">{x.title}</td><td className="py-2 text-end tabular">{usd(x.price)}</td><td className="py-2 text-end tabular">{x.questions}</td><td className="py-2 text-end">{mins(x.duration)}</td><td className="py-2 text-end">{x.attempts}</td><td className="py-2 text-end">{x.rating ? x.rating.avg : '—'}</td></tr>)}</tbody></table></div>
+          <tbody>{[p, ...listedProducts().filter((x) => x.id !== p.id && (categoryOf(x) === categoryOf(p) || x.vendorId === p.vendorId)).slice(0, 2)].map((x) => <tr key={x.id} className={cx('border-b border-line/70', x.id === p.id && 'bg-brand-50/50 font-medium')}><td className="py-2 pe-2">{x.title}</td><td className="py-2 text-end tabular">{usd(x.price)}</td><td className="py-2 text-end tabular">{x.questions}</td><td className="py-2 text-end">{mins(x.duration)}</td><td className="py-2 text-end">{x.attempts}</td><td className="py-2 text-end">{x.rating ? x.rating.avg : '—'}</td></tr>)}</tbody></table></div>
       </Modal>
     </div>
   );

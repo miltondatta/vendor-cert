@@ -6,7 +6,7 @@ import { unifyMenu, useUnified } from '@/app/unified/embed';
 import { HelpMenu, NotificationsButton, Sidebar, type NavGroup, type Notif } from '@/layouts/AppShell';
 import { CANDIDATES, PLANS, READINESS_DISCLAIMER, categoryOf, fmtD, leftOf, mins, productOf, statusOf, usd, vendorOf, vendorWorkspacesOf, type CandidateId, type Entitlement, type EStatus, type Goal, type Order, type PlanId, type Product, type Session, type Ticket } from '@/data/domain/candidate';
 
-export type CRoute = { page: string; id?: string; tab?: string; q?: string; filter?: Record<string, string>; dialog?: string };
+export type CRoute = { page: string; id?: string; tab?: string; q?: string; filter?: Record<string, string>; dialog?: string; /** invitation token from a vendor's exam invitation link */ invite?: string };
 export type DataMode = 'ready' | 'loading' | 'empty' | 'error';
 export type Profile = { first: string; last: string; display: string; email: string; phone: string; country: string; tz: string; lang: string; title: string; org: string; industry: string; level: string; interests: string[]; photo: boolean };
 export type Prefs = { lang: string; currency: string; tz: string; dateFmt: string; theme: string; reduceMotion: boolean; largeText: boolean; highContrast: boolean; captions: boolean };

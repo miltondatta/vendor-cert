@@ -8,7 +8,8 @@
    - products a vendor publishes appear in the public marketplace and in the finance catalogue;
    - vendor applications and product listings go to Platform Admin review and the decisions come back (workflows/reviews.ts). */
 import type { CartLine } from '@/features/marketplace/market/components';
-import { CERTS, PRODUCTS, TAXONOMY, type Product as MProduct, type TaxNode } from '@/data/domain/marketplace';
+import { CERTS, PRODUCTS, TAXONOMY, findPath, type Product as MProduct, type TaxNode } from '@/data/domain/marketplace';
+import { examProductId } from '@/services/examAccess';
 import type { CandidateId, Entitlement } from '@/data/domain/candidate';
 import { PRODUCTS6, type ProductType } from '@/data/domain/platformFinance';
 import { FARAH_ENT, ORG0, buildInventory, type Assignment, type Unit } from '@/data/domain/corporate';
@@ -124,6 +125,45 @@ export function syncVendorListings() {
   if (newlyLogged.length) {
     writeKeep('wf:published', [...logged, ...newlyLogged]);
     newlyLogged.forEach((pid) => logWorkflow('listing-published', `${pid} published by the vendor and listed in the public marketplace as p-${pid.toLowerCase()}`, [pid]));
+  }
+}
+
+/* ---------------- vendor exams published with direct candidate access → candidate catalogue ---------------- */
+const examAdded = new Set<string>();
+const certFor = (b: { industry: string; category: string; subcategory: string }, vendorId: string) =>
+  CERTS.find((c) => b.subcategory && c.categoryId === b.subcategory) ?? CERTS.find((c) => c.categoryId === b.category)
+  ?? CERTS.find((c) => findPath(c.categoryId)?.some((n) => n.id === b.category)) ?? CERTS.find((c) => findPath(c.categoryId)?.[0]?.id === b.industry)
+  ?? CERTS.find((c) => PRODUCTS.some((p) => p.vendorId === vendorId && p.certId === c.id)) ?? CERTS[0];
+/** A published examination whose eligibility is "Available to all eligible candidates" or "Invitation-based access" gives
+    candidates free access without a marketplace listing. Both are listed in Explore Exams; invitation exams can also be
+    shared with the invitation link shown to the vendor. Scheduled exams show as "Coming soon" until they are published. "Purchase required" exams still reach candidates
+    through a product in Products & Marketplace. Unpublishing removes the product; candidates keep access they already have. */
+export function syncPublishedExams() {
+  for (const id of examAdded) { const i = PRODUCTS.findIndex((p) => p.id === id); if (i >= 0) PRODUCTS.splice(i, 1); }
+  examAdded.clear();
+  const exams = (demo.get('ven:exams') as Exam[] | undefined) ?? EXAMS0;
+  for (const ex of exams) {
+    if (ex.status !== 'Published' && ex.status !== 'Scheduled') continue;
+    const live = elive(ex); if (!live) continue;
+    const c = live.cfg; const mode = c.eligibility.mode;
+    if (mode !== 'all' && mode !== 'invite') continue;
+    const vendorId = VENDOR_OF[ex.orgId]; if (!vendorId) continue;
+    const id = examProductId(ex.id); if (PRODUCTS.some((p) => p.id === id)) continue;
+    const marks = c.items.reduce((a, i) => a + i.marks, 0);
+    const random = c.basic.type === 'random';
+    const per = c.sections.length ? Math.round(100 / c.sections.length) : 100;
+    PRODUCTS.push({
+      id, title: c.basic.name || ex.id, certId: certFor(c.basic, vendorId).id, vendorId,
+      type: c.basic.type === 'practice' ? 'Question set' : 'Mock examination',
+      questions: random ? c.pool.draw : c.items.length, duration: c.rules.duration, languages: [c.basic.lang || 'English'], price: 0, currency: 'USD',
+      difficulty: c.basic.difficulty === 'Easy' ? 'Beginner' : c.basic.difficulty === 'Hard' ? 'Advanced' : 'Intermediate',
+      availability: ex.status === 'Scheduled' ? 'Coming soon' : 'Available', added: live.published ?? DAY, popularity: 1,
+      sections: c.sections.map((s) => ({ name: s.name, weight: per })), questionTypes: ['Multiple choice'],
+      attempts: c.attempts.unlimited ? 99 : Math.max(1, c.attempts.max), accessDays: 365, passMark: c.evaluation.passPct,
+      includes: [`${random ? c.pool.draw : c.items.length} questions · ${marks || '—'} marks`, mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published from the Vendor Portal in this prototype session'],
+      couponEligible: false, examId: ex.id,
+    });
+    examAdded.add(id);
   }
 }
 

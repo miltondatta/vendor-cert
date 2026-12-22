@@ -72,7 +72,7 @@ export function WorkspaceSettings() {
           </div></Panel>
           <Panel title="Default dashboard"><div className="space-y-4">
             <Field label="Landing page after sign-in"><RadioGroup name="w-land" value={d.landing} disabled={!canEdit} onChange={(v) => setD({ ...d, landing: v })} options={[{ value: 'dashboard', label: 'Dashboard' }, { value: 'team', label: 'Team management' }, { value: 'org', label: 'Organization profile' }]} /></Field>
-            <Field label="Dashboard sections" error={touched ? err.widgets : undefined}><div className="space-y-2">{WIDGETS.map(([k, l]) => <Checkbox key={k} disabled={!canEdit} checked={d.widgets.includes(k)} onChange={(v) => setD({ ...d, widgets: v ? [...d.widgets, k] : d.widgets.filter((x) => x !== k) })} label={l} />)}</div></Field>
+            <Field label="Dashboard sections" error={touched ? err.widgets : undefined}><div className="flex flex-col items-start gap-2">{WIDGETS.map(([k, l]) => <Checkbox key={k} disabled={!canEdit} checked={d.widgets.includes(k)} onChange={(v) => setD({ ...d, widgets: v ? [...d.widgets, k] : d.widgets.filter((x) => x !== k) })} label={l} />)}</div></Field>
           </div></Panel>
         </fieldset>
       )}
