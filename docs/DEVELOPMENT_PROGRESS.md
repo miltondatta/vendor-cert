@@ -4,8 +4,24 @@ Resume point for the frontend restructuring. Update at the end of every work ses
 
 ## Current milestone
 
-**Academy initiative · Milestone 4: Platform Admin Template Management.**
+**Academy initiative · Milestone 5: Academy Standard Certification Creation.**
 Complete (2026-12-23), awaiting user review, uncommitted.
+- Functionality: guided creation (authority → certification → published template version → official standard → mock
+  details → review → draft), a permanent template snapshot, a fresh check when the draft is saved, and official values
+  read-only in the examination editor. Custom Certification keeps its behaviour.
+- Fixed: examinations of another Academy could be opened by typing their address.
+- Created: `standardCreation.ts` (service), `standardCreate.tsx` (screens), `validateStandardCreation.ts` (tests).
+- Modified: examination screens in `src/features/vendor/examinations/`, `VendorWorkspace.tsx`, exam-creation services,
+  examination types (two optional fields). Full list in the doc.
+- Results: type-check 0 errors · build OK · `validate:data` 40/40 · `validate:workflows` 59/59 · scenarios A–F passed in a
+  browser · 105 screens compared with Milestone 4.
+- Known issues: no real template is published, so trying the workflow needs the prototype control or a Platform Admin
+  review; some question-selection texts still say "blueprint".
+- Docs: `docs/MILESTONE_5_ACADEMY_STANDARD_EXAM_CREATION.md`.
+- **Next: Academy Question Integration (Milestone 6). Not started; waiting for the user's authorization.**
+
+**Academy initiative · Milestone 4: Platform Admin Template Management.**
+Complete (2026-12-23), since committed (`1e78e75`).
 - Functionality: management of certification authorities, certifications and examination templates; an editor for
   parameters, domains, sections, formats, rules and sources; simulated research with review and conversion to a draft;
   Draft → Under review → Approved → Published, plus archiving.
@@ -19,8 +35,7 @@ Complete (2026-12-23), awaiting user review, uncommitted.
   scenarios passed in a browser · 105 screens compared with Milestone 3.
 - Known issues: one admin role, so no separation between submitter and approver; domain topics can't be edited; actions
   are in version history, not in Audit Logs; no real template is published until a person verifies it.
-- **Next: Academy Standard Certification creation workflow (Milestone 5). Not started; waiting for the user's
-  authorization.**
+- Followed by Milestone 5 (above).
 
 **Academy initiative · Milestone 3: Certification Authority and Standard Examination Template Data Model.**
 Complete (2026-12-23), since committed (`3ab8474`). Data layer only; no new screens.

@@ -11,14 +11,19 @@ import { EXAM_TYPES, ecur, examType, sec, type Config, type Exam, type ExamType,
 import { EditorFrame, PROTO_E, STEPS, TAX_SUBJ, eligible, fmtMin, poolByDiff, poolCandidates, subjectHit, totals, useEm, verOf, versionOk, vtext } from '@/features/vendor/examinations/kit';
 import { useCreateExam } from '@/features/vendor/examinations/home';
 import { CreationPathChoice, type CreationPath } from '@/features/vendor/examinations/standard';
-import { attachQuestion, domainLabel, domainPoolCandidates, domainRows, emptyPool, includedDomains, isBlueprintExam, itemDomain, methodOf, planOf, questionDomain, setMethod, setPool } from '@/services/examCreation';
+import { attachQuestion, domainLabel, domainPoolCandidates, domainRows, emptyPool, includedDomains, isBlueprintExam, itemDomain, methodOf, templateLocks, planOf, questionDomain, setMethod, setPool } from '@/services/examCreation';
 
 const DIFFS: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 const LANGS = ['English', 'French', 'Spanish', 'German', 'Arabic', 'Hindi', 'Japanese'].map((l) => ({ value: l, label: l }));
 export const useSet = (e: Exam) => { const { update } = useEm(); return (f: (c: Config) => Config) => update(e.id, f); };
 const num = (v: string) => Math.max(0, Number(v.replace(/[^\d.]/g, '')) || 0);
-export function NumIn({ id, value, onChange, suffix, invalid, w = 'w-28', step, label }: { id?: string; label?: string; value: number; onChange: (n: number) => void; suffix?: string; invalid?: boolean; w?: string; step?: number }) {
-  return <div className={cx('relative', w)}><TextInput id={id} aria-label={label} inputMode="decimal" type="number" step={step} min={0} invalid={invalid} value={String(value)} onChange={(e) => onChange(num(e.target.value))} className={suffix ? 'pe-12' : ''} />{suffix && <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-[13px] text-ink-3">{suffix}</span>}</div>;
+export function NumIn({ id, value, onChange, suffix, invalid, w = 'w-28', step, label, disabled }: { disabled?: boolean; id?: string; label?: string; value: number; onChange: (n: number) => void; suffix?: string; invalid?: boolean; w?: string; step?: number }) {
+  return <div className={cx('relative', w)}><TextInput id={id} disabled={disabled} aria-label={label} inputMode="decimal" type="number" step={step} min={0} invalid={invalid} value={String(value)} onChange={(e) => onChange(num(e.target.value))} className={suffix ? 'pe-12' : ''} />{suffix && <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-[13px] text-ink-3">{suffix}</span>}</div>;
+}
+/** Standard Certification: which settings come from the central template, and where the Academy changes its mock settings. */
+export function TemplateNote({ e, children }: { e: Exam; children: ReactNode }) {
+  const { go } = useEm();
+  return <div className="mb-4"><Alert tone="info" title="Central examination standard — managed by Platform Admin" action={<Button size="sm" variant="outline" onClick={() => go({ page: 'em', view: 'edit', id: e.id, filter: { step: 'blueprint' } })}>Mock settings</Button>}>{children}</Alert></div>;
 }
 export const Opt = ({ title, desc, children }: { title: string; desc: string; children: ReactNode }) => (
   <div className="flex flex-col gap-2 border-b border-line py-3.5 last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6"><div className="min-w-0"><p className="text-[14px] font-medium">{title}</p><p className="text-[13px] text-ink-3">{desc}</p></div><div className="shrink-0">{children}</div></div>
@@ -38,8 +43,8 @@ export function WizardIntro() {
       <section aria-labelledby="wi-path" className="mb-5"><h2 id="wi-path" className="mb-2 text-h3 font-semibold">How do you want to create it?</h2><CreationPathChoice value={path} onChange={setPath} /></section>
       {path === 'standard' ? (
         <Panel title="Standard Certification">
-          <p className="text-[14px] text-ink-2">Pick a certification from the platform catalogue, review its published blueprint, and choose a full-length mock, a short practice examination or domain-based practice. The draft opens in this same wizard with the blueprint’s structure filled in and no questions selected.</p>
-          <div className="mt-4 flex flex-wrap gap-2"><Button rightIcon="arrow-right" onClick={() => go({ page: 'em', view: 'standard' })}>Browse certification catalogue</Button><Button variant="ghost" onClick={() => setPath('custom')}>Configure manually instead</Button></div>
+          <p className="text-[14px] text-ink-2">Choose a certification authority, a certification and its published template. The official structure is filled in for you; you add the mock details. The draft then opens in the examination editor, where you choose your own questions.</p>
+          <div className="mt-4 flex flex-wrap gap-2"><Button rightIcon="arrow-right" onClick={() => go({ page: 'em', view: 'standard' })}>Select a certification authority</Button></div>
         </Panel>
       ) : (
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -103,10 +108,11 @@ export function BasicStep({ e }: { e: Exam }) {
         {b.industry && <p className="mt-3 text-[13px] text-ink-2">Path: {taxName(b.industry)}{b.category && ` › ${taxName(b.category)}`}{b.subcategory && ` › ${taxName(b.subcategory)}`}{b.domain && ` › ${taxName(b.domain)}`}</p>}
       </Panel>
       <Panel title="Exam type" className="mt-4">
-        <div role="radiogroup" aria-label="Exam type" className="grid gap-2 md:grid-cols-2">{EXAM_TYPES.map((t) => <button type="button" role="radio" aria-checked={b.type === t.id} key={t.id} onClick={() => set((x) => ({ ...x, basic: { ...x.basic, type: t.id }, multi: t.id === 'section' ? true : x.multi, sections: t.id === 'section' && x.sections.length < 2 ? [...x.sections, sec(x.sections.length + 1, `Section ${x.sections.length + 1}`)] : x.sections }))}
+        {templateLocks(c).structure && <TemplateNote e={e}>The type follows the mock format you chose for this template.</TemplateNote>}
+        <fieldset disabled={templateLocks(c).structure} className="min-w-0 disabled:opacity-60"><div role="radiogroup" aria-label="Exam type" className="grid gap-2 md:grid-cols-2">{EXAM_TYPES.map((t) => <button type="button" role="radio" aria-checked={b.type === t.id} key={t.id} onClick={() => set((x) => ({ ...x, basic: { ...x.basic, type: t.id }, multi: t.id === 'section' ? true : x.multi, sections: t.id === 'section' && x.sections.length < 2 ? [...x.sections, sec(x.sections.length + 1, `Section ${x.sections.length + 1}`)] : x.sections }))}
           className={cx('flex gap-3 rounded-control border p-3 text-start cursor-pointer', focusRing, b.type === t.id ? 'border-brand bg-brand-50/50 ring-1 ring-brand' : 'border-line hover:border-line-strong')}>
           <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-control', b.type === t.id ? 'bg-brand-dark text-white' : 'bg-surface-2 text-ink-2')}><Icon name={t.icon as IconName} size={17} /></span>
-          <span><span className="block text-[14px] font-medium">{t.label}</span><span className="block text-[12px] text-ink-2">{t.desc}</span><span className="mt-1 block text-[12px] text-ink-3">Example: {t.example}</span></span></button>)}</div>
+          <span><span className="block text-[14px] font-medium">{t.label}</span><span className="block text-[12px] text-ink-2">{t.desc}</span><span className="mt-1 block text-[12px] text-ink-3">Example: {t.example}</span></span></button>)}</div></fieldset>
         {b.type === 'random' && c.items.length > 0 && <div className="mt-3"><Alert tone="info" title="Randomized exams draw from a pool">The {c.items.length} questions you selected stay in the draft but aren’t used while the type is Randomized.</Alert></div>}
       </Panel>
       <Panel title="Exam instructions" className="mt-4">
@@ -119,7 +125,7 @@ export function BasicStep({ e }: { e: Exam }) {
 /* ======================= 6 · Structure ======================= */
 export function StructureStep({ e }: { e: Exam }) {
   const set = useSet(e);
-  const c = ecur(e).cfg; const t = totals(c);
+  const c = ecur(e).cfg; const t = totals(c); const locked = templateLocks(c).structure;
   const [edit, setEdit] = useState<Section | null>(null);
   const [remove, setRemove] = useState<Section | null>(null);
   /** Section minutes define the exam duration: when any section has a duration, the exam duration follows their sum. */
@@ -131,8 +137,9 @@ export function StructureStep({ e }: { e: Exam }) {
   const plannedQ = c.sections.reduce((a, s) => a + s.count, 0);
   return (
     <EditorFrame exam={e} sub="structure" title="Examination structure" description="Organize questions into one or more sections. Question counts and marks are filled in from your selection; here you set the plan.">
+      {locked && <TemplateNote e={e}>Sections, planned questions and timing come from the template and your mock settings. You can still edit section names, instructions, marks and navigation.</TemplateNote>}
       <Panel>
-        <RadioGroup name="es-multi" inline value={c.multi ? 'multi' : 'single'} onChange={(v) => set((x) => (v === 'single' ? { ...x, multi: false, sections: [x.sections[0] ?? sec(1, 'All questions')], items: x.items.map((i) => ({ ...i, sectionId: (x.sections[0] ?? { id: 's1' }).id })) } : { ...x, multi: true, sections: x.sections.length > 1 ? x.sections : [...x.sections, sec(2, 'Section 2')] }))}
+        <RadioGroup name="es-multi" inline disabled={locked} value={c.multi ? 'multi' : 'single'} onChange={(v) => set((x) => (v === 'single' ? { ...x, multi: false, sections: [x.sections[0] ?? sec(1, 'All questions')], items: x.items.map((i) => ({ ...i, sectionId: (x.sections[0] ?? { id: 's1' }).id })) } : { ...x, multi: true, sections: x.sections.length > 1 ? x.sections : [...x.sections, sec(2, 'Section 2')] }))}
           options={[{ value: 'single', label: 'Single-section examination' }, { value: 'multi', label: 'Multiple-section examination' }]} />
         {!c.multi && c.sections.length === 1 && <p className="mt-2 text-[13px] text-ink-3">All questions appear in one section. Switch to multiple sections to split timing, instructions or navigation.</p>}
       </Panel>
@@ -146,19 +153,19 @@ export function StructureStep({ e }: { e: Exam }) {
                   <Tooltip label="Move up"><button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move ${s.name} up`} className={cx('rounded p-1.5 text-ink-3 hover:bg-surface-2 disabled:opacity-30 cursor-pointer', focusRing)}><Icon name="arrow-up" size={15} /></button></Tooltip>
                   <Tooltip label="Move down"><button type="button" disabled={i === c.sections.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${s.name} down`} className={cx('rounded p-1.5 text-ink-3 hover:bg-surface-2 disabled:opacity-30 cursor-pointer', focusRing)}><Icon name="arrow-down" size={15} /></button></Tooltip>
                   <Button size="sm" variant="ghost" leftIcon="edit" onClick={() => setEdit(s)}>Edit</Button>
-                  {c.sections.length > 1 && <Button size="sm" variant="ghost" leftIcon="trash" onClick={() => setRemove(s)}>Remove</Button>}
+                  {c.sections.length > 1 && !locked && <Button size="sm" variant="ghost" leftIcon="trash" onClick={() => setRemove(s)}>Remove</Button>}
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-5">
-                <Field label="Planned questions" htmlFor={`sq-${s.id}`}><NumIn id={`sq-${s.id}`} value={s.count} onChange={(v) => S(s.id, { count: v })} w="w-full" /></Field>
+                <Field label="Planned questions" htmlFor={`sq-${s.id}`}><NumIn disabled={locked} id={`sq-${s.id}`} value={s.count} onChange={(v) => S(s.id, { count: v })} w="w-full" /></Field>
                 <Field label="Total marks" htmlFor={`sm-${s.id}`}><NumIn id={`sm-${s.id}`} value={s.marks} onChange={(v) => S(s.id, { marks: v })} w="w-full" /></Field>
-                <Field label="Duration" htmlFor={`sd-${s.id}`} optional><NumIn id={`sd-${s.id}`} value={s.duration ?? 0} onChange={(v) => S(s.id, { duration: v || null })} suffix="min" w="w-full" /></Field>
+                <Field label="Duration" htmlFor={`sd-${s.id}`} optional><NumIn disabled={locked} id={`sd-${s.id}`} value={s.duration ?? 0} onChange={(v) => S(s.id, { duration: v || null })} suffix="min" w="w-full" /></Field>
                 <Field label="Required" htmlFor={`sr-${s.id}`}><Select id={`sr-${s.id}`} value={s.mandatory ? 'm' : 'o'} onChange={(v) => S(s.id, { mandatory: v === 'm' })} options={[{ value: 'm', label: 'Mandatory' }, { value: 'o', label: 'Optional' }]} /></Field>
                 <Field label="Navigation" htmlFor={`sn-${s.id}`}><Select id={`sn-${s.id}`} value={s.nav} onChange={(v) => S(s.id, { nav: v as Section['nav'] })} options={[{ value: 'free', label: 'Free' }, { value: 'linear', label: 'Forward only' }]} /></Field>
               </div>
               {c.basic.type !== 'random' && <p className={cx('mt-2 text-[12px]', s.count && n !== s.count ? 'text-warning-700' : 'text-ink-3')}>{n} question{n === 1 ? '' : 's'} selected{s.count ? ` of ${s.count} planned` : ''}.</p>}
             </section>); })}
-          {c.multi && <Button variant="outline" leftIcon="plus" onClick={add}>Add section</Button>}
+          {c.multi && !locked && <Button variant="outline" leftIcon="plus" onClick={add}>Add section</Button>}
         </div>
         <Panel title="Live summary" className="xl:sticky xl:top-4 xl:self-start">
           <dl className="space-y-2 text-[14px]">{([['Sections', c.sections.length], ['Questions', `${t.questions}${plannedQ ? ` (planned ${plannedQ})` : ''}`], ['Total marks', t.marks], ['Exam duration', secDur ? fmtMin(secDur) : c.rules.duration ? fmtMin(c.rules.duration) : 'Not set']] as [string, ReactNode][]).map(([k, v]) => <div key={k} className="flex justify-between gap-2"><dt className="text-ink-3">{k}</dt><dd className="font-medium tabular">{v}</dd></div>)}</dl>
@@ -177,12 +184,12 @@ export function StructureStep({ e }: { e: Exam }) {
 /* ======================= 7 · Rules & instructions ======================= */
 export function RulesStep({ e }: { e: Exam }) {
   const set = useSet(e);
-  const c = ecur(e).cfg; const r = c.rules;
+  const c = ecur(e).cfg; const r = c.rules; const officialTime = templateLocks(c).duration;
   const R = (k: keyof typeof r, v: unknown) => set((x) => ({ ...x, rules: { ...x.rules, [k]: v } }));
   return (
     <EditorFrame exam={e} sub="rules" title="Exam rules and candidate instructions" description="These settings describe how the examination should behave for candidates. The prototype records them; the examination environment arrives in a later milestone.">
       <Panel title="Timing">
-        <Opt title="Total exam duration" desc="Time allowed for the whole examination, including all sections."><NumIn label="Total exam duration in minutes" value={r.duration} onChange={(v) => R('duration', v)} suffix="min" invalid={r.timer && !r.duration} /></Opt>
+        <Opt title="Total exam duration" desc={officialTime ? 'Official duration from the central examination standard. A full-length mock always uses it.' : 'Time allowed for the whole examination, including all sections.'}><NumIn disabled={officialTime} label="Total exam duration in minutes" value={r.duration} onChange={(v) => R('duration', v)} suffix="min" invalid={r.timer && !r.duration} /></Opt>
         <Opt title="Display timer" desc="Show the remaining time to candidates at all times."><Toggle checked={r.timer} onChange={(v) => R('timer', v)} label={<span className="sr-only">Display timer</span>} /></Opt>
         <Opt title="Auto-submit on timeout" desc="When time runs out, answers so far are submitted automatically. Without it, candidates see a prompt to submit."><Toggle checked={r.autoSubmit} disabled={!r.timer} onChange={(v) => R('autoSubmit', v)} label={<span className="sr-only">Auto-submit on timeout</span>} /></Opt>
       </Panel>

@@ -7,7 +7,8 @@ import { Panel } from '@/features/vendor/organization/kit';
 import { liveVersion } from '@/data/domain/vendorQuestions';
 import { EVAL_METHODS, READINESS_DISCLAIMER, ecur, type Config, type Evaluation, type Exam } from '@/data/domain/vendorExaminations';
 import { Disclaimer, EditorFrame, evalErrors, totals, useEm, verOf } from '@/features/vendor/examinations/kit';
-import { NumIn, Opt, useSet } from '@/features/vendor/examinations/wizard';
+import { NumIn, Opt, TemplateNote, useSet } from '@/features/vendor/examinations/wizard';
+import { templateLocks } from '@/services/examCreation/standardCreation';
 
 const pctOf = (n: number, d: number) => (d ? Math.round((n / d) * 1000) / 10 : 0);
 const Errs = ({ c }: { c: Config }) => { const e = evalErrors(c); return e.length ? <Alert tone="error" title={`${e.length} evaluation issue${e.length === 1 ? '' : 's'}`}><ul className="list-disc ps-5">{e.map((x) => <li key={x}>{x}</li>)}</ul></Alert> : <Alert tone="success" title="Evaluation settings are valid" />; };
@@ -30,6 +31,7 @@ export function EvalStep({ e }: { e: Exam }) {
             <span className="flex items-center gap-2"><span className={cx('flex h-8 w-8 items-center justify-center rounded-control', on ? 'bg-brand-dark text-white' : 'bg-surface-2 text-ink-2')}><Icon name={m.icon as IconName} size={16} /></span><span className="text-[14px] font-medium">{m.label}</span>{on && <Icon name="check-circle" size={16} className="ms-auto text-brand" />}</span>
             <span className="mt-1.5 text-[12px] text-ink-2">{m.desc}</span><span className="mt-1 text-[11px] text-ink-3">Best for: {m.best}</span></button>); })}</div>
         <div className="mt-5">
+          {templateLocks(c).structure && ['domain', 'weighted'].includes(ev.method) && <TemplateNote e={e}>Domain names and weights come from the template and can’t be edited. Pass thresholds are your own setting.</TemplateNote>}
           {ev.method === 'passfail' && <PassFail c={c} EV={EV} />}
           {ev.method === 'percent' && <Percent c={c} EV={EV} />}
           {ev.method === 'weighted' && <Weighted c={c} EV={EV} />}
@@ -109,6 +111,7 @@ function Percent({ c, EV }: P) {
 function Weighted({ c, EV }: P) {
   const ev = c.evaluation;
   const parts = ev.weightBasis === 'section' ? c.sections.map((s) => ({ id: s.id, k: s.name, v: ev.sectionWeights[s.id] ?? 0 })) : ev.domains.map((d) => ({ id: d.id, k: d.name, v: ev.domainWeights[d.id] ?? 0 }));
+  const locked = templateLocks(c).structure && ev.weightBasis === 'domain';
   const setW = (id: string, v: number) => (ev.weightBasis === 'section' ? EV({ sectionWeights: { ...ev.sectionWeights, [id]: v } }) : EV({ domainWeights: { ...ev.domainWeights, [id]: v } }));
   const even = () => { const n = parts.length; const base = Math.floor(100 / n); const w = Object.fromEntries(parts.map((p, i) => [p.id, base + (i < 100 - base * n ? 1 : 0)])); ev.weightBasis === 'section' ? EV({ sectionWeights: w }) : EV({ domainWeights: w }); };
   const sample = parts.map((p, i) => ({ ...p, score: [78, 64, 71, 82, 58][i % 5] }));
@@ -119,9 +122,9 @@ function Weighted({ c, EV }: P) {
         <RadioGroup name="w-basis" inline value={ev.weightBasis} onChange={(v) => EV({ weightBasis: v as 'section' | 'domain' })} options={[{ value: 'section', label: 'Weight by section' }, { value: 'domain', label: 'Weight by domain' }]} />
         {ev.weightBasis === 'section' && c.sections.length < 2 && <p className="mt-2 text-[13px] text-warning-700">This examination has one section. Add sections in Exam structure, or weight by domain.</p>}
         <table className="mt-4 w-full text-[14px]"><thead className="text-[12px] uppercase text-ink-3"><tr className="border-b border-line"><th className="py-1.5 text-start">{ev.weightBasis === 'section' ? 'Section' : 'Domain'}</th><th className="py-1.5 text-end">Weight</th><th className="py-1.5 text-end">Section pass rule</th></tr></thead>
-          <tbody>{parts.map((p) => <tr key={p.id} className="border-b border-line last:border-0"><td className="py-2">{p.k}</td><td className="py-2 text-end"><NumIn label={`${p.k} weight`} value={p.v} onChange={(v) => setW(p.id, v)} suffix="%" w="ms-auto w-24" /></td><td className="py-2 text-end">{ev.weightBasis === 'section' ? <NumIn label={`${p.k} pass mark`} value={ev.sectionPass[p.id] ?? 0} onChange={(v) => EV({ sectionPass: { ...ev.sectionPass, [p.id]: v } })} suffix="%" w="ms-auto w-24" /> : <span className="text-[12px] text-ink-3">—</span>}</td></tr>)}</tbody></table>
+          <tbody>{parts.map((p) => <tr key={p.id} className="border-b border-line last:border-0"><td className="py-2">{p.k}</td><td className="py-2 text-end"><NumIn disabled={locked} label={`${p.k} weight`} value={p.v} onChange={(v) => setW(p.id, v)} suffix="%" w="ms-auto w-24" /></td><td className="py-2 text-end">{ev.weightBasis === 'section' ? <NumIn label={`${p.k} pass mark`} value={ev.sectionPass[p.id] ?? 0} onChange={(v) => EV({ sectionPass: { ...ev.sectionPass, [p.id]: v } })} suffix="%" w="ms-auto w-24" /> : <span className="text-[12px] text-ink-3">—</span>}</td></tr>)}</tbody></table>
         <div className="mt-4"><SumBar parts={parts} /></div>
-        <div className="mt-3 flex flex-wrap items-end gap-4"><Button size="sm" variant="outline" onClick={even}>Distribute evenly</Button><Field label="Overall pass threshold" htmlFor="w-pass"><NumIn id="w-pass" value={ev.passPct} onChange={(v) => EV({ passPct: v })} suffix="%" /></Field></div>
+        <div className="mt-3 flex flex-wrap items-end gap-4"><Button size="sm" variant="outline" disabled={locked} onClick={even}>Distribute evenly</Button><Field label="Overall pass threshold" htmlFor="w-pass"><NumIn id="w-pass" value={ev.passPct} onChange={(v) => EV({ passPct: v })} suffix="%" /></Field></div>
       </Panel>
       <Panel title="Sample calculation">
         <ul className="space-y-1.5 text-[13px]">{sample.map((p) => <li key={p.id} className="flex justify-between gap-2"><span>{p.k}: {p.score}% × {p.v}%</span><span className="tabular">{Math.round(p.score * p.v) / 100}</span></li>)}</ul>
@@ -135,18 +138,18 @@ function Weighted({ c, EV }: P) {
 /* 17 · Domain-based */
 function DomainCfg({ c, EV }: P) {
   const { questions } = useEm();
-  const ev = c.evaluation;
+  const ev = c.evaluation; const locked = templateLocks(c).structure;
   const subjects = [...new Set(c.items.map((i) => verOf(questions.find((q) => q.id === i.qid), i.v)?.meta.subject).filter(Boolean) as string[])];
   const D = (id: string, p: Partial<Evaluation['domains'][number]>) => EV({ domains: ev.domains.map((d) => (d.id === id ? { ...d, ...p } : d)) });
   const itemsOf = (d: Evaluation['domains'][number]) => c.items.filter((i) => d.subjects.includes(verOf(questions.find((q) => q.id === i.qid), i.v)?.meta.subject ?? ''));
   const unassigned = c.items.filter((i) => !ev.domains.some((d) => itemsOf(d).includes(i)));
   return (
-    <Panel title="Domain-based scoring" actions={<Button size="sm" variant="outline" leftIcon="plus" onClick={() => EV({ domains: [...ev.domains, { id: `d${Date.now() % 1000}`, name: 'New domain', weight: 0, threshold: 60, subjects: [] }] })}>Add domain</Button>}>
+    <Panel title="Domain-based scoring" actions={locked ? undefined : <Button size="sm" variant="outline" leftIcon="plus" onClick={() => EV({ domains: [...ev.domains, { id: `d${Date.now() % 1000}`, name: 'New domain', weight: 0, threshold: 60, subjects: [] }] })}>Add domain</Button>}>
       <p className="mb-3 text-[13px] text-ink-2">Each domain is scored separately. Map question subjects to domains; a candidate’s report shows a score per domain against its threshold.</p>
       <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-[14px]"><thead className="text-[12px] uppercase text-ink-3"><tr className="border-b border-line"><th className="py-1.5 text-start">Domain</th><th className="py-1.5 text-end">Weight</th><th className="py-1.5 text-end">Threshold</th><th className="py-1.5 text-start ps-4">Associated subjects</th><th className="py-1.5 text-end">Questions</th><th className="py-1.5 text-end">Max marks</th><th /></tr></thead>
-        <tbody>{ev.domains.map((d) => { const its = itemsOf(d); return <tr key={d.id} className="border-b border-line align-top"><td className="py-2 pe-2"><TextInput aria-label="Domain name" value={d.name} onChange={(x) => D(d.id, { name: x.target.value })} /></td><td className="py-2"><NumIn label={`${d.name} weight`} value={d.weight} onChange={(v) => D(d.id, { weight: v })} suffix="%" w="ms-auto w-24" /></td><td className="py-2"><NumIn label={`${d.name} threshold`} value={d.threshold} onChange={(v) => D(d.id, { threshold: v })} suffix="%" w="ms-auto w-24" invalid={d.threshold > 100} /></td>
+        <tbody>{ev.domains.map((d) => { const its = itemsOf(d); return <tr key={d.id} className="border-b border-line align-top"><td className="py-2 pe-2"><TextInput aria-label="Domain name" disabled={locked} value={d.name} onChange={(x) => D(d.id, { name: x.target.value })} /></td><td className="py-2"><NumIn disabled={locked} label={`${d.name} weight`} value={d.weight} onChange={(v) => D(d.id, { weight: v })} suffix="%" w="ms-auto w-24" /></td><td className="py-2"><NumIn label={`${d.name} threshold`} value={d.threshold} onChange={(v) => D(d.id, { threshold: v })} suffix="%" w="ms-auto w-24" invalid={d.threshold > 100} /></td>
           <td className="py-2 ps-4"><div className="flex max-w-[280px] flex-wrap gap-1">{subjects.map((s) => { const on = d.subjects.includes(s); return <button type="button" key={s} aria-pressed={on} onClick={() => EV({ domains: ev.domains.map((x) => (x.id === d.id ? { ...x, subjects: on ? x.subjects.filter((y) => y !== s) : [...x.subjects, s] } : { ...x, subjects: x.subjects.filter((y) => y !== s || on) })) })} className={cx('rounded-full border px-2 py-0.5 text-[11px] cursor-pointer', focusRing, on ? 'border-brand-dark bg-brand-dark text-white' : 'border-line text-ink-2')}>{s}</button>; })}{!subjects.length && <span className="text-[12px] text-ink-3">Select questions first</span>}</div></td>
-          <td className="py-2 text-end tabular">{its.length}</td><td className="py-2 text-end tabular">{its.reduce((a, b) => a + b.marks, 0)}</td><td className="py-2 ps-2 text-end"><button type="button" aria-label={`Remove ${d.name}`} disabled={ev.domains.length < 2} onClick={() => EV({ domains: ev.domains.filter((x) => x.id !== d.id) })} className={cx('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-3 hover:text-error disabled:opacity-30 cursor-pointer', focusRing)}><Icon name="trash" size={14} /></button></td></tr>; })}</tbody></table></div>
+          <td className="py-2 text-end tabular">{its.length}</td><td className="py-2 text-end tabular">{its.reduce((a, b) => a + b.marks, 0)}</td><td className="py-2 ps-2 text-end"><button type="button" aria-label={`Remove ${d.name}`} disabled={locked || ev.domains.length < 2} onClick={() => EV({ domains: ev.domains.filter((x) => x.id !== d.id) })} className={cx('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-3 hover:text-error disabled:opacity-30 cursor-pointer', focusRing)}><Icon name="trash" size={14} /></button></td></tr>; })}</tbody></table></div>
       <div className="mt-4"><SumBar parts={ev.domains.map((d) => ({ k: d.name, v: d.weight }))} /></div>
       {unassigned.length > 0 && <p className="mt-2 text-[13px] text-warning-700">{unassigned.length} selected question{unassigned.length === 1 ? ' isn’t' : 's aren’t'} mapped to a domain and will only count toward the overall score.</p>}
     </Panel>

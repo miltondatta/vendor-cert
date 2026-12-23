@@ -51,6 +51,8 @@ export type OfficialBlueprintSnapshot = {
   /** Absent in snapshots taken before Academy initiative M3. */
   authorityId?: string; certificationId?: string;
   certificationName: string; certificationCode: string; provider: string;
+  /** Absent in snapshots taken before Academy initiative M5. */
+  templateTitle?: string;
   blueprintId: string; versionId: string; versionLabel: string; versionNumber: string; publishedAt: string | null;
   identity: Record<string, SnapshotField>; parameters: Record<string, SnapshotField>; rules: Record<string, SnapshotField>;
   domains: SnapshotDomain[]; sections?: SnapshotSection[]; sources: SnapshotSource[];
@@ -93,6 +95,8 @@ export type CertificationMeta = {
   blueprintVersion: string | null;
   officialBlueprintSnapshot: OfficialBlueprintSnapshot | null;
   mockConfigurationOverrides: MockConfigurationOverrides | null;
+  /** Academy's own note about the examination. Never shown to candidates. */
+  internalDescription?: string;
   /** Question attachment plan per blueprint domain (Milestone 3). Absent until the Academy configures it. */
   domainPlan?: DomainPlan;
 };

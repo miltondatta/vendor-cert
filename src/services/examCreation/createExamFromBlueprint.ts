@@ -14,10 +14,12 @@ import { formatValue } from '@/services/blueprints/model';
 export class ExamCreationError extends Error {}
 
 export const MOCK_FORMATS: { id: MockFormat; label: string; desc: string }[] = [
-  { id: 'full', label: 'Full-length mock', desc: 'Uses the official question count and duration where the provider states them.' },
-  { id: 'short', label: 'Short practice examination', desc: 'You set a shorter question count and duration. Domain weights still follow the blueprint.' },
-  { id: 'domain', label: 'Domain-based practice', desc: 'Practise selected blueprint domains only. Each selected domain becomes a section.' },
+  { id: 'full', label: 'Full-length mock', desc: 'Uses the official question count and duration where the authority publishes them.' },
+  { id: 'short', label: 'Short practice examination', desc: 'You set a shorter question count and duration. Domain weights still follow the template.' },
+  { id: 'domain', label: 'Domain-based practice', desc: 'Practise selected domains only. Each selected domain becomes a section.' },
 ];
+/** "Name (CODE)", without repeating a code the name already contains. */
+export const nameWithCode = (name: string, code: string) => (code && !name.includes(code) ? `${name} (${code})` : name);
 export const mockFormatLabel = (f: MockFormat) => MOCK_FORMATS.find((x) => x.id === f)!.label;
 
 /** What the Academy chooses. `null` means "not set yet". */
@@ -35,7 +37,7 @@ export function snapshotBlueprint(sel: BlueprintSelection, at: string): Official
   const { certification, provider, version } = sel;
   return {
     capturedAt: at, authorityId: certification.providerId, certificationId: certification.id,
-    certificationName: certification.name, certificationCode: certification.code, provider: provider?.name ?? certification.providerId,
+    certificationName: certification.name, certificationCode: certification.code, provider: provider?.name ?? certification.providerId, templateTitle: sel.blueprint.title,
     blueprintId: version.blueprintId, versionId: version.id, versionLabel: version.label, versionNumber: version.versionNumber,
     publishedAt: version.verification.publishedAt,
     identity: snapGroup(version.identity as unknown as Record<string, BlueprintField<unknown>>),

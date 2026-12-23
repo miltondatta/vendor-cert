@@ -24,14 +24,14 @@ export const ACT_ICON: Record<string, { icon: IconName; tone: 'brand' | 'success
 /** Adds a new draft examination with the given Config and opens it in the wizard (custom wizard start, templates, standard certification). */
 export function useInsertExam() {
   const { setExams, allExams, meId, org, go, toast, logE } = useEm();
-  return (c: Config, opts: { step?: string; summary?: string; note?: string } = {}) => {
+  return (c: Config, opts: { step?: string; summary?: string; note?: string; /** Replaces the whole message. */ message?: string } = {}) => {
     const prefix = org.id === 'ORG-2003' ? 'EX-AT-' : 'EX-NW-';
     const n = Math.max(...allExams.filter((x) => x.id.startsWith(prefix)).map((x) => Number(x.id.slice(-2)) || 0), 0) + 1;
     const id = `${prefix}${String(n).padStart(2, '0')}`;
     const e: Exam = { id, orgId: org.id, status: 'Draft', authorId: meId, created: TODAY, updated: TODAY, versions: [{ v: 1, status: 'Draft', authorId: meId, created: TODAY, summary: opts.summary ?? 'Initial version', cfg: c }], review: [], products: [] };
     setExams((xs) => [e, ...xs]);
     logE({ kind: 'created', text: `created ${id} ${c.basic.name || 'Untitled examination'}`, ref: id });
-    toast({ tone: 'success', title: `Draft ${id} created`, body: opts.note ? `${opts.note} ${PROTO_E}` : PROTO_E });
+    toast({ tone: 'success', title: `Draft ${id} created`, body: opts.message ? opts.message : opts.note ? `${opts.note} ${PROTO_E}` : PROTO_E });
     go({ page: 'em', view: 'edit', id, filter: { step: opts.step ?? 'basic' } });
     return id;
   };

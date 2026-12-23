@@ -8,6 +8,8 @@ import { taxName } from '@/data/domain/vendorIdentity';
 import { liveVersion, type Difficulty, type Question } from '@/data/domain/vendorQuestions';
 import { useQm } from '@/features/vendor/questions/kit';
 import { officialDeviations } from '@/services/examCreation/createExamFromBlueprint';
+import { keepTemplateSnapshot } from '@/services/examCreation/standardCreation';
+import { CreationBadge } from '@/features/vendor/examinations/certMeta';
 import { runtimeIssues } from '@/services/examRuntime';
 import { blueprintTotals, domainIssues, domainOfSection, isBlueprintExam, methodOf } from '@/services/examCreation/domainAttachment';
 import { TAX_SUBJ, eligible, poolByDiff, poolCandidates, subjectHit, verOf, versionOk, vtext } from '@/services/examCreation/questionEligibility';
@@ -29,12 +31,14 @@ export function useEm() {
   /** Reviewing an exam needs “Publish exams” and must not be the exam’s author (separation of duties). */
   const reviewBlock = (x: Exam): string | null => (!can.publish ? `Your role (${o.myRole?.name ?? 'none'}) doesn’t include “Publish exams”, which is needed to review and approve examinations.` : x.authorId === meId ? 'You authored this examination. Another member with “Publish exams” must review it.' : null);
   const editBlock = (x: Exam): string | null => (!can.edit ? `Your role (${o.myRole?.name ?? 'none'}) doesn’t include “Edit exams”.` : x.status === 'In Review' ? 'Locked while in review.' : ['Published', 'Scheduled', 'Approved', 'Rejected', 'Archived'].includes(x.status) ? (x.status === 'Archived' ? 'Archived examinations are read-only.' : `This version is ${x.status.toLowerCase()} and can’t be changed. Create a new version to make changes.`) : null);
-  const update = (id: string, f: (c: Config) => Config) => e.setExams((xs) => xs.map((x) => { if (x.id !== id) return x; const c = ecur(x); return { ...x, updated: TODAY, versions: x.versions.map((v) => (v.v === c.v ? { ...v, cfg: f(v.cfg) } : v)) }; }));
-  const setStatus = (id: string, status: EStatus, ev?: Omit<EReview, 'id' | 'at' | 'by' | 'v'> & { by?: string }, extra: Partial<Exam['versions'][number]> = {}) => e.setExams((xs) => xs.map((x) => { if (x.id !== id) return x; const c = ecur(x);
+  /** Only the current Academy's examinations can be opened or changed. */
+  const mine = (x: Exam, id?: string) => x.id === id && x.orgId === o.org.id;
+  const update = (id: string, f: (c: Config) => Config) => e.setExams((xs) => xs.map((x) => { if (!mine(x, id)) return x; const c = ecur(x); return { ...x, updated: TODAY, versions: x.versions.map((v) => (v.v === c.v ? { ...v, cfg: keepTemplateSnapshot(v.cfg, f(v.cfg)) } : v)) }; }));
+  const setStatus = (id: string, status: EStatus, ev?: Omit<EReview, 'id' | 'at' | 'by' | 'v'> & { by?: string }, extra: Partial<Exam['versions'][number]> = {}) => e.setExams((xs) => xs.map((x) => { if (!mine(x, id)) return x; const c = ecur(x);
     const supersede = status === 'Published' || status === 'Scheduled';
     return { ...x, status, updated: TODAY, versions: x.versions.map((v) => (v.v === c.v ? { ...v, status, ...extra } : supersede && (v.status === 'Published' || v.status === 'Scheduled') ? { ...v, status: 'Superseded' as EVStatus } : v)),
       review: ev ? [{ id: `ER-${Date.now() % 100000}${Math.floor(Math.random() * 90 + 10)}`, at: NOW, by: ev.by ?? meId, v: c.v, kind: ev.kind, note: ev.note }, ...x.review] : x.review }; }));
-  return { ...o, ...qm, ...e, exams, can, meId, reviewBlock, editBlock, update, setStatus, examById: (id?: string) => e.exams.find((x) => x.id === id), allExams: e.exams };
+  return { ...o, ...qm, ...e, exams, can, meId, reviewBlock, editBlock, update, setStatus, examById: (id?: string) => e.exams.find((x) => mine(x, id)), allExams: e.exams };
 }
 
 /* ---------------- totals & eligibility ---------------- */
@@ -91,7 +95,7 @@ export function validate(c: Config, qs: Question[], orgId?: string): Check[] {
   if (!c.attempts.unlimited && c.attempts.max < 1) avErr.push('Allow at least one attempt.');
   add('availability', 'Availability configured', 'availability', avErr, av.mode === 'scheduled' && av.start && av.start.slice(0, 10) < TODAY ? ['The start date is in the past.'] : []);
   add('instructions', 'Candidate instructions available', 'rules', [!b.instructions.trim() && 'Add candidate instructions.', c.rules.timer && !(c.rules.duration > 0) && 'Set the exam duration (the timer is on).'].filter(Boolean) as string[]);
-  if (isStandard(c)) add('blueprint', 'Certification blueprint settings', 'blueprint', [], officialDeviations(c));
+  if (isStandard(c)) add('blueprint', 'Certification template settings', 'blueprint', [], officialDeviations(c));
   // Blueprint initiative · M4: rules the candidate engine can't run are never claimed; Standard mocks also list adaptations
   const rti = runtimeIssues(c).filter((x) => x.level === 'unsupported' || isStandard(c));
   add('runtime', 'Candidate engine compatibility', 'validate', [], rti.map((x) => `${x.rule}: ${x.detail} ${x.alternative}`));
@@ -131,7 +135,7 @@ export function EmTabs({ tabs, value }: { tabs: { value: string; label: string; 
 
 /* ---------------- editor frame (wizard steps 1–7 and their sub-screens) ---------------- */
 export const STEPS: { id: string; label: string; subs: { id: string; label: string; only?: (c: Config) => boolean }[] }[] = [
-  { id: 'basic', label: 'Basic information', subs: [{ id: 'basic', label: 'Basic information' }, { id: 'blueprint', label: 'Certification blueprint', only: isStandard }] },
+  { id: 'basic', label: 'Basic information', subs: [{ id: 'basic', label: 'Basic information' }, { id: 'blueprint', label: 'Certification template', only: isStandard }] },
   { id: 'structure', label: 'Exam structure', subs: [{ id: 'structure', label: 'Sections' }, { id: 'rules', label: 'Rules & instructions' }] },
   { id: 'questions', label: 'Question selection', subs: [{ id: 'domains', label: 'Blueprint domains', only: isStandard }, { id: 'pool', label: 'Question pool' }, { id: 'select', label: 'Selection workspace', only: (c) => c.basic.type !== 'random' }, { id: 'random', label: 'Randomized pool', only: (c) => c.basic.type === 'random' || isStandard(c) }, { id: 'sections', label: 'Section distribution', only: (c) => c.multi }, { id: 'snapshot', label: 'Eligibility & versions' }] },
   { id: 'evaluation', label: 'Evaluation', subs: [{ id: 'eval', label: 'Evaluation method' }, { id: 'scoring', label: 'Negative marking & partial credit' }] },
@@ -157,7 +161,7 @@ export function EditorFrame({ exam, sub, children, title, description }: { exam:
         <div className="min-w-0">
           <button onClick={() => go({ page: 'em', view: 'exam', id: exam.id })} className={cx('inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink cursor-pointer', focusRing)}><Icon name="arrow-left" size={13} />{exam.id}</button>
           <h1 className="mt-0.5 truncate text-h2 font-semibold">{c.basic.name || 'Untitled examination'}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-3"><EBadge s={exam.status} /><span className="font-mono">v{ecur(exam).v}</span><ETypeTag t={c.basic.type} /><span>{t.questions} questions · {t.marks} marks · {fmtMin(t.duration)}</span></p>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-3"><EBadge s={exam.status} />{isStandard(c) && <CreationBadge c={c} />}<span className="font-mono">v{ecur(exam).v}</span><ETypeTag t={c.basic.type} /><span>{t.questions} questions · {t.marks} marks · {fmtMin(t.duration)}</span></p>
         </div>
         <div className="flex flex-wrap gap-2"><Button variant="outline" leftIcon="eye" onClick={() => go({ page: 'em', view: 'preview', id: exam.id })}>Preview exam</Button><Button variant="outline" leftIcon="shield" onClick={() => nav('validate')}>Validate ({blocking(ch).length} blocking)</Button></div>
       </div>

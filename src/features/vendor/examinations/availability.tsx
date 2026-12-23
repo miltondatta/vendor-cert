@@ -14,18 +14,18 @@ import { BlueprintCoverage } from '@/features/vendor/examinations/domains';
 import { domainLabel, includedDomains, isBlueprintExam, itemDomain, previewItems, sectionTotals } from '@/services/examCreation';
 import { runtimeIssues } from '@/services/examRuntime';
 
-const TZ = ['Europe/London (GMT)', 'Europe/Paris (CET)', 'America/New_York (ET)', 'America/Chicago (CT)', 'Asia/Kolkata (IST)', 'Asia/Singapore (SGT)', 'Australia/Sydney (AET)', 'UTC'].map((t) => ({ value: t, label: t }));
-const DT = ({ id, label, value, onChange, invalid, hint }: { id: string; label: string; value: string; onChange: (v: string) => void; invalid?: boolean; hint?: string }) => (
+export const TZ = ['Europe/London (GMT)', 'Europe/Paris (CET)', 'America/New_York (ET)', 'America/Chicago (CT)', 'Asia/Kolkata (IST)', 'Asia/Singapore (SGT)', 'Australia/Sydney (AET)', 'UTC'].map((t) => ({ value: t, label: t }));
+export const DT = ({ id, label, value, onChange, invalid, hint }: { id: string; label: string; value: string; onChange: (v: string) => void; invalid?: boolean; hint?: string }) => (
   <Field label={label} htmlFor={id} hint={hint}><input id={id} type="datetime-local" value={value} onChange={(e) => onChange(e.target.value)} className={cx('h-10 w-full rounded-control border bg-surface px-3 text-[14px]', invalid ? 'border-error' : 'border-line', focusRing)} /></Field>
 );
 
+export const ACCESS_CONDITIONS = ['Candidate account verified', 'Profile complete', 'Accepted exam rules', 'Completed the practice exam first'];
 /* ======================= 23 · Availability ======================= */
 export function AvailabilityStep({ e }: { e: Exam }) {
   const set = useSet(e);
   const c = ecur(e).cfg; const a = c.availability;
   const A = (p: Partial<typeof a>) => set((x) => ({ ...x, availability: { ...x.availability, ...p } }));
   const endBad = !!a.end && !!a.start && a.end <= a.start; const enrollBad = !!a.enrollEnd && !!a.end && a.enrollEnd > a.end; const enrollOrder = !!a.enrollStart && !!a.enrollEnd && a.enrollEnd <= a.enrollStart; const past = a.mode === 'scheduled' && !!a.start && a.start.slice(0, 10) < TODAY;
-  const conds = ['Candidate account verified', 'Profile complete', 'Accepted exam rules', 'Completed the practice exam first'];
   return (
     <EditorFrame exam={e} sub="availability" title="Exam availability" description="When candidates can enroll in and take this examination once it’s published.">
       <Panel>
@@ -40,7 +40,7 @@ export function AvailabilityStep({ e }: { e: Exam }) {
         <p className="mb-3 text-[13px] text-ink-3">When candidates can enroll. Leave empty to use the availability window.</p>
         <div className="grid gap-4 md:grid-cols-2"><DT id="av-es" label="Enrollment opens" value={a.enrollStart} onChange={(v) => A({ enrollStart: v })} invalid={enrollOrder} /><DT id="av-ee" label="Enrollment closes" value={a.enrollEnd} onChange={(v) => A({ enrollEnd: v })} invalid={enrollBad || enrollOrder} hint={enrollBad ? 'Enrollment can’t close after the exam window ends.' : enrollOrder ? 'Enrollment closes before it opens.' : undefined} /></div>
       </Panel>
-      <Panel title="Access conditions" className="mt-4"><div className="flex flex-col items-start gap-2">{conds.map((x) => <Checkbox key={x} checked={a.conditions.includes(x)} onChange={(v) => A({ conditions: v ? [...a.conditions, x] : a.conditions.filter((y) => y !== x) })} label={x} />)}</div></Panel>
+      <Panel title="Access conditions" className="mt-4"><div className="flex flex-col items-start gap-2">{ACCESS_CONDITIONS.map((x) => <Checkbox key={x} checked={a.conditions.includes(x)} onChange={(v) => A({ conditions: v ? [...a.conditions, x] : a.conditions.filter((y) => y !== x) })} label={x} />)}</div></Panel>
       <div className="mt-4 space-y-2" aria-live="polite">
         {(endBad || enrollBad || enrollOrder || (a.mode === 'scheduled' && !a.start)) && <Alert tone="error" title="Invalid scheduling">{[!a.start && a.mode === 'scheduled' && 'Choose a start date.', endBad && 'The end date is before the start date.', enrollOrder && 'The enrollment window ends before it starts.', enrollBad && 'Enrollment closes after the exam window ends.'].filter(Boolean).join(' ')}</Alert>}
         {past && <Alert tone="warning" title="Start date in the past">The exam would become available as soon as it’s published.</Alert>}

@@ -27,7 +27,8 @@ import { AnalyticsPage, QualityPage, UsagePage } from '@/features/vendor/questio
 import { EACT0, EXAMS0, type EAct, type Exam } from '@/data/domain/vendorExaminations';
 import { EGate, EmCtx, useEm, type EmCtxT } from '@/features/vendor/examinations/kit';
 import { EvalSettingsPage, ExamDashboard, ExamDetails, ExamList, TemplatesPage as ExamTemplates } from '@/features/vendor/examinations/home';
-import { BlueprintPreviewPage, BlueprintStep, StandardCatalogue } from '@/features/vendor/examinations/standard';
+import { BlueprintStep } from '@/features/vendor/examinations/standard';
+import { StandardCreate } from '@/features/vendor/examinations/standardCreate';
 import { DomainsStep } from '@/features/vendor/examinations/domains';
 import { BasicStep as EBasic, PoolStep, RandomStep, RulesStep, SectionsStep, SelectStep, SnapshotStep, StructureStep, WizardIntro } from '@/features/vendor/examinations/wizard';
 import { EvalStep, ScoringStep } from '@/features/vendor/examinations/evaluation';
@@ -71,7 +72,7 @@ const ASEC: Record<string, string> = { sales: 'a-sales', breakdown: 'a-sales', p
 const FLABEL: Record<string, string> = { transactions: 'Transactions', orders: 'Orders', order: 'Order details', customers: 'Customer purchase history', earnings: 'Earnings', 'earnings-history': 'Earnings history', commission: 'Commission breakdown', 'commission-history': 'Commission history', 'commission-txn': 'Commission details', payouts: 'Payouts', payout: 'Payout details', 'payout-request': 'Request payout', refunds: 'Refunds & disputes', refund: 'Refund details' };
 const ALABEL: Record<string, string> = { sales: 'Sales analytics', breakdown: 'Sales breakdown', products: 'Product performance', product: 'Product details', compare: 'Product comparison', exams: 'Exam performance', customers: 'Customer analytics', reports: 'Reports', 'report-new': 'Configure report', report: 'Report preview' };
 const QLABEL: Record<string, string> = { home: 'Dashboard', banks: 'Question banks', questions: 'All questions', new: 'Create question', import: 'Import', review: 'Review', analytics: 'Analytics' };
-const ELABEL: Record<string, string> = { home: 'Dashboard', list: 'All examinations', new: 'Create examination', standard: 'Choose a certification', blueprint: 'Blueprint preview', templates: 'Exam templates', 'eval-settings': 'Evaluation settings', review: 'Exam review' };
+const ELABEL: Record<string, string> = { home: 'Dashboard', list: 'All examinations', new: 'Create examination', standard: 'Standard Certification', blueprint: 'Standard Certification', templates: 'Exam templates', 'eval-settings': 'Evaluation settings', review: 'Exam review' };
 const MLABEL: Record<string, string> = { list: 'All products', new: 'Create product', edit: 'Edit product', pricing: 'Pricing & discounts', 'price-history': 'Pricing history', discount: 'Discount configuration', listings: 'Marketplace listings', 'listing-list': 'All listings', 'listing-edit': 'Listing editor', 'listing-review': 'Listing review', 'listing-publish': 'Publish listing', promotions: 'Promotions', promo: 'Promotion performance', 'promo-new': 'Create promotion' };
 const WLABEL: Record<string, string> = { 'wl-home': 'White-Label', 'wl-setup': 'Portal setup', 'wl-identity': 'Portal identity', 'wl-theme': 'Portal theme', 'wl-features': 'Features & navigation', 'wl-domain': 'Portal domain', 'wl-legal': 'Legal & support', 'wl-preview': 'Portal preview', 'wl-checklist': 'Publication checklist', 'wl-publish': 'Publish portal', 'wl-versions': 'Version history', 'sf-home': 'Storefront', 'sf-builder': 'Storefront builder', 'sf-brand': 'Storefront branding', 'sf-nav': 'Storefront navigation', 'sf-content': 'Storefront content', 'sf-preview': 'Storefront preview', domains: 'Custom domains', 'domain-add': 'Add domain', 'domain-dns': 'DNS configuration', domain: 'Domain status', 'domain-history': 'Domain history' };
 function useNav(): NavExt {
@@ -157,9 +158,9 @@ function QmRoutes({ r }: { r: VRoute }) {
   return <QGate need="view" what="view the question bank">{M[v] ?? <QmDashboard />}</QGate>;
 }
 function ExamEdit({ r }: { r: VRoute }) {
-  const { examById } = useEm();
+  const { examById, go } = useEm();
   const e = examById(r.id);
-  if (!e) return <PageHead title="Examination not found" />;
+  if (!e) return <PageHead title="Examination not found" description="It doesn’t exist or belongs to another organization." back={{ label: 'All examinations', onClick: () => go({ page: 'em', view: 'list' }) }} />;
   const S: Record<string, ReactNode> = {
     basic: <EBasic e={e} />, blueprint: <BlueprintStep e={e} />, structure: <StructureStep e={e} />, rules: <RulesStep e={e} />, domains: <DomainsStep e={e} />, pool: <PoolStep e={e} />, select: <SelectStep e={e} />, random: <RandomStep e={e} />, sections: <SectionsStep e={e} />, snapshot: <SnapshotStep e={e} />,
     eval: <EvalStep e={e} />, scoring: <ScoringStep e={e} />, availability: <AvailabilityStep e={e} />, attempts: <AttemptsStep e={e} />, access: <AccessStep e={e} />, eligibility: <EligibilityStep e={e} />, validate: <ValidateStep e={e} />, submit: <SubmitStep e={e} />,
@@ -170,7 +171,7 @@ function EmRoutes({ r }: { r: VRoute }) {
   const v = r.view ?? 'home';
   const M: Record<string, ReactNode> = {
     home: <ExamDashboard />, list: <ExamList />, exam: <ExamDetails id={r.id} />, templates: <ExamTemplates />, 'eval-settings': <EvalSettingsPage />,
-    new: <EGate need="create" what="create examinations"><WizardIntro /></EGate>, standard: <EGate need="create" what="create examinations"><StandardCatalogue /></EGate>, blueprint: <EGate need="create" what="create examinations"><BlueprintPreviewPage id={r.id} /></EGate>, edit: <ExamEdit r={r} />, preview: <ExamPreview id={r.id} />, sim: <SimSummary id={r.id} />,
+    new: <EGate need="create" what="create examinations"><WizardIntro /></EGate>, standard: <EGate need="create" what="create examinations"><StandardCreate /></EGate>, blueprint: <EGate need="create" what="create examinations"><StandardCreate /></EGate>, edit: <ExamEdit r={r} />, preview: <ExamPreview id={r.id} />, sim: <SimSummary id={r.id} />,
     review: <ExamReviewDashboard />, 'review-queue': <ExamReviewQueue />, 'review-ws': <ExamReviewWorkspace id={r.id} />, 'review-history': <ExamReviewHistory />,
     publish: <PublishPage id={r.id} />, versions: <ExamVersions id={r.id} />, compare: <ExamCompare id={r.id} />, 'new-version': <NewVersionPage id={r.id} />,
   };
