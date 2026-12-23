@@ -31,10 +31,26 @@ export function FieldRow({ v, r, editable, compact }: { v: BlueprintVersion; r: 
   const canVerify = editable && !derived && f.verification !== 'human-verified' && f.verification !== 'conflict' && f.state !== 'needs-verification';
   const cites = sourceReferencesOf(v, evidence).filter((e) => f.evidenceIds.includes(e.id));
   return (
-    <li className={cx('grid grid-cols-1 gap-2 px-5 py-3 md:grid-cols-[220px_minmax(0,1fr)_auto] md:items-start', compact && 'px-0 md:grid-cols-[180px_minmax(0,1fr)_auto]')}>
-      <div className="text-[13px] font-medium text-ink-2">{r.label}</div>
-      <div className="min-w-0">
-        <FieldValue field={f} unit={unitOf(r.path)} />
+    <li className={cx('px-5 py-3', compact && 'px-0')}>
+      <div className={cx('grid grid-cols-1 gap-2 md:grid-cols-[220px_minmax(0,1fr)_auto] md:items-center', compact && 'md:grid-cols-[180px_minmax(0,1fr)_auto]')}>
+        <div className="text-[13px] font-medium text-ink-2">{r.label}</div>
+        <div className="min-w-0"><FieldValue field={f} unit={unitOf(r.path)} /></div>
+        <div className="flex items-center gap-1.5 md:justify-end">
+          {editable && !derived && f.verification === 'conflict' && <Button size="sm" variant="secondary" leftIcon="flag" onClick={() => setDlg('conflict')}>Resolve conflict</Button>}
+          {canVerify && <Button size="sm" variant="outline" leftIcon="badge-check" onClick={() => applyVersion(v.id, (x) => verifyField(x, r.path, who()), `${r.label} verified`)}>Verify</Button>}
+          {editable && !derived && (
+            <Menu items={[
+              { label: 'Correct value or state…', icon: 'edit', onSelect: () => setDlg('correct') },
+              { label: 'Attach evidence…', icon: 'link', onSelect: () => setDlg('evidence') },
+              ...(f.conflict && !f.conflict.resolvedAt ? [{ label: 'Resolve conflict…', icon: 'flag' as IconName, onSelect: () => setDlg('conflict') }] : []),
+              { label: 'Add reviewer note…', icon: 'message', onSelect: () => setDlg('note') },
+              ...(f.verification === 'human-verified' || f.verification === 'rejected' ? [{ label: 'Mark as not verified', icon: 'refresh' as IconName, onSelect: () => { applyVersion(v.id, (x) => reopenField(x, r.path, who()), `${r.label} needs review again`); } }] : []),
+              { label: 'Reject value…', icon: 'x-circle', danger: true, onSelect: () => setDlg('reject') },
+            ]} trigger={({ toggle, open }) => <button onClick={toggle} aria-expanded={open} aria-label={`More actions for ${r.label}`} className={cx('flex h-8 w-8 items-center justify-center rounded-control text-ink-2 hover:bg-surface-2 cursor-pointer', focusRing)}><Icon name="more-v" size={16} /></button>} />
+          )}
+        </div>
+      </div>
+      <div className={cx('md:ms-[220px]', compact && 'md:ms-[180px]')}>
         {f.note && <p className="mt-1 text-[12px] text-ink-3">{f.note}</p>}
         {f.conflict && !f.conflict.resolvedAt && <p className="mt-1 flex items-start gap-1 text-[12px] text-red-800"><Icon name="flag" size={12} className="mt-0.5 shrink-0" />{f.conflict.note}</p>}
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -42,20 +58,6 @@ export function FieldRow({ v, r, editable, compact }: { v: BlueprintVersion; r: 
           {cites.length > 0 && <button onClick={() => setDlg('sources')} className={cx('text-[12px] font-medium text-brand-dark hover:underline cursor-pointer', focusRing)}>{cites.length} source statement{cites.length > 1 ? 's' : ''}</button>}
           {f.verification === 'human-verified' && f.verifiedBy && <span className="text-[11px] text-ink-3">by {f.verifiedBy} · {f.verifiedAt?.slice(0, 10)}</span>}
         </div>
-      </div>
-      <div className="flex items-center gap-1.5 md:justify-end">
-        {editable && !derived && f.verification === 'conflict' && <Button size="sm" variant="secondary" leftIcon="flag" onClick={() => setDlg('conflict')}>Resolve conflict</Button>}
-        {canVerify && <Button size="sm" variant="outline" leftIcon="badge-check" onClick={() => applyVersion(v.id, (x) => verifyField(x, r.path, who()), `${r.label} verified`)}>Verify</Button>}
-        {editable && !derived && (
-          <Menu items={[
-            { label: 'Correct value or state…', icon: 'edit', onSelect: () => setDlg('correct') },
-            { label: 'Attach evidence…', icon: 'link', onSelect: () => setDlg('evidence') },
-            ...(f.conflict && !f.conflict.resolvedAt ? [{ label: 'Resolve conflict…', icon: 'flag' as IconName, onSelect: () => setDlg('conflict') }] : []),
-            { label: 'Add reviewer note…', icon: 'message', onSelect: () => setDlg('note') },
-            ...(f.verification === 'human-verified' || f.verification === 'rejected' ? [{ label: 'Mark as not verified', icon: 'refresh' as IconName, onSelect: () => { applyVersion(v.id, (x) => reopenField(x, r.path, who()), `${r.label} needs review again`); } }] : []),
-            { label: 'Reject value…', icon: 'x-circle', danger: true, onSelect: () => setDlg('reject') },
-          ]} trigger={({ toggle, open }) => <button onClick={toggle} aria-expanded={open} aria-label={`More actions for ${r.label}`} className={cx('flex h-8 w-8 items-center justify-center rounded-control text-ink-2 hover:bg-surface-2 cursor-pointer', focusRing)}><Icon name="more-v" size={16} /></button>} />
-        )}
       </div>
       {dlg === 'correct' && <CorrectDialog v={v} r={r} onClose={() => setDlg(null)} />}
       {dlg === 'note' && <NoteDialog v={v} r={r} onClose={() => setDlg(null)} />}

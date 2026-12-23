@@ -294,6 +294,47 @@ img.broken-image-fallback {
   --text-caption--line-height: 16px;
 }
 
+/* ================================================================
+   Scrollbars — thin, theme-matched, replaces the OS default (wide,
+   grey, with arrow buttons) that clashes with the app chrome.
+   ================================================================ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong, #CBD5E1) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #CBD5E1;
+  border-radius: 9999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #94A3B8;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Dark surfaces (sidebar nav and anything else on --vcs-sidebar-bg) need a
+   light, semi-transparent thumb to stay visible against the dark teal fill. */
+.bg-nav,
+.bg-nav * {
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+}
+.bg-nav::-webkit-scrollbar-thumb,
+.bg-nav *::-webkit-scrollbar-thumb {
+  background-color: rgb(255 255 255 / 0.25);
+}
+.bg-nav::-webkit-scrollbar-thumb:hover,
+.bg-nav *::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(255 255 255 / 0.4);
+}
+
 html[dir='rtl'] body, [dir='rtl'] { font-family: 'Noto Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif; }
 .tabular { font-variant-numeric: tabular-nums; }
 @keyframes vcs-shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
