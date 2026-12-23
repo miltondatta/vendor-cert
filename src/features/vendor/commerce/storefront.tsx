@@ -1,4 +1,4 @@
-/* VCS · M10 · Vendor public storefront — dashboard (19), builder (20), branding (21), navigation (22), content (23) and preview (24).
+/* VCS · M10 · Academy public storefront — dashboard (19), builder (20), branding (21), navigation (22), content (23) and preview (24).
    Customisation is limited to controlled, reusable sections (no free-form website builder). */
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
@@ -37,7 +37,7 @@ export function StorefrontView({ m, products, portal, onNav }: { m: ViewModel; p
         </header>);
       case 'hero': return (
         <section key={s.id} className="relative overflow-hidden px-4 py-10 text-white @3xl:px-8 @3xl:py-16" style={{ background: `linear-gradient(135deg, ${b.secondary}, ${b.primary})` }}>
-          <div className="relative z-[1] max-w-2xl"><p className="text-[12px] font-semibold uppercase tracking-wider text-white/80">{portal ? 'Practice examinations' : 'Vendor on the VCS marketplace'}</p><h2 className="mt-2 text-[26px] font-semibold leading-tight @3xl:text-[36px]">{s.title}</h2><p className="mt-3 text-[15px] text-white/90">{s.body}</p>
+          <div className="relative z-[1] max-w-2xl"><p className="text-[12px] font-semibold uppercase tracking-wider text-white/80">{portal ? 'Practice examinations' : 'Academy on the VCS marketplace'}</p><h2 className="mt-2 text-[26px] font-semibold leading-tight @3xl:text-[36px]">{s.title}</h2><p className="mt-3 text-[15px] text-white/90">{s.body}</p>
             {s.cta && <button type="button" onClick={() => onNav?.('catalog')} className="mt-5 px-4 py-2.5 text-[14px] font-semibold" style={{ background: '#fff', color: b.secondary, borderRadius: btnRadius(b) }}>{s.cta}</button>}</div>
           <Cover id={b.banner} className="absolute -end-10 -top-10 hidden h-64 w-64 rotate-12 opacity-30 @3xl:flex" />
         </section>);
@@ -90,10 +90,10 @@ export function StorefrontDashboard() {
   const primary = domains.find((d) => d.primary);
   const live = products.filter((p) => p.listing.status === 'Published' && !p.archived).length;
   const pendingL = products.filter((p) => ['Submitted', 'Under Review'].includes(p.listing.status)).length;
-  const publish = () => { setSf((s) => ({ ...s, status: 'Published', lastPublished: `${TODAY}T11:40`, publishedBy: myName })); logM({ kind: 'storefront', text: 'published storefront changes (simulated)' }); setConfirm(false); toast({ tone: 'success', title: 'Storefront changes published (simulated)', body: 'Your public vendor page wasn’t changed — this is a prototype.' }); };
+  const publish = () => { setSf((s) => ({ ...s, status: 'Published', lastPublished: `${TODAY}T11:40`, publishedBy: myName })); logM({ kind: 'storefront', text: 'published storefront changes (simulated)' }); setConfirm(false); toast({ tone: 'success', title: 'Storefront changes published (simulated)', body: 'Your public Academy page wasn’t changed — this is a prototype.' }); };
   return (
     <div>
-      <PageHead title="Storefront" description="Your vendor page inside the VCS marketplace, built from controlled sections. Products appear here once their listing is published."
+      <PageHead title="Storefront" description="Your Academy page inside the VCS marketplace, built from controlled sections. Products appear here once their listing is published."
         actions={<><Button variant="outline" leftIcon="eye" onClick={() => go({ page: 'wl', view: 'sf-preview' })}>Preview storefront</Button><GuardBtn reason={!can.publish ? why.publish : c.blocking.length ? `${c.blocking.length} required item(s) incomplete.` : sf.status === 'Published' ? 'No unpublished changes.' : null} leftIcon="badge-check" onClick={() => setConfirm(true)}>Publish changes</GuardBtn></>} />
       <WlTabs value="sf-builder" />
       {c.blocking.length > 0 && <div className="mb-4"><Alert tone="warning" title="Storefront incomplete">Complete {c.blocking.map((b) => b.label.toLowerCase()).join(', ')} before publishing changes.</Alert></div>}
@@ -104,7 +104,7 @@ export function StorefrontDashboard() {
         <KpiTile label="Pending listings" value={pendingL} icon="eye" tone="info" onClick={() => go({ page: 'mk', view: 'listing-list', filter: { status: 'Under Review' } })} />
       </div>
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Panel title="Storefront details"><DL cols={1} rows={[['Storefront URL (preview)', <span className="break-all font-mono text-[13px]">vcs-marketplace.example/vendors/{sf.slug}</span>], ['Domain status', primary ? <span className="inline-flex flex-wrap items-center gap-2">{primary.host}<DBadge s={primary.status} /></span> : 'Default VCS address only'], ['Last published', sf.lastPublished ? `${fmtDT(sf.lastPublished)} · ${sf.publishedBy}` : 'Never'], ['Changes', sf.status === 'Draft changes' ? 'Unpublished changes to branding and sections' : 'Up to date']]} /></Panel>
+        <Panel title="Storefront details"><DL cols={1} rows={[['Storefront URL (preview)', <span className="break-all font-mono text-[13px]">vcs-marketplace.example/Academies/{sf.slug}</span>], ['Domain status', primary ? <span className="inline-flex flex-wrap items-center gap-2">{primary.host}<DBadge s={primary.status} /></span> : 'Default VCS address only'], ['Last published', sf.lastPublished ? `${fmtDT(sf.lastPublished)} · ${sf.publishedBy}` : 'Never'], ['Changes', sf.status === 'Draft changes' ? 'Unpublished changes to branding and sections' : 'Up to date']]} /></Panel>
         <Panel title="Completion">
           <ul className="space-y-2">{c.items.map((i) => <li key={i.id} className="flex items-center justify-between gap-2 text-[14px]"><span className="flex items-center gap-2"><Icon name={i.ok ? 'check-circle' : i.req ? 'x-circle' : 'alert'} size={16} className={i.ok ? 'text-success' : i.req ? 'text-error' : 'text-warning'} />{i.label}{!i.ok && i.req && <span className="text-[12px] font-semibold text-error-700">Required</span>}</span>{!i.ok && <Button size="sm" variant="ghost" onClick={() => go({ page: 'wl', view: i.to })}>Fix</Button>}</li>)}</ul>
         </Panel>
@@ -295,7 +295,7 @@ export function StorefrontContent() {
       <fieldset disabled={!!why.edit} className="grid min-w-0 gap-4 xl:grid-cols-2">
         <Panel title="Introduction & about">
           <div className="space-y-4">
-            <Field label="Vendor introduction" htmlFor="sc-intro" {...len('intro', c.intro)}><Textarea id="sc-intro" rows={2} value={c.intro} onChange={(e) => set({ intro: e.target.value })} /></Field>
+            <Field label="Academy introduction" htmlFor="sc-intro" {...len('intro', c.intro)}><Textarea id="sc-intro" rows={2} value={c.intro} onChange={(e) => set({ intro: e.target.value })} /></Field>
             <Field label="About section" htmlFor="sc-about" {...len('about', c.about)}><Textarea id="sc-about" rows={5} value={c.about} onChange={(e) => set({ about: e.target.value })} /></Field>
             <Field label="Service description" htmlFor="sc-svc" optional {...len('services', c.services)}><Textarea id="sc-svc" rows={3} value={c.services} onChange={(e) => set({ services: e.target.value })} /></Field>
             <Field label="Specializations" htmlFor="sc-spec" hint="Up to 6."><ChipInput id="sc-spec" value={c.specializations} max={6} onChange={(v) => set({ specializations: v })} placeholder="Add a specialization" /></Field>
@@ -325,9 +325,9 @@ export function StorefrontPreview() {
   if (!sfOrg) return <StorefrontDashboard />;
   return (
     <div>
-      <PageHead back={{ label: 'Storefront', onClick: () => go({ page: 'wl', view: 'sf-home' }) }} title="Storefront preview" meta={<Badge tone="warning">Preview · {sf.status === 'Published' ? 'matches published version' : 'includes unpublished changes'}</Badge>} description="How candidates see your vendor storefront in the VCS marketplace. Links and purchase buttons are inactive." actions={<ViewportSwitch value={vp} onChange={setVp} />} />
+      <PageHead back={{ label: 'Storefront', onClick: () => go({ page: 'wl', view: 'sf-home' }) }} title="Storefront preview" meta={<Badge tone="warning">Preview · {sf.status === 'Published' ? 'matches published version' : 'includes unpublished changes'}</Badge>} description="How candidates see your Academy storefront in the VCS marketplace. Links and purchase buttons are inactive." actions={<ViewportSwitch value={vp} onChange={setVp} />} />
       <div className="rounded-card bg-surface-2 p-3 sm:p-5"><div className={cx('mx-auto transition-all', frameWidth(vp))}>
-        <div className="mb-2 flex items-center gap-2 rounded-t-control bg-white px-3 py-1.5 text-[12px] text-ink-3 ring-1 ring-line"><Icon name="lock" size={12} /><span className="truncate font-mono">vcs-marketplace.example/vendors/{sf.slug}</span></div>
+        <div className="mb-2 flex items-center gap-2 rounded-t-control bg-white px-3 py-1.5 text-[12px] text-ink-3 ring-1 ring-line"><Icon name="lock" size={12} /><span className="truncate font-mono">vcs-marketplace.example/Academies/{sf.slug}</span></div>
         <StorefrontView m={m} products={products} onNav={(t) => toast({ tone: 'info', title: `“${t}” link (preview)`, body: 'Navigation is inactive in the preview.' })} />
       </div></div>
     </div>

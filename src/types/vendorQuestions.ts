@@ -1,4 +1,4 @@
-/* Types for the vendorQuestions demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
+/* Types for the academyQuestions demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
 
 /* ---------------- types ---------------- */
 export type QType = 'mcq' | 'msq' | 'tf' | 'fib' | 'short' | 'essay' | 'scenario' | 'match' | 'order';

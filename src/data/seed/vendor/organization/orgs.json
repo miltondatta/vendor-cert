@@ -40,7 +40,7 @@
     ],
     "showPublicEmail": false,
     "registered": "2025-02-11",
-    "marketVendorId": "v-northwind",
+    "marketAcademyId": "v-northwind",
     "vstatus": "Approved",
     "appId": "VAP-2025-0112"
   },
@@ -78,7 +78,7 @@
     ],
     "showPublicEmail": false,
     "registered": "2025-06-21",
-    "marketVendorId": "v-atlas",
+    "marketAcademyId": "v-atlas",
     "vstatus": "Approved",
     "appId": "VAP-2025-0388"
   },
@@ -154,7 +154,7 @@
     "coverage": [],
     "showPublicEmail": false,
     "registered": "2025-04-03",
-    "marketVendorId": "v-meridian",
+    "marketAcademyId": "v-meridian",
     "vstatus": "Approved",
     "appId": "VAP-2025-0201"
   }

@@ -1,5 +1,5 @@
-/* VCS · M7 · Vendor Portal kit — context, permission helpers, badges and the Vendor Portal application shell (screen 1).
-   The vendor shell uses a light sidebar with the active organization pinned at the top, so it reads differently from the dark Platform Admin shell. */
+/* VCS · M7 · Academy Portal kit — context, permission helpers, badges and the Academy Portal application shell (screen 1).
+   The Academy shell uses a light sidebar with the active organization pinned at the top, so it reads differently from the dark Platform Admin shell. */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Breadcrumb, Button, ErrorState, IconButton, Menu, SearchField, Tooltip, cx, focusRing, type Tone } from '@/components/ui';
@@ -20,7 +20,7 @@ export type DataMode = 'ready' | 'loading' | 'empty' | 'error';
 export type NotifPrefs = Record<string, { email: boolean; app: boolean }>;
 export type Account = { first: string; last: string; email: string; phone: string; photo: string | null; title: string };
 
-export type VendorCtxT = {
+export type AcademyCtxT = {
   route: VRoute; go: (r: VRoute) => void; toast: (t: { tone: 'success' | 'warning' | 'error' | 'info'; title: string; body?: string }) => void;
   persona: Persona; me: GUser; orgId: string; setOrgId: (id: string) => void; dataMode: DataMode;
   orgs: OrgProfile[]; setOrgs: (f: (o: OrgProfile[]) => OrgProfile[]) => void;
@@ -33,8 +33,8 @@ export type VendorCtxT = {
   account: Account; setAccount: (a: Account) => void;
   notif: NotifPrefs; setNotif: (n: NotifPrefs) => void;
 };
-export const VendorCtx = createContext<VendorCtxT | null>(null);
-export const useV = () => useContext(VendorCtx)!;
+export const AcademyCtx = createContext<AcademyCtxT | null>(null);
+export const useV = () => useContext(AcademyCtx)!;
 export const PROTO = 'Prototype — nothing was sent and no access was changed.';
 
 export function useLoading(key: string) {
@@ -61,7 +61,7 @@ export function useOrg() {
   const usage = (roleId: string) => members.filter((m) => m.roleId === roleId && m.status !== 'Suspended').length;
   return { ...c, org, roles, roleById, members, invites, mine, myRole, can, frozen, activeOwners, isLastOwner, usage };
 }
-/** Vendor memberships of the signed-in user (Milestone 3 identity → organization membership model). */
+/** Academy memberships of the signed-in user (Milestone 3 identity → organization membership model). */
 export function useMyOrgs() {
   const c = useV();
   return c.members.filter((m) => m.userId === c.me.id).map((m) => ({ m, o: c.orgs.find((o) => o.id === m.orgId)! })).filter((x) => x.o);
@@ -116,7 +116,7 @@ export function PageHead({ title, description, actions, meta, back }: { title: R
     </div>
   );
 }
-export const VLoadError = ({ what, onRetry }: { what: string; onRetry: () => void }) => <ErrorState title={`We couldn’t load ${what}`} body="The vendor workspace service didn’t respond. Nothing was changed. Try again in a moment. Reference: VND-503" onRetry={onRetry} />;
+export const VLoadError = ({ what, onRetry }: { what: string; onRetry: () => void }) => <ErrorState title={`We couldn’t load ${what}`} body="The Academy workspace service didn’t respond. Nothing was changed. Try again in a moment. Reference: VND-503" onRetry={onRetry} />;
 /** A button that is disabled (with an explanation) when the signed-in member's role lacks the permission. */
 export function Guarded({ perm, children, ...b }: Parameters<typeof Button>[0] & { perm: string }) {
   const { can, myRole, frozen } = useOrg();
@@ -149,7 +149,7 @@ export const Panel = ({ title, actions, children, className, pad = true }: { tit
 );
 export const SampleTag = ({ label = 'Sample data' }: { label?: string }) => <Badge tone="warning">{label}</Badge>;
 
-/* ---------------- Vendor Portal shell (screen 1) ---------------- */
+/* ---------------- Academy Portal shell (screen 1) ---------------- */
 export const FUTURE: { id: string; label: string; icon: IconName; milestone: string }[] = [
   { id: 'qb', label: 'Question Bank', icon: 'book', milestone: 'Milestone 8' },
   { id: 'exams', label: 'Examination Management', icon: 'clipboard', milestone: 'Later milestone' },
@@ -177,7 +177,7 @@ export function OrgSwitcherV({ compact }: { compact?: boolean }) {
   if (!multi) return <div className={cx('flex items-center gap-2 rounded-control', !compact && 'border border-line bg-surface p-2')} aria-label={`Active organization: ${org.name}`}>{card}</div>;
   return (
     <Menu width="w-80" align="start" block={!compact}
-      header={<p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-3">Your vendor organizations</p>}
+      header={<p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-3">Your Academies</p>}
       items={[
         ...list.map(({ m, o }) => ({ label: `${o.name} · ${m.status === 'Active' ? [...SYSTEM_ROLES, ...(c.custom[o.id] ?? [])].find((r) => r.id === m.roleId)?.name ?? 'Member' : m.status === 'Suspended' ? 'Membership suspended' : 'Membership pending approval'}`, icon: (o.id === c.orgId ? 'check' : 'building') as IconName, checked: o.id === c.orgId, disabled: m.status !== 'Active',
           onSelect: () => { c.setOrgId(o.id); c.go({ page: 'dashboard' }); c.toast({ tone: 'info', title: `Switched to ${o.name}`, body: 'Navigation, dashboard, team and permissions now reflect this organization.' }); } })),
@@ -192,7 +192,7 @@ export function OrgSwitcherV({ compact }: { compact?: boolean }) {
   );
 }
 
-function VendorSidebar({ active, onNav, className, ext }: { active: string; onNav: (p: Page) => void; className?: string; ext?: NavExt }) {
+function AcademySidebar({ active, onNav, className, ext }: { active: string; onNav: (p: Page) => void; className?: string; ext?: NavExt }) {
   const { route, go } = useV();
   const extOn = ext?.activeKey(route) ?? null;
   const { org, can, invites, members } = useOrg();
@@ -207,12 +207,12 @@ function VendorSidebar({ active, onNav, className, ext }: { active: string; onNa
     );
   };
   return (
-    <aside aria-label="Vendor Portal navigation" className={cx('flex h-full w-64 flex-col border-e border-line bg-surface', className)}>
+    <aside aria-label="Academy Portal navigation" className={cx('flex h-full w-64 flex-col border-e border-line bg-surface', className)}>
       <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-line px-4">
         <span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-dark text-white"><Icon name="award" size={18} /></span>
-        <span className="leading-tight"><span className="block text-[15px] font-bold tracking-tight">VCS</span><span className="block text-[11px] font-semibold uppercase tracking-wider text-brand-dark">Vendor Portal</span></span>
+        <span className="leading-tight"><span className="block text-[15px] font-bold tracking-tight">VCS</span><span className="block text-[11px] font-semibold uppercase tracking-wider text-brand-dark">Academy Portal</span></span>
       </div>
-      <div className="border-b border-line p-3"><OrgSwitcherV /><p className="mt-2 flex items-center gap-1.5 px-1 text-[12px] text-ink-3"><Icon name={V_ICON[org.vstatus]} size={13} />{org.vstatus === 'Approved' ? 'Verified vendor' : org.vstatus}</p></div>
+      <div className="border-b border-line p-3"><OrgSwitcherV /><p className="mt-2 flex items-center gap-1.5 px-1 text-[12px] text-ink-3"><Icon name={V_ICON[org.vstatus]} size={13} />{org.vstatus === 'Approved' ? 'Verified Academy' : org.vstatus}</p></div>
       <nav className="flex-1 overflow-y-auto px-3 py-3">
         <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">Workspace</p>
         <ul className="flex flex-col gap-0.5">{WORKSPACE.map((w) => item(w, w.id === 'team' && can('team.view') ? pendingCount : undefined))}</ul>
@@ -234,7 +234,7 @@ function VendorSidebar({ active, onNav, className, ext }: { active: string; onNa
 }
 export const sectionOf = (r: VRoute): string => (r.page === 'notify' ? 'account' : r.page === 'activity' ? 'ws-settings' : r.page);
 
-export function VendorShell({ crumbs, children, notifs, blocked, ext }: { crumbs: { label: string; onClick?: () => void }[]; children: ReactNode; notifs: Notif[]; blocked?: ReactNode; ext?: NavExt }) {
+export function AcademyShell({ crumbs, children, notifs, blocked, ext }: { crumbs: { label: string; onClick?: () => void }[]; children: ReactNode; notifs: Notif[]; blocked?: ReactNode; ext?: NavExt }) {
   const u = useUnified();
   const c = useV();
   const { org, myRole } = useOrg();
@@ -247,12 +247,12 @@ export function VendorShell({ crumbs, children, notifs, blocked, ext }: { crumbs
   const meName = `${c.account.first} ${c.account.last}`;
   return (
     <div className="flex min-h-0 w-full flex-1 overflow-hidden">
-      <div className="hidden h-full shrink-0 lg:block"><VendorSidebar active={sectionOf(c.route)} onNav={nav} ext={ext} /></div>
+      <div className="hidden h-full shrink-0 lg:block"><AcademySidebar active={sectionOf(c.route)} onNav={nav} ext={ext} /></div>
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/50" onClick={() => setDrawer(false)} aria-hidden="true" />
           <div role="dialog" aria-modal="true" aria-label="Navigation" className="relative h-full w-72 max-w-[85vw] shadow-pop">
-            <VendorSidebar active={sectionOf(c.route)} onNav={nav} className="w-full" ext={ext} />
+            <AcademySidebar active={sectionOf(c.route)} onNav={nav} className="w-full" ext={ext} />
             <IconButton icon="x" label="Close navigation" onClick={() => setDrawer(false)} className="absolute top-3.5 end-3" tooltip={false} />
           </div>
         </div>

@@ -2,14 +2,14 @@
 import type { Product } from '@/types/marketplace';
 import type { GUser } from '@/types/vendorIdentity';
 
-/** Vendor answer-review settings (Milestone 9 evaluation configuration). */
+/** Academy answer-review settings (Milestone 9 evaluation configuration). */
 export type ReviewPolicy = { mode: 'after-submit' | 'after-final' | 'none'; duringAccessOnly: boolean; restricted: number; label: string };
 /* ---------------- accounts (one global identity per person) ---------------- */
 export type CandidateId = 'amara' | 'farah';
 /* ---------------- subscription ---------------- */
 export type PlanId = 'free' | 'plus' | 'pro';
 /* ---------------- entitlements, attempts, orders ---------------- */
-export type Source = 'Purchase' | 'Subscription' | 'Vendor access code' | 'Organization';
+export type Source = 'Purchase' | 'Subscription' | 'Academy access code' | 'Organization';
 export type Attempt = { id: string; n: number; started: string; submitted?: string; minutes: number; answered: number; correct: number[]; status: 'Submitted' | 'In progress'; /** Set by the exam environment (M13) while a submitted attempt awaits manual review or is held. */ review?: 'pending' | 'failed' };
 export type Entitlement = { id: string; productId: string; orderId?: string; source: Source; /** Set when an organization assigned this entitlement (Milestone 14): the employer's name, assignment and deadline. */ org?: { name: string; assignment: string; deadline: string; instructions?: string }; purchased: string; expires: string; version: { id: string; v: number }; attempts: number; history: Attempt[]; lastAccess: string; scheduled?: { date: string; from: string; to: string } };
 export type OrderLine = { productId: string; qty: number; price: number };
@@ -56,7 +56,7 @@ export type SessionsSeed = Record<CandidateId, Session[]>;
 /** `GOAL0` · candidate/goal.json */
 export type GoalSeed = Record<CandidateId, Goal | null>;
 /** `CERT_GOALS0` · candidate/cert-goals.json */
-export type CertGoalsSeed = Record<CandidateId, { certs: string[]; date: string; vendors: string[]; priorities: string; career: string }>;
+export type CertGoalsSeed = Record<CandidateId, { certs: string[]; date: string; academies: string[]; priorities: string; career: string }>;
 /** `WISHLIST0` · candidate/wishlist.json */
 export type WishlistSeed = Record<CandidateId, { productId: string; added: string }[]>;
 /** `NOTIF_PREFS0` · candidate/notif-prefs.json */

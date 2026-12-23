@@ -1,4 +1,4 @@
-/* Types for the vendorCommerce demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
+/* Types for the academyCommerce demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
 import type { Cur } from '@/types/platformFinance';
 import type { IconName } from '@/components/icons';
 

@@ -84,7 +84,7 @@ function TeamTabs() {
 }
 function TeamHead() {
   const { go } = useOrg();
-  return <PageHead title="Team management" description="People with access to this organization’s vendor workspace. Each person keeps one VCS account; their membership and role here are managed by your organization."
+  return <PageHead title="Team management" description="People with access to this organization’s Academy workspace. Each person keeps one VCS account; their membership and role here are managed by your organization."
     actions={<Guarded perm="team.invite" leftIcon="plus" onClick={() => go({ page: 'team', view: 'members', dialog: 'invite' })}>Invite member</Guarded>} />;
 }
 
@@ -108,7 +108,7 @@ export function TeamHome() {
         { label: 'Suspended members', value: members.filter((m) => m.status === 'Suspended').length, icon: 'lock', tone: 'bg-error-50 text-error-700', onClick: () => go({ page: 'team', view: 'members', filter: { status: 'Suspended' } }) },
         { label: 'Available role types', value: roles.filter((r) => r.status === 'Active').length, icon: 'key', tone: 'bg-info-50 text-info-700', onClick: () => go({ page: 'roles', view: 'list' }) },
       ]} />
-      {members.length <= 1 && !loading ? <div className="mt-5"><Panel><EmptyState icon="users" title="You’re the only member" body="Invite colleagues to write questions, review content and manage your vendor workspace." action={<Guarded perm="team.invite" leftIcon="plus" onClick={() => go({ page: 'team', view: 'members', dialog: 'invite' })}>Invite your first member</Guarded>} /></Panel></div> : (
+      {members.length <= 1 && !loading ? <div className="mt-5"><Panel><EmptyState icon="users" title="You’re the only member" body="Invite colleagues to write questions, review content and manage your Academy workspace." action={<Guarded perm="team.invite" leftIcon="plus" onClick={() => go({ page: 'team', view: 'members', dialog: 'invite' })}>Invite your first member</Guarded>} /></Panel></div> : (
         <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
           <Panel title="Waiting for approval" actions={<Badge tone="warning">{pendingApproval.length}</Badge>} pad={false}>
             {loading ? <TableSkeleton rows={2} cols={3} /> : pendingApproval.length ? <ul className="divide-y divide-line">{pendingApproval.map((m) => (

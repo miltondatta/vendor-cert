@@ -34,15 +34,15 @@ export const t = (k: keyof typeof T | string, l: Lang) => T[k]?.[l] ?? k;
 /* ---------- Portal navigation configuration ---------- */
 export type NavItem = { id: string; label: string; icon: IconName; badge?: number; /** Shown but not navigable (e.g. a later milestone). */ disabled?: boolean; hint?: string };
 export type NavGroup = { id: string; label?: string; items: NavItem[] };
-export type PortalKey = 'admin' | 'vendor' | 'candidate' | 'corporate';
+export type PortalKey = 'admin' | 'academy' | 'candidate' | 'corporate';
 export const PORTALS: Record<PortalKey, { name: string; role: string; groups: NavGroup[] }> = {
   admin: { name: 'Platform Administration', role: 'Platform Admin', groups: [
     { id: 'g0', items: [{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }] },
-    { id: 'g1', label: 'Platform', items: [{ id: 'orgs', label: 'Organizations', icon: 'building' }, { id: 'users', label: 'Users & roles', icon: 'users' }, { id: 'vendors', label: 'Vendors', icon: 'store', badge: 4 }, { id: 'taxonomy', label: 'Taxonomy', icon: 'tags' }] },
+    { id: 'g1', label: 'Platform', items: [{ id: 'orgs', label: 'Organizations', icon: 'building' }, { id: 'users', label: 'Users & roles', icon: 'users' }, { id: 'academies', label: 'Academies', icon: 'store', badge: 4 }, { id: 'taxonomy', label: 'Taxonomy', icon: 'tags' }] },
     { id: 'g2', label: 'Commerce', items: [{ id: 'catalog', label: 'Marketplace', icon: 'cart' }, { id: 'finance', label: 'Finance', icon: 'wallet' }, { id: 'reports', label: 'Reports', icon: 'chart' }] },
     { id: 'g3', label: 'System', items: [{ id: 'audit', label: 'Audit log', icon: 'shield' }, { id: 'settings', label: 'Settings', icon: 'settings' }] },
   ] },
-  vendor: { name: 'Vendor Portal', role: 'Vendor Admin', groups: [
+  academy: { name: 'Academy Portal', role: 'Academy Admin', groups: [
     { id: 'g0', items: [{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }] },
     { id: 'g1', label: 'Content', items: [{ id: 'certs', label: 'Certifications', icon: 'award' }, { id: 'bank', label: 'Question bank', icon: 'book' }, { id: 'exams', label: 'Exam builder', icon: 'clipboard' }] },
     { id: 'g2', label: 'Business', items: [{ id: 'listings', label: 'Listings', icon: 'store' }, { id: 'candidates', label: 'Candidates', icon: 'users' }, { id: 'revenue', label: 'Revenue', icon: 'wallet' }, { id: 'analytics', label: 'Analytics', icon: 'chart' }] },
@@ -64,8 +64,8 @@ export const PORTALS: Record<PortalKey, { name: string; role: string; groups: Na
 
 export type Org = { id: string; name: string; type: string; role: string; initials: string };
 export const ORGS: Org[] = [
-  { id: 'o1', name: 'Northwind Certification Co.', type: 'Vendor', role: 'Vendor Admin', initials: 'NC' },
-  { id: 'o2', name: 'Meridian Health Academy', type: 'Vendor', role: 'Content Editor', initials: 'MH' },
+  { id: 'o1', name: 'Northwind Certification Co.', type: 'Academy', role: 'Academy Admin', initials: 'NC' },
+  { id: 'o2', name: 'Meridian Health Academy', type: 'Academy', role: 'Content Editor', initials: 'MH' },
   { id: 'o3', name: 'Atlas Engineering Group', type: 'Corporate', role: 'Learning Manager', initials: 'AE' },
   { id: 'o4', name: 'VCS Platform', type: 'Platform', role: 'Platform Admin', initials: 'VP' },
   { id: 'o5', name: 'Personal account', type: 'Individual', role: 'Candidate', initials: 'AO' },
@@ -246,7 +246,7 @@ export function ProfileMenu({ lang, onLang, portal, onPortal, compactTrigger }: 
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={`Account menu for ${USER.name}`}
         className={cx('flex items-center gap-2 rounded-control p-1 hover:bg-surface-2 cursor-pointer', focusRing, !compactTrigger && 'pe-2')}>
         <Avatar name={USER.name} size={30} />
-        {!compactTrigger && <span className="hidden xl:flex flex-col items-start leading-tight"><span className="text-[13px] font-semibold text-ink">{USER.name}</span><span className="text-[11px] text-ink-3">{portal ? PORTALS[portal].role : 'Vendor Admin'}</span></span>}
+        {!compactTrigger && <span className="hidden xl:flex flex-col items-start leading-tight"><span className="text-[13px] font-semibold text-ink">{USER.name}</span><span className="text-[11px] text-ink-3">{portal ? PORTALS[portal].role : 'Academy Admin'}</span></span>}
         {!compactTrigger && <Icon name="chevron-down" size={14} className="hidden xl:block text-ink-3" />}
       </button>
       {open && (
@@ -302,11 +302,11 @@ export function TopBar({ lang, onLang, org, onOrg, portal, onPortal, leading }: 
 
 /* ---------- Full application shell ---------- */
 export function useShellState(initial: { portal?: PortalKey; collapsed?: boolean; active?: string } = {}) {
-  const [portal, setPortal] = useState<PortalKey>(initial.portal ?? 'vendor');
+  const [portal, setPortal] = useState<PortalKey>(initial.portal ?? 'academy');
   const [collapsed, setCollapsed] = useState(initial.collapsed ?? false);
   const [active, setActive] = useState(initial.active ?? 'dashboard');
   const [lang, setLang] = useState<Lang>('en');
-  const [org, setOrg] = useState<Org>(orgFor(initial.portal ?? 'vendor'));
+  const [org, setOrg] = useState<Org>(orgFor(initial.portal ?? 'academy'));
   const dir = LANGS.find((l) => l.code === lang)!.dir;
   return { portal, setPortal: (p: PortalKey) => { setPortal(p); setActive('dashboard'); setOrg(orgFor(p)); }, collapsed, setCollapsed, active, setActive, lang, setLang, org, setOrg, dir };
 }

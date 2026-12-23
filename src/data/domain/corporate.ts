@@ -1,15 +1,15 @@
 /* VCS · M14 · Corporate Portal — demonstration data for Harbor Logistics Group (ORG-2010, the corporate organization from Milestone 4).
    People are organization memberships that point to global VCS identities; nobody gets a second account. Products, prices and exam versions come
-   from the existing marketplace catalogue (USD). No vendor has configured volume pricing, so none is shown. */
+   from the existing marketplace catalogue (USD). No Academy has configured volume pricing, so none is shown. */
 /* Milestone 3: sample records are loaded from src/data/seed/corporate/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
 import type { AS, Act, Assignment, Audit, COrder, CRole, Campaign, Dept, Member, OrgInfo, Perm, ReportId, RoleId, Unit } from '@/types/corporate';
 export type * from '@/types/corporate';
 import type { IconName } from '@/components/icons';
 import { ORGS0 } from '@/data/domain/admin';
-import { TODAY, addDays, fmtD, productOf, sectionsOf, usd0, versionOf, vendorOf, type Product } from '@/data/domain/candidate';
+import { TODAY, addDays, fmtD, productOf, sectionsOf, usd0, versionOf, academyOf, type Product } from '@/data/domain/candidate';
 
-export { TODAY, addDays, fmtD, productOf, usd0, vendorOf };
+export { TODAY, addDays, fmtD, productOf, usd0, academyOf };
 export const NOW = '2026-12-18T10:30';
 export const ORG_BASE = ORGS0.find((o) => o.id === 'ORG-2010')!;
 export const ORG0: OrgInfo = { id: ORG_BASE.id, name: ORG_BASE.name, legal: ORG_BASE.legal, type: 'Company', industry: 'Logistics & Supply Chain', country: ORG_BASE.country, website: ORG_BASE.website, email: 'learning@harbor-logistics.example', phone: '+31 10 555 0142', size: '1,000 – 4,999 employees', address: ORG_BASE.address, regNo: ORG_BASE.regNo, taxId: 'NL-SAMPLE-8812.B01', contact: 'Pieter de Vries', designation: 'Chief People Officer', status: 'Active', created: ORG_BASE.registered, initials: 'HL', logo: true, brandOnCertificates: false, brandInEmails: true };

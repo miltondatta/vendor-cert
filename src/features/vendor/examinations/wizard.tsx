@@ -360,7 +360,7 @@ export function RandomStep({ e }: { e: Exam }) {
   const set = useSet(e);
   const c = ecur(e).cfg;
   /* Standard Certification (Blueprint M3): the same pool settings and rules, one pool per blueprint domain. Candidates are
-     the vendor's approved questions in the chosen banks that are mapped to that domain. */
+     the Academy's approved questions in the chosen banks that are mapped to that domain. */
   const std = isBlueprintExam(c);
   const doms = std ? includedDomains(c) : [];
   const [dom, setDom] = useState(route.filter?.domain ?? doms.find((d) => methodOf(c, d.id) === 'random')?.id ?? doms[0]?.id ?? '');

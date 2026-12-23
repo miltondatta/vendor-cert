@@ -4,6 +4,34 @@ Resume point for the frontend restructuring. Update at the end of every work ses
 
 ## Current milestone
 
+**Academy initiative · Milestone 2: Vendor-to-Academy Terminology Migration.**
+Complete (2026-12-23), awaiting user review, uncommitted.
+- Done: interface text, sample data, identifiers, data fields and routes now say Academy; old links redirect; saved
+  browser data is upgraded from schema 2 to 3 with the same records, ids and owners; current-behaviour docs updated.
+- Files: 168 source files changed, new `src/data/migrations/academyTerminology.ts`. Full list in the milestone doc.
+- Results: type-check 0 errors · build OK · `validate:data` 40/40 · `validate:workflows` 33/33 · 103 screens compared
+  between the old and new builds · upgrade of real saved data tested in one browser.
+- Remaining: source folder and file names still say `vendor`; old saved log lines keep their wording.
+- Docs: `docs/MILESTONE_2_TERMINOLOGY_MIGRATION.md`.
+- **Next: Certification Authority and Standard Examination Template data model (Milestone 3). Not started; waiting for
+  the user's authorization.**
+
+**Academy initiative · Milestone 1: Codebase Audit and Implementation Plan.**
+Audit and plan complete (2026-12-23), awaiting user review, uncommitted. Read-only milestone: no application source changed.
+- Status: architecture, terminology, examination, Question Management and certification audits all complete.
+- Files created: `docs/MILESTONE_1_CODEBASE_AUDIT.md`, `docs/MILESTONE_1_IMPLEMENTATION_PLAN.md`. Updated: this file.
+- Findings: both creation paths, versioned templates, domain mapping and simulated AI research already exist under
+  Provider / Blueprint / Vendor names, so the plan extends them. "Vendor" occurs 6,941 times in 317 files; 684 are
+  display text to migrate, 3,401 are identifiers, keys, routes or data links to keep.
+- Known issues: the official structure of Standard exams is editable and deviations only warn; switching a Standard
+  exam to Randomized skips domain validation; Certification Authorities have no management screen, and ISACA and ISC2
+  are missing; no template is published in the seed; Custom listings show 65 questions / 90 minutes; only two
+  organizations are linked to the marketplace; question usage is seed-only. Several were found by reading and not
+  reproduced; see audit §9.
+- Baseline: type-check 0 errors · `validate:data` 38/38 · `validate:workflows` 31/31. Build and browser not run.
+- Followed by Milestone 2 (above).
+- Note: the Blueprint entries below say "uncommitted"; that work has since been committed (HEAD `2d5a033`).
+
 **Blueprint initiative · Milestone 4: Standard Certification Examination Runtime Compatibility.**
 Complete (2026-12-23), **approved by the user (2026-12-23)**, uncommitted. Milestone 5 not started — waiting for its spec.
 - The candidate engine and Question Management are unchanged (empty diff). The new adapter

@@ -1,5 +1,5 @@
 /* VCS · Milestone 9 · Examination Management — illustrative sample data.
-   Exams belong to a vendor organization (Milestone 7) and select questions from the Milestone 8 question banks.
+   Exams belong to an Academy (Milestone 7) and select questions from the Milestone 8 question banks.
    Every exam version pins exact question versions (immutable snapshots). Published versions are never edited; changes create a new version.
    Candidate results, attempts and products are demonstration figures only. */
 /* Milestone 3: sample records are loaded from src/data/seed/vendor/examinations/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */

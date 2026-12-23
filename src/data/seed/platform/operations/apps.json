@@ -91,7 +91,7 @@
         "at": "2026-12-18T10:02",
         "actor": "Nusrat Jahan",
         "kind": "submitted",
-        "text": "submitted the vendor application for Brightpath Learning",
+        "text": "submitted the Academy application for Brightpath Learning",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -202,7 +202,7 @@
         "at": "2026-12-15T10:02",
         "actor": "Sophie Tremblay",
         "kind": "submitted",
-        "text": "submitted the vendor application for Ledgerline Finance Institute",
+        "text": "submitted the Academy application for Ledgerline Finance Institute",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -306,7 +306,7 @@
         "at": "2026-12-09T10:02",
         "actor": "Khalid Al-Mansouri",
         "kind": "submitted",
-        "text": "submitted the vendor application for SkyBridge Aviation Training",
+        "text": "submitted the Academy application for SkyBridge Aviation Training",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -411,7 +411,7 @@
         "at": "2026-12-02T10:02",
         "actor": "Anil Kapoor",
         "kind": "submitted",
-        "text": "submitted the vendor application for Nimbus Cloud Academy",
+        "text": "submitted the Academy application for Nimbus Cloud Academy",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -504,7 +504,7 @@
         "id": "c-vr",
         "at": "2026-12-04T08:10",
         "actor": "Maricel Santos",
-        "kind": "vendor-response",
+        "kind": "academy-response",
         "text": "replied to the information request",
         "detail": "“We are getting the letter signed by our board chair and will upload it next week.”"
       },
@@ -537,7 +537,7 @@
         "at": "2026-11-24T10:02",
         "actor": "Maricel Santos",
         "kind": "submitted",
-        "text": "submitted the vendor application for CareBridge Nursing Institute",
+        "text": "submitted the Academy application for CareBridge Nursing Institute",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -623,7 +623,7 @@
         "at": "2026-12-16T10:02",
         "actor": "Thabo Nkosi",
         "kind": "submitted",
-        "text": "submitted the vendor application for Ironclad Safety Training",
+        "text": "submitted the Academy application for Ironclad Safety Training",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -716,7 +716,7 @@
         "at": "2026-12-17T10:02",
         "actor": "Lena Fischer",
         "kind": "submitted",
-        "text": "submitted the vendor application for Vertex Data Labs",
+        "text": "submitted the Academy application for Vertex Data Labs",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -833,7 +833,7 @@
         "at": "2026-11-30T10:02",
         "actor": "Diego Ramírez",
         "kind": "submitted",
-        "text": "submitted the vendor application for Forge Manufacturing Skills",
+        "text": "submitted the Academy application for Forge Manufacturing Skills",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -944,7 +944,7 @@
         "at": "2026-12-05T10:02",
         "actor": "Marta Kowalczyk",
         "kind": "submitted",
-        "text": "submitted the vendor application for Sentinel Cyber Academy",
+        "text": "submitted the Academy application for Sentinel Cyber Academy",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -1032,7 +1032,7 @@
         "actor": "Farida Rahman",
         "kind": "decision",
         "text": "approved the application",
-        "detail": "Organization moved to Active · vendor workspace enabled"
+        "detail": "Organization moved to Active · Academy workspace enabled"
       },
       {
         "id": "VAP-2026-0941-4",
@@ -1062,7 +1062,7 @@
         "at": "2026-11-20T10:02",
         "actor": "Wanjiru Kamau",
         "kind": "submitted",
-        "text": "submitted the vendor application for EduPath Teacher Prep",
+        "text": "submitted the Academy application for EduPath Teacher Prep",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -1173,7 +1173,7 @@
         "at": "2026-11-02T10:02",
         "actor": "Jason Pike",
         "kind": "submitted",
-        "text": "submitted the vendor application for Rapid Cert Answers",
+        "text": "submitted the Academy application for Rapid Cert Answers",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -1267,7 +1267,7 @@
         "at": "2026-12-14T10:02",
         "actor": "Chidi Eze",
         "kind": "submitted",
-        "text": "submitted the vendor application for Summit Finance Academy",
+        "text": "submitted the Academy application for Summit Finance Academy",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -1371,7 +1371,7 @@
         "actor": "Tomás Herrera",
         "kind": "decision",
         "text": "approved the application",
-        "detail": "Organization moved to Active · vendor workspace enabled"
+        "detail": "Organization moved to Active · Academy workspace enabled"
       },
       {
         "id": "VAP-2001-4",
@@ -1385,7 +1385,7 @@
         "at": "2025-02-11T10:02",
         "actor": "Oliver Whitfield",
         "kind": "submitted",
-        "text": "submitted the vendor application for Northwind Certification Co.",
+        "text": "submitted the Academy application for Northwind Certification Co.",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -1489,7 +1489,7 @@
         "actor": "Tomás Herrera",
         "kind": "decision",
         "text": "approved the application",
-        "detail": "Organization moved to Active · vendor workspace enabled"
+        "detail": "Organization moved to Active · Academy workspace enabled"
       },
       {
         "id": "VAP-2002-4",
@@ -1503,7 +1503,7 @@
         "at": "2025-04-03T10:02",
         "actor": "Mei Ling Tan",
         "kind": "submitted",
-        "text": "submitted the vendor application for Meridian Health Academy",
+        "text": "submitted the Academy application for Meridian Health Academy",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -1607,7 +1607,7 @@
         "actor": "Tomás Herrera",
         "kind": "decision",
         "text": "approved the application",
-        "detail": "Organization moved to Active · vendor workspace enabled"
+        "detail": "Organization moved to Active · Academy workspace enabled"
       },
       {
         "id": "VAP-2003-4",
@@ -1621,7 +1621,7 @@
         "at": "2025-06-21T10:02",
         "actor": "Hannah Kowalski",
         "kind": "submitted",
-        "text": "submitted the vendor application for Atlas Engineering Group",
+        "text": "submitted the Academy application for Atlas Engineering Group",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -1725,7 +1725,7 @@
         "actor": "Tomás Herrera",
         "kind": "decision",
         "text": "approved the application",
-        "detail": "Organization moved to Active · vendor workspace enabled"
+        "detail": "Organization moved to Active · Academy workspace enabled"
       },
       {
         "id": "VAP-2007-4",
@@ -1739,7 +1739,7 @@
         "at": "2025-09-14T10:02",
         "actor": "Camille Laurent",
         "kind": "submitted",
-        "text": "submitted the vendor application for Quantia Data School",
+        "text": "submitted the Academy application for Quantia Data School",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]
@@ -1843,7 +1843,7 @@
         "actor": "Tomás Herrera",
         "kind": "decision",
         "text": "approved the application",
-        "detail": "Organization moved to Active · vendor workspace enabled"
+        "detail": "Organization moved to Active · Academy workspace enabled"
       },
       {
         "id": "VAP-2009-4",
@@ -1857,7 +1857,7 @@
         "at": "2025-11-28T10:02",
         "actor": "Liam O’Connor",
         "kind": "submitted",
-        "text": "submitted the vendor application for Cornerstone PM Partners",
+        "text": "submitted the Academy application for Cornerstone PM Partners",
         "detail": "5-step organization wizard · 4 documents · declarations accepted"
       }
     ]

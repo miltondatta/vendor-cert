@@ -3,7 +3,7 @@
 import { demo } from '@/services/demoStore';
 import { newId } from './ids';
 
-export type WorkflowKind = 'purchase' | 'duplicate-blocked' | 'entitlement' | 'transaction' | 'corporate-purchase' | 'vendor-application' | 'application-decision' | 'listing-review' | 'listing-decision' | 'listing-published' | 'assignment-result';
+export type WorkflowKind = 'purchase' | 'duplicate-blocked' | 'entitlement' | 'transaction' | 'corporate-purchase' | 'academy-application' | 'application-decision' | 'listing-review' | 'listing-decision' | 'listing-published' | 'assignment-result';
 export type WorkflowEvent = { id: string; at: string; kind: WorkflowKind; text: string; refs: string[] };
 
 const KEY = 'wf:events';

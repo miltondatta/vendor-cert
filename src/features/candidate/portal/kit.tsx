@@ -4,9 +4,9 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, IconButton, Menu, Skeleton, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
 import { HelpMenu, NotificationsButton, Sidebar, type NavGroup, type Notif } from '@/layouts/AppShell';
-import { CANDIDATES, PLANS, READINESS_DISCLAIMER, categoryOf, fmtD, leftOf, mins, productOf, statusOf, usd, vendorOf, vendorWorkspacesOf, type CandidateId, type Entitlement, type EStatus, type Goal, type Order, type PlanId, type Product, type Session, type Ticket } from '@/data/domain/candidate';
+import { CANDIDATES, PLANS, READINESS_DISCLAIMER, categoryOf, fmtD, leftOf, mins, productOf, statusOf, usd, academyOf, academyWorkspacesOf, type CandidateId, type Entitlement, type EStatus, type Goal, type Order, type PlanId, type Product, type Session, type Ticket } from '@/data/domain/candidate';
 
-export type CRoute = { page: string; id?: string; tab?: string; q?: string; filter?: Record<string, string>; dialog?: string; /** invitation token from a vendor's exam invitation link */ invite?: string };
+export type CRoute = { page: string; id?: string; tab?: string; q?: string; filter?: Record<string, string>; dialog?: string; /** invitation token from an Academy's exam invitation link */ invite?: string };
 export type DataMode = 'ready' | 'loading' | 'empty' | 'error';
 export type Profile = { first: string; last: string; display: string; email: string; phone: string; country: string; tz: string; lang: string; title: string; org: string; industry: string; level: string; interests: string[]; photo: boolean };
 export type Prefs = { lang: string; currency: string; tz: string; dateFmt: string; theme: string; reduceMotion: boolean; largeText: boolean; highContrast: boolean; captions: boolean };
@@ -17,7 +17,7 @@ export type CpCtxT = {
   wish: { productId: string; added: string }[]; setWish: (f: (w: { productId: string; added: string }[]) => { productId: string; added: string }[]) => void;
   sessions: Session[]; setSessions: (f: (s: Session[]) => Session[]) => void;
   goal: Goal | null; setGoal: (g: Goal | null) => void;
-  certGoals: { certs: string[]; date: string; vendors: string[]; priorities: string; career: string }; setCertGoals: (g: CpCtxT['certGoals']) => void;
+  certGoals: { certs: string[]; date: string; academies: string[]; priorities: string; career: string }; setCertGoals: (g: CpCtxT['certGoals']) => void;
   profile: Profile; setProfile: (p: Profile) => void; prefs: Prefs; setPrefs: (p: Prefs) => void;
   notif: { key: string; label: string; desc: string; email: boolean; inApp: boolean; locked?: boolean }[]; setNotif: (n: CpCtxT['notif']) => void;
   tickets: Ticket[]; setTickets: (f: (t: Ticket[]) => Ticket[]) => void;
@@ -63,7 +63,7 @@ export const Panel = ({ title, actions, children, className, pad = true }: { tit
 );
 export const SampleTag = ({ label = 'Sample data' }: { label?: string }) => <Badge tone="warning">{label}</Badge>;
 export const MockLabel = () => <Badge tone="info"><Icon name="clipboard" size={11} className="me-1" />Mock / practice exam</Badge>;
-export const Disclaimer = ({ className }: { className?: string }) => <p className={cx('flex items-start gap-1.5 text-[12px] text-ink-3', className)}><Icon name="info" size={13} className="mt-0.5 shrink-0" />Independent practice exams by marketplace vendors. VCS doesn’t award certifications, and practice results don’t guarantee an official exam result.</p>;
+export const Disclaimer = ({ className }: { className?: string }) => <p className={cx('flex items-start gap-1.5 text-[12px] text-ink-3', className)}><Icon name="info" size={13} className="mt-0.5 shrink-0" />Independent practice exams by marketplace Academies. VCS doesn’t award certifications, and practice results don’t guarantee an official exam result.</p>;
 export const ReadinessDisclaimer = () => <div role="note" className="flex items-start gap-2 rounded-control border border-warning/30 bg-warning-50 px-3 py-2.5 text-[13px] text-warning-700"><Icon name="alert" size={15} className="mt-0.5 shrink-0" /><p>{READINESS_DISCLAIMER}</p></div>;
 export function LoadError({ what }: { what: string }) { const { toast } = useCp(); return <ErrorState title={`We couldn’t load ${what}`} body="The candidate service didn’t respond. Nothing was changed. Try again in a moment." code="CND-503" onRetry={() => toast({ tone: 'info', title: 'Retrying…' })} />; }
 
@@ -94,7 +94,7 @@ export function ProductIcon({ p, size = 44 }: { p: Product; size?: number }) {
 /* ---------------- exam product card ---------------- */
 export function ExamCard({ p, compact }: { p: Product; compact?: boolean }) {
   const { go, wish, setWish, toast, owned } = useCp();
-  const v = vendorOf(p.vendorId); const inWish = wish.some((w) => w.productId === p.id); const ent = owned(p.id);
+  const v = academyOf(p.academyId); const inWish = wish.some((w) => w.productId === p.id); const ent = owned(p.id);
   return (
     <article className="flex min-w-0 flex-col rounded-card border border-line bg-surface p-4 shadow-card">
       <div className="flex items-start gap-3"><ProductIcon p={p} /><div className="min-w-0 flex-1">
@@ -132,7 +132,7 @@ const NAV: NavGroup[] = [
     { id: 'billing', label: 'Subscription & Billing', icon: 'credit-card' }, { id: 'help', label: 'Help & Support', icon: 'help' },
   ] },
 ];
-export const SECTION: Record<string, string> = { dashboard: 'dashboard', explore: 'explore', search: 'explore', product: 'explore', wishlist: 'explore', 'my-exams': 'my-exams', exam: 'my-exams', instructions: 'my-exams', learning: 'learning', planner: 'planner', calendar: 'planner', session: 'planner', 'session-new': 'planner', 'session-edit': 'planner', goals: 'planner', performance: 'performance', results: 'results', result: 'results', readiness: 'results', purchases: 'purchases', purchase: 'purchases', invoice: 'purchases', billing: 'billing', profile: 'profile', 'cert-goals': 'profile', preferences: 'preferences', notifications: 'notifications', security: 'security', help: 'help', workspace: 'dashboard', 'workspace-done': 'dashboard', 'become-vendor': 'dashboard' };
+export const SECTION: Record<string, string> = { dashboard: 'dashboard', explore: 'explore', search: 'explore', product: 'explore', wishlist: 'explore', 'my-exams': 'my-exams', exam: 'my-exams', instructions: 'my-exams', learning: 'learning', planner: 'planner', calendar: 'planner', session: 'planner', 'session-new': 'planner', 'session-edit': 'planner', goals: 'planner', performance: 'performance', results: 'results', result: 'results', readiness: 'results', purchases: 'purchases', purchase: 'purchases', invoice: 'purchases', billing: 'billing', profile: 'profile', 'cert-goals': 'profile', preferences: 'preferences', notifications: 'notifications', security: 'security', help: 'help', workspace: 'dashboard', 'workspace-done': 'dashboard', 'become-academy': 'dashboard' };
 
 export function CandidateShell({ crumbs, notifs, children }: { crumbs: { label: string; onClick?: () => void }[]; notifs: Notif[]; children: ReactNode }) {
   const u = useUnified();
@@ -141,7 +141,7 @@ export function CandidateShell({ crumbs, notifs, children }: { crumbs: { label: 
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => { setDrawer(false); scroller.current?.scrollTo({ top: 0 }); }, [c.route]);
   const name = `${c.profile.first} ${c.profile.last}`;
-  const vendors = vendorWorkspacesOf(c.cand.user.id);
+  const academies = academyWorkspacesOf(c.cand.user.id);
   const active = SECTION[c.route.page] ?? 'dashboard';
   const groups = NAV.map((g) => ({ ...g, items: g.items.map((i) => (i.id === 'my-exams' ? { ...i, badge: c.ents.filter((e) => statusOf(e) === 'In progress').length || undefined } : i)) }));
   const side = (cls?: string) => <Sidebar portal="candidate" active={active} onNavigate={(id) => c.go({ page: id })} collapsed={false} showToggle={false} groups={groups} className={cls}
@@ -173,9 +173,9 @@ export function CandidateShell({ crumbs, notifs, children }: { crumbs: { label: 
                   <p className="mt-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-3">Workspaces · same account</p></div>}
                 items={unifyMenu([
                   { label: 'Candidate workspace', icon: 'user', checked: true, onSelect: () => c.go({ page: 'dashboard' }) },
-                  ...vendors.map((v) => ({ label: `Vendor workspace · ${v.org}`, icon: 'building' as IconName, onSelect: () => c.go({ page: 'workspace', id: v.orgId }) })),
+                  ...academies.map((v) => ({ label: `Academy workspace · ${v.org}`, icon: 'building' as IconName, onSelect: () => c.go({ page: 'workspace', id: v.orgId }) })),
                   ...(c.extraWorkspaces ?? []).map((w) => ({ label: w.label, icon: 'briefcase' as IconName, onSelect: w.onSelect })),
-                  ...(vendors.length ? [] : [{ label: 'Become a Vendor', icon: 'store' as IconName, onSelect: () => c.go({ page: 'become-vendor' }) }]),
+                  ...(academies.length ? [] : [{ label: 'Register your Academy', icon: 'store' as IconName, onSelect: () => c.go({ page: 'become-academy' }) }]),
                   { label: '', divider: true },
                   { label: 'My Profile', icon: 'user', onSelect: () => c.go({ page: 'profile' }) },
                   { label: 'Subscription & Billing', icon: 'credit-card', onSelect: () => c.go({ page: 'billing' }) },

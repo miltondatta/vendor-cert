@@ -1,9 +1,9 @@
 /* Marketplace sales → platform transactions (Workflow 1, 4 and 6).
    A confirmed purchase adds one transaction per product line to the shared transactions collection
-   (platform/finance/txns), which Platform Admin finance and Vendor finance both read. Amounts follow the same rules
+   (platform/finance/txns), which Platform Admin finance and Academy finance both read. Amounts follow the same rules
    as the sample ledger: USD presentment, commission from the live commission rules, payment fee 2.9% + 0.30,
-   earnings converted to the vendor's settlement currency at the month's sample rate. Nothing is charged. */
-import { FIN_VENDORS, PRODUCTS6, RULES0, TXNS, commissionOf, fxUsd, rateFor, resolveRule, type CommissionRule, type Customer, type PayMethod, type Txn } from '@/data/domain/platformFinance';
+   earnings converted to the Academy's settlement currency at the month's sample rate. Nothing is charged. */
+import { FIN_ACADEMIES, PRODUCTS6, RULES0, TXNS, commissionOf, fxUsd, rateFor, resolveRule, type CommissionRule, type Customer, type PayMethod, type Txn } from '@/data/domain/platformFinance';
 import { repositories } from '@/services/dataInitialization';
 import { RepositoryError } from '@/data/repositories';
 import { readKeep } from './keepRepository';
@@ -22,7 +22,7 @@ export type SaleContext = { customer: Customer; method: PayMethod; captured: boo
 /** Builds the transaction for one sold line, or null when the product is not in the finance catalogue. */
 export function buildTransaction(line: SaleLine, ctx: SaleContext): Txn | null {
   const p = PRODUCTS6.find((x) => x.id === line.productId);
-  const v = p && FIN_VENDORS.find((x) => x.orgId === p.vendorId);
+  const v = p && FIN_ACADEMIES.find((x) => x.orgId === p.academyId);
   if (!p || !v) return null;
   const at = ctx.at ?? DEMO_NOW; const month = at.slice(0, 7);
   const rules = readKeep<CommissionRule[]>('adm:rules', () => RULES0); // commission rules as currently configured by Platform Admin
@@ -32,14 +32,14 @@ export function buildTransaction(line: SaleLine, ctx: SaleContext): Txn | null {
   const net = ctx.captured ? r2(gross - line.discount) : 0;
   const commission = ctx.captured ? commissionOf(rule, net, line.qty, line.unit, 1) : 0;
   const fee = ctx.captured ? r2((gross - line.discount + line.tax) * 0.029 + 0.3) : 0;
-  const vendorEarn = r2(net - commission);
+  const academyEarn = r2(net - commission);
   const fxSettle = r2((1 / fxUsd(v.settle, month)) * 10000) / 10000;
   return {
     id: newId.transaction(), order: newId.financeOrder(), ref: `pay_••••${String(4000 + (TXNS.length % 5000)).slice(-4)}`, at, month, customer: ctx.customer,
-    vendorId: v.orgId, productId: p.id, productType: p.type, industry: v.industry, qty: line.qty, unit: line.unit, currency: 'USD', fxUsd: 1, fxSettle,
+    academyId: v.orgId, productId: p.id, productType: p.type, industry: v.industry, qty: line.qty, unit: line.unit, currency: 'USD', fxUsd: 1, fxSettle,
     method: ctx.method, status: ctx.captured ? 'Successful' : 'Pending', gross, discount: line.discount, coupon: line.coupon, tax: line.tax, refund: 0, chargeback: 0, cbFee: 0,
     ruleId: rule.id, rateText: `${rule.type === 'Fixed' ? `USD ${rule.fixedUsd!.toFixed(2)} per unit` : `${rateFor(rule, line.unit)}%`} · ${rule.id} ${rule.name}`,
-    commission, fee, vendorEarn, settleEarn: r2(vendorEarn * fxSettle),
+    commission, fee, academyEarn, settleEarn: r2(academyEarn * fxSettle),
   };
 }
 

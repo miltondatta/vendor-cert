@@ -1,9 +1,9 @@
 /* Blueprint initiative · Milestone 4 · Official versus mock identification on candidate screens.
-   A Standard Certification mock names the certification blueprint it follows, the vendor who made it and the vendor's
+   A Standard Certification mock names the certification blueprint it follows, the Academy who made it and the Academy's
    pass mark, and never presents the mock score as an official certification result. */
 import { Icon } from '@/components/icons';
 import { cx } from '@/components/ui';
-import { productOf, vendorOf } from '@/data/domain/candidate';
+import { productOf, academyOf } from '@/data/domain/candidate';
 import { EXAMS0, type Exam } from '@/data/domain/vendorExaminations';
 import { mockIdentity, type MockIdentity } from '@/services/examRuntime';
 import { readKeep } from '@/services/workflows/keepRepository';
@@ -17,17 +17,17 @@ export function mockOf(productId: string, v?: number): MockIdentity | null {
 }
 export const isBlueprintMock = (productId: string, v?: number) => !!mockOf(productId, v)?.certification;
 
-/** Pass / below text for a mock: always the vendor's pass mark, never an official result. */
-export const mockResultText = (pass: boolean, mark: number) => (pass ? `At or above the vendor’s ${mark}% pass mark (mock result)` : `Below the vendor’s ${mark}% pass mark (mock result)`);
+/** Pass / below text for a mock: always the Academy's pass mark, never an official result. */
+export const mockResultText = (pass: boolean, mark: number) => (pass ? `At or above the Academy’s ${mark}% pass mark (mock result)` : `Below the Academy’s ${mark}% pass mark (mock result)`);
 
 export function MockIdentityPanel({ productId, v, stage, className }: { productId: string; v?: number; stage: 'start' | 'result'; className?: string }) {
   const m = mockOf(productId, v); const c = m?.certification; if (!m || !c) return null;
   const p = productOf(productId);
   const rows: [string, string][] = [
     ['Certification blueprint', `${c.provider} · ${c.name} (${c.code}) · blueprint ${c.versionLabel}`],
-    ['Vendor-created mock exam', `${vendorOf(p.vendorId).name} · ${m.examId} v${m.version} · ${mockFormatLabel(c.format as 'full')}`],
-    ['Passing threshold', `${m.vendorPass}% — set by the vendor. Official passing score: ${c.officialPass}.`],
-    ...(stage === 'result' ? [['Your mock performance', 'Practice score on this vendor’s questions. It is not an official certification result and doesn’t predict one.'], ['Domain-level performance', 'Shown per blueprint domain in Domain results, weighted by the blueprint domain weights.']] as [string, string][] : []),
+    ['Academy-created mock exam', `${academyOf(p.academyId).name} · ${m.examId} v${m.version} · ${mockFormatLabel(c.format as 'full')}`],
+    ['Passing threshold', `${m.academyPass}% — set by the Academy. Official passing score: ${c.officialPass}.`],
+    ...(stage === 'result' ? [['Your mock performance', 'Practice score on this Academy’s questions. It is not an official certification result and doesn’t predict one.'], ['Domain-level performance', 'Shown per blueprint domain in Domain results, weighted by the blueprint domain weights.']] as [string, string][] : []),
   ];
   return (
     <section aria-label="Mock examination identity" className={cx('rounded-card border border-info/30 bg-info-50/40 p-4', className)}>

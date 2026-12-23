@@ -1,7 +1,7 @@
 {
   "public": "store",
   "admin": "shield",
-  "vendor": "building",
+  "academy": "building",
   "candidate": "user",
   "corporate": "briefcase"
 }

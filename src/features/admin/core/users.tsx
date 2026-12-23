@@ -8,7 +8,7 @@ import { AccountBadge, ActivityList, AdminHeader, ConfirmDialog, DL, IdText, Loa
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const EMPTY_UF: UserFilters = { q: '', type: [], status: [], verified: 'any', org: '', registered: 'any', login: 'any' };
-const TYPES: UserType[] = ['Candidate', 'Vendor Member', 'Corporate Member', 'Platform Admin'];
+const TYPES: UserType[] = ['Candidate', 'Academy Member', 'Corporate Member', 'Platform Admin'];
 const STATUSES: AccountStatus[] = ['Active', 'Pending', 'Suspended', 'Inactive'];
 type Col = 'email' | 'type' | 'org' | 'status' | 'verified' | 'registered' | 'login';
 const COLS: { id: Col; label: string }[] = [{ id: 'email', label: 'Email' }, { id: 'type', label: 'User type' }, { id: 'org', label: 'Organization' }, { id: 'status', label: 'Account status' }, { id: 'verified', label: 'Email verification' }, { id: 'registered', label: 'Registration date' }, { id: 'login', label: 'Last login' }];
@@ -273,7 +273,7 @@ export function UserDetailPage({ id, tab = 'overview', dialog: d0 }: { id: strin
           {tab === 'memberships' && (
             <Panel pad={false} title="Organization memberships" actions={<span className="text-[12px] text-ink-3">Each membership has its own role and status</span>}>
               {u.type === 'Platform Admin' && <div className="border-b border-line bg-brand-50 px-5 py-3 text-[13px] text-brand-dark"><Icon name="shield" size={14} className="me-1 inline" />Platform Admin access comes from the VCS platform role, not from an organization membership.</div>}
-              {!u.memberships.length ? <EmptyState compact icon="building" title="No organization memberships" body={u.type === 'Candidate' ? 'Candidates practise on their own and don’t need an organization. They join one by invitation or by registering as a vendor.' : 'This account isn’t a member of any organization.'} />
+              {!u.memberships.length ? <EmptyState compact icon="building" title="No organization memberships" body={u.type === 'Candidate' ? 'Candidates practise on their own and don’t need an organization. They join one by invitation or by registering as an Academy.' : 'This account isn’t a member of any organization.'} />
                 : <ul className="divide-y divide-line">{u.memberships.map((m) => { const o = orgById(orgs, m.orgId)!; return (
                   <li key={m.orgId} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                     <OrgLogo o={o} />
@@ -356,9 +356,9 @@ export function CreateUserPage() {
   const [emailBlur, setEmailBlur] = useState(false);
   const existing = users.find((u) => u.email.toLowerCase() === f.email.trim().toLowerCase());
   const org = orgById(orgs, f.org);
-  const needsOrg = f.type === 'Vendor Member' || f.type === 'Corporate Member';
-  const orgOpts = orgs.filter((o) => (f.type === 'Vendor Member' ? o.type === 'Vendor' : f.type === 'Corporate Member' ? o.type === 'Corporate' : false) && o.status !== 'Rejected').map((o) => ({ value: o.id, label: o.name, hint: o.status }));
-  const roleOpts = org ? (org.type === 'Vendor' ? ['Content manager', 'Question author', 'Reviewer'] : ['Learning manager', 'Learner']).map((r) => ({ value: r, label: r })) : [];
+  const needsOrg = f.type === 'Academy Member' || f.type === 'Corporate Member';
+  const orgOpts = orgs.filter((o) => (f.type === 'Academy Member' ? o.type === 'Academy' : f.type === 'Corporate Member' ? o.type === 'Corporate' : false) && o.status !== 'Rejected').map((o) => ({ value: o.id, label: o.name, hint: o.status }));
+  const roleOpts = org ? (org.type === 'Academy' ? ['Content manager', 'Question author', 'Reviewer'] : ['Learning manager', 'Learner']).map((r) => ({ value: r, label: r })) : [];
   const e = { first: !f.first.trim() ? 'Enter a first name' : '', last: !f.last.trim() ? 'Enter a last name' : '', email: !EMAIL_RE.test(f.email) ? 'Enter a valid email address, like name@example.com' : existing ? 'This email already belongs to a VCS account' : '', phone: f.phone && !/^\+?[\d\s()-]{7,}$/.test(f.phone) ? 'Enter a valid phone number, with country code' : '', type: !f.type ? 'Choose a user type' : '', role: f.org && !f.role ? 'Choose the role in this organization' : '' };
   const t = (k: keyof typeof e) => ((touched || (k === 'email' && emailBlur && f.email)) && e[k] ? e[k] : undefined);
   const submit = async () => {

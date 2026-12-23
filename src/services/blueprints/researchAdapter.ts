@@ -9,7 +9,7 @@
      RemoteBlueprintResearchAdapter      future: calls the secure server-side AI Blueprint Discovery service
                                          (see docs/AI_BLUEPRINT_DISCOVERY_DESIGN.md). Not available in this prototype.
 
-   Every result is a draft. Nothing a research run returns is selectable by vendors until a Platform Admin verifies
+   Every result is a draft. Nothing a research run returns is selectable by Academies until a Platform Admin verifies
    and publishes it. */
 import type {
   BlueprintDiscoveryJob, BlueprintField, BlueprintVersion, CertificationBlueprint, DiscoveryStep, SourceEvidence,

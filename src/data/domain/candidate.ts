@@ -1,11 +1,11 @@
 /* VCS · M12 · Candidate Portal — data layer.
-   Catalogue: the Milestone 2 public marketplace (PRODUCTS, VENDORS, CERTS, TAXONOMY). Identity: Milestone 7 global users.
+   Catalogue: the Milestone 2 public marketplace (PRODUCTS, ACADEMIES, CERTS, TAXONOMY). Identity: Milestone 7 global users.
    Everything here is fictional sample data for one candidate's own account. No payment, attempt or result is real. */
 /* Milestone 3: sample records are loaded from src/data/seed/candidate/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
 import type { Attempt, CandidateId, EStatus, Entitlement, Goal, Order, PlanId, QItem, ReviewPolicy, Session, Ticket } from '@/types/candidate';
 export type * from '@/types/candidate';
-import { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, findPath, listedProducts, productOf, vendorOf, type Product } from '@/data/domain/marketplace';
+import { CERTS, PRODUCTS, TAXONOMY, ACADEMIES, certOf, findPath, listedProducts, productOf, academyOf, type Product } from '@/data/domain/marketplace';
 import { GLOBAL_USERS, MEMBERS0, ORGS0, type GUser } from '@/data/domain/vendorIdentity';
 
 export const TODAY = '2026-12-18';
@@ -21,7 +21,7 @@ export const usd0 = (n: number) => new Intl.NumberFormat('en-US', { style: 'curr
 export const mins = (m: number) => (m === 0 ? 'Untimed' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
 
 /* ---------------- catalogue helpers ---------------- */
-export { CERTS, PRODUCTS, TAXONOMY, VENDORS, certOf, productOf, vendorOf, findPath, listedProducts };
+export { CERTS, PRODUCTS, TAXONOMY, ACADEMIES, certOf, productOf, academyOf, findPath, listedProducts };
 export type { Product };
 export const industryOf = (p: Product) => findPath(certOf(p.certId).categoryId)?.[0]?.name ?? '—';
 export const categoryOf = (p: Product) => { const t = findPath(certOf(p.certId).categoryId) ?? []; return t[1]?.name ?? t[0]?.name ?? '—'; };
@@ -42,13 +42,13 @@ export const CANDIDATES: Record<CandidateId, { user: GUser; display: string; tit
   amara: { user: GLOBAL_USERS.find((u) => u.id === 'USR-10004')!, display: 'Amara', title: 'Learning & assessment specialist', org: 'Northwind Certification Co.', industry: 'Information Technology', level: 'Mid-career', tz: 'Africa/Lagos (UTC+01:00)', phone: '+234 80• ••• ••21', interests: ['Management accounting', 'Instructional design', 'Compliance'], plan: 'plus', streak: 6, goal: 'Reach 75% on the Management Accountant Part 1 mock by 15 Jan 2027' },
   farah: { user: FARAH, display: 'Farah', title: '', org: '', industry: '', level: '', tz: 'Asia/Dhaka (UTC+06:00)', phone: '', interests: [], plan: 'free', streak: 0, goal: '' },
 };
-/** Vendor memberships come from the Milestone 7 organization records for the same global user. */
-export const vendorWorkspacesOf = (userId: string) => MEMBERS0.filter((m) => m.userId === userId && m.status === 'Active').map((m) => ({ orgId: m.orgId, org: ORGS0.find((o) => o.id === m.orgId)?.name ?? m.orgId, role: m.roleId, title: m.title }));
+/** Academy memberships come from the Milestone 7 organization records for the same global user. */
+export const academyWorkspacesOf = (userId: string) => MEMBERS0.filter((m) => m.userId === userId && m.status === 'Active').map((m) => ({ orgId: m.orgId, org: ORGS0.find((o) => o.id === m.orgId)?.name ?? m.orgId, role: m.roleId, title: m.title }));
 export const PLANS: { id: PlanId; name: string; price: number; blurb: string; benefits: string[]; allowance: number; limits: [string, string][] }[] = dataset('candidate/plans');
 export const SUBSCRIPTION = dataset('candidate/subscription');
 /** Section question counts: largest-remainder split of the question total by published weight. */
 export function sectionCounts(p: Product) {
-  // a product that delivers a vendor examination knows its exact counts (Blueprint initiative · Milestone 4)
+  // a product that delivers an Academy mock examination knows its exact counts (Blueprint initiative · Milestone 4)
   if (p.sections.length && p.sections.every((x) => x.count != null) && p.sections.reduce((a, x) => a + (x.count ?? 0), 0) === p.questions) return p.sections.map((x) => x.count!);
   const sec = sectionsOf(p); const raw = sec.map((s) => (p.questions * s.weight) / 100); const base = raw.map(Math.floor);
   let left = p.questions - base.reduce((a, b) => a + b, 0);
@@ -94,7 +94,7 @@ export const QUESTIONS: Record<string, QItem[]> = dataset('candidate/questions')
 export const REVIEWS: Record<string, { dist: number[]; items: { by: string; at: string; stars: number; text: string; attempts: number }[] }> = dataset('candidate/reviews');
 export const SESSIONS0: Record<CandidateId, Session[]> = dataset('candidate/sessions');
 export const GOAL0: Record<CandidateId, Goal | null> = dataset('candidate/goal');
-export const CERT_GOALS0: Record<CandidateId, { certs: string[]; date: string; vendors: string[]; priorities: string; career: string }> = dataset('candidate/cert-goals');
+export const CERT_GOALS0: Record<CandidateId, { certs: string[]; date: string; academies: string[]; priorities: string; career: string }> = dataset('candidate/cert-goals');
 export const WISHLIST0: Record<CandidateId, { productId: string; added: string }[]> = dataset('candidate/wishlist');
 
 /* ---------------- notifications, security, support ---------------- */
@@ -104,6 +104,6 @@ export const LOGINS = dataset('candidate/logins');
 export const TICKETS0: Record<CandidateId, Ticket[]> = dataset('candidate/tickets');
 export const FAQ = dataset('candidate/faq');
 export const EMPTY_NOTIFS = [] as { id: number; icon: string; tone: string; title: string; time: string; unread: boolean }[];
-export const vendorOfProduct = (pid: string) => vendorOf(productOf(pid).vendorId);
-export const PRICES_NOTE = 'Prices are set by vendors in USD.';
+export const academyOfProduct = (pid: string) => academyOf(productOf(pid).academyId);
+export const PRICES_NOTE = 'Prices are set by Academies in USD.';
 export { TAXONOMY as TAX };

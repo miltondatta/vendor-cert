@@ -2,7 +2,7 @@
 import type { IconName } from '@/components/icons';
 
 export type OrgInfo = { id: string; name: string; legal: string; type: string; industry: string; country: string; website: string; email: string; phone: string; size: string; address: string; regNo: string; taxId: string; contact: string; designation: string; status: 'Active' | 'Pending verification' | 'New'; created: string; initials: string; logo: boolean; brandOnCertificates: boolean; brandInEmails: boolean };
-/* ---------------- roles (organization-scoped; independent of vendor roles) ---------------- */
+/* ---------------- roles (organization-scoped; independent of Academy roles) ---------------- */
 export type Perm = 'org.settings' | 'admins' | 'emp.view' | 'emp.manage' | 'dept.manage' | 'buy' | 'assign' | 'campaign' | 'monitor' | 'analytics' | 'reports' | 'fin.view' | 'fin.manage' | 'audit';
 export type RoleId = 'owner' | 'admin' | 'hr' | 'training' | 'finance' | 'dept' | 'analyst' | 'employee' | 'readonly';
 export type CRole = { id: RoleId; name: string; desc: string; perms: Perm[]; scoped?: boolean; icon: IconName };

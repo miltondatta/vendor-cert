@@ -4,8 +4,8 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, Field, FileUpload, Modal, MultiSelect, Select, Skeleton, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { DL, TabStrip } from '@/features/admin/core/kit';
 import { Timeline, type TimelineItem } from '@/features/admin/operations/kit';
-import { AppCtx, VendorHeader, type Ctx } from '@/features/marketplace/market/components';
-import { VENDORS, type Vendor } from '@/data/domain/marketplace';
+import { AppCtx, AcademyHeader, type Ctx } from '@/features/marketplace/market/components';
+import { ACADEMIES, type Academy } from '@/data/domain/marketplace';
 import { TAX, VERIFICATIONS, taxChildren, taxDomainsUnder, taxName, type OrgProfile, type VStatus } from '@/data/domain/vendorIdentity';
 import { Guarded, OrgMark, PageHead, Panel, PROTO, SuspendedNote, VBadge, V_ICON, VLoadError, fmtD, fmtDT, useLoading, useOrg } from '@/features/vendor/organization/kit';
 
@@ -16,7 +16,7 @@ export const SECTIONS: { id: Sec; label: string; icon: IconName; fields: [keyof 
   { id: 'industry', label: 'Industry & categories', icon: 'layers', fields: [['industry', 'Primary industry'], ['category', 'Category'], ['subcategory', 'Subcategory'], ['domains', 'Certification domains']] },
   { id: 'business', label: 'Business details', icon: 'briefcase', fields: [['regNo', 'Registration number'], ['country', 'Country'], ['city', 'City'], ['postal', 'Postal code'], ['address', 'Address']] },
   { id: 'contact', label: 'Contact information', icon: 'mail', fields: [['contactName', 'Primary contact'], ['contactEmail', 'Contact email'], ['contactPhone', 'Phone'], ['supportEmail', 'Support email']] },
-  { id: 'public', label: 'Public vendor profile', icon: 'store', fields: [['publicDesc', 'Public description'], ['specializations', 'Specializations'], ['experience', 'Experience'], ['coverage', 'Service coverage']] },
+  { id: 'public', label: 'Public Academy profile', icon: 'store', fields: [['publicDesc', 'Public description'], ['specializations', 'Specializations'], ['experience', 'Experience'], ['coverage', 'Service coverage']] },
 ];
 const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && String(v).trim() !== '');
 export function completionOf(o: OrgProfile) {
@@ -209,21 +209,21 @@ export function OrgEdit() {
   );
 }
 
-/* ---------------- public marketplace preview — reuses the Milestone 2 vendor profile header ---------------- */
-function toVendor(o: OrgProfile): Vendor {
-  const base = VENDORS.find((v) => v.id === o.marketVendorId);
+/* ---------------- public marketplace preview — reuses the Milestone 2 Academy profile header ---------------- */
+function toAcademy(o: OrgProfile): Academy {
+  const base = ACADEMIES.find((v) => v.id === o.marketAcademyId);
   return { id: base?.id ?? `v-preview-${o.id}`, name: o.name, initials: o.initials, tagline: o.publicDesc || o.desc, about: o.desc, industries: [o.industry], languages: base?.languages ?? ['English'], website: o.website.replace(/^https?:\/\//, ''), verified: o.vstatus === 'Approved', since: o.registered.slice(0, 4), expertise: o.specializations };
 }
 export function PublicPreview({ open, onClose, o }: { open: boolean; onClose: () => void; o: OrgProfile }) {
   const { toast } = useOrg();
-  const v = toVendor(o);
+  const v = toAcademy(o);
   const market = useMemo(() => ({ toast, go: () => toast({ tone: 'info', title: 'Preview only', body: 'Links are inactive in the preview.' }) }) as unknown as Ctx, [toast]);
   return (
-    <Modal open={open} onClose={onClose} title="Public marketplace preview" description="How candidates will see your vendor profile in the marketplace (Milestone 2 layout). Draft changes are included; nothing is published." size="lg" icon="eye" tone="brand"
+    <Modal open={open} onClose={onClose} title="Public marketplace preview" description="How candidates will see your Academy profile in the marketplace (Milestone 2 layout). Draft changes are included; nothing is published." size="lg" icon="eye" tone="brand"
       footer={<Button onClick={onClose}>Close preview</Button>}>
       <AppCtx.Provider value={market}>
         <div className="-mx-1 space-y-4 rounded-card bg-app p-3 sm:p-4">
-          <VendorHeader v={v} />
+          <AcademyHeader v={v} />
           <div className="space-y-4 rounded-card border border-line bg-surface p-5">
             <div><h3 className="text-h3 font-semibold">Overview</h3><p className="mt-1 text-[14px] leading-6 text-ink-2">{o.publicDesc || <span className="text-ink-3">Add a public description to introduce your organization.</span>}</p></div>
             <div><h4 className="text-[13px] font-semibold">Areas of expertise</h4><ul className="mt-2 flex flex-wrap gap-2">{o.specializations.length ? o.specializations.map((e) => <li key={e}><Badge tone="brand">{e}</Badge></li>) : <li className="text-[13px] text-ink-3">None added</li>}</ul></div>

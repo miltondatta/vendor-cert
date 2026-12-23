@@ -1,4 +1,4 @@
-/* Types for the vendorFinance demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
+/* Types for the academyFinance demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
 import type { Cur, Payout, PayoutEvent, PayoutMethod, PayoutStatus, Txn } from '@/types/platformFinance';
 
 /* ---------------- periods ---------------- */

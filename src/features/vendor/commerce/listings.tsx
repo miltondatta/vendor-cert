@@ -158,7 +158,7 @@ export function ListingEditor({ id }: { id?: string }) {
         </fieldset>
         <div className="min-w-0 2xl:sticky 2xl:top-4 2xl:self-start">
           <Panel title="Live marketplace preview" actions={<div role="tablist" aria-label="Preview" className="inline-flex rounded-control border border-line p-0.5">{(['page', 'card'] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cx('rounded-[6px] px-2.5 py-1 text-[12px] font-medium cursor-pointer', focusRing, view === v ? 'bg-brand-dark text-white' : 'text-ink-2')}>{v === 'page' ? 'Product page' : 'Card'}</button>)}</div>}>
-            {view === 'card' ? <div className="max-w-sm"><MarketCard p={p} vendorName={org.name} /></div> : <MarketDetail p={p} vendorName={org.name} />}
+            {view === 'card' ? <div className="max-w-sm"><MarketCard p={p} academyName={org.name} /></div> : <MarketDetail p={p} academyName={org.name} />}
           </Panel>
         </div>
       </div>
@@ -207,7 +207,7 @@ export function ListingReview({ id }: { id?: string }) {
       {pending(L.status) && <div className="mb-4"><Alert tone="info" title={L.status === 'Submitted' ? 'Waiting for a VCS reviewer' : `In review with ${L.reviewer?.split('· ')[1] ?? 'VCS'}`} action={<Button size="sm" variant="outline" leftIcon="sliders" onClick={() => setSim('approve')}>Simulate outcome</Button>}>Submitted {fmtD(L.submitted)}. Reviews usually take 2–3 working days. The listing and product are locked meanwhile.</Alert></div>}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-4">
-          <Panel title="Product details"><DL rows={[['Product', p.name], ['Product ID', p.id], ['Type', p.type], ['Status', <PBadge s={pstatus(p)} />], ['Vendor', <span className="inline-flex items-center gap-2">{org.name}<VBadge s={org.vstatus} /></span>], ['Language', L.lang]]} /></Panel>
+          <Panel title="Product details"><DL rows={[['Product', p.name], ['Product ID', p.id], ['Type', p.type], ['Status', <PBadge s={pstatus(p)} />], ['Academy', <span className="inline-flex items-center gap-2">{org.name}<VBadge s={org.vstatus} /></span>], ['Language', L.lang]]} /></Panel>
           <Panel title="Listing content"><p className="text-[15px] font-semibold">{L.title}</p><p className="mt-1 text-[14px] text-ink-2">{L.short}</p><p className="mt-3 whitespace-pre-line text-[13px] leading-6 text-ink-2">{L.detail}</p>
             <div className="mt-3 grid gap-3 md:grid-cols-2 text-[13px]"><div><p className="font-medium">Highlights</p><ul className="mt-1 list-disc ps-5 text-ink-2">{L.highlights.map((h) => <li key={h}>{h}</li>)}</ul></div><div><p className="font-medium">Keywords</p><p className="mt-1 text-ink-2">{L.keywords.join(', ') || '—'}</p><p className="mt-2 font-medium">FAQ</p><p className="text-ink-2">{L.faq.length} question(s)</p></div></div></Panel>
           <Panel title="Image preview"><ul className="flex flex-wrap gap-3">{L.images.map((i) => <li key={i}><Cover id={i} className="h-24 w-36" />{COVERS[i]?.flagged && <p className="mt-1 max-w-[144px] text-[11px] text-error-700">{COVERS[i].flagged}</p>}</li>)}</ul></Panel>
@@ -224,7 +224,7 @@ export function ListingReview({ id }: { id?: string }) {
           {warns(checks).length > 0 && <Panel title="Warnings"><CheckList items={warns(checks)} /></Panel>}
         </aside>
       </div>
-      <Modal open={!!sim} onClose={() => setSim('')} title="Simulate the VCS review outcome" icon="sliders" tone="warning" description="Prototype control only. In the platform, VCS marketplace reviewers decide — vendors can’t approve their own listings."
+      <Modal open={!!sim} onClose={() => setSim('')} title="Simulate the VCS review outcome" icon="sliders" tone="warning" description="Prototype control only. In the platform, VCS marketplace reviewers decide — Academies can’t approve their own listings."
         footer={<><Button variant="outline" onClick={() => setSim('')}>Cancel</Button><Button disabled={sim !== 'approve' && note.trim().length < 10} onClick={() => decide(sim as 'approve')}>Apply simulated outcome</Button></>}>
         <div className="space-y-3"><div role="radiogroup" aria-label="Outcome" className="grid gap-2 sm:grid-cols-3">{([['approve', 'Approve', 'check-circle'], ['changes', 'Request changes', 'refresh'], ['reject', 'Reject', 'x-circle']] as const).map(([v, l, i]) => <button key={v} role="radio" aria-checked={sim === v} onClick={() => setSim(v)} className={cx('flex items-center gap-2 rounded-control border px-3 py-2 text-[14px] font-medium cursor-pointer', focusRing, sim === v ? 'border-brand bg-brand-50 text-brand-dark' : 'border-line')}><Icon name={i} size={16} />{l}</button>)}</div>
           {sim !== 'approve' && <Field label="Reviewer feedback" htmlFor="sim-note" required hint="At least 10 characters." error={note && note.trim().length < 10 ? 'Too short.' : ''}><Textarea id="sim-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Replace the cover image — it shows a certification body’s logo." /></Field>}
@@ -247,14 +247,14 @@ export function ListingPublish({ id }: { id?: string }) {
     { label: 'Examination versions are published', ok: !p.exams.map((r) => examInfo(allExams, r)).some((x) => ['not-published', 'withdrawn', 'missing'].includes(x.state)), msg: p.exams.map((r) => `${r.examId} v${r.v}`).join(', ') },
     { label: 'Price is valid', ok: !pricingErrors(p.pricing).length, msg: pricingErrors(p.pricing).join(' ') || fmtM(lp.now, p.pricing.currency) },
     { label: 'No blocking validation issues', ok: !blockers(checks).length, msg: blockers(checks).map((c) => c.msg).join(' ') || 'All checks pass' },
-    { label: 'Organization is verified', ok: org.vstatus === 'Approved', msg: org.vstatus === 'Approved' ? 'Verified vendor' : 'Only verified vendors can publish listings.' },
+    { label: 'Organization is verified', ok: org.vstatus === 'Approved', msg: org.vstatus === 'Approved' ? 'Verified Academy' : 'Only verified Academies can publish listings.' },
     { label: 'You can publish products', ok: !why.publish, msg: why.publish ?? 'Your role includes “Publish products”.' },
   ];
   const ready = items.every((i) => i.ok);
   const publish = () => {
     update(p.id, (x) => ({ ...x, listing: { ...x.listing, status: 'Published', published: TODAY, events: [lev('published', myName), ...x.listing.events] }, events: [{ id: `PE-${Date.now() % 100000}`, at: `${TODAY}T11:40`, kind: 'published', by: myName, text: 'published the marketplace listing (simulated)' }, ...x.events] }));
     logM({ kind: 'published', text: `published ${p.id} (simulated)`, ref: p.id });
-    setOpen(false); toast({ tone: 'success', title: `${p.id} marked as published (simulated)`, body: p.pricing.currency === 'USD' ? 'Listed in this demo’s public marketplace, where candidates can buy it with simulated checkout. Nothing was published to a real marketplace.' : `Only USD listings appear in this demo’s public marketplace (no exchange rate is invented), so this ${p.pricing.currency} listing stays in the Vendor workspace. Nothing was published to a real marketplace.` });
+    setOpen(false); toast({ tone: 'success', title: `${p.id} marked as published (simulated)`, body: p.pricing.currency === 'USD' ? 'Listed in this demo’s public marketplace, where candidates can buy it with simulated checkout. Nothing was published to a real marketplace.' : `Only USD listings appear in this demo’s public marketplace (no exchange rate is invented), so this ${p.pricing.currency} listing stays in the Academy workspace. Nothing was published to a real marketplace.` });
     go({ page: 'mk', view: 'product', id: p.id });
   };
   return (
@@ -264,7 +264,7 @@ export function ListingPublish({ id }: { id?: string }) {
         <div className="min-w-0 space-y-4">
           <Panel title="Product information"><div className="flex flex-col gap-4 sm:flex-row"><Cover id={L.images[0] ?? p.image} className="h-24 w-full shrink-0 sm:w-36" /><DL rows={[['Product', p.name], ['Product ID', p.id], ['Type', p.type === 'bundle' ? `Bundle · ${p.exams.length} examinations` : p.type === 'practice' ? 'Practice package' : 'Single mock examination'], ['Examination', p.exams.map((r) => `${r.examId} v${r.v}`).join(', ')]]} /></div></Panel>
           <Panel title="Listing details"><DL rows={[['Listing title', L.title], ['Marketplace category', taxName(L.category)], ['Language', L.lang], ['Images', `${L.images.length}`], ['Keywords', L.keywords.join(', ')], ['Listing version', `v${L.version}`]]} /></Panel>
-          <Panel title="Vendor identity"><DL rows={[['Vendor', org.name], ['Verification', <VBadge s={org.vstatus} />], ['Public profile', 'Milestone 7 organization profile'], ['Support email', org.supportEmail || '—']]} /></Panel>
+          <Panel title="Academy identity"><DL rows={[['Academy', org.name], ['Verification', <VBadge s={org.vstatus} />], ['Public profile', 'Milestone 7 organization profile'], ['Support email', org.supportEmail || '—']]} /></Panel>
         </div>
         <aside className="space-y-4">
           <Panel title="Current price"><p className="text-display font-semibold tabular">{fmtM(lp.now, p.pricing.currency)}</p>{lp.was != null && <p className="text-[13px] text-ink-3 line-through">{money(lp.was, p.pricing.currency)}</p>}<p className="mt-1 text-[12px] text-ink-3">{p.pricing.currency} · {p.pricing.tax === 'inclusive' ? 'tax included' : 'plus tax at checkout'}</p></Panel>

@@ -1,7 +1,7 @@
-/* VCS · M5 · Module A — Vendor Application & Verification Management.
+/* VCS · M5 · Module A — Academy Application & Verification Management.
    Dashboard, application list, review workspace (summary, business, profile, documents, checklist, notes, decision panel),
    assign / request-information / approve / reject dialogs and the review-history timeline.
-   Approval enables the vendor workspace only — VCS never certifies or accredits a vendor. */
+   Approval enables the Academy workspace only — VCS never certifies or accredits an Academy. */
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, DatePicker, EmptyState, Field, Menu, Modal, Pagination, RadioGroup, SearchField, Select, Textarea, cx, focusRing } from '@/components/ui';
@@ -16,13 +16,13 @@ const OPEN = (a: Application) => a.status !== 'Approved' && a.status !== 'Reject
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fromIso = (s: string | null) => (s ? new Date(`${s}T12:00:00`) : null);
 const now = () => { const d = new Date(); return `2026-12-18T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-const EV_ICON: Record<AppEvent['kind'], [IconName, TimelineItem['tone']]> = { submitted: ['upload', 'brand'], assigned: ['user', 'info'], documents: ['file', 'neutral'], 'info-request': ['message', 'warning'], 'vendor-response': ['mail', 'info'], status: ['eye', 'info'], decision: ['badge-check', 'success'], note: ['edit', 'neutral'] };
+const EV_ICON: Record<AppEvent['kind'], [IconName, TimelineItem['tone']]> = { submitted: ['upload', 'brand'], assigned: ['user', 'info'], documents: ['file', 'neutral'], 'info-request': ['message', 'warning'], 'academy-response': ['mail', 'info'], status: ['eye', 'info'], decision: ['badge-check', 'success'], note: ['edit', 'neutral'] };
 export const checklistPct = (a: Application) => Math.round((Object.values(a.checklist).filter(Boolean).length / CHECKLIST.length) * 100);
 
 function VerifyTabs({ value }: { value: 'home' | 'list' }) {
   const { goOps } = useOpsNav();
   const { apps } = useOps();
-  return <ModuleTabs label="Vendor verification" value={value} onChange={(v) => goOps('verify', v)} tabs={[{ value: 'home', label: 'Overview', icon: 'dashboard' }, { value: 'list', label: 'Applications', icon: 'clipboard', count: apps.filter(OPEN).length }]} />;
+  return <ModuleTabs label="Academy verification" value={value} onChange={(v) => goOps('verify', v)} tabs={[{ value: 'home', label: 'Overview', icon: 'dashboard' }, { value: 'list', label: 'Applications', icon: 'clipboard', count: apps.filter(OPEN).length }]} />;
 }
 
 /* ================= Screen 1 — dashboard ================= */
@@ -31,7 +31,7 @@ export function VerifyDashboard() {
   const { dataMode, orgs } = useAdmin();
   const { goOps } = useOpsNav();
   const loading = useLoading('verify-home');
-  if (dataMode === 'error') return <><AdminHeader title="Vendor Verification" /><VerifyTabs value="home" /><LoadError what="vendor applications" onRetry={() => goOps('verify', 'home')} /></>;
+  if (dataMode === 'error') return <><AdminHeader title="Academy Verification" /><VerifyTabs value="home" /><LoadError what="Academy applications" onRetry={() => goOps('verify', 'home')} /></>;
   const list = dataMode === 'empty' ? [] : apps;
   const n = (s?: AppStatus) => list.filter((a) => !s || a.status === s).length;
   const open = list.filter(OPEN);
@@ -43,20 +43,20 @@ export function VerifyDashboard() {
   const S = VERIFY_SERIES;
   return (
     <>
-      <AdminHeader title="Vendor Verification" meta={<Badge tone="warning">Demonstration data</Badge>} description="Review vendor organization applications. Approval lets a verified organization open its vendor workspace — it is not a certification or accreditation."
+      <AdminHeader title="Academy Verification" meta={<Badge tone="warning">Demonstration data</Badge>} description="Review Academy applications. Approval lets a verified organization open its Academy workspace — it is not a certification or accreditation."
         actions={<Button leftIcon="clipboard" onClick={() => goOps('verify', 'list', { filter: { status: 'open' } })}>Open review queue</Button>} />
       <VerifyTabs value="home" />
-      {dataMode === 'empty' && <div className="mb-4"><Alert tone="info" title="No vendor applications yet">Applications appear here when an organization completes the vendor onboarding wizard (Milestone 3).</Alert></div>}
+      {dataMode === 'empty' && <div className="mb-4"><Alert tone="info" title="No Academy applications yet">Applications appear here when an organization completes the Academy onboarding wizard (Milestone 3).</Alert></div>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiTile loading={loading} label="Total applications" value={n()} icon="clipboard" tone="brand" hint="All time" onClick={() => goOps('verify', 'list')} />
         <KpiTile loading={loading} label="Pending review" value={n('Pending review')} icon="clock" tone="warning" hint={`${unassigned.length} unassigned`} onClick={() => goOps('verify', 'list', { filter: { status: 'Pending review' } })} />
         <KpiTile loading={loading} label="Under review" value={n('Under review')} icon="eye" tone="info" hint="Review in progress" onClick={() => goOps('verify', 'list', { filter: { status: 'Under review' } })} />
-        <KpiTile loading={loading} label="Approved" value={n('Approved')} icon="check-circle" tone="success" hint="Vendor workspace enabled" onClick={() => goOps('verify', 'list', { filter: { status: 'Approved' } })} />
+        <KpiTile loading={loading} label="Approved" value={n('Approved')} icon="check-circle" tone="success" hint="Academy workspace enabled" onClick={() => goOps('verify', 'list', { filter: { status: 'Approved' } })} />
         <KpiTile loading={loading} label="Rejected" value={n('Rejected')} icon="x-circle" tone="error" hint="Applicant may re-apply" onClick={() => goOps('verify', 'list', { filter: { status: 'Rejected' } })} />
-        <KpiTile loading={loading} label="More information required" value={n('More information required')} icon="message" tone="brand" hint="Waiting on vendor" onClick={() => goOps('verify', 'list', { filter: { status: 'More information required' } })} />
+        <KpiTile loading={loading} label="More information required" value={n('More information required')} icon="message" tone="brand" hint="Waiting on Academy" onClick={() => goOps('verify', 'list', { filter: { status: 'More information required' } })} />
       </div>
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <ChartCard title="Applications received" subtitle="New vendor applications per month" table={{ head: ['Month', 'Received'], rows: S.labels.map((l, i) => [l, S.received[i]]) }}>
+        <ChartCard title="Applications received" subtitle="New Academy applications per month" table={{ head: ['Month', 'Received'], rows: S.labels.map((l, i) => [l, S.received[i]]) }}>
           <LineMultiples labels={S.labels} panels={[{ name: 'Applications received', color: SERIES[0], values: S.received }]} height={150} />
         </ChartCard>
         <ChartCard title="Approval vs rejection" subtitle="Decisions recorded per month" legend={[{ name: 'Approved', color: SERIES[0] }, { name: 'Rejected', color: SERIES[1] }]} table={{ head: ['Month', 'Approved', 'Rejected'], rows: S.labels.map((l, i) => [l, S.approved[i], S.rejected[i]]) }}>
@@ -73,7 +73,7 @@ export function VerifyDashboard() {
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel title="Review workload">
           <ul className="divide-y divide-line">
-            {([['Awaiting assignment', unassigned.length, 'user', 'unassigned', 'No reviewer yet'], ['Assigned to reviewers', open.length - unassigned.length, 'users', 'assigned', 'Across ' + load.length + ' reviewers'], ['Additional information requested', n('More information required'), 'message', 'More information required', 'Paused until the vendor replies'], ['Approaching review deadline', nearDue.length, 'alert', 'due', 'Due within 2 days or overdue']] as [string, number, IconName, string, string][]).map(([l, v, ic, f, h]) => (
+            {([['Awaiting assignment', unassigned.length, 'user', 'unassigned', 'No reviewer yet'], ['Assigned to reviewers', open.length - unassigned.length, 'users', 'assigned', 'Across ' + load.length + ' reviewers'], ['Additional information requested', n('More information required'), 'message', 'More information required', 'Paused until the Academy replies'], ['Approaching review deadline', nearDue.length, 'alert', 'due', 'Due within 2 days or overdue']] as [string, number, IconName, string, string][]).map(([l, v, ic, f, h]) => (
               <li key={l}><button onClick={() => goOps('verify', 'list', { filter: f === 'unassigned' || f === 'assigned' ? { reviewer: f } : f === 'due' ? { due: 'soon' } : { status: f } })} className={cx('flex w-full items-center gap-3 py-3 text-start cursor-pointer hover:bg-surface-2', focusRing)}>
                 <span className={cx('flex h-9 w-9 items-center justify-center rounded-control', f === 'due' && v ? 'bg-error-50 text-error-700' : 'bg-brand-50 text-brand-dark')}><Icon name={ic} size={17} /></span>
                 <span className="min-w-0 flex-1"><span className="block text-[14px] font-medium">{l}</span><span className="block text-[12px] text-ink-3">{h}</span></span>
@@ -136,7 +136,7 @@ export function VerifyListPage() {
   ];
   return (
     <>
-      <AdminHeader title="Vendor Verification" description="Every vendor application, from submission to decision." actions={<><Button variant="outline" leftIcon="download" onClick={() => toast({ tone: 'success', title: 'Export started', body: `${rows.length} applications · prototype, no file is created.` })}>Export</Button></>} />
+      <AdminHeader title="Academy Verification" description="Every Academy application, from submission to decision." actions={<><Button variant="outline" leftIcon="download" onClick={() => toast({ tone: 'success', title: 'Export started', body: `${rows.length} applications · prototype, no file is created.` })}>Export</Button></>} />
       <VerifyTabs value="list" />
       <section className="rounded-card border border-line bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-line p-3 md:flex-row md:items-center">
@@ -165,9 +165,9 @@ export function VerifyListPage() {
             <Button size="sm" variant="ghost" className="ms-auto" onClick={() => setSel([])}>Clear selection</Button>
           </div>
         )}
-        {dataMode === 'error' ? <LoadError what="vendor applications" onRetry={() => setRetry(retry + 1)} />
+        {dataMode === 'error' ? <LoadError what="Academy applications" onRetry={() => setRetry(retry + 1)} />
           : loading ? <TableSkeleton />
-          : !all.length ? <EmptyState icon="clipboard" title="No vendor applications" body="When an organization submits the vendor onboarding wizard, its application appears here for review." />
+          : !all.length ? <EmptyState icon="clipboard" title="No Academy applications" body="When an organization submits the Academy onboarding wizard, its application appears here for review." />
           : !rows.length ? <NoResults q={f.q} filtered={fc > 0} onClear={() => setF(fc ? { ...EMPTY_F, q: f.q } : { ...f, q: '' })} />
           : <>
             <div className="relative hidden overflow-x-auto md:block">
@@ -244,7 +244,7 @@ export function AssignDialog({ apps: targets, onClose, onDone }: { apps: Applica
         </Field>
         <fieldset><legend className="mb-1.5 text-[13px] font-medium">Assignment priority</legend><RadioGroup name="as-prio" inline value={prio} onChange={setPrio} options={[{ value: 'Normal', label: 'Normal' }, { value: 'High', label: 'High' }, { value: 'Urgent', label: 'Urgent' }]} /></fieldset>
         <Field label="Review deadline" htmlFor="as-due" required error={touched && errs.due ? errs.due : undefined} hint="Standard target: 5 working days from submission"><DatePicker id="as-due" value={due} onChange={setDue} invalid={touched && !!errs.due} minDate={new Date('2026-12-18T00:00:00')} /></Field>
-        <Field label="Internal assignment note" htmlFor="as-note" optional hint="Visible to VCS administrators only."><Textarea id="as-note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Please check the registry entry first — the vendor changed its legal name in 2025." /></Field>
+        <Field label="Internal assignment note" htmlFor="as-note" optional hint="Visible to VCS administrators only."><Textarea id="as-note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Please check the registry entry first — the Academy changed its legal name in 2025." /></Field>
       </div>
     </Modal>
   );
@@ -258,7 +258,7 @@ export function InfoDialog({ app, onClose, preselect }: { app: Application; onCl
   const o = orgById(orgs, app.orgId)!; const ap = userById(users, app.applicantId);
   const [items, setItems] = useState<string[]>([]);
   const [docs, setDocs] = useState<string[]>(preselect ? [preselect] : app.docs.filter((d) => d.status === 'Missing' || d.status === 'Needs replacement').map((d) => d.id));
-  const [msg, setMsg] = useState(`Thank you for applying to become a VCS vendor. To continue reviewing ${o.name}, we need a little more information. Please upload the items listed below from your application status page.`);
+  const [msg, setMsg] = useState(`Thank you for applying to become a VCS Academy. To continue reviewing ${o.name}, we need a little more information. Please upload the items listed below from your application status page.`);
   const [due, setDue] = useState<Date | null>(new Date('2026-12-28T12:00:00'));
   const [step, setStep] = useState<'edit' | 'preview'>('edit');
   const [touched, setTouched] = useState(false);
@@ -275,7 +275,7 @@ export function InfoDialog({ app, onClose, preselect }: { app: Application; onCl
     onClose();
   };
   return (
-    <Modal open onClose={onClose} title={step === 'edit' ? 'Request more information' : 'Preview message to vendor'} icon="message" tone="brand" size="lg" description={`${app.id} · ${o.name}`}
+    <Modal open onClose={onClose} title={step === 'edit' ? 'Request more information' : 'Preview message to Academy'} icon="message" tone="brand" size="lg" description={`${app.id} · ${o.name}`}
       footer={step === 'edit' ? <><Button variant="outline" onClick={onClose}>Cancel</Button><Button rightIcon="arrow-right" onClick={next}>Preview message</Button></>
         : <><Button variant="outline" leftIcon="arrow-left" onClick={() => setStep('edit')} disabled={busy}>Back to edit</Button><Button loading={busy} leftIcon="mail" onClick={send}>Send request</Button></>}>
       {step === 'edit' ? (
@@ -287,19 +287,19 @@ export function InfoDialog({ app, onClose, preselect }: { app: Application; onCl
             {app.docs.map((d) => <Checkbox key={d.id} checked={docs.includes(d.id)} onChange={() => setDocs(docs.includes(d.id) ? docs.filter((y) => y !== d.id) : [...docs, d.id])} label={d.name} description={d.status === 'Missing' ? 'Not uploaded' : d.status} />)}
             {touched && errs.need && <p role="alert" className="text-[12px] text-error-700">{errs.need}</p>}
           </fieldset>
-          <Field label="Message to vendor" htmlFor="ir-msg" required className="md:col-span-2" error={touched && errs.msg ? errs.msg : undefined}><Textarea id="ir-msg" rows={4} maxLength={1200} value={msg} invalid={touched && !!errs.msg} onChange={(e) => setMsg(e.target.value)} /></Field>
-          <Field label="Response deadline" htmlFor="ir-due" required error={touched && errs.due ? errs.due : undefined} hint="The application stays paused until the vendor responds."><DatePicker id="ir-due" value={due} onChange={setDue} minDate={new Date('2026-12-19T00:00:00')} /></Field>
+          <Field label="Message to Academy" htmlFor="ir-msg" required className="md:col-span-2" error={touched && errs.msg ? errs.msg : undefined}><Textarea id="ir-msg" rows={4} maxLength={1200} value={msg} invalid={touched && !!errs.msg} onChange={(e) => setMsg(e.target.value)} /></Field>
+          <Field label="Response deadline" htmlFor="ir-due" required error={touched && errs.due ? errs.due : undefined} hint="The application stays paused until the Academy responds."><DatePicker id="ir-due" value={due} onChange={setDue} minDate={new Date('2026-12-19T00:00:00')} /></Field>
         </div>
       ) : (
         <div className="rounded-card border border-line bg-surface-2 p-4">
           <div className="rounded-control border border-line bg-surface p-5 text-[14px] text-ink-2 shadow-card">
-            <p className="text-[12px] text-ink-3">To: {ap ? `${fullName(ap)} <${ap.email}>` : 'Applicant'} · From: VCS Vendor Verification</p>
-            <p className="mt-1 text-[15px] font-semibold text-ink">Action needed: more information for your vendor application {app.id}</p>
+            <p className="text-[12px] text-ink-3">To: {ap ? `${fullName(ap)} <${ap.email}>` : 'Applicant'} · From: VCS Academy Verification</p>
+            <p className="mt-1 text-[15px] font-semibold text-ink">Action needed: more information for your Academy application {app.id}</p>
             <hr className="my-3 border-line" />
             <p>Hello {ap?.first ?? 'there'},</p><p className="mt-2 whitespace-pre-line">{msg}</p>
             <ul className="mt-3 list-disc space-y-1 ps-5">{need.map((x) => <li key={x}>{x}</li>)}</ul>
             <p className="mt-3">Please respond by <b className="font-semibold text-ink">{fmtD(iso(due!))}</b>. Your application keeps its place in the queue while we wait.</p>
-            <p className="mt-3">— VCS Vendor Verification team</p>
+            <p className="mt-3">— VCS Academy Verification team</p>
           </div>
           <p className="mt-3 flex items-center gap-1.5 text-[12px] text-ink-3"><Icon name="info" size={13} />Prototype preview — no email or notification is delivered.</p>
         </div>
@@ -322,15 +322,15 @@ export function ApproveDialog({ app, onClose }: { app: Application; onClose: () 
   const go = async () => {
     setBusy(true); await new Promise((r) => setTimeout(r, 900)); setBusy(false);
     updateApp(setApps, app.id, (a) => ({ ...a, status: 'Approved', decided: '2026-12-18', reviewer: a.reviewer ?? ADMIN.name, docs: a.docs.map((d) => (d.status === 'Pending check' ? { ...d, status: 'Verified' as const } : d)),
-      history: [{ id: `ap${Date.now()}`, at: now(), actor: ADMIN.name, kind: 'decision', text: 'approved the application', detail: `Organization moved to Active · vendor workspace enabled${note ? ` · “${note}”` : ''}` }, ...a.history] }));
+      history: [{ id: `ap${Date.now()}`, at: now(), actor: ADMIN.name, kind: 'decision', text: 'approved the application', detail: `Organization moved to Active · Academy workspace enabled${note ? ` · “${note}”` : ''}` }, ...a.history] }));
     setOrgs((os) => os.map((x) => (x.id === o.id ? { ...x, status: 'Active', verification: { ...x.verification, status: 'Verified' } } : x)));
     setUsers((us) => us.map((u) => ({ ...u, memberships: u.memberships.map((m) => (m.orgId === o.id && m.status === 'Pending approval' ? { ...m, status: 'Active' as const, role: m.role.replace(' (applicant)', '') } : m)) })));
-    log({ kind: 'admin', text: `approved vendor application ${app.id} for ${o.name}`, status: 'Active', target: { kind: 'org', id: o.id } });
+    log({ kind: 'admin', text: `approved Academy application ${app.id} for ${o.name}`, status: 'Active', target: { kind: 'org', id: o.id } });
     toast({ tone: 'success', title: `${o.name} approved`, body: `The organization profile now shows Active. ${PROTO_NOTE}` });
     onClose();
   };
   return (
-    <Modal open onClose={onClose} title="Approve vendor application" icon="badge-check" tone="success" size="lg" description={`${app.id} · ${o.name}`}
+    <Modal open onClose={onClose} title="Approve Academy application" icon="badge-check" tone="success" size="lg" description={`${app.id} · ${o.name}`}
       footer={<><Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button><Button loading={busy} disabled={!ready} onClick={go}>Approve application</Button></>}>
       <div className="space-y-4 text-[14px] text-ink-2">
         <div className="flex items-center gap-3 rounded-card border border-line p-3"><OrgLogo o={o} size={44} /><div className="min-w-0"><p className="font-semibold text-ink">{o.name}</p><p className="text-[13px] text-ink-3">{o.legal} · {o.regNo} · {o.country}</p><p className="text-[13px] text-ink-3">{app.industry} → {app.category}</p></div></div>
@@ -343,7 +343,7 @@ export function ApproveDialog({ app, onClose }: { app: Application; onClose: () 
         </div>
         {pct < 100 && <Alert tone="warning" title="Checklist incomplete">Complete every checklist item before approving. Close this dialog and tick the remaining items in the review panel.</Alert>}
         {missing.length > 0 && pct === 100 && <Alert tone="warning" title={`${missing.length} document marked missing`}>You confirmed the documents were reviewed. Make sure an alternative was accepted and record it in the note.</Alert>}
-        <Alert tone="info" title="What approval means">Approval verifies the organization so it can proceed to the vendor workspace and prepare products. It does <b>not</b> award any certification or accreditation, and products still go through content moderation before they’re published.</Alert>
+        <Alert tone="info" title="What approval means">Approval verifies the organization so it can proceed to the Academy workspace and prepare products. It does <b>not</b> award any certification or accreditation, and products still go through content moderation before they’re published.</Alert>
         <Field label="Approval note" htmlFor="ap-note" optional hint="Saved to the review history. Visible to VCS administrators only."><Textarea id="ap-note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Registry entry confirmed; signatory is a listed director." /></Field>
         <Checkbox checked={ok} onChange={setOk} label="I confirm the organization’s identity and documents were reviewed against the checklist." description="Required to approve." />
       </div>
@@ -363,7 +363,7 @@ export function RejectDialog({ app, onClose }: { app: Application; onClose: () =
   const [msg, setMsg] = useState('');
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (reason) setMsg(`Thank you for applying to become a VCS vendor. After reviewing ${o.name}, we are unable to approve the application at this time.\n\nReason: ${reason}.\n\nYour personal VCS account is not affected, and you are welcome to submit a new application once this has been addressed.`); }, [reason]);
+  useEffect(() => { if (reason) setMsg(`Thank you for applying to become a VCS Academy. After reviewing ${o.name}, we are unable to approve the application at this time.\n\nReason: ${reason}.\n\nYour personal VCS account is not affected, and you are welcome to submit a new application once this has been addressed.`); }, [reason]);
   const errs = { expl: expl.trim().length < 20 ? 'Explain the decision in at least 20 characters' : '', msg: msg.trim().length < 20 ? 'Write a message to the applicant' : '' };
   const go = async () => {
     if (errs.expl || errs.msg) { setTouched(true); return; }
@@ -372,12 +372,12 @@ export function RejectDialog({ app, onClose }: { app: Application; onClose: () =
       notes: internal ? [...a.notes, { id: `rn${Date.now()}`, at: now(), author: ADMIN.name, text: `Rejection (internal): ${internal}` }] : a.notes,
       history: [{ id: `rj${Date.now()}`, at: now(), actor: ADMIN.name, kind: 'decision', text: 'rejected the application', detail: `${reason} — ${expl}` }, ...a.history] }));
     setOrgs((os) => os.map((x) => (x.id === o.id ? { ...x, status: 'Rejected', verification: { ...x.verification, status: 'Rejected' } } : x)));
-    log({ kind: 'admin', text: `rejected vendor application ${app.id} for ${o.name} — “${reason}”`, status: 'Rejected', target: { kind: 'org', id: o.id } });
+    log({ kind: 'admin', text: `rejected Academy application ${app.id} for ${o.name} — “${reason}”`, status: 'Rejected', target: { kind: 'org', id: o.id } });
     toast({ tone: 'success', title: 'Application rejected', body: `The organization profile now shows Rejected. No email was sent — ${PROTO_NOTE}` });
     onClose();
   };
   return (
-    <Modal open onClose={onClose} title="Reject vendor application" icon="x-circle" tone="error" size="lg" description={`${app.id} · ${o.name}`}
+    <Modal open onClose={onClose} title="Reject Academy application" icon="x-circle" tone="error" size="lg" description={`${app.id} · ${o.name}`}
       footer={<><Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button><Button variant="destructive" loading={busy} disabled={!reason} onClick={go}>Reject application</Button></>}>
       <div className="space-y-4">
         <Field label="Rejection reason" htmlFor="rj-reason" required hint="Choose a reason to enable rejection."><Select id="rj-reason" value={reason} onChange={setReason} placeholder="Choose a reason" options={REJECT_REASONS.map((r) => ({ value: r, label: r }))} /></Field>
@@ -385,7 +385,7 @@ export function RejectDialog({ app, onClose }: { app: Application; onClose: () =
         <Field label="Internal notes" htmlFor="rj-int" optional hint="Visible to VCS administrators only."><Textarea id="rj-int" rows={2} maxLength={500} value={internal} onChange={(e) => setInternal(e.target.value)} /></Field>
         <Field label="Message to applicant" htmlFor="rj-msg" required error={touched && errs.msg ? errs.msg : undefined} hint={reason ? 'Pre-filled from the reason. Edit before sending.' : 'Choose a reason to draft the message.'}><Textarea id="rj-msg" rows={6} maxLength={1500} value={msg} invalid={touched && !!errs.msg} disabled={!reason} onChange={(e) => setMsg(e.target.value)} /></Field>
         <ul className="space-y-1.5 rounded-control border border-line bg-surface-2 p-3 text-[13px] text-ink-2">
-          {['No vendor workspace or permissions are created.', 'The applicant’s personal VCS account stays active — they can still use VCS as a candidate.', 'All documents and the review history are kept for audit.'].map((x) => <li key={x} className="flex gap-2"><Icon name="info" size={15} className="mt-0.5 shrink-0 text-ink-3" />{x}</li>)}
+          {['No Academy workspace or permissions are created.', 'The applicant’s personal VCS account stays active — they can still use VCS as a candidate.', 'All documents and the review history are kept for audit.'].map((x) => <li key={x} className="flex gap-2"><Icon name="info" size={15} className="mt-0.5 shrink-0 text-ink-3" />{x}</li>)}
         </ul>
       </div>
     </Modal>
@@ -444,7 +444,7 @@ export function AppDetailPage() {
   const pct = checklistPct(app);
   const toggle = (k: keyof Application['checklist']) => updateApp(setApps, app.id, (a) => ({ ...a, checklist: { ...a.checklist, [k]: !a.checklist[k] } }));
   const addNote = () => { if (note.trim().length < 3) { setNoteErr(true); return; } updateApp(setApps, app.id, (a) => ({ ...a, notes: [...a.notes, { id: `n${Date.now()}`, at: now(), author: ADMIN.name, text: note.trim() }] })); setNote(''); toast({ tone: 'success', title: 'Reviewer note saved', body: PROTO_NOTE }); };
-  const markUnder = (r: string) => { updateApp(setApps, app.id, (a) => ({ ...a, status: 'Under review', reviewer: a.reviewer ?? ADMIN.name, history: [{ id: `ur${Date.now()}`, at: now(), actor: ADMIN.name, kind: 'status', text: 'marked the application as under review', detail: `Status changed: ${a.status} → Under review${a.reviewer ? '' : ` · ${ADMIN.name} assigned automatically`}${r ? ` · “${r}”` : ''}` }, ...a.history] })); toast({ tone: 'success', title: 'Review started', body: `The vendor’s status page shows “Under review”. ${PROTO_NOTE}` }); setDialog(null); };
+  const markUnder = (r: string) => { updateApp(setApps, app.id, (a) => ({ ...a, status: 'Under review', reviewer: a.reviewer ?? ADMIN.name, history: [{ id: `ur${Date.now()}`, at: now(), actor: ADMIN.name, kind: 'status', text: 'marked the application as under review', detail: `Status changed: ${a.status} → Under review${a.reviewer ? '' : ` · ${ADMIN.name} assigned automatically`}${r ? ` · “${r}”` : ''}` }, ...a.history] })); toast({ tone: 'success', title: 'Review started', body: `The Academy’s status page shows “Under review”. ${PROTO_NOTE}` }); setDialog(null); };
   const actions: [string, string, IconName, boolean, string?][] = [
     ['assign', app.reviewer ? 'Reassign reviewer' : 'Assign reviewer', 'user', decided],
     ['under-review', 'Mark as under review', 'eye', decided || app.status === 'Under review', app.status === 'Under review' ? 'Already under review' : undefined],
@@ -457,12 +457,12 @@ export function AppDetailPage() {
     <>
       <AdminHeader back={{ label: 'All applications', onClick: () => goOps('verify', 'list') }}
         title={<span className="flex items-center gap-3"><OrgLogo o={o} size={44} />{o.name}</span>} meta={<><AppBadge s={app.status} /><PriorityTag p={app.priority} /></>}
-        description={<span className="flex flex-wrap items-center gap-x-3"><IdText>{app.id}</IdText><span>Vendor application · submitted {fmtD(app.submitted)}</span></span>}
+        description={<span className="flex flex-wrap items-center gap-x-3"><IdText>{app.id}</IdText><span>Academy application · submitted {fmtD(app.submitted)}</span></span>}
         actions={<><Button variant="outline" leftIcon="building" onClick={() => go({ name: 'org', id: o.id })}>View organization</Button><Button variant="outline" leftIcon="users" onClick={() => go({ name: 'org', id: o.id, tab: 'members' })}>Members</Button></>} />
-      {app.status === 'Under review' && <div className="mb-4"><Alert tone="info" title={`Review in progress · ${app.reviewer}`}>Checklist {pct}% complete. <DueText iso={app.deadline} /> · the vendor sees “Under review”.</Alert></div>}
+      {app.status === 'Under review' && <div className="mb-4"><Alert tone="info" title={`Review in progress · ${app.reviewer}`}>Checklist {pct}% complete. <DueText iso={app.deadline} /> · the Academy sees “Under review”.</Alert></div>}
       {app.status === 'Pending review' && <div className="mb-4"><Alert tone="warning" title={app.reviewer ? `Assigned to ${app.reviewer} · not started` : 'Awaiting reviewer assignment'} action={<Button size="sm" variant="outline" onClick={() => setDialog(app.reviewer ? 'under-review' : 'assign')}>{app.reviewer ? 'Start review' : 'Assign reviewer'}</Button>}>Submitted {fmtD(app.submitted)} · target decision by {fmtD(app.deadline)}.</Alert></div>}
-      {app.status === 'More information required' && app.infoRequest && <div className="mb-4"><Alert tone="warning" title="Waiting for the vendor’s response">Requested: {app.infoRequest.items.join(', ')} · response due {fmtD(app.infoRequest.due)}.</Alert></div>}
-      {app.status === 'Approved' && <div className="mb-4"><Alert tone="success" title={`Approved on ${fmtD(app.decided ?? null)}`}>{o.name} is verified and can use its vendor workspace. This is not a certification or accreditation.</Alert></div>}
+      {app.status === 'More information required' && app.infoRequest && <div className="mb-4"><Alert tone="warning" title="Waiting for the Academy’s response">Requested: {app.infoRequest.items.join(', ')} · response due {fmtD(app.infoRequest.due)}.</Alert></div>}
+      {app.status === 'Approved' && <div className="mb-4"><Alert tone="success" title={`Approved on ${fmtD(app.decided ?? null)}`}>{o.name} is verified and can use its Academy workspace. This is not a certification or accreditation.</Alert></div>}
       {app.status === 'Rejected' && <div className="mb-4"><Alert tone="error" title={`Rejected on ${fmtD(app.decided ?? null)}`}>{app.history.find((h) => h.kind === 'decision')?.detail}</Alert></div>}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
@@ -471,9 +471,9 @@ export function AppDetailPage() {
             <Panel title="Application review history" actions={<Badge tone="neutral">Oldest at the bottom</Badge>}><Timeline items={timeline} /><p className="mt-2 border-t border-line pt-3 text-[12px] text-ink-3"><Icon name="lock" size={12} className="me-1 inline" />History is append-only and kept for audit after a decision.</p></Panel>
           ) : (
             <div className="space-y-5">
-              <Panel title="A · Application summary"><DL rows={[['Application ID', <span className="font-mono text-[13px]">{app.id}</span>], ['Organization name', o.name], ['Organization type', 'Vendor'], ['Industry and category', `${app.industry} → ${app.category}`], ['Country', app.country], ['Submission date', fmtD(app.submitted)], ['Current status', <AppBadge s={app.status} />], ['Assigned reviewer', app.reviewer ?? 'Unassigned'], ['Priority', <PriorityTag p={app.priority} />], ['Review deadline', <DueText iso={app.deadline} />]]} /></Panel>
+              <Panel title="A · Application summary"><DL rows={[['Application ID', <span className="font-mono text-[13px]">{app.id}</span>], ['Organization name', o.name], ['Organization type', 'Academy'], ['Industry and category', `${app.industry} → ${app.category}`], ['Country', app.country], ['Submission date', fmtD(app.submitted)], ['Current status', <AppBadge s={app.status} />], ['Assigned reviewer', app.reviewer ?? 'Unassigned'], ['Priority', <PriorityTag p={app.priority} />], ['Review deadline', <DueText iso={app.deadline} />]]} /></Panel>
               <Panel title="B · Business information"><DL rows={[['Legal business name', o.legal], ['Registration number', <span className="font-mono text-[13px]">{o.regNo}</span>], ['Website', <a href="#" onClick={(e) => e.preventDefault()} className="text-brand-dark hover:underline">{o.website}</a>], ['Business address', o.address], ['Business description', app.description], ['Operating countries', app.operating.join(', ')], ['Primary contact', ap ? <button onClick={() => go({ name: 'user', id: ap.id })} className={cx('text-brand-dark hover:underline cursor-pointer', focusRing)}>{fullName(ap)}</button> : '—'], ['Contact email · phone', ap ? `${ap.email} · ${ap.phone}` : '—'], ['Organization record', <span className="inline-flex items-center gap-2"><OrgBadge s={o.status} /><button onClick={() => go({ name: 'org', id: o.id })} className={cx('text-[13px] text-brand-dark hover:underline cursor-pointer', focusRing)}>{o.id}</button></span>]]} /></Panel>
-              <Panel title="C · Vendor profile">
+              <Panel title="C · Academy profile">
                 <div className="flex gap-4"><OrgLogo o={o} size={56} /><p className="text-[14px] text-ink-2">{app.description}</p></div>
                 <div className="mt-4"><DL rows={[['Training / certification-preparation services', <ul className="list-disc ps-5">{app.services.map((s) => <li key={s}>{s}</li>)}</ul>], ['Relevant experience', app.experience], ['Target industries', <span className="flex flex-wrap gap-1">{app.targets.map((t) => <Badge key={t} tone="neutral">{t}</Badge>)}</span>], ['Proposed certification-preparation products', <ul className="list-disc ps-5">{app.proposed.map((s) => <li key={s}>{s}</li>)}</ul>]]} /></div>
               </Panel>
@@ -481,7 +481,7 @@ export function AppDetailPage() {
                 <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">{app.docs.map((d) => (
                   <li key={d.id} className={cx('flex flex-col rounded-card border p-4', d.status === 'Missing' ? 'border-dashed border-error/50 bg-error-50/40' : 'border-line')}>
                     <div className="flex items-start gap-3"><span className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-control', d.status === 'Missing' ? 'bg-error-50 text-error-700' : 'bg-brand-50 text-brand-dark')}><Icon name={d.status === 'Missing' ? 'alert' : 'file'} size={19} /></span>
-                      <div className="min-w-0 flex-1"><p className="text-[14px] font-medium">{d.name}</p><p className="text-[12px] text-ink-3">{d.category}</p><p className="text-[12px] text-ink-3">{d.uploaded ? `Uploaded ${fmtD(d.uploaded)} · ${d.size}` : 'Not uploaded by the vendor'}</p></div>
+                      <div className="min-w-0 flex-1"><p className="text-[14px] font-medium">{d.name}</p><p className="text-[12px] text-ink-3">{d.category}</p><p className="text-[12px] text-ink-3">{d.uploaded ? `Uploaded ${fmtD(d.uploaded)} · ${d.size}` : 'Not uploaded by the Academy'}</p></div>
                       <Badge tone={DOC_TONE[d.status]}>{d.status}</Badge></div>
                     <div className="mt-3 flex flex-wrap gap-2">{d.status === 'Missing'
                       ? <Button size="sm" variant="outline" leftIcon="message" disabled={decided} onClick={() => { setInfoDoc(d.id); setDialog('info'); }}>Request this document</Button>
@@ -497,7 +497,7 @@ export function AppDetailPage() {
           <Panel title="G · Decision">
             <div className="space-y-2">{actions.map(([k, l, ic, dis, why]) => (
               <Button key={k} className="w-full justify-start" variant={k === 'approve' ? 'primary' : k === 'reject' ? 'destructive' : 'outline'} leftIcon={ic} disabled={dis} title={why} onClick={() => { setInfoDoc(undefined); setDialog(k); }}>{l}</Button>))}</div>
-            {decided && <p className="mt-3 text-[12px] text-ink-3">A decision is recorded. Decisions are final in this prototype — the vendor can submit a new application.</p>}
+            {decided && <p className="mt-3 text-[12px] text-ink-3">A decision is recorded. Decisions are final in this prototype — the Academy can submit a new application.</p>}
           </Panel>
           <Panel title="E · Review checklist" actions={<span className={cx('text-[13px] font-semibold tabular', pct === 100 ? 'text-success-700' : 'text-ink-2')}>{pct}%</span>}>
             <div className="mb-3 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Checklist completion"><div className="h-full rounded-full bg-brand transition-all" style={{ width: `${pct}%` }} /></div>
@@ -515,7 +515,7 @@ export function AppDetailPage() {
       </div>
       {dialog === 'assign' && <AssignDialog apps={[app]} onClose={() => setDialog(null)} />}
       {dialog === 'under-review' && <ConfirmDialog open onClose={() => setDialog(null)} title="Mark as under review?" icon="eye" tone="info" confirmLabel="Start review" reason="optional" reasonLabel="Note"
-        body={<>The vendor’s status page changes to <b className="font-semibold text-ink">Under review</b>.{!app.reviewer && <> You’ll be assigned as reviewer.</>}</>} consequences={['The review checklist becomes available.', 'The review deadline stays as set.', 'Recorded in the review history.']} onConfirm={markUnder} />}
+        body={<>The Academy’s status page changes to <b className="font-semibold text-ink">Under review</b>.{!app.reviewer && <> You’ll be assigned as reviewer.</>}</>} consequences={['The review checklist becomes available.', 'The review deadline stays as set.', 'Recorded in the review history.']} onConfirm={markUnder} />}
       {dialog === 'info' && <InfoDialog app={app} preselect={infoDoc} onClose={() => setDialog(null)} />}
       {dialog === 'approve' && <ApproveDialog app={app} onClose={() => setDialog(null)} />}
       {dialog === 'reject' && <RejectDialog app={app} onClose={() => setDialog(null)} />}

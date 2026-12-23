@@ -10,7 +10,7 @@
    5. When every domain weight is known, the weights total 100.
    6. Verification requires every reviewable field to be human-verified, no open conflict, no "needs verification"
       state left, and every cited source statement to be reviewed.
-   7. Only Published versions can be selected by vendors. */
+   7. Only Published versions can be selected by Academies. */
 import type { BlueprintVersion, CertificationBlueprint, SourceEvidence } from '@/types/certifications';
 import { NUMERIC_PATHS, fieldRefs, reviewable } from './model';
 
@@ -80,7 +80,7 @@ export function publishBlockers(v: BlueprintVersion, evidence: SourceEvidence[])
   return out;
 }
 
-/** Versions a vendor may select when configuring an examination: Published only. */
-export function vendorSelectableVersions(blueprints: CertificationBlueprint[]): BlueprintVersion[] {
+/** Versions an Academy may select when configuring an examination: Published only. */
+export function academySelectableVersions(blueprints: CertificationBlueprint[]): BlueprintVersion[] {
   return blueprints.flatMap((b) => b.versions.filter((v) => v.status === 'Published'));
 }

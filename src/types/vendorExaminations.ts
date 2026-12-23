@@ -1,4 +1,4 @@
-/* Types for the vendorExaminations demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
+/* Types for the academyExaminations demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
 import type { Difficulty, QType } from '@/types/vendorQuestions';
 import type { FieldState } from '@/types/certifications';
 
@@ -9,7 +9,7 @@ export type EVStatus = EStatus | 'Superseded';
 export type EvalMethod = 'passfail' | 'percent' | 'weighted' | 'domain' | 'scaled' | 'rubric' | 'readiness' | 'hybrid';
 export type Section = { id: string; name: string; desc: string; count: number; marks: number; duration: number | null; mandatory: boolean; nav: 'free' | 'linear'; diff: Record<Difficulty, number>; types: Partial<Record<QType, number>>; source: string[]; instructions: string };
 /** An attached question, pinned to one approved version. `domainId` (Blueprint initiative M3, optional) is the blueprint
-    domain the vendor attached it to in a Standard Certification examination. */
+    domain the Academy attached it to in a Standard Certification examination. */
 export type Item = { qid: string; v: number; sectionId: string; marks: number; domainId?: string };
 export type Pool = { banks: string[]; subjects: string[]; tags: string[]; types: QType[]; draw: number; diff: Record<Difficulty, number>; method: 'per-attempt' | 'per-candidate' | 'fixed-form'; subjectDist: Record<string, number> };
 export type Rules = { duration: number; navigation: 'free' | 'linear' | 'section'; prevNext: boolean; markReview: boolean; changeAnswers: boolean; randQ: boolean; randOpts: boolean; sectionInstr: boolean; showMarks: boolean; timer: boolean; autoSubmit: boolean };
@@ -50,8 +50,8 @@ export type OfficialBlueprintSnapshot = {
   identity: Record<string, SnapshotField>; parameters: Record<string, SnapshotField>; rules: Record<string, SnapshotField>;
   domains: SnapshotDomain[]; sources: SnapshotSource[];
 };
-/** Where a mock setting came from: the official blueprint or the vendor. */
-export type SettingSource = 'official' | 'vendor';
+/** Where a mock setting came from: the official blueprint or the Academy. */
+export type SettingSource = 'official' | 'academy';
 export type MockConfigurationOverrides = {
   format: MockFormat;
   questionCount: { value: number; source: SettingSource };
@@ -64,10 +64,10 @@ export type MockConfigurationOverrides = {
   sectionDomains?: Record<string, string>;
   appliedAt: string;
 };
-/** How one blueprint domain gets its questions (Milestone 3). Questions always come from the vendor's own banks. */
+/** How one blueprint domain gets its questions (Milestone 3). Questions always come from the Academy's own banks. */
 export type DomainMethod = 'manual' | 'random';
 export type DomainPlan = {
-  /** Manual override of the required question count per domain (vendor decision). */
+  /** Manual override of the required question count per domain (Academy decision). */
   overrides: Record<string, number>;
   methods: Record<string, DomainMethod>;
   /** Randomized pool per domain, using the existing Pool settings (banks, types, difficulty distribution, draw, method). */
@@ -85,7 +85,7 @@ export type CertificationMeta = {
   blueprintVersion: string | null;
   officialBlueprintSnapshot: OfficialBlueprintSnapshot | null;
   mockConfigurationOverrides: MockConfigurationOverrides | null;
-  /** Question attachment plan per blueprint domain (Milestone 3). Absent until the vendor configures it. */
+  /** Question attachment plan per blueprint domain (Milestone 3). Absent until the Academy configures it. */
   domainPlan?: DomainPlan;
 };
 export type Config = { basic: Basic; multi: boolean; sections: Section[]; rules: Rules; items: Item[]; pool: Pool; evaluation: Evaluation; scoring: Scoring; availability: Availability; attempts: Attempts; access: Access; eligibility: Eligibility; previewed: boolean; certification?: CertificationMeta };

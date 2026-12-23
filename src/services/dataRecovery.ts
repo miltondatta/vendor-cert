@@ -6,7 +6,7 @@
    - the platform transaction ledger (financial history is not deleted),
    - record-id counters and the workflow history (wf:*), so ids are never reused,
    - other workspaces' records.
-   Cross-workspace records are rebuilt by the sync steps on the next visit (e.g. a pending vendor application or a
+   Cross-workspace records are rebuilt by the sync steps on the next visit (e.g. a pending Academy application or a
    submitted listing is added to Platform Admin again; Farah's organization-assigned exams come back from the
    Corporate assignments). */
 import type { WsId } from '@/data/domain/personas';
@@ -17,14 +17,14 @@ import { TXNS } from '@/data/domain/platformFinance';
 
 export type ResetPlan = { ws: WsId; label: string; keys: string[]; safe: boolean; reason?: string; keeps: string[] };
 
-const nsOf = (ws: WsId, cid?: string) => (ws === 'public' ? 'pub:' : ws === 'admin' ? 'adm:' : ws === 'vendor' ? 'ven:' : ws === 'corporate' ? 'corp:' : `cand:${cid}:`);
+const nsOf = (ws: WsId, cid?: string) => (ws === 'public' ? 'pub:' : ws === 'admin' ? 'adm:' : ws === 'academy' ? 'ven:' : ws === 'corporate' ? 'corp:' : `cand:${cid}:`);
 
 export function workspaceResetPlan(ws: WsId, label: string, cid?: string): ResetPlan {
   const keys = [...demo.keys(nsOf(ws, cid)), ...(ws === 'candidate' && cid ? demo.keys(`bridge:lastPurchase:${cid}`) : [])];
   const keeps = ['Platform transaction history', 'Record ids and workflow history', 'Other workspaces’ data'];
   if (ws === 'candidate' && !cid) return { ws, label, keys: [], safe: false, reason: 'No candidate is selected.', keeps };
-  if (ws === 'vendor') {
-    // Products published during the demo exist only in the vendor's saved data. Once bought, removing them would
+  if (ws === 'academy') {
+    // Products published during the demo exist only in the Academy's saved data. Once bought, removing them would
     // leave orders, entitlements and transactions pointing at a product that no longer exists.
     const published = readKeep<string[]>('wf:published', () => []).map((id) => `p-${id.toLowerCase()}`);
     const ents = demo.keys('cand:').filter((k) => k.endsWith(':ents')).flatMap((k) => (demo.get(k) as Entitlement[] | undefined) ?? []);

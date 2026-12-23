@@ -1,8 +1,8 @@
-/* Blueprint initiative · Milestone 3 · Vendor-owned question attachment per blueprint domain.
-   The blueprint supplies domains and weights only. Every question comes from the vendor organization's own Question
+/* Blueprint initiative · Milestone 3 · Academy-owned question attachment per blueprint domain.
+   The blueprint supplies domains and weights only. Every question comes from the Academy's own Question
    Management records and must pass the existing examination eligibility rules (approved version, not archived or
    rejected, same organization). Nothing here creates, edits or approves questions.
-   All functions are pure: they read a Config and the vendor's questions and return a new Config or a report. */
+   All functions are pure: they read a Config and the Academy's questions and return a new Config or a report. */
 import { liveVersion, type Difficulty, type Question, type QType } from '@/data/domain/vendorQuestions';
 import { TAX } from '@/data/domain/vendorIdentity';
 import type { Config, DomainMethod, DomainPlan, Item, Pool, SnapshotDomain } from '@/types/vendorExaminations';
@@ -73,7 +73,7 @@ const STOP = new Set(['and', 'the', 'for', 'with', 'network', 'management', 'ser
 const words = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w));
 export type MappingSuggestion = { domainId: string; rule: string; label: string; questions: number };
 /** Suggestions only: question subjects or taxonomy domains whose names share a distinctive word with a blueprint domain.
-    The vendor accepts or ignores each one; nothing is mapped automatically. */
+    The Academy accepts or ignores each one; nothing is mapped automatically. */
 export function suggestMappings(c: Config, qs: Question[], orgId: string): MappingSuggestion[] {
   const mine = qs.filter((q) => isAttachable(q, orgId));
   const plan = planOf(c);
@@ -97,7 +97,7 @@ export type DomainRow = {
   domain: SnapshotDomain; officialWeight: number | null;
   /** Share of the mock total from the official weights (deterministic largest-remainder rounding). */
   planned: number; required: number; overridden: boolean; method: DomainMethod;
-  /** Approved questions in the vendor's banks mapped to this domain. */
+  /** Approved questions in the Academy's banks mapped to this domain. */
   available: number; attached: number; remaining: number; shortage: number;
   pool: Pool | null; poolCandidates: number; sectionId: string | null;
 };
@@ -164,7 +164,7 @@ export function setMapping(c: Config, d: string, rules: string[]): Config {
 export const setQuestionDomain = (c: Config, qid: string, d: string | null) => withPlan(c, (p) => { const q = { ...p.questionDomains }; if (d) q[qid] = d; else delete q[qid]; return { ...p, questionDomains: q }; });
 
 export class AttachmentError extends Error {}
-/** Attaches an approved question of the vendor's own organization to a blueprint domain, pinned to its approved version. */
+/** Attaches an approved question of the Academy's own organization to a blueprint domain, pinned to its approved version. */
 export function attachQuestion(c: Config, q: Question, domainId: string, orgId: string): Config {
   if (!isAttachable(q, orgId)) throw new AttachmentError(`${(q as Question).id} can’t be attached: only approved questions of your organization that are not archived or rejected can be used.`);
   if (c.items.some((i) => i.qid === q.id)) throw new AttachmentError(`${q.id} is already in this examination.`);

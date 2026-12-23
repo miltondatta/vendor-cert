@@ -5,15 +5,18 @@ import { PRODUCTS } from '@/data/domain/marketplace';
 import { PRODUCTS6, TXNS } from '@/data/domain/platformFinance';
 import { PROFILES } from '@/data/domain/examProfiles';
 import { ORG0, ORDERS0 as CORP_ORDERS0, type COrder } from '@/data/domain/corporate';
-import { SAMPLE_DRAFT, type VendorApp } from '@/data/domain/authentication';
+import { SAMPLE_DRAFT, type AcademyApp } from '@/data/domain/authentication';
 import { APPS0, ORGS_M5, type Application, type ModCase } from '@/data/domain/adminOperations';
 import { PRODUCTS0 as VPRODUCTS0, type Product as VProduct } from '@/data/domain/vendorCommerce';
 import { repositories } from '@/services/dataInitialization';
 import { demo } from '@/services/demoStore';
-import { syncReviews, syncVendorListings } from '@/services/bridge';
+import { syncReviews, syncAcademyListings } from '@/services/bridge';
 import {
   corporateSale, ownsActive, purchaseForCandidate, readEntitlements, readKeep, recordCorporatePurchase, workflowEvents, writeKeep,
 } from '@/services/workflows';
+import { JOURNEYS } from '@/app/journeys';
+import { currentUrl, decode, encode } from '@/app/router';
+import { normalizeAcademyData, normalizeAcademyState } from '@/data/migrations/academyTerminology';
 import type { CheckResult } from './validateDemoData';
 import { runRuntimeAcceptance } from './validateRuntime';
 import { newConfig, certificationOf } from '@/data/domain/vendorExaminations';
@@ -32,6 +35,51 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
   const fail = (m: string): never => { throw new Error(m); };
   const txnRepo = () => repositories().records('platform/finance/txns');
 
+  /* Academy terminology · old links and saved screen state */
+  await attempt('Academy names', 'old links open the same screens and are replaced by the current address', () => {
+    const cases: [string, string, string][] = [
+      ['/vendor/dashboard', '', '/academy/dashboard'], ['/vendor/questions/question/Q-NW-1001', '?tab=versions', '/academy/questions/question/Q-NW-1001?tab=versions'],
+      ['/vendor/examinations/edit/EX-NW-02', '?filter=%7B%22step%22%3A%22select%22%7D', '/academy/examinations/edit/EX-NW-02?filter=%7B%22step%22%3A%22select%22%7D'],
+      ['/admin/vendors/app/VAP-2026-0998', '', '/admin/academies/app/VAP-2026-0998'], ['/admin/finance/reports/vendors', '', '/admin/finance/reports/academies'],
+      ['/marketplace/vendors', '', '/marketplace/academies'], ['/marketplace/vendors/v-northwind', '', '/marketplace/academies/v-northwind'],
+      ['/marketplace/search', '?vendor=v-northwind', '/marketplace/search?academy=v-northwind'], ['/candidate/become-vendor', '', '/candidate/register-academy'],
+      ['/auth/vendor-registration', '', '/auth/academy-registration'], ['/auth/vendor-application', '?step=2', '/auth/academy-application?step=2'],
+      ['/auth/vendor-application/status', '', '/auth/academy-application/status'], ['/auth/sign-in', '?intent=vendor', '/auth/sign-in?intent=academy'],
+    ];
+    for (const [path, search, want] of cases) {
+      const got = currentUrl(path, search); if (got !== want) fail(`${path}${search} → ${got}`);
+      const [p2, q2 = ''] = want.split('?'); const a = decode(path, search), b = decode(p2, q2 && `?${q2}`);
+      if (a.ws === 'notfound' || JSON.stringify(a) !== JSON.stringify(b)) fail(`${path} opens ${JSON.stringify(a)}`);
+      if ('route' in b && encode(b.ws, b.route) !== want) fail(`${want} is written as ${encode(b.ws, b.route)}`);
+      if (currentUrl(p2, q2 && `?${q2}`) !== null) fail(`${want} redirects again`);
+    }
+    for (const url of JOURNEYS.flatMap((j) => j.steps.map((s) => s.url)).filter((u): u is string => typeof u === 'string')) {
+      const [p, q = ''] = url.split('?');
+      if (decode(p, q && `?${q}`).ws === 'notfound' || currentUrl(p, q && `?${q}`)) fail(`guided journey link ${url}`);
+    }
+    if (decode('/vendors-x', '').ws !== 'notfound') fail('unrelated path accepted');
+    return `${cases.length} links`;
+  });
+  await attempt('Academy names', 'saved screen state keeps its keys, ids and user text; one owner field remains', () => {
+    const own = { id: 'Q-USER-1', orgId: 'ORG-2001', bankId: 'QB-1', title: 'Which vendor invoice is valid?', versions: [{ v: 1, content: { text: 'vendor', options: [{ text: 'Vendor' }] } }] };
+    const old = {
+      'pub:vendorApp': { status: 'pending', draft: { display: 'Vendor Skills Ltd' } }, 'pub:intent': 'vendor', 'pub:returnTo': { r: { name: 'vendor-apply' }, reason: 'vendor' },
+      'pub:memberships': [{ id: 'm1', kind: 'vendor' }], 'adm:orgs': [{ id: 'ORG-9', type: 'Vendor', name: 'Vendor' }], 'adm:rules': [{ id: 'CR-9', scope: 'Vendor', vendorId: 'ORG-2001' }],
+      'ven:questions': [own], 'ven:exams': [{ id: 'EX-1', cfg: { certification: { mockConfigurationOverrides: { questionCount: { value: 20, source: 'vendor' } } } } }],
+      'cand:amara:certGoals': { vendors: ['v-lumen'] }, 'adm:both': { vendorId: 'ORG-OLD', academyId: 'ORG-2001' }, 'x:set': new Set(['v-lumen']),
+    };
+    const { data: d, changed } = normalizeAcademyState(old) as { data: Record<string, any>; changed: boolean }; // eslint-disable-line @typescript-eslint/no-explicit-any
+    if (!changed || Object.keys(d).join() !== Object.keys(old).join()) fail('store keys changed');
+    if (d['pub:intent'] !== 'academy' || d['pub:returnTo'].r.name !== 'academy-apply' || d['pub:returnTo'].reason !== 'academy' || d['pub:memberships'][0].kind !== 'academy') fail('sign-up state');
+    if (d['pub:vendorApp'].draft.display !== 'Vendor Skills Ltd' || d['adm:orgs'][0].name !== 'Vendor' || d['ven:questions'] !== old['ven:questions']) fail('user text was edited');
+    if (d['adm:orgs'][0].type !== 'Academy' || d['adm:rules'][0].scope !== 'Academy' || d['adm:rules'][0].academyId !== 'ORG-2001') fail('organization or rule');
+    if (d['ven:exams'][0].cfg.certification.mockConfigurationOverrides.questionCount.source !== 'academy' || d['cand:amara:certGoals'].academies[0] !== 'v-lumen') fail('exam or goals');
+    if (JSON.stringify(d['adm:both']) !== '{"academyId":"ORG-2001"}') fail('two owners kept');
+    const typed = { 'ven:roles': [{ id: 'r1', name: 'Vendor Professional' }] };
+    if (normalizeAcademyState(typed, false).changed || normalizeAcademyState({ 'ven:banks': [{ name: 'Vendor Admin' }] }).changed) fail('a name typed by a user was changed');
+    if (normalizeAcademyState(d).changed || normalizeAcademyData(d) !== d) fail('not stable when run again');
+  });
+
   /* Workflow 1 · marketplace purchase */
   let firstEnt = '';
   await attempt('W1 Purchase', 'checkout creates order, entitlement, transaction and exam profile', async () => {
@@ -46,8 +94,8 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     if (TXNS.length !== before + 1 || res.txns.length !== 1) fail('transaction not added to the shared ledger');
     if (!(await txnRepo().getById(res.txns[0].id))) fail('transaction not saved in the transactions collection');
     const t = res.txns[0];
-    if (t.vendorId !== 'ORG-2001' || t.customer.type !== 'Candidate' || t.status !== 'Successful') fail('transaction fields wrong');
-    if (Math.abs(t.gross - t.discount - t.commission - t.vendorEarn) > 0.011) fail('vendor earnings do not reconcile');
+    if (t.academyId !== 'ORG-2001' || t.customer.type !== 'Candidate' || t.status !== 'Successful') fail('transaction fields wrong');
+    if (Math.abs(t.gross - t.discount - t.commission - t.academyEarn) > 0.011) fail('Academy earnings do not reconcile');
     if (!PROFILES.some((p) => p.entId === firstEnt)) fail('no exam profile: the exam could not be started');
     return `${res.order!.id} → ${firstEnt} → ${t.id}`;
   });
@@ -70,20 +118,20 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     if (!(seq.entitlement >= 2 && seq['candidate-order'] >= 2)) fail(JSON.stringify(seq));
   });
 
-  /* Workflow 2 · vendor product publishing */
+  /* Workflow 2 · Academy product publishing */
   const vp = VPRODUCTS0.find((p) => p.orgId === 'ORG-2001' && p.pricing.currency === 'USD' && p.listing.status !== 'Published' && !p.archived);
-  await attempt('W2 Publishing', 'a published vendor listing appears in the marketplace and finance catalogue and can be bought', async () => {
+  await attempt('W2 Publishing', 'a published Academy listing appears in the marketplace and finance catalogue and can be bought', async () => {
     if (!vp) fail('no unpublished USD Northwind product in the sample data');
     const list = readKeep<VProduct[]>('ven:products', () => VPRODUCTS0).map((p) => (p.id === vp!.id ? { ...p, listing: { ...p.listing, status: 'Published' as const } } : p));
     writeKeep('ven:products', list);
-    syncVendorListings();
+    syncAcademyListings();
     const id = `p-${vp!.id.toLowerCase()}`;
     if (!PRODUCTS.some((p) => p.id === id)) fail('not in the marketplace catalogue');
     if (!PRODUCTS6.some((p) => p.id === id)) fail('not in the finance catalogue');
     const res = await purchaseForCandidate('amara', [{ productId: id, qty: 1 }], { origin: 'marketplace' });
     const price = PRODUCTS.find((p) => p.id === id)!.price;
     if (!res.order) fail('purchase failed');
-    if (price > 0 && res.txns[0]?.vendorId !== 'ORG-2001') fail('sale not attributed to the vendor');
+    if (price > 0 && res.txns[0]?.academyId !== 'ORG-2001') fail('sale not attributed to the Academy');
     return `${vp!.id} → ${id}`;
   });
 
@@ -99,10 +147,10 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
   });
 
   /* Workflow 6 · platform administration */
-  await attempt('W6 Admin', 'vendor application: submitted → one admin application (linked by reference) → approved → applicant activated', async () => {
-    const app: VendorApp = { status: 'pending', draft: SAMPLE_DRAFT, ref: 'VAP-SAMPLE-1042', submitted: '18 Dec 2026' };
+  await attempt('W6 Admin', 'Academy application: submitted → one admin application (linked by reference) → approved → applicant activated', async () => {
+    const app: AcademyApp = { status: 'pending', draft: SAMPLE_DRAFT, ref: 'VAP-SAMPLE-1042', submitted: '18 Dec 2026' };
     writeKeep('pub:vendorApp', app);
-    writeKeep('pub:memberships', [{ id: 'm-applicant', org: 'Brightpath Learning', initials: 'BL', kind: 'vendor', orgType: 'Training company', role: 'Owner (applicant)', status: 'Pending approval', since: 'Dec 2026', tone: '' }]);
+    writeKeep('pub:memberships', [{ id: 'm-applicant', org: 'Brightpath Learning', initials: 'BL', kind: 'academy', orgType: 'Training company', role: 'Owner (applicant)', status: 'Pending approval', since: 'Dec 2026', tone: '' }]);
     syncReviews('admin'); syncReviews('admin');
     // The sample admin data already holds this application (same reference), so the sync links to it instead of adding a copy.
     const apps = readKeep<Application[]>('adm:apps', () => APPS0);
@@ -111,17 +159,17 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     if (!readKeep<{ id: string }[]>('adm:orgs', () => ORGS_M5).some((o) => o.id === mine[0].orgId)) fail('applicant organization missing');
     writeKeep('adm:apps', apps.map((x) => (x.id === app.ref ? { ...x, status: 'Approved' as const } : x)));
     syncReviews('public');
-    if (readKeep<VendorApp>('pub:vendorApp', () => app).status !== 'approved') fail('applicant not approved');
+    if (readKeep<AcademyApp>('pub:vendorApp', () => app).status !== 'approved') fail('applicant not approved');
     if (readKeep<{ id: string; status: string }[]>('pub:memberships', () => []).find((m) => m.id === 'm-applicant')?.status !== 'Active') fail('membership not activated');
   });
-  await attempt('W6 Admin', 'a new vendor application (new reference) is added to the admin queue with its organization', async () => {
-    writeKeep('pub:vendorApp', { status: 'pending', draft: { ...SAMPLE_DRAFT, legal: 'Validation Training Ltd', display: 'Validation Training' }, ref: 'VAP-TEST-0001', submitted: '18 Dec 2026' } satisfies VendorApp);
+  await attempt('W6 Admin', 'a new Academy application (new reference) is added to the admin queue with its organization', async () => {
+    writeKeep('pub:vendorApp', { status: 'pending', draft: { ...SAMPLE_DRAFT, legal: 'Validation Training Ltd', display: 'Validation Training' }, ref: 'VAP-TEST-0001', submitted: '18 Dec 2026' } satisfies AcademyApp);
     syncReviews('admin');
     const a = readKeep<Application[]>('adm:apps', () => APPS0).find((x) => x.id === 'VAP-TEST-0001');
     if (!a) fail('application not in the admin queue');
     if (!readKeep<{ id: string; name: string }[]>('adm:orgs', () => ORGS_M5).some((o) => o.id === a!.orgId && o.name === 'Validation Training')) fail('applicant organization missing');
   });
-  await attempt('W6 Admin', 'product listing: submitted → moderation case → approved → vendor listing approved', async () => {
+  await attempt('W6 Admin', 'product listing: submitted → moderation case → approved → Academy listing approved', async () => {
     const p = readKeep<VProduct[]>('ven:products', () => VPRODUCTS0).find((x) => x.orgId === 'ORG-2001' && !x.archived && x.listing.status !== 'Published' && x.id !== vp?.id);
     if (!p) fail('no other Northwind product to submit');
     writeKeep('ven:products', readKeep<VProduct[]>('ven:products', () => VPRODUCTS0).map((x) => (x.id === p!.id ? { ...x, listing: { ...x.listing, status: 'Submitted' as const } } : x)));
@@ -130,7 +178,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     const cases = readKeep<ModCase[]>('adm:cases', () => []);
     if (!cases.some((c) => c.id === id)) fail('no moderation case');
     writeKeep('adm:cases', cases.map((c) => (c.id === id ? { ...c, status: 'Resolved' as const, outcome: 'Approved' as const, moderator: 'Mina Park', decisions: [{ at: '2026-12-18T12:00', by: 'Mina Park', action: 'Approved', reason: 'Meets the listing guidelines.' }, ...c.decisions] } : c)));
-    syncReviews('vendor');
+    syncReviews('academy');
     const after = readKeep<VProduct[]>('ven:products', () => []).find((x) => x.id === p!.id);
     if (after?.listing.status !== 'Approved') fail(`listing is ${after?.listing.status}`);
     return `${p!.id} → ${id}`;
@@ -153,7 +201,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     const found = findSelectableVersion('BPV-CCNA-20') ?? fail('published CCNA v2.0 is not selectable');
     const certification = CERTIFICATIONS0.find((x) => x.id === found.entry.certification.id)!;
     const sel = { certification, provider: PROVIDERS.find((p) => p.id === certification.providerId), blueprint: found.blueprint, version: found.version, evidence: found.evidence };
-    // Full-length: CCNA does not disclose a question count, so the vendor must set it.
+    // Full-length: CCNA does not disclose a question count, so the Academy must set it.
     const full0 = { ...defaultMockSettings(createExamFromBlueprint(sel, { format: 'domain', questionCount: 10, durationMinutes: 20, domainIds: [found.version.domains[0].id] }, newConfig('fixed'), { at: 'x', takenCodes: [] }).certification!.officialBlueprintSnapshot!, 'full') };
     if (full0.questionCount !== null) fail('a question count was invented for CCNA');
     if (full0.durationMinutes !== 120) fail(`official duration not used (${full0.durationMinutes})`);
@@ -169,7 +217,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     const m = cfg.certification!;
     if (m.creationMode !== 'standard' || m.blueprintVersion !== 'BPV-CCNA-20' || m.certificationId !== 'CERT-CCNA' || !m.officialBlueprintSnapshot || !m.mockConfigurationOverrides) fail('certification metadata incomplete');
     const ov = m.mockConfigurationOverrides!; const snap = m.officialBlueprintSnapshot!;
-    if (cfg.rules.duration !== 120 || ov.durationMinutes.source !== 'official' || ov.questionCount.source !== 'vendor') fail('official/vendor sources wrong');
+    if (cfg.rules.duration !== 120 || ov.durationMinutes.source !== 'official' || ov.questionCount.source !== 'academy') fail('official/Academy sources wrong');
     if (cfg.basic.code !== '200-301-MOCK-2') fail(`exam code not unique (${cfg.basic.code})`);
     const alloc = Object.values(ov.domainAllocation).reduce((a, b) => a + b, 0);
     if (alloc !== 100 || cfg.evaluation.domains.reduce((a, d) => a + d.weight, 0) !== 100) fail('domain plan does not add up');
@@ -178,7 +226,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     if (!mockSettingIssues(snap, { format: 'short', questionCount: 30, durationMinutes: 120, domainIds: [] }).length) fail('short practice at official duration accepted');
     const d2 = applyMockSettings(cfg, { format: 'domain', questionCount: 40, durationMinutes: 50, domainIds: snap.domains.slice(0, 2).map((d) => d.id) }, 'y');
     if (d2.sections.length !== 2 || d2.basic.type !== 'section' || d2.sections.reduce((a, x) => a + x.count, 0) !== 40 || d2.items.length) fail('domain practice structure wrong');
-    if (d2.scoring !== cfg.scoring || d2.availability !== cfg.availability || d2.attempts !== cfg.attempts) fail('vendor policies were not kept');
+    if (d2.scoring !== cfg.scoring || d2.availability !== cfg.availability || d2.attempts !== cfg.attempts) fail('Academy policies were not kept');
     return `${cfg.basic.code}: ${cfg.sections[0].count} planned, ${cfg.rules.duration} min, 0 questions`;
   });
 
@@ -197,8 +245,8 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     return `PMP full ${full.questionCount} q / ${full.durationMinutes} min; short ${short.questionCount} q / ${short.durationMinutes} min`;
   });
 
-  /* Blueprint initiative · M3 · vendor-owned question attachment per blueprint domain */
-  await attempt('M3 Attachment', 'vendor questions attach to blueprint domains under the existing eligibility rules', () => {
+  /* Blueprint initiative · M3 · Academy-owned question attachment per blueprint domain */
+  await attempt('M3 Attachment', 'Academy questions attach to blueprint domains under the existing eligibility rules', () => {
     const found = findSelectableVersion('BPV-CCNA-20') ?? fail('CCNA v2.0 not published (run after the M2 check)');
     const certification = CERTIFICATIONS0.find((x) => x.id === 'CERT-CCNA')!;
     const sel = { certification, blueprint: found.blueprint, version: found.version, evidence: found.evidence };
@@ -279,7 +327,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
   });
   await attempt('Consistency', 'workflow history recorded', () => {
     const kinds = new Set(workflowEvents().map((e) => e.kind));
-    const need = ['purchase', 'entitlement', 'transaction', 'duplicate-blocked', 'corporate-purchase', 'vendor-application', 'application-decision', 'listing-review', 'listing-decision', 'listing-published'];
+    const need = ['purchase', 'entitlement', 'transaction', 'duplicate-blocked', 'corporate-purchase', 'academy-application', 'application-decision', 'listing-review', 'listing-decision', 'listing-published'];
     const missing = need.filter((k) => !kinds.has(k as never));
     if (missing.length) fail(`missing: ${missing.join(', ')}`);
     return `${workflowEvents().length} events`;

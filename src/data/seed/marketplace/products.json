@@ -50,7 +50,7 @@
     "id": "p-csa-mock",
     "title": "Cloud Security Associate – Full Mock Examination",
     "certId": "c-csa",
-    "vendorId": "v-northwind",
+    "academyId": "v-northwind",
     "featured": true,
     "rating": {
       "avg": 4.6,
@@ -101,7 +101,7 @@
     "id": "p-csa-bundle",
     "title": "Cloud Security Associate – 3 Practice Exams Bundle",
     "certId": "c-csa",
-    "vendorId": "v-northwind"
+    "academyId": "v-northwind"
   },
   {
     "type": "Readiness assessment",
@@ -155,7 +155,7 @@
     "id": "p-ccn-ready",
     "title": "Critical Care Nursing – Readiness Assessment",
     "certId": "c-rccn",
-    "vendorId": "v-meridian",
+    "academyId": "v-meridian",
     "featured": true
   },
   {
@@ -201,7 +201,7 @@
     "id": "p-pccn",
     "title": "Paediatric Critical Care Nursing – Mock Examination",
     "certId": "c-pccn",
-    "vendorId": "v-meridian"
+    "academyId": "v-meridian"
   },
   {
     "type": "Question set",
@@ -246,7 +246,7 @@
     "id": "p-ptc-qs",
     "title": "Pharmacy Technician – Practice Question Set",
     "certId": "c-ptc",
-    "vendorId": "v-meridian"
+    "academyId": "v-meridian"
   },
   {
     "type": "Mock examination",
@@ -292,7 +292,7 @@
     "id": "p-sef-mock",
     "title": "Structural Engineering Fundamentals – Mock Exam",
     "certId": "c-sef",
-    "vendorId": "v-atlas",
+    "academyId": "v-atlas",
     "featured": true
   },
   {
@@ -338,7 +338,7 @@
     "id": "p-ees",
     "title": "Electrical Engineering Safety – Readiness Assessment",
     "certId": "c-ees",
-    "vendorId": "v-atlas"
+    "academyId": "v-atlas"
   },
   {
     "type": "Mock examination",
@@ -384,7 +384,7 @@
     "id": "p-cma",
     "title": "Management Accountant Part 1 – Mock Examination",
     "certId": "c-cma",
-    "vendorId": "v-harbor"
+    "academyId": "v-harbor"
   },
   {
     "type": "Mock examination",
@@ -429,7 +429,7 @@
     "id": "p-aml",
     "title": "AML Specialist – Practice Exam",
     "certId": "c-aml",
-    "vendorId": "v-harbor"
+    "academyId": "v-harbor"
   },
   {
     "type": "Mock examination",
@@ -476,7 +476,7 @@
     "id": "p-pdp",
     "title": "Project Delivery Professional – Full Simulation",
     "certId": "c-ppp",
-    "vendorId": "v-northwind",
+    "academyId": "v-northwind",
     "featured": true,
     "rating": {
       "avg": 4.4,
@@ -525,7 +525,7 @@
     "id": "p-asp",
     "title": "Agile Scrum Practitioner – Mock Exam",
     "certId": "c-asp",
-    "vendorId": "v-northwind"
+    "academyId": "v-northwind"
   },
   {
     "type": "Readiness assessment",
@@ -572,7 +572,7 @@
     "id": "p-idp",
     "title": "Instructional Design Practitioner – Readiness Assessment",
     "certId": "c-idp",
-    "vendorId": "v-lumen"
+    "academyId": "v-lumen"
   },
   {
     "type": "Mock examination",
@@ -618,7 +618,7 @@
     "id": "p-hrp",
     "title": "Human Resources Professional – Mock Examination",
     "certId": "c-hrp",
-    "vendorId": "v-lumen"
+    "academyId": "v-lumen"
   },
   {
     "type": "Mock examination",
@@ -664,7 +664,7 @@
     "id": "p-ohs",
     "title": "Site Safety Supervisor – Practice Exam",
     "certId": "c-ohs",
-    "vendorId": "v-atlas"
+    "academyId": "v-atlas"
   },
   {
     "type": "Mock examination",
@@ -711,7 +711,7 @@
     "id": "p-amt",
     "title": "Aircraft Maintenance Technician (General) – Mock Exam",
     "certId": "c-amt",
-    "vendorId": "v-skyward",
+    "academyId": "v-skyward",
     "featured": true
   },
   {
@@ -757,6 +757,6 @@
     "id": "p-fsm",
     "title": "Food Safety Manager – Practice Question Set",
     "certId": "c-fsm",
-    "vendorId": "v-lumen"
+    "academyId": "v-lumen"
   }
 ]

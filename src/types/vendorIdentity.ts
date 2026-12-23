@@ -1,4 +1,4 @@
-/* Types for the vendorIdentity demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
+/* Types for the academyIdentity demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
 import type { AppDoc } from '@/types/adminOperations';
 
 /* ---------------- permissions ---------------- */
@@ -23,7 +23,7 @@ export type OrgProfile = {
   regNo: string; country: string; state: string; city: string; postal: string; address: string;
   contactName: string; contactEmail: string; contactPhone: string; supportEmail: string;
   publicDesc: string; specializations: string[]; experience: string; coverage: string[]; showPublicEmail: boolean;
-  registered: string; marketVendorId?: string; vstatus: VStatus; appId: string;
+  registered: string; marketAcademyId?: string; vstatus: VStatus; appId: string;
 };
 /* ---------------- verification records (Milestone 5 process) ---------------- */
 export type VEvent = { at: string; text: string; who: string; kind: 'submitted' | 'review' | 'info' | 'response' | 'approved' | 'rejected' | 'suspended' };

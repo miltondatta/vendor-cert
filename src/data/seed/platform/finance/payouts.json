@@ -1,7 +1,7 @@
 [
   {
     "id": "PO-2612-21",
-    "vendorId": "ORG-2021",
+    "academyId": "ORG-2021",
     "currency": "USD",
     "period": "2026-11",
     "requested": 305.2,
@@ -26,7 +26,7 @@
   },
   {
     "id": "PO-2612-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-11",
     "requested": 1202.33,
@@ -70,7 +70,7 @@
   },
   {
     "id": "PO-2612-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-11",
     "requested": 278.81,
@@ -108,7 +108,7 @@
   },
   {
     "id": "PO-2612-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-11",
     "requested": 481.09,
@@ -140,7 +140,7 @@
   },
   {
     "id": "PO-2612-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-11",
     "requested": 343.17,
@@ -173,7 +173,7 @@
   },
   {
     "id": "PO-2612-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-11",
     "requested": 577.18,
@@ -205,7 +205,7 @@
   },
   {
     "id": "PO-2611-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-10",
     "requested": 1377.14,
@@ -249,7 +249,7 @@
   },
   {
     "id": "PO-2611-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-10",
     "requested": 596.74,
@@ -293,7 +293,7 @@
   },
   {
     "id": "PO-2611-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-10",
     "requested": 131.61,
@@ -337,7 +337,7 @@
   },
   {
     "id": "PO-2611-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-10",
     "requested": 996.61,
@@ -381,7 +381,7 @@
   },
   {
     "id": "PO-2611-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-10",
     "requested": 1737.68,
@@ -425,7 +425,7 @@
   },
   {
     "id": "PO-2611-21",
-    "vendorId": "ORG-2021",
+    "academyId": "ORG-2021",
     "currency": "USD",
     "period": "2026-10",
     "requested": 48.82,
@@ -469,7 +469,7 @@
   },
   {
     "id": "PO-2610-02R",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-09",
     "requested": 964.96,
@@ -489,7 +489,7 @@
         "at": "2026-10-09T10:00",
         "by": "Tomás Herrera",
         "status": "Approved",
-        "text": "Re-issued after PO-2610-02 failed; vendor confirmed corrected beneficiary name"
+        "text": "Re-issued after PO-2610-02 failed; Academy confirmed corrected beneficiary name"
       },
       {
         "at": "2026-10-10T08:30",
@@ -508,7 +508,7 @@
   },
   {
     "id": "PO-2610-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-09",
     "requested": 3241.1,
@@ -552,7 +552,7 @@
   },
   {
     "id": "PO-2610-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-09",
     "requested": 964.96,
@@ -590,14 +590,14 @@
         "at": "2026-10-08T14:05",
         "by": "System",
         "status": "Failed",
-        "text": "Beneficiary bank rejected the transfer: account name mismatch. Funds returned to the vendor balance."
+        "text": "Beneficiary bank rejected the transfer: account name mismatch. Funds returned to the Academy balance."
       }
     ],
     "note": "Beneficiary bank rejected the transfer: account name mismatch."
   },
   {
     "id": "PO-2610-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-09",
     "requested": 165.76,
@@ -641,7 +641,7 @@
   },
   {
     "id": "PO-2610-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-09",
     "requested": 225.71,
@@ -685,7 +685,7 @@
   },
   {
     "id": "PO-2610-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-09",
     "requested": 126.39,
@@ -729,7 +729,7 @@
   },
   {
     "id": "PO-2610-21",
-    "vendorId": "ORG-2021",
+    "academyId": "ORG-2021",
     "currency": "USD",
     "period": "2026-09",
     "requested": 24.8,
@@ -773,7 +773,7 @@
   },
   {
     "id": "PO-2609-09D",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-08",
     "requested": 155.36,
@@ -806,7 +806,7 @@
   },
   {
     "id": "PO-2609-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-08",
     "requested": 2664.19,
@@ -850,7 +850,7 @@
   },
   {
     "id": "PO-2609-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-08",
     "requested": 381.7,
@@ -894,7 +894,7 @@
   },
   {
     "id": "PO-2609-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-08",
     "requested": 176.3,
@@ -938,7 +938,7 @@
   },
   {
     "id": "PO-2609-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-08",
     "requested": 520.9,
@@ -982,7 +982,7 @@
   },
   {
     "id": "PO-2609-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-08",
     "requested": 155.36,
@@ -1026,7 +1026,7 @@
   },
   {
     "id": "PO-2608-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-07",
     "requested": 1161.91,
@@ -1070,7 +1070,7 @@
   },
   {
     "id": "PO-2608-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-07",
     "requested": 201.78,
@@ -1114,7 +1114,7 @@
   },
   {
     "id": "PO-2608-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-07",
     "requested": 110.62,
@@ -1158,7 +1158,7 @@
   },
   {
     "id": "PO-2608-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-07",
     "requested": 552.48,
@@ -1202,7 +1202,7 @@
   },
   {
     "id": "PO-2608-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-07",
     "requested": 326.02,
@@ -1246,7 +1246,7 @@
   },
   {
     "id": "PO-2607-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-06",
     "requested": 691.25,
@@ -1290,7 +1290,7 @@
   },
   {
     "id": "PO-2607-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-06",
     "requested": 255,
@@ -1334,7 +1334,7 @@
   },
   {
     "id": "PO-2607-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-06",
     "requested": 612.96,
@@ -1378,7 +1378,7 @@
   },
   {
     "id": "PO-2607-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-06",
     "requested": 570.17,
@@ -1422,7 +1422,7 @@
   },
   {
     "id": "PO-2607-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-06",
     "requested": 462.77,
@@ -1466,7 +1466,7 @@
   },
   {
     "id": "PO-2606-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-05",
     "requested": 944.16,
@@ -1510,7 +1510,7 @@
   },
   {
     "id": "PO-2606-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-05",
     "requested": 172.47,
@@ -1554,7 +1554,7 @@
   },
   {
     "id": "PO-2606-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-05",
     "requested": 245.17,
@@ -1598,7 +1598,7 @@
   },
   {
     "id": "PO-2606-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-05",
     "requested": 447.2,
@@ -1642,7 +1642,7 @@
   },
   {
     "id": "PO-2606-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-05",
     "requested": 654.25,
@@ -1686,7 +1686,7 @@
   },
   {
     "id": "PO-2605-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-04",
     "requested": 1052.08,
@@ -1730,7 +1730,7 @@
   },
   {
     "id": "PO-2605-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-04",
     "requested": 1218.45,
@@ -1774,7 +1774,7 @@
   },
   {
     "id": "PO-2605-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-04",
     "requested": 721.97,
@@ -1818,7 +1818,7 @@
   },
   {
     "id": "PO-2605-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-04",
     "requested": 2909.99,
@@ -1862,7 +1862,7 @@
   },
   {
     "id": "PO-2605-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-04",
     "requested": 109.45,
@@ -1906,7 +1906,7 @@
   },
   {
     "id": "PO-2604-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-03",
     "requested": 1575.67,
@@ -1950,7 +1950,7 @@
   },
   {
     "id": "PO-2604-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-03",
     "requested": 201.53,
@@ -1994,7 +1994,7 @@
   },
   {
     "id": "PO-2604-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-03",
     "requested": 733.95,
@@ -2038,7 +2038,7 @@
   },
   {
     "id": "PO-2604-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-03",
     "requested": 269.27,
@@ -2082,7 +2082,7 @@
   },
   {
     "id": "PO-2604-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-03",
     "requested": 28.8,
@@ -2126,7 +2126,7 @@
   },
   {
     "id": "PO-2603-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-02",
     "requested": 416.92,
@@ -2170,7 +2170,7 @@
   },
   {
     "id": "PO-2603-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-02",
     "requested": 720.05,
@@ -2214,7 +2214,7 @@
   },
   {
     "id": "PO-2603-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-02",
     "requested": 377.47,
@@ -2258,7 +2258,7 @@
   },
   {
     "id": "PO-2603-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-02",
     "requested": 102.92,
@@ -2302,7 +2302,7 @@
   },
   {
     "id": "PO-2603-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-02",
     "requested": 142.4,
@@ -2346,7 +2346,7 @@
   },
   {
     "id": "PO-2602-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2026-01",
     "requested": 1454.07,
@@ -2390,7 +2390,7 @@
   },
   {
     "id": "PO-2602-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2026-01",
     "requested": 159.48,
@@ -2434,7 +2434,7 @@
   },
   {
     "id": "PO-2602-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2026-01",
     "requested": 303.26,
@@ -2478,7 +2478,7 @@
   },
   {
     "id": "PO-2602-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2026-01",
     "requested": 184.77,
@@ -2522,7 +2522,7 @@
   },
   {
     "id": "PO-2602-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2026-01",
     "requested": 748.02,
@@ -2566,7 +2566,7 @@
   },
   {
     "id": "PO-2601-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-12",
     "requested": 328.12,
@@ -2610,7 +2610,7 @@
   },
   {
     "id": "PO-2601-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-12",
     "requested": 1380.49,
@@ -2654,7 +2654,7 @@
   },
   {
     "id": "PO-2601-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-12",
     "requested": 493.65,
@@ -2698,7 +2698,7 @@
   },
   {
     "id": "PO-2601-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2025-12",
     "requested": 190.87,
@@ -2742,7 +2742,7 @@
   },
   {
     "id": "PO-2601-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-12",
     "requested": 437.61,
@@ -2786,7 +2786,7 @@
   },
   {
     "id": "PO-2512-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-11",
     "requested": 424.44,
@@ -2830,7 +2830,7 @@
   },
   {
     "id": "PO-2512-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-11",
     "requested": 240.88,
@@ -2874,7 +2874,7 @@
   },
   {
     "id": "PO-2512-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-11",
     "requested": 724.62,
@@ -2918,7 +2918,7 @@
   },
   {
     "id": "PO-2512-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2025-11",
     "requested": 171.32,
@@ -2962,7 +2962,7 @@
   },
   {
     "id": "PO-2512-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-11",
     "requested": 59.99,
@@ -3006,7 +3006,7 @@
   },
   {
     "id": "PO-2511-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-10",
     "requested": 3002.96,
@@ -3050,7 +3050,7 @@
   },
   {
     "id": "PO-2511-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-10",
     "requested": 803.74,
@@ -3094,7 +3094,7 @@
   },
   {
     "id": "PO-2511-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-10",
     "requested": 51.83,
@@ -3138,7 +3138,7 @@
   },
   {
     "id": "PO-2511-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2025-10",
     "requested": 3948.9,
@@ -3182,7 +3182,7 @@
   },
   {
     "id": "PO-2511-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-10",
     "requested": 322.04,
@@ -3226,7 +3226,7 @@
   },
   {
     "id": "PO-2510-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-09",
     "requested": 525.4,
@@ -3270,7 +3270,7 @@
   },
   {
     "id": "PO-2510-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-09",
     "requested": 184.78,
@@ -3314,7 +3314,7 @@
   },
   {
     "id": "PO-2510-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-09",
     "requested": 121.43,
@@ -3358,7 +3358,7 @@
   },
   {
     "id": "PO-2510-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2025-09",
     "requested": 316.29,
@@ -3402,7 +3402,7 @@
   },
   {
     "id": "PO-2510-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-09",
     "requested": 97.59,
@@ -3446,7 +3446,7 @@
   },
   {
     "id": "PO-2509-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-08",
     "requested": 519.82,
@@ -3490,7 +3490,7 @@
   },
   {
     "id": "PO-2509-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-08",
     "requested": 327.5,
@@ -3534,7 +3534,7 @@
   },
   {
     "id": "PO-2509-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-08",
     "requested": 1380.36,
@@ -3578,7 +3578,7 @@
   },
   {
     "id": "PO-2509-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2025-08",
     "requested": 471.35,
@@ -3622,7 +3622,7 @@
   },
   {
     "id": "PO-2509-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-08",
     "requested": 361.38,
@@ -3666,7 +3666,7 @@
   },
   {
     "id": "PO-2508-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-07",
     "requested": 369.28,
@@ -3710,7 +3710,7 @@
   },
   {
     "id": "PO-2508-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-07",
     "requested": 659.75,
@@ -3754,7 +3754,7 @@
   },
   {
     "id": "PO-2508-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-07",
     "requested": 28.78,
@@ -3798,7 +3798,7 @@
   },
   {
     "id": "PO-2508-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2025-07",
     "requested": 2490.08,
@@ -3842,7 +3842,7 @@
   },
   {
     "id": "PO-2508-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-07",
     "requested": 68.8,
@@ -3886,7 +3886,7 @@
   },
   {
     "id": "PO-2507-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-06",
     "requested": 768.96,
@@ -3930,7 +3930,7 @@
   },
   {
     "id": "PO-2507-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-06",
     "requested": 892.07,
@@ -3974,7 +3974,7 @@
   },
   {
     "id": "PO-2507-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-06",
     "requested": 277.75,
@@ -4018,7 +4018,7 @@
   },
   {
     "id": "PO-2507-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2025-06",
     "requested": 488.56,
@@ -4062,7 +4062,7 @@
   },
   {
     "id": "PO-2507-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-06",
     "requested": 40,
@@ -4106,7 +4106,7 @@
   },
   {
     "id": "PO-2506-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-05",
     "requested": 1480.92,
@@ -4150,7 +4150,7 @@
   },
   {
     "id": "PO-2506-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-05",
     "requested": 790.27,
@@ -4194,7 +4194,7 @@
   },
   {
     "id": "PO-2506-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-05",
     "requested": 1304.58,
@@ -4238,7 +4238,7 @@
   },
   {
     "id": "PO-2506-07",
-    "vendorId": "ORG-2007",
+    "academyId": "ORG-2007",
     "currency": "EUR",
     "period": "2025-05",
     "requested": 1582.14,
@@ -4282,7 +4282,7 @@
   },
   {
     "id": "PO-2506-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-05",
     "requested": 698.86,
@@ -4326,7 +4326,7 @@
   },
   {
     "id": "PO-2505-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-04",
     "requested": 1461.89,
@@ -4370,7 +4370,7 @@
   },
   {
     "id": "PO-2505-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-04",
     "requested": 62.79,
@@ -4414,7 +4414,7 @@
   },
   {
     "id": "PO-2505-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-04",
     "requested": 31.98,
@@ -4458,7 +4458,7 @@
   },
   {
     "id": "PO-2505-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-04",
     "requested": 28.8,
@@ -4502,7 +4502,7 @@
   },
   {
     "id": "PO-2504-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-03",
     "requested": 1194.92,
@@ -4546,7 +4546,7 @@
   },
   {
     "id": "PO-2504-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-03",
     "requested": 1095.85,
@@ -4590,7 +4590,7 @@
   },
   {
     "id": "PO-2504-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-03",
     "requested": 31.98,
@@ -4634,7 +4634,7 @@
   },
   {
     "id": "PO-2504-09",
-    "vendorId": "ORG-2009",
+    "academyId": "ORG-2009",
     "currency": "USD",
     "period": "2025-03",
     "requested": 46.67,
@@ -4678,7 +4678,7 @@
   },
   {
     "id": "PO-2503-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-02",
     "requested": 1498.44,
@@ -4722,7 +4722,7 @@
   },
   {
     "id": "PO-2503-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-02",
     "requested": 105.06,
@@ -4766,7 +4766,7 @@
   },
   {
     "id": "PO-2503-03",
-    "vendorId": "ORG-2003",
+    "academyId": "ORG-2003",
     "currency": "USD",
     "period": "2025-02",
     "requested": 102.83,
@@ -4810,7 +4810,7 @@
   },
   {
     "id": "PO-2502-01",
-    "vendorId": "ORG-2001",
+    "academyId": "ORG-2001",
     "currency": "GBP",
     "period": "2025-01",
     "requested": 350.7,
@@ -4854,7 +4854,7 @@
   },
   {
     "id": "PO-2502-02",
-    "vendorId": "ORG-2002",
+    "academyId": "ORG-2002",
     "currency": "USD",
     "period": "2025-01",
     "requested": 1177.89,

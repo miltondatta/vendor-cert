@@ -2,12 +2,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, SearchField, Select, Skeleton, Stepper, Tabs, TextInput, cx, focusRing } from '@/components/ui';
-import { CERTS, PRODUCTS, listedProducts, TAXONOMY, VENDORS, certOf, vendorOf, findPath, descendants, industryOfCert, categoryOfCert, fmtPrice, fmtDuration, certCountUnder, productCountUnder, countNodes, type Product } from '@/data/domain/marketplace';
-import { CategoryCard, CertificationCard, CheckoutSummary, ConfirmationPanel, Container, CouponInput, CartItem, DisclaimerNote, FilterSidebar, IndustryCard, MarketBreadcrumb, MarketSearch, PricingPanel, ProductCard, SampleBadge, SectionHead, SortDropdown, SpecList, Thumb, VendorCard, VendorHeader, emptyFilters, industryIcon, quoteFor, tr, useApp, type Coupon, type Filters, type PayStatus, type Route, type SortKey } from '@/features/marketplace/market/components';
+import { CERTS, PRODUCTS, listedProducts, TAXONOMY, ACADEMIES, certOf, academyOf, findPath, descendants, industryOfCert, categoryOfCert, fmtPrice, fmtDuration, certCountUnder, productCountUnder, countNodes, type Product } from '@/data/domain/marketplace';
+import { CategoryCard, CertificationCard, CheckoutSummary, ConfirmationPanel, Container, CouponInput, CartItem, DisclaimerNote, FilterSidebar, IndustryCard, MarketBreadcrumb, MarketSearch, PricingPanel, ProductCard, SampleBadge, SectionHead, SortDropdown, SpecList, Thumb, AcademyCard, AcademyHeader, emptyFilters, industryIcon, quoteFor, tr, useApp, type Coupon, type Filters, type PayStatus, type Route, type SortKey } from '@/features/marketplace/market/components';
 
 /* =============== PAGE 1 · HOMEPAGE =============== */
 export function HomePage() {
-  const { go, lang, startVendor, toast } = useApp();
+  const { go, lang, startAcademy, toast } = useApp();
   const featuredCerts = ['c-csa', 'c-rccn', 'c-sef', 'c-ppp'].map(certOf);
   const popular = listedProducts().filter((p) => p.availability === 'Available').sort((a, b) => b.popularity - a.popularity).slice(0, 4);
   const latest = listedProducts().sort((a, b) => b.added.localeCompare(a.added)).slice(0, 3);
@@ -68,7 +68,7 @@ export function HomePage() {
         <Container>
           <SectionHead title="How VCS works" />
           <ol className="grid gap-4 md:grid-cols-4">
-            {[['search', 'Explore', 'Browse preparation products by industry, certification or vendor.'], ['clipboard', 'Choose', 'Compare specifications, languages and prices, then pick a mock examination.'], ['clock', 'Practise', 'Sit a timed simulation that mirrors the official exam format.'], ['chart', 'Review & improve', 'Use your readiness report to target weak areas before exam day.']].map(([ic, h, b], i) => (
+            {[['search', 'Explore', 'Browse preparation products by industry, certification or Academy.'], ['clipboard', 'Choose', 'Compare specifications, languages and prices, then pick a mock examination.'], ['clock', 'Practise', 'Sit a timed simulation that mirrors the official exam format.'], ['chart', 'Review & improve', 'Use your readiness report to target weak areas before exam day.']].map(([ic, h, b], i) => (
               <li key={h} className="relative rounded-card border border-line bg-surface-2 p-5">
                 <span className="text-[12px] font-semibold tabular text-brand-dark">Step {i + 1}</span>
                 <div className="mt-2 flex items-center gap-3"><Thumb icon={ic as 'search'} size="sm" tone="solid" /><h3 className="text-h3 font-semibold">{h}</h3></div>
@@ -79,15 +79,15 @@ export function HomePage() {
         </Container>
       </section>
 
-      {/* Featured vendors + why */}
+      {/* Featured Academies + why */}
       <Container className="py-12 md:py-16">
-        <SectionHead title="Featured preparation providers" body="Organizations publishing practice content on VCS." action={<Button variant="link" rightIcon="arrow-right" onClick={() => go({ name: 'vendors' })}>All vendors</Button>} />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{VENDORS.slice(0, 3).map((v) => <VendorCard key={v.id} v={v} />)}</div>
+        <SectionHead title="Featured preparation providers" body="Organizations publishing practice content on VCS." action={<Button variant="link" rightIcon="arrow-right" onClick={() => go({ name: 'academies' })}>All Academies</Button>} />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{ACADEMIES.slice(0, 3).map((v) => <AcademyCard key={v.id} v={v} />)}</div>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-start">
           <div><h2 className="text-h2 font-semibold tracking-tight">Why practise with VCS</h2><p className="mt-2 text-[14px] text-ink-3">A neutral marketplace for many providers and many professions — with clear information before you buy.</p></div>
           <ul className="grid gap-4 sm:grid-cols-2">
-            {[['badge-check', 'Reviewed providers', 'Vendors are verified before they can publish.'], ['clock', 'Realistic simulations', 'Timed exams with section structure and navigation like the real thing.'], ['chart', 'Readiness reports', 'Domain-level results show where to focus next.'], ['globe', 'Multilingual', 'Content in English, Bengali, Arabic, French and Spanish where providers offer it.']].map(([ic, h, b]) => (
+            {[['badge-check', 'Reviewed providers', 'Academies are verified before they can publish.'], ['clock', 'Realistic simulations', 'Timed exams with section structure and navigation like the real thing.'], ['chart', 'Readiness reports', 'Domain-level results show where to focus next.'], ['globe', 'Multilingual', 'Content in English, Bengali, Arabic, French and Spanish where providers offer it.']].map(([ic, h, b]) => (
               <li key={h} className="flex gap-3"><Thumb icon={ic as 'chart'} size="sm" /><div><p className="text-[14px] font-semibold">{h}</p><p className="text-[13px] text-ink-3">{b}</p></div></li>
             ))}
           </ul>
@@ -107,7 +107,7 @@ export function HomePage() {
               {latest.map((p) => (
                 <li key={p.id}><button onClick={() => go({ name: 'product', id: p.id })} className={cx('flex w-full items-center gap-3 px-4 py-3 text-start hover:bg-surface-2 cursor-pointer', focusRing)}>
                   <Thumb icon={industryIcon(industryOfCert(certOf(p.certId)))} size="sm" />
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{p.title}</span><span className="text-[12px] text-ink-3">{vendorOf(p.vendorId).name} · added {new Date(p.added).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{p.title}</span><span className="text-[12px] text-ink-3">{academyOf(p.academyId).name} · added {new Date(p.added).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span></span>
                   <span className="text-[14px] font-semibold tabular">{fmtPrice(p.price)}</span>
                 </button></li>
               ))}
@@ -116,11 +116,11 @@ export function HomePage() {
         </Container>
       </section>
 
-      {/* Vendor CTA + FAQ */}
+      {/* Academy CTA + FAQ */}
       <Container className="py-12 md:py-16">
         <div className="flex flex-col gap-6 rounded-card bg-nav p-8 text-nav-text md:flex-row md:items-center md:justify-between md:p-10">
           <div className="max-w-xl"><p className="text-[12px] font-semibold uppercase tracking-wider text-nav-muted">For training providers</p><h2 className="mt-2 text-h1 font-semibold">Publish your practice examinations on VCS</h2><p className="mt-2 text-[14px] text-nav-muted">Reach candidates across industries and regions, or run your own white-label portal.</p></div>
-          <div className="flex flex-wrap gap-3"><Button size="lg" className="bg-surface !text-brand-dark hover:bg-brand-50" onClick={() => (startVendor ? startVendor() : toast({ tone: 'info', title: 'Vendor registration', body: 'Designed in Milestone 3.' }))}>Become a vendor</Button><Button size="lg" variant="ghost" className="!text-nav-text hover:bg-white/10">Learn more</Button></div>
+          <div className="flex flex-wrap gap-3"><Button size="lg" className="bg-surface !text-brand-dark hover:bg-brand-50" onClick={() => (startAcademy ? startAcademy() : toast({ tone: 'info', title: 'Academy registration', body: 'Designed in Milestone 3.' }))}>Register your Academy</Button><Button size="lg" variant="ghost" className="!text-nav-text hover:bg-white/10">Learn more</Button></div>
         </div>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
@@ -249,38 +249,38 @@ export function sortProducts(list: Product[], s: SortKey) {
   return l;
 }
 const matches = (p: Product, f: Filters, q: string, skip?: keyof Filters) => {
-  const c = certOf(p.certId), ind = industryOfCert(c), path = findPath(c.categoryId)!.map((n) => n.id), v = vendorOf(p.vendorId);
+  const c = certOf(p.certId), ind = industryOfCert(c), path = findPath(c.categoryId)!.map((n) => n.id), v = academyOf(p.academyId);
   const ql = q.trim().toLowerCase();
   return (!ql || [p.title, c.name, c.code, v.name, ind.name, categoryOfCert(c).name].join(' ').toLowerCase().includes(ql))
     && (skip === 'industries' || !f.industries.length || f.industries.includes(ind.id))
     && (skip === 'categories' || !f.categories.length || f.categories.some((x) => path.includes(x)))
     && (skip === 'certs' || !f.certs.length || f.certs.includes(c.id))
-    && (skip === 'vendors' || !f.vendors.length || f.vendors.includes(v.id))
+    && (skip === 'academies' || !f.academies.length || f.academies.includes(v.id))
     && (skip === 'price' || (p.price >= f.price[0] && p.price <= f.price[1]))
     && (skip === 'langs' || !f.langs.length || f.langs.some((l) => p.languages.includes(l)))
     && (skip === 'types' || !f.types.length || f.types.includes(p.type))
     && (skip === 'difficulty' || !f.difficulty.length || f.difficulty.includes(p.difficulty))
     && (skip === 'availability' || f.availability === 'all' || p.availability === f.availability);
 };
-export function SearchPage({ q: q0 = '', industry, type, vendor }: { q?: string; industry?: string; type?: string; vendor?: string }) {
+export function SearchPage({ q: q0 = '', industry, type, academy }: { q?: string; industry?: string; type?: string; academy?: string }) {
   const [q, setQ] = useState(q0);
-  const [f, setF] = useState<Filters>({ ...emptyFilters, industries: industry ? [industry] : [], types: type ? [type] : [], vendors: vendor ? [vendor] : [] });
+  const [f, setF] = useState<Filters>({ ...emptyFilters, industries: industry ? [industry] : [], types: type ? [type] : [], academies: academy ? [academy] : [] });
   const [sort, setSort] = useState<SortKey>('relevance');
   const [shown, setShown] = useState(6);
   const [drawer, setDrawer] = useState(false);
   const [loading, setLoading] = useState(false);
-  useEffect(() => { setQ(q0); setF({ ...emptyFilters, industries: industry ? [industry] : [], types: type ? [type] : [], vendors: vendor ? [vendor] : [] }); }, [q0, industry, type, vendor]);
+  useEffect(() => { setQ(q0); setF({ ...emptyFilters, industries: industry ? [industry] : [], types: type ? [type] : [], academies: academy ? [academy] : [] }); }, [q0, industry, type, academy]);
   useEffect(() => { setLoading(true); setShown(6); const t = setTimeout(() => setLoading(false), 350); return () => clearTimeout(t); }, [q, f, sort]);
   const results = useMemo(() => sortProducts(listedProducts().filter((p) => matches(p, f, q)), sort), [f, q, sort]);
   const counts = (key: keyof Filters, value: string) => listedProducts().filter((p) => matches(p, f, q, key)).filter((p) => {
     const c = certOf(p.certId);
-    return key === 'industries' ? industryOfCert(c).id === value : key === 'categories' ? findPath(c.categoryId)!.some((n) => n.id === value) : key === 'certs' ? c.id === value : key === 'vendors' ? p.vendorId === value : key === 'langs' ? p.languages.includes(value) : key === 'types' ? p.type === value : key === 'difficulty' ? p.difficulty === value : false;
+    return key === 'industries' ? industryOfCert(c).id === value : key === 'categories' ? findPath(c.categoryId)!.some((n) => n.id === value) : key === 'certs' ? c.id === value : key === 'academies' ? p.academyId === value : key === 'langs' ? p.languages.includes(value) : key === 'types' ? p.type === value : key === 'difficulty' ? p.difficulty === value : false;
   }).length;
   const chips: { label: string; clear: () => void }[] = [
     ...f.industries.map((i) => ({ label: TAXONOMY.find((t) => t.id === i)!.name, clear: () => setF({ ...f, industries: f.industries.filter((x) => x !== i) }) })),
     ...f.categories.map((i) => ({ label: findPath(i)!.at(-1)!.name, clear: () => setF({ ...f, categories: f.categories.filter((x) => x !== i) }) })),
     ...f.certs.map((i) => ({ label: certOf(i).code, clear: () => setF({ ...f, certs: f.certs.filter((x) => x !== i) }) })),
-    ...f.vendors.map((i) => ({ label: vendorOf(i).name, clear: () => setF({ ...f, vendors: f.vendors.filter((x) => x !== i) }) })),
+    ...f.academies.map((i) => ({ label: academyOf(i).name, clear: () => setF({ ...f, academies: f.academies.filter((x) => x !== i) }) })),
     ...f.langs.map((i) => ({ label: i, clear: () => setF({ ...f, langs: f.langs.filter((x) => x !== i) }) })),
     ...f.types.map((i) => ({ label: i, clear: () => setF({ ...f, types: f.types.filter((x) => x !== i) }) })),
     ...f.difficulty.map((i) => ({ label: i, clear: () => setF({ ...f, difficulty: f.difficulty.filter((x) => x !== i) }) })),
@@ -324,25 +324,25 @@ export function SearchPage({ q: q0 = '', industry, type, vendor }: { q?: string;
   );
 }
 
-/* =============== VENDOR DIRECTORY (header link) =============== */
-export function VendorsPage() {
+/* =============== ACADEMY DIRECTORY (header link) =============== */
+export function AcademiesPage() {
   const [q, setQ] = useState('');
-  const list = VENDORS.filter((v) => (v.name + v.tagline).toLowerCase().includes(q.toLowerCase()));
+  const list = ACADEMIES.filter((v) => (v.name + v.tagline).toLowerCase().includes(q.toLowerCase()));
   return (
     <Container className="py-8">
-      <MarketBreadcrumb items={[{ label: 'Home', route: { name: 'home' } }, { label: 'Vendors' }]} />
-      <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"><div><h1 className="text-h1 font-semibold tracking-tight md:text-[28px]">Preparation providers</h1><p className="mt-1 text-[14px] text-ink-2">Compare vendors by industry focus, languages and published products.</p></div><SearchField value={q} onChange={setQ} placeholder="Search vendors" className="md:w-72" /></div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{list.map((v) => <VendorCard key={v.id} v={v} />)}</div>
-      {!list.length && <EmptyState icon="store" title="No vendors found" />}
+      <MarketBreadcrumb items={[{ label: 'Home', route: { name: 'home' } }, { label: 'Academies' }]} />
+      <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"><div><h1 className="text-h1 font-semibold tracking-tight md:text-[28px]">Preparation providers</h1><p className="mt-1 text-[14px] text-ink-2">Compare Academies by industry focus, languages and published products.</p></div><SearchField value={q} onChange={setQ} placeholder="Search Academies" className="md:w-72" /></div>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{list.map((v) => <AcademyCard key={v.id} v={v} />)}</div>
+      {!list.length && <EmptyState icon="store" title="No Academies found" />}
     </Container>
   );
 }
 
-/* =============== PAGE 5 · VENDOR PROFILE =============== */
-export function VendorPage({ id }: { id: string }) {
+/* =============== PAGE 5 · ACADEMY PROFILE =============== */
+export function AcademyPage({ id }: { id: string }) {
   const { go, toast } = useApp();
-  const v = vendorOf(id);
-  const prods = listedProducts().filter((p) => p.vendorId === v.id);
+  const v = academyOf(id);
+  const prods = listedProducts().filter((p) => p.academyId === v.id);
   const certs = [...new Set(prods.map((p) => p.certId))].map(certOf);
   const cats = [...new Set(certs.map((c) => categoryOfCert(c).name))];
   const [tab, setTab] = useState('products');
@@ -351,8 +351,8 @@ export function VendorPage({ id }: { id: string }) {
   const [msg, setMsg] = useState({ topic: null as string | null, text: '', touched: false });
   return (
     <Container className="py-8">
-      <MarketBreadcrumb items={[{ label: 'Home', route: { name: 'home' } }, { label: 'Vendors', route: { name: 'vendors' } }, { label: v.name }]} />
-      <div className="mt-4"><VendorHeader v={v} /></div>
+      <MarketBreadcrumb items={[{ label: 'Home', route: { name: 'home' } }, { label: 'Academies', route: { name: 'academies' } }, { label: v.name }]} />
+      <div className="mt-4"><AcademyHeader v={v} /></div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           <Tabs value={tab} onChange={setTab} tabs={[{ value: 'products', label: 'Products', count: prods.length }, { value: 'certs', label: 'Certifications', count: certs.length }, { value: 'about', label: 'About' }]} />
@@ -384,7 +384,7 @@ export function VendorPage({ id }: { id: string }) {
           </div>
           <div className="rounded-card border border-line bg-surface p-5 shadow-card">
             <h2 className="text-h3 font-semibold">Questions about content?</h2>
-            <p className="mt-1 text-[13px] text-ink-3">Messages go through VCS support and are forwarded to the vendor. Contact details are not shared.</p>
+            <p className="mt-1 text-[13px] text-ink-3">Messages go through VCS support and are forwarded to the Academy. Contact details are not shared.</p>
             <Button variant="outline" className="mt-3 w-full" leftIcon="message" onClick={() => setContact(true)}>Send a message</Button>
           </div>
         </aside>
@@ -394,7 +394,7 @@ export function VendorPage({ id }: { id: string }) {
         <div className="flex flex-col gap-4">
           <Field label="Topic" required error={msg.touched && !msg.topic ? 'Choose a topic' : undefined}><Select value={msg.topic} onChange={(t) => setMsg({ ...msg, topic: t })} invalid={msg.touched && !msg.topic} options={[{ value: 'content', label: 'Question about product content' }, { value: 'error', label: 'Report a content error' }, { value: 'group', label: 'Group or corporate purchase' }]} placeholder="Choose a topic" /></Field>
           <Field label="Message" required error={msg.touched && msg.text.trim().length < 10 ? 'Write at least 10 characters' : undefined}><textarea value={msg.text} onChange={(e) => setMsg({ ...msg, text: e.target.value })} rows={4} className={cx('w-full rounded-control border px-3 py-2 text-[14px] focus:outline-none focus:ring-2', msg.touched && msg.text.trim().length < 10 ? 'border-error focus:ring-error/25' : 'border-line focus:border-brand focus:ring-brand-accent/25')} /></Field>
-          <Alert tone="info" title="Sign-in required in production">The live marketplace asks visitors to sign in before messaging vendors.</Alert>
+          <Alert tone="info" title="Sign-in required in production">The live marketplace asks visitors to sign in before messaging Academies.</Alert>
         </div>
       </Modal>
     </Container>
@@ -405,7 +405,7 @@ export function VendorPage({ id }: { id: string }) {
 export function ProductPage({ id }: { id: string }) {
   const { go, add, cart } = useApp();
   const p = PRODUCTS.find((x) => x.id === id) ?? PRODUCTS[0];
-  const c = certOf(p.certId), v = vendorOf(p.vendorId), path = findPath(c.categoryId)!;
+  const c = certOf(p.certId), v = academyOf(p.academyId), path = findPath(c.categoryId)!;
   const related = listedProducts().filter((x) => x.id !== p.id && (x.certId === p.certId || industryOfCert(certOf(x.certId)).id === path[0].id)).slice(0, 3);
   const inCart = cart.some((l) => l.productId === p.id);
   const soon = p.availability === 'Coming soon';
@@ -423,7 +423,7 @@ export function ProductPage({ id }: { id: string }) {
                 <div className="flex flex-wrap gap-1.5"><Badge tone="brand">{p.type}</Badge><Badge tone={soon ? 'warning' : 'success'} dot>{p.availability}</Badge><Badge tone="neutral">{p.difficulty}</Badge></div>
                 <h1 className="mt-2 text-h1 font-semibold tracking-tight md:text-[28px] md:leading-9">{p.title}</h1>
                 <p className="mt-1 text-[14px] text-ink-2">Prepares for <b className="font-medium text-ink">{c.name}</b> ({c.code}) · {path.map((n) => n.name).join(' › ')}</p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-2">by <button onClick={() => go({ name: 'vendor', id: v.id })} className={cx('inline-flex items-center gap-1 font-semibold text-brand-dark hover:underline cursor-pointer rounded', focusRing)}>{v.name}{v.verified && <Icon name="badge-check" size={15} />}</button>
+                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-2">by <button onClick={() => go({ name: 'academy', id: v.id })} className={cx('inline-flex items-center gap-1 font-semibold text-brand-dark hover:underline cursor-pointer rounded', focusRing)}>{v.name}{v.verified && <Icon name="badge-check" size={15} />}</button>
                   {p.rating && <span className="inline-flex items-center gap-1"><Icon name="star" size={14} className="text-warning" fill="currentColor" /><b className="tabular">{p.rating.avg}</b><span className="text-ink-3">({p.rating.count} reviews)</span><SampleBadge /></span>}</p>
               </div>
             </header>
@@ -460,9 +460,9 @@ export function ProductPage({ id }: { id: string }) {
               </div>
             </section>
 
-            {/* vendor */}
+            {/* Academy */}
             <section className="rounded-card border border-line bg-surface p-5">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center"><div className="flex flex-1 items-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-control border border-line font-bold text-brand-dark">{v.initials}</span><div><p className="text-[12px] text-ink-3">Provided by</p><p className="flex items-center gap-1.5 text-[15px] font-semibold">{v.name}{v.verified && <Badge tone="success" dot>Verified</Badge>}</p><p className="text-[13px] text-ink-3">{v.tagline}</p></div></div><Button variant="outline" onClick={() => go({ name: 'vendor', id: v.id })}>View vendor</Button></div>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center"><div className="flex flex-1 items-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-control border border-line font-bold text-brand-dark">{v.initials}</span><div><p className="text-[12px] text-ink-3">Provided by</p><p className="flex items-center gap-1.5 text-[15px] font-semibold">{v.name}{v.verified && <Badge tone="success" dot>Verified</Badge>}</p><p className="text-[13px] text-ink-3">{v.tagline}</p></div></div><Button variant="outline" onClick={() => go({ name: 'academy', id: v.id })}>View Academy</Button></div>
             </section>
 
             {/* reviews */}
@@ -548,7 +548,7 @@ export function CartPage() {
             <section className="rounded-card border border-line bg-surface p-5 shadow-card">
               <div className="mb-4 flex items-center justify-between"><h2 className="text-h3 font-semibold">{count} item{count === 1 ? '' : 's'}</h2><Button variant="link" size="sm" onClick={() => go({ name: 'search' })}>Continue browsing</Button></div>
               <ul className="divide-y divide-line">{cart.map((l) => <CartItem key={l.productId} line={l} onRemove={() => { remove(l.productId); toast({ tone: 'info', title: 'Removed from cart' }); }} onQty={(n) => setQty(l.productId, n)} />)}</ul>
-              <p className="mt-4 text-[12px] text-ink-3">Multiple licenses let you assign attempts to colleagues later. Products from different vendors are paid in one checkout.</p>
+              <p className="mt-4 text-[12px] text-ink-3">Multiple licenses let you assign attempts to colleagues later. Products from different Academies are paid in one checkout.</p>
             </section>
           )}
           {step === 'details' && resumed && session && <Alert tone="success" title={`Signed in as ${session.name}`}>Your cart was kept. Prices, coupon and availability are re-checked by the server before payment can continue.</Alert>}
@@ -637,7 +637,7 @@ export function ConfirmationPage({ status }: { status: PayStatus }) {
 }
 
 
-/* =============== Unknown vendor or checkout status typed into the address bar =============== */
+/* =============== Unknown Academy or checkout status typed into the address bar =============== */
 export function MarketNotFound({ title, body, label, to }: { title: string; body: string; label: string; to: Route }) {
   const { go } = useApp();
   return (

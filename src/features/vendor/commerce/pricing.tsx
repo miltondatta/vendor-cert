@@ -115,7 +115,7 @@ export function PricingStep({ p }: { p: Product }) {
             {lp.was != null && d.showCompare && <p className="text-[14px] text-ink-3 line-through tabular">{money(lp.was, d.currency)}</p>}
             <p className="mt-1 text-[12px] text-ink-3">{d.free ? 'Free with a VCS account.' : d.tax === 'inclusive' ? 'Includes applicable tax.' : 'Plus applicable tax at checkout.'} Promotion codes are applied by candidates at checkout.</p>
           </Panel>
-          <Panel title="Platform commission"><p className="text-[13px] text-ink-2">Set by VCS. The rule that currently applies to {org.name.replace(/\.$/, '')}:</p><p className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-[13px] font-medium">{commissionRef(org.id, p.industry, p.type)}</p><p className="mt-2 text-[12px] text-ink-3">Commission and vendor earnings are calculated per sale by Finance (Milestone 6). This screen doesn’t calculate or change them.</p></Panel>
+          <Panel title="Platform commission"><p className="text-[13px] text-ink-2">Set by VCS. The rule that currently applies to {org.name.replace(/\.$/, '')}:</p><p className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-[13px] font-medium">{commissionRef(org.id, p.industry, p.type)}</p><p className="mt-2 text-[12px] text-ink-3">Commission and Academy earnings are calculated per sale by Finance (Milestone 6). This screen doesn’t calculate or change them.</p></Panel>
           {everPublished && <SimNote>Changing the price creates a pricing-history entry. Historical purchases keep the price that was paid.</SimNote>}
         </aside>
       </div>
@@ -336,7 +336,7 @@ export function PromotionPerformance({ id }: { id?: string }) {
   return (
     <div>
       <PageHead back={{ label: 'Promotions', onClick: () => go({ page: 'mk', view: 'promotions' }) }} title={x.name} meta={<><PromoBadge p={x} /><SampleTag label="Demonstration data" /></>} description={`${x.code ? `Code ${x.code}` : 'Automatic discount'} · ${x.type === 'percent' ? `${x.value}%` : money(x.value, cur)} off · ${fmtD(x.start)} – ${fmtD(x.end)}`} />
-      <Alert tone="warning" title="Demonstration data — not real sales">These figures are illustrative samples to show how promotion reporting will look. They aren’t actual candidate purchases. Vendor earnings would come from Finance (Milestone 6) commission rules.</Alert>
+      <Alert tone="warning" title="Demonstration data — not real sales">These figures are illustrative samples to show how promotion reporting will look. They aren’t actual candidate purchases. Academy earnings would come from Finance (Milestone 6) commission rules.</Alert>
       {!p ? <div className="mt-4"><EmptyState icon="chart" title={s === 'Scheduled' ? `Starts ${fmtD(x.start)}` : 'No activity yet'} body="Performance appears here once the promotion has run. Nothing is shown for promotions that haven’t started." /></div> : <>
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <KpiTile label="Promotion views" value={p.views} icon="eye" tone="info" hint="Sample" />
@@ -344,7 +344,7 @@ export function PromotionPerformance({ id }: { id?: string }) {
           <KpiTile label="Purchases attributed" value={p.purchases} icon="cart" tone="success" hint="Sample" />
           <KpiTile label="Discount value" value={money(p.discount, cur)} icon="percent" tone="warning" hint="Sample" />
           <KpiTile label="Gross sales" value={money(p.gross, cur)} icon="trending-up" tone="brand" hint="Sample" />
-          <KpiTile label="Vendor earnings" value={money(p.earnings, cur)} icon="wallet" tone="success" hint="Sample · per M6 rules" />
+          <KpiTile label="Academy earnings" value={money(p.earnings, cur)} icon="wallet" tone="success" hint="Sample · per M6 rules" />
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <ChartCard title="Conversion funnel" subtitle="Demonstration data" table={{ head: ['Stage', 'Count'], rows: [['Promotion views', p.views], ['Product visits', p.visits], ['Purchases', p.purchases]] }}><HBarList items={[{ k: 'Promotion views', v: p.views }, { k: 'Product visits', v: p.visits }, { k: 'Purchases attributed', v: p.purchases }]} color={SERIES[0]} /></ChartCard>

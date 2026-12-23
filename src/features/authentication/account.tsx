@@ -141,13 +141,13 @@ export function OrgsPage() {
     toast({ tone: 'success', title: `You joined ${inv.org}`, body: `Added to your existing account as ${inv.role}.` });
   };
   const doDecline = async () => { const id = decline!; setDecline(null); setInvBusy({ id, a: 'decline' }); await wait(700); setInvBusy(null); const inv = invites.find((i) => i.id === id)!; setInvites(invites.filter((i) => i.id !== id)); toast({ tone: 'info', title: 'Invitation declined', body: `${inv.inviter} will be notified.` }); };
-  const vendor = memberships.filter((m) => m.kind === 'vendor'), corp = memberships.filter((m) => m.kind === 'corporate');
+  const academy = memberships.filter((m) => m.kind === 'academy'), corp = memberships.filter((m) => m.kind === 'corporate');
   const personalActive = workspace?.kind === 'personal';
   const group = (title: string, icon: IconName, list: Membership[], emptyT: string, emptyB: string, cta: string) => (
     <section className="mt-8">
       <h2 className="mb-3 flex items-center gap-2 text-h3 font-semibold"><Icon name={icon} size={18} className="text-ink-3" />{title}<span className="text-[13px] font-normal text-ink-3 tabular">{list.length}</span></h2>
-      {list.length ? <div className="flex flex-col gap-3">{list.map((m) => <OrgCard key={m.id} m={m} active={workspace?.kind === 'org' && workspace.m.id === m.id} busy={busy === m.id} pendingAction={m.id === 'm-applicant' ? { label: 'View application', onClick: () => go({ name: 'vendor-status' }) } : undefined} onEnter={() => (workspace?.kind === 'org' && workspace.m.id === m.id ? go({ name: 'handoff' }) : enter(m.id, { kind: 'org', m }, m))} />)}</div>
-        : <div className="flex flex-col gap-3 rounded-card border border-dashed border-line-strong bg-surface p-5 sm:flex-row sm:items-center"><div className="flex-1"><p className="text-[14px] font-medium">{emptyT}</p><p className="text-[13px] text-ink-3">{emptyB}</p></div><Button variant="outline" size="sm" onClick={() => (cta === 'Become a Vendor' ? go({ name: 'vendor-apply' }) : toast({ tone: 'info', title: cta, body: 'Corporate registration is designed in a later milestone.' }))}>{cta}</Button></div>}
+      {list.length ? <div className="flex flex-col gap-3">{list.map((m) => <OrgCard key={m.id} m={m} active={workspace?.kind === 'org' && workspace.m.id === m.id} busy={busy === m.id} pendingAction={m.id === 'm-applicant' ? { label: 'View application', onClick: () => go({ name: 'academy-status' }) } : undefined} onEnter={() => (workspace?.kind === 'org' && workspace.m.id === m.id ? go({ name: 'handoff' }) : enter(m.id, { kind: 'org', m }, m))} />)}</div>
+        : <div className="flex flex-col gap-3 rounded-card border border-dashed border-line-strong bg-surface p-5 sm:flex-row sm:items-center"><div className="flex-1"><p className="text-[14px] font-medium">{emptyT}</p><p className="text-[13px] text-ink-3">{emptyB}</p></div><Button variant="outline" size="sm" onClick={() => (cta === 'Register your Academy' ? go({ name: 'academy-apply' }) : toast({ tone: 'info', title: cta, body: 'Corporate registration is designed in a later milestone.' }))}>{cta}</Button></div>}
     </section>
   );
   return (
@@ -172,12 +172,12 @@ export function OrgsPage() {
           <Button size="sm" variant={personalActive ? 'outline' : 'primary'} loading={busy === 'personal'} className="min-w-[132px]" onClick={() => (personalActive ? go({ name: 'handoff' }) : enter('personal', { kind: 'personal' }))}>{personalActive ? 'Open' : busy === 'personal' ? 'Checking access' : 'Enter workspace'}</Button>
         </article>
       </section>
-      {group('Vendor organizations', 'store', vendor, 'You’re not part of a vendor organization', 'Training providers publish practice examinations on VCS. Applications are reviewed before any vendor access is granted.', 'Become a Vendor')}
+      {group('Academies', 'store', academy, 'You’re not part of an Academy', 'Training providers publish practice examinations on VCS. Applications are reviewed before any Academy access is granted.', 'Register your Academy')}
       {group('Corporate organizations', 'building', corp, 'You’re not part of a corporate organization', 'Companies use VCS to prepare teams for certification.', 'Register your organization')}
-      {(vendor.length > 0 || corp.length > 0) && (
+      {(academy.length > 0 || corp.length > 0) && (
         <section className="mt-8 grid gap-3 md:grid-cols-2">
-          {([['store', 'Publish practice examinations', 'Register another training organization. Applications are reviewed by VCS.', 'Become a Vendor'], ['building', 'Prepare your team', 'Register a corporate organization, where available in your region.', 'Register an organization']] as [IconName, string, string, string][]).map(([ic, h, b, c]) => (
-            <div key={h} className="flex gap-3 rounded-card border border-line bg-surface p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-surface-2 text-ink-2"><Icon name={ic} size={20} /></span><div className="flex-1"><p className="text-[14px] font-semibold">{h}</p><p className="text-[13px] text-ink-3">{b}</p><Button variant="link" size="sm" className="mt-1 !px-0" onClick={() => (c === 'Become a Vendor' ? go({ name: 'vendor-apply' }) : toast({ tone: 'info', title: c, body: 'Designed in a later milestone.' }))}>{c}</Button></div></div>
+          {([['store', 'Publish practice examinations', 'Register another training organization. Applications are reviewed by VCS.', 'Register your Academy'], ['building', 'Prepare your team', 'Register a corporate organization, where available in your region.', 'Register an organization']] as [IconName, string, string, string][]).map(([ic, h, b, c]) => (
+            <div key={h} className="flex gap-3 rounded-card border border-line bg-surface p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-surface-2 text-ink-2"><Icon name={ic} size={20} /></span><div className="flex-1"><p className="text-[14px] font-semibold">{h}</p><p className="text-[13px] text-ink-3">{b}</p><Button variant="link" size="sm" className="mt-1 !px-0" onClick={() => (c === 'Register your Academy' ? go({ name: 'academy-apply' }) : toast({ tone: 'info', title: c, body: 'Designed in a later milestone.' }))}>{c}</Button></div></div>
           ))}
         </section>
       )}
@@ -206,7 +206,7 @@ export function InvitePage() {
   const header = (
     <div className="mb-5 flex items-center gap-4 rounded-card border border-line bg-surface p-4 shadow-card">
       <OrgLogo initials={inv.initials} tone={inv.tone} size={56} />
-      <div className="min-w-0"><p className="text-[12px] font-medium uppercase tracking-wider text-ink-3">{inv.kind === 'vendor' ? 'Vendor organization' : 'Corporate organization'}</p><p className="text-[18px] font-semibold leading-6">{inv.org}</p><p className="text-[13px] text-ink-3">Invited by {inv.inviter} · {maskEmail(inv.inviterEmail)}</p></div>
+      <div className="min-w-0"><p className="text-[12px] font-medium uppercase tracking-wider text-ink-3">{inv.kind === 'academy' ? 'Academy' : 'Corporate organization'}</p><p className="text-[18px] font-semibold leading-6">{inv.org}</p><p className="text-[13px] text-ink-3">Invited by {inv.inviter} · {maskEmail(inv.inviterEmail)}</p></div>
     </div>
   );
   const dead = (icon: IconName, title: string, body: string, actions: ReactNode) => <>{header}<AuthHeading icon={icon} tone="warning" title={title} body={body} /><div className="flex flex-col gap-2">{actions}</div></>;
@@ -377,7 +377,7 @@ export function PrefsPage({ tab: tab0 }: { tab?: string }) {
         footer={<><Button variant="outline" onClick={() => setMfaOff(false)}>Keep it on</Button><Button variant="destructive" onClick={() => { setMfaOn(false); setMfaOff(false); toast({ tone: 'warning', title: 'Two-step verification turned off' }); }}>Turn off</Button></>} />
       <Modal open={closeOpen} onClose={() => { setCloseOpen(false); setCloseTxt(''); }} tone="error" icon="alert" title="Request account closure?" description="This is a request — your account stays active for 30 days, and you can cancel during that time."
         footer={<><Button variant="outline" onClick={() => { setCloseOpen(false); setCloseTxt(''); }}>Keep my account</Button><Button variant="destructive" disabled={closeTxt !== 'CLOSE'} onClick={() => { setCloseOpen(false); setCloseTxt(''); setClosing(true); toast({ tone: 'warning', title: 'Closure requested', body: 'We emailed you a confirmation.' }); }}>Request closure</Button></>}>
-        <ul className="mb-4 space-y-1.5 text-[13px] text-ink-2"><li className="flex gap-2"><Icon name="x" size={15} className="mt-0.5 text-error" />You’ll leave all vendor and corporate organizations</li><li className="flex gap-2"><Icon name="x" size={15} className="mt-0.5 text-error" />Access to purchased practice examinations ends</li><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success" />Receipts are kept as required by law</li></ul>
+        <ul className="mb-4 space-y-1.5 text-[13px] text-ink-2"><li className="flex gap-2"><Icon name="x" size={15} className="mt-0.5 text-error" />You’ll leave all Academy and corporate organizations</li><li className="flex gap-2"><Icon name="x" size={15} className="mt-0.5 text-error" />Access to purchased practice examinations ends</li><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success" />Receipts are kept as required by law</li></ul>
         <Field label='Type "CLOSE" to confirm' htmlFor="cl-txt"><TextInput id="cl-txt" value={closeTxt} onChange={(e) => setCloseTxt(e.target.value)} autoComplete="off" /></Field>
       </Modal>
     </AccountShell>
@@ -427,10 +427,10 @@ export function StatesPage({ kind }: { kind: StateKind }) {
 
 /* =============== WORKSPACE HANDOFF (destination placeholder — portals are later milestones) =============== */
 export function HandoffPage() {
-  const { workspace, go, persona, memberships, vendorApp } = useAuth();
-  const noVendor = !memberships.some((m) => m.kind === 'vendor');
+  const { workspace, go, persona, memberships, academyApp } = useAuth();
+  const noAcademy = !memberships.some((m) => m.kind === 'academy');
   const w = workspace ?? { kind: 'personal' as const };
-  const portal = w.kind === 'personal' ? 'Candidate portal' : w.kind === 'admin' ? 'Platform administration' : w.m.kind === 'vendor' ? 'Vendor portal' : 'Corporate portal';
+  const portal = w.kind === 'personal' ? 'Candidate portal' : w.kind === 'admin' ? 'Platform administration' : w.m.kind === 'academy' ? 'Academy portal' : 'Corporate portal';
   const role = w.kind === 'personal' ? 'Candidate' : w.kind === 'admin' ? 'Platform administrator' : w.m.role;
   return (
     <AccountShell>
@@ -442,11 +442,11 @@ export function HandoffPage() {
           <div className="mt-3 flex flex-wrap justify-center gap-2"><Badge tone="success" dot>Access confirmed by server</Badge><Badge tone="neutral">Role: {role}</Badge></div>
           <p className="mx-auto mt-5 max-w-sm rounded-control border border-dashed border-line-strong bg-surface-2 px-4 py-3 text-[13px] text-ink-2">The {portal.toLowerCase()} is designed in a later milestone. This screen marks where the sign-in flow hands over.</p>
           <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">{(persona === 'multi' || w.kind !== 'personal') && <Button variant="outline" leftIcon="layers" onClick={() => go({ name: 'orgs' })}>Switch workspace</Button>}<Button variant="outline" leftIcon="settings" onClick={() => go({ name: 'prefs' })}>Account preferences</Button><Button leftIcon="store" onClick={() => go({ name: 'home' })}>Marketplace</Button></div>
-          {w.kind === 'personal' && noVendor && vendorApp.status === 'none' && (
-            <div className="mt-6 flex flex-col items-start gap-3 rounded-card border border-line bg-surface-2 p-4 text-start sm:flex-row sm:items-center"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-nav text-nav-text"><Icon name="store" size={20} /></span><div className="flex-1"><p className="text-[14px] font-semibold">Are you a training provider?</p><p className="text-[13px] text-ink-3">Your account isn’t part of a vendor organization yet. Register one and submit it for review.</p></div><Button size="sm" variant="outline" onClick={() => go({ name: 'vendor-apply' })}>Become a Vendor</Button></div>
+          {w.kind === 'personal' && noAcademy && academyApp.status === 'none' && (
+            <div className="mt-6 flex flex-col items-start gap-3 rounded-card border border-line bg-surface-2 p-4 text-start sm:flex-row sm:items-center"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-nav text-nav-text"><Icon name="store" size={20} /></span><div className="flex-1"><p className="text-[14px] font-semibold">Are you a training provider?</p><p className="text-[13px] text-ink-3">Your account isn’t part of an Academy yet. Register one and submit it for review.</p></div><Button size="sm" variant="outline" onClick={() => go({ name: 'academy-apply' })}>Register your Academy</Button></div>
           )}
-          {w.kind === 'personal' && vendorApp.status === 'pending' && (
-            <div className="mt-6 flex items-center gap-3 rounded-card border border-warning/40 bg-warning-50 p-4 text-start"><Icon name="clock" size={20} className="shrink-0 text-warning-700" /><p className="flex-1 text-[13px] text-warning-700">Your vendor application is under review. Vendor tools unlock after approval.</p><Button size="sm" variant="outline" onClick={() => go({ name: 'vendor-status' })}>View status</Button></div>
+          {w.kind === 'personal' && academyApp.status === 'pending' && (
+            <div className="mt-6 flex items-center gap-3 rounded-card border border-warning/40 bg-warning-50 p-4 text-start"><Icon name="clock" size={20} className="shrink-0 text-warning-700" /><p className="flex-1 text-[13px] text-warning-700">Your Academy application is under review. Academy tools unlock after approval.</p><Button size="sm" variant="outline" onClick={() => go({ name: 'academy-status' })}>View status</Button></div>
           )}
         </div>
       </div>
@@ -475,7 +475,7 @@ export function OnboardedPage() {
         </section>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <button onClick={() => go({ name: 'mfa', mode: 'setup' })} className={cx('flex items-start gap-3 rounded-card border border-line bg-surface p-4 text-start hover:border-line-strong cursor-pointer', focusRing)}><Icon name="shield" size={20} className="mt-0.5 text-brand" /><span><span className="block text-[14px] font-semibold">Protect your account</span><span className="text-[13px] text-ink-3">Turn on two-step verification (optional)</span></span></button>
-          <button onClick={() => go({ name: 'vendor-apply' })} className={cx('flex items-start gap-3 rounded-card border border-line bg-surface p-4 text-start hover:border-line-strong cursor-pointer', focusRing)}><Icon name="store" size={20} className="mt-0.5 text-brand" /><span><span className="block text-[14px] font-semibold">Training provider?</span><span className="text-[13px] text-ink-3">Register an organization with this same account</span></span></button>
+          <button onClick={() => go({ name: 'academy-apply' })} className={cx('flex items-start gap-3 rounded-card border border-line bg-surface p-4 text-start hover:border-line-strong cursor-pointer', focusRing)}><Icon name="store" size={20} className="mt-0.5 text-brand" /><span><span className="block text-[14px] font-semibold">Training provider?</span><span className="text-[13px] text-ink-3">Register an organization with this same account</span></span></button>
         </div>
       </div>
     </AccountShell>

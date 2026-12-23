@@ -3,7 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Breadcrumb, Button, Checkbox, IconButton, Menu, RadioGroup, TextInput, cx, focusRing, useClickOutside, type MenuItem } from '@/components/ui';
 import { BrandMark, LANGS, type Lang } from '@/layouts/AppShell';
-import { CERTS, PRODUCTS, listedProducts, TAXONOMY, VENDORS, ALL_LANGS, certOf, vendorOf, categoryOfCert, industryOfCert, fmtPrice, fmtDuration, productCountUnder, certCountUnder, countNodes, type Cert, type Product, type TaxNode, type Vendor } from '@/data/domain/marketplace';
+import { CERTS, PRODUCTS, listedProducts, TAXONOMY, ACADEMIES, ALL_LANGS, certOf, academyOf, categoryOfCert, industryOfCert, fmtPrice, fmtDuration, productCountUnder, certCountUnder, countNodes, type Cert, type Product, type TaxNode, type Academy } from '@/data/domain/marketplace';
 import { quoteFor, type Coupon, type Quote } from './pricing';
 export { quoteFor };
 export type { Coupon, Quote };
@@ -11,8 +11,8 @@ export type { Coupon, Quote };
 /* ---------------- Routing / app context ---------------- */
 export type Route =
   | { name: 'home' } | { name: 'industries' } | { name: 'category'; id: string }
-  | { name: 'search'; q?: string; industry?: string; type?: string; vendor?: string }
-  | { name: 'vendors' } | { name: 'vendor'; id: string } | { name: 'product'; id: string }
+  | { name: 'search'; q?: string; industry?: string; type?: string; academy?: string }
+  | { name: 'academies' } | { name: 'academy'; id: string } | { name: 'product'; id: string }
   | { name: 'cart'; step?: 'details'; resumed?: boolean } | { name: 'confirmation'; status: PayStatus };
 export type PayStatus = 'processing' | 'confirmed' | 'failed' | 'cancelled' | 'pending';
 export type CartLine = { productId: string; qty: number };
@@ -28,8 +28,8 @@ export type Ctx = {
   session?: { name: string; email: string } | null;
   requestAuth?: (mode: 'login' | 'register', returnTo: Route, reason?: 'checkout' | 'signin') => void;
   accountMenu?: MenuItem[];
-  /** Opens the vendor registration journey (M3). */
-  startVendor?: () => void;
+  /** Opens the Academy registration journey (M3). */
+  startAcademy?: () => void;
 };
 export const AppCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useApp = () => useContext(AppCtx);
@@ -39,10 +39,10 @@ const T: Record<string, Record<Lang, string>> = {
   industries: { en: 'Browse industries', bn: 'শিল্পক্ষেত্র', ar: 'تصفح القطاعات', fr: 'Secteurs', es: 'Industrias' },
   certs: { en: 'Explore certifications', bn: 'সার্টিফিকেশন', ar: 'استكشف الشهادات', fr: 'Certifications', es: 'Certificaciones' },
   mocks: { en: 'Mock exams', bn: 'মক পরীক্ষা', ar: 'اختبارات تجريبية', fr: 'Examens blancs', es: 'Exámenes de práctica' },
-  vendors: { en: 'Vendors', bn: 'প্রদানকারী', ar: 'المزوّدون', fr: 'Fournisseurs', es: 'Proveedores' },
+  academies: { en: 'Academies', bn: 'একাডেমি', ar: 'الأكاديميات', fr: 'Académies', es: 'Academias' },
   login: { en: 'Sign in', bn: 'সাইন ইন', ar: 'تسجيل الدخول', fr: 'Se connecter', es: 'Iniciar sesión' },
   signup: { en: 'Sign up', bn: 'সাইন আপ', ar: 'إنشاء حساب', fr: 'S’inscrire', es: 'Registrarse' },
-  search: { en: 'Search certifications, mock exams or vendors', bn: 'সার্টিফিকেশন, মক পরীক্ষা বা প্রদানকারী খুঁজুন', ar: 'ابحث عن الشهادات أو الاختبارات أو المزوّدين', fr: 'Rechercher certifications, examens blancs, fournisseurs', es: 'Buscar certificaciones, exámenes o proveedores' },
+  search: { en: 'Search certifications, mock exams or Academies', bn: 'সার্টিফিকেশন, মক পরীক্ষা বা একাডেমি খুঁজুন', ar: 'ابحث عن الشهادات أو الاختبارات أو الأكاديميات', fr: 'Rechercher certifications, examens blancs, académies', es: 'Buscar certificaciones, exámenes o academias' },
   searchBtn: { en: 'Search', bn: 'খুঁজুন', ar: 'بحث', fr: 'Rechercher', es: 'Buscar' },
   heroTitle: { en: 'Prepare with Confidence. Practice with Purpose.', bn: 'আত্মবিশ্বাসের সাথে প্রস্তুতি নিন। উদ্দেশ্য নিয়ে অনুশীলন করুন।', ar: 'استعد بثقة. تدرّب بهدف.', fr: 'Préparez-vous en confiance. Pratiquez avec méthode.', es: 'Prepárese con confianza. Practique con propósito.' },
   heroBody: { en: 'Discover professional certification practice examinations and prepare for your next career milestone with industry-focused assessments.', bn: 'পেশাদার সার্টিফিকেশন অনুশীলন পরীক্ষা খুঁজুন এবং শিল্পভিত্তিক মূল্যায়নের মাধ্যমে আপনার পরবর্তী ক্যারিয়ার লক্ষ্যের জন্য প্রস্তুতি নিন।', ar: 'اكتشف اختبارات تدريبية للشهادات المهنية واستعد لمحطتك المهنية التالية من خلال تقييمات متخصصة حسب القطاع.', fr: 'Découvrez des examens d’entraînement aux certifications professionnelles et préparez votre prochaine étape de carrière avec des évaluations sectorielles.', es: 'Descubra exámenes de práctica para certificaciones profesionales y prepare su próximo hito profesional con evaluaciones por industria.' },
@@ -68,12 +68,12 @@ export function Thumb({ icon, size = 'md', tone = 'brand' }: { icon: IconName; s
   const s = { sm: 'h-9 w-9', md: 'h-11 w-11', lg: 'h-16 w-16' }[size];
   return <span className={cx('flex shrink-0 items-center justify-center rounded-card', s, tone === 'solid' ? 'bg-brand-dark text-white' : 'bg-brand-50 text-brand-dark ring-1 ring-inset ring-brand-100')}><Icon name={icon} size={size === 'lg' ? 28 : size === 'sm' ? 17 : 21} /></span>;
 }
-export function VendorLogo({ v, size = 40 }: { v: Vendor; size?: number }) {
+export function AcademyLogo({ v, size = 40 }: { v: Academy; size?: number }) {
   return <span style={{ width: size, height: size, fontSize: size * 0.34 }} className="flex shrink-0 items-center justify-center rounded-control border border-line bg-surface font-bold text-brand-dark shadow-card">{v.initials}</span>;
 }
 export const industryIcon = (n: TaxNode): IconName => n.icon ?? 'folder';
 export const DisclaimerNote = ({ compact }: { compact?: boolean }) => (
-  <p className={cx('flex items-start gap-2 text-ink-3', compact ? 'text-[12px]' : 'text-[13px]')}><Icon name="info" size={compact ? 13 : 15} className="mt-0.5 shrink-0" />Independent practice examination. VCS and its vendors do not issue official certifications and do not guarantee results in any official examination.</p>
+  <p className={cx('flex items-start gap-2 text-ink-3', compact ? 'text-[12px]' : 'text-[13px]')}><Icon name="info" size={compact ? 13 : 15} className="mt-0.5 shrink-0" />Independent practice examination. VCS and its Academies do not issue official certifications and do not guarantee results in any official examination.</p>
 );
 
 /* ---------------- 1. Marketplace header ---------------- */
@@ -88,7 +88,7 @@ export function MarketHeader() {
     { label: tr('industries', lang), r: { name: 'industries' }, on: route.name === 'industries' || route.name === 'category' },
     { label: tr('certs', lang), r: { name: 'search' }, on: route.name === 'search' && !('type' in route && route.type) },
     { label: tr('mocks', lang), r: { name: 'search', type: 'Mock examination' }, on: route.name === 'search' && 'type' in route && !!route.type },
-    { label: tr('vendors', lang), r: { name: 'vendors' }, on: route.name === 'vendors' || route.name === 'vendor' },
+    { label: tr('academies', lang), r: { name: 'academies' }, on: route.name === 'academies' || route.name === 'academy' },
   ];
   return (
     <>
@@ -160,7 +160,7 @@ export function MarketSearch({ size = 'lg', initial = '', autoFocus }: { size?: 
   const ref = useClickOutside<HTMLFormElement>(open, () => setOpen(false));
   const ql = q.trim().toLowerCase();
   const certHits = ql ? CERTS.filter((c) => (c.name + c.code).toLowerCase().includes(ql)).slice(0, 4) : [];
-  const vendHits = ql ? VENDORS.filter((v) => v.name.toLowerCase().includes(ql)).slice(0, 2) : [];
+  const vendHits = ql ? ACADEMIES.filter((v) => v.name.toLowerCase().includes(ql)).slice(0, 2) : [];
   const indHits = ql ? TAXONOMY.filter((n) => n.name.toLowerCase().includes(ql)).slice(0, 2) : [];
   const has = certHits.length + vendHits.length + indHits.length > 0;
   const big = size === 'lg';
@@ -177,7 +177,7 @@ export function MarketSearch({ size = 'lg', initial = '', autoFocus }: { size?: 
         <div className="absolute inset-x-0 top-full z-30 mt-1.5 rounded-card border border-line bg-surface p-1.5 text-start shadow-pop">
           {indHits.map((n) => <SuggestRow key={n.id} icon={industryIcon(n)} label={n.name} meta="Industry" onClick={() => go({ name: 'category', id: n.id })} />)}
           {certHits.map((c) => <SuggestRow key={c.id} icon="award" label={c.name} meta={`${c.code} · ${industryOfCert(c).name}`} onClick={() => go({ name: 'search', q: c.name })} />)}
-          {vendHits.map((v) => <SuggestRow key={v.id} icon="store" label={v.name} meta="Vendor" onClick={() => go({ name: 'vendor', id: v.id })} />)}
+          {vendHits.map((v) => <SuggestRow key={v.id} icon="store" label={v.name} meta="Academy" onClick={() => go({ name: 'academy', id: v.id })} />)}
           <button type="submit" className={cx('mt-1 flex w-full items-center gap-2 rounded-md border-t border-line px-3 py-2 text-[13px] font-medium text-brand-dark hover:bg-brand-50 cursor-pointer', focusRing)}><Icon name="search" size={14} />See all results for “{q}”</button>
         </div>
       )}
@@ -227,12 +227,12 @@ export function CertificationCard({ c }: { c: Cert }) {
   const { go } = useApp();
   const ind = industryOfCert(c), cat = categoryOfCert(c);
   const prods = listedProducts().filter((p) => p.certId === c.id);
-  const vendors = [...new Set(prods.map((p) => p.vendorId))].map(vendorOf);
+  const academies = [...new Set(prods.map((p) => p.academyId))].map(academyOf);
   return (
     <article className="flex h-full min-w-0 flex-col rounded-card border border-line bg-surface p-5 shadow-card transition-shadow hover:shadow-pop">
       <div className="flex items-start gap-3"><Thumb icon={industryIcon(ind)} /><div className="min-w-0 flex-1"><p className="text-[12px] font-medium text-brand-dark">{ind.name} · {cat.name}</p><h3 className="mt-0.5 text-[15px] font-semibold leading-snug text-ink">{c.name}</h3><p className="mt-0.5 font-mono text-[11px] text-ink-3">{c.code} · {c.level}</p></div></div>
       <p className="mt-3 text-[12px] text-ink-3">Awarding body: {c.body}</p>
-      <p className="text-[12px] text-ink-3">Preparation by: {vendors.map((v) => v.name).join(', ') || '—'}</p>
+      <p className="text-[12px] text-ink-3">Preparation by: {academies.map((v) => v.name).join(', ') || '—'}</p>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
         <Badge tone={prods.length ? 'brand' : 'neutral'}>{prods.length} preparation product{prods.length === 1 ? '' : 's'}</Badge>
         <Button variant="link" size="sm" rightIcon="arrow-right" onClick={() => go({ name: 'search', q: c.name })}>View details</Button>
@@ -241,16 +241,16 @@ export function CertificationCard({ c }: { c: Cert }) {
   );
 }
 
-/* ---------------- 6. Vendor card ---------------- */
-export function VendorCard({ v }: { v: Vendor }) {
+/* ---------------- 6. Academy card ---------------- */
+export function AcademyCard({ v }: { v: Academy }) {
   const { go } = useApp();
-  const n = listedProducts().filter((p) => p.vendorId === v.id && p.availability === 'Available').length;
+  const n = listedProducts().filter((p) => p.academyId === v.id && p.availability === 'Available').length;
   return (
     <article className="flex h-full min-w-0 flex-col rounded-card border border-line bg-surface p-5 shadow-card">
-      <div className="flex items-center gap-3"><VendorLogo v={v} size={44} /><div className="min-w-0"><h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink"><span className="truncate">{v.name}</span>{v.verified && <Icon name="badge-check" size={16} className="shrink-0 text-brand" aria-label="Verified vendor" />}</h3><p className="text-[12px] text-ink-3">{n} published product{n === 1 ? '' : 's'}</p></div></div>
+      <div className="flex items-center gap-3"><AcademyLogo v={v} size={44} /><div className="min-w-0"><h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink"><span className="truncate">{v.name}</span>{v.verified && <Icon name="badge-check" size={16} className="shrink-0 text-brand" aria-label="Verified Academy" />}</h3><p className="text-[12px] text-ink-3">{n} published product{n === 1 ? '' : 's'}</p></div></div>
       <p className="mt-3 text-[13px] text-ink-2">{v.tagline}</p>
       <ul className="mt-3 flex flex-wrap gap-1.5">{v.industries.map((i) => <li key={i}><Badge tone="neutral">{TAXONOMY.find((t) => t.id === i)?.name}</Badge></li>)}</ul>
-      <div className="mt-auto pt-4"><Button variant="outline" size="sm" className="w-full" onClick={() => go({ name: 'vendor', id: v.id })}>View vendor</Button></div>
+      <div className="mt-auto pt-4"><Button variant="outline" size="sm" className="w-full" onClick={() => go({ name: 'academy', id: v.id })}>View Academy</Button></div>
     </article>
   );
 }
@@ -258,7 +258,7 @@ export function VendorCard({ v }: { v: Vendor }) {
 /* ---------------- 7. Mock examination product card ---------------- */
 export function ProductCard({ p, layout = 'grid' }: { p: Product; layout?: 'grid' | 'row' }) {
   const { go, add, cart } = useApp();
-  const c = certOf(p.certId), v = vendorOf(p.vendorId), ind = industryOfCert(c);
+  const c = certOf(p.certId), v = academyOf(p.academyId), ind = industryOfCert(c);
   const inCart = cart.some((l) => l.productId === p.id);
   const soon = p.availability === 'Coming soon';
   const meta = (
@@ -281,7 +281,7 @@ export function ProductCard({ p, layout = 'grid' }: { p: Product; layout?: 'grid
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5"><Badge tone="brand">{p.type}</Badge><Badge tone="neutral">{p.difficulty}</Badge>{soon && <Badge tone="warning" dot>Coming soon</Badge>}</div>
         <button onClick={() => go({ name: 'product', id: p.id })} className={cx('mt-1.5 text-start text-[16px] font-semibold leading-snug text-ink hover:text-brand-dark cursor-pointer rounded', focusRing)}>{p.title}</button>
-        <p className="mt-0.5 text-[13px] text-ink-3">Prepares for {c.name} ({c.code}) · by <button onClick={() => go({ name: 'vendor', id: v.id })} className="font-medium text-ink-2 hover:text-brand-dark hover:underline cursor-pointer">{v.name}</button></p>
+        <p className="mt-0.5 text-[13px] text-ink-3">Prepares for {c.name} ({c.code}) · by <button onClick={() => go({ name: 'academy', id: v.id })} className="font-medium text-ink-2 hover:text-brand-dark hover:underline cursor-pointer">{v.name}</button></p>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">{meta}{rating}</div>
       </div>
       <div className="flex items-center justify-between gap-4 border-t border-line pt-3 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
@@ -332,10 +332,10 @@ export function PricingPanel({ p, sticky }: { p: Product; sticky?: boolean }) {
 }
 
 /* ---------------- 9. Filter sidebar ---------------- */
-export type Filters = { industries: string[]; categories: string[]; certs: string[]; vendors: string[]; price: [number, number]; langs: string[]; types: string[]; difficulty: string[]; availability: 'all' | 'Available' | 'Coming soon' };
-export const emptyFilters: Filters = { industries: [], categories: [], certs: [], vendors: [], price: [0, 100], langs: [], types: [], difficulty: [], availability: 'all' };
+export type Filters = { industries: string[]; categories: string[]; certs: string[]; academies: string[]; price: [number, number]; langs: string[]; types: string[]; difficulty: string[]; availability: 'all' | 'Available' | 'Coming soon' };
+export const emptyFilters: Filters = { industries: [], categories: [], certs: [], academies: [], price: [0, 100], langs: [], types: [], difficulty: [], availability: 'all' };
 export function FilterSidebar({ f, set, counts }: { f: Filters; set: (f: Filters) => void; counts: (key: keyof Filters, value: string) => number }) {
-  const toggle = (k: 'industries' | 'categories' | 'certs' | 'vendors' | 'langs' | 'types' | 'difficulty', v: string) => set({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] });
+  const toggle = (k: 'industries' | 'categories' | 'certs' | 'academies' | 'langs' | 'types' | 'difficulty', v: string) => set({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] });
   const cats = TAXONOMY.filter((t) => !f.industries.length || f.industries.includes(t.id)).flatMap((t) => t.children ?? []);
   const certs = CERTS.filter((c) => !f.industries.length || f.industries.includes(industryOfCert(c).id));
   return (
@@ -343,7 +343,7 @@ export function FilterSidebar({ f, set, counts }: { f: Filters; set: (f: Filters
       <FilterGroup title="Industry">{TAXONOMY.map((t) => <FCheck key={t.id} label={t.name} n={counts('industries', t.id)} on={f.industries.includes(t.id)} onChange={() => toggle('industries', t.id)} />)}</FilterGroup>
       <FilterGroup title="Category" collapsible initial={false}>{cats.map((c) => <FCheck key={c.id} label={c.name} n={counts('categories', c.id)} on={f.categories.includes(c.id)} onChange={() => toggle('categories', c.id)} />)}</FilterGroup>
       <FilterGroup title="Certification" collapsible initial={false}>{certs.map((c) => <FCheck key={c.id} label={c.name} n={counts('certs', c.id)} on={f.certs.includes(c.id)} onChange={() => toggle('certs', c.id)} />)}</FilterGroup>
-      <FilterGroup title="Vendor">{VENDORS.map((v) => <FCheck key={v.id} label={v.name} n={counts('vendors', v.id)} on={f.vendors.includes(v.id)} onChange={() => toggle('vendors', v.id)} />)}</FilterGroup>
+      <FilterGroup title="Academy">{ACADEMIES.map((v) => <FCheck key={v.id} label={v.name} n={counts('academies', v.id)} on={f.academies.includes(v.id)} onChange={() => toggle('academies', v.id)} />)}</FilterGroup>
       <FilterGroup title="Price (USD)">
         <div className="flex items-center gap-2">
           <TextInput aria-label="Minimum price" type="number" min={0} value={f.price[0]} onChange={(e) => set({ ...f, price: [Math.max(0, Number(e.target.value)), f.price[1]] })} />
@@ -399,17 +399,17 @@ export function SpecList({ items }: { items: { icon: IconName; label: string; va
   );
 }
 
-/* ---------------- 12. Vendor profile header ---------------- */
-export function VendorHeader({ v }: { v: Vendor }) {
+/* ---------------- 12. Academy profile header ---------------- */
+export function AcademyHeader({ v }: { v: Academy }) {
   const { toast } = useApp();
-  const n = listedProducts().filter((p) => p.vendorId === v.id && p.availability === 'Available').length;
+  const n = listedProducts().filter((p) => p.academyId === v.id && p.availability === 'Available').length;
   return (
     <section className="rounded-card border border-line bg-surface shadow-card">
       <div className="h-20 rounded-t-card bg-nav sm:h-24" aria-hidden="true" />
       <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:px-6">
-        <div className="-mt-10 rounded-card bg-surface p-1.5 shadow-pop w-fit"><VendorLogo v={v} size={72} /></div>
+        <div className="-mt-10 rounded-card bg-surface p-1.5 shadow-pop w-fit"><AcademyLogo v={v} size={72} /></div>
         <div className="min-w-0 flex-1 sm:pb-1">
-          <h1 className="flex flex-wrap items-center gap-2 text-h1 font-semibold tracking-tight text-ink">{v.name}{v.verified ? <Badge tone="success" dot>Verified vendor</Badge> : <Badge tone="neutral">Verification pending</Badge>}</h1>
+          <h1 className="flex flex-wrap items-center gap-2 text-h1 font-semibold tracking-tight text-ink">{v.name}{v.verified ? <Badge tone="success" dot>Verified Academy</Badge> : <Badge tone="neutral">Verification pending</Badge>}</h1>
           <p className="mt-1 text-[14px] text-ink-2">{v.tagline}</p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-3">
             <span className="flex items-center gap-1"><Icon name="clipboard" size={14} /><b className="font-semibold text-ink tabular">{n}</b> published products</span>
@@ -417,7 +417,7 @@ export function VendorHeader({ v }: { v: Vendor }) {
             {v.website && <a href="#" onClick={(e) => e.preventDefault()} className="flex items-center gap-1 font-medium text-brand-dark hover:underline"><Icon name="external" size={14} />{v.website}</a>}
           </div>
         </div>
-        <div className="flex gap-2 sm:pb-1"><Button variant="outline" leftIcon="mail" onClick={() => toast({ tone: 'info', title: 'Contact form', body: 'Messages are relayed through VCS support; vendor emails are never shown.' })}>Contact vendor</Button></div>
+        <div className="flex gap-2 sm:pb-1"><Button variant="outline" leftIcon="mail" onClick={() => toast({ tone: 'info', title: 'Contact form', body: 'Messages are relayed through VCS support; Academy emails are never shown.' })}>Contact Academy</Button></div>
       </div>
     </section>
   );
@@ -464,7 +464,7 @@ export function CouponInput({ value, onApply, eligible }: { value: Coupon; onApp
 /* ---------------- 15. Cart item ---------------- */
 export function CartItem({ line, onRemove, onQty }: { line: { productId: string; qty: number }; onRemove: () => void; onQty: (q: number) => void }) {
   const { go } = useApp();
-  const p = PRODUCTS.find((x) => x.id === line.productId)!; const v = vendorOf(p.vendorId); const c = certOf(p.certId);
+  const p = PRODUCTS.find((x) => x.id === line.productId)!; const v = academyOf(p.academyId); const c = certOf(p.certId);
   return (
     <li className="flex gap-4 py-4 first:pt-0 last:pb-0">
       <Thumb icon={industryIcon(industryOfCert(c))} />
@@ -538,7 +538,7 @@ export function ConfirmationPanel({ status, lines, amount, order, onRetry, onSta
         <p className="mb-2 text-[13px] font-semibold">Products</p>
         <ul className="divide-y divide-line">
           {lines.map((l) => { const p = PRODUCTS.find((x) => x.id === l.productId)!; return (
-            <li key={l.productId} className="flex items-center justify-between gap-3 py-2.5 text-[14px]"><span className="min-w-0"><span className="block truncate font-medium">{p.title}</span><span className="text-[12px] text-ink-3">{vendorOf(p.vendorId).name} · {l.qty} license{l.qty > 1 ? 's' : ''} · {p.accessDays}-day access{status === 'confirmed' ? ' · expires 18 Mar 2027' : ''}</span></span><span className="tabular">{fmtPrice(p.price * l.qty)}</span></li>
+            <li key={l.productId} className="flex items-center justify-between gap-3 py-2.5 text-[14px]"><span className="min-w-0"><span className="block truncate font-medium">{p.title}</span><span className="text-[12px] text-ink-3">{academyOf(p.academyId).name} · {l.qty} license{l.qty > 1 ? 's' : ''} · {p.accessDays}-day access{status === 'confirmed' ? ' · expires 18 Mar 2027' : ''}</span></span><span className="tabular">{fmtPrice(p.price * l.qty)}</span></li>
           ); })}
         </ul>
         <dl className="mt-2 space-y-1 border-t border-line pt-3 text-[13px]">
@@ -560,12 +560,12 @@ export function ConfirmationPanel({ status, lines, amount, order, onRetry, onSta
 
 /* ---------------- 18. Marketplace footer ---------------- */
 export function MarketFooter() {
-  const { go, toast, startVendor } = useApp();
+  const { go, toast, startAcademy } = useApp();
   const soon = (what: string) => toast({ tone: 'info', title: what, body: 'Static content page — outside this milestone.' });
   const cols: { h: string; links: [string, () => void][] }[] = [
-    { h: 'Marketplace', links: [['Browse industries', () => go({ name: 'industries' })], ['Explore certifications', () => go({ name: 'search' })], ['Mock exams', () => go({ name: 'search', type: 'Mock examination' })], ['Vendors', () => go({ name: 'vendors' })]] },
+    { h: 'Marketplace', links: [['Browse industries', () => go({ name: 'industries' })], ['Explore certifications', () => go({ name: 'search' })], ['Mock exams', () => go({ name: 'search', type: 'Mock examination' })], ['Academies', () => go({ name: 'academies' })]] },
     { h: 'Company', links: [['About VCS', () => soon('About')], ['Contact', () => soon('Contact')], ['Help & support', () => soon('Help & support')]] },
-    { h: 'For vendors', links: [['Vendor registration', () => (startVendor ? startVendor() : soon('Vendor registration'))], ['Publishing guidelines', () => soon('Publishing guidelines')]] },
+    { h: 'For Academies', links: [['Academy registration', () => (startAcademy ? startAcademy() : soon('Academy registration'))], ['Publishing guidelines', () => soon('Publishing guidelines')]] },
     { h: 'Legal', links: [['Privacy Policy', () => soon('Privacy Policy')], ['Terms of Service', () => soon('Terms of Service')], ['Refund policy', () => soon('Refund policy')]] },
   ];
   return (

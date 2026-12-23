@@ -1,8 +1,8 @@
 [
   {
     "id": "PL-VS",
-    "name": "Vendor Starter",
-    "audience": "Vendor",
+    "name": "Academy Starter",
+    "audience": "Academy",
     "desc": "List products on the marketplace with standard commission.",
     "price": 0,
     "cycle": "Monthly",
@@ -18,9 +18,9 @@
   },
   {
     "id": "PL-VP",
-    "name": "Vendor Professional",
-    "audience": "Vendor",
-    "desc": "For established vendors with larger catalogues.",
+    "name": "Academy Professional",
+    "audience": "Academy",
+    "desc": "For established Academies with larger catalogues.",
     "price": 149,
     "cycle": "Monthly",
     "features": [
@@ -36,8 +36,8 @@
   },
   {
     "id": "PL-VE",
-    "name": "Vendor Enterprise",
-    "audience": "Vendor",
+    "name": "Academy Enterprise",
+    "audience": "Academy",
     "desc": "Unlimited catalogue with a dedicated partner manager.",
     "price": 4900,
     "cycle": "Annual",

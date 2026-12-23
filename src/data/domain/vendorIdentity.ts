@@ -1,4 +1,4 @@
-/* VCS · Milestone 7 · Vendor Portal — illustrative sample data.
+/* VCS · Milestone 7 · Academy Portal — illustrative sample data.
    People, memberships and organizations continue the Milestone 3/4/5 records (USR-/ORG- ids, Brightpath application VAP-SAMPLE-1042).
    A user has ONE global identity (USR-…) and a separate membership (MBR-…) with its own role and status in each organization.
    In production the backend decides every permission; the UI never enforces access. */
@@ -28,7 +28,7 @@ export const ORGS0: OrgProfile[] = dataset('vendor/organization/orgs');
 export const VERIFICATIONS: Record<string, Verification> = dataset('vendor/organization/verifications');
 
 /* ---------------- taxonomy (Milestone 5, Platform Admin maintained) ---------------- */
-/** The live taxonomy for the vendor screens. Starts from the sample data; services/bridge.ts syncTaxonomy() keeps it
+/** The live taxonomy for the Academy screens. Starts from the sample data; services/bridge.ts syncTaxonomy() keeps it
     equal to what Platform Admin saved (a separate array, so the admin sample data TAX0 is never modified). */
 export const TAX: TaxItem[] = [...TAX0];
 export const taxName = (id: string | null) => (id ? TAX.find((t) => t.id === id)?.name ?? id : '—');

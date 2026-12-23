@@ -1,5 +1,5 @@
 /* VCS · M7 · Roles & permissions (screens 14–21): roles dashboard, role list, role details, create/edit custom role, permission matrix, role assignment, role change history.
-   Organization roles only. Platform Admin capabilities are shown as locked and can never be granted by a vendor organization. */
+   Organization roles only. Platform Admin capabilities are shown as locked and can never be granted by an Academy. */
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Modal, SearchField, Select, Skeleton, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';

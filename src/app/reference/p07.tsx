@@ -179,7 +179,7 @@ export const GeneratedComponent = () => {
           <div className="flex flex-col gap-3"><p className="text-[13px] font-medium">Options</p><Checkbox checked onChange={() => {}} label="Include archived" /><Checkbox checked={false} onChange={() => {}} label="Only items I own" /></div>
         </div>
       </Drawer>
-      <Drawer open={drawer === 'details'} onClose={() => setDrawer(null)} title="Amara Okafor" description="Vendor Admin · Northwind Certification Co."
+      <Drawer open={drawer === 'details'} onClose={() => setDrawer(null)} title="Amara Okafor" description="Academy Admin · Northwind Certification Co."
         footer={<><Button variant="outline" onClick={() => setDrawer(null)}>Close</Button><Button leftIcon="edit">Edit member</Button></>}>
         <div className="space-y-5">
           <div className="flex flex-wrap gap-2"><Badge tone="success" dot>Active</Badge><Badge tone="brand">2FA enabled</Badge></div>

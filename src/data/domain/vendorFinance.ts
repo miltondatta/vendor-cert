@@ -1,13 +1,13 @@
-/* VCS · M11 · Vendor Finance & Analytics — data layer.
+/* VCS · M11 · Academy Finance & Analytics — data layer.
    Every financial figure is derived from the Milestone 6 platform ledger (TXNS, REFUNDS0, PAYOUTS0, ADJUSTMENTS), filtered to the
-   signed-in organization, so vendor views reconcile with Platform Admin. Sample data only — no payment, refund or payout is real.
-   Settlement view: each transaction is converted once, at the exchange rate recorded on the transaction, into the vendor's
+   signed-in organization, so Academy views reconcile with Platform Admin. Sample data only — no payment, refund or payout is real.
+   Settlement view: each transaction is converted once, at the exchange rate recorded on the transaction, into the Academy's
    settlement currency (Northwind: GBP). Original-currency views never mix currencies. */
 /* Milestone 3: sample records are loaded from src/data/seed/vendor/finance/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
 import type { Cust, Dispute, ExamPerf, FAct, Gran, Range, VPayout, VStatus } from '@/types/vendorFinance';
 export type * from '@/types/vendorFinance';
-import { ADJUSTMENTS, FIN_VENDORS, IN_FLIGHT, PAYOUTS0, REFUNDS0, RULES0, TXNS, addDays, isCaptured, productById, settlementOf, type CommissionRule, type Cur, type PayoutMethod, type ProductType, type Refund, type Txn } from '@/data/domain/platformFinance';
+import { ADJUSTMENTS, FIN_ACADEMIES, IN_FLIGHT, PAYOUTS0, REFUNDS0, RULES0, TXNS, addDays, isCaptured, productById, settlementOf, type CommissionRule, type Cur, type PayoutMethod, type ProductType, type Refund, type Txn } from '@/data/domain/platformFinance';
 
 export const TODAY = '2026-12-18';
 export const NOW = '2026-12-18T11:40';
@@ -17,9 +17,9 @@ export const sum = (xs: number[]) => r2(xs.reduce((a, b) => a + b, 0));
 export const CURS: Cur[] = dataset('vendor/finance/curs');
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5);
 
-/* ---------------- vendor scope ---------------- */
-export const finVendorOf = (orgId: string) => FIN_VENDORS.find((v) => v.orgId === orgId);
-export const txnsOf = (orgId: string) => TXNS.filter((t) => t.vendorId === orgId);
+/* ---------------- Academy scope ---------------- */
+export const finAcademyOf = (orgId: string) => FIN_ACADEMIES.find((v) => v.orgId === orgId);
+export const txnsOf = (orgId: string) => TXNS.filter((t) => t.academyId === orgId);
 
 /* ---------------- products & exam references ---------------- */
 /** Milestone 10 product IDs for Milestone 6 ledger products, where the product still exists in the catalogue. */
@@ -52,7 +52,7 @@ export function sline(t: Txn) {
 export function oline(t: Txn) {
   const c = isCaptured(t);
   const eligible = c ? r2(t.gross - t.discount - t.refund - t.chargeback) : 0;
-  return { gross: c ? t.gross : 0, discount: c ? t.discount : 0, refund: c ? t.refund : 0, chargeback: c ? t.chargeback : 0, eligible, commission: c ? t.commission : 0, net: c ? t.vendorEarn : 0, tax: c ? t.tax : 0 };
+  return { gross: c ? t.gross : 0, discount: c ? t.discount : 0, refund: c ? t.refund : 0, chargeback: c ? t.chargeback : 0, eligible, commission: c ? t.commission : 0, net: c ? t.academyEarn : 0, tax: c ? t.tax : 0 };
 }
 export type Fig = ReturnType<typeof sline> & { orders: number; units: number; refunded: number; customers: number };
 export function figs(txs: Txn[], mode: 'settle' | Cur = 'settle'): Fig {
@@ -98,13 +98,13 @@ export function series(txs: Txn[], r: Range, g: Gran, f: (t: Txn) => number) {
 export const pct = (now: number, prev: number) => (prev === 0 ? (now === 0 ? 0 : null) : r2(((now - prev) / Math.abs(prev)) * 100));
 
 /* ---------------- commission ---------------- */
-export const rulesFor = (orgId: string, industry: string) => RULES0.filter((r) => r.scope === 'Global' || (r.scope === 'Industry' && r.industry === industry) || (r.scope === 'Vendor' && r.vendorId === orgId));
+export const rulesFor = (orgId: string, industry: string) => RULES0.filter((r) => r.scope === 'Global' || (r.scope === 'Industry' && r.industry === industry) || (r.scope === 'Academy' && r.academyId === orgId));
 export const ruleById = (id: string) => RULES0.find((r) => r.id === id) as CommissionRule;
 export const basisOf = (r: CommissionRule) => (r.type === 'Fixed' ? 'Fixed amount per unit sold, capped at the eligible sale amount' : r.type === 'Tiered' ? 'Percentage of eligible sales; rate depends on the unit price (USD equivalent)' : 'Percentage of eligible sales (gross − discounts − refunds − chargebacks)');
 export const ILLUSTRATION = dataset('vendor/finance/illustration');
 export const PAYOUT_MIN = 50;
 export const payoutFee = (m: PayoutMethod, amt: number) => (m.type === 'PayPal' ? Math.min(20, r2(amt * 0.02)) : Math.min(25, r2(amt * 0.005)));
-export const payoutsOf = (orgId: string): VPayout[] => PAYOUTS0.filter((p) => p.vendorId === orgId).map((p) => ({ ...p, history: [...p.history] }));
+export const payoutsOf = (orgId: string): VPayout[] => PAYOUTS0.filter((p) => p.academyId === orgId).map((p) => ({ ...p, history: [...p.history] }));
 export const PAYOUTS_ALL: VPayout[] = PAYOUTS0.map((p) => ({ ...p, history: [...p.history] }));
 export const shownStatus = (s: VStatus) => (s === 'Completed' ? 'Paid' : s);
 export const inFlight = (s: VStatus) => (IN_FLIGHT as string[]).includes(s);
@@ -112,11 +112,11 @@ export const DESTINATIONS: Record<string, { id: string; method: PayoutMethod; cu
 
 /** All-time balances in the settlement currency. Net earnings = available + pending (hold) + in payout + paid. */
 export function balances(orgId: string, payouts: VPayout[]) {
-  const v = finVendorOf(orgId); const txs = txnsOf(orgId);
+  const v = finAcademyOf(orgId); const txs = txnsOf(orgId);
   const net = sum(txs.map((t) => sline(t).net));
   const pending = sum(txs.filter((t) => settlementOf(t) === 'In hold period').map((t) => t.settleEarn));
-  const adj = sum(ADJUSTMENTS.filter((a) => a.vendorId === orgId).map((a) => a.amount));
-  const ps = payouts.filter((p) => p.vendorId === orgId);
+  const adj = sum(ADJUSTMENTS.filter((a) => a.academyId === orgId).map((a) => a.amount));
+  const ps = payouts.filter((p) => p.academyId === orgId);
   const paid = sum(ps.filter((p) => p.status === 'Completed').map((p) => p.payable));
   const inPayout = sum(ps.filter((p) => inFlight(p.status)).map((p) => p.payable));
   const available = r2(net - pending + adj - paid - inPayout);
@@ -133,7 +133,7 @@ export function disputesOf(orgId: string): Dispute[] {
   const won = txs.find((t) => t.month === '2026-10');
   const out: Dispute[] = [...lost];
   if (open) out.push({ id: 'DSP-1201', txnId: open.id, amount: r2(open.gross - open.discount), currency: open.currency, reason: 'Cardholder does not recognise the transaction', opened: '2026-12-15', due: '2026-12-24', status: 'Needs response',
-    events: [{ at: '2026-12-15T08:20', by: 'Payment provider', text: 'Dispute opened by the card issuer' }, { at: '2026-12-15T09:05', by: 'VCS Finance', text: 'Vendor asked for proof of access (exam sign-in and attempt records)' }] });
+    events: [{ at: '2026-12-15T08:20', by: 'Payment provider', text: 'Dispute opened by the card issuer' }, { at: '2026-12-15T09:05', by: 'VCS Finance', text: 'Academy asked for proof of access (exam sign-in and attempt records)' }] });
   if (won) out.push({ id: 'DSP-1174', txnId: won.id, amount: r2(won.gross - won.discount), currency: won.currency, reason: 'Product or service not received', opened: '2026-10-21', status: 'Won', resolution: 'Evidence of exam access accepted by the card issuer. No amount was deducted.',
     events: [{ at: '2026-10-21T10:00', by: 'Payment provider', text: 'Dispute opened by the card issuer' }, { at: '2026-10-23T14:30', by: 'Northwind (via VCS)', text: 'Access evidence submitted: account sign-ins and two completed attempts' }, { at: '2026-11-12T11:00', by: 'Payment provider', text: 'Resolved in favour of the merchant' }] });
   return out.sort((a, b) => (a.opened < b.opened ? 1 : -1));
@@ -154,9 +154,9 @@ export function activityOf(orgId: string, payouts: VPayout[]): FAct[] {
   txs.forEach((t) => { out.push({ id: `a-${t.id}`, at: t.at, kind: 'purchase', text: `${t.customer.type === 'Corporate' ? `${t.customer.name} bought ${t.qty} seats of` : 'Purchase of'} ${productById(t.productId).title}`, amount: r2(t.gross - t.discount), currency: t.currency, ref: t.id });
     out.push({ id: `c-${t.id}`, at: t.at, kind: 'commission', text: `Platform commission deducted (${t.rateText.split(' · ')[0]})`, amount: -t.commission, currency: t.currency, ref: t.id }); });
   refundsOf(orgId).filter((r) => r.status === 'Processed' || r.status === 'Requested').slice(0, 5).forEach((r) => out.push({ id: `r-${r.id}`, at: `${r.decided ?? r.requested}T12:00`, kind: 'refund', text: r.status === 'Processed' ? `Refund ${r.id} processed` : `Refund ${r.id} requested — awaiting VCS review`, amount: r.status === 'Processed' ? -r.amount : undefined, currency: r.currency, ref: r.id }));
-  payouts.filter((p) => p.vendorId === orgId).slice(0, 5).forEach((p) => { out.push({ id: `pq-${p.id}`, at: p.history[0].at, kind: 'payout-req', text: `Payout ${p.id} requested`, amount: p.requested, currency: p.currency, ref: p.id });
+  payouts.filter((p) => p.academyId === orgId).slice(0, 5).forEach((p) => { out.push({ id: `pq-${p.id}`, at: p.history[0].at, kind: 'payout-req', text: `Payout ${p.id} requested`, amount: p.requested, currency: p.currency, ref: p.id });
     const done = p.history.find((h) => h.status === 'Completed'); if (done) out.push({ id: `pp-${p.id}`, at: done.at, kind: 'payout-paid', text: `Payout ${p.id} paid (simulated settlement)`, amount: p.payable, currency: p.currency, ref: p.id }); });
-  ADJUSTMENTS.filter((a) => a.vendorId === orgId).forEach((a) => out.push({ id: a.id, at: a.at, kind: 'adjustment', text: `Adjustment ${a.id}: ${a.reason}`, amount: a.amount, currency: a.currency, ref: a.id }));
+  ADJUSTMENTS.filter((a) => a.academyId === orgId).forEach((a) => out.push({ id: a.id, at: a.at, kind: 'adjustment', text: `Adjustment ${a.id}: ${a.reason}`, amount: a.amount, currency: a.currency, ref: a.id }));
   disputesOf(orgId).forEach((d) => out.push({ id: d.id, at: `${d.opened}T09:00`, kind: 'dispute', text: `Dispute ${d.id} opened — ${d.status.toLowerCase()}`, ref: d.id }));
   return out.sort((a, b) => (a.at < b.at ? 1 : -1));
 }

@@ -1,7 +1,7 @@
 /* VCS · M10 · Marketplace & White-Label — sample data. Demonstration data only.
    Products are built from examinations that were published in Milestone 9 and pin an exact examination version.
    Prices, promotions, storefront, white-label and domain records are illustrative: nothing is sold, published, verified or provisioned.
-   Platform commission and vendor earnings are NOT defined here — they come from the Milestone 6 commission rules. */
+   Platform commission and Academy earnings are NOT defined here — they come from the Milestone 6 commission rules. */
 /* Milestone 3: sample records are loaded from src/data/seed/vendor/commerce/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
 import type { Brand, DEvent, Domain, Eligib, Faq, LStatus, Legal, MAct, PStatus, ProdType, Product, Promo, PromoStatus, SfKind, SfSection, Storefront, WhiteLabel, WlConfig, WlFeature } from '@/types/vendorCommerce';

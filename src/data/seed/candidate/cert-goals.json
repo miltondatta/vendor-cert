@@ -5,7 +5,7 @@
       "c-idp"
     ],
     "date": "2027-02-20",
-    "vendors": [
+    "academies": [
       "v-harbor",
       "v-lumen"
     ],
@@ -15,7 +15,7 @@
   "farah": {
     "certs": [],
     "date": "",
-    "vendors": [],
+    "academies": [],
     "priorities": "",
     "career": ""
   }

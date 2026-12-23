@@ -17,42 +17,42 @@
   },
   {
     "key": "v-owner",
-    "label": "Vendor Owner",
+    "label": "Academy Owner",
     "role": "Oliver Whitfield · Northwind",
     "person": "oliver",
-    "ws": "vendor",
+    "ws": "academy",
     "group": "Main personas"
   },
   {
     "key": "v-exam",
-    "label": "Vendor Exam Manager",
+    "label": "Academy Exam Manager",
     "role": "Amara Okafor · Northwind",
     "person": "amara",
-    "ws": "vendor",
+    "ws": "academy",
     "group": "Main personas"
   },
   {
     "key": "v-author",
-    "label": "Vendor Question Author",
+    "label": "Academy Question Author",
     "role": "Lucía Romero · Content Lead",
     "person": "lucia",
-    "ws": "vendor",
+    "ws": "academy",
     "group": "Main personas"
   },
   {
     "key": "v-review",
-    "label": "Vendor Reviewer",
+    "label": "Academy Reviewer",
     "role": "Daniel Mensah · Question Reviewer",
     "person": "daniel",
-    "ws": "vendor",
+    "ws": "academy",
     "group": "Main personas"
   },
   {
     "key": "v-finance",
-    "label": "Vendor Finance Manager",
+    "label": "Academy Finance Manager",
     "role": "Elena Petrova · Northwind",
     "person": "elena",
-    "ws": "vendor",
+    "ws": "academy",
     "group": "Main personas"
   },
   {
@@ -97,18 +97,18 @@
   },
   {
     "key": "v-admin",
-    "label": "Vendor Admin",
+    "label": "Academy Admin",
     "role": "Sophie Laurent · Northwind",
     "person": "sophie",
-    "ws": "vendor",
+    "ws": "academy",
     "group": "More personas"
   },
   {
     "key": "v-analyst",
-    "label": "Vendor Analyst",
+    "label": "Academy Analyst",
     "role": "Tomasz Nowak · Northwind",
     "person": "tomasz",
-    "ws": "vendor",
+    "ws": "academy",
     "group": "More personas"
   },
   {

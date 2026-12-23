@@ -1,4 +1,4 @@
-/* Page 2 · Desktop Application Shell — reusable across Admin, Vendor, Candidate, Corporate portals */
+/* Page 2 · Desktop Application Shell — reusable across Admin, Academy, Candidate, Corporate portals */
 import { Icon } from '@/components/icons';
 import { Badge, Button, Menu, PageHeader, cx } from '@/components/ui';
 import { AppShell, PORTALS, findNav, t, useShellState } from '@/layouts/AppShell';
@@ -12,7 +12,7 @@ function Placeholder({ label, h = 'h-32', className }: { label: string; h?: stri
 }
 
 export const GeneratedComponent = () => {
-  const s = useShellState({ portal: 'vendor' });
+  const s = useShellState({ portal: 'academy' });
   const nav = findNav(s.portal, s.active);
   const title = nav?.item.id === 'dashboard' ? t('dashboard', s.lang) : nav?.item.label ?? '';
   return (

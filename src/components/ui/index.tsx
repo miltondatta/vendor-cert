@@ -340,7 +340,7 @@ export function Toggle({ checked, onChange, label, description, disabled, size =
 type UploadFile = { name: string; size: number; progress: number; error?: string };
 export function FileUpload({ accept = '.pdf,.png,.jpg,.csv', maxMb = 10, disabled }: { accept?: string; maxMb?: number; disabled?: boolean }) {
   const [files, setFiles] = useState<UploadFile[]>([
-    { name: 'vendor-logo-primary.png', size: 248000, progress: 100 },
+    { name: 'academy-logo-primary.png', size: 248000, progress: 100 },
     { name: 'certification-blueprint-v3.pdf', size: 1620000, progress: 64 },
   ]);
   const [drag, setDrag] = useState(false);

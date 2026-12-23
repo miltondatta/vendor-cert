@@ -1,12 +1,12 @@
 /* VCS · cross-workspace synchronisation (Milestone 5). Connects the approved modules; all data stays in the browser.
    The business workflows themselves live in src/services/workflows; this file runs the synchronisation steps the
-   unified app calls before a workspace opens, and the vendor-listing → marketplace catalogue link:
+   unified app calls before a workspace opens, and the Academy-listing → marketplace catalogue link:
    - a confirmed public-marketplace order creates the order, exam entitlements and platform transactions
      (workflows/purchases.ts; no duplicate access is sold);
    - every candidate entitlement gets an exam profile for the exam environment (workflows/examProfiles.ts);
    - corporate assignments for Farah appear in her Candidate workspace, and her attempts flow back to corporate monitoring;
-   - products a vendor publishes appear in the public marketplace and in the finance catalogue;
-   - vendor applications and product listings go to Platform Admin review and the decisions come back (workflows/reviews.ts). */
+   - products an Academy publishes appear in the public marketplace and in the finance catalogue;
+   - Academy applications and product listings go to Platform Admin review and the decisions come back (workflows/reviews.ts). */
 import type { CartLine } from '@/features/marketplace/market/components';
 import { CERTS, PRODUCTS, TAXONOMY, findPath, type Product as MProduct, type TaxNode } from '@/data/domain/marketplace';
 import { examProductId } from '@/services/examAccess';
@@ -26,7 +26,7 @@ import { QUESTIONS0, type Question } from '@/data/domain/vendorQuestions';
 import { VERSION } from '@/data/domain/candidate';
 import {
   candKey, ensureProfile, logWorkflow, purchaseForCandidate, readEntitlements, readKeep, writeKeep,
-  syncApplicantFromAdmin, syncApplicationsToAdmin, syncListingDecisionsToVendor, syncListingsToAdmin,
+  syncApplicantFromAdmin, syncApplicationsToAdmin, syncListingDecisionsToAcademy, syncListingsToAdmin,
   type Notice, type PurchaseResult,
 } from '@/services/workflows';
 
@@ -79,15 +79,15 @@ export { FARAH_ENT };
 
 /* ---------------- platform reviews ---------------- */
 /** Runs the review synchronisation for the workspace about to open and returns notifications for the reviewer. */
-export function syncReviews(ws: 'public' | 'admin' | 'vendor' | 'candidate' | 'corporate'): Notice[] {
+export function syncReviews(ws: 'public' | 'admin' | 'academy' | 'candidate' | 'corporate'): Notice[] {
   if (ws === 'admin') return [...syncApplicationsToAdmin(), ...syncListingsToAdmin()];
-  if (ws === 'vendor') return syncListingDecisionsToVendor();
+  if (ws === 'academy') return syncListingDecisionsToAcademy();
   if (ws === 'public') return syncApplicantFromAdmin();
   return [];
 }
 
-/* ---------------- vendor-published products → marketplace and finance catalogue ---------------- */
-const VENDOR_OF: Record<string, string> = { 'ORG-2001': 'v-northwind', 'ORG-2003': 'v-atlas' };
+/* ---------------- Academy-published products → marketplace and finance catalogue ---------------- */
+const ACADEMY_OF: Record<string, string> = { 'ORG-2001': 'v-northwind', 'ORG-2003': 'v-atlas' };
 const TYPE_OF: Record<string, ProductType> = { bundle: 'Practice bundle', practice: 'Question set' };
 const seededPublished = new Set(VPRODUCTS0.filter((p) => p.listing.status === 'Published').map((p) => p.id));
 const added = new Set<string>();
@@ -98,7 +98,7 @@ const examSize = (exams: Exam[], ref?: { examId: string }) => {
 };
 /** Products whose listing was published during the demo are added to the shared catalogue (USD prices only; no conversion is invented).
     Unpublishing or archiving removes them again; buyers keep the entitlements they already have. */
-export function syncVendorListings() {
+export function syncAcademyListings() {
   const vps = demo.get('ven:products') as VProduct[] | undefined;
   for (const id of added) {
     const i = PRODUCTS.findIndex((p) => p.id === id); if (i >= 0) PRODUCTS.splice(i, 1);
@@ -111,7 +111,7 @@ export function syncVendorListings() {
   const newlyLogged: string[] = [];
   for (const v of vps) {
     if (v.archived || v.listing.status !== 'Published' || seededPublished.has(v.id)) continue;
-    const vendorId = VENDOR_OF[v.orgId]; if (!vendorId || v.pricing.currency !== 'USD') continue;
+    const academyId = ACADEMY_OF[v.orgId]; if (!academyId || v.pricing.currency !== 'USD') continue;
     const id = `p-${v.id.toLowerCase()}`; if (PRODUCTS.some((p) => p.id === id)) continue;
     const size = examSize(exams, v.exams[0]);
     // Blueprint initiative · M4: a listing whose examination is a published Standard Certification mock delivers that
@@ -121,31 +121,31 @@ export function syncVendorListings() {
     const type: MProduct['type'] = v.type === 'bundle' ? 'Practice bundle' : v.type === 'practice' ? 'Question set' : 'Mock examination';
     const price = v.pricing.free ? 0 : v.pricing.sale ?? v.pricing.base;
     const mp: MProduct = {
-      id, title: v.listing.title || v.name, certId: (lrt && llive ? blueprintCert(llive.cfg) : null) ?? (CERTS.some((c) => c.id === v.certId) ? v.certId : 'c-csa'), vendorId,
+      id, title: v.listing.title || v.name, certId: (lrt && llive ? blueprintCert(llive.cfg) : null) ?? (CERTS.some((c) => c.id === v.certId) ? v.certId : 'c-csa'), academyId,
       type, questions: lrt ? lrt.items.length : size.questions, duration: lrt ? lrt.duration : size.duration, languages: ['English'], price, currency: 'USD',
       difficulty: v.difficulty, availability: 'Available', added: DAY, popularity: 1,
       sections: lrt ? lrt.sections.map((x) => ({ name: x.name, weight: x.weight, count: x.count })) : [{ name: v.domain || 'General', weight: 100 }],
-      questionTypes: lrt ? lrt.questionTypes : ['Multiple choice'], attempts: 3, accessDays: 90, includes: [...v.listing.features.slice(0, 3), 'Published from the Vendor Portal in this prototype session'], couponEligible: false,
+      questionTypes: lrt ? lrt.questionTypes : ['Multiple choice'], attempts: 3, accessDays: 90, includes: [...v.listing.features.slice(0, 3), 'Published from the Academy Portal in this prototype session'], couponEligible: false,
       ...(lrt && lrt.items.length ? { examId: lex!.id, passMark: llive!.cfg.evaluation.passPct } : {}),
     };
     if (lrt && lrt.items.length) VERSION[id] = { id: lex!.id, v: llive!.v, published: (llive!.published ?? DAY).slice(0, 10) };
     PRODUCTS.push(mp); added.add(id);
-    // the finance catalogue uses the same product id, so sales of this product reach admin and vendor finance
-    if (!PRODUCTS6.some((p) => p.id === id)) PRODUCTS6.push({ id, vendorId: v.orgId, title: mp.title, type: TYPE_OF[v.type] ?? 'Mock examination', usd: price });
+    // the finance catalogue uses the same product id, so sales of this product reach admin and Academy finance
+    if (!PRODUCTS6.some((p) => p.id === id)) PRODUCTS6.push({ id, academyId: v.orgId, title: mp.title, type: TYPE_OF[v.type] ?? 'Mock examination', usd: price });
     if (!logged.includes(v.id)) newlyLogged.push(v.id);
   }
   if (newlyLogged.length) {
     writeKeep('wf:published', [...logged, ...newlyLogged]);
-    newlyLogged.forEach((pid) => logWorkflow('listing-published', `${pid} published by the vendor and listed in the public marketplace as p-${pid.toLowerCase()}`, [pid]));
+    newlyLogged.forEach((pid) => logWorkflow('listing-published', `${pid} published by the Academy and listed in the public marketplace as p-${pid.toLowerCase()}`, [pid]));
   }
 }
 
-/* ---------------- vendor exams published with direct candidate access → candidate catalogue ---------------- */
+/* ---------------- Academy exams published with direct candidate access → candidate catalogue ---------------- */
 const examAdded = new Set<string>();
-const certFor = (b: { industry: string; category: string; subcategory: string }, vendorId: string) =>
+const certFor = (b: { industry: string; category: string; subcategory: string }, academyId: string) =>
   CERTS.find((c) => b.subcategory && c.categoryId === b.subcategory) ?? CERTS.find((c) => c.categoryId === b.category)
   ?? CERTS.find((c) => findPath(c.categoryId)?.some((n) => n.id === b.category)) ?? CERTS.find((c) => findPath(c.categoryId)?.[0]?.id === b.industry)
-  ?? CERTS.find((c) => PRODUCTS.some((p) => p.vendorId === vendorId && p.certId === c.id)) ?? CERTS[0];
+  ?? CERTS.find((c) => PRODUCTS.some((p) => p.academyId === academyId && p.certId === c.id)) ?? CERTS[0];
 /** Blueprint initiative · M4: a Standard Certification mock is listed under the certification its blueprint describes,
     never under an unrelated marketplace certification. The entry is added to the catalogue in memory only. */
 function blueprintCert(c: Exam['versions'][number]['cfg']): string | null {
@@ -161,7 +161,7 @@ function blueprintCert(c: Exam['versions'][number]['cfg']): string | null {
 }
 /** A published examination whose eligibility is "Available to all eligible candidates" or "Invitation-based access" gives
     candidates free access without a marketplace listing. Both are listed in Explore Exams; invitation exams can also be
-    shared with the invitation link shown to the vendor. Scheduled exams show as "Coming soon" until they are published. "Purchase required" exams still reach candidates
+    shared with the invitation link shown to the Academy. Scheduled exams show as "Coming soon" until they are published. "Purchase required" exams still reach candidates
     through a product in Products & Marketplace. Unpublishing removes the product; candidates keep access they already have. */
 export function syncPublishedExams() {
   for (const id of examAdded) { const i = PRODUCTS.findIndex((p) => p.id === id); if (i >= 0) PRODUCTS.splice(i, 1); }
@@ -173,13 +173,13 @@ export function syncPublishedExams() {
     const live = elive(ex); if (!live) continue;
     const c = live.cfg; const mode = c.eligibility.mode;
     if (mode !== 'all' && mode !== 'invite') continue;
-    const vendorId = VENDOR_OF[ex.orgId]; if (!vendorId) continue;
+    const academyId = ACADEMY_OF[ex.orgId]; if (!academyId) continue;
     const id = examProductId(ex.id); if (PRODUCTS.some((p) => p.id === id)) continue;
     // Blueprint initiative · M4: the product describes exactly what the candidate engine will run (runtime adapter)
     const rt = buildRuntimeExam(c, qs, ex.orgId, `catalogue:${ex.id}`);
     const mock = mockIdentity(ex, live.v)?.certification;
     PRODUCTS.push({
-      id, title: c.basic.name || ex.id, certId: blueprintCert(c) ?? certFor(c.basic, vendorId).id, vendorId,
+      id, title: c.basic.name || ex.id, certId: blueprintCert(c) ?? certFor(c.basic, academyId).id, academyId,
       type: c.basic.type === 'practice' ? 'Question set' : 'Mock examination',
       questions: rt.items.length, duration: rt.duration, languages: [c.basic.lang || 'English'], price: 0, currency: 'USD',
       difficulty: c.basic.difficulty === 'Easy' ? 'Beginner' : c.basic.difficulty === 'Hard' ? 'Advanced' : 'Intermediate',
@@ -188,8 +188,8 @@ export function syncPublishedExams() {
       attempts: c.attempts.unlimited ? 99 : Math.max(1, c.attempts.max), accessDays: 365, passMark: c.evaluation.passPct,
       includes: [
         `${rt.items.length} questions · ${rt.sections.length} ${mock ? 'blueprint domain' : 'section'}${rt.sections.length === 1 ? '' : 's'}`,
-        ...(mock ? [`Independent mock based on the ${mock.provider} ${mock.code} blueprint ${mock.versionLabel.split(' · ')[0]} — not an official exam`, `Pass mark ${c.evaluation.passPct}% set by the vendor, not the official passing score`] : []),
-        mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published from the Vendor Portal in this prototype session',
+        ...(mock ? [`Independent mock based on the ${mock.provider} ${mock.code} blueprint ${mock.versionLabel.split(' · ')[0]} — not an official exam`, `Pass mark ${c.evaluation.passPct}% set by the Academy, not the official passing score`] : []),
+        mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published from the Academy Portal in this prototype session',
       ],
       couponEligible: false, examId: ex.id,
     });
@@ -198,16 +198,16 @@ export function syncPublishedExams() {
   }
 }
 
-/* ---------------- Platform Admin taxonomy → vendor screens ---------------- */
+/* ---------------- Platform Admin taxonomy → Academy screens ---------------- */
 /** Industries, categories, subcategories and certification domains saved by Platform Admin (Industry & Taxonomy)
-    become the taxonomy the Vendor workspace classifies question banks, exams and products with. */
+    become the taxonomy the Academy workspace classifies question banks, exams and products with. */
 export function syncTaxonomy() {
   const saved = demo.get('adm:tax') as TaxItem[] | undefined;
   TAX.splice(0, TAX.length, ...(Array.isArray(saved) ? saved : TAX0));
   syncMarketplaceTaxonomy(Array.isArray(saved) ? saved : null);
 }
 
-/* The public marketplace, vendor registration and candidate pages browse the marketplace tree (industry → category →
+/* The public marketplace, Academy registration and candidate pages browse the marketplace tree (industry → category →
    subcategory). It is rebuilt from the original sample tree plus what Platform Admin saved:
    - names, descriptions and icons edited by the admin are shown;
    - new active industries, categories and subcategories are added under their parent;

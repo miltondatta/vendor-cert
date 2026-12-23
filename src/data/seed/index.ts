@@ -74,7 +74,7 @@ export interface SeedCollections {
   'platform/finance/curs': T_platformFinance.CursSeed;
   'platform/finance/report-rate': T_platformFinance.ReportRateSeed;
   'platform/finance/months': T_platformFinance.MonthsSeed;
-  'platform/finance/fin-vendors': T_platformFinance.FinVendorsSeed;
+  'platform/finance/fin-vendors': T_platformFinance.FinAcademiesSeed;
   'platform/finance/products6': T_platformFinance.Products6Seed;
   'platform/finance/rules': T_platformFinance.RulesSeed;
   'platform/finance/scope-rank': T_platformFinance.ScopeRankSeed;
@@ -93,7 +93,7 @@ export interface SeedCollections {
   'platform/finance/audit': T_platformFinance.AuditSeed;
   'platform/finance/admin-sessions': T_platformFinance.AdminSessionsSeed;
   'marketplace/taxonomy': T_marketplace.TaxonomySeed;
-  'marketplace/vendors': T_marketplace.VendorsSeed;
+  'marketplace/vendors': T_marketplace.AcademiesSeed;
   'marketplace/certs': T_marketplace.CertsSeed;
   'marketplace/products': T_marketplace.ProductsSeed;
   'marketplace/all-langs': T_marketplace.AllLangsSeed;
@@ -519,4 +519,4 @@ export type RecordKey =
 export type DocumentKey = Exclude<SeedKey, RecordKey>;
 
 /** Changes whenever the seed JSON changes (recorded with the saved demo data). */
-export const SEED_VERSION = 'f68697160326d1aa';
+export const SEED_VERSION = '52ddfebcdd8ed70c';

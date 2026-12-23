@@ -2,7 +2,7 @@
   {
     "cat": "Exams",
     "q": "Is a VCS mock exam the official certification exam?",
-    "a": "No. VCS products are independent practice exams created by vendors on the marketplace. They don’t award certifications, and practice results don’t guarantee an official result."
+    "a": "No. VCS products are independent practice exams created by Academies on the marketplace. They don’t award certifications, and practice results don’t guarantee an official result."
   },
   {
     "cat": "Exams",
@@ -12,7 +12,7 @@
   {
     "cat": "Exams",
     "q": "Why can’t I see the answers for some questions?",
-    "a": "Each vendor decides when answers and explanations are shown. Some secure items are never shown."
+    "a": "Each Academy decides when answers and explanations are shown. Some secure items are never shown."
   },
   {
     "cat": "Purchases",
@@ -22,7 +22,7 @@
   {
     "cat": "Purchases",
     "q": "Can I get a refund?",
-    "a": "Refunds are reviewed by VCS. Requests are usually accepted within 14 days if no attempt has been started. Vendor-specific terms are shown on each product."
+    "a": "Refunds are reviewed by VCS. Requests are usually accepted within 14 days if no attempt has been started. Academy-specific terms are shown on each product."
   },
   {
     "cat": "Subscription",

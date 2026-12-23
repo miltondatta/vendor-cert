@@ -1,9 +1,9 @@
-/* VCS · M12 · Account: profile, certification goals, preferences, notifications, security, help & support, workspace switching and "Become a Vendor". */
+/* VCS · M12 · Account: profile, certification goals, preferences, notifications, security, help & support, workspace switching and "Register your Academy". */
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Modal, MultiSelect, SearchField, Select, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { CERTS, FAQ, LOGINS, SESSIONS_SEC, VENDORS, fmtD, fmtDT, productOf, vendorWorkspacesOf, type Ticket } from '@/data/domain/candidate';
+import { CERTS, FAQ, LOGINS, SESSIONS_SEC, ACADEMIES, fmtD, fmtDT, productOf, academyWorkspacesOf, type Ticket } from '@/data/domain/candidate';
 import { DList, PageHead, Panel, PROTO, SampleTag, useCp, type Prefs, type Profile } from '@/features/candidate/portal/kit';
 
 const COUNTRIES = ['Nigeria', 'Bangladesh', 'Ghana', 'Kenya', 'United Kingdom', 'United Arab Emirates', 'India', 'United States'];
@@ -27,11 +27,11 @@ export function MyProfile() {
   const name = `${f.first} ${f.last}`;
   return (
     <div>
-      <PageHead title="My Profile" description="One VCS account for every workspace. Changes here apply to your candidate and vendor workspaces." meta={<SampleTag />} />
+      <PageHead title="My Profile" description="One VCS account for every workspace. Changes here apply to your candidate and Academy workspaces." meta={<SampleTag />} />
       <AccountTabs value="profile" />
       <div className="grid gap-4 [&>*]:min-w-0 xl:grid-cols-[300px_minmax(0,1fr)]">
         <Panel><div className="flex flex-col items-center text-center"><Avatar name={name} size={88} /><p className="mt-3 text-[16px] font-semibold">{name}</p><p className="text-[13px] text-ink-3">{cand.user.id} · member since {fmtD(cand.user.since)}</p><Button size="sm" variant="outline" className="mt-3" leftIcon="upload" onClick={() => setPhoto(true)}>Change photo</Button></div>
-          <dl className="mt-4 space-y-1.5 border-t border-line pt-3 text-[13px]"><div className="flex justify-between gap-2"><dt className="text-ink-3">Account status</dt><dd><Badge tone="success">{cand.user.status}</Badge></dd></div><div className="flex justify-between gap-2"><dt className="text-ink-3">2-step verification</dt><dd>{cand.user.mfa ? 'On' : 'Off'}</dd></div><div className="flex justify-between gap-2"><dt className="text-ink-3">Workspaces</dt><dd>{1 + vendorWorkspacesOf(cand.user.id).length}</dd></div></dl></Panel>
+          <dl className="mt-4 space-y-1.5 border-t border-line pt-3 text-[13px]"><div className="flex justify-between gap-2"><dt className="text-ink-3">Account status</dt><dd><Badge tone="success">{cand.user.status}</Badge></dd></div><div className="flex justify-between gap-2"><dt className="text-ink-3">2-step verification</dt><dd>{cand.user.mfa ? 'On' : 'Off'}</dd></div><div className="flex justify-between gap-2"><dt className="text-ink-3">Workspaces</dt><dd>{1 + academyWorkspacesOf(cand.user.id).length}</dd></div></dl></Panel>
         <Panel title="Personal & professional details">
           <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
             <Field label="First name" htmlFor="pf-first" required error={e('first')}><TextInput id="pf-first" value={f.first} invalid={!!e('first')} onChange={(x) => setF({ ...f, first: x.target.value })} /></Field>
@@ -63,14 +63,14 @@ export function CertGoals() {
   const [f, setF] = useState(certGoals);
   return (
     <div>
-      <PageHead title="My Profile" description="Your certification goals help us suggest relevant mock exams. They’re never shared with vendors." meta={<SampleTag />} />
+      <PageHead title="My Profile" description="Your certification goals help us suggest relevant mock exams. They’re never shared with Academies." meta={<SampleTag />} />
       <AccountTabs value="cert-goals" />
       <Panel title="Certification goals">
         <Alert tone="info" title="About your goals">VCS offers practice exams only. Official certifications are awarded by each certification body, not by VCS.</Alert>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2"><Field label="Target certifications" htmlFor="cg-certs"><MultiSelect id="cg-certs" value={f.certs} onChange={(v) => setF({ ...f, certs: v })} options={CERTS.filter((c) => c.code).map((c) => ({ value: c.id, label: `${c.name} (${c.code})` }))} max={5} /></Field></div>
           <Field label="Target date" htmlFor="cg-date" hint="When you plan to sit the official exam"><TextInput id="cg-date" type="date" value={f.date} onChange={(x) => setF({ ...f, date: x.target.value })} /></Field>
-          <Field label="Preferred vendors" htmlFor="cg-vendors"><MultiSelect id="cg-vendors" value={f.vendors} onChange={(v) => setF({ ...f, vendors: v })} options={VENDORS.map((v) => ({ value: v.id, label: v.name }))} /></Field>
+          <Field label="Preferred Academies" htmlFor="cg-academies"><MultiSelect id="cg-academies" value={f.academies} onChange={(v) => setF({ ...f, academies: v })} options={ACADEMIES.map((v) => ({ value: v.id, label: v.name }))} /></Field>
           <div className="sm:col-span-2"><Field label="Learning priorities" htmlFor="cg-pri"><TextInput id="cg-pri" value={f.priorities} onChange={(x) => setF({ ...f, priorities: x.target.value })} placeholder="e.g. Cost management, timed practice" /></Field></div>
           <div className="sm:col-span-2"><Field label="Career goals" htmlFor="cg-career" hint={`${f.career.length}/300`}><Textarea id="cg-career" rows={3} maxLength={300} value={f.career} onChange={(x) => setF({ ...f, career: x.target.value })} /></Field></div>
         </div>
@@ -90,7 +90,7 @@ export function Preferences() {
       <div className="grid gap-4 [&>*]:min-w-0 xl:grid-cols-2">
         <Panel title="Regional"><div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
           <Field label="Language" htmlFor="pr-lang"><Select id="pr-lang" value={f.lang} onChange={(v) => setF({ ...f, lang: v })} options={o(LANGS)} /></Field>
-          <Field label="Display currency" htmlFor="pr-cur" hint="Prices are charged in the vendor’s currency (USD)"><Select id="pr-cur" value={f.currency} onChange={(v) => setF({ ...f, currency: v })} options={o(['USD', 'GBP', 'EUR', 'NGN', 'BDT'])} /></Field>
+          <Field label="Display currency" htmlFor="pr-cur" hint="Prices are charged in the Academy’s currency (USD)"><Select id="pr-cur" value={f.currency} onChange={(v) => setF({ ...f, currency: v })} options={o(['USD', 'GBP', 'EUR', 'NGN', 'BDT'])} /></Field>
           <Field label="Time zone" htmlFor="pr-tz"><Select id="pr-tz" value={f.tz} onChange={(v) => setF({ ...f, tz: v })} options={o(TZS)} /></Field>
           <Field label="Date format" htmlFor="pr-df"><Select id="pr-df" value={f.dateFmt} onChange={(v) => setF({ ...f, dateFmt: v })} options={[{ value: 'DD MMM YYYY', label: '18 Dec 2026' }, { value: 'DD/MM/YYYY', label: '18/12/2026' }, { value: 'MM/DD/YYYY', label: '12/18/2026' }, { value: 'YYYY-MM-DD', label: '2026-12-18' }]} /></Field>
         </div>{f.currency !== 'USD' && <p className="mt-3 text-[12px] text-ink-3">Converted prices would be shown as estimates with the exchange-rate date. You’re always charged in USD.</p>}</Panel>
@@ -99,7 +99,7 @@ export function Preferences() {
           <Toggle checked={f.reduceMotion} onChange={(v) => setF({ ...f, reduceMotion: v })} label="Reduce motion" description="Turn off non-essential animation." />
           <Toggle checked={f.largeText} onChange={(v) => setF({ ...f, largeText: v })} label="Larger text" description="Increase base text size by 12.5%." />
           <Toggle checked={f.highContrast} onChange={(v) => setF({ ...f, highContrast: v })} label="High-contrast mode" description="Stronger borders and text contrast." />
-          <Toggle checked={f.captions} onChange={(v) => setF({ ...f, captions: v })} label="Show captions for media" description="Where vendors provide them." />
+          <Toggle checked={f.captions} onChange={(v) => setF({ ...f, captions: v })} label="Show captions for media" description="Where Academies provide them." />
         </div></Panel>
       </div>
       <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => setF(prefs)}>Discard</Button><Button disabled={JSON.stringify(f) === JSON.stringify(prefs)} onClick={() => { setPrefs(f); toast({ tone: 'success', title: 'Preferences saved', body: 'Saved in this prototype only; display isn’t changed in the preview.' }); }}>Save preferences</Button></div>
@@ -142,7 +142,7 @@ export function Security() {
       <div className="mt-4"><Panel title="Active sessions" pad={false}><ul>{sessions.map((s) => <li key={s.id} className="flex flex-wrap items-center gap-3 border-b border-line/70 px-5 py-3 last:border-0"><span className="flex h-9 w-9 items-center justify-center rounded-control bg-surface-2"><Icon name={s.device.includes('phone') ? 'cpu' : 'globe'} size={16} /></span><div className="min-w-0 flex-1"><p className="text-[14px] font-medium">{s.device}{s.current && <Badge tone="success" className="ms-2">This device</Badge>}</p><p className="text-[12px] text-ink-3">{s.where} · {s.last}</p></div>{!s.current && <Button size="sm" variant="ghost" onClick={() => setRevoke(s.id)}>Sign out</Button>}</li>)}</ul></Panel></div>
       <div className="mt-4"><Panel title="Login history" pad={false}><div className="overflow-x-auto"><table className="w-full min-w-[560px] text-[14px]"><thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3"><th scope="col" className="px-5 py-2 text-start font-semibold">Date</th><th scope="col" className="px-5 py-2 text-start font-semibold">Device</th><th scope="col" className="px-5 py-2 text-start font-semibold">Location (approx.)</th><th scope="col" className="px-5 py-2 text-start font-semibold">Result</th></tr></thead><tbody>{logins.map((l) => <tr key={l.at} className="border-b border-line/70 last:border-0"><td className="px-5 py-2.5">{fmtDT(l.at)}</td><td className="px-5 py-2.5">{l.device}</td><td className="px-5 py-2.5">{l.where}</td><td className="px-5 py-2.5">{l.result.startsWith('Blocked') ? <Badge tone="error">{l.result}</Badge> : <span className="text-success-700">{l.result}</span>}</td></tr>)}</tbody></table></div><p className="px-5 py-2 text-[12px] text-ink-3">Don’t recognise an attempt? Change your password and sign out of all sessions.</p></Panel></div>
       <Modal open={pw} onClose={() => setPw(false)} size="sm" title="Change password" icon="lock" footer={<><Button variant="outline" onClick={() => setPw(false)}>Cancel</Button><Button onClick={() => { setPw(false); toast({ tone: 'info', title: 'Password change simulated', body: 'No password was changed.' }); }}>Continue (prototype)</Button></>}><p className="text-[14px] text-ink-2">In the live service you’d confirm your current password and choose a new one on VCS’s secure sign-in page. Password fields aren’t collected in this prototype.</p></Modal>
-      <ConfirmDialog open={out} onClose={() => setOut(false)} title="Sign out?" icon="logout" tone="brand" confirmLabel="Sign out (prototype)" body="You’ll be signed out of VCS on this device." consequences={['Unsaved changes on this device are lost.', 'Your vendor workspace session ends too — it’s the same account.']} onConfirm={() => { setOut(false); toast({ tone: 'info', title: 'Sign-out simulated', body: 'You stay in the prototype.' }); }} />
+      <ConfirmDialog open={out} onClose={() => setOut(false)} title="Sign out?" icon="logout" tone="brand" confirmLabel="Sign out (prototype)" body="You’ll be signed out of VCS on this device." consequences={['Unsaved changes on this device are lost.', 'Your Academy workspace session ends too — it’s the same account.']} onConfirm={() => { setOut(false); toast({ tone: 'info', title: 'Sign-out simulated', body: 'You stay in the prototype.' }); }} />
       <ConfirmDialog open={outAll} onClose={() => setOutAll(false)} title="Sign out of all sessions?" icon="shield" tone="error" destructive confirmLabel="Sign out everywhere (prototype)" body={`This ends ${sessions.length} session${sessions.length > 1 ? 's' : ''}, including this one.`} consequences={['Every device needs to sign in again.', 'Attempts in progress stay saved and can be continued after signing in.']} onConfirm={() => { setSessions((xs) => xs.filter((x) => x.current)); setOutAll(false); toast({ tone: 'success', title: 'Other sessions ended (simulated)', body: 'This device stays signed in for the prototype.' }); }} />
       <ConfirmDialog open={!!revoke} onClose={() => setRevoke(null)} title="Sign out this device?" icon="logout" tone="warning" confirmLabel="Sign out device" body={sessions.find((s) => s.id === revoke)?.device ?? ''} consequences={['That device will need to sign in again.']} onConfirm={() => { setSessions((xs) => xs.filter((x) => x.id !== revoke)); setRevoke(null); toast({ tone: 'success', title: 'Device signed out (simulated)' }); }} />
     </div>
@@ -160,7 +160,7 @@ export function HelpSupport() {
   const e = (k: keyof typeof errs) => (touched ? errs[k] || undefined : undefined);
   const faq = FAQ.filter((x) => !q || `${x.q} ${x.a}`.toLowerCase().includes(q.toLowerCase()));
   const related = [...orders.map((x) => ({ value: x.id, label: `${x.id} · ${productOf(x.lines[0].productId).title}` })), ...ents.map((x) => ({ value: x.id, label: `${x.id} · ${productOf(x.productId).title}` }))];
-  const GUIDES: [string, string, string][] = [['clipboard', 'Taking an exam', 'Before you start, during the attempt, connection problems and submission.'], ['cart', 'Purchases & access', 'How access periods, attempts and coupons work.'], ['refresh', 'Refund policy', 'Refunds are reviewed within 14 days of purchase if no attempt has started. Vendor access codes and subscription sets aren’t refundable.'], ['chart', 'Results & readiness', 'How scores, domain results and readiness estimates are calculated.']];
+  const GUIDES: [string, string, string][] = [['clipboard', 'Taking an exam', 'Before you start, during the attempt, connection problems and submission.'], ['cart', 'Purchases & access', 'How access periods, attempts and coupons work.'], ['refresh', 'Refund policy', 'Refunds are reviewed within 14 days of purchase if no attempt has started. Academy access codes and subscription sets aren’t refundable.'], ['chart', 'Results & readiness', 'How scores, domain results and readiness estimates are calculated.']];
   return (
     <div>
       <PageHead title="Help & Support" description="Guides, answers and support for your candidate account." />
@@ -183,7 +183,7 @@ export function HelpSupport() {
           <p className="mt-3 text-[12px] text-ink-3">Don’t include card numbers or passwords. Support will never ask for them.</p>
           <div className="mt-4 flex justify-end gap-2 border-t border-line pt-4"><Button onClick={() => { setTouched(true); if (Object.values(errs).some(Boolean)) return; const id = `SUP-${50100 + tickets.length}`; setTickets((t) => [{ id, subject: f.subject, category: f.category, related: f.related || '—', status: 'Open', opened: '2026-12-18', updated: '2026-12-18', desc: f.desc }, ...t]); setSent(id); toast({ tone: 'success', title: 'Support request recorded (simulated)' }); }}>Submit request</Button></div>
         </>}</Panel>
-        <Panel title="Other ways to get help"><ul className="space-y-3 text-[14px]"><li className="flex gap-2"><Icon name="mail" size={16} className="mt-0.5 text-brand-dark" /><span>Email support (sample): support@vcs.example<br /><span className="text-[12px] text-ink-3">Replies within 2 business days</span></span></li><li className="flex gap-2"><Icon name="clock" size={16} className="mt-0.5 text-brand-dark" /><span>Exam-day issues are prioritised. Include the attempt ID if you have it.</span></li><li className="flex gap-2"><Icon name="building" size={16} className="mt-0.5 text-brand-dark" /><span>Questions about exam content go to the vendor through support.</span></li></ul></Panel>
+        <Panel title="Other ways to get help"><ul className="space-y-3 text-[14px]"><li className="flex gap-2"><Icon name="mail" size={16} className="mt-0.5 text-brand-dark" /><span>Email support (sample): support@vcs.example<br /><span className="text-[12px] text-ink-3">Replies within 2 business days</span></span></li><li className="flex gap-2"><Icon name="clock" size={16} className="mt-0.5 text-brand-dark" /><span>Exam-day issues are prioritised. Include the attempt ID if you have it.</span></li><li className="flex gap-2"><Icon name="building" size={16} className="mt-0.5 text-brand-dark" /><span>Questions about exam content go to the Academy through support.</span></li></ul></Panel>
       </div>}
       {tab === 'tickets' && (tickets.length ? <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card"><table className="w-full min-w-[720px] text-[14px]"><thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Ticket', 'Subject', 'Category', 'Status', 'Updated'].map((h) => <th key={h} scope="col" className="px-4 py-2.5 text-start font-semibold">{h}</th>)}<th scope="col" className="px-4 py-2.5 text-end font-semibold"><span className="sr-only">Action</span></th></tr></thead><tbody>{tickets.map((t) => <tr key={t.id} className="border-b border-line/70 last:border-0"><td className="px-4 py-2.5 font-mono text-[13px]">{t.id}</td><td className="px-4 py-2.5 font-medium">{t.subject}</td><td className="px-4 py-2.5">{t.category}</td><td className="px-4 py-2.5"><Badge tone={t.status === 'Resolved' ? 'success' : t.status === 'Open' ? 'info' : 'warning'} dot>{t.status}</Badge></td><td className="px-4 py-2.5">{fmtD(t.updated)}</td><td className="px-4 py-2.5 text-end"><Button size="sm" variant="ghost" onClick={() => setView(t)}>View</Button></td></tr>)}</tbody></table></div> : <EmptyState icon="ticket" title="No support tickets" body="Requests you send appear here." action={<Button onClick={() => setTab('contact')}>Contact support</Button>} />)}
       <Modal open={!!view} onClose={() => setView(null)} title={view ? `${view.id} · ${view.subject}` : ''} icon="ticket" footer={<Button onClick={() => setView(null)}>Close</Button>}>{view && <div className="space-y-3"><DList rows={[['Status', view.status], ['Category', view.category], ['Related', view.related], ['Opened', fmtD(view.opened)]]} /><div className="rounded-control bg-surface-2 p-3 text-[14px]"><p className="text-[12px] text-ink-3">You wrote</p><p className="mt-1">{view.desc}</p></div>{view.status === 'Awaiting your reply' && <Alert tone="warning" title="Support replied">“Your saved answers are kept. Please confirm the time the connection dropped.” (sample)</Alert>}</div>}</Modal>
@@ -194,38 +194,38 @@ export function HelpSupport() {
 /* ---------------- workspace switching (same account, no new login) ---------------- */
 export function WorkspaceSwitch({ id }: { id?: string }) {
   const { cand, go, profile } = useCp();
-  const ws = vendorWorkspacesOf(cand.user.id).find((w) => w.orgId === id);
-  if (!ws) return <><PageHead title="Workspace not available" back={{ label: 'Dashboard', onClick: () => go({ page: 'dashboard' }) }} /><EmptyState icon="lock" title="You don’t have access to this workspace" body="Vendor workspaces appear only for organizations you’re an active member of." action={<Button onClick={() => go({ page: 'dashboard' })}>Back to dashboard</Button>} /></>;
+  const ws = academyWorkspacesOf(cand.user.id).find((w) => w.orgId === id);
+  if (!ws) return <><PageHead title="Workspace not available" back={{ label: 'Dashboard', onClick: () => go({ page: 'dashboard' }) }} /><EmptyState icon="lock" title="You don’t have access to this workspace" body="Academy workspaces appear only for organizations you’re an active member of." action={<Button onClick={() => go({ page: 'dashboard' })}>Back to dashboard</Button>} /></>;
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHead back={{ label: 'Candidate workspace', onClick: () => go({ page: 'dashboard' }) }} title="Switch to vendor workspace" />
+      <PageHead back={{ label: 'Candidate workspace', onClick: () => go({ page: 'dashboard' }) }} title="Switch to Academy workspace" />
       <Panel>
         <div className="flex items-center gap-4"><Avatar name={`${profile.first} ${profile.last}`} size={48} /><div><p className="text-[15px] font-semibold">{profile.first} {profile.last}</p><p className="text-[13px] text-ink-3">{profile.email} · {cand.user.id}</p></div></div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2"><div className="rounded-control border border-line p-3"><p className="text-[12px] text-ink-3">From</p><p className="font-semibold">Candidate workspace</p><p className="text-[12px] text-ink-3">Your exams, results and purchases</p></div><div className="rounded-control border border-brand bg-brand-50/50 p-3"><p className="text-[12px] text-ink-3">To</p><p className="font-semibold">{ws.org}</p><p className="text-[12px] text-ink-3">{ROLE_LABEL[ws.role] ?? ws.role} · {ws.title}</p></div></div>
-        <ul className="mt-4 space-y-1.5 text-[14px] text-ink-2"><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success-700" />Same account and sign-in — no new login or second account.</li><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success-700" />The vendor portal shows only what your {ROLE_LABEL[ws.role] ?? ws.role} role allows.</li><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success-700" />Your candidate results and purchases stay private to you; the vendor can’t see them from this switch.</li></ul>
-        <Alert tone="info" title="Prototype hand-off">The Vendor Portal (Milestones 4–11) is a separate preview in this prototype. In the product, this switch would open it in the same session.</Alert>
-        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={() => go({ page: 'dashboard' })}>Stay in candidate workspace</Button><Button rightIcon="arrow-right" onClick={() => go({ page: 'workspace-done', id: ws.orgId })}>Open vendor workspace</Button></div>
+        <ul className="mt-4 space-y-1.5 text-[14px] text-ink-2"><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success-700" />Same account and sign-in — no new login or second account.</li><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success-700" />The Academy portal shows only what your {ROLE_LABEL[ws.role] ?? ws.role} role allows.</li><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success-700" />Your candidate results and purchases stay private to you; the Academy can’t see them from this switch.</li></ul>
+        <Alert tone="info" title="Prototype hand-off">The Academy Portal (Milestones 4–11) is a separate preview in this prototype. In the product, this switch would open it in the same session.</Alert>
+        <div className="mt-4 flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={() => go({ page: 'dashboard' })}>Stay in candidate workspace</Button><Button rightIcon="arrow-right" onClick={() => go({ page: 'workspace-done', id: ws.orgId })}>Open Academy workspace</Button></div>
       </Panel>
     </div>
   );
 }
 export function WorkspaceDone({ id }: { id?: string }) {
   const { cand, go } = useCp();
-  const ws = vendorWorkspacesOf(cand.user.id).find((w) => w.orgId === id);
-  return <div className="mx-auto max-w-2xl"><PageHead title="Vendor workspace" /><Panel><EmptyState icon="building" title={`Opening ${ws?.org ?? 'vendor workspace'}`} body="In the product you’d now be in the Vendor Portal as the same signed-in user. Use the account menu there to come back to your candidate workspace." action={<Button leftIcon="arrow-left" onClick={() => go({ page: 'dashboard' })}>Return to candidate workspace</Button>} /></Panel></div>;
+  const ws = academyWorkspacesOf(cand.user.id).find((w) => w.orgId === id);
+  return <div className="mx-auto max-w-2xl"><PageHead title="Academy workspace" /><Panel><EmptyState icon="building" title={`Opening ${ws?.org ?? 'Academy workspace'}`} body="In the product you’d now be in the Academy Portal as the same signed-in user. Use the account menu there to come back to your candidate workspace." action={<Button leftIcon="arrow-left" onClick={() => go({ page: 'dashboard' })}>Return to candidate workspace</Button>} /></Panel></div>;
 }
-export function BecomeVendor() {
+export function BecomeAcademy() {
   const { cand, go, toast } = useCp();
   const [ok, setOk] = useState(false);
-  const has = vendorWorkspacesOf(cand.user.id).length > 0;
+  const has = academyWorkspacesOf(cand.user.id).length > 0;
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHead back={{ label: 'Dashboard', onClick: () => go({ page: 'dashboard' }) }} title="Become a Vendor" description="Publish your own mock exams on the VCS marketplace using the account you already have." />
-      {has ? <Alert tone="info" title="You already belong to a vendor organization">Use the account menu to switch to your vendor workspace.</Alert> : <Panel>
+      <PageHead back={{ label: 'Dashboard', onClick: () => go({ page: 'dashboard' }) }} title="Register your Academy" description="Publish your own mock exams on the VCS marketplace using the account you already have." />
+      {has ? <Alert tone="info" title="You already belong to an Academy">Use the account menu to switch to your Academy workspace.</Alert> : <Panel>
         <ol className="space-y-3 text-[14px]">{[['Organization details', 'Name, country, website and what you’ll publish.'], ['Verification', 'VCS reviews your organization before you can publish.'], ['Set up your workspace', 'Invite your team and create your first exam.']].map(([t, b], i) => <li key={t} className="flex gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[13px] font-semibold text-brand-dark">{i + 1}</span><span><b>{t}</b><br /><span className="text-ink-2">{b}</span></span></li>)}</ol>
-        <div className="mt-4 rounded-control bg-surface-2 p-3 text-[13px] text-ink-2">You’ll apply as <b>{cand.user.first} {cand.user.last}</b> ({cand.user.email}). No second account is created; you’ll get a vendor workspace alongside your candidate workspace.</div>
-        <div className="mt-4"><Checkbox checked={ok} onChange={setOk} label="I’m authorised to register an organization" description="You’ll confirm the vendor terms in the next step." /></div>
-        <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => go({ page: 'dashboard' })}>Not now</Button><Button disabled={!ok} rightIcon="arrow-right" onClick={() => toast({ tone: 'info', title: 'Continues in vendor registration (Milestone 3)', body: 'The registration flow is a separate preview in this prototype. Nothing was submitted.' })}>Start vendor registration</Button></div>
+        <div className="mt-4 rounded-control bg-surface-2 p-3 text-[13px] text-ink-2">You’ll apply as <b>{cand.user.first} {cand.user.last}</b> ({cand.user.email}). No second account is created; you’ll get an Academy workspace alongside your candidate workspace.</div>
+        <div className="mt-4"><Checkbox checked={ok} onChange={setOk} label="I’m authorised to register an organization" description="You’ll confirm the Academy terms in the next step." /></div>
+        <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => go({ page: 'dashboard' })}>Not now</Button><Button disabled={!ok} rightIcon="arrow-right" onClick={() => toast({ tone: 'info', title: 'Continues in Academy registration (Milestone 3)', body: 'The registration flow is a separate preview in this prototype. Nothing was submitted.' })}>Start Academy registration</Button></div>
       </Panel>}
     </div>
   );

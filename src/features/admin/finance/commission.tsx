@@ -1,5 +1,5 @@
 /* VCS · M6 · Module C — Commission management (screens 5–9).
-   Precedence: vendor-specific → industry-specific → global; inside a scope the lower priority number wins.
+   Precedence: Academy-specific → industry-specific → global; inside a scope the lower priority number wins.
    Rules only apply from their effective date. Transactions keep the commission snapshot taken at payment time. */
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
@@ -8,24 +8,24 @@ import { AdminHeader, ConfirmDialog, DL, LoadError, NoResults, Panel, TableSkele
 import { ChartCard, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { ADMIN } from '@/data/domain/admin';
 import { ModuleTabs, SortTh, Timeline, cmp, type Sort } from '@/features/admin/operations/kit';
-import { ADJUSTMENTS, FIN_VENDORS, MONTHS, TODAY, TXNS, fxUsd, isCaptured, monthLabel, money, rateFor, resolveRule, round2, ruleMatches, ruleSummary, settlementOf, sortRules, type CommissionRule, type ProductType, type RuleScope, type RuleStatus, type RuleType } from '@/data/domain/platformFinance';
+import { ADJUSTMENTS, FIN_ACADEMIES, MONTHS, TODAY, TXNS, fxUsd, isCaptured, monthLabel, money, rateFor, resolveRule, round2, ruleMatches, ruleSummary, settlementOf, sortRules, type CommissionRule, type ProductType, type RuleScope, type RuleStatus, type RuleType } from '@/data/domain/platformFinance';
 import { Breakdown, CurrencySelect, FinKpi, Money, PERIODS, PROTO, PeriodSelect, RuleBadge, SampleBadge, ScopeBadge, toRep, useFin, useFinNav, type PeriodKey } from '@/features/admin/finance/kit';
 
-const INDUSTRIES = [...new Set(FIN_VENDORS.map((v) => v.industry))].concat(['Finance & Accounting', 'Aviation', 'Construction']).filter((x, i, a) => a.indexOf(x) === i);
+const INDUSTRIES = [...new Set(FIN_ACADEMIES.map((v) => v.industry))].concat(['Finance & Accounting', 'Aviation', 'Construction']).filter((x, i, a) => a.indexOf(x) === i);
 const TYPES: ProductType[] = ['Mock examination', 'Practice bundle', 'Question set', 'Readiness assessment'];
 const d = (iso: string | null) => (iso ? new Date(`${iso}T00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'No end date');
 const iso = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 export const effStatus = (r: CommissionRule): RuleStatus => (r.status === 'Inactive' || (r.to && r.to < TODAY) ? 'Inactive' : r.from > TODAY ? 'Scheduled' : 'Active');
-const target = (r: CommissionRule, orgName: (id: string) => string) => (r.scope === 'Global' ? 'All vendors and industries' : r.scope === 'Industry' ? r.industry! : orgName(r.vendorId!));
+const target = (r: CommissionRule, orgName: (id: string) => string) => (r.scope === 'Global' ? 'All Academies and industries' : r.scope === 'Industry' ? r.industry! : orgName(r.academyId!));
 const windowsOverlap = (a: CommissionRule, b: CommissionRule) => a.from <= (b.to ?? '9999') && b.from <= (a.to ?? '9999');
 const typesOverlap = (a: CommissionRule, b: CommissionRule) => !a.productTypes.length || !b.productTypes.length || a.productTypes.some((t) => b.productTypes.includes(t));
-export const overlapsOf = (r: CommissionRule, rules: CommissionRule[]) => rules.filter((o) => o.id !== r.id && effStatus(o) !== 'Inactive' && effStatus(r) !== 'Inactive' && o.scope === r.scope && o.industry === r.industry && o.vendorId === r.vendorId && windowsOverlap(r, o) && typesOverlap(r, o));
+export const overlapsOf = (r: CommissionRule, rules: CommissionRule[]) => rules.filter((o) => o.id !== r.id && effStatus(o) !== 'Inactive' && effStatus(r) !== 'Inactive' && o.scope === r.scope && o.industry === r.industry && o.academyId === r.academyId && windowsOverlap(r, o) && typesOverlap(r, o));
 /** Lower-precedence rules this rule overrides for its target. */
 export const overridesOf = (r: CommissionRule, rules: CommissionRule[]) => {
   if (r.scope === 'Global') return [];
-  const vendors = r.scope === 'Vendor' ? FIN_VENDORS.filter((v) => v.orgId === r.vendorId) : FIN_VENDORS.filter((v) => v.industry === r.industry);
-  const ind = r.scope === 'Vendor' ? vendors[0]?.industry : r.industry;
-  return rules.filter((o) => o.id !== r.id && effStatus(o) !== 'Inactive' && windowsOverlap(r, o) && typesOverlap(r, o) && (o.scope === 'Global' || (r.scope === 'Vendor' && o.scope === 'Industry' && o.industry === ind)));
+  const academies = r.scope === 'Academy' ? FIN_ACADEMIES.filter((v) => v.orgId === r.academyId) : FIN_ACADEMIES.filter((v) => v.industry === r.industry);
+  const ind = r.scope === 'Academy' ? academies[0]?.industry : r.industry;
+  return rules.filter((o) => o.id !== r.id && effStatus(o) !== 'Inactive' && windowsOverlap(r, o) && typesOverlap(r, o) && (o.scope === 'Global' || (r.scope === 'Academy' && o.scope === 'Industry' && o.industry === ind)));
 };
 
 function ComTabs({ value }: { value: 'home' | 'rules' | 'simulate' }) {
@@ -48,8 +48,8 @@ export function CommissionHome() {
   const a = useMemo(() => stats(), [period]);
   const b = useMemo(() => (P.prev ? stats(P.prev as typeof P) : undefined), [period]);
   const monthly = MONTHS.slice(12).map((m) => ({ m, v: toRep(TXNS.filter((t) => t.month === m && isCaptured(t)).reduce((s, t) => s + t.commission * t.fxUsd, 0), cur) }));
-  const byInd = [...new Set(FIN_VENDORS.map((v) => v.industry))].map((k) => ({ k, v: toRep(a.xs.filter((t) => t.industry === k).reduce((s, t) => s + t.commission * t.fxUsd, 0), cur) })).filter((x) => x.v > 0).sort((x, y) => y.v - x.v);
-  const byVendor = FIN_VENDORS.map((v) => ({ k: orgById(orgs, v.orgId)?.name ?? v.orgId, v: toRep(a.xs.filter((t) => t.vendorId === v.orgId).reduce((s, t) => s + t.commission * t.fxUsd, 0), cur) })).filter((x) => x.v > 0).sort((x, y) => y.v - x.v);
+  const byInd = [...new Set(FIN_ACADEMIES.map((v) => v.industry))].map((k) => ({ k, v: toRep(a.xs.filter((t) => t.industry === k).reduce((s, t) => s + t.commission * t.fxUsd, 0), cur) })).filter((x) => x.v > 0).sort((x, y) => y.v - x.v);
+  const byAcademy = FIN_ACADEMIES.map((v) => ({ k: orgById(orgs, v.orgId)?.name ?? v.orgId, v: toRep(a.xs.filter((t) => t.academyId === v.orgId).reduce((s, t) => s + t.commission * t.fxUsd, 0), cur) })).filter((x) => x.v > 0).sort((x, y) => y.v - x.v);
   const dist = new Map<string, number>();
   a.xs.forEach((t) => { if (t.status === 'Chargeback' || t.status === 'Refunded') return; const k = t.rateText.split(' · ')[0]; dist.set(k, (dist.get(k) ?? 0) + 1); });
   const distItems = [...dist.entries()].map(([k, v]) => ({ k, v })).sort((x, y) => y.v - x.v);
@@ -65,7 +65,7 @@ export function CommissionHome() {
         <div className="h-full"><FinKpiRate loading={loading} rate={a.rate} prev={b?.rate} /></div>
         <FinKpi loading={loading} cur={cur} label="Commission pending settlement" usd={a.hold} icon="clock" hint="In the 7-day hold period" onClick={() => goFin('fin-tx', 'list', { filter: { range: 'month' } })} />
         <FinKpi loading={loading} cur={cur} label="Commission settled" usd={round2(a.com - a.hold)} prevUsd={b ? round2(b.com - b.hold) : undefined} icon="check-circle" />
-        <FinKpi loading={loading} cur={cur} label="Commission adjustments" usd={-a.adj} prevUsd={b ? -b.adj : undefined} icon="sliders" hint="Vendor credits net of corrections" />
+        <FinKpi loading={loading} cur={cur} label="Commission adjustments" usd={-a.adj} prevUsd={b ? -b.adj : undefined} icon="sliders" hint="Academy credits net of corrections" />
       </div>
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <ChartCard title="Commission earned over time" subtitle={`Monthly · 2026 · ${cur}`} table={{ head: ['Month', `Commission (${cur})`], rows: monthly.map((x) => [monthLabel(x.m), C(x.v)]) }}>
@@ -73,7 +73,7 @@ export function CommissionHome() {
         </ChartCard>
         <ChartCard title="Commission rate distribution" subtitle="Transactions by the rate stored on them" table={{ head: ['Rate applied', 'Transactions'], rows: distItems.map((x) => [x.k, x.v]) }}><HBarList items={distItems} color={SERIES[3]} /></ChartCard>
         <ChartCard title="Commission by industry" subtitle={`${P.label} · ${cur}`} table={{ head: ['Industry', `Commission (${cur})`], rows: byInd.map((x) => [x.k, C(x.v)]) }}><HBarList items={byInd} format={C} /></ChartCard>
-        <ChartCard title="Commission by vendor" subtitle={`${P.label} · ${cur}`} table={{ head: ['Vendor', `Commission (${cur})`], rows: byVendor.map((x) => [x.k, C(x.v)]) }}><HBarList items={byVendor} color={SERIES[1]} format={C} /></ChartCard>
+        <ChartCard title="Commission by Academy" subtitle={`${P.label} · ${cur}`} table={{ head: ['Academy', `Commission (${cur})`], rows: byAcademy.map((x) => [x.k, C(x.v)]) }}><HBarList items={byAcademy} color={SERIES[1]} format={C} /></ChartCard>
       </div>
       <div className="mt-5"><Panel title="Rules in force today" actions={<Button size="sm" variant="ghost" onClick={() => goFin('fin-commission', 'rules')}>All rules</Button>}>
         <ul className="divide-y divide-line">{rules.filter((r) => effStatus(r) === 'Active').sort(sortRules).map((r) => <li key={r.id} className="flex flex-wrap items-center gap-2 py-2"><ScopeBadge s={r.scope} /><button onClick={() => goFin('fin-commission', 'rule', { id: r.id })} className={cx('text-[14px] font-medium hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{r.name}</button><span className="text-[13px] text-ink-3">{target(r, (id) => orgById(orgs, id)?.name ?? id)}</span><span className="ms-auto text-[13px] font-semibold tabular">{ruleSummary(r)}</span></li>)}</ul>
@@ -109,7 +109,7 @@ export function RulesPage() {
   const loading = useLoading('rules');
   const oname = (id: string) => orgById(orgs, id)?.name ?? id;
   const all = dataMode === 'empty' ? [] : rules;
-  const rows = all.filter((r) => (!q.trim() || `${r.id} ${r.name} ${r.industry ?? ''} ${r.vendorId ? oname(r.vendorId) : ''}`.toLowerCase().includes(q.trim().toLowerCase())) && (!scope || r.scope === scope) && (!status || effStatus(r) === status) && (!type || r.type === type))
+  const rows = all.filter((r) => (!q.trim() || `${r.id} ${r.name} ${r.industry ?? ''} ${r.academyId ? oname(r.academyId) : ''}`.toLowerCase().includes(q.trim().toLowerCase())) && (!scope || r.scope === scope) && (!status || effStatus(r) === status) && (!type || r.type === type))
     .sort(sort.k === 'priority' ? (a, b) => sortRules(a, b) * sort.d : cmp((r) => (sort.k === 'scope' ? r.scope : r[sort.k]), sort.d));
   useEffect(() => setPage(1), [q, scope, status, type]);
   const fc = [scope, status, type].filter(Boolean).length;
@@ -120,15 +120,15 @@ export function RulesPage() {
       <div className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="rounded-card border border-brand-100 bg-brand-50/60 p-4">
           <p className="flex items-center gap-1.5 text-[13px] font-semibold text-brand-dark"><Icon name="layers" size={15} />How a sale’s commission rule is chosen</p>
-          <ol className="mt-2 flex flex-wrap items-center gap-2 text-[13px]"><li><ScopeBadge s="Vendor" /></li><Icon name="chevron-right" size={14} className="text-ink-3 rtl:-scale-x-100" /><li><ScopeBadge s="Industry" /></li><Icon name="chevron-right" size={14} className="text-ink-3 rtl:-scale-x-100" /><li><ScopeBadge s="Global" /></li></ol>
+          <ol className="mt-2 flex flex-wrap items-center gap-2 text-[13px]"><li><ScopeBadge s="Academy" /></li><Icon name="chevron-right" size={14} className="text-ink-3 rtl:-scale-x-100" /><li><ScopeBadge s="Industry" /></li><Icon name="chevron-right" size={14} className="text-ink-3 rtl:-scale-x-100" /><li><ScopeBadge s="Global" /></li></ol>
           <p className="mt-2 text-[12px] text-ink-2">The most specific matching rule wins. Within the same scope, the lower priority number wins. Only rules effective on the sale date are considered.</p>
         </div>
         <div className="rounded-card border border-line bg-surface p-4"><p className="flex items-center gap-1.5 text-[13px] font-semibold"><Icon name="lock" size={15} className="text-ink-3" />Historical transactions are protected</p><p className="mt-1 text-[12px] text-ink-2">Each transaction stores the rule and rate used when it was paid. Editing or deactivating a rule changes future sales only, from its effective date.</p></div>
       </div>
       <section className="rounded-card border border-line bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-line p-3 lg:flex-row lg:flex-wrap lg:items-end">
-          <SearchField value={q} onChange={setQ} placeholder="Search rule, industry or vendor" className="lg:max-w-xs lg:flex-1" />
-          <Field label="Scope" htmlFor="rl-s" className="lg:w-44"><Select id="rl-s" value={scope} onChange={setScope} options={[{ value: '', label: 'All scopes' }, ...(['Global', 'Industry', 'Vendor'] as RuleScope[]).map((s) => ({ value: s, label: s }))]} /></Field>
+          <SearchField value={q} onChange={setQ} placeholder="Search rule, industry or Academy" className="lg:max-w-xs lg:flex-1" />
+          <Field label="Scope" htmlFor="rl-s" className="lg:w-44"><Select id="rl-s" value={scope} onChange={setScope} options={[{ value: '', label: 'All scopes' }, ...(['Global', 'Industry', 'Academy'] as RuleScope[]).map((s) => ({ value: s, label: s }))]} /></Field>
           <Field label="Status" htmlFor="rl-st" className="lg:w-44"><Select id="rl-st" value={status} onChange={setStatus} options={[{ value: '', label: 'All statuses' }, ...(['Active', 'Scheduled', 'Inactive'] as RuleStatus[]).map((s) => ({ value: s, label: s }))]} /></Field>
           <Field label="Commission type" htmlFor="rl-t" className="lg:w-44"><Select id="rl-t" value={type} onChange={setType} options={[{ value: '', label: 'All types' }, ...(['Percentage', 'Fixed', 'Tiered'] as RuleType[]).map((s) => ({ value: s, label: s }))]} /></Field>
         </div>
@@ -139,7 +139,7 @@ export function RulesPage() {
             <div className="relative hidden overflow-x-auto md:block">
               <table className="w-full min-w-[1220px]">
                 <thead className="border-b border-line bg-surface-2"><tr>
-                  <SortTh k="priority" label="Priority" sort={sort} setSort={setSort} /><SortTh k="name" label="Rule name" sort={sort} setSort={setSort} /><SortTh k="scope" label="Scope" sort={sort} setSort={setSort} /><SortTh label="Industry" sort={sort} setSort={setSort} /><SortTh label="Vendor" sort={sort} setSort={setSort} />
+                  <SortTh k="priority" label="Priority" sort={sort} setSort={setSort} /><SortTh k="name" label="Rule name" sort={sort} setSort={setSort} /><SortTh k="scope" label="Scope" sort={sort} setSort={setSort} /><SortTh label="Industry" sort={sort} setSort={setSort} /><SortTh label="Academy" sort={sort} setSort={setSort} />
                   <SortTh label="Commission type" sort={sort} setSort={setSort} /><SortTh label="Rate or amount" sort={sort} setSort={setSort} /><SortTh k="from" label="Effective date" sort={sort} setSort={setSort} /><SortTh label="Expiry date" sort={sort} setSort={setSort} /><SortTh label="Status" sort={sort} setSort={setSort} /><th className="w-28"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody className="divide-y divide-line">{rows.slice((page - 1) * 12, page * 12).map((r) => { const ov = overlapsOf(r, rules); const orr = overridesOf(r, rules); const st = effStatus(r); return (
@@ -150,7 +150,7 @@ export function RulesPage() {
                       {orr.length > 0 && st !== 'Inactive' && <span className="mt-0.5 block text-[12px] text-ink-3">Overrides {orr.map((o) => o.id).join(', ')}</span>}</td>
                     <td className="px-3 py-2.5"><ScopeBadge s={r.scope} /></td>
                     <td className="px-3 py-2.5 text-[13px]">{r.industry ?? '—'}</td>
-                    <td className="px-3 py-2.5 text-[13px]">{r.vendorId ? oname(r.vendorId) : '—'}</td>
+                    <td className="px-3 py-2.5 text-[13px]">{r.academyId ? oname(r.academyId) : '—'}</td>
                     <td className="px-3 py-2.5 text-[13px]">{r.type}{r.productTypes.length > 0 && <span className="block text-[11px] text-ink-3">{r.productTypes.join(', ')}</span>}</td>
                     <td className="px-3 py-2.5 text-[13px] font-semibold tabular">{ruleSummary(r)}</td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-[13px]">{d(r.from)}</td>
@@ -171,7 +171,7 @@ export function RulesPage() {
 }
 
 /* ================= Screen 7 — create / edit wizard ================= */
-type Draft = { name: string; desc: string; scope: RuleScope; type: RuleType; rate: string; fixed: string; tiers: { from: string; to: string; rate: string }[]; industry: string | null; vendorId: string | null; productTypes: string[]; from: Date | null; to: Date | null; active: boolean; priority: string };
+type Draft = { name: string; desc: string; scope: RuleScope; type: RuleType; rate: string; fixed: string; tiers: { from: string; to: string; rate: string }[]; industry: string | null; academyId: string | null; productTypes: string[]; from: Date | null; to: Date | null; active: boolean; priority: string };
 const toDate = (s: string | null) => (s ? new Date(`${s}T00:00`) : null);
 export function RuleWizard({ rule, onClose }: { rule?: CommissionRule; onClose: () => void }) {
   const { rules, setRules, logAudit } = useFin();
@@ -185,7 +185,7 @@ export function RuleWizard({ rule, onClose }: { rule?: CommissionRule; onClose: 
   const [x, setX] = useState<Draft>(() => ({
     name: rule?.name ?? '', desc: rule?.desc ?? '', scope: rule?.scope ?? 'Industry', type: rule?.type ?? 'Percentage', rate: String(rule?.rate ?? ''), fixed: String(rule?.fixedUsd ?? ''),
     tiers: (rule?.tiers ?? [{ from: 0, to: 50, rate: 20 }, { from: 50, to: null, rate: 16 }]).map((t) => ({ from: String(t.from), to: t.to == null ? '' : String(t.to), rate: String(t.rate) })),
-    industry: rule?.industry ?? null, vendorId: rule?.vendorId ?? null, productTypes: rule?.productTypes ?? [], from: toDate(rule?.from ?? null), to: toDate(rule?.to ?? null), active: rule ? rule.status !== 'Inactive' : true, priority: String(rule?.priority ?? ''),
+    industry: rule?.industry ?? null, academyId: rule?.academyId ?? null, productTypes: rule?.productTypes ?? [], from: toDate(rule?.from ?? null), to: toDate(rule?.to ?? null), active: rule ? rule.status !== 'Inactive' : true, priority: String(rule?.priority ?? ''),
   }));
   const set = (p: Partial<Draft>) => setX((s) => ({ ...s, ...p }));
   const oname = (id: string) => orgById(orgs, id)?.name ?? id;
@@ -203,20 +203,20 @@ export function RuleWizard({ rule, onClose }: { rule?: CommissionRule; onClose: 
   const errs: Record<string, string>[] = [
     { name: x.name.trim().length < 3 ? 'Enter a rule name' : rules.some((r) => r.name.toLowerCase() === x.name.trim().toLowerCase() && r.id !== rule?.id) ? 'A rule with this name already exists' : '', desc: x.desc.trim().length < 10 ? 'Describe the rule in at least 10 characters' : '' },
     { rate: x.type === 'Percentage' && !(num(x.rate) > 0 && num(x.rate) < 100) ? 'Enter a percentage between 0 and 100' : '', fixed: x.type === 'Fixed' && !(num(x.fixed) > 0) ? 'Enter an amount above zero' : '', tiers: tierErr },
-    { industry: x.scope === 'Industry' && !x.industry ? 'Choose the industry' : '', vendorId: x.scope === 'Vendor' && !x.vendorId ? 'Choose the vendor' : '' },
+    { industry: x.scope === 'Industry' && !x.industry ? 'Choose the industry' : '', academyId: x.scope === 'Academy' && !x.academyId ? 'Choose the Academy' : '' },
     { from: !x.from ? 'Choose the effective start date' : !rule && iso(x.from) < TODAY ? 'New rules cannot start in the past — past transactions keep their snapshot' : '', to: x.to && x.from && x.to <= x.from ? 'Expiry must be after the start date' : '', priority: !(Number.isInteger(num(x.priority)) && num(x.priority) > 0) ? 'Enter a whole number (lower = higher priority)' : '' },
     { reason: reason.trim().length < 10 ? 'Give a reason for this change (at least 10 characters)' : '', ack: !ack ? 'Confirm that you have reviewed the rule' : '' },
   ];
   const E = (k: string) => (touched.includes(step) && errs[step][k] ? errs[step][k] : undefined);
   const draftRule: CommissionRule = {
-    id: rule?.id ?? `CR-${String(rules.length + 1).padStart(3, '0')}`, name: x.name.trim(), desc: x.desc.trim(), scope: x.scope, type: x.type, industry: x.scope === 'Industry' ? x.industry ?? undefined : undefined, vendorId: x.scope === 'Vendor' ? x.vendorId ?? undefined : undefined,
+    id: rule?.id ?? `CR-${String(rules.length + 1).padStart(3, '0')}`, name: x.name.trim(), desc: x.desc.trim(), scope: x.scope, type: x.type, industry: x.scope === 'Industry' ? x.industry ?? undefined : undefined, academyId: x.scope === 'Academy' ? x.academyId ?? undefined : undefined,
     rate: x.type === 'Percentage' ? num(x.rate) : undefined, fixedUsd: x.type === 'Fixed' ? num(x.fixed) : undefined, tiers: x.type === 'Tiered' ? x.tiers.map((t) => ({ from: num(t.from), to: t.to === '' ? null : num(t.to), rate: num(t.rate) })) : undefined,
     productTypes: x.productTypes as ProductType[], from: x.from ? iso(x.from) : TODAY, to: x.to ? iso(x.to) : null, priority: num(x.priority) || 0, status: !x.active ? 'Inactive' : x.from && iso(x.from) > TODAY ? 'Scheduled' : 'Active', history: rule?.history ?? [],
   };
   const others = rules.filter((r) => r.id !== draftRule.id);
   const ov = step === 4 ? overlapsOf(draftRule, [...others, draftRule]) : [];
   const orr = step === 4 ? overridesOf(draftRule, others) : [];
-  const diff = rule ? ([['Name', rule.name, draftRule.name], ['Scope', `${rule.scope}${rule.industry ? ` · ${rule.industry}` : ''}${rule.vendorId ? ` · ${oname(rule.vendorId)}` : ''}`, `${draftRule.scope}${draftRule.industry ? ` · ${draftRule.industry}` : ''}${draftRule.vendorId ? ` · ${oname(draftRule.vendorId)}` : ''}`], ['Rate', ruleSummary(rule), ruleSummary(draftRule)], ['Product types', rule.productTypes.join(', ') || 'All', draftRule.productTypes.join(', ') || 'All'], ['Effective', `${d(rule.from)} – ${d(rule.to)}`, `${d(draftRule.from)} – ${d(draftRule.to)}`], ['Priority', String(rule.priority), String(draftRule.priority)], ['Status', effStatus(rule), draftRule.status]] as [string, string, string][]).filter(([, a, b]) => a !== b) : [];
+  const diff = rule ? ([['Name', rule.name, draftRule.name], ['Scope', `${rule.scope}${rule.industry ? ` · ${rule.industry}` : ''}${rule.academyId ? ` · ${oname(rule.academyId)}` : ''}`, `${draftRule.scope}${draftRule.industry ? ` · ${draftRule.industry}` : ''}${draftRule.academyId ? ` · ${oname(draftRule.academyId)}` : ''}`], ['Rate', ruleSummary(rule), ruleSummary(draftRule)], ['Product types', rule.productTypes.join(', ') || 'All', draftRule.productTypes.join(', ') || 'All'], ['Effective', `${d(rule.from)} – ${d(rule.to)}`, `${d(draftRule.from)} – ${d(draftRule.to)}`], ['Priority', String(rule.priority), String(draftRule.priority)], ['Status', effStatus(rule), draftRule.status]] as [string, string, string][]).filter(([, a, b]) => a !== b) : [];
   const next = () => { if (Object.values(errs[step]).some(Boolean)) { setTouched((t) => [...t, step]); return; } setStep(step + 1); };
   const save = async () => {
     if (Object.values(errs[4]).some(Boolean)) { setTouched((t) => [...t, 4]); return; }
@@ -238,7 +238,7 @@ export function RuleWizard({ rule, onClose }: { rule?: CommissionRule; onClose: 
         <Field label="Rule name" htmlFor="rw-n" required error={E('name')}><TextInput id="rw-n" value={x.name} invalid={!!E('name')} onChange={(e) => set({ name: e.target.value })} /></Field>
         <Field label="Description" htmlFor="rw-d" required error={E('desc')}><Textarea id="rw-d" rows={2} value={x.desc} invalid={!!E('desc')} onChange={(e) => set({ desc: e.target.value })} /></Field>
         <fieldset><legend className="mb-2 text-[13px] font-medium">Rule scope</legend>
-          <RadioGroup name="rw-scope" value={x.scope} onChange={(v) => set({ scope: v as RuleScope })} options={[{ value: 'Global', label: 'Global', hint: 'Default for every sale without a more specific rule' }, { value: 'Industry', label: 'Industry-specific', hint: 'Overrides the global default for one industry' }, { value: 'Vendor', label: 'Vendor-specific', hint: 'Overrides industry and global rules for one vendor' }]} /></fieldset>
+          <RadioGroup name="rw-scope" value={x.scope} onChange={(v) => set({ scope: v as RuleScope })} options={[{ value: 'Global', label: 'Global', hint: 'Default for every sale without a more specific rule' }, { value: 'Industry', label: 'Industry-specific', hint: 'Overrides the global default for one industry' }, { value: 'Academy', label: 'Academy-specific', hint: 'Overrides industry and global rules for one Academy' }]} /></fieldset>
       </div>}
       {step === 1 && <div className="space-y-4">
         <fieldset><legend className="mb-2 text-[13px] font-medium">Commission type</legend><RadioGroup name="rw-type" inline value={x.type} onChange={(v) => set({ type: v as RuleType })} options={[{ value: 'Percentage', label: 'Percentage-based' }, { value: 'Fixed', label: 'Fixed amount per transaction' }, { value: 'Tiered', label: 'Tiered commission' }]} /></fieldset>
@@ -256,16 +256,16 @@ export function RuleWizard({ rule, onClose }: { rule?: CommissionRule; onClose: 
         </div>}
       </div>}
       {step === 2 && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {x.scope === 'Global' && <div className="sm:col-span-2"><Alert tone="info" title="Global rule">Applies to every industry and vendor unless a more specific rule matches.</Alert></div>}
-        {x.scope === 'Industry' && <Field label="Industry" htmlFor="rw-i" required error={E('industry')}><Select id="rw-i" value={x.industry} onChange={(v) => set({ industry: v })} invalid={!!E('industry')} placeholder="Choose industry" options={INDUSTRIES.map((i) => ({ value: i, label: i, hint: `${FIN_VENDORS.filter((v) => v.industry === i).length} vendors` }))} /></Field>}
-        {x.scope === 'Vendor' && <Field label="Vendor" htmlFor="rw-v" required error={E('vendorId')}><Select id="rw-v" value={x.vendorId} onChange={(v) => set({ vendorId: v })} invalid={!!E('vendorId')} placeholder="Choose vendor" options={FIN_VENDORS.map((v) => ({ value: v.orgId, label: oname(v.orgId), hint: v.industry }))} /></Field>}
+        {x.scope === 'Global' && <div className="sm:col-span-2"><Alert tone="info" title="Global rule">Applies to every industry and Academy unless a more specific rule matches.</Alert></div>}
+        {x.scope === 'Industry' && <Field label="Industry" htmlFor="rw-i" required error={E('industry')}><Select id="rw-i" value={x.industry} onChange={(v) => set({ industry: v })} invalid={!!E('industry')} placeholder="Choose industry" options={INDUSTRIES.map((i) => ({ value: i, label: i, hint: `${FIN_ACADEMIES.filter((v) => v.industry === i).length} Academies` }))} /></Field>}
+        {x.scope === 'Academy' && <Field label="Academy" htmlFor="rw-v" required error={E('academyId')}><Select id="rw-v" value={x.academyId} onChange={(v) => set({ academyId: v })} invalid={!!E('academyId')} placeholder="Choose Academy" options={FIN_ACADEMIES.map((v) => ({ value: v.orgId, label: oname(v.orgId), hint: v.industry }))} /></Field>}
         <Field label="Applicable product types" htmlFor="rw-pt" optional hint="Leave empty to apply to every product type." className="sm:col-span-2"><MultiSelect id="rw-pt" value={x.productTypes} onChange={(v) => set({ productTypes: v })} placeholder="All product types" options={TYPES.map((t) => ({ value: t, label: t }))} /></Field>
       </div>}
       {step === 3 && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Effective start date" htmlFor="rw-from" required error={E('from')}><DatePicker id="rw-from" value={x.from} onChange={(v) => set({ from: v })} invalid={!!E('from')} minDate={rule ? undefined : new Date(2026, 11, 18)} /></Field>
         <Field label="Expiry date" htmlFor="rw-to" optional error={E('to')} hint="Leave empty for no end date."><DatePicker id="rw-to" value={x.to} onChange={(v) => set({ to: v })} invalid={!!E('to')} /></Field>
         {x.to && <div className="sm:col-span-2"><Button size="sm" variant="ghost" onClick={() => set({ to: null })}>Remove expiry date</Button></div>}
-        <Field label="Priority" htmlFor="rw-p" required error={E('priority')} hint="Lower number wins inside the same scope. Vendor 100s, industry 200s, global 300s by convention."><TextInput id="rw-p" type="number" value={x.priority} invalid={!!E('priority')} onChange={(e) => set({ priority: e.target.value })} /></Field>
+        <Field label="Priority" htmlFor="rw-p" required error={E('priority')} hint="Lower number wins inside the same scope. Academy 100s, industry 200s, global 300s by convention."><TextInput id="rw-p" type="number" value={x.priority} invalid={!!E('priority')} onChange={(e) => set({ priority: e.target.value })} /></Field>
         <fieldset><legend className="mb-2 text-[13px] font-medium">Rule status</legend><RadioGroup name="rw-st" inline value={x.active ? 'on' : 'off'} onChange={(v) => set({ active: v === 'on' })} options={[{ value: 'on', label: 'Active from start date' }, { value: 'off', label: 'Inactive' }]} /></fieldset>
         {rule && x.from && iso(x.from) < TODAY && rule.from !== iso(x.from) && <div className="sm:col-span-2"><Alert tone="warning" title="Back-dated change">Changing the start date does not recalculate past transactions. They keep the commission snapshot recorded at payment time.</Alert></div>}
       </div>}
@@ -300,7 +300,7 @@ export function RulePage() {
   const oname = (id: string) => orgById(orgs, id)?.name ?? id;
   const used = TXNS.filter((t) => t.ruleId === r.id && isCaptured(t));
   const usd = (f: (t: (typeof TXNS)[number]) => number) => round2(used.reduce((s, t) => s + f(t) * t.fxUsd, 0));
-  const vendors = FIN_VENDORS.filter((v) => r.scope === 'Global' || (r.scope === 'Industry' && v.industry === r.industry) || (r.scope === 'Vendor' && v.orgId === r.vendorId));
+  const academies = FIN_ACADEMIES.filter((v) => r.scope === 'Global' || (r.scope === 'Industry' && v.industry === r.industry) || (r.scope === 'Academy' && v.orgId === r.academyId));
   const ov = overlapsOf(r, rules); const orr = overridesOf(r, rules);
   const applyToggle = (reason: string) => {
     const nextStatus: RuleStatus = st === 'Inactive' ? (r.from > TODAY ? 'Scheduled' : 'Active') : 'Inactive';
@@ -318,8 +318,8 @@ export function RulePage() {
           <div className="min-w-0 space-y-5">
             <Panel title="Rule configuration"><DL rows={[['Description', r.desc], ['Scope', r.scope === 'Global' ? 'Global' : `${r.scope}-specific`], ['Applies to', target(r, oname)], ['Commission type', r.type], ['Rate or amount', ruleSummary(r)], ['Product types', r.productTypes.join(', ') || 'All product types'], ['Effective date', d(r.from)], ['Expiry date', d(r.to)], ['Priority', `${r.priority} (lower wins within ${r.scope.toLowerCase()} rules)`], ['Current status', <RuleBadge s={st} />]]} /></Panel>
             {r.type === 'Tiered' && <Panel title="Rate structure"><div className="overflow-x-auto"><table className="w-full min-w-[360px] text-[13px]"><thead className="border-b border-line"><tr>{['Unit price (USD)', 'Rate'].map((h) => <th key={h} scope="col" className="py-2 text-start font-semibold text-ink-3">{h}</th>)}</tr></thead><tbody className="divide-y divide-line">{r.tiers!.map((t) => <tr key={t.from}><td className="py-2">{t.to == null ? `${t.from} and above` : `${t.from} to under ${t.to}`}</td><td className="py-2 font-semibold">{t.rate}%</td></tr>)}</tbody></table></div></Panel>}
-            <Panel title="Applicable vendors">
-              <ul className="divide-y divide-line">{vendors.map((v) => { const res = resolveRule(rules, v.orgId, v.industry, 'Mock examination', TODAY); const wins = res.rule?.id === r.id; return (
+            <Panel title="Applicable Academies">
+              <ul className="divide-y divide-line">{academies.map((v) => { const res = resolveRule(rules, v.orgId, v.industry, 'Mock examination', TODAY); const wins = res.rule?.id === r.id; return (
                 <li key={v.orgId} className="flex flex-wrap items-center gap-2 py-2 text-[13px]"><span className="font-medium">{oname(v.orgId)}</span><span className="text-ink-3">{v.industry}</span><span className="ms-auto">{st !== 'Active' ? <Badge tone="neutral">{st}</Badge> : wins ? <Badge tone="success">Applies today</Badge> : <Badge tone="neutral">Overridden by {res.rule?.id}</Badge>}</span></li>); })}</ul>
               {orr.length > 0 && <p className="mt-3 text-[12px] text-ink-3">This rule overrides {orr.map((o) => `${o.id} ${o.name}`).join(', ')} for its target.</p>}
             </Panel>
@@ -345,15 +345,15 @@ export function SimulationPage() {
   const { rules } = useFin();
   const { orgs } = useAdmin();
   const { rid } = useFinNav();
-  const [vendor, setVendor] = useState<string>('ORG-2001');
+  const [academy, setAcademy] = useState<string>('ORG-2001');
   const [ptype, setPtype] = useState<ProductType>('Mock examination');
   const [ruleSel, setRuleSel] = useState<string>(rid ?? 'auto');
   const [date, setDate] = useState<Date | null>(new Date(2026, 11, 18));
   const [v, setV] = useState({ price: '159.00', qty: '1', disc: '10', tax: '0', feePct: '2.9', feeFixed: '0.30' });
   const n = (s: string) => (isNaN(Number(s)) ? 0 : Number(s));
-  const fv = FIN_VENDORS.find((x) => x.orgId === vendor)!;
+  const fv = FIN_ACADEMIES.find((x) => x.orgId === academy)!;
   const when = date ? iso(date) : TODAY;
-  const res = resolveRule(rules, vendor, fv.industry, ptype, when);
+  const res = resolveRule(rules, academy, fv.industry, ptype, when);
   const rule = ruleSel === 'auto' ? res.rule : rules.find((r) => r.id === ruleSel);
   const invalid = n(v.price) <= 0 || n(v.qty) < 1 || n(v.disc) < 0 || n(v.disc) > 100 || n(v.tax) < 0;
   const gross = round2(n(v.price) * Math.max(1, Math.floor(n(v.qty))));
@@ -362,8 +362,8 @@ export function SimulationPage() {
   const tax = round2((net * n(v.tax)) / 100);
   const commission = rule ? (rule.type === 'Fixed' ? Math.min(net, round2(rule.fixedUsd! * Math.floor(n(v.qty)))) : round2((net * rateFor(rule, n(v.price))) / 100)) : 0;
   const fee = round2(((net + tax) * n(v.feePct)) / 100 + n(v.feeFixed));
-  const vendorEarn = round2(net - commission);
-  const candidates = rules.filter((r) => ruleMatches(r, vendor, fv.industry, ptype, when)).sort(sortRules);
+  const academyEarn = round2(net - commission);
+  const candidates = rules.filter((r) => ruleMatches(r, academy, fv.industry, ptype, when)).sort(sortRules);
   const oname = (id: string) => orgById(orgs, id)?.name ?? id;
   return (
     <>
@@ -372,7 +372,7 @@ export function SimulationPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel title="Inputs">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Vendor" htmlFor="sm-v"><Select id="sm-v" value={vendor} onChange={setVendor} options={FIN_VENDORS.map((x) => ({ value: x.orgId, label: oname(x.orgId), hint: x.industry }))} /></Field>
+            <Field label="Academy" htmlFor="sm-v"><Select id="sm-v" value={academy} onChange={setAcademy} options={FIN_ACADEMIES.map((x) => ({ value: x.orgId, label: oname(x.orgId), hint: x.industry }))} /></Field>
             <Field label="Product type" htmlFor="sm-pt"><Select id="sm-pt" value={ptype} onChange={(x) => setPtype(x as ProductType)} options={TYPES.map((t) => ({ value: t, label: t }))} /></Field>
             <Field label="Product selling price (USD)" htmlFor="sm-p" required error={n(v.price) <= 0 ? 'Enter a price above zero' : undefined}><TextInput id="sm-p" type="number" step="0.01" value={v.price} invalid={n(v.price) <= 0} onChange={(e) => setV({ ...v, price: e.target.value })} /></Field>
             <Field label="Quantity" htmlFor="sm-q" error={n(v.qty) < 1 ? 'At least 1' : undefined}><TextInput id="sm-q" type="number" min={1} value={v.qty} invalid={n(v.qty) < 1} onChange={(e) => setV({ ...v, qty: e.target.value })} /></Field>
@@ -386,8 +386,8 @@ export function SimulationPage() {
         </Panel>
         <div className="space-y-5">
           <Panel title="Breakdown · USD">
-            {invalid ? <Alert tone="error" title="Check the inputs">Fix the highlighted values to see the calculation.</Alert> : !rule ? <Alert tone="warning" title="No rule applies">No active rule matches this vendor, product type and date. Create a global default rule.</Alert> : <>
-              <Breakdown cur="USD" lines={[{ k: 'Gross transaction amount', v: gross, strong: true }, { k: 'Discount', v: discount, op: '−' }, { k: 'Discounted amount (net sales)', v: net, op: '=', strong: true }, { k: `Commission · ${rule.type === 'Fixed' ? `USD ${rule.fixedUsd?.toFixed(2)} per unit` : `${rateFor(rule, n(v.price))}%`}`, v: commission, op: '−', note: `${rule.id} ${rule.name}` }, { k: 'Vendor earnings (net settlement amount)', v: vendorEarn, op: '=', strong: true }]} />
+            {invalid ? <Alert tone="error" title="Check the inputs">Fix the highlighted values to see the calculation.</Alert> : !rule ? <Alert tone="warning" title="No rule applies">No active rule matches this Academy, product type and date. Create a global default rule.</Alert> : <>
+              <Breakdown cur="USD" lines={[{ k: 'Gross transaction amount', v: gross, strong: true }, { k: 'Discount', v: discount, op: '−' }, { k: 'Discounted amount (net sales)', v: net, op: '=', strong: true }, { k: `Commission · ${rule.type === 'Fixed' ? `USD ${rule.fixedUsd?.toFixed(2)} per unit` : `${rateFor(rule, n(v.price))}%`}`, v: commission, op: '−', note: `${rule.id} ${rule.name}` }, { k: 'Academy earnings (net settlement amount)', v: academyEarn, op: '=', strong: true }]} />
               <div className="mt-4 border-t border-line pt-3"><Breakdown cur="USD" lines={[{ k: 'Platform commission', v: commission }, { k: 'Processing fee', v: fee, op: '−', note: 'Paid by the platform' }, { k: 'Platform revenue (net)', v: round2(commission - fee), op: '=', strong: true }]} /></div>
               <p className="mt-3 text-[13px] text-ink-2">Customer pays <Money v={net + tax} cur="USD" strong />{tax > 0 && <> including <Money v={tax} cur="USD" /> tax</>}.</p>
               {commission - fee < 0 && <div className="mt-3"><Alert tone="warning" title="Negative platform revenue">The processing fee is higher than the commission on this sale.</Alert></div>}

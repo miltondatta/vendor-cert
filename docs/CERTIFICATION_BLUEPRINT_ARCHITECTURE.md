@@ -5,11 +5,11 @@ Blueprint initiative · Milestone 1 (2026-12-22). Frontend-only prototype.
 ## 1. Purpose and scope
 
 The certification blueprint catalogue holds the **official structure** of recognized certification exams: identity,
-parameters, domains and rules. Vendors will later pick a published blueprint when they configure an examination
+parameters, domains and rules. Academies will later pick a published blueprint when they configure an examination
 (not part of this milestone).
 
 A blueprint **never contains exam questions**, answer options, answer keys or explanations. Questions and question banks
-remain vendor-owned. Question Management, question creation, question banks, review, approval and versioning are
+remain Academy-owned. Question Management, question creation, question banks, review, approval and versioning are
 unchanged by this initiative; the examination wizard is not integrated yet.
 
 ## 2. Entities
@@ -77,7 +77,7 @@ src/types/certifications.ts             entity types
 src/data/domain/certifications.ts       typed seed access (dataset())
 src/services/blueprints/
   model.ts            field enumeration, provenance, display
-  validation.ts       rules (no questions, evidence, weights, verify/publish blockers, vendor selection)
+  validation.ts       rules (no questions, evidence, weights, verify/publish blockers, Academy selection)
   workflow.ts         verify / correct / reject / resolve conflict / attach evidence / transitions / publish / new version / compare
   researchAdapter.ts  AI research adapter interface, simulated and remote adapters
 src/features/admin/blueprints/          Platform Admin screens
@@ -94,7 +94,7 @@ src/features/admin/blueprints/          Platform Admin screens
 
 | Route | Screen |
 |---|---|
-| `/admin/certifications` | Catalogue: KPIs, filters, certification list, current blueprint status, vendor-selectable flag |
+| `/admin/certifications` | Catalogue: KPIs, filters, certification list, current blueprint status, Academy-selectable flag |
 | `/admin/certifications/cert/:id` | Certification details: versions, catalogue record, research jobs |
 | `/admin/certifications/version/:id?tab=` | Blueprint review: workflow, identity & parameters, domains, rules, evidence review, version comparison, change history |
 | `/admin/certifications/discovery` | Blueprint Discovery: research jobs |
@@ -120,4 +120,4 @@ languages (version section vs general FAQ).
 
 `npm run validate:data` runs the blueprint checks with the rest of the suite: no question content, evidence for every
 known value, existing evidence ids, valid numbers, weights totalling 100 %, https evidence URLs with references and
-statements, references to catalogue records, and only Published versions vendor-selectable.
+statements, references to catalogue records, and only Published versions Academy-selectable.

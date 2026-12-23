@@ -99,7 +99,7 @@ export const GeneratedComponent = () => {
   const [active, setActive] = useState('palette');
   const [iq, setIq] = useState('');
   const [typeView, setTypeView] = useState('scale');
-  const [wl, setWl] = useState<'vcs' | 'vendor'>('vcs');
+  const [wl, setWl] = useState<'vcs' | 'academy'>('vcs');
   const icons = useMemo(() => iconNames.filter((n) => n.includes(iq.toLowerCase())), [iq]);
   const copy = (v: string) => { navigator.clipboard?.writeText(v).catch(() => {}); push({ tone: 'success', title: 'Copied to clipboard', body: v }); };
   const go = (id: string) => { setActive(id); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -325,9 +325,9 @@ export const GeneratedComponent = () => {
 
           {/* 8 Appearance */}
           <section id="appearance" className="scroll-mt-6">
-            <SecHead n="08" title="Light-mode appearance & white-label overrides" body="Light mode is the default for every portal. White-label vendors may override logo, brand name and approved brand colors; component structure, spacing and status semantics stay fixed." />
-            <div className="mb-4"><Tabs variant="pill" value={wl} onChange={(v) => setWl(v as 'vcs' | 'vendor')} tabs={[{ value: 'vcs', label: 'VCS default' }, { value: 'vendor', label: 'White-label example' }]} /></div>
-            <div style={wl === 'vendor' ? ({ '--vcs-primary': '#1D4ED8', '--vcs-primary-hover': '#1E40AF', '--vcs-primary-dark': '#1E40AF', '--vcs-accent': '#3B82F6', '--vcs-sidebar-bg': '#172554', '--vcs-sidebar-active': '#1D4ED8', '--vcs-primary-50': '#EFF6FF', '--vcs-primary-100': '#DBEAFE', '--vcs-primary-200': '#BFDBFE', '--vcs-sidebar-hover': '#1E3A8A', '--vcs-sidebar-muted': '#BFDBFE' } as React.CSSProperties) : undefined}
+            <SecHead n="08" title="Light-mode appearance & white-label overrides" body="Light mode is the default for every portal. White-label Academies may override logo, brand name and approved brand colors; component structure, spacing and status semantics stay fixed." />
+            <div className="mb-4"><Tabs variant="pill" value={wl} onChange={(v) => setWl(v as 'vcs' | 'academy')} tabs={[{ value: 'vcs', label: 'VCS default' }, { value: 'academy', label: 'White-label example' }]} /></div>
+            <div style={wl === 'academy' ? ({ '--vcs-primary': '#1D4ED8', '--vcs-primary-hover': '#1E40AF', '--vcs-primary-dark': '#1E40AF', '--vcs-accent': '#3B82F6', '--vcs-sidebar-bg': '#172554', '--vcs-sidebar-active': '#1D4ED8', '--vcs-primary-50': '#EFF6FF', '--vcs-primary-100': '#DBEAFE', '--vcs-primary-200': '#BFDBFE', '--vcs-sidebar-hover': '#1E3A8A', '--vcs-sidebar-muted': '#BFDBFE' } as React.CSSProperties) : undefined}
               className="overflow-hidden rounded-card border border-line bg-app shadow-card">
               <div className="flex min-h-[260px]">
                 <div className="hidden w-52 shrink-0 flex-col bg-nav p-3 text-nav-text sm:flex">
@@ -344,7 +344,7 @@ export const GeneratedComponent = () => {
               </div>
             </div>
             <div className="mt-3 grid gap-3 md:grid-cols-3 text-[13px]">
-              {[['Overridable', 'Logo, brand name, Primary / Hover / Accent, Sidebar Background & Active'], ['Locked', 'Status colors, text & border neutrals, spacing, radii, typography scale'], ['Guardrail', 'Vendor colors must pass 4.5:1 for text and 3:1 for UI against white before approval']].map(([h, b]) => (
+              {[['Overridable', 'Logo, brand name, Primary / Hover / Accent, Sidebar Background & Active'], ['Locked', 'Status colors, text & border neutrals, spacing, radii, typography scale'], ['Guardrail', 'Academy colors must pass 4.5:1 for text and 3:1 for UI against white before approval']].map(([h, b]) => (
                 <div key={h} className="rounded-card border border-line bg-surface p-4"><p className="font-semibold text-ink">{h}</p><p className="mt-1 text-ink-3">{b}</p></div>
               ))}
             </div>

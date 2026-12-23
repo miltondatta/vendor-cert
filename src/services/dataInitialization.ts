@@ -3,10 +3,13 @@
    First launch:       every collection is loaded from its JSON seed (src/data/seed) and saved in browser storage.
    Later launches:     saved collections are loaded as they are; seed data never overwrites them. Only collections
                        that are missing (new in a later version, or cleared by the browser) are seeded.
+   Older saved data:   collections that still use the old Vendor names are rewritten to the Academy names (same records
+                       and ids) and saved again.
    Reset demo data:    all saved collections and saved screen state are removed and every collection is seeded again.
 
    After initializeDemoData() resolves, the data modules (src/data/domain) read their collections with dataset(),
    and other code can use repositories() for asynchronous CRUD access. */
+import { PRE_ACADEMY_SEED_VERSION, normalizeAcademyData } from '@/data/migrations/academyTerminology';
 import { SEED_COLLECTIONS, SEED_KEYS, SEED_VERSION, type SeedCollections, type SeedKey } from '@/data/seed';
 import {
   BrowserPersistenceAdapter, MemoryPersistenceAdapter, RepositoryError, ViteJsonSeedSource, createRepositoryFactory,
@@ -15,8 +18,9 @@ import {
 import { demo, reportIssue } from '@/services/demoStore';
 
 const META_KEY = '__meta';
-/** Storage format of the saved collections. 1 = Milestone 3 (no schema field). Increase when the saved shape changes. */
-export const COLLECTIONS_SCHEMA = 2;
+/** Storage format of the saved collections. 1 = Milestone 3 (no schema field), 2 = Vendor names,
+    3 = Academy names. Increase when the saved shape changes. */
+export const COLLECTIONS_SCHEMA = 3;
 /** Kept with the saved collections. */
 export type DataMeta = { schema?: number; seedVersion: string; createdAt: string; resetAt?: string };
 
@@ -52,6 +56,7 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
   const seeded: SeedKey[] = [];
   const unsaved: SeedKey[] = [];
   const repaired: SeedKey[] = [];
+  let migrated = 0;
 
   // Saved by a newer build of the prototype: its collections may not fit this version, so start from the seed.
   if (meta && (meta.schema ?? 1) > COLLECTIONS_SCHEMA) {
@@ -60,13 +65,18 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
     reportIssue({ kind: 'newer-version', detail: 'Saved sample data comes from a newer version of the prototype and was replaced with this version’s sample data.' });
   }
 
+  const beforeAcademy = (meta?.schema ?? 1) < COLLECTIONS_SCHEMA;
   const missing: SeedKey[] = [];
   const loadSeed = async (key: SeedKey) => { try { return await seed.load(key); } catch { missing.push(key); return undefined; } };
   const shapeOk = (key: SeedKey, v: unknown) => SEED_COLLECTIONS[key].kind !== 'records' || Array.isArray(v);
 
   const entries = await Promise.all(SEED_KEYS.map(async (key): Promise<[SeedKey, unknown]> => {
     const saved = await adapter.read<unknown>(key);
-    if (saved !== undefined && saved !== null && shapeOk(key, saved)) return [key, saved];
+    if (saved !== undefined && saved !== null && shapeOk(key, saved)) {
+      const current = normalizeAcademyData(saved, beforeAcademy && !/^vendor\/(questions|examinations)\//.test(key));
+      if (current !== saved) { migrated++; try { await adapter.write(key, current); } catch { unsaved.push(key); } }
+      return [key, current];
+    }
     const damaged = saved !== undefined || ('damaged' in adapter && (adapter.damaged as Set<string>).has(key));
     const fresh = await loadSeed(key);
     if (fresh === undefined) return [key, undefined];
@@ -79,6 +89,9 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
   }
   if (repaired.length) reportIssue({ kind: 'damaged', detail: `${repaired.length} saved data collection${repaired.length > 1 ? 's were' : ' was'} damaged and restored from the sample data (${repaired.slice(0, 3).join(', ')}${repaired.length > 3 ? ', …' : ''}).` });
   if (unsaved.length) reportIssue({ kind: 'unsaved', detail: 'Some sample data could not be saved in this browser (storage full or blocked). Changes are kept until the page is closed.' });
+  if (migrated) reportIssue({ kind: 'migrated', detail: `${migrated} saved data collections were updated to the Academy terminology. No records were removed.` });
+  // Normalized data of the previous sample-data version equals the current one, so no reset is suggested for it.
+  if (meta?.seedVersion === PRE_ACADEMY_SEED_VERSION) meta = { ...meta, seedVersion: SEED_VERSION };
   if (meta && meta.seedVersion !== SEED_VERSION) reportIssue({ kind: 'seed-changed', detail: 'Saved data was created with a different version of the sample data. Some screens may not match until you reset the demo data.' });
 
   const nextMeta: DataMeta = meta ? { ...meta, schema: COLLECTIONS_SCHEMA } : { schema: COLLECTIONS_SCHEMA, seedVersion: SEED_VERSION, createdAt: new Date().toISOString() };

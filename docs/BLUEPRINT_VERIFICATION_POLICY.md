@@ -4,8 +4,8 @@ Blueprint initiative · Milestone 1 (2026-12-22).
 
 ## 1. Rule
 
-Only blueprint versions that a Platform Admin has **verified** and **published** can be selected by vendors.
-AI output is a proposal. No value reaches vendors without human verification against an official source.
+Only blueprint versions that a Platform Admin has **verified** and **published** can be selected by Academies.
+AI output is a proposal. No value reaches Academies without human verification against an official source.
 
 ## 2. Workflow
 
@@ -24,7 +24,7 @@ Draft → AI Research Completed → Needs Review → Verified → Published
 | Needs Review | Draft | Admin: *Return to draft* | — |
 | Needs Review | Verified | Admin: *Mark verified* | All blockers cleared (§4) |
 | Verified | Needs Review | Admin: *Reopen review* | Reason |
-| Verified | Published | Admin: *Publish to vendors* | No validation errors |
+| Verified | Published | Admin: *Publish to Academies* | No validation errors |
 | Published | Superseded | Automatic | Another version of the same blueprint is published |
 | Rejected | Draft | Admin: *Return to draft* | — |
 
@@ -83,7 +83,7 @@ Distinct states are shown as dashed labels: Unknown, Not disclosed, Not applicab
 - A published version is never edited. *New version* copies values and evidence into a Draft and resets every human
   verification.
 - *Version comparison* shows field-by-field differences between any two versions of a blueprint.
-- Superseded and rejected versions remain for history and comparison; they are never vendor-selectable.
+- Superseded and rejected versions remain for history and comparison; they are never Academy-selectable.
 
 ## 8. What is never accepted
 

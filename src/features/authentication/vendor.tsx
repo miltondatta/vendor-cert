@@ -1,11 +1,11 @@
-/* VCS · Milestone 3 correction — vendor registration journey: organization application wizard and application status.
-   Submitting an application never grants vendor permissions; access is created only when VCS approves it (simulated here). */
+/* VCS · Milestone 3 correction — Academy registration journey: organization application wizard and application status.
+   Submitting an application never grants Academy permissions; access is created only when VCS approves it (simulated here). */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Field, Modal, Select, Spinner, Stepper, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { TAXONOMY } from '@/data/domain/marketplace';
-import { CONTENT_LANGS, COUNTRIES, EMPTY_DRAFT, ME, SAMPLE_DRAFT as SAMPLE, ORG_SIZES, ORG_TYPES, maskEmail, type Membership, type VendorDraft } from '@/data/domain/authentication';
-import { AccountShell, AuthSuccess, JourneySteps, OrgLogo, ProtoPanel, Seg, VENDOR_JOURNEY, useAuth } from '@/features/authentication/kit';
+import { CONTENT_LANGS, COUNTRIES, EMPTY_DRAFT, ME, SAMPLE_DRAFT as SAMPLE, ORG_SIZES, ORG_TYPES, maskEmail, type Membership, type AcademyDraft } from '@/data/domain/authentication';
+import { AccountShell, AuthSuccess, JourneySteps, OrgLogo, ProtoPanel, Seg, ACADEMY_JOURNEY, useAuth } from '@/features/authentication/kit';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -26,18 +26,18 @@ function Chips({ options, value, onChange, label, invalid }: { options: { value:
 }
 const Err = ({ show, children }: { show: boolean; children: ReactNode }) => (show ? <p role="alert" className="mt-1.5 flex items-center gap-1 text-[12px] text-error-700"><Icon name="alert" size={13} />{children}</p> : null);
 
-/* =============== VENDOR ORGANIZATION APPLICATION (wizard) =============== */
+/* =============== ACADEMY ORGANIZATION APPLICATION (wizard) =============== */
 const STEPS = [{ label: 'Organization', description: 'Business details' }, { label: 'Industries', description: 'What you teach' }, { label: 'Contact', description: 'Website & contacts' }, { label: 'Verification', description: 'Documents' }, { label: 'Review', description: 'Submit' }];
-export function VendorApplyPage({ step: step0 }: { step?: number }) {
-  const { go, session, vendorApp, setVendorApp, memberships, setMemberships, toast } = useAuth();
-  const [d, setD] = useState<VendorDraft>(vendorApp.draft ?? EMPTY_DRAFT);
+export function AcademyApplyPage({ step: step0 }: { step?: number }) {
+  const { go, session, academyApp, setAcademyApp, memberships, setMemberships, toast } = useAuth();
+  const [d, setD] = useState<AcademyDraft>(academyApp.draft ?? EMPTY_DRAFT);
   const [step, setStep] = useState(step0 ?? 0);
   const [maxStep, setMaxStep] = useState(step0 ?? 0);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [leave, setLeave] = useState(false);
   useEffect(() => { if (step0 !== undefined) { setStep(step0); setMaxStep(step0); } }, [step0]);
-  const set = (p: Partial<VendorDraft>) => setD({ ...d, ...p });
+  const set = (p: Partial<AcademyDraft>) => setD({ ...d, ...p });
   const e = [
     { legal: d.legal.trim().length < 2 ? 'Enter the registered legal name' : '', orgType: !d.orgType ? 'Choose an organization type' : '', country: !d.country ? 'Select the country of registration' : '', regNo: d.regNo.trim().length < 3 ? 'Enter the business registration number' : '', about: d.about.trim().length < 30 ? 'Describe your organization in at least 30 characters' : '' },
     { industries: !d.industries.length ? 'Choose at least one industry' : '', categories: !d.categories.length ? 'Choose at least one category' : '', languages: !d.languages.length ? 'Choose at least one content language' : '' },
@@ -52,24 +52,24 @@ export function VendorApplyPage({ step: step0 }: { step?: number }) {
   const submit = async () => {
     setBusy(true); await wait(1400); setBusy(false);
     const name = d.display.trim() || d.legal.trim();
-    const m: Membership = { id: APPLICANT_ID, org: name, initials: initialsOf(name), kind: 'vendor', orgType: d.orgType ?? 'Training provider', role: 'Owner (applicant)', status: 'Pending approval', since: 'Dec 2026', tone: 'bg-brand-dark text-white' };
+    const m: Membership = { id: APPLICANT_ID, org: name, initials: initialsOf(name), kind: 'academy', orgType: d.orgType ?? 'Training provider', role: 'Owner (applicant)', status: 'Pending approval', since: 'Dec 2026', tone: 'bg-brand-dark text-white' };
     setMemberships([...memberships.filter((x) => x.id !== APPLICANT_ID), m]);
-    setVendorApp({ status: 'pending', draft: d, ref: 'VAP-SAMPLE-1042', submitted: '18 Dec 2026' });
-    go({ name: 'vendor-status' });
+    setAcademyApp({ status: 'pending', draft: d, ref: 'VAP-SAMPLE-1042', submitted: '18 Dec 2026' });
+    go({ name: 'academy-status' });
   };
   const ind = TAXONOMY.filter((x) => d.industries.includes(x.id));
   const catOpts = ind.flatMap((x) => (x.children ?? []).map((c) => ({ value: c.id, label: c.name })));
   const country = COUNTRIES.find((c) => c.value === d.country)?.label;
-  if (vendorApp.status !== 'none') return (
-    <AccountShell><div className="mx-auto max-w-xl rounded-card border border-line bg-surface p-6 shadow-card"><EmptyState icon="clipboard" title="You already have a vendor application" body={`Application ${vendorApp.ref} is ${vendorApp.status === 'pending' ? 'under review' : 'approved'}. One application per organization.`} action={<Button onClick={() => go({ name: 'vendor-status' })}>View application status</Button>} /></div></AccountShell>
+  if (academyApp.status !== 'none') return (
+    <AccountShell><div className="mx-auto max-w-xl rounded-card border border-line bg-surface p-6 shadow-card"><EmptyState icon="clipboard" title="You already have an Academy application" body={`Application ${academyApp.ref} is ${academyApp.status === 'pending' ? 'under review' : 'approved'}. One application per organization.`} action={<Button onClick={() => go({ name: 'academy-status' })}>View application status</Button>} /></div></AccountShell>
   );
   const Row = ({ k, v }: { k: string; v: ReactNode }) => <div className="grid grid-cols-[150px_1fr] gap-3 py-1.5 text-[14px]"><dt className="text-ink-3">{k}</dt><dd className="min-w-0 break-words">{v || <span className="text-ink-3">Not provided</span>}</dd></div>;
   return (
     <AccountShell>
       <div className="mx-auto max-w-3xl">
-        <JourneySteps label="Vendor registration progress" steps={VENDOR_JOURNEY} current={step < 3 ? 1 : step === 3 ? 2 : 3} />
+        <JourneySteps label="Academy registration progress" steps={ACADEMY_JOURNEY} current={step < 3 ? 1 : step === 3 ? 2 : 3} />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="text-[13px] font-medium text-brand-dark">Become a VCS Vendor</p><h1 className="mt-1 text-h1 font-semibold tracking-tight md:text-[28px]">Register your training organization</h1>
+          <div><p className="text-[13px] font-medium text-brand-dark">Register your Academy</p><h1 className="mt-1 text-h1 font-semibold tracking-tight md:text-[28px]">Register your training organization</h1>
             <p className="mt-1 text-[14px] text-ink-2">Applying as <b className="font-medium text-ink">{session?.name ?? ME.name}</b> ({maskEmail(session?.email ?? ME.email)}). You’ll be the organization owner once it’s approved.</p></div>
           <Button variant="ghost" size="sm" leftIcon="download" onClick={() => toast({ tone: 'success', title: 'Draft saved', body: 'You can finish your application later.' })}>Save draft</Button>
         </div>
@@ -87,7 +87,7 @@ export function VendorApplyPage({ step: step0 }: { step?: number }) {
               <Field label="Business registration number" htmlFor="v-reg" required hint="As shown on your registration certificate" error={t('regNo') || undefined}><TextInput id="v-reg" value={d.regNo} invalid={!!t('regNo')} onChange={(x) => set({ regNo: x.target.value })} /></Field>
               <Field label="Year founded" htmlFor="v-year" optional><TextInput id="v-year" inputMode="numeric" maxLength={4} value={d.founded} onChange={(x) => set({ founded: x.target.value.replace(/\D/g, '') })} /></Field>
               <fieldset className="sm:col-span-2"><legend className="mb-2 text-[13px] font-medium">Organization size <span className="font-normal text-ink-3">(optional)</span></legend><Chips label="Organization size" options={ORG_SIZES.map((v) => ({ value: v, label: v }))} value={d.size ? [d.size] : []} onChange={(v) => set({ size: v.filter((x) => x !== d.size)[0] ?? '' })} /></fieldset>
-              <Field label="About your organization" htmlFor="v-about" required className="sm:col-span-2" hint="Shown on your public vendor profile" error={t('about') || undefined}><Textarea id="v-about" rows={4} maxLength={600} value={d.about} invalid={!!t('about')} onChange={(x) => set({ about: x.target.value })} placeholder="Who you train, which certifications you prepare candidates for, and your experience." /></Field>
+              <Field label="About your organization" htmlFor="v-about" required className="sm:col-span-2" hint="Shown on your public Academy profile" error={t('about') || undefined}><Textarea id="v-about" rows={4} maxLength={600} value={d.about} invalid={!!t('about')} onChange={(x) => set({ about: x.target.value })} placeholder="Who you train, which certifications you prepare candidates for, and your experience." /></Field>
             </div>
           )}
           {step === 1 && (
@@ -115,7 +115,7 @@ export function VendorApplyPage({ step: step0 }: { step?: number }) {
           {step === 3 && (
             <div className="grid gap-5">
               <h2 className="text-h3 font-semibold">Verification</h2>
-              <Alert tone="info" title="Why we ask">VCS checks every vendor before they can publish, to protect candidates. Documents are seen only by the VCS review team.</Alert>
+              <Alert tone="info" title="Why we ask">VCS checks every Academy before they can publish, to protect candidates. Documents are seen only by the VCS review team.</Alert>
               <div>
                 <p className="mb-2 text-[13px] font-medium">Proof of business registration <span className="text-error">*</span></p>
                 {d.doc ? (
@@ -130,7 +130,7 @@ export function VendorApplyPage({ step: step0 }: { step?: number }) {
                 <Checkbox checked={d.authority} invalid={!!t('authority')} onChange={(v) => set({ authority: v })} label="I am authorized to register this organization and act on its behalf" />
                 <Checkbox checked={d.declOwn} invalid={!!t('decl') && !d.declOwn} onChange={(v) => set({ declOwn: v })} label="We own, or are licensed to publish, all content we upload" />
                 <Checkbox checked={d.declNoDumps} invalid={!!t('decl') && !d.declNoDumps} onChange={(v) => set({ declNoDumps: v })} label="We will not publish real or leaked examination questions" />
-                <Checkbox checked={d.declTerms} invalid={!!t('decl') && !d.declTerms} onChange={(v) => set({ declTerms: v })} label={<>I accept the <a href="#" onClick={(x) => x.preventDefault()} className="font-medium text-brand-dark hover:underline">Vendor Terms</a> and <a href="#" onClick={(x) => x.preventDefault()} className="font-medium text-brand-dark hover:underline">Content Policy</a></>} />
+                <Checkbox checked={d.declTerms} invalid={!!t('decl') && !d.declTerms} onChange={(v) => set({ declTerms: v })} label={<>I accept the <a href="#" onClick={(x) => x.preventDefault()} className="font-medium text-brand-dark hover:underline">Academy Terms</a> and <a href="#" onClick={(x) => x.preventDefault()} className="font-medium text-brand-dark hover:underline">Content Policy</a></>} />
                 <Err show={!!(t('authority') || t('decl'))}>{t('authority') || t('decl')}</Err>
               </div>
             </div>
@@ -144,7 +144,7 @@ export function VendorApplyPage({ step: step0 }: { step?: number }) {
                 ['Verification', 3, [['Registration proof', d.doc ? 'business-registration.pdf' : ''], ['Declarations', d.authority && d.declOwn && d.declNoDumps && d.declTerms ? 'All accepted' : '']]]] as [string, number, [string, ReactNode][]][]).map(([h, i, rows]) => (
                 <div key={h} className="rounded-card border border-line p-4"><div className="mb-1 flex items-center justify-between"><h3 className="text-[14px] font-semibold">{h}</h3><Button size="sm" variant="ghost" leftIcon="edit" onClick={() => to(i)}>Edit</Button></div><dl>{rows.map(([k, v]) => <Row key={k} k={k} v={v} />)}</dl></div>
               ))}
-              <Alert tone="warning" title="Submitting does not activate vendor features">VCS reviews applications within 3–5 business days. Your vendor workspace opens only after approval; you can keep using VCS as a candidate meanwhile.</Alert>
+              <Alert tone="warning" title="Submitting does not activate Academy features">VCS reviews applications within 3–5 business days. Your Academy workspace opens only after approval; you can keep using VCS as a candidate meanwhile.</Alert>
             </div>
           )}
           <div className="mt-6 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:items-center">
@@ -153,33 +153,33 @@ export function VendorApplyPage({ step: step0 }: { step?: number }) {
             {step < 4 ? <Button rightIcon="arrow-right" onClick={next}>Continue</Button> : <Button loading={busy} leftIcon="check" onClick={submit}>{busy ? 'Submitting application…' : 'Submit application'}</Button>}
           </div>
         </section>
-        <ProtoPanel className="mt-6"><button onClick={() => { setD({ ...(vendorApp.draft ?? EMPTY_DRAFT), ...SAMPLE }); }} className="text-[12px] font-medium text-warning-700 underline cursor-pointer">Fill with sample organization data</button></ProtoPanel>
+        <ProtoPanel className="mt-6"><button onClick={() => { setD({ ...(academyApp.draft ?? EMPTY_DRAFT), ...SAMPLE }); }} className="text-[12px] font-medium text-warning-700 underline cursor-pointer">Fill with sample organization data</button></ProtoPanel>
       </div>
-      <Modal open={leave} onClose={() => setLeave(false)} title="Leave vendor registration?" description="Your personal account stays active. You can register an organization any time from Workspaces."
+      <Modal open={leave} onClose={() => setLeave(false)} title="Leave Academy registration?" description="Your personal account stays active. You can register an organization any time from Workspaces."
         footer={<><Button variant="outline" onClick={() => setLeave(false)}>Keep going</Button><Button onClick={() => { setLeave(false); go({ name: 'home' }); }}>Leave</Button></>} />
     </AccountShell>
   );
 }
 
-/* =============== VENDOR APPLICATION STATUS (pending / approved) =============== */
-export function VendorStatusPage({ sim }: { sim?: 'pending' | 'approved' }) {
-  const { go, vendorApp, setVendorApp, memberships, setMemberships, setWorkspace, toast } = useAuth();
+/* =============== ACADEMY APPLICATION STATUS (pending / approved) =============== */
+export function AcademyStatusPage({ sim }: { sim?: 'pending' | 'approved' }) {
+  const { go, academyApp, setAcademyApp, memberships, setMemberships, setWorkspace, toast } = useAuth();
   const [busy, setBusy] = useState(false);
   const [withdraw, setWithdraw] = useState(false);
-  const status = vendorApp.status;
-  useEffect(() => { if (sim && sim !== status && vendorApp.draft) decide(sim, false); }, [sim]);
+  const status = academyApp.status;
+  useEffect(() => { if (sim && sim !== status && academyApp.draft) decide(sim, false); }, [sim]);
   function decide(s: 'pending' | 'approved', notify = true) {
-    setVendorApp({ ...vendorApp, status: s });
+    setAcademyApp({ ...academyApp, status: s });
     setMemberships(memberships.map((m) => (m.id === APPLICANT_ID ? { ...m, status: s === 'approved' ? 'Active' : 'Pending approval', role: s === 'approved' ? 'Owner' : 'Owner (applicant)' } : m)));
-    if (notify && s === 'approved') toast({ tone: 'success', title: 'Vendor application approved', body: `${name} is now an approved VCS vendor.` });
+    if (notify && s === 'approved') toast({ tone: 'success', title: 'Academy application approved', body: `${name} is now an approved VCS Academy.` });
   }
-  if (status === 'none' || !vendorApp.draft) return (
-    <AccountShell><div className="mx-auto max-w-xl rounded-card border border-line bg-surface shadow-card"><EmptyState icon="store" title="No vendor application yet" body="Register your training organization to start publishing practice examinations on VCS." action={<Button onClick={() => go({ name: 'vendor-apply' })}>Become a Vendor</Button>} /></div></AccountShell>
+  if (status === 'none' || !academyApp.draft) return (
+    <AccountShell><div className="mx-auto max-w-xl rounded-card border border-line bg-surface shadow-card"><EmptyState icon="store" title="No Academy application yet" body="Register your training organization to start publishing practice examinations on VCS." action={<Button onClick={() => go({ name: 'academy-apply' })}>Register your Academy</Button>} /></div></AccountShell>
   );
-  const d = vendorApp.draft, name = d.display || d.legal;
+  const d = academyApp.draft, name = d.display || d.legal;
   const approved = status === 'approved';
   const timeline = [
-    { h: 'Application submitted', b: vendorApp.submitted, s: 'done' },
+    { h: 'Application submitted', b: academyApp.submitted, s: 'done' },
     { h: 'Business and document checks', b: approved ? 'Completed 20 Dec 2026' : 'In progress', s: approved ? 'done' : 'active' },
     { h: 'Content policy review', b: approved ? 'Completed 22 Dec 2026' : 'Waiting', s: approved ? 'done' : 'wait' },
     { h: 'Decision', b: approved ? 'Approved 22 Dec 2026' : 'Expected by 23 Dec 2026', s: approved ? 'done' : 'wait' },
@@ -193,18 +193,18 @@ export function VendorStatusPage({ sim }: { sim?: 'pending' | 'approved' }) {
   return (
     <AccountShell>
       <div className="mx-auto max-w-3xl">
-        <JourneySteps label="Vendor registration progress" steps={VENDOR_JOURNEY} current={approved ? 5 : 4} />
+        <JourneySteps label="Academy registration progress" steps={ACADEMY_JOURNEY} current={approved ? 5 : 4} />
         {approved && (
           <div className="mb-5 overflow-hidden rounded-card border border-line bg-surface shadow-card" aria-label="Approval notification">
-            <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2 text-[12px] text-ink-3"><Icon name="mail" size={14} />Email notification · VCS Vendor Team · 22 Dec 2026</div>
-            <div className="p-4"><p className="text-[15px] font-semibold">Your vendor application is approved</p><p className="mt-1 text-[13px] text-ink-2">Good news — {name} has been approved as a VCS vendor. Sign in to open your vendor workspace and invite your team. (Illustrative email.)</p></div>
+            <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2 text-[12px] text-ink-3"><Icon name="mail" size={14} />Email notification · VCS Academy Team · 22 Dec 2026</div>
+            <div className="p-4"><p className="text-[15px] font-semibold">Your Academy application is approved</p><p className="mt-1 text-[13px] text-ink-2">Good news — {name} has been approved as a VCS Academy. Sign in to open your Academy workspace and invite your team. (Illustrative email.)</p></div>
           </div>
         )}
         <section className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
-          {approved && <AuthSuccess title="Vendor application approved" body={<>{name} is approved. Your vendor workspace is ready, and you are its <b className="font-medium text-ink">Owner</b>.</>} />}
+          {approved && <AuthSuccess title="Academy application approved" body={<>{name} is approved. Your Academy workspace is ready, and you are its <b className="font-medium text-ink">Owner</b>.</>} />}
           <div className={cx('flex flex-col gap-4 sm:flex-row sm:items-center', approved && 'mt-6 border-t border-line pt-5')}>
             <OrgLogo initials={initialsOf(name)} tone="bg-brand-dark text-white" size={56} />
-            <div className="min-w-0 flex-1"><p className="text-[12px] font-medium uppercase tracking-wider text-ink-3">Vendor application · {vendorApp.ref}</p><h1 className="text-h2 font-semibold">{name}</h1><p className="text-[13px] text-ink-3">{d.orgType} · {COUNTRIES.find((c) => c.value === d.country)?.label} · submitted {vendorApp.submitted}</p></div>
+            <div className="min-w-0 flex-1"><p className="text-[12px] font-medium uppercase tracking-wider text-ink-3">Academy application · {academyApp.ref}</p><h1 className="text-h2 font-semibold">{name}</h1><p className="text-[13px] text-ink-3">{d.orgType} · {COUNTRIES.find((c) => c.value === d.country)?.label} · submitted {academyApp.submitted}</p></div>
             <Badge tone={approved ? 'success' : 'warning'} dot>{approved ? 'Approved' : 'Pending review'}</Badge>
           </div>
           <ol className="mt-6 space-y-0">
@@ -216,13 +216,13 @@ export function VendorStatusPage({ sim }: { sim?: 'pending' | 'approved' }) {
             ))}
           </ol>
           {approved ? (
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row"><Button size="lg" loading={busy} rightIcon="arrow-right" onClick={enter}>{busy ? 'Checking access…' : 'Enter vendor workspace'}</Button><Button size="lg" variant="outline" onClick={() => go({ name: 'orgs' })}>All workspaces</Button></div>
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row"><Button size="lg" loading={busy} rightIcon="arrow-right" onClick={enter}>{busy ? 'Checking access…' : 'Enter Academy workspace'}</Button><Button size="lg" variant="outline" onClick={() => go({ name: 'orgs' })}>All workspaces</Button></div>
           ) : (
             <>
-              <Alert tone="info" title="What happens now">We’re reviewing your organization. You’ll get an email and an in-app notification with the decision. Vendor tools are not available until then — you can keep practising as a candidate.</Alert>
+              <Alert tone="info" title="What happens now">We’re reviewing your organization. You’ll get an email and an in-app notification with the decision. Academy tools are not available until then — you can keep practising as a candidate.</Alert>
               <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <Button variant="outline" disabled leftIcon="lock">Vendor workspace · after approval</Button>
-                <Button variant="outline" onClick={() => toast({ tone: 'info', title: 'Vendor support', body: `Message sent with reference ${vendorApp.ref}.` })}>Contact vendor support</Button>
+                <Button variant="outline" disabled leftIcon="lock">Academy workspace · after approval</Button>
+                <Button variant="outline" onClick={() => toast({ tone: 'info', title: 'Academy support', body: `Message sent with reference ${academyApp.ref}.` })}>Contact Academy support</Button>
                 <Button variant="ghost" className="text-error-700" onClick={() => setWithdraw(true)}>Withdraw application</Button>
               </div>
             </>
@@ -231,7 +231,7 @@ export function VendorStatusPage({ sim }: { sim?: 'pending' | 'approved' }) {
         <ProtoPanel className="mt-6"><p className="mb-1.5 text-[12px] text-warning-700">Simulate the VCS reviewer’s decision (no real approval takes place)</p><Seg label="Application decision" value={status === 'approved' ? 'approved' : 'pending'} onChange={(v) => decide(v as 'pending' | 'approved')} options={[{ value: 'pending', label: 'Pending review' }, { value: 'approved', label: 'Approved' }]} /></ProtoPanel>
       </div>
       <Modal open={withdraw} onClose={() => setWithdraw(false)} tone="error" icon="alert" title="Withdraw this application?" description="The application and uploaded documents will be deleted. Your personal account is not affected."
-        footer={<><Button variant="outline" onClick={() => setWithdraw(false)}>Keep application</Button><Button variant="destructive" onClick={() => { setWithdraw(false); setVendorApp({ status: 'none', draft: null, ref: '', submitted: '' }); setMemberships(memberships.filter((m) => m.id !== APPLICANT_ID)); toast({ tone: 'info', title: 'Application withdrawn' }); go({ name: 'orgs' }); }}>Withdraw</Button></>} />
+        footer={<><Button variant="outline" onClick={() => setWithdraw(false)}>Keep application</Button><Button variant="destructive" onClick={() => { setWithdraw(false); setAcademyApp({ status: 'none', draft: null, ref: '', submitted: '' }); setMemberships(memberships.filter((m) => m.id !== APPLICANT_ID)); toast({ tone: 'info', title: 'Application withdrawn' }); go({ name: 'orgs' }); }}>Withdraw</Button></>} />
     </AccountShell>
   );
 }

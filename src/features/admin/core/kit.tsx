@@ -65,7 +65,7 @@ export const MemberBadge = ({ s }: { s: MemberStatus }) => (
 export const VerifiedBadge = ({ v }: { v: boolean }) => v
   ? <span className="inline-flex items-center gap-1 text-[13px] text-success-700"><Icon name="badge-check" size={15} />Verified</span>
   : <span className="inline-flex items-center gap-1 text-[13px] text-warning-700"><Icon name="alert" size={15} />Unverified</span>;
-export const TYPE_ICON: Record<string, IconName> = { Candidate: 'grad-cap', 'Vendor Member': 'store', 'Corporate Member': 'building', 'Platform Admin': 'shield', Vendor: 'store', Corporate: 'building' };
+export const TYPE_ICON: Record<string, IconName> = { Candidate: 'grad-cap', 'Academy Member': 'store', 'Corporate Member': 'building', 'Platform Admin': 'shield', Academy: 'store', Corporate: 'building' };
 export const TypeLabel = ({ t }: { t: string }) => <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink-2"><Icon name={TYPE_ICON[t] ?? 'user'} size={14} className="text-ink-3" />{t}</span>;
 export const OrgLogo = ({ o, size = 36 }: { o: Pick<Org, 'initials' | 'tone'>; size?: number }) => (
   <span className={cx('flex shrink-0 items-center justify-center rounded-control font-bold', o.tone)} style={{ width: size, height: size, fontSize: size * 0.34 }} aria-hidden="true">{o.initials}</span>
@@ -94,7 +94,7 @@ export function Unauthorized() {
     <div className="mx-auto max-w-xl rounded-card border border-line bg-surface p-8 text-center shadow-card">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-error-50 text-error-700"><Icon name="lock" size={26} /></span>
       <h1 className="mt-4 text-h2 font-semibold">You don’t have access to Platform Administration</h1>
-      <p className="mt-2 text-[14px] text-ink-2">You’re signed in with a vendor organization role. Platform Administration needs the Platform Admin role, granted only by VCS. Your vendor and candidate workspaces are unaffected.</p>
+      <p className="mt-2 text-[14px] text-ink-2">You’re signed in with an Academy role. Platform Administration needs the Platform Admin role, granted only by VCS. Your Academy and candidate workspaces are unaffected.</p>
       <p className="mt-2 text-[12px] text-ink-3">Reference: AUTH-403</p>
       <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
         <Button onClick={() => toast({ tone: 'info', title: 'Workspace selection', body: 'Opens the Milestone 3 workspace list.' })}>Go to my workspaces</Button>
@@ -223,7 +223,7 @@ export function TabStrip<T extends string>({ tabs, value, onChange, label }: { t
 export const NAV: NavGroup[] = [
   { id: 'core', items: [{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }, { id: 'users', label: 'User Management', icon: 'users' }, { id: 'orgs', label: 'Organization Management', icon: 'building' }] },
   { id: 'later', label: 'Other modules · future milestones', items: [
-    { id: 'x-vendor', label: 'Vendor applications', icon: 'clipboard', disabled: true, hint: 'Later' },
+    { id: 'x-academy', label: 'Academy applications', icon: 'clipboard', disabled: true, hint: 'Later' },
     { id: 'x-catalog', label: 'Products & pricing', icon: 'cart', disabled: true, hint: 'Later' },
     { id: 'x-taxonomy', label: 'Taxonomy', icon: 'tags', disabled: true, hint: 'Later' },
     { id: 'x-finance', label: 'Finance', icon: 'wallet', disabled: true, hint: 'Later' },
@@ -232,7 +232,7 @@ export const NAV: NavGroup[] = [
   ] },
 ];
 export const ADMIN_NOTIFS: Notif[] = [
-  { id: 1, icon: 'clipboard', tone: 'text-warning', title: 'Brightpath Learning submitted a vendor application', time: '12 min ago', unread: true },
+  { id: 1, icon: 'clipboard', tone: 'text-warning', title: 'Brightpath Learning submitted an Academy application', time: '12 min ago', unread: true },
   { id: 2, icon: 'alert', tone: 'text-error', title: '3 accounts locked after failed sign-in attempts', time: '1 h ago', unread: true },
   { id: 3, icon: 'building', tone: 'text-info', title: 'Sahel Construction Corp registered (corporate)', time: '6 days ago', unread: true },
   { id: 4, icon: 'check-circle', tone: 'text-success', title: 'Weekly user export completed', time: '2 days ago', unread: false },

@@ -24,8 +24,8 @@ export function DashboardPage() {
     { label: 'Active users', v: P.active, p: prev.active, icon: 'user', to: { name: 'users', filter: { status: ['Active'] } }, spark: [5.6, 5.8, 5.7, 6.0, 6.1, 6.3, 6.4] },
     { label: 'Pending user verifications', v: P.pendingVerif, p: prev.pendingVerif, icon: 'mail', to: { name: 'users', filter: { verified: 'no' } }, invert: true, spark: [360, 351, 342, 338, 330, 322, 318] },
     { label: 'Total organizations', v: P.orgs, p: prev.orgs, icon: 'building', to: { name: 'orgs' }, spark: [78, 80, 82, 85, 87, 90, 92] },
-    { label: 'Active vendor organizations', v: P.activeVendors, p: prev.activeVendors, icon: 'store', to: { name: 'orgs', filter: { type: 'Vendor', status: ['Active'] } }, spark: [40, 41, 43, 43, 44, 45, 46] },
-    { label: 'Pending vendor applications', v: P.pendingVendors, p: prev.pendingVendors, icon: 'clipboard', to: { name: 'orgs', filter: { type: 'Vendor', status: ['Pending'] } }, invert: true, spark: [4, 6, 5, 6, 7, 8, 9] },
+    { label: 'Active Academies', v: P.activeAcademies, p: prev.activeAcademies, icon: 'store', to: { name: 'orgs', filter: { type: 'Academy', status: ['Active'] } }, spark: [40, 41, 43, 43, 44, 45, 46] },
+    { label: 'Pending Academy applications', v: P.pendingAcademies, p: prev.pendingAcademies, icon: 'clipboard', to: { name: 'orgs', filter: { type: 'Academy', status: ['Pending'] } }, invert: true, spark: [4, 6, 5, 6, 7, 8, 9] },
     { label: 'Corporate organizations', v: P.corporate, p: prev.corporate, icon: 'briefcase', to: { name: 'orgs', filter: { type: 'Corporate' } }, spark: [27, 28, 29, 31, 32, 33, 34] },
     { label: 'Suspended accounts', v: P.suspended, p: prev.suspended, icon: 'lock', to: { name: 'users', filter: { status: ['Suspended'] } }, invert: true, spark: [44, 46, 49, 50, 52, 55, 57] },
   ];
@@ -39,7 +39,7 @@ export function DashboardPage() {
   return (
     <>
       <AdminHeader title={`Welcome back, ${ADMIN.name.split(' ')[0]}`}
-        description={<>{fmtD(TODAY).replace(/^0/, '')} · Here’s how VCS is doing across candidates, vendors and corporate organizations. <span className="text-ink-3">Updated {updated}.</span></>}
+        description={<>{fmtD(TODAY).replace(/^0/, '')} · Here’s how VCS is doing across candidates, Academies and corporate organizations. <span className="text-ink-3">Updated {updated}.</span></>}
         meta={<Badge tone="warning">Demonstration data</Badge>}
         actions={<><div className="w-44"><Select id="range" value={range} onChange={setRange} options={RANGES} /></div><Button variant="outline" leftIcon="refresh" loading={refreshing} onClick={refresh}>Refresh</Button></>} />
 
@@ -64,15 +64,15 @@ export function DashboardPage() {
           {loading ? <Skeleton className="h-64 w-full" /> : <LineMultiples labels={series.labels} panels={[{ name: 'New registrations', color: SERIES[0], values: series.reg }, { name: 'Active users', color: SERIES[1], values: series.active }]} />}
         </ChartCard>
         <ChartCard title="User distribution" subtitle="By primary user type · 12,840 users" table={{ head: ['User type', 'Users'], rows: USER_DIST.map((d) => [d.k, d.v]) }}>
-          {loading ? <Skeleton className="h-48 w-full" /> : <HBarList items={USER_DIST.map((d) => ({ ...d, icon: <Icon name={({ Candidates: 'grad-cap', 'Vendor members': 'store', 'Corporate members': 'building', 'Platform admins': 'shield' } as Record<string, IconName>)[d.k]} size={14} className="text-ink-3" /> }))} />}
+          {loading ? <Skeleton className="h-48 w-full" /> : <HBarList items={USER_DIST.map((d) => ({ ...d, icon: <Icon name={({ Candidates: 'grad-cap', 'Academy members': 'store', 'Corporate members': 'building', 'Platform admins': 'shield' } as Record<string, IconName>)[d.k]} size={14} className="text-ink-3" /> }))} />}
           <p className="mt-4 text-[12px] text-ink-3">One person can be a candidate and a member of several organizations; each user is counted once, by primary type.</p>
         </ChartCard>
-        <ChartCard className="xl:col-span-2" title="Organization growth" subtitle="Total organizations by type, and vendor applications decided each month"
-          legend={[{ name: 'Vendor organizations', color: SERIES[0] }, { name: 'Corporate organizations', color: SERIES[1] }]}
-          table={{ head: ['Month', 'Vendor', 'Corporate', 'Approved', 'Pending'], rows: ORG_GROWTH.labels.map((l, i) => [l, ORG_GROWTH.vendor[i], ORG_GROWTH.corporate[i], ORG_GROWTH.approved[i], ORG_GROWTH.pending[i]]) }}>
+        <ChartCard className="xl:col-span-2" title="Organization growth" subtitle="Total organizations by type, and Academy applications decided each month"
+          legend={[{ name: 'Academies', color: SERIES[0] }, { name: 'Corporate organizations', color: SERIES[1] }]}
+          table={{ head: ['Month', 'Academy', 'Corporate', 'Approved', 'Pending'], rows: ORG_GROWTH.labels.map((l, i) => [l, ORG_GROWTH.academy[i], ORG_GROWTH.corporate[i], ORG_GROWTH.approved[i], ORG_GROWTH.pending[i]]) }}>
           {loading ? <Skeleton className="h-64 w-full" /> : (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-              <GroupedBars labels={ORG_GROWTH.labels} series={[{ name: 'Vendor organizations', color: SERIES[0], values: ORG_GROWTH.vendor }, { name: 'Corporate organizations', color: SERIES[1], values: ORG_GROWTH.corporate }]} />
+              <GroupedBars labels={ORG_GROWTH.labels} series={[{ name: 'Academies', color: SERIES[0], values: ORG_GROWTH.academy }, { name: 'Corporate organizations', color: SERIES[1], values: ORG_GROWTH.corporate }]} />
               <div><p className="mb-1 flex flex-wrap gap-x-3 text-[12px] text-ink-2"><span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: SERIES[2] }} />Pending</span><span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: SERIES[3] }} />Approved</span></p>
                 <GroupedBars labels={ORG_GROWTH.labels} series={[{ name: 'Pending', color: SERIES[2], values: ORG_GROWTH.pending }, { name: 'Approved', color: SERIES[3], values: ORG_GROWTH.approved }]} /></div>
             </div>
@@ -93,8 +93,8 @@ export function DashboardPage() {
           <header className="border-b border-line px-5 py-3"><h2 className="text-h3 font-semibold">Pending actions</h2></header>
           <div className="divide-y divide-line">
             <div className="px-5 py-4">
-              <div className="flex items-center justify-between"><p className="text-[13px] font-semibold">Vendor applications</p><Badge tone="warning">{pendingOrgs.filter((o) => o.type === 'Vendor').length}</Badge></div>
-              <ul className="mt-2 space-y-1">{pendingOrgs.filter((o) => o.type === 'Vendor').slice(0, 3).map((o) => (
+              <div className="flex items-center justify-between"><p className="text-[13px] font-semibold">Academy applications</p><Badge tone="warning">{pendingOrgs.filter((o) => o.type === 'Academy').length}</Badge></div>
+              <ul className="mt-2 space-y-1">{pendingOrgs.filter((o) => o.type === 'Academy').slice(0, 3).map((o) => (
                 <li key={o.id}><button onClick={() => go({ name: 'org', id: o.id, tab: 'verification' })} className={cx('flex w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-start hover:bg-surface-2 cursor-pointer', focusRing)}><OrgLogo o={o} size={26} /><span className="min-w-0 flex-1"><span className="block truncate text-[13px] font-medium">{o.name}</span><span className="text-[11px] text-ink-3">Submitted {fmtD(o.registered)}</span></span><Icon name="chevron-right" size={14} className="text-ink-3 rtl:-scale-x-100" /></button></li>))}</ul>
             </div>
             <div className="px-5 py-4">

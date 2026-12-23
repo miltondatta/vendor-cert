@@ -1,6 +1,6 @@
 /* Blueprint initiative · Milestone 3 · Blueprint domains (wizard step 3, Standard Certification only) and the
    blueprint coverage panel of the examination preview.
-   Questions always come from the vendor organization's own approved Question Management records. The blueprint only
+   Questions always come from the Academy's own approved Question Management records. The blueprint only
    supplies domains and official weights. Manual selection uses the existing selection workspace; randomized pools use
    the existing pool settings and randomization rules, one pool per domain. */
 import { useMemo, useState } from 'react';
@@ -143,7 +143,7 @@ export function BlueprintCoverage({ e, c }: { e: Exam; c: Config }) {
   const itemsOf = (d: string) => c.items.filter((i) => itemDomain(c, i, byId.get(i.qid)).domainId === d);
   return (
     <section aria-label="Blueprint coverage" className="mt-6 rounded-card border border-line p-4">
-      <p className="text-[12px] font-semibold uppercase tracking-wide text-brand-dark">Standard Certification · vendor preview</p>
+      <p className="text-[12px] font-semibold uppercase tracking-wide text-brand-dark">Standard Certification · Academy preview</p>
       <h3 className="mt-1 text-[16px] font-semibold">{s.certificationName} <span className="font-mono text-[13px] font-normal text-ink-3">{s.certificationCode}</span></h3>
       <p className="text-[13px] text-ink-2">Issued by {s.provider} · blueprint {s.versionLabel} · {c.rules.duration ? fmtMin(c.rules.duration) : 'untimed'} · {req} questions required</p>
       <div className="mt-3 flex items-center gap-3"><div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"><div className="h-full bg-brand" style={{ width: `${req ? Math.round((att / req) * 100) : 0}%` }} /></div><span className="text-[13px] tabular">{req ? Math.round((att / req) * 100) : 0}% domain coverage</span></div>

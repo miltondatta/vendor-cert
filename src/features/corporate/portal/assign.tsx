@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, RadioGroup, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { TODAY, addDays, fmtD, nameOf, productOf, vendorOf, type Assignment, type Campaign, type Member } from '@/data/domain/corporate';
+import { TODAY, addDays, fmtD, nameOf, productOf, academyOf, type Assignment, type Campaign, type Member } from '@/data/domain/corporate';
 import { assignStats, inventory, pct } from '@/features/corporate/portal/calc';
 import { AssignBadge, CampaignBadge, Can, DList, Field2, Id, Kpi, NoAccess, Panel, PageHead, Person, PrivacyNote, Steps, TableWrap, Td, Th, useCo, usePerm } from '@/features/corporate/portal/kit';
 import { useScoped } from '@/features/corporate/portal/home';
@@ -48,8 +48,8 @@ export function Assignments() {
         {tab === 'history' && <Panel pad={false}>
           <div className="grid gap-2 border-b border-line p-4 [&>*]:min-w-0 sm:grid-cols-3"><div className="sm:col-span-2"><SearchField value={q} onChange={setQ} placeholder="Search employee, exam or assignment ID" /></div><Select id="h-s" value={st} onChange={setSt} placeholder="Status" options={[{ value: '', label: 'Any status' }, ...['Awaiting acceptance', 'Not started', 'In progress', 'Completed', 'Expired', 'Revoked'].map((x) => ({ value: x, label: x }))]} /></div>
           {!rows.length ? <div className="p-6"><EmptyState compact icon="search" title="No assignments match" /></div> : <>
-            <div className="hidden md:block"><TableWrap label="Assignment history"><thead><tr><Th>Assignment ID</Th><Th>Employee</Th><Th>Exam</Th><Th>Vendor</Th><Th>Assigned</Th><Th>Deadline</Th><Th>Status</Th><Th>Completed</Th><Th><span className="sr-only">Action</span></Th></tr></thead>
-              <tbody>{rows.map((a) => { const m = c.members.find((x) => x.id === a.memberId)!; return <tr key={a.id}><Td><Id>{a.id}</Id></Td><Td>{nameOf(m)}</Td><Td>{short(a.productId)}</Td><Td>{vendorOf(productOf(a.productId).vendorId).name}</Td><Td className="whitespace-nowrap">{fmtD(a.assigned)}</Td><Td className="whitespace-nowrap">{fmtD(a.deadline)}</Td><Td><AssignBadge s={a.status} /></Td><Td className="whitespace-nowrap">{a.completed ? fmtD(a.completed) : '—'}</Td><Td><Button size="sm" variant="ghost" onClick={() => c.go({ page: 'assignment', id: a.id })}>View</Button></Td></tr>; })}</tbody></TableWrap></div>
+            <div className="hidden md:block"><TableWrap label="Assignment history"><thead><tr><Th>Assignment ID</Th><Th>Employee</Th><Th>Exam</Th><Th>Academy</Th><Th>Assigned</Th><Th>Deadline</Th><Th>Status</Th><Th>Completed</Th><Th><span className="sr-only">Action</span></Th></tr></thead>
+              <tbody>{rows.map((a) => { const m = c.members.find((x) => x.id === a.memberId)!; return <tr key={a.id}><Td><Id>{a.id}</Id></Td><Td>{nameOf(m)}</Td><Td>{short(a.productId)}</Td><Td>{academyOf(productOf(a.productId).academyId).name}</Td><Td className="whitespace-nowrap">{fmtD(a.assigned)}</Td><Td className="whitespace-nowrap">{fmtD(a.deadline)}</Td><Td><AssignBadge s={a.status} /></Td><Td className="whitespace-nowrap">{a.completed ? fmtD(a.completed) : '—'}</Td><Td><Button size="sm" variant="ghost" onClick={() => c.go({ page: 'assignment', id: a.id })}>View</Button></Td></tr>; })}</tbody></TableWrap></div>
             <ul className="divide-y divide-line md:hidden">{rows.map((a) => { const m = c.members.find((x) => x.id === a.memberId)!; return <li key={a.id} className="p-4"><div className="flex items-start justify-between gap-2"><button onClick={() => c.go({ page: 'assignment', id: a.id })} className={cx('text-start font-medium hover:underline cursor-pointer', focusRing)}>{nameOf(m)} · {short(a.productId)}</button><AssignBadge s={a.status} /></div><p className="mt-1 text-[12px] text-ink-3"><Id>{a.id}</Id> · due {fmtD(a.deadline)}</p></li>; })}</ul></>}
         </Panel>}
       </div>
@@ -90,7 +90,7 @@ export function AssignWizard() {
           {products.map((x) => { const i = inventory(c.units, x); const u = c.units.find((y) => y.productId === x); const why = i.available ? '' : i.awaiting ? 'Awaiting payment' : 'No entitlements left'; return (
             <label key={x} className={cx('flex flex-wrap items-center gap-3 rounded-card border p-4', pid === x ? 'border-brand bg-brand-50' : 'border-line', why ? 'opacity-60' : 'cursor-pointer focus-within:ring-2 focus-within:ring-brand/40')}>
               <input type="radio" name="prod" className="sr-only" disabled={!!why} checked={pid === x} onChange={() => setPid(x)} />
-              <span className="min-w-0 flex-1"><span className="block font-semibold">{productOf(x).title}</span><span className="block text-[12px] text-ink-3">{vendorOf(productOf(x).vendorId).name} · exam version {u?.version.id} v{u?.version.v} · assign by {fmtD(c.units.filter((y) => y.productId === x && y.status === 'Available').map((y) => y.expires).sort()[0] ?? u?.expires)}</span></span>
+              <span className="min-w-0 flex-1"><span className="block font-semibold">{productOf(x).title}</span><span className="block text-[12px] text-ink-3">{academyOf(productOf(x).academyId).name} · exam version {u?.version.id} v{u?.version.v} · assign by {fmtD(c.units.filter((y) => y.productId === x && y.status === 'Available').map((y) => y.expires).sort()[0] ?? u?.expires)}</span></span>
               <span className="text-end"><b className="block text-[18px] tabular">{i.available}</b><span className="text-[12px] text-ink-3">{why || 'available'}</span></span>
             </label>); })}
         </div>}
@@ -112,7 +112,7 @@ export function AssignWizard() {
           <div className="sm:col-span-2"><Field2 label="Instructions for employees" htmlFor="s-i"><Textarea id="s-i" rows={3} value={s.instructions} onChange={(e) => setS({ ...s, instructions: e.target.value })} placeholder="e.g. Book two quiet hours; the timer can’t be paused." /></Field2></div>
         </div>}
         {step === 3 && p && <div className="space-y-4">
-          <DList rows={[['Exam', p.title], ['Vendor', vendorOf(p.vendorId).name], ['Exam version', `${firstUnit?.version.id} v${firstUnit?.version.v}`], ['Employees', String(target.length)], ['Entitlements needed', String(target.length)], ['Available balance', `${inv!.available} → ${inv!.available - target.length} after assigning`], ['Access period', `${fmtD(s.start)} – ${fmtD(end)}`], ['Deadline', fmtD(s.deadline)], ['Attempts', String(s.attempts)], ['Notifications', s.notify === 'email-app' ? 'Email and in-app' : s.notify === 'app' ? 'In-app' : 'None'], ['Campaign', c.campaigns.find((x) => x.id === s.campaignId)?.name ?? 'None']]} />
+          <DList rows={[['Exam', p.title], ['Academy', academyOf(p.academyId).name], ['Exam version', `${firstUnit?.version.id} v${firstUnit?.version.v}`], ['Employees', String(target.length)], ['Entitlements needed', String(target.length)], ['Available balance', `${inv!.available} → ${inv!.available - target.length} after assigning`], ['Access period', `${fmtD(s.start)} – ${fmtD(end)}`], ['Deadline', fmtD(s.deadline)], ['Attempts', String(s.attempts)], ['Notifications', s.notify === 'email-app' ? 'Email and in-app' : s.notify === 'app' ? 'In-app' : 'None'], ['Campaign', c.campaigns.find((x) => x.id === s.campaignId)?.name ?? 'None']]} />
           <div className="flex flex-wrap gap-1.5">{target.map((id) => { const m = c.members.find((x) => x.id === id)!; return <Badge key={id} tone="neutral">{nameOf(m)}</Badge>; })}</div>
           {over ? <Alert tone="error" title="Not enough entitlements">Go back and select fewer employees.</Alert> : <Alert tone="info" title="What employees see">The exam appears in each employee’s Candidate Portal under My Exams, marked “Assigned by {c.org.name}”. No second entitlement is created.</Alert>}
         </div>}
@@ -281,10 +281,10 @@ export function CampaignDetails({ id }: { id?: string }) {
 /* ======================= 38 · Employee exam monitoring ======================= */
 export function Monitoring() {
   const c = useCo(); const { can, scope } = usePerm(); const { assignments } = useScoped();
-  const [f, setF] = useState({ dept: '', exam: '', vendor: '', status: '', completion: '', from: '', to: '' });
+  const [f, setF] = useState({ dept: '', exam: '', academy: '', status: '', completion: '', from: '', to: '' });
   if (!can('monitor')) return <NoAccess what="Employee exam monitoring" need="Monitor exam progress" />;
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
-  const rows = assignments.filter((a) => { const m = c.members.find((x) => x.id === a.memberId)!; return (!f.dept || m.deptId === f.dept) && (!f.exam || a.productId === f.exam) && (!f.vendor || productOf(a.productId).vendorId === f.vendor) && (!f.status || a.status === f.status) && (!f.completion || (f.completion === 'done' ? a.status === 'Completed' : a.status !== 'Completed')) && (!f.from || a.assigned >= f.from) && (!f.to || a.assigned <= f.to); });
+  const rows = assignments.filter((a) => { const m = c.members.find((x) => x.id === a.memberId)!; return (!f.dept || m.deptId === f.dept) && (!f.exam || a.productId === f.exam) && (!f.academy || productOf(a.productId).academyId === f.academy) && (!f.status || a.status === f.status) && (!f.completion || (f.completion === 'done' ? a.status === 'Completed' : a.status !== 'Completed')) && (!f.from || a.assigned >= f.from) && (!f.to || a.assigned <= f.to); });
   const s = assignStats(rows);
   return (
     <div>
@@ -294,7 +294,7 @@ export function Monitoring() {
         <div className="grid gap-2 border-b border-line p-4 [&>*]:min-w-0 sm:grid-cols-3 lg:grid-cols-7">
           {!scope && <Select id="mo-d" value={f.dept} onChange={set('dept')} placeholder="Department" options={[{ value: '', label: 'All departments' }, ...c.depts.filter((d) => d.status === 'Active').map((d) => ({ value: d.id, label: d.name }))]} />}
           <Select id="mo-e" value={f.exam} onChange={set('exam')} placeholder="Exam" options={[{ value: '', label: 'All exams' }, ...[...new Set(assignments.map((a) => a.productId))].map((p) => ({ value: p, label: short(p) }))]} />
-          <Select id="mo-v" value={f.vendor} onChange={set('vendor')} placeholder="Vendor" options={[{ value: '', label: 'All vendors' }, ...[...new Set(assignments.map((a) => productOf(a.productId).vendorId))].map((v) => ({ value: v, label: vendorOf(v).name }))]} />
+          <Select id="mo-v" value={f.academy} onChange={set('academy')} placeholder="Academy" options={[{ value: '', label: 'All Academies' }, ...[...new Set(assignments.map((a) => productOf(a.productId).academyId))].map((v) => ({ value: v, label: academyOf(v).name }))]} />
           <Select id="mo-s" value={f.status} onChange={set('status')} placeholder="Assignment status" options={[{ value: '', label: 'Any assignment status' }, ...['Awaiting acceptance', 'Not started', 'In progress', 'Completed', 'Expired', 'Revoked'].map((x) => ({ value: x, label: x }))]} />
           <Select id="mo-c" value={f.completion} onChange={set('completion')} placeholder="Completion" options={[{ value: '', label: 'Any completion' }, { value: 'done', label: 'Completed' }, { value: 'open', label: 'Not completed' }]} />
           <label className="sr-only" htmlFor="mo-f">Assigned from</label><TextInput id="mo-f" type="date" value={f.from} onChange={(e) => set('from')(e.target.value)} aria-label="Assigned from" />

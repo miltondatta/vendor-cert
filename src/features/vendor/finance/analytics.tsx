@@ -232,7 +232,7 @@ export function CustomerAnalytics() {
   const life = sum(allC.map((c) => c.spend));
   const sN = series(txs.filter(isCaptured), range, gran, (t) => (isNew(t) ? 1 : 0)); const sR = series(txs.filter(isCaptured), range, gran, (t) => (isNew(t) ? 0 : 1));
   const regions = [...new Set(cs.map((c) => REGION[c.country] ?? 'Other'))].map((k) => ({ k, v: cs.filter((c) => (REGION[c.country] ?? 'Other') === k).length })).sort((a, b) => b.v - a.v);
-  const prefs = prodsOf(all[0]?.vendorId ?? '').map((p) => ({ k: p.title, v: new Set(txs.filter((t) => t.productId === p.id && isCaptured(t)).map((t) => t.customer.email)).size }));
+  const prefs = prodsOf(all[0]?.academyId ?? '').map((p) => ({ k: p.title, v: new Set(txs.filter((t) => t.productId === p.id && isCaptured(t)).map((t) => t.customer.email)).size }));
   const nameOf = (c: typeof cs[number], i: number) => (can.tx ? c.name : c.type === 'Corporate' ? `Corporate buyer ${i + 1}` : `Candidate ${i + 1}`);
   return (
     <FGate need={['an', 'dash']} what="view customer analytics" title="Customer analytics">

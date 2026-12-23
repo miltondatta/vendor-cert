@@ -17,7 +17,7 @@ export function Landing({ onRole, onJourney, onMarket }: { onRole: (key: string)
           <BrandMark />
           <h1 className="mt-6 max-w-3xl text-[28px] font-semibold leading-tight md:text-[36px]">VCS Interactive Prototype</h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85">
-            One navigable prototype of the Vendor Certification Simulator: the public marketplace, sign-in and onboarding, Platform Admin, the Vendor,
+            One navigable prototype of the Vendor Certification Simulator: the public marketplace, sign-in and onboarding, Platform Admin, the Academy,
             Candidate and Corporate workspaces and the examination environment, built from the approved design milestones.
           </p>
           <p className="mt-2 max-w-2xl text-[13px] text-white/70">Demonstration data only. Sign-in, payments, invitations, email, storage and DNS are simulated in this browser; nothing is sent or charged.</p>
@@ -64,7 +64,7 @@ function PersonaCard({ r, onSelect }: { r: RoleEntry; onSelect: () => void }) {
         <span className="min-w-0">
           <span className="block text-[14px] font-semibold">{r.label}</span>
           <span className="block truncate text-[13px] text-ink-2">{r.role}</span>
-          <span className="mt-1.5 flex flex-wrap gap-1">{(['candidate', 'vendor', 'corporate', 'admin'] as const).filter((w) => p.ws[w]).map((w) => <Badge key={w} tone={w === r.ws ? 'brand' : 'neutral'}>{WS_LABEL[w]}</Badge>)}</span>
+          <span className="mt-1.5 flex flex-wrap gap-1">{(['candidate', 'academy', 'corporate', 'admin'] as const).filter((w) => p.ws[w]).map((w) => <Badge key={w} tone={w === r.ws ? 'brand' : 'neutral'}>{WS_LABEL[w]}</Badge>)}</span>
         </span>
       </button>
     </li>

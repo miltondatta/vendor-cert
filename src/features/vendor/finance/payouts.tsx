@@ -1,5 +1,5 @@
 /* VCS · M11 · Payouts (overview, history, details, request form → confirmation → success), refunds (list, details) and disputes.
-   Prototype only: no money moves. Destinations are always masked. Vendors can't reverse VCS decisions. */
+   Prototype only: no money moves. Destinations are always masked. Academies can't reverse VCS decisions. */
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, Pagination, SearchField, Select, Textarea, TextInput, cx, focusRing } from '@/components/ui';
@@ -90,7 +90,7 @@ export function PayoutDetails({ id }: { id?: string }) {
         </aside>
       </div>
       <ConfirmDialog open={cancel} onClose={() => setCancel(false)} icon="x" tone="warning" title={`Cancel ${p.id}?`} confirmLabel="Cancel request" body={`${money(p.payable, p.currency)} returns to your available balance.`} consequences={['VCS Finance stops reviewing this request.', 'You can submit a new request afterwards.', 'The cancelled record stays in your history.']}
-        onConfirm={() => { setPayouts((ps) => ps.map((x) => (x.id === p.id ? { ...x, status: 'Cancelled', history: [...x.history, { at: `${TODAY}T12:00`, by: `${me.first} ${me.last}`, status: 'Cancelled', text: 'Cancelled by the vendor before review' }] } : x))); setCancel(false); toast({ tone: 'success', title: `${p.id} cancelled`, body: 'The amount is back in your available balance.' }); }} />
+        onConfirm={() => { setPayouts((ps) => ps.map((x) => (x.id === p.id ? { ...x, status: 'Cancelled', history: [...x.history, { at: `${TODAY}T12:00`, by: `${me.first} ${me.last}`, status: 'Cancelled', text: 'Cancelled by the Academy before review' }] } : x))); setCancel(false); toast({ tone: 'success', title: `${p.id} cancelled`, body: 'The amount is back in your available balance.' }); }} />
     </FGate>
   );
 }
@@ -148,7 +148,7 @@ export function PayoutRequest() {
           <div className="mx-auto max-w-2xl space-y-4">
             <Panel title="Request summary"><DL cols={1} rows={[['Amount', M(n)], ['Currency', cur], ['Method', d!.method.type], ['Destination', <span className="font-mono">{d!.method.masked}</span>], ['Provider fee', `${M(fee)} · covered by VCS`], ['You receive', M(n)], ['Remaining available balance', M(r2(b.available - n))], ['Expected by', `${fmtD(addDays(TODAY, 7))} if approved`], ...(notes ? [['Notes', notes] as [string, string]] : [])]} /></Panel>
             <Checkbox checked={ack} onChange={setAck} label="I confirm this request is for my organization’s available balance" description="VCS Finance reviews it before sending. This prototype doesn’t transfer money." />
-            <div className="flex flex-wrap justify-end gap-2"><Button variant="ghost" onClick={() => setStep('form')}>Back</Button><Button disabled={!ack} loading={busy} onClick={() => { setBusy(true); setTimeout(() => { const nid = `PO-2612-${org.id.slice(-2)}R${payoutsMine.length}`; setPayouts((ps) => [{ id: nid, vendorId: org.id, currency: cur, period: `Balance to ${fmtD(addDays(TODAY, -7))}`, requested: r2(n), payable: r2(n), fee, requestDate: TODAY, due: addDays(TODAY, 7), status: 'Requested', method: d!.method, history: [{ at: `${TODAY}T11:45`, by: `${me.first} ${me.last}`, status: 'Requested', text: `Requested ${money(n, cur)} to ${d!.method.masked}${notes ? ` · Note: ${notes}` : ''}` }] }, ...ps]); setBusy(false); setMade(nid); setStep('done'); toast({ tone: 'success', title: 'Payout requested', body: 'Simulated — nothing was transferred.' }); }, 700); }}>Submit request</Button></div>
+            <div className="flex flex-wrap justify-end gap-2"><Button variant="ghost" onClick={() => setStep('form')}>Back</Button><Button disabled={!ack} loading={busy} onClick={() => { setBusy(true); setTimeout(() => { const nid = `PO-2612-${org.id.slice(-2)}R${payoutsMine.length}`; setPayouts((ps) => [{ id: nid, academyId: org.id, currency: cur, period: `Balance to ${fmtD(addDays(TODAY, -7))}`, requested: r2(n), payable: r2(n), fee, requestDate: TODAY, due: addDays(TODAY, 7), status: 'Requested', method: d!.method, history: [{ at: `${TODAY}T11:45`, by: `${me.first} ${me.last}`, status: 'Requested', text: `Requested ${money(n, cur)} to ${d!.method.masked}${notes ? ` · Note: ${notes}` : ''}` }] }, ...ps]); setBusy(false); setMade(nid); setStep('done'); toast({ tone: 'success', title: 'Payout requested', body: 'Simulated — nothing was transferred.' }); }, 700); }}>Submit request</Button></div>
           </div>
         )}
     </FGate>
@@ -192,7 +192,7 @@ export function RefundDetails({ id }: { id?: string }) {
   return (
     <FGate need={['tx']} what="view refunds" title="Refund">
       <PageHead back={{ label: 'Refunds', onClick: () => go({ page: 'fin', view: 'refunds' }) }} title={`Refund ${r.id}`} meta={<><RefundBadge s={r.status} /><SampleTag /></>} description={`Requested ${fmtD(r.requested)} · ${money(r.amount, r.currency)}`} actions={<Button variant="outline" leftIcon="receipt" onClick={() => setDrawer(true)}>Transaction {t.id}</Button>} />
-      <Alert tone={r.status === 'Rejected' ? 'warning' : r.status === 'Processed' ? 'success' : 'info'} title="Platform decision">{decision[r.status]} Vendors can’t reverse this decision.</Alert>
+      <Alert tone={r.status === 'Rejected' ? 'warning' : r.status === 'Processed' ? 'success' : 'info'} title="Platform decision">{decision[r.status]} Academies can’t reverse this decision.</Alert>
       <div className="mt-4 grid gap-4 [&>*]:min-w-0 xl:grid-cols-2">
         <Panel title="Refund"><DL rows={[['Refund amount', `${money(r.amount, r.currency)}${r.partial ? ' (partial)' : ''}`], ['Reason', r.reason], ['Requested', fmtD(r.requested)], ['Decided', fmtD(r.decided)], ['Status', <RefundBadge s={r.status} />], ['Related transaction', t.id]]} /></Panel>
         <Panel title="Original purchase"><DL rows={[['Order', t.order], ['Date', `${fmtDT(t.at)} UTC`], ['Product', prodOf(t.productId).title], ['Amount paid', money(r2(t.gross - t.discount), t.currency)], ['Customer', t.customer.name], ['Customer email', t.customer.email]]} /></Panel>

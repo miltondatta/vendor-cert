@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, Skeleton, Tooltip, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, reviewOf, scoreOf, sectionsOf, statusOf, vendorOf, versionOf, type EStatus, type Entitlement } from '@/data/domain/candidate';
+import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, reviewOf, scoreOf, sectionsOf, statusOf, academyOf, versionOf, type EStatus, type Entitlement } from '@/data/domain/candidate';
 import { DList, Disclaimer, LoadError, MockLabel, PageHead, Panel, ProductIcon, ResultBadge, SampleTag, StatusBadge, accessText, attemptsText, useCp, useLoading } from '@/features/candidate/portal/kit';
 
 /** Why an action is unavailable — null when allowed. Every Start/Retake path goes through this. */
@@ -50,7 +50,7 @@ function MyExamCard({ e }: { e: Entitlement }) {
   return (
     <article className={cx('flex flex-col rounded-card border bg-surface p-4 shadow-card', s === 'Expired' ? 'border-line opacity-90' : 'border-line')}>
       <div className="flex items-start gap-3"><ProductIcon p={p} />
-        <div className="min-w-0 flex-1"><button onClick={() => go({ page: 'exam', id: e.id })} className={cx('text-start text-[15px] font-semibold leading-5 hover:underline cursor-pointer', focusRing)}>{p.title}</button><p className="mt-0.5 text-[13px] text-ink-2">{vendorOf(p.vendorId).name} · {p.type}</p></div>
+        <div className="min-w-0 flex-1"><button onClick={() => go({ page: 'exam', id: e.id })} className={cx('text-start text-[15px] font-semibold leading-5 hover:underline cursor-pointer', focusRing)}>{p.title}</button><p className="mt-0.5 text-[13px] text-ink-2">{academyOf(p.academyId).name} · {p.type}</p></div>
         <StatusBadge s={s} /></div>
       {e.org && <p className="mt-2 inline-flex items-center gap-1.5 self-start rounded-full bg-info-50 px-2.5 py-0.5 text-[12px] font-medium text-info-700"><Icon name="building" size={12} />Assigned by {e.org.name} · due {fmtD(e.org.deadline)}</p>}
       <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">
@@ -83,7 +83,7 @@ export function ExamDetails({ id }: { id?: string }) {
   const newer = v.v !== e.version.v;
   return (
     <div>
-      <PageHead back={{ label: 'My Exams', onClick: () => go({ page: 'my-exams' }) }} title={p.title} meta={<><StatusBadge s={s} /><MockLabel /></>} description={`${vendorOf(p.vendorId).name} · ${categoryOf(p)}`}
+      <PageHead back={{ label: 'My Exams', onClick: () => go({ page: 'my-exams' }) }} title={p.title} meta={<><StatusBadge s={s} /><MockLabel /></>} description={`${academyOf(p.academyId).name} · ${categoryOf(p)}`}
         actions={<>
           {open && <Button onClick={() => go({ page: 'instructions', id: e.id })}>Continue attempt {open.n}</Button>}
           {!open && s !== 'Expired' && <Guard reason={block}><Button disabled={!!block} onClick={() => go({ page: 'instructions', id: e.id })}>{e.history.length ? 'Retake exam' : 'Start exam'}</Button></Guard>}
@@ -95,8 +95,8 @@ export function ExamDetails({ id }: { id?: string }) {
       <div className="grid gap-4 [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <Panel title="Your entitlement"><DList rows={[
-            ['Product', p.title], ['How you got it', e.source === 'Purchase' ? <button className="text-brand-dark hover:underline cursor-pointer" onClick={() => go({ page: 'purchase', id: e.orderId })}>Purchase · {e.orderId}</button> : e.source === 'Subscription' ? 'Practice Plus allowance (Dec 2026)' : e.source === 'Organization' && e.org ? `Assigned by ${e.org.name} · ${e.org.assignment} · due ${fmtD(e.org.deadline)}` : <button className="text-brand-dark hover:underline cursor-pointer" onClick={() => go({ page: 'purchase', id: e.orderId })}>Vendor access code · {e.orderId}</button>],
-            ['Included exam version', <span key="v">{e.version.id} v{e.version.v}{newer && <span className="ms-1 text-[12px] text-ink-3">(vendor has since published v{v.v}; your access stays on v{e.version.v})</span>}</span>], ['Entitlement ID', e.id],
+            ['Product', p.title], ['How you got it', e.source === 'Purchase' ? <button className="text-brand-dark hover:underline cursor-pointer" onClick={() => go({ page: 'purchase', id: e.orderId })}>Purchase · {e.orderId}</button> : e.source === 'Subscription' ? 'Practice Plus allowance (Dec 2026)' : e.source === 'Organization' && e.org ? `Assigned by ${e.org.name} · ${e.org.assignment} · due ${fmtD(e.org.deadline)}` : <button className="text-brand-dark hover:underline cursor-pointer" onClick={() => go({ page: 'purchase', id: e.orderId })}>Academy access code · {e.orderId}</button>],
+            ['Included exam version', <span key="v">{e.version.id} v{e.version.v}{newer && <span className="ms-1 text-[12px] text-ink-3">(Academy has since published v{v.v}; your access stays on v{e.version.v})</span>}</span>], ['Entitlement ID', e.id],
             ['Access period', `${fmtD(e.purchased)} – ${fmtD(e.expires)}`], ['Attempt limit', `${e.attempts} attempts · ${e.history.length} used · ${leftOf(e)} left`],
             ['Duration', mins(p.duration)], ['Questions', p.questions], ['Evaluation method', EVAL[p.type]], ['Answer review', pol.label],
           ]} /></Panel>
@@ -107,7 +107,7 @@ export function ExamDetails({ id }: { id?: string }) {
           </Panel>
         </div>
         <aside className="space-y-4">
-          <Panel title="Previous scores">{e.history.some((a) => a.status === 'Submitted') ? <ul className="space-y-2">{e.history.filter((a) => a.status === 'Submitted' && !a.review).map((a) => { const sc = scoreOf(p, a)!; return <li key={a.id} className="flex items-center justify-between gap-2 text-[14px]"><span>Attempt {a.n} · {fmtD(a.submitted)}</span><span className="flex items-center gap-2 font-semibold tabular">{sc.pct}%</span></li>; })}{p.passMark != null && p.type !== 'Question set' && <li className="border-t border-line pt-2 text-[12px] text-ink-3">Pass mark set by the vendor: {p.passMark}%</li>}</ul> : <p className="text-[14px] text-ink-3">No scores yet.</p>}</Panel>
+          <Panel title="Previous scores">{e.history.some((a) => a.status === 'Submitted') ? <ul className="space-y-2">{e.history.filter((a) => a.status === 'Submitted' && !a.review).map((a) => { const sc = scoreOf(p, a)!; return <li key={a.id} className="flex items-center justify-between gap-2 text-[14px]"><span>Attempt {a.n} · {fmtD(a.submitted)}</span><span className="flex items-center gap-2 font-semibold tabular">{sc.pct}%</span></li>; })}{p.passMark != null && p.type !== 'Question set' && <li className="border-t border-line pt-2 text-[12px] text-ink-3">Pass mark set by the Academy: {p.passMark}%</li>}</ul> : <p className="text-[14px] text-ink-3">No scores yet.</p>}</Panel>
           <Panel title="Sections"><ul className="space-y-1.5 text-[13px]">{sectionsOf(p).map((sct) => <li key={sct.name} className="flex justify-between gap-2"><span>{sct.name}</span><span className="tabular text-ink-2">{sct.weight}%</span></li>)}</ul></Panel>
           <Disclaimer />
         </aside>
@@ -141,7 +141,7 @@ export function PreExam({ id }: { id?: string }) {
   if (s === 'Expired') return <><PageHead title="Exam instructions" back={{ label: 'Exam details', onClick: () => go({ page: 'exam', id: e.id }) }} /><EmptyState icon="lock" title="Access has ended" body={`Access to ${p.title} ended on ${fmtD(e.expires)}. You can’t start an attempt. Your past results stay in Results & Reports.`} action={<Button onClick={() => go({ page: 'product', id: p.id })}>Buy again</Button>} /></>;
   return (
     <div>
-      <PageHead back={{ label: 'Exam details', onClick: () => go({ page: 'exam', id: e.id }) }} title={open ? 'Continue your attempt' : 'Before you begin'} meta={<MockLabel />} description={`${p.title} · ${vendorOf(p.vendorId).name}`} />
+      <PageHead back={{ label: 'Exam details', onClick: () => go({ page: 'exam', id: e.id }) }} title={open ? 'Continue your attempt' : 'Before you begin'} meta={<MockLabel />} description={`${p.title} · ${academyOf(p.academyId).name}`} />
       <div className="grid gap-4 [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <Panel title="Exam summary"><DList cols={3} rows={[['Duration', mins(p.duration)], ['Questions', p.questions], ['Attempt', open ? `${open.n} of ${e.attempts} (in progress)` : block ? `None available` : `${next} of ${e.attempts}`], ['Exam version', `${e.version.id} v${e.version.v}`], ['Access until', fmtD(e.expires)], ['Pass mark', p.passMark != null && p.type !== 'Question set' ? `${p.passMark}%` : 'None (practice)']]} /></Panel>

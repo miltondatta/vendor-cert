@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, Field, Spinner, TextInput, cx, focusRing } from '@/components/ui';
 import { ME, MEMBERSHIPS, PERSONAS, maskEmail, type Persona } from '@/data/domain/authentication';
-import { AccountShell, AuthHeading, AuthLayout, AuthSuccess, CANDIDATE_JOURNEY, CodeInput, JourneySteps, OrDivider, PasswordField, PasswordStrength, ProtoPanel, Seg, SocialButtons, VENDOR_JOURNEY, at, passwordOk, useAuth, useCooldown, type Intent } from '@/features/authentication/kit';
+import { AccountShell, AuthHeading, AuthLayout, AuthSuccess, CANDIDATE_JOURNEY, CodeInput, JourneySteps, OrDivider, PasswordField, PasswordStrength, ProtoPanel, Seg, SocialButtons, ACADEMY_JOURNEY, at, passwordOk, useAuth, useCooldown, type Intent } from '@/features/authentication/kit';
 import { Avatar } from '@/components/ui';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,7 +14,7 @@ const LinkBtn = ({ onClick, children, className }: { onClick: () => void; childr
 function ReturnNotice() {
   const { returnTo } = useAuth();
   if (!returnTo) return null;
-  const text = returnTo.reason === 'vendor' ? 'Sign in with your existing VCS account to register your training organization. No second account is needed.' : returnTo.reason === 'checkout' ? 'Sign in or create an account to complete your purchase. Your cart is saved and you’ll return to checkout.' : returnTo.reason === 'invite' ? 'Sign in with the invited email to accept your organization invitation.' : 'You’ll return to the page you were on after signing in.';
+  const text = returnTo.reason === 'academy' ? 'Sign in with your existing VCS account to register your training organization. No second account is needed.' : returnTo.reason === 'checkout' ? 'Sign in or create an account to complete your purchase. Your cart is saved and you’ll return to checkout.' : returnTo.reason === 'invite' ? 'Sign in with the invited email to accept your organization invitation.' : 'You’ll return to the page you were on after signing in.';
   return <div className="mb-5 flex gap-2 rounded-control border border-brand-100 bg-brand-50 px-3 py-2.5 text-[13px] text-brand-dark"><Icon name={returnTo.reason === 'checkout' ? 'cart' : 'arrow-left'} size={16} className="mt-0.5 shrink-0 rtl:-scale-x-100" />{text}</div>;
 }
 function SocialToggle() {
@@ -25,8 +25,8 @@ function SocialToggle() {
 /* =============== PAGE 1 · REGISTRATION =============== */
 export function RegisterPage({ intent = 'candidate' }: { intent?: Intent }) {
   const { go, lang, setPendingEmail, setPendingName, setReturnTo, returnTo, setIntent, session } = useAuth();
-  const vendor = intent === 'vendor';
-  const toLogin = () => { if (vendor) setReturnTo({ r: { name: 'vendor-apply' }, reason: 'vendor' }); go({ name: 'login' }); };
+  const academy = intent === 'academy';
+  const toLogin = () => { if (academy) setReturnTo({ r: { name: 'academy-apply' }, reason: 'academy' }); go({ name: 'login' }); };
   const [f, setF] = useState({ name: '', email: '', pw: '', terms: false });
   const [touched, setTouched] = useState(false);
   const [phase, setPhase] = useState<'idle' | 'loading' | 'success'>('idle');
@@ -55,14 +55,14 @@ export function RegisterPage({ intent = 'candidate' }: { intent?: Intent }) {
   );
   return (
     <AuthLayout>
-      <JourneySteps label={vendor ? 'Vendor registration progress' : 'Candidate sign-up progress'} steps={vendor ? VENDOR_JOURNEY : CANDIDATE_JOURNEY} current={0} />
-      <AuthHeading icon={vendor ? 'store' : undefined} title={vendor ? 'Become a VCS Vendor' : 'Create Candidate Account'} body={vendor
-        ? <>First, create <b className="font-medium text-ink">your personal VCS account</b>. Next you’ll register your training organization and submit it for review. Vendor features unlock only after VCS approves the application.</>
+      <JourneySteps label={academy ? 'Academy registration progress' : 'Candidate sign-up progress'} steps={academy ? ACADEMY_JOURNEY : CANDIDATE_JOURNEY} current={0} />
+      <AuthHeading icon={academy ? 'store' : undefined} title={academy ? 'Register your Academy' : 'Create Candidate Account'} body={academy
+        ? <>First, create <b className="font-medium text-ink">your personal VCS account</b>. Next you’ll register your training organization and submit it for review. Academy features unlock only after VCS approves the application.</>
         : 'Discover certification preparation, buy mock examinations, practise and track your readiness. One account works everywhere on VCS.'} />
-      {vendor && session && (
+      {academy && session && (
         <div className="mb-5 rounded-card border border-brand-100 bg-brand-50 p-4">
           <div className="flex items-center gap-3"><Avatar name={session.name} size={36} /><div className="min-w-0 flex-1"><p className="text-[14px] font-semibold">You’re signed in as {session.name}</p><p className="truncate text-[12px] text-ink-3">{maskEmail(session.email)} · your organization will be linked to this account</p></div></div>
-          <Button className="mt-3 w-full" rightIcon="arrow-right" onClick={() => go({ name: 'vendor-apply' })}>Continue to organization details</Button>
+          <Button className="mt-3 w-full" rightIcon="arrow-right" onClick={() => go({ name: 'academy-apply' })}>Continue to organization details</Button>
         </div>
       )}
       <ReturnNotice />
@@ -79,10 +79,10 @@ export function RegisterPage({ intent = 'candidate' }: { intent?: Intent }) {
           <Checkbox checked={f.terms} onChange={(v) => setF({ ...f, terms: v })} invalid={touched && !!e.terms} label={<>I agree to the <a href="#" onClick={(x) => x.preventDefault()} className="font-medium text-brand-dark hover:underline">Terms of Service</a> and <a href="#" onClick={(x) => x.preventDefault()} className="font-medium text-brand-dark hover:underline">Privacy Notice</a></>} />
           {touched && e.terms && <p role="alert" className="ms-6 mt-1 text-[12px] text-error-700">{e.terms}</p>}
         </div>
-        <Button type="submit" size="lg" loading={phase === 'loading'} className="mt-1 w-full">{phase === 'loading' ? 'Creating your account…' : vendor ? 'Create account and continue' : 'Sign Up as Candidate'}</Button>
+        <Button type="submit" size="lg" loading={phase === 'loading'} className="mt-1 w-full">{phase === 'loading' ? 'Creating your account…' : academy ? 'Create account and continue' : 'Sign Up as Candidate'}</Button>
       </form>
-      <p className="mt-5 text-center text-[14px] text-ink-2">{vendor ? 'Already have a VCS account? ' : 'Already have an account? '}<LinkBtn onClick={toLogin}>{vendor ? 'Sign in to continue' : at('signIn', lang)}</LinkBtn></p>
-      <p className="mt-2 text-center text-[13px] text-ink-3">{vendor ? 'Here to practise instead? ' : 'Training provider? '}<LinkBtn onClick={() => go({ name: 'register', intent: vendor ? 'candidate' : 'vendor' })}>{vendor ? 'Create a candidate account' : 'Register as a vendor'}</LinkBtn></p>
+      <p className="mt-5 text-center text-[14px] text-ink-2">{academy ? 'Already have a VCS account? ' : 'Already have an account? '}<LinkBtn onClick={toLogin}>{academy ? 'Sign in to continue' : at('signIn', lang)}</LinkBtn></p>
+      <p className="mt-2 text-center text-[13px] text-ink-3">{academy ? 'Here to practise instead? ' : 'Training provider? '}<LinkBtn onClick={() => go({ name: 'register', intent: academy ? 'candidate' : 'academy' })}>{academy ? 'Create a candidate account' : 'Register as an Academy'}</LinkBtn></p>
       <ProtoPanel className="mt-8">
         <p className="mb-1.5 text-[12px] text-warning-700">Simulated server response on submit</p>
         <Seg label="Registration response" value={sim} onChange={setSim} options={[{ value: 'success', label: 'Success' }, { value: 'exists', label: 'Email already registered (same screen)' }, { value: 'network', label: 'Network error' }]} />
@@ -114,7 +114,7 @@ export function LoginPage() {
   );
   return (
     <AuthLayout>
-      <AuthHeading title={at('welcomeBack', lang)} body="One sign-in for everyone on VCS — candidates, vendor owners and staff, corporate teams and administrators. We’ll take you to the right workspace." />
+      <AuthHeading title={at('welcomeBack', lang)} body="One sign-in for everyone on VCS — candidates, Academy owners and staff, corporate teams and administrators. We’ll take you to the right workspace." />
       <ReturnNotice />
       {err === 'invalid' && <div className="mb-4"><Alert tone="error" title="Email or password is incorrect">Check your details and try again. After 5 unsuccessful attempts, sign-in is paused for 15 minutes.</Alert></div>}
       {err === 'unverified' && <div className="mb-4"><Alert tone="warning" title="Verify your email to sign in" action={<Button size="sm" variant="outline" onClick={() => { setPendingEmail(f.email); go({ name: 'verify' }); }}>Verify email</Button>}>We sent a verification email to {maskEmail(f.email || ME.email)} when you registered. You can request a new one.</Alert></div>}
@@ -165,14 +165,14 @@ export function VerifyPage() {
   };
   if (done) return (
     <AuthLayout>
-      <AuthSuccess title="Email verified" body={<>Thanks — <b className="font-medium text-ink">{maskEmail(email)}</b> is confirmed. {intent === 'vendor' ? 'Next, tell us about your training organization.' : 'Let’s set up your profile; it takes about a minute.'}</>}>
+      <AuthSuccess title="Email verified" body={<>Thanks — <b className="font-medium text-ink">{maskEmail(email)}</b> is confirmed. {intent === 'academy' ? 'Next, tell us about your training organization.' : 'Let’s set up your profile; it takes about a minute.'}</>}>
         <Button size="lg" onClick={() => completeSignIn({ newAccount: true })}>Continue</Button>
       </AuthSuccess>
     </AuthLayout>
   );
   return (
     <AuthLayout>
-      {intent && <JourneySteps label="Sign-up progress" steps={intent === 'vendor' ? VENDOR_JOURNEY : CANDIDATE_JOURNEY} current={intent === 'vendor' ? 0 : 1} />}
+      {intent && <JourneySteps label="Sign-up progress" steps={intent === 'academy' ? ACADEMY_JOURNEY : CANDIDATE_JOURNEY} current={intent === 'academy' ? 0 : 1} />}
       {sim === 'expired' ? (
         <AuthHeading icon="clock" tone="warning" title="This verification link has expired" body={<>Links are valid for 24 hours. Request a new one and we’ll send it to <b className="font-medium text-ink">{maskEmail(email)}</b>.</>} />
       ) : (
@@ -417,7 +417,7 @@ export function RedirectPage() {
   const { persona, returnTo, setReturnTo, profileDone, go, setWorkspace, toast, intent } = useAuth();
   const [stage, setStage] = useState(0);
   const memberships = MEMBERSHIPS[persona];
-  const decision = intent === 'vendor' && !returnTo ? 'Continuing your vendor registration'
+  const decision = intent === 'academy' && !returnTo ? 'Continuing your Academy registration'
     : !profileDone ? 'Finish your profile first'
     : returnTo ? (returnTo.reason === 'checkout' ? 'Returning you to checkout' : 'Returning you to where you were')
     : persona === 'candidate' ? 'Opening your candidate workspace'
@@ -428,7 +428,7 @@ export function RedirectPage() {
   useEffect(() => {
     if (stage < 3) return;
     const t = setTimeout(() => {
-      if (intent === 'vendor' && !returnTo) return go({ name: 'vendor-apply' });
+      if (intent === 'academy' && !returnTo) return go({ name: 'academy-apply' });
       if (!profileDone) return go({ name: 'profile' });
       if (returnTo) { const r = returnTo.r; setReturnTo(null); toast({ tone: 'success', title: `Welcome back, ${ME.display}` }); return go(r); }
       if (persona === 'candidate') { setWorkspace({ kind: 'personal' }); return go({ name: 'handoff' }); }
@@ -455,19 +455,19 @@ export function RedirectPage() {
 /* =============== SIGN UP CHOICE (public) =============== */
 export function SignUpChoicePage() {
   const { go, setIntent, session } = useAuth();
-  const choose = (i: Intent) => { setIntent(i); go(i === 'vendor' && session ? { name: 'vendor-apply' } : { name: 'register', intent: i }); };
+  const choose = (i: Intent) => { setIntent(i); go(i === 'academy' && session ? { name: 'academy-apply' } : { name: 'register', intent: i }); };
   const cards: { i: Intent; icon: 'grad-cap' | 'store'; eyebrow: string; title: string; body: string; points: string[]; cta: string }[] = [
     { i: 'candidate', icon: 'grad-cap', eyebrow: 'For individuals', title: 'Create Candidate Account', body: 'Join VCS to discover certification preparation products, purchase mock examinations, practice, and monitor your professional readiness.', points: ['Free to join', 'Practise in 5 languages', 'Readiness reports after every attempt'], cta: 'Sign Up as Candidate' },
-    { i: 'vendor', icon: 'store', eyebrow: 'For training providers', title: 'Become a VCS Vendor', body: 'Register your training organization, publish certification preparation products, create mock examinations, and reach candidates worldwide.', points: ['Organization reviewed by VCS', 'Invite your team after approval', 'Sell across industries and regions'], cta: 'Register as Vendor' },
+    { i: 'academy', icon: 'store', eyebrow: 'For training providers', title: 'Register your Academy', body: 'Register your training organization, publish certification preparation products, create mock examinations, and reach candidates worldwide.', points: ['Organization reviewed by VCS', 'Invite your team after approval', 'Sell across industries and regions'], cta: 'Register as Academy' },
   ];
   return (
     <AuthLayout aside={false} wide>
       <div>
-        <div className="text-center"><h1 className="text-[28px] font-semibold tracking-tight">Join VCS</h1><p className="mx-auto mt-2 max-w-lg text-[15px] text-ink-2">Choose how you want to start. You’ll have one VCS account either way — candidates can register an organization later, and vendor staff can practise too.</p></div>
+        <div className="text-center"><h1 className="text-[28px] font-semibold tracking-tight">Join VCS</h1><p className="mx-auto mt-2 max-w-lg text-[15px] text-ink-2">Choose how you want to start. You’ll have one VCS account either way — candidates can register an organization later, and Academy staff can practise too.</p></div>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {cards.map((c) => (
             <article key={c.i} className="flex flex-col rounded-card border border-line bg-surface p-6 shadow-card transition-shadow hover:border-brand-200 hover:shadow-pop">
-              <span className={cx('flex h-12 w-12 items-center justify-center rounded-card', c.i === 'vendor' ? 'bg-nav text-nav-text' : 'bg-brand-50 text-brand-dark')}><Icon name={c.icon} size={24} /></span>
+              <span className={cx('flex h-12 w-12 items-center justify-center rounded-card', c.i === 'academy' ? 'bg-nav text-nav-text' : 'bg-brand-50 text-brand-dark')}><Icon name={c.icon} size={24} /></span>
               <p className="mt-4 text-[12px] font-semibold uppercase tracking-wider text-ink-3">{c.eyebrow}</p>
               <h2 className="mt-1 text-[20px] font-semibold">{c.title}</h2>
               <p className="mt-2 text-[14px] leading-6 text-ink-2">{c.body}</p>
@@ -476,7 +476,7 @@ export function SignUpChoicePage() {
             </article>
           ))}
         </div>
-        <p className="mt-6 text-center text-[14px] text-ink-2">Already have an account? <LinkBtn onClick={() => go({ name: 'login' })}>Sign in</LinkBtn> <span className="text-ink-3">— candidates, vendor teams, corporate users and administrators all use the same sign-in.</span></p>
+        <p className="mt-6 text-center text-[14px] text-ink-2">Already have an account? <LinkBtn onClick={() => go({ name: 'login' })}>Sign in</LinkBtn> <span className="text-ink-3">— candidates, Academy teams, corporate users and administrators all use the same sign-in.</span></p>
       </div>
     </AuthLayout>
   );

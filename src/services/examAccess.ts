@@ -1,4 +1,4 @@
-/* VCS · vendor exam → candidate access. A published examination whose eligibility is "Available to all eligible candidates"
+/* VCS · Academy exam → candidate access. A published examination whose eligibility is "Available to all eligible candidates"
    or "Invitation-based access" becomes a free product candidates can open; invitation-based exams are unlisted and reached
    only through their invitation link. The token is derived from the exam id, so every published invitation exam has a link
    (including exams published before links existed) and the link stays the same across sessions. */

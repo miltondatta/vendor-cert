@@ -1,20 +1,20 @@
 # Blueprint Question Attachment (Blueprint initiative · Milestone 3)
 
-How a Standard Certification examination gets its questions. The vendor creates and owns every question.
+How a Standard Certification examination gets its questions. The Academy creates and owns every question.
 The platform blueprint supplies only domains and official weights. It never provides, generates or suggests
 question content.
 
 ## Principles
 
-- **Vendor-owned.** Only the exam's organization's own questions can be attached: same `orgId`, not Archived or
+- **Academy-owned.** Only the exam's organization's own questions can be attached: same `orgId`, not Archived or
   Rejected, and with an approved live version (`liveVersion`). Each item pins that version, as before.
 - **Nothing new in Question Management.** Question creation, banks, review, approval and versioning are unchanged.
   Questions are referenced by id and version and never copied or modified.
 - **Existing mechanisms reused.** Method A is the existing selection workspace. Method B is the existing
   randomized-pool settings and candidate rules. Eligibility code moved unchanged to
   `src/services/examCreation/questionEligibility.ts` and is re-exported from `kit.tsx`.
-- **No silent mapping.** A question belongs to a domain only through a rule the vendor set, or an individual
-  mapping. A question with no rule match, or more than one, stays unmapped until the vendor decides.
+- **No silent mapping.** A question belongs to a domain only through a rule the Academy set, or an individual
+  mapping. A question with no rule match, or more than one, stays unmapped until the Academy decides.
 
 ## Data model (all additions optional, backward compatible)
 
@@ -38,13 +38,13 @@ Resolution order, in `questionDomain()`:
 3. otherwise none or ambiguous, and the question cannot be attached.
 
 `suggestMappings()` proposes rules by word overlap between the subject and the domain name. Suggestions are shown
-with dashed outlines and applied only when the vendor clicks one.
+with dashed outlines and applied only when the Academy clicks one.
 
 ## Distribution
 
 - **Weight-based count:** the mock total split by official weights with the largest-remainder method (`allocate`),
   so the counts always sum to the total. Ties are broken by domain order, which keeps the result deterministic.
-- **Required:** the weight-based count, unless the vendor overrides it. Overrides can be reset per domain or all at
+- **Required:** the weight-based count, unless the Academy overrides it. Overrides can be reset per domain or all at
   once. If overrides make the sum differ from the mock total, a warning appears.
 - **Available:** approved, mapped questions (manual), or pool candidates (random). **Attached:** items, or the pool
   draw. **Remaining:** Required − Attached. **Shortage:** Required − Available, when positive.
@@ -109,5 +109,5 @@ The second check confirms that custom examinations keep the existing behaviour.
 ## Demo data note
 
 Northwind's seed questions are cloud-security content, so CCNA domains show realistic shortages. The demo uses
-vendor mapping (for example *Network security* → 4.0). No questions were authored for the blueprint, as the
+Academy mapping (for example *Network security* → 4.0). No questions were authored for the blueprint, as the
 milestone rule requires.

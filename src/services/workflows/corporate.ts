@@ -1,5 +1,5 @@
 /* Corporate purchases (Workflow 4): each corporate order also becomes a platform transaction (customer type
-   Corporate), so Platform Admin finance and the selling vendor's finance see the sale. Card orders are captured;
+   Corporate), so Platform Admin finance and the selling Academy's finance see the sale. Card orders are captured;
    invoice orders stay "Pending" until paid. The corporate order keeps the transaction id as its payment reference. */
 import type { Txn } from '@/data/domain/platformFinance';
 import type { COrder, OrgInfo } from '@/data/domain/corporate';

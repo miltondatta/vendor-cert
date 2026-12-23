@@ -35,15 +35,15 @@
   },
   {
     "id": "MOD-3102",
-    "type": "Vendor Profile",
-    "title": "Brightpath Learning — public vendor profile",
+    "type": "Academy Profile",
+    "title": "Brightpath Learning — public Academy profile",
     "orgId": "ORG-2004",
     "submitted": "2026-12-18",
     "priority": "Normal",
     "status": "Pending",
     "moderator": null,
     "source": "New submission",
-    "reason": "New vendor profile submitted with the vendor application. Publishes only after verification approval.",
+    "reason": "New Academy profile submitted with the Academy application. Publishes only after verification approval.",
     "content": {
       "heading": "Brightpath Learning",
       "body": [
@@ -181,8 +181,8 @@
   },
   {
     "id": "MOD-3107",
-    "type": "Vendor Profile",
-    "title": "EduPath Teacher Prep — public vendor profile",
+    "type": "Academy Profile",
+    "title": "EduPath Teacher Prep — public Academy profile",
     "orgId": "ORG-2021",
     "submitted": "2026-12-12",
     "priority": "Normal",
@@ -283,8 +283,8 @@
   },
   {
     "id": "MOD-3111",
-    "type": "Vendor Profile",
-    "title": "Cornerstone PM Partners — public vendor profile",
+    "type": "Academy Profile",
+    "title": "Cornerstone PM Partners — public Academy profile",
     "orgId": "ORG-2009",
     "submitted": "2026-12-15",
     "priority": "Normal",
@@ -331,7 +331,7 @@
         "at": "2026-11-28T14:00",
         "by": "Aisha Karim",
         "action": "Approved",
-        "reason": "Report was about a display bug (fixed by vendor). No policy issue."
+        "reason": "Report was about a display bug (fixed by Academy). No policy issue."
       }
     ]
   }

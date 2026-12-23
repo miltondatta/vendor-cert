@@ -96,7 +96,7 @@ export function ReportConfig() {
 
 /* ======================= 30 · Report preview ======================= */
 type Table = { summary: [string, string][]; head: string[]; rows: string[][]; totals?: string[]; note?: string; numeric: number[] };
-function build(run: ReportRun, ctx: { orgId: string; cur: string; can: Record<string, boolean>; payouts: { id: string; vendorId: string; requestDate: string; period: string; payable: number; currency: string; method: { type: string; masked: string }; status: string }[] }): Table {
+function build(run: ReportRun, ctx: { orgId: string; cur: string; can: Record<string, boolean>; payouts: { id: string; academyId: string; requestDate: string; period: string; payable: number; currency: string; method: { type: string; masked: string }; status: string }[] }): Table {
   const g = run.group as Gran;
   const M = (n: number, c = run.currency === 'settle' ? ctx.cur : run.currency) => money(n, c);
   const base = txnsOf(ctx.orgId).filter((t) => t.at.slice(0, 10) >= run.from && t.at.slice(0, 10) <= run.to && (!run.product || t.productId === run.product) && (!run.ptype || t.productType === run.ptype) && (run.currency === 'settle' || t.currency === run.currency));
@@ -126,7 +126,7 @@ function build(run: ReportRun, ctx: { orgId: string; cur: string; can: Record<st
       totals: curs.length === 1 ? ['Total', '', '', money(sum(rs.map((r) => r.amount)), curs[0]), '', ''] : undefined, note: curs.length > 1 ? 'Refund amounts are in their original currencies and are not added together.' : undefined };
   }
   if (run.type === 'payouts') {
-    const ps = ctx.payouts.filter((p) => p.vendorId === ctx.orgId && p.requestDate >= run.from && p.requestDate <= run.to && (!run.status || p.status === run.status));
+    const ps = ctx.payouts.filter((p) => p.academyId === ctx.orgId && p.requestDate >= run.from && p.requestDate <= run.to && (!run.status || p.status === run.status));
     return { summary: [['Payouts', `${ps.length}`], ['Paid', money(sum(ps.filter((p) => p.status === 'Completed').map((p) => p.payable)), ctx.cur)], ['Open', money(sum(ps.filter((p) => !['Completed', 'Rejected', 'Failed', 'Cancelled'].includes(p.status)).map((p) => p.payable)), ctx.cur)]], numeric: [3],
       head: ['Payout', 'Requested', 'Period', 'Amount', 'Destination', 'Status'], rows: ps.map((p) => [p.id, fmtD(p.requestDate), p.period, money(p.payable, p.currency), `${p.method.type} ${p.method.masked}`, p.status === 'Completed' ? 'Paid' : p.status]), totals: ['Total', '', '', money(sum(ps.map((p) => p.payable)), ctx.cur), '', ''], note: 'Rejected, failed and cancelled payouts are listed but were never paid.' };
   }

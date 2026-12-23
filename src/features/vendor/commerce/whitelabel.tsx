@@ -101,7 +101,7 @@ export function WhiteLabelDashboard() {
       <WlTabs value="wl-home" />
       <Panel title="Storefront or white-label portal?" className="mb-4">
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-control border border-line p-4"><p className="flex items-center gap-2 font-semibold"><Icon name="store" size={16} className="text-brand-dark" />Marketplace storefront</p><ul className="mt-2 list-disc space-y-1 ps-5 text-[13px] text-ink-2"><li>Your vendor page inside the VCS marketplace.</li><li>VCS header, navigation and checkout around your branding.</li><li>Included with every vendor subscription.</li></ul></div>
+          <div className="rounded-control border border-line p-4"><p className="flex items-center gap-2 font-semibold"><Icon name="store" size={16} className="text-brand-dark" />Marketplace storefront</p><ul className="mt-2 list-disc space-y-1 ps-5 text-[13px] text-ink-2"><li>Your Academy page inside the VCS marketplace.</li><li>VCS header, navigation and checkout around your branding.</li><li>Included with every Academy subscription.</li></ul></div>
           <div className="rounded-control border border-brand-200 bg-brand-50 p-4"><p className="flex items-center gap-2 font-semibold"><Icon name="globe" size={16} className="text-brand-dark" />White-label portal</p><ul className="mt-2 list-disc space-y-1 ps-5 text-[13px] text-ink-2"><li>A standalone portal under your name and domain.</li><li>Your theme throughout; “Powered by VCS” and the required disclosures stay.</li><li>Candidate sign-up, sign-in and checkout still run on VCS.</li><li>Add-on enabled by VCS.</li></ul></div>
         </div>
       </Panel>

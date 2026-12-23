@@ -14,7 +14,7 @@
   {
     "id": "payments",
     "label": "Payments processed by VCS",
-    "text": "Payments are processed by VCS through its payment provider. Card details are never shared with the vendor.",
+    "text": "Payments are processed by VCS through its payment provider. Card details are never shared with the Academy.",
     "mandatory": true
   },
   {

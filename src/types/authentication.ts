@@ -2,16 +2,16 @@
 
 export type Persona = 'candidate' | 'vendor1' | 'corporate1' | 'multi' | 'admin';
 export type MemberStatus = 'Active' | 'Pending approval' | 'Suspended';
-export type Membership = { id: string; org: string; initials: string; kind: 'vendor' | 'corporate'; orgType: string; role: string; status: MemberStatus; since: string; tone: string };
-export type Invitation = { id: string; org: string; initials: string; kind: 'vendor' | 'corporate'; orgType: string; role: string; roleNote: string; inviter: string; inviterEmail: string; sentTo: string; expires: string; tone: string };
-/* ---------- Vendor application (illustrative) ---------- */
-export type VendorDraft = {
+export type Membership = { id: string; org: string; initials: string; kind: 'academy' | 'corporate'; orgType: string; role: string; status: MemberStatus; since: string; tone: string };
+export type Invitation = { id: string; org: string; initials: string; kind: 'academy' | 'corporate'; orgType: string; role: string; roleNote: string; inviter: string; inviterEmail: string; sentTo: string; expires: string; tone: string };
+/* ---------- Academy application (illustrative) ---------- */
+export type AcademyDraft = {
   legal: string; display: string; orgType: string | null; country: string | null; regNo: string; founded: string; size: string; about: string;
   industries: string[]; categories: string[]; languages: string[];
   website: string; bizEmail: string; phone: string; city: string; supportEmail: string;
   doc: boolean; authority: boolean; declOwn: boolean; declNoDumps: boolean; declTerms: boolean;
 };
-export type VendorApp = { status: 'none' | 'pending' | 'approved'; draft: VendorDraft | null; ref: string; submitted: string };
+export type AcademyApp = { status: 'none' | 'pending' | 'approved'; draft: AcademyDraft | null; ref: string; submitted: string };
 
 /* ---------------- seed dataset shapes ---------------- */
 /** `PERSONAS` · platform/identity/personas.json */
@@ -33,9 +33,9 @@ export type ProfessionsSeed = { value: string; label: string; }[];
 /** `OBJECTIVES` · platform/identity/objectives.json */
 export type ObjectivesSeed = string[];
 /** `EMPTY_DRAFT` · platform/identity/empty-draft.json */
-export type EmptyDraftSeed = VendorDraft;
+export type EmptyDraftSeed = AcademyDraft;
 /** `SAMPLE_DRAFT` · platform/identity/sample-draft.json */
-export type SampleDraftSeed = VendorDraft;
+export type SampleDraftSeed = AcademyDraft;
 /** `ORG_TYPES` · platform/identity/org-types.json */
 export type OrgTypesSeed = { value: string; label: string; }[];
 /** `ORG_SIZES` · platform/identity/org-sizes.json */

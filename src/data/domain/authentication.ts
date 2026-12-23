@@ -2,7 +2,7 @@
    In production every membership, role and status below is returned by the VCS backend; the UI never decides access. */
 /* Milestone 3: sample records are loaded from src/data/seed/platform/identity/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */
 import { dataset } from '@/services/dataInitialization';
-import type { Invitation, Membership, Persona, VendorDraft } from '@/types/authentication';
+import type { Invitation, Membership, Persona, AcademyDraft } from '@/types/authentication';
 export type * from '@/types/authentication';
 export const PERSONAS: { id: Persona; label: string; hint: string }[] = dataset('platform/identity/personas');
 
@@ -26,8 +26,8 @@ export const COUNTRIES = dataset('platform/identity/countries');
 export const TIMEZONES = dataset('platform/identity/timezones');
 export const PROFESSIONS = dataset('platform/identity/professions');
 export const OBJECTIVES = dataset('platform/identity/objectives');
-export const EMPTY_DRAFT: VendorDraft = dataset('platform/identity/empty-draft');
-export const SAMPLE_DRAFT: VendorDraft = dataset('platform/identity/sample-draft');
+export const EMPTY_DRAFT: AcademyDraft = dataset('platform/identity/empty-draft');
+export const SAMPLE_DRAFT: AcademyDraft = dataset('platform/identity/sample-draft');
 export const ORG_TYPES = dataset('platform/identity/org-types');
 export const ORG_SIZES = dataset('platform/identity/org-sizes');
 export const CONTENT_LANGS = dataset('platform/identity/content-langs');

@@ -1,5 +1,5 @@
 /* VCS · Milestone 8 · Question Management — illustrative sample data.
-   Questions belong to a vendor organization (Milestone 7 ORG ids) and a question bank; taxonomy ids come from the Milestone 5 Platform Admin taxonomy.
+   Questions belong to an Academy (Milestone 7 ORG ids) and a question bank; taxonomy ids come from the Milestone 5 Platform Admin taxonomy.
    Every question keeps an immutable list of versions: editing an approved/published question appends a new version; nothing is overwritten.
    Exam references are demonstration only — the Exam Builder arrives in a later milestone. */
 /* Milestone 3: sample records are loaded from src/data/seed/vendor/questions/*.json through the demo-data repositories (see docs/DATA_ARCHITECTURE.md). */

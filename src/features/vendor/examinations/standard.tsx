@@ -1,7 +1,7 @@
 /* Blueprint initiative · Milestone 2 · Standard Certification examination creation.
    Creation path choice (wizard introduction), certification catalogue browser, blueprint preview with mock settings,
    and the "Certification blueprint" wizard sub-step. Drafts are created with createExamFromBlueprint() into the existing
-   examination Config; no questions are supplied. Question selection stays in the existing wizard steps and the vendor's
+   examination Config; no questions are supplied. Question selection stays in the existing wizard steps and the Academy's
    own Question Management records (integration in Milestone 3). */
 import { useMemo, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
@@ -124,7 +124,7 @@ export function OfficialBlueprint({ s }: { s: OfficialBlueprintSnapshot }) {
         ['Certification', s.certificationName], ['Exam code', <>{fieldText(I.examCode)}<Refs ids={I.examCode?.evidenceIds ?? []} s={s} /></>],
         ['Issuing organization', <>{fieldText(I.issuingOrganization)}<Refs ids={I.issuingOrganization?.evidenceIds ?? []} s={s} /></>], ['Blueprint version', `${s.versionLabel} (v${s.versionNumber})`],
         ['Effective from', fieldText(I.effectiveFrom)], ['Effective to', fieldText(I.effectiveTo)],
-        ['Document revision', fieldText(I.documentRevision)], ['Published to vendors', s.publishedAt ? s.publishedAt.replace('T', ' ') : '—'],
+        ['Document revision', fieldText(I.documentRevision)], ['Published to Academies', s.publishedAt ? s.publishedAt.replace('T', ' ') : '—'],
       ]} />
     </Panel>
     <Panel title={<span className="flex items-center gap-2"><Icon name="shield" size={16} className="text-brand-dark" />Official examination requirements</span>}>
@@ -192,7 +192,7 @@ export function MockSettingsForm({ s, value, onChange, idp = 'ms' }: { s: Offici
     <div className="flex flex-wrap gap-4">
       <NumberField id={`${idp}-q`} label="Question count" suffix="questions" value={value.questionCount} onChange={(n) => onChange({ ...value, questionCount: n })}
         locked={full && oq !== null ? `Official: ${oq} questions (fixed for a full-length mock).` : undefined}
-        hint={full ? 'The provider doesn’t state a question count. Set your own; it is recorded as a vendor setting.' : oq !== null ? `Official exam: ${oq} questions.` : 'Your setting.'} />
+        hint={full ? 'The provider doesn’t state a question count. Set your own; it is recorded as an Academy setting.' : oq !== null ? `Official exam: ${oq} questions.` : 'Your setting.'} />
       <NumberField id={`${idp}-d`} label="Duration" suffix="minutes" value={value.durationMinutes} onChange={(n) => onChange({ ...value, durationMinutes: n })}
         locked={full && om !== null ? `Official: ${fmtMin(om)} (fixed for a full-length mock).` : undefined}
         hint={full ? 'The provider doesn’t state a duration. Set your own.' : om !== null ? `Official exam: ${fmtMin(om)}.` : 'Your setting.'} />
@@ -219,7 +219,7 @@ export function BlueprintPreviewPage({ id }: { id?: string }) {
   const create = () => {
     try {
       const sel = { certification: found.entry.certification, provider: found.entry.provider, blueprint: found.blueprint, version: found.version, evidence: found.evidence };
-      // Taxonomy stays the vendor's: the category matching the certification's category when one exists, otherwise the organization default.
+      // Taxonomy stays the Academy's: the category matching the certification's category when one exists, otherwise the organization default.
       const industry = org.industry ?? 'it';
       const match = taxChildren(industry, 'category').find((t) => t.status === 'Active' && t.name.toLowerCase() === found.entry.certification.category.toLowerCase());
       const base = newConfig(m.format === 'full' ? 'timed' : 'fixed', { industry, category: match?.id ?? org.category ?? '', subcategory: '', domain: '' });

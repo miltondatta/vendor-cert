@@ -67,7 +67,7 @@
     "caseId": "MOD-3105",
     "reporter": {
       "name": "Hannah Kowalski",
-      "role": "Vendor member",
+      "role": "Academy member",
       "userId": "USR-10018"
     },
     "category": "Misleading information",
@@ -106,7 +106,7 @@
     "caseId": "MOD-3112",
     "reporter": {
       "name": "Grace Achieng",
-      "role": "Vendor member",
+      "role": "Academy member",
       "userId": "USR-10015"
     },
     "category": "Other",
@@ -123,7 +123,7 @@
       "userId": "USR-10066"
     },
     "category": "Inappropriate content",
-    "description": "Vendor replied to a review with abusive language.",
+    "description": "Academy replied to a review with abusive language.",
     "at": "2026-11-20T10:00",
     "status": "Open"
   }

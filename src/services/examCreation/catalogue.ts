@@ -1,6 +1,6 @@
-/* Blueprint initiative · Milestone 2 · Read-only view of the certification blueprint catalogue for vendors.
+/* Blueprint initiative · Milestone 2 · Read-only view of the certification blueprint catalogue for Academies.
    Platform Admin owns the catalogue (Milestone 1). Its review state lives in the shared demo store under the admin
-   workspace keys; vendors only read it. Only Published versions can be selected for an examination. */
+   workspace keys; Academies only read it. Only Published versions can be selected for an examination. */
 import { BLUEPRINTS0, CERTIFICATIONS0, EVIDENCE0, PROVIDERS } from '@/data/domain/certifications';
 import { readKeep } from '@/services/workflows/keepRepository';
 import type { BlueprintStatus, BlueprintVersion, Certification, CertificationBlueprint, CertificationProvider, SourceEvidence } from '@/types/certifications';
@@ -14,7 +14,7 @@ export type CatalogueEntry = {
   blueprint: CertificationBlueprint | null;
   /** Versions that are not superseded or rejected, newest first. */
   activeVersions: BlueprintVersion[];
-  /** The version vendors can select, or null. */
+  /** The version Academies can select, or null. */
   published: BlueprintVersion | null;
   /** Summary status for the catalogue: "Published" when a version is published, otherwise the most advanced review status. */
   blueprintStatus: BlueprintStatus | 'No blueprint';
@@ -48,7 +48,7 @@ export function readBlueprintCatalogue(): { entries: CatalogueEntry[]; evidence:
     const blueprintStatus = published ? 'Published' : best ?? 'No blueprint';
     const reason = published ? null
       : !blueprint ? 'No blueprint has been researched for this certification yet.'
-      : `No version is published yet (${blueprintStatus}). Platform Admin must verify and publish a version before vendors can use it.`;
+      : `No version is published yet (${blueprintStatus}). Platform Admin must verify and publish a version before Academies can use it.`;
     return { certification, provider: PROVIDERS.find((p) => p.id === certification.providerId), blueprint, activeVersions, published, blueprintStatus, reason };
   });
   return { entries, evidence, blueprints };

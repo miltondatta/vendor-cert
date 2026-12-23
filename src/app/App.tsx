@@ -14,10 +14,10 @@ import type { CRoute } from '@/features/candidate/portal/kit';
 import type { CandidateId } from '@/data/domain/candidate';
 import type { KRoute, PersonaId as CPersona } from '@/features/corporate/portal/kit';
 import { PEOPLE, ROLES, WS_ICON, WS_LABEL, orgLabel, personByHost, personOf, workspacesOf, type PersonId, type WsId } from '@/data/domain/personas';
-import { decode, encode, navigate, useLocationKey } from '@/app/router';
+import { currentUrl, decode, encode, navigate, useLocationKey } from '@/app/router';
 import { demo, readMeta, storageIssues, writeMeta, type Meta, type StorageIssue } from '@/services/demoStore';
 import { resetWorkspace, workspaceResetPlan, type ResetPlan } from '@/services/dataRecovery';
-import { prepareCandidate, recordCandidatePurchase, syncCorporateFromAttempts, syncPublishedExams, syncReviews, syncTaxonomy, syncVendorListings } from '@/services/bridge';
+import { prepareCandidate, recordCandidatePurchase, syncCorporateFromAttempts, syncPublishedExams, syncReviews, syncTaxonomy, syncAcademyListings } from '@/services/bridge';
 import { ownsActive } from '@/services/workflows';
 import { resetDemoData } from '@/services/dataInitialization';
 import { journeyOf } from '@/app/journeys';
@@ -27,23 +27,25 @@ import { Landing, NoAccess, NotFound, RecoveryBanner, ScreenBoundary, WorkspaceL
 /* Each workspace is its own code chunk, loaded the first time it is opened (the shared data layer is already loaded). */
 const PublicHost = lazy(() => import('@/features/marketplace/PublicWorkspace').then((m) => ({ default: m.PublicHost })));
 const AdminHost = lazy(() => import('@/features/admin/AdminWorkspace').then((m) => ({ default: m.AdminHost })));
-const VendorHost = lazy(() => import('@/features/vendor/VendorWorkspace').then((m) => ({ default: m.VendorHost })));
+const AcademyHost = lazy(() => import('@/features/vendor/VendorWorkspace').then((m) => ({ default: m.AcademyHost })));
 const CandidateHost = lazy(() => import('@/features/candidate/CandidateWorkspace').then((m) => ({ default: m.CandidateHost })));
 const CorporateHost = lazy(() => import('@/features/corporate/CorporateWorkspace').then((m) => ({ default: m.CorporateHost })));
 
 const RESET_NOTICE = 'vcs-demo:reset-notice';
-const HOME: Record<WsId, string> = { public: '/marketplace', admin: '/admin/dashboard', vendor: '/vendor/dashboard', candidate: '/candidate/dashboard', corporate: '/corporate/dashboard' };
+const HOME: Record<WsId, string> = { public: '/marketplace', admin: '/admin/dashboard', academy: '/academy/dashboard', candidate: '/candidate/dashboard', corporate: '/corporate/dashboard' };
 /** Persona-scoped host state that must start fresh when another person is simulated (shared business data stays). */
 const PERSON_SCOPED = ['ven:orgId', 'ven:account', 'ven:dataMode', 'corp:dataMode'];
 
-syncVendorListings();
+syncAcademyListings();
 syncPublishedExams();
 syncTaxonomy();
-demo.subscribe((k) => { if (k === 'ven:products' || k === 'ven:exams') syncVendorListings(); if (k === 'ven:exams') syncPublishedExams(); if (k === 'adm:tax') syncTaxonomy(); });
+demo.subscribe((k) => { if (k === 'ven:products' || k === 'ven:exams') syncAcademyListings(); if (k === 'ven:exams') syncPublishedExams(); if (k === 'adm:tax') syncTaxonomy(); });
 
 export const VcsPrototype = () => {
   const lk = useLocationKey();
   const loc = useMemo(() => decode(location.pathname, location.search), [lk]);
+  // An old link (/vendor/…) opens the same screen; the address bar then shows the current address.
+  useEffect(() => { const url = currentUrl(location.pathname, location.search); if (url) navigate(url + location.hash, true); }, [lk]);
   const [meta, setMetaRaw] = useState<Meta>(() => {
     const m = readMeta();
     // A saved persona or role that no longer exists (older prototype version, edited storage) falls back to the visitor.
@@ -130,7 +132,7 @@ export const VcsPrototype = () => {
   };
 
   /* ---------- the current workspace ---------- */
-  const ns = ws === 'public' ? 'pub' : ws === 'admin' ? 'adm' : ws === 'vendor' ? 'ven' : ws === 'corporate' ? 'corp' : `cand:${hostPersona}`;
+  const ns = ws === 'public' ? 'pub' : ws === 'admin' ? 'adm' : ws === 'academy' ? 'ven' : ws === 'corporate' ? 'corp' : `cand:${hostPersona}`;
   const keep = useMemo(() => ({ store: demo, ns }), [ns]);
   const hostKey = `${ws}:${ws === 'public' || ws === 'admin' ? '' : hostPersona}:${epoch}`;
   const notices = useMemo(() => { // bring linked records up to date before a workspace mounts
@@ -159,9 +161,9 @@ export const VcsPrototype = () => {
           signOut: () => become('visitor', 'visitor'),
           handoff: (w: Workspace) => {
             if (w.kind === 'admin') { become('farida', 'admin'); navigate(HOME.admin); return; }
-            const target: WsId = w.kind === 'personal' ? 'candidate' : w.m.kind === 'vendor' ? 'vendor' : 'corporate';
+            const target: WsId = w.kind === 'personal' ? 'candidate' : w.m.kind === 'academy' ? 'academy' : 'corporate';
             if (person.ws[target as Exclude<WsId, 'public'>]) chooseWs(target);
-            else { push({ tone: 'info', title: `${person.name} has no ${WS_LABEL[target]}`, body: 'In this prototype Amara holds a candidate and a Northwind vendor membership. Opening her candidate workspace.' }); chooseWs('candidate'); }
+            else { push({ tone: 'info', title: `${person.name} has no ${WS_LABEL[target]}`, body: 'In this prototype Amara holds a candidate and a Northwind Academy membership. Opening her candidate workspace.' }); chooseWs('candidate'); }
           },
           purchased: (lines: CartLine[]) => {
             const cid = person.ws.candidate as CandidateId | undefined;
@@ -177,7 +179,7 @@ export const VcsPrototype = () => {
           owned: (productId: string) => { const cid = person.ws.candidate as CandidateId | undefined; return !!cid && ownsActive(cid, productId); },
         }} />}
         {ws === 'admin' && <AdminHost embed={{ ...base, route: route as unknown as AdminRoute, setRoute: setRouteIn('admin'), setPersona: () => undefined }} />}
-        {ws === 'vendor' && <VendorHost embed={{ ...base, persona: hostPersona as VPersona, route: route as unknown as VRoute, setRoute: setRouteIn('vendor'), setPersona: (p) => fromHost('vendor', p) }} />}
+        {ws === 'academy' && <AcademyHost embed={{ ...base, persona: hostPersona as VPersona, route: route as unknown as VRoute, setRoute: setRouteIn('academy'), setPersona: (p) => fromHost('academy', p) }} />}
         {ws === 'candidate' && <CandidateHost embed={{ ...base, persona: hostPersona as CandidateId, route: route as unknown as CRoute, setRoute: setRouteIn('candidate'), setPersona: (p) => fromHost('candidate', p) }} />}
         {ws === 'corporate' && <CorporateHost embed={{
           ...base, persona: hostPersona as CPersona, route: route as unknown as KRoute, setRoute: setRouteIn('corporate'), setPersona: (p) => fromHost('corporate', p),

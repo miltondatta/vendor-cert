@@ -61,7 +61,7 @@ export function VersionPage() {
   if (v.status === 'Draft') actions.push(<Button key="s" leftIcon="eye" onClick={() => move('Needs Review', undefined, 'Sent for review')}>Submit for review</Button>);
   if (v.status === 'AI Research Completed') actions.push(<Button key="r" variant="outline" leftIcon="x-circle" onClick={() => setDialog('reject')}>Reject</Button>, <Button key="a" leftIcon="eye" onClick={() => setDialog('approve')}>Approve for review</Button>);
   if (v.status === 'Needs Review') actions.push(<Button key="d" variant="ghost" onClick={() => setDialog('draft')}>Return to draft</Button>, <Button key="r" variant="outline" leftIcon="x-circle" onClick={() => setDialog('reject')}>Reject</Button>, <Button key="v" leftIcon="badge-check" disabled={blockers.length > 0} title={blockers[0]} onClick={() => setDialog('verify')}>Mark verified</Button>);
-  if (v.status === 'Verified') actions.push(<Button key="o" variant="ghost" onClick={() => setDialog('reopen')}>Reopen review</Button>, <Button key="r" variant="outline" leftIcon="x-circle" onClick={() => setDialog('reject')}>Reject</Button>, <Button key="p" leftIcon="globe" onClick={() => setDialog('publish')}>Publish to vendors</Button>);
+  if (v.status === 'Verified') actions.push(<Button key="o" variant="ghost" onClick={() => setDialog('reopen')}>Reopen review</Button>, <Button key="r" variant="outline" leftIcon="x-circle" onClick={() => setDialog('reject')}>Reject</Button>, <Button key="p" leftIcon="globe" onClick={() => setDialog('publish')}>Publish to Academies</Button>);
   if (v.status === 'Rejected') actions.push(<Button key="d" variant="outline" onClick={() => move('Draft', undefined, 'Returned to draft')}>Return to draft</Button>);
   actions.push(<Button key="n" variant="outline" leftIcon="copy" onClick={() => setDialog('new')}>New version</Button>);
 
@@ -74,10 +74,10 @@ export function VersionPage() {
       <Panel className="mb-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <WorkflowSteps status={v.status} />
-          <div className="flex items-center gap-4"><ReviewBar v={v} />{v.status === 'Published' ? <Badge tone="success" dot>Selectable by vendors</Badge> : <Badge tone="neutral" dot>Not selectable by vendors</Badge>}</div>
+          <div className="flex items-center gap-4"><ReviewBar v={v} />{v.status === 'Published' ? <Badge tone="success" dot>Selectable by Academies</Badge> : <Badge tone="neutral" dot>Not selectable by Academies</Badge>}</div>
         </div>
         {v.status === 'Rejected' && v.verification.rejectedReason && <div className="mt-3"><Alert tone="error" title="Rejected">{v.verification.rejectedReason}</Alert></div>}
-        {v.status === 'Superseded' && <div className="mt-3"><Alert tone="info" title="Historical version">Kept for comparison. It cannot be edited or selected by vendors; create a new version to change it.</Alert></div>}
+        {v.status === 'Superseded' && <div className="mt-3"><Alert tone="info" title="Historical version">Kept for comparison. It cannot be edited or selected by Academies; create a new version to change it.</Alert></div>}
         {v.status === 'Needs Review' && blockers.length > 0 && (
           <div className="mt-3 rounded-control border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
             <p className="font-semibold">Before this version can be marked verified</p>
@@ -111,11 +111,11 @@ export function VersionPage() {
       <ProtoNote />
 
       <ConfirmDialog open={dialog === 'approve'} onClose={() => setDialog(null)} onConfirm={(r) => { if (move('Needs Review', r || undefined, 'Approved for human review')) setDialog(null); }} title="Approve research draft for review" icon="eye" tone="brand" confirmLabel="Approve for review" reason="optional"
-        body="The AI research draft moves to Needs Review. Approval does not verify any value." consequences={['Every field stays unverified until an admin verifies it.', 'The version is still not selectable by vendors.']} />
+        body="The AI research draft moves to Needs Review. Approval does not verify any value." consequences={['Every field stays unverified until an admin verifies it.', 'The version is still not selectable by Academies.']} />
       <ConfirmDialog open={dialog === 'verify'} onClose={() => setDialog(null)} onConfirm={(r) => { if (move('Verified', r || undefined, 'Blueprint verified')) setDialog(null); }} title="Mark blueprint verified" icon="badge-check" tone="success" confirmLabel="Mark verified" reason="optional"
         body={`All ${p.total} reviewable fields are human-verified, conflicts are resolved and the cited sources are reviewed.`} consequences={['The version can now be published.', 'Field values are locked; later changes need a new version.']} />
-      <ConfirmDialog open={dialog === 'publish'} onClose={() => setDialog(null)} onConfirm={() => { if (applyBlueprint(bp.id, (b) => publish(b, v.id, who(), evidence), 'Blueprint published')) setDialog(null); }} title="Publish to vendors" icon="globe" tone="success" confirmLabel="Publish"
-        body={`${v.label} becomes the blueprint vendors can select for ${cert?.name}.`} consequences={[bp.publishedVersionId ? 'The currently published version becomes Superseded and stays available for comparison.' : 'This is the first published version of this blueprint.', 'Vendors still write and own all questions; the blueprint only describes the official exam structure.']} />
+      <ConfirmDialog open={dialog === 'publish'} onClose={() => setDialog(null)} onConfirm={() => { if (applyBlueprint(bp.id, (b) => publish(b, v.id, who(), evidence), 'Blueprint published')) setDialog(null); }} title="Publish to Academies" icon="globe" tone="success" confirmLabel="Publish"
+        body={`${v.label} becomes the blueprint Academies can select for ${cert?.name}.`} consequences={[bp.publishedVersionId ? 'The currently published version becomes Superseded and stays available for comparison.' : 'This is the first published version of this blueprint.', 'Academies still write and own all questions; the blueprint only describes the official exam structure.']} />
       <ConfirmDialog open={dialog === 'reject'} onClose={() => setDialog(null)} onConfirm={(r) => { if (move('Rejected', r, 'Blueprint rejected')) setDialog(null); }} title="Reject blueprint version" icon="x-circle" tone="error" destructive confirmLabel="Reject" reason="required"
         body="The version is rejected and kept in history. It can be returned to draft later." consequences={['It cannot be published while rejected.']} />
       <ConfirmDialog open={dialog === 'draft'} onClose={() => setDialog(null)} onConfirm={(r) => { if (move('Draft', r || undefined, 'Returned to draft')) setDialog(null); }} title="Return to draft" icon="edit" tone="warning" confirmLabel="Return to draft" reason="optional"

@@ -1,7 +1,7 @@
 /* Certification Blueprint Catalogue — typed entities (Milestone 1 of the blueprint initiative).
 
    A blueprint describes the OFFICIAL structure of a certification exam: identity, parameters, domains and rules.
-   It never contains exam questions, answer options or answer keys. Questions and question banks stay vendor-owned
+   It never contains exam questions, answer options or answer keys. Questions and question banks stay Academy-owned
    (Question Management is unchanged).
 
    Every extracted value is a BlueprintField: it carries a distinct state (known / unknown / not disclosed /
@@ -219,7 +219,7 @@ export type CertificationBlueprint = {
   id: string;
   certificationId: string;
   title: string;
-  /** Version currently published to vendors (null until one is published). */
+  /** Version currently published to Academies (null until one is published). */
   publishedVersionId: string | null;
   versions: BlueprintVersion[];
 };

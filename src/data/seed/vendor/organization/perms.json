@@ -10,7 +10,7 @@
     "id": "org.edit",
     "cat": "org",
     "label": "Edit organization profile",
-    "desc": "Change profile, business, contact and public vendor information."
+    "desc": "Change profile, business, contact and public Academy information."
   },
   {
     "id": "org.settings",
@@ -186,7 +186,7 @@
   {
     "id": "fin.earn",
     "cat": "fin",
-    "label": "View vendor earnings",
+    "label": "View Academy earnings",
     "desc": "See earnings, settlement and balance.",
     "view": true
   },

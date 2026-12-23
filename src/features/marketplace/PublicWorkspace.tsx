@@ -8,33 +8,33 @@ import { useKeep, type Embed } from '@/app/unified/embed';
 import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
 import { LANGS, type Lang } from '@/layouts/AppShell';
 import { AppCtx, MarketFooter, MarketHeader, type CartLine, type PayStatus, type Route } from '@/features/marketplace/market/components';
-import { CartPage, CategoryPage, ConfirmationPage, HomePage, IndustriesPage, MarketNotFound, ProductPage, SearchPage, VendorPage, VendorsPage } from '@/features/marketplace/market/pages';
-import { VENDORS } from '@/data/domain/marketplace';
+import { CartPage, CategoryPage, ConfirmationPage, HomePage, IndustriesPage, MarketNotFound, ProductPage, SearchPage, AcademyPage, AcademiesPage } from '@/features/marketplace/market/pages';
+import { ACADEMIES } from '@/data/domain/marketplace';
 import { AuthCtx, type AnyRoute, type AuthCtxT, type AuthRoute, type Intent, type Workspace } from '@/features/authentication/kit';
 import { ForgotPage, LoginPage, MfaChallengePage, MfaSetupPage, RedirectPage, RegisterPage, ResetPage, SignUpChoicePage, VerifyPage } from '@/features/authentication/entry';
 import { HandoffPage, InvitePage, OnboardedPage, OrgsPage, PrefsPage, ProfileWizardPage, StatesPage } from '@/features/authentication/account';
-import { VendorApplyPage, VendorStatusPage } from '@/features/authentication/vendor';
-import { INVITES, ME, MEMBERSHIPS, PERSONAS, SAMPLE_DRAFT, type Membership, type Persona, type VendorApp } from '@/data/domain/authentication';
+import { AcademyApplyPage, AcademyStatusPage } from '@/features/authentication/vendor';
+import { INVITES, ME, MEMBERSHIPS, PERSONAS, SAMPLE_DRAFT, type Membership, type Persona, type AcademyApp } from '@/data/domain/authentication';
 
-const AUTH_NAMES = ['signup', 'vendor-apply', 'vendor-status', 'onboarded', 'register', 'login', 'verify', 'forgot', 'reset', 'mfa', 'redirect', 'profile', 'orgs', 'invite', 'prefs', 'state', 'handoff'];
+const AUTH_NAMES = ['signup', 'academy-apply', 'academy-status', 'onboarded', 'register', 'login', 'verify', 'forgot', 'reset', 'mfa', 'redirect', 'profile', 'orgs', 'invite', 'prefs', 'state', 'handoff'];
 const isAuth = (r: AnyRoute): r is AuthRoute => AUTH_NAMES.includes(r.name);
-const NEEDS_SESSION = ['profile', 'orgs', 'prefs', 'handoff', 'mfa', 'vendor-apply', 'vendor-status', 'onboarded'];
+const NEEDS_SESSION = ['profile', 'orgs', 'prefs', 'handoff', 'mfa', 'academy-apply', 'academy-status', 'onboarded'];
 const SIGNED_OUT = ['signup', 'register', 'login', 'verify', 'forgot', 'reset'];
 /** Checkout outcomes the confirmation page can show; any other value in the address bar is not a page. */
 const PAY_STATUSES: PayStatus[] = ['processing', 'confirmed', 'failed', 'cancelled', 'pending'];
-const NO_APP: VendorApp = { status: 'none', draft: null, ref: '', submitted: '' };
-const sampleApplicant = (status: 'Pending approval' | 'Active'): Membership => ({ id: 'm-applicant', org: 'Brightpath Learning', initials: 'BL', kind: 'vendor', orgType: 'Training company', role: status === 'Active' ? 'Owner' : 'Owner (applicant)', status, since: 'Dec 2026', tone: 'bg-brand-dark text-white' });
+const NO_APP: AcademyApp = { status: 'none', draft: null, ref: '', submitted: '' };
+const sampleApplicant = (status: 'Pending approval' | 'Active'): Membership => ({ id: 'm-applicant', org: 'Brightpath Learning', initials: 'BL', kind: 'academy', orgType: 'Training company', role: status === 'Active' ? 'Owner' : 'Owner (applicant)', status, since: 'Dec 2026', tone: 'bg-brand-dark text-white' });
 
 const GROUPS = ['Marketplace entry points', 'Sign-up & sign-in journeys', 'Milestone 3 pages'];
 const JUMP: { group: string; label: string; route: AnyRoute }[] = [
   { group: 'Marketplace entry points', label: 'Marketplace · Sign in / Sign up in header', route: { name: 'home' } },
   { group: 'Sign-up & sign-in journeys', label: 'A · Sign Up choice', route: { name: 'signup' } },
   { group: 'Sign-up & sign-in journeys', label: 'B · Candidate registration', route: { name: 'register', intent: 'candidate' } },
-  { group: 'Sign-up & sign-in journeys', label: 'C · Vendor registration (Become a Vendor)', route: { name: 'register', intent: 'vendor' } },
-  { group: 'Sign-up & sign-in journeys', label: 'D · Vendor organization information', route: { name: 'vendor-apply', step: 0 } },
-  { group: 'Sign-up & sign-in journeys', label: 'E · Vendor application submission', route: { name: 'vendor-apply', step: 4 } },
-  { group: 'Sign-up & sign-in journeys', label: 'F · Vendor application pending', route: { name: 'vendor-status', sim: 'pending' } },
-  { group: 'Sign-up & sign-in journeys', label: 'G · Vendor application approved', route: { name: 'vendor-status', sim: 'approved' } },
+  { group: 'Sign-up & sign-in journeys', label: 'C · Academy registration (Register your Academy)', route: { name: 'register', intent: 'academy' } },
+  { group: 'Sign-up & sign-in journeys', label: 'D · Academy information', route: { name: 'academy-apply', step: 0 } },
+  { group: 'Sign-up & sign-in journeys', label: 'E · Academy application submission', route: { name: 'academy-apply', step: 4 } },
+  { group: 'Sign-up & sign-in journeys', label: 'F · Academy application pending', route: { name: 'academy-status', sim: 'pending' } },
+  { group: 'Sign-up & sign-in journeys', label: 'G · Academy application approved', route: { name: 'academy-status', sim: 'approved' } },
   { group: 'Sign-up & sign-in journeys', label: 'H · Common sign-in', route: { name: 'login' } },
   { group: 'Sign-up & sign-in journeys', label: 'I · Organization selection', route: { name: 'orgs' } },
   { group: 'Sign-up & sign-in journeys', label: 'J · Candidate onboarding complete', route: { name: 'onboarded' } },
@@ -79,7 +79,7 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
   const [social, setSocial] = useKeep('social', false);
   const [verifyMethod, setVerifyMethod] = useKeep<'link' | 'code'>('verifyMethod', 'code');
   const [intent, setIntent] = useKeep<Intent | null>('intent', null);
-  const [vendorApp, setVendorApp] = useKeep<VendorApp>('vendorApp', NO_APP);
+  const [academyApp, setAcademyApp] = useKeep<AcademyApp>('vendorApp', NO_APP);
   const { toasts, push, dismiss } = useToasts();
   const top = useRef<HTMLDivElement>(null);
   const dir = LANGS.find((l) => l.code === lang)!.dir;
@@ -87,7 +87,7 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
   const go = (r: AnyRoute) => { setRoute(r); top.current?.scrollIntoView({ block: 'start' }); if (embed) top.current?.scrollTo({ top: 0 }); };
   // Unified prototype: the M3 hand-off page opens the real workspace.
   useEffect(() => { if (embed && route.name === 'handoff' && workspace) embed.handoff(workspace); }, [route, workspace]); // eslint-disable-line react-hooks/exhaustive-deps
-  const setPersona = (p: Persona) => { setPersonaRaw(p); setMemberships(MEMBERSHIPS[p]); setInvites(INVITES[p]); setVendorApp(NO_APP); };
+  const setPersona = (p: Persona) => { setPersonaRaw(p); setMemberships(MEMBERSHIPS[p]); setInvites(INVITES[p]); setAcademyApp(NO_APP); };
   const signOut = () => { setSession(null); setWorkspace(null); setReturnTo(null); setIntent(null); go({ name: 'home' }); push({ tone: 'info', title: 'You’re signed out' }); };
   const completeSignIn: AuthCtxT['completeSignIn'] = (opts) => {
     if (opts?.newAccount) { setPersona('candidate'); setProfileDone(false); }
@@ -103,19 +103,19 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
     if (r.name === 'register') setIntent(r.intent ?? 'candidate');
     else if (r.name === 'onboarded') { setIntent('candidate'); setPersona('candidate'); }
     else if (r.name === 'signup' || r.name === 'login' || r.name === 'orgs') { setIntent(null); if (r.name === 'orgs') setPersona('multi'); }
-    if (r.name === 'vendor-apply') { setPersona('candidate'); setIntent('vendor'); if (r.step) setVendorApp({ ...NO_APP, draft: SAMPLE_DRAFT }); }
-    if (r.name === 'vendor-status') { // seed a submitted sample application so the status screens can be reviewed directly
-      setPersonaRaw('candidate'); setInvites([]); setIntent('vendor');
-      setVendorApp({ status: r.sim ?? 'pending', draft: SAMPLE_DRAFT, ref: 'VAP-SAMPLE-1042', submitted: '18 Dec 2026' });
+    if (r.name === 'academy-apply') { setPersona('candidate'); setIntent('academy'); if (r.step) setAcademyApp({ ...NO_APP, draft: SAMPLE_DRAFT }); }
+    if (r.name === 'academy-status') { // seed a submitted sample application so the status screens can be reviewed directly
+      setPersonaRaw('candidate'); setInvites([]); setIntent('academy');
+      setAcademyApp({ status: r.sim ?? 'pending', draft: SAMPLE_DRAFT, ref: 'VAP-SAMPLE-1042', submitted: '18 Dec 2026' });
       setMemberships([sampleApplicant(r.sim === 'approved' ? 'Active' : 'Pending approval')]);
-      r = { name: 'vendor-status' };
+      r = { name: 'academy-status' };
     }
     setReturnTo(null);
     go(r);
   };
   const reset = () => { setSession(null); setWorkspace(null); setReturnTo(null); setCart([]); setPersona('multi'); setProfileDone(true); setMfaOn(false); setIntent(null); setLang('en'); go({ name: 'home' }); };
 
-  const authCtx: AuthCtxT = { route, go, lang, setLang, dir, toast: push, persona, setPersona, session, signOut, completeSignIn, returnTo, setReturnTo, pendingEmail, setPendingEmail, pendingName, setPendingName, profileDone, setProfileDone, workspace, setWorkspace, memberships, setMemberships, invites, setInvites, mfaOn, setMfaOn, social, setSocial, verifyMethod, setVerifyMethod, intent, setIntent, vendorApp, setVendorApp };
+  const authCtx: AuthCtxT = { route, go, lang, setLang, dir, toast: push, persona, setPersona, session, signOut, completeSignIn, returnTo, setReturnTo, pendingEmail, setPendingEmail, pendingName, setPendingName, profileDone, setProfileDone, workspace, setWorkspace, memberships, setMemberships, invites, setInvites, mfaOn, setMfaOn, social, setSocial, verifyMethod, setVerifyMethod, intent, setIntent, academyApp, setAcademyApp };
   const marketCtx = {
     route: (isAuth(route) ? { name: 'home' } : route) as Route, go, lang, setLang, dir, cart, toast: push, lastOrder, setLastOrder,
     add: (id: string) => {
@@ -128,11 +128,11 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
     confirmed: embed?.purchased,
     session,
     requestAuth: (mode: 'login' | 'register', r: Route, reason?: 'checkout' | 'signin') => { if (mode === 'register' && reason !== 'checkout') { setReturnTo(null); go({ name: 'signup' }); return; } setReturnTo({ r, reason: reason ?? 'signin' }); go({ name: mode }); },
-    startVendor: () => { setIntent('vendor'); go(session ? { name: 'vendor-apply' } : { name: 'register', intent: 'vendor' }); },
+    startAcademy: () => { setIntent('academy'); go(session ? { name: 'academy-apply' } : { name: 'register', intent: 'academy' }); },
     accountMenu: [
       { label: 'Workspaces', icon: 'layers' as const, onSelect: () => go({ name: 'orgs' }) },
       { label: 'Account preferences', icon: 'settings' as const, onSelect: () => go({ name: 'prefs' }) },
-      ...(vendorApp.status !== 'none' ? [{ label: 'Vendor application', icon: 'clipboard' as const, onSelect: () => go({ name: 'vendor-status' }) }] : [{ label: 'Become a Vendor', icon: 'store' as const, onSelect: () => { setIntent('vendor'); go({ name: 'vendor-apply' }); } }]),
+      ...(academyApp.status !== 'none' ? [{ label: 'Academy application', icon: 'clipboard' as const, onSelect: () => go({ name: 'academy-status' }) }] : [{ label: 'Register your Academy', icon: 'store' as const, onSelect: () => { setIntent('academy'); go({ name: 'academy-apply' }); } }]),
       { label: '', divider: true },
       { label: 'Sign out', icon: 'logout' as const, danger: true, onSelect: signOut },
     ],
@@ -160,8 +160,8 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
             <div key={keyOf(r)} className="flex-1">
               {r.name === 'signup' && <SignUpChoicePage />}
               {r.name === 'register' && <RegisterPage intent={r.intent ?? intent ?? 'candidate'} />}
-              {r.name === 'vendor-apply' && <VendorApplyPage step={r.step} />}
-              {r.name === 'vendor-status' && <VendorStatusPage sim={r.sim} />}
+              {r.name === 'academy-apply' && <AcademyApplyPage step={r.step} />}
+              {r.name === 'academy-status' && <AcademyStatusPage sim={r.sim} />}
               {r.name === 'onboarded' && <OnboardedPage />}
               {r.name === 'login' && <LoginPage />}
               {r.name === 'verify' && <VerifyPage />}
@@ -183,9 +183,9 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
                 {r.name === 'home' && <HomePage />}
                 {r.name === 'industries' && <IndustriesPage />}
                 {r.name === 'category' && <CategoryPage id={r.id} />}
-                {r.name === 'search' && <SearchPage q={r.q} industry={r.industry} type={r.type} vendor={r.vendor} />}
-                {r.name === 'vendors' && <VendorsPage />}
-                {r.name === 'vendor' && (VENDORS.some((v) => v.id === r.id) ? <VendorPage id={r.id} /> : <MarketNotFound title="Vendor not found" body="This vendor isn’t in the marketplace. The link may be mistyped or the vendor may no longer be listed." label="Browse vendors" to={{ name: 'vendors' }} />)}
+                {r.name === 'search' && <SearchPage q={r.q} industry={r.industry} type={r.type} academy={r.academy} />}
+                {r.name === 'academies' && <AcademiesPage />}
+                {r.name === 'academy' && (ACADEMIES.some((v) => v.id === r.id) ? <AcademyPage id={r.id} /> : <MarketNotFound title="Academy not found" body="This Academy isn’t in the marketplace. The link may be mistyped or the Academy may no longer be listed." label="Browse Academies" to={{ name: 'academies' }} />)}
                 {r.name === 'product' && <ProductPage id={r.id} />}
                 {r.name === 'cart' && <CartPage />}
                 {r.name === 'confirmation' && (PAY_STATUSES.includes(r.status) ? <ConfirmationPage status={r.status} /> : <MarketNotFound title="Order status not found" body="This checkout address doesn’t match an order step. Your cart is kept." label="Go to cart" to={{ name: 'cart' }} />)}

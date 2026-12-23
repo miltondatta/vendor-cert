@@ -1,6 +1,6 @@
 /* VCS · M5 · Module C — Platform Content Moderation.
-   Oversight of public marketplace content (vendor profiles, product listings, public descriptions). Not an exam manager:
-   moderators never edit a vendor's questions — they approve, request changes, hide, reject or escalate, with a recorded reason.
+   Oversight of public marketplace content (Academy profiles, product listings, public descriptions). Not an exam manager:
+   moderators never edit an Academy's questions — they approve, request changes, hide, reject or escalate, with a recorded reason.
    A report is an allegation, not a finding: every case shows the evidence and context before a decision. */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
@@ -12,8 +12,8 @@ import { CASE_TONE, CaseBadge, KpiTile, ModuleTabs, OUTCOME_TONE, PROTO_NOTE, Pr
 import { MOD_SERIES, REPORT_CATS, REVIEWERS, type CaseStatus, type ContentType, type ModCase, type ModEvent, type Priority, type Report } from '@/data/domain/adminOperations';
 
 type View = 'home' | 'queue' | 'reports' | 'history';
-const TYPES: ContentType[] = ['Vendor Profile', 'Product Listing', 'Public Description'];
-const TYPE_ICON: Record<ContentType, IconName> = { 'Vendor Profile': 'store', 'Product Listing': 'tags', 'Public Description': 'file' };
+const TYPES: ContentType[] = ['Academy Profile', 'Product Listing', 'Public Description'];
+const TYPE_ICON: Record<ContentType, IconName> = { 'Academy Profile': 'store', 'Product Listing': 'tags', 'Public Description': 'file' };
 const STATUSES: CaseStatus[] = ['Pending', 'Under review', 'Resolved'];
 const OPEN = (c: ModCase) => c.status !== 'Resolved';
 const now = () => { const d = new Date(); return `2026-12-18T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -24,7 +24,7 @@ function ModTabs({ value }: { value: View }) {
   const { cases, reports } = useOps();
   return <ModuleTabs label="Content moderation" value={value} onChange={(v) => goOps('moderation', v)} tabs={[{ value: 'home', label: 'Overview', icon: 'dashboard' }, { value: 'queue', label: 'Moderation queue', icon: 'inbox', count: cases.filter(OPEN).length }, { value: 'reports', label: 'Reported content', icon: 'alert', count: reports.filter((r) => r.status === 'Open' || r.status === 'Under review').length }, { value: 'history', label: 'Moderation history', icon: 'clock' }]} />;
 }
-const Header = ({ actions }: { actions?: ReactNode }) => <AdminHeader title="Content Moderation" meta={<Badge tone="warning">Demonstration data</Badge>} description="Review public marketplace content — vendor profiles, product listings and public descriptions. Decisions are recorded with a reason. Exam questions are never edited here." actions={actions} />;
+const Header = ({ actions }: { actions?: ReactNode }) => <AdminHeader title="Content Moderation" meta={<Badge tone="warning">Demonstration data</Badge>} description="Review public marketplace content — Academy profiles, product listings and public descriptions. Decisions are recorded with a reason. Exam questions are never edited here." actions={actions} />;
 
 /* ================= Screen 19 — dashboard ================= */
 export function ModerationHome() {
@@ -42,10 +42,10 @@ export function ModerationHome() {
     <>
       <Header actions={<Button leftIcon="inbox" onClick={() => goOps('moderation', 'queue', { filter: { status: 'open' } })}>Open queue</Button>} />
       <ModTabs value="home" />
-      {dataMode === 'empty' && <div className="mb-4"><Alert tone="info" title="Nothing to moderate">New vendor profiles, product listings and user reports appear here.</Alert></div>}
+      {dataMode === 'empty' && <div className="mb-4"><Alert tone="info" title="Nothing to moderate">New Academy profiles, product listings and user reports appear here.</Alert></div>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiTile loading={loading} label="Total awaiting review" value={open.length} icon="inbox" tone="warning" onClick={() => goOps('moderation', 'queue', { filter: { status: 'open' } })} />
-        <KpiTile loading={loading} label="Pending vendor profiles" value={open.filter((c) => c.type === 'Vendor Profile').length} icon="store" tone="brand" onClick={() => goOps('moderation', 'queue', { filter: { status: 'open', type: 'Vendor Profile' } })} />
+        <KpiTile loading={loading} label="Pending Academy profiles" value={open.filter((c) => c.type === 'Academy Profile').length} icon="store" tone="brand" onClick={() => goOps('moderation', 'queue', { filter: { status: 'open', type: 'Academy Profile' } })} />
         <KpiTile loading={loading} label="Pending product listings" value={open.filter((c) => c.type === 'Product Listing').length} icon="tags" tone="info" onClick={() => goOps('moderation', 'queue', { filter: { status: 'open', type: 'Product Listing' } })} />
         <KpiTile loading={loading} label="Reported content" value={dataMode === 'empty' ? 0 : reports.filter((r) => r.status === 'Open' || r.status === 'Under review').length} icon="alert" tone="error" hint="Open reports" onClick={() => goOps('moderation', 'reports', { filter: { status: 'active' } })} />
         <KpiTile loading={loading} label="Flagged content" value={open.filter((c) => c.source === 'Automated flag').length} icon="sparkle" tone="warning" hint="Automated wording checks" onClick={() => goOps('moderation', 'queue', { filter: { status: 'open', source: 'Automated flag' } })} />
@@ -99,8 +99,8 @@ function AssignModerator({ targets, onClose, onDone }: { targets: ModCase[]; onC
 }
 
 /* ================= Screen 20 — moderation queue ================= */
-type F = { q: string; type: string; status: string; priority: string; submitted: string; vendor: string; moderator: string; source: string };
-const EMPTY_F: F = { q: '', type: '', status: '', priority: '', submitted: 'any', vendor: '', moderator: '', source: '' };
+type F = { q: string; type: string; status: string; priority: string; submitted: string; academy: string; moderator: string; source: string };
+const EMPTY_F: F = { q: '', type: '', status: '', priority: '', submitted: 'any', academy: '', moderator: '', source: '' };
 type SK = 'id' | 'submitted' | 'reports' | 'priority' | 'status';
 export function QueuePage() {
   const { cases, reports } = useOps();
@@ -123,20 +123,20 @@ export function QueuePage() {
     const q = f.q.trim().toLowerCase();
     return all.filter((c) => (!q || `${c.id} ${c.title} ${orgById(orgs, c.orgId)?.name}`.toLowerCase().includes(q)) && (!f.type || c.type === f.type)
       && (!f.status || (f.status === 'open' ? OPEN(c) : f.status === 'escalated' ? OPEN(c) && !!c.escalated : c.status === f.status)) && (!f.priority || c.priority === f.priority)
-      && (f.submitted === 'any' || (Date.parse('2026-12-18') - Date.parse(c.submitted)) / 864e5 <= Number(f.submitted)) && (!f.vendor || c.orgId === f.vendor)
+      && (f.submitted === 'any' || (Date.parse('2026-12-18') - Date.parse(c.submitted)) / 864e5 <= Number(f.submitted)) && (!f.academy || c.orgId === f.academy)
       && (!f.moderator || (f.moderator === 'none' ? !c.moderator : c.moderator === f.moderator)) && (!f.source || c.source === f.source))
       .sort(cmp((c) => (sort.k === 'id' ? c.id : sort.k === 'reports' ? rc(c) : sort.k === 'priority' ? pr[c.priority] * 10 + STATUSES.indexOf(c.status) : sort.k === 'status' ? STATUSES.indexOf(c.status) : c.submitted), sort.d));
   }, [all, f, sort, reports, orgs]);
   const visible = rows.slice((page - 1) * size, page * size);
-  const fc = (['type', 'status', 'priority', 'vendor', 'moderator', 'source'] as const).filter((k) => f[k]).length + (f.submitted !== 'any' ? 1 : 0);
+  const fc = (['type', 'status', 'priority', 'academy', 'moderator', 'source'] as const).filter((k) => f[k]).length + (f.submitted !== 'any' ? 1 : 0);
   const allOn = visible.length > 0 && visible.every((c) => sel.includes(c.id));
-  const vendors = [...new Set(cases.map((c) => c.orgId))].map((id) => orgById(orgs, id)!).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+  const academies = [...new Set(cases.map((c) => c.orgId))].map((id) => orgById(orgs, id)!).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
       <Header /><ModTabs value="queue" />
       <section className="rounded-card border border-line bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-line p-3 md:flex-row md:items-center">
-          <SearchField value={f.q} onChange={(q) => setF({ ...f, q })} placeholder="Search case ID, content title or vendor" className="md:max-w-sm md:flex-1" />
+          <SearchField value={f.q} onChange={(q) => setF({ ...f, q })} placeholder="Search case ID, content title or Academy" className="md:max-w-sm md:flex-1" />
           <div className="flex flex-wrap items-center gap-2 md:ms-auto">
             <Button size="sm" variant={f.status === 'escalated' ? 'secondary' : 'outline'} leftIcon="arrow-up" onClick={() => setF({ ...f, status: f.status === 'escalated' ? '' : 'escalated' })}>Escalated</Button>
             <Button variant={showF ? 'secondary' : 'outline'} size="sm" leftIcon="filter" onClick={() => setShowF(!showF)} aria-expanded={showF}>Filters{fc > 0 && <Badge tone="brand" className="ms-1">{fc}</Badge>}</Button>
@@ -148,7 +148,7 @@ export function QueuePage() {
             <Field label="Status" htmlFor="mq-s"><Select id="mq-s" value={f.status} onChange={(status) => setF({ ...f, status })} options={[{ value: '', label: 'All statuses' }, { value: 'open', label: 'All open cases' }, { value: 'escalated', label: 'Escalated (open)' }, ...STATUSES.map((s) => ({ value: s, label: s }))]} /></Field>
             <Field label="Priority" htmlFor="mq-p"><Select id="mq-p" value={f.priority} onChange={(priority) => setF({ ...f, priority })} options={[{ value: '', label: 'Any priority' }, ...['Urgent', 'High', 'Normal'].map((p) => ({ value: p, label: p }))]} /></Field>
             <Field label="Submission date" htmlFor="mq-d"><Select id="mq-d" value={f.submitted} onChange={(submitted) => setF({ ...f, submitted })} options={[{ value: 'any', label: 'Any time' }, { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }]} /></Field>
-            <Field label="Vendor" htmlFor="mq-v"><Select id="mq-v" value={f.vendor} onChange={(vendor) => setF({ ...f, vendor })} options={[{ value: '', label: 'All vendors' }, ...vendors.map((o) => ({ value: o.id, label: o.name }))]} /></Field>
+            <Field label="Academy" htmlFor="mq-v"><Select id="mq-v" value={f.academy} onChange={(academy) => setF({ ...f, academy })} options={[{ value: '', label: 'All Academies' }, ...academies.map((o) => ({ value: o.id, label: o.name }))]} /></Field>
             <Field label="Assigned moderator" htmlFor="mq-m"><Select id="mq-m" value={f.moderator} onChange={(moderator) => setF({ ...f, moderator })} options={[{ value: '', label: 'Anyone' }, { value: 'none', label: 'Unassigned' }, ...REVIEWERS.map((r) => ({ value: r, label: r }))]} /></Field>
             <Field label="Source" htmlFor="mq-src"><Select id="mq-src" value={f.source} onChange={(source) => setF({ ...f, source })} options={[{ value: '', label: 'Any source' }, ...['New submission', 'User reports', 'Automated flag'].map((s) => ({ value: s, label: s }))]} /></Field>
             <div className="flex items-end"><Button variant="ghost" size="sm" disabled={!fc} onClick={() => setF({ ...EMPTY_F, q: f.q })}>Clear filters</Button></div>
@@ -164,7 +164,7 @@ export function QueuePage() {
               <table className="w-full min-w-[1180px]">
                 <thead className="border-b border-line bg-surface-2"><tr>
                   <th className="w-10 px-3 py-2.5"><Checkbox checked={allOn} indeterminate={!allOn && visible.some((c) => sel.includes(c.id))} onChange={() => setSel(allOn ? [] : visible.map((c) => c.id))} label={<span className="sr-only">Select all on this page</span>} /></th>
-                  <SortTh k="id" label="Case ID" sort={sort} setSort={setSort} /><SortTh label="Content type" sort={sort} setSort={setSort} /><SortTh label="Content title" sort={sort} setSort={setSort} /><SortTh label="Vendor" sort={sort} setSort={setSort} />
+                  <SortTh k="id" label="Case ID" sort={sort} setSort={setSort} /><SortTh label="Content type" sort={sort} setSort={setSort} /><SortTh label="Content title" sort={sort} setSort={setSort} /><SortTh label="Academy" sort={sort} setSort={setSort} />
                   <SortTh k="submitted" label="Submitted" sort={sort} setSort={setSort} /><SortTh k="reports" label="Reports" sort={sort} setSort={setSort} className="text-end" /><SortTh k="priority" label="Priority" sort={sort} setSort={setSort} /><SortTh k="status" label="Status" sort={sort} setSort={setSort} /><SortTh label="Moderator" sort={sort} setSort={setSort} /><th className="w-28"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody className="divide-y divide-line">{visible.map((c) => { const o = orgById(orgs, c.orgId); const on = sel.includes(c.id); return (
@@ -179,7 +179,7 @@ export function QueuePage() {
                     <td className="px-3"><PriorityTag p={c.priority} /></td><td className="px-3"><CaseBadge c={c} /></td>
                     <td className="whitespace-nowrap px-3 text-[13px]">{c.moderator ?? <span className="text-warning-700">Unassigned</span>}</td>
                     <td className="px-2"><div className="flex items-center justify-end gap-1"><Button size="sm" variant="ghost" onClick={() => goOps('moderation', 'case', { id: c.id })}>{OPEN(c) ? 'Review' : 'View'}</Button>
-                      <Menu items={[{ label: 'Review case', icon: 'eye', onSelect: () => goOps('moderation', 'case', { id: c.id }) }, { label: c.moderator ? 'Reassign' : 'Assign moderator', icon: 'user', disabled: !OPEN(c), onSelect: () => setAssign([c]) }, { label: '', divider: true }, { label: 'Open vendor organization', icon: 'building', onSelect: () => go({ name: 'org', id: c.orgId }) }]}
+                      <Menu items={[{ label: 'Review case', icon: 'eye', onSelect: () => goOps('moderation', 'case', { id: c.id }) }, { label: c.moderator ? 'Reassign' : 'Assign moderator', icon: 'user', disabled: !OPEN(c), onSelect: () => setAssign([c]) }, { label: '', divider: true }, { label: 'Open Academy', icon: 'building', onSelect: () => go({ name: 'org', id: c.orgId }) }]}
                         trigger={({ toggle, open }) => <button onClick={toggle} aria-expanded={open} aria-label={`Actions for ${c.id}`} className={cx('flex h-8 w-8 items-center justify-center rounded-control text-ink-3 hover:bg-surface-2 cursor-pointer', focusRing)}><Icon name="more" size={18} /></button>} /></div></td>
                   </tr>); })}</tbody>
               </table>
@@ -200,10 +200,10 @@ export function QueuePage() {
 /* ================= moderation decision dialog ================= */
 type Act = 'approve' | 'changes' | 'hide' | 'reject' | 'escalate' | 'restore';
 const ACT: Record<Act, { title: string; icon: IconName; tone: 'success' | 'brand' | 'warning' | 'error' | 'info'; cta: string; destructive?: boolean; body: string; effects: string[] }> = {
-  approve: { title: 'Approve content', icon: 'check-circle', tone: 'success', cta: 'Approve content', body: 'The content stays (or becomes) visible in the marketplace.', effects: ['Open reports on this case are closed as “No violation found”.', 'The vendor is notified that the review is complete.'] },
-  changes: { title: 'Request changes', icon: 'edit', tone: 'brand', cta: 'Request changes', body: 'The vendor edits their own content and resubmits. Moderators never edit vendor content or exam questions.', effects: ['The current version stays visible unless you also hide it.', 'Reports are marked “Upheld”.'] },
-  hide: { title: 'Hide content temporarily', icon: 'eye', tone: 'warning', cta: 'Hide content', body: 'The content is removed from public view until it is restored or a final decision is made.', effects: ['Candidates who already bought a product keep access.', 'The vendor sees the reason in their workspace.'] },
-  reject: { title: 'Reject content', icon: 'x-circle', tone: 'error', cta: 'Reject content', destructive: true, body: 'The content will not be published. It is kept for audit, not deleted.', effects: ['Reports are marked “Upheld”.', 'The vendor can submit a corrected version as a new case.', 'Existing purchases are not affected.'] },
+  approve: { title: 'Approve content', icon: 'check-circle', tone: 'success', cta: 'Approve content', body: 'The content stays (or becomes) visible in the marketplace.', effects: ['Open reports on this case are closed as “No violation found”.', 'The Academy is notified that the review is complete.'] },
+  changes: { title: 'Request changes', icon: 'edit', tone: 'brand', cta: 'Request changes', body: 'The Academy edits their own content and resubmits. Moderators never edit Academy content or exam questions.', effects: ['The current version stays visible unless you also hide it.', 'Reports are marked “Upheld”.'] },
+  hide: { title: 'Hide content temporarily', icon: 'eye', tone: 'warning', cta: 'Hide content', body: 'The content is removed from public view until it is restored or a final decision is made.', effects: ['Candidates who already bought a product keep access.', 'The Academy sees the reason in their workspace.'] },
+  reject: { title: 'Reject content', icon: 'x-circle', tone: 'error', cta: 'Reject content', destructive: true, body: 'The content will not be published. It is kept for audit, not deleted.', effects: ['Reports are marked “Upheld”.', 'The Academy can submit a corrected version as a new case.', 'Existing purchases are not affected.'] },
   escalate: { title: 'Escalate case', icon: 'arrow-up', tone: 'error', cta: 'Escalate case', body: 'Send the case to a senior reviewer. The case stays open and keeps its current visibility.', effects: ['The escalation owner is notified.', 'The case is marked Escalated in the queue.'] },
   restore: { title: 'Restore visibility', icon: 'refresh', tone: 'success', cta: 'Restore content', body: 'The content becomes visible again. The case stays open for a decision.', effects: ['Recorded in moderation history.'] },
 };
@@ -221,7 +221,7 @@ function ModActionDialog({ act, c, onClose }: { act: Act; c: ModCase; onClose: (
   const [busy, setBusy] = useState(false);
   const openReports = reports.filter((r) => r.caseId === c.id && (r.status === 'Open' || r.status === 'Under review'));
   const needReason = act !== 'approve';
-  const e = { reason: needReason && reason.trim().length < 10 ? 'Enter a reason of at least 10 characters' : '', cat: act === 'reject' && !cat ? 'Choose a reason category' : '', to: act === 'escalate' && !to ? 'Choose who to escalate to' : '', msg: act === 'changes' && msg.trim().length < 15 ? 'Tell the vendor what to change' : '' };
+  const e = { reason: needReason && reason.trim().length < 10 ? 'Enter a reason of at least 10 characters' : '', cat: act === 'reject' && !cat ? 'Choose a reason category' : '', to: act === 'escalate' && !to ? 'Choose who to escalate to' : '', msg: act === 'changes' && msg.trim().length < 15 ? 'Tell the Academy what to change' : '' };
   const confirm = async () => {
     if (Object.values(e).some(Boolean)) { setTouched(true); return; }
     setBusy(true); await new Promise((r) => setTimeout(r, 750)); setBusy(false);
@@ -254,7 +254,7 @@ function ModActionDialog({ act, c, onClose }: { act: Act; c: ModCase; onClose: (
         {act === 'reject' && <Field label="Reason category" htmlFor="ma-cat" required error={touched && e.cat ? e.cat : undefined}><Select id="ma-cat" value={cat} onChange={setCat} invalid={touched && !!e.cat} placeholder="Choose a category" options={REJECT_CATS.map((x) => ({ value: x, label: x }))} /></Field>}
         {act === 'escalate' && <Field label="Escalate to" htmlFor="ma-to" required error={touched && e.to ? e.to : undefined}><Select id="ma-to" value={to} onChange={setTo} invalid={touched && !!e.to} placeholder="Choose an owner" options={['Trust & Safety lead', 'Legal review', 'Head of Platform Operations'].map((x) => ({ value: x, label: x }))} /></Field>}
         {act === 'hide' && <Field label="Hide for" htmlFor="ma-dur"><Select id="ma-dur" value={dur} onChange={setDur} options={[{ value: 'until', label: 'Until the case is resolved' }, { value: '7', label: '7 days' }, { value: '30', label: '30 days' }]} /></Field>}
-        {act === 'changes' && <Field label="Changes required (sent to vendor)" htmlFor="ma-msg" required error={touched && e.msg ? e.msg : undefined}><Textarea id="ma-msg" rows={3} value={msg} invalid={touched && !!e.msg} onChange={(x) => setMsg(x.target.value)} placeholder={c.content.flagged?.length ? `e.g. Remove “${c.content.flagged[0]}” — VCS has no record of this affiliation.` : 'Describe exactly what the vendor should change.'} /></Field>}
+        {act === 'changes' && <Field label="Changes required (sent to Academy)" htmlFor="ma-msg" required error={touched && e.msg ? e.msg : undefined}><Textarea id="ma-msg" rows={3} value={msg} invalid={touched && !!e.msg} onChange={(x) => setMsg(x.target.value)} placeholder={c.content.flagged?.length ? `e.g. Remove “${c.content.flagged[0]}” — VCS has no record of this affiliation.` : 'Describe exactly what the Academy should change.'} /></Field>}
         <Field label={act === 'approve' ? 'Decision note' : 'Decision reason'} htmlFor="ma-r" required={needReason} optional={!needReason} hint="Saved to moderation history. Visible to VCS administrators." error={touched && e.reason ? e.reason : undefined}><Textarea id="ma-r" rows={3} maxLength={600} value={reason} invalid={touched && !!e.reason} onChange={(x) => setReason(x.target.value)} /></Field>
       </div>
     </Modal>
@@ -283,30 +283,30 @@ export function CasePage() {
     <>
       <AdminHeader back={{ label: 'Moderation queue', onClick: () => goOps('moderation', 'queue') }} title={c.title} meta={<><CaseBadge c={c} /><PriorityTag p={c.priority} /></>}
         description={<span className="flex flex-wrap items-center gap-x-3"><IdText>{c.id}</IdText><span><Icon name={TYPE_ICON[c.type]} size={13} className="me-1 inline" />{c.type}</span><span>Submitted {fmtD(c.submitted)}</span><span>Source: {c.source}</span></span>}
-        actions={<>{o && <Button variant="outline" leftIcon="building" onClick={() => go({ name: 'org', id: o.id })}>Vendor organization</Button>}<Button variant="outline" leftIcon="external" onClick={() => toast({ tone: 'info', title: 'Open content item', body: 'Opens the item in the public marketplace (Milestone 2) in a new tab.' })}>Open content item</Button></>} />
+        actions={<>{o && <Button variant="outline" leftIcon="building" onClick={() => go({ name: 'org', id: o.id })}>Academy</Button>}<Button variant="outline" leftIcon="external" onClick={() => toast({ tone: 'info', title: 'Open content item', body: 'Opens the item in the public marketplace (Milestone 2) in a new tab.' })}>Open content item</Button></>} />
       {c.escalated && open && <div className="mb-4"><Alert tone="error" title={`Escalated to ${c.escalated.to}`}>{c.escalated.why} · {fmtD(c.escalated.at)}. Decisions on this case should wait for the escalation owner.</Alert></div>}
       {c.hidden && <div className="mb-4"><Alert tone="warning" title="Hidden from the public marketplace" action={open ? <Button size="sm" variant="outline" onClick={() => setAct('restore')}>Restore visibility</Button> : undefined}>Candidates who already purchased keep access. Hidden content is never deleted.</Alert></div>}
       {!open && <div className="mb-4"><Alert tone="success" title={`Resolved · ${c.outcome}`}>{c.decisions[0]?.reason}</Alert></div>}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
           {loading ? <TableSkeleton rows={4} /> : <>
-            <Panel title="Content preview" actions={<Badge tone="neutral">As submitted by the vendor</Badge>}>
+            <Panel title="Content preview" actions={<Badge tone="neutral">As submitted by the Academy</Badge>}>
               <article className="rounded-card border border-line bg-surface-2 p-5">
                 <div className="flex items-center gap-3">{o && <OrgLogo o={o} size={40} />}<div><p className="text-[12px] text-ink-3">{c.type} · {o?.name}</p><h3 className="text-[18px] font-semibold text-ink">{c.content.heading}</h3></div></div>
                 <div className={cx('mt-3 space-y-2 text-[14px] text-ink-2', c.hidden && 'opacity-60')}>{c.content.body.map((p, i) => <p key={i}>{highlight(p, c.content.flagged)}</p>)}</div>
                 {c.content.claims.length > 0 && <div className="mt-4"><p className="text-[12px] font-semibold uppercase tracking-wide text-ink-3">Claims made in this content</p><ul className="mt-1.5 flex flex-wrap gap-1.5">{c.content.claims.map((x) => <li key={x} className="min-w-0 max-w-full"><Badge tone="neutral" className="max-w-full whitespace-normal! text-start">{x}</Badge></li>)}</ul></div>}
               </article>
               {c.content.flagged?.length ? <p className="mt-3 flex items-start gap-1.5 text-[12px] text-ink-3"><Icon name="info" size={13} className="mt-0.5" />Highlighted wording matched a review rule (affiliation, guarantee or certification claims). A highlight is a prompt to check, not a finding.</p> : null}
-              <p className="mt-2 flex items-start gap-1.5 text-[12px] text-ink-3"><Icon name="lock" size={13} className="mt-0.5" />Moderators can’t edit vendor content or exam questions. Use “Request changes” so the vendor makes the edit.</p>
+              <p className="mt-2 flex items-start gap-1.5 text-[12px] text-ink-3"><Icon name="lock" size={13} className="mt-0.5" />Moderators can’t edit Academy content or exam questions. Use “Request changes” so the Academy makes the edit.</p>
             </Panel>
             <Panel title={`Reports and complaints (${rs.length})`}>
               {rs.length ? <ul className="divide-y divide-line">{rs.map((r) => (
                 <li key={r.id} className="py-3 first:pt-0 last:pb-0"><div className="flex flex-wrap items-center gap-2"><Avatar name={r.reporter.name} size={26} /><span className="text-[14px] font-medium">{r.reporter.name}</span><span className="text-[12px] text-ink-3">{r.reporter.role}</span><Badge tone={REPORT_TONE[r.status]} className="ms-auto">{r.status}</Badge></div>
                   <p className="mt-1.5 text-[13px]"><b className="font-semibold">{r.category}</b> · <span className="text-ink-3">{fmtD(r.at)} {r.at.slice(11, 16)} · {r.id}</span></p><p className="mt-1 text-[14px] text-ink-2">“{r.description}”</p></li>))}</ul>
                 : <EmptyState compact icon="check-circle" title="No user reports" body="This case came from a new submission or an automated check." />}
-              {rs.length > 0 && <p className="mt-3 border-t border-line pt-3 text-[12px] text-ink-3">Reports are allegations. Check them against the content and the vendor’s evidence before deciding.</p>}
+              {rs.length > 0 && <p className="mt-3 border-t border-line pt-3 text-[12px] text-ink-3">Reports are allegations. Check them against the content and the Academy’s evidence before deciding.</p>}
             </Panel>
-            <Panel title="Case details"><DL rows={[['Case ID', <span className="font-mono text-[13px]">{c.id}</span>], ['Content type', c.type], ['Vendor organization', o ? <button onClick={() => go({ name: 'org', id: o.id })} className={cx('text-brand-dark hover:underline cursor-pointer', focusRing)}>{o.name}</button> : '—'], ['Submission date', fmtD(c.submitted)], ['Moderation reason', c.reason], ['Assigned moderator', c.moderator ?? 'Unassigned'], ['Report count', String(rs.length)], ['Current status', <CaseBadge c={c} />]]} /></Panel>
+            <Panel title="Case details"><DL rows={[['Case ID', <span className="font-mono text-[13px]">{c.id}</span>], ['Content type', c.type], ['Academy', o ? <button onClick={() => go({ name: 'org', id: o.id })} className={cx('text-brand-dark hover:underline cursor-pointer', focusRing)}>{o.name}</button> : '—'], ['Submission date', fmtD(c.submitted)], ['Moderation reason', c.reason], ['Assigned moderator', c.moderator ?? 'Unassigned'], ['Report count', String(rs.length)], ['Current status', <CaseBadge c={c} />]]} /></Panel>
             <Panel title="Previous decisions">{c.decisions.length ? <Timeline items={c.decisions.map((d, i) => ({ id: `${c.id}-d${i}`, at: d.at, actor: d.by, text: d.action.toLowerCase(), detail: d.reason, icon: ACTION_ICON[(d.action as ModEvent['action'])]?.[0] ?? 'check', tone: ACTION_ICON[(d.action as ModEvent['action'])]?.[1] ?? 'neutral' }))} /> : <EmptyState compact icon="clock" title="No previous decisions" body="This is the first review of this content." />}</Panel>
           </>}
         </div>
@@ -322,9 +322,9 @@ export function CasePage() {
             <p className="mt-3 text-[12px] text-ink-3">{open ? 'Every action needs a reason or confirmation and is recorded in moderation history.' : 'This case is resolved. New reports open a new case.'}</p>
           </Panel>
           <Panel title="Context"><ul className="space-y-2 text-[13px] text-ink-2">
-            <li className="flex gap-2"><Icon name="building" size={15} className="mt-0.5 text-ink-3" />{o?.name}: {o?.status} organization · {o?.verification.status === 'Verified' ? 'verified vendor' : `verification ${o?.verification.status.toLowerCase()}`}</li>
-            <li className="flex gap-2"><Icon name="clock" size={15} className="mt-0.5 text-ink-3" />{cases.filter((x) => x.orgId === c.orgId && x.id !== c.id).length} other case(s) for this vendor</li>
-            <li className="flex gap-2"><Icon name="shield" size={15} className="mt-0.5 text-ink-3" />Approving content does not mean VCS certifies or accredits the vendor.</li>
+            <li className="flex gap-2"><Icon name="building" size={15} className="mt-0.5 text-ink-3" />{o?.name}: {o?.status} organization · {o?.verification.status === 'Verified' ? 'verified Academy' : `verification ${o?.verification.status.toLowerCase()}`}</li>
+            <li className="flex gap-2"><Icon name="clock" size={15} className="mt-0.5 text-ink-3" />{cases.filter((x) => x.orgId === c.orgId && x.id !== c.id).length} other case(s) for this Academy</li>
+            <li className="flex gap-2"><Icon name="shield" size={15} className="mt-0.5 text-ink-3" />Approving content does not mean VCS certifies or accredits the Academy.</li>
           </ul></Panel>
         </aside>
       </div>

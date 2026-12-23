@@ -6,8 +6,8 @@
   },
   {
     "id": "vendor1",
-    "label": "Vendor member (1 org)",
-    "hint": "One active vendor membership"
+    "label": "Academy member (1 org)",
+    "hint": "One active Academy membership"
   },
   {
     "id": "corporate1",
@@ -17,7 +17,7 @@
   {
     "id": "multi",
     "label": "Multiple memberships",
-    "hint": "2 vendor · 2 corporate · 2 invitations"
+    "hint": "2 Academy · 2 corporate · 2 invitations"
   },
   {
     "id": "admin",

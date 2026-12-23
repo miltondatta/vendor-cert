@@ -2,13 +2,13 @@
 import type { IconName } from '@/components/icons';
 import type { AdminUser, Org } from '@/types/admin';
 
-/* ================= Module A — vendor applications ================= */
+/* ================= Module A — Academy applications ================= */
 export type AppStatus = 'Pending review' | 'Under review' | 'More information required' | 'Approved' | 'Rejected';
 export type Priority = 'Normal' | 'High' | 'Urgent';
 export type DocStatus = 'Verified' | 'Pending check' | 'Missing' | 'Needs replacement';
 export type AppDoc = { id: string; name: string; category: string; uploaded: string | null; status: DocStatus; pages: number; size?: string };
 export type CheckKey = 'identity' | 'registration' | 'contact' | 'website' | 'documents' | 'industry' | 'profile';
-export type AppEvent = { id: string; at: string; actor: string; kind: 'submitted' | 'assigned' | 'documents' | 'info-request' | 'vendor-response' | 'status' | 'decision' | 'note'; text: string; detail?: string };
+export type AppEvent = { id: string; at: string; actor: string; kind: 'submitted' | 'assigned' | 'documents' | 'info-request' | 'academy-response' | 'status' | 'decision' | 'note'; text: string; detail?: string };
 export type AppNote = { id: string; at: string; author: string; text: string };
 export type Application = {
   id: string; orgId: string; industry: string; category: string; country: string; applicantId: string; submitted: string;
@@ -20,10 +20,10 @@ export type Seed = Pick<Application, 'id' | 'orgId' | 'submitted' | 'reviewer' |
 /* ================= Module B — taxonomy (flat, extensible; seeded from the M2 marketplace tree) ================= */
 export type TaxKind = 'industry' | 'category' | 'subcategory' | 'domain';
 export type TaxStatus = 'Active' | 'Inactive';
-export type TaxItem = { id: string; kind: TaxKind; parentId: string | null; name: string; code: string; desc: string; icon?: IconName; order: number; status: TaxStatus; updated: string; updatedBy: string; vendors: number; products: number };
+export type TaxItem = { id: string; kind: TaxKind; parentId: string | null; name: string; code: string; desc: string; icon?: IconName; order: number; status: TaxStatus; updated: string; updatedBy: string; academies: number; products: number };
 export type TaxChange = { id: string; at: string; admin: string; action: 'Created' | 'Updated' | 'Reordered' | 'Activated' | 'Deactivated'; itemId: string; kind: TaxKind; name: string; field?: string; before?: string; after?: string };
 /* ================= Module C — content moderation ================= */
-export type ContentType = 'Vendor Profile' | 'Product Listing' | 'Public Description';
+export type ContentType = 'Academy Profile' | 'Product Listing' | 'Public Description';
 export type CaseStatus = 'Pending' | 'Under review' | 'Resolved';
 export type Outcome = 'Approved' | 'Changes requested' | 'Hidden temporarily' | 'Rejected';
 export type CaseSource = 'New submission' | 'User reports' | 'Automated flag';

@@ -3,7 +3,7 @@ import { MockIdentityPanel } from '@/features/examination/mock';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, cx } from '@/components/ui';
-import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, sectionsOf, statusOf, vendorOf } from '@/data/domain/candidate';
+import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, sectionsOf, statusOf, academyOf } from '@/data/domain/candidate';
 import { DList, MockLabel, PageHead, Panel, useCp } from '@/features/candidate/portal/kit';
 import { NoEntitlement, startBlock, windowState } from '@/features/candidate/portal/exams';
 import { NAV_TEXT, PROD_NOTE, profileByEnt, timeWords, type Profile } from '@/data/domain/examProfiles';
@@ -52,7 +52,7 @@ export function ExamStart({ id }: { id?: string }) {
     ['Browser compatibility', 'Supported browser detected (simulated).', 'ok'],
     ['Internet connection', 'Connection looks stable (simulated).', 'ok'],
     ['Screen size', narrow ? 'Small screen — rotate to landscape for scenario questions.' : 'Screen is large enough for this exam.', narrow ? 'warn' : 'ok'],
-    ...(pol.fullscreen ? [['Full-screen support', 'The vendor recommends full screen. Your browser supports it (simulated).', 'ok'] as [string, string, 'ok']] : []),
+    ...(pol.fullscreen ? [['Full-screen support', 'The Academy recommends full screen. Your browser supports it (simulated).', 'ok'] as [string, string, 'ok']] : []),
     ['Exam access eligibility', block ? block : winBlock ? `Scheduled: ${winBlock}.` : `Valid access until ${fmtD(e.expires)} · attempt ${next} of ${e.attempts} available.`, block || winBlock ? 'fail' : 'ok'],
   ];
   const allChecked = chk.every(Boolean); const ready = checks >= readiness.length; const can = !block && !winBlock && ready && allChecked;
@@ -64,10 +64,10 @@ export function ExamStart({ id }: { id?: string }) {
   if (s === 'Expired') return <><PageHead title="Exam start" back={{ label: 'Exam details', onClick: () => go({ page: 'exam', id: e.id }) }} /><EmptyState icon="lock" title="Access has ended" body={`Access to ${p.title} ended on ${fmtD(e.expires)}. You can’t start an attempt.`} action={<Button onClick={() => go({ page: 'product', id: p.id })}>Buy again</Button>} /></>;
   return (
     <div>
-      <PageHead back={{ label: 'Exam details', onClick: () => go({ page: 'exam', id: e.id }) }} title="Exam start" meta={<MockLabel />} description={`${p.title} · ${vendorOf(p.vendorId).name}`} />
+      <PageHead back={{ label: 'Exam details', onClick: () => go({ page: 'exam', id: e.id }) }} title="Exam start" meta={<MockLabel />} description={`${p.title} · ${academyOf(p.academyId).name}`} />
       <div className="grid gap-4 [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-4">
-          <Panel title="Exam information"><DList cols={3} rows={[['Exam', p.title], ['Vendor', vendorOf(p.vendorId).name], ['Certification category', categoryOf(p)], ['Exam version', `${e.version.id} v${e.version.v}`], ['Duration', mins(p.duration)], ['Questions', p.questions], ['Total marks', `${p.questions} (1 per question)`], ['Available attempt', block ? 'None' : `${next} of ${e.attempts}`], ['Sections', sectionsOf(p).map((x) => x.name).join(' · ')]]} />
+          <Panel title="Exam information"><DList cols={3} rows={[['Exam', p.title], ['Academy', academyOf(p.academyId).name], ['Certification category', categoryOf(p)], ['Exam version', `${e.version.id} v${e.version.v}`], ['Duration', mins(p.duration)], ['Questions', p.questions], ['Total marks', `${p.questions} (1 per question)`], ['Available attempt', block ? 'None' : `${next} of ${e.attempts}`], ['Sections', sectionsOf(p).map((x) => x.name).join(' · ')]]} />
             <p className="mt-3 text-[13px] text-ink-2"><b>Evaluation method:</b> {EVAL[p.type]}{pol.evaluation === 'hybrid' ? ' Written answers are marked by a reviewer.' : ''}</p></Panel>
           <Panel title="Examination rules"><ul>{rulesFor(pr).map((r) => <Rule key={r.label} {...r} />)}</ul></Panel>
         </div>
@@ -134,7 +134,7 @@ export function ResumeScreen({ entId, reason }: { entId: string; reason: ResumeR
     <div className="mx-auto max-w-2xl">
       <PageHead back={{ label: 'My Exams', onClick: () => go({ page: 'my-exams' }) }} title={late ? TITLE.late[0] : t} meta={<MockLabel />} />
       <Panel>
-        <div className="flex items-start gap-3"><span className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', late ? 'bg-error-50 text-error-700' : reason === 'reopen' ? 'bg-brand-50 text-brand-dark' : 'bg-warning-50 text-warning-700')}><Icon name={late ? 'lock' : reason === 'reopen' ? 'refresh' : 'alert'} size={18} /></span><p className="text-[14px] text-ink-2">{late ? (pol.resume === 'within-hours' ? `The vendor allows resuming within ${pol.resumeHours} hours of starting. That window ended on ${fmtDT(deadline)}, so the attempt was closed and its saved answers were submitted for evaluation.` : 'The time for this attempt ran out while you were away, so it was submitted automatically with the answers saved before the interruption.') : b}</p></div>
+        <div className="flex items-start gap-3"><span className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', late ? 'bg-error-50 text-error-700' : reason === 'reopen' ? 'bg-brand-50 text-brand-dark' : 'bg-warning-50 text-warning-700')}><Icon name={late ? 'lock' : reason === 'reopen' ? 'refresh' : 'alert'} size={18} /></span><p className="text-[14px] text-ink-2">{late ? (pol.resume === 'within-hours' ? `The Academy allows resuming within ${pol.resumeHours} hours of starting. That window ended on ${fmtDT(deadline)}, so the attempt was closed and its saved answers were submitted for evaluation.` : 'The time for this attempt ran out while you were away, so it was submitted automatically with the answers saved before the interruption.') : b}</p></div>
         <div className="mt-4"><DList rows={[['Exam', p.title], ['Attempt', `${open.n} of ${e.attempts} · ${open.id}`], ['Remaining time', late ? 'None' : `${timeWords(remaining)}${away ? ` (the timer kept running while you were away)` : pol.timerOnLeave === 'stops' ? ' (the timer stopped while you were away)' : ''}`], ['Last saved response', sess.lastSaved ? `${fmtD(sess.lastSaved)} · ${hms(sess.lastSaved)}` : 'No responses saved yet'], ['Session status', late ? 'Closed — submitted for evaluation' : 'In progress'], ['Exam version', `${e.version.id} v${e.version.v}`]]} /></div>
         {sess.pending.length > 0 && !late && <div className="mt-4"><Alert tone="warning" title={`${sess.pending.length} answer${sess.pending.length > 1 ? 's' : ''} weren’t saved before the interruption`}>They’re still on this device and will sync when you resume.</Alert></div>}
         {late && <div className="mt-4"><Alert tone="info" title="No attempt was lost or added">This attempt counts as attempt {open.n}. Reopening the page doesn’t create another attempt.</Alert></div>}

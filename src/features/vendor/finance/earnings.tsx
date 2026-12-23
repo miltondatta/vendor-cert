@@ -1,5 +1,5 @@
 /* VCS · M11 · Earnings overview & history, commission overview, history and per-transaction commission details.
-   Commission is set by VCS (Milestone 6 rules). Vendors see the rules that applied to them, read-only. */
+   Commission is set by VCS (Milestone 6 rules). Academies see the rules that applied to them, read-only. */
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, Pagination, cx, focusRing } from '@/components/ui';
@@ -14,7 +14,7 @@ import { ILLUSTRATION, balances, basisOf, bucketLabel, bucketOf, buckets, defaul
 import { Breakdown, CurrencyNote, ExportModal, FGate, FKpi, NoFinanceData, PeriodBar, useFa } from '@/features/vendor/finance/kit';
 import { GRAN_LABEL } from '@/features/vendor/finance/finance';
 
-const adjIn = (orgId: string, from: string, to: string) => ADJUSTMENTS.filter((a) => a.vendorId === orgId && a.at.slice(0, 10) >= from && a.at.slice(0, 10) <= to);
+const adjIn = (orgId: string, from: string, to: string) => ADJUSTMENTS.filter((a) => a.academyId === orgId && a.at.slice(0, 10) >= from && a.at.slice(0, 10) <= to);
 
 /* ======================= 8 · Earnings overview ======================= */
 export function EarningsOverview() {
@@ -35,7 +35,7 @@ export function EarningsOverview() {
           <FKpi label="Refunds" value={M(f.refund + f.chargeback)} icon="refresh" tone="warning" hint={f.chargeback ? `Includes ${M(f.chargeback)} chargebacks` : 'Processed refunds only'} />
           <FKpi label="Platform commission" value={M(f.commission)} icon="percent" tone="neutral" hint="Deducted by VCS" onClick={() => go({ page: 'fin', view: 'commission' })} />
           <FKpi label="Adjustments" value={money(adj, cur, { sign: true })} icon="sliders" tone="info" hint={adj ? 'Credits or corrections by VCS Finance' : 'None in this period'} />
-          <FKpi label="Net vendor earnings" value={M(r2(f.net + adj))} icon="wallet" tone="success" hint="Sales earnings plus adjustments" />
+          <FKpi label="Net Academy earnings" value={M(r2(f.net + adj))} icon="wallet" tone="success" hint="Sales earnings plus adjustments" />
         </div>
         <h2 className="mb-2 mt-5 text-[15px] font-semibold">Balances <span className="text-[13px] font-normal text-ink-3">· all time, not affected by the period filter</span></h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -46,13 +46,13 @@ export function EarningsOverview() {
         <p className="mt-2 text-[12px] text-ink-3">All-time earnings {M(b.total)} = available {M(b.available)} + in hold {M(b.pending)} + in payout {M(b.inPayout)} + paid {M(b.paid)}.</p>
         <div className="mt-5 grid gap-4 [&>*]:min-w-0 xl:grid-cols-2">
           <Panel title="How this period was calculated">
-            <Breakdown cur={cur} rows={[{ label: 'Gross sales', value: f.gross }, { label: 'Discounts', value: f.discount, op: '−' }, { label: 'Refunds', value: f.refund, op: '−' }, ...(f.chargeback ? [{ label: 'Chargebacks', value: f.chargeback, op: '−' as const }] : []), { label: 'Eligible sales', value: f.eligible, op: '=', strong: true }, { label: 'Platform commission', value: f.commission, op: '−', note: 'Per-transaction rule — see Commission' }, { label: 'Earnings from sales', value: f.net, op: '=', strong: true }, { label: 'Adjustments', value: adj, op: '+' }, { label: 'Net vendor earnings', value: r2(f.net + adj), op: '=', strong: true }]} />
+            <Breakdown cur={cur} rows={[{ label: 'Gross sales', value: f.gross }, { label: 'Discounts', value: f.discount, op: '−' }, { label: 'Refunds', value: f.refund, op: '−' }, ...(f.chargeback ? [{ label: 'Chargebacks', value: f.chargeback, op: '−' as const }] : []), { label: 'Eligible sales', value: f.eligible, op: '=', strong: true }, { label: 'Platform commission', value: f.commission, op: '−', note: 'Per-transaction rule — see Commission' }, { label: 'Earnings from sales', value: f.net, op: '=', strong: true }, { label: 'Adjustments', value: adj, op: '+' }, { label: 'Net Academy earnings', value: r2(f.net + adj), op: '=', strong: true }]} />
             <CurrencyNote />
           </Panel>
           <Panel title="Illustrative calculation" actions={<Badge tone="warning">Illustrative example — not your figures</Badge>}>
-            <Breakdown cur="USD" caption="Illustrative calculation" rows={[{ label: 'Gross sales', value: I.gross }, { label: 'Discounts', value: I.discounts, op: '−' }, { label: 'Refunds', value: I.refunds, op: '−' }, { label: 'Eligible sales', value: iEl, op: '=', strong: true }, { label: `Platform commission at ${I.rate}%`, value: iCom, op: '−' }, { label: 'Net vendor earnings', value: r2(iEl - iCom), op: '=', strong: true }]} />
-            <div className="mt-3 space-y-1 rounded-control bg-surface-2 p-3 font-mono text-[12px] text-ink-2"><p>Eligible sales = Gross sales − Discounts − Refunds</p><p>Platform commission = Eligible sales × Commission rate</p><p>Net vendor earnings = Eligible sales − Platform commission</p></div>
-            <Alert tone="info" title="Your applicable method">{v ? <>Since {fmtD(current.from)}: <b>{current.rate}% of eligible sales</b> ({current.id} {current.name}). Earlier sales used the rules in force at the time. Other vendors may use tiered or fixed-fee methods.</> : 'No commission rule applies yet.'}</Alert>
+            <Breakdown cur="USD" caption="Illustrative calculation" rows={[{ label: 'Gross sales', value: I.gross }, { label: 'Discounts', value: I.discounts, op: '−' }, { label: 'Refunds', value: I.refunds, op: '−' }, { label: 'Eligible sales', value: iEl, op: '=', strong: true }, { label: `Platform commission at ${I.rate}%`, value: iCom, op: '−' }, { label: 'Net Academy earnings', value: r2(iEl - iCom), op: '=', strong: true }]} />
+            <div className="mt-3 space-y-1 rounded-control bg-surface-2 p-3 font-mono text-[12px] text-ink-2"><p>Eligible sales = Gross sales − Discounts − Refunds</p><p>Platform commission = Eligible sales × Commission rate</p><p>Net Academy earnings = Eligible sales − Platform commission</p></div>
+            <Alert tone="info" title="Your applicable method">{v ? <>Since {fmtD(current.from)}: <b>{current.rate}% of eligible sales</b> ({current.id} {current.name}). Earlier sales used the rules in force at the time. Other Academies may use tiered or fixed-fee methods.</> : 'No commission rule applies yet.'}</Alert>
           </Panel>
         </div>
       </>}
@@ -75,8 +75,8 @@ export function EarningsHistory() {
       <PageHead back={{ label: 'Earnings', onClick: () => go({ page: 'fin', view: 'earnings' }) }} title="Earnings history" meta={<SampleTag />} description="Earnings grouped by period. Past periods never change — later refunds appear in the period they were processed." actions={<Button variant="outline" leftIcon="download" onClick={() => setExp(true)}>Export</Button>} />
       <PeriodBar gran={gran} setGran={setGran} />
       {!all.length ? <NoFinanceData /> : <>
-        <ChartCard title="Net earnings and commission" subtitle={`${GRAN_LABEL[gran]} · ${cur}${rows.length > 24 ? ' · latest 24 periods' : ''}`} legend={[{ name: 'Net vendor earnings', color: SERIES[1] }, { name: 'Platform commission', color: SERIES[3] }]} table={{ head: ['Period', 'Net earnings', 'Commission'], rows: chartRows.map((r) => [r.label, M(r.f.net + r.adj), M(r.f.commission)]) }}>
-          <GroupedBars labels={chartRows.map((r) => r.label)} format={(n) => M(n)} series={[{ name: 'Net vendor earnings', color: SERIES[1], values: chartRows.map((r) => r2(r.f.net + r.adj)) }, { name: 'Platform commission', color: SERIES[3], values: chartRows.map((r) => r.f.commission) }]} />
+        <ChartCard title="Net earnings and commission" subtitle={`${GRAN_LABEL[gran]} · ${cur}${rows.length > 24 ? ' · latest 24 periods' : ''}`} legend={[{ name: 'Net Academy earnings', color: SERIES[1] }, { name: 'Platform commission', color: SERIES[3] }]} table={{ head: ['Period', 'Net earnings', 'Commission'], rows: chartRows.map((r) => [r.label, M(r.f.net + r.adj), M(r.f.commission)]) }}>
+          <GroupedBars labels={chartRows.map((r) => r.label)} format={(n) => M(n)} series={[{ name: 'Net Academy earnings', color: SERIES[1], values: chartRows.map((r) => r2(r.f.net + r.adj)) }, { name: 'Platform commission', color: SERIES[3], values: chartRows.map((r) => r.f.commission) }]} />
         </ChartCard>
         <div className="mt-4 overflow-hidden rounded-card border border-line bg-surface shadow-card"><div className="overflow-x-auto"><table className="w-full min-w-[980px] text-[13px]">
           <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Period', 'Orders', 'Gross sales', 'Discounts', 'Refunds', 'Eligible sales', 'Commission', 'Adjustments', 'Net earnings'].map((h, i) => <th key={h} scope="col" className={cx('px-3 py-2.5 font-semibold', i ? 'text-end' : 'text-start')}>{h}</th>)}</tr></thead>
@@ -121,11 +121,11 @@ export function CommissionOverview() {
           </div>
           <aside className="space-y-4">
             <Panel title="Current commission rule" actions={<Badge tone="neutral"><Icon name="lock" size={11} className="me-1" />Read-only</Badge>}>
-              <DL cols={1} rows={[['Rule', `${cr.id} · ${cr.name}`], ['Commission rate', `${cr.rate}%`], ['Calculation basis', basisOf(cr)], ['Effective date', fmtD(cr.from)], ['Scope', 'Your organization only (vendor agreement)'], ['Takes precedence over', `CR-004 Information Technology tiered rate and CR-001 Global platform default`]]} />
+              <DL cols={1} rows={[['Rule', `${cr.id} · ${cr.name}`], ['Commission rate', `${cr.rate}%`], ['Calculation basis', basisOf(cr)], ['Effective date', fmtD(cr.from)], ['Scope', 'Your organization only (Academy agreement)'], ['Takes precedence over', `CR-004 Information Technology tiered rate and CR-001 Global platform default`]]} />
             </Panel>
-            <Panel title="Vendor commercial agreement" actions={<Badge tone="neutral">Read-only</Badge>}>
+            <Panel title="Academy commercial agreement" actions={<Badge tone="neutral">Read-only</Badge>}>
               <DL cols={1} rows={[['Agreement', '2026 Marketplace partner agreement (sample)'], ['Parties', `VCS and ${org.name.replace(/\.$/, '')}`], ['Term', '01 Jan 2026 – 31 Dec 2027'], ['Commission', `${cr.rate}% of eligible sales, all product types`], ['Settlement', `${cur} · monthly payouts · 7-day hold`], ['Payment processing fees', 'Absorbed by VCS']]} />
-              <Alert tone="info" title="Changes are made by VCS">Commission rates and platform policies are set by VCS. No vendor role can change them here. To discuss your agreement, contact your VCS partner manager.</Alert>
+              <Alert tone="info" title="Changes are made by VCS">Commission rates and platform policies are set by VCS. No Academy role can change them here. To discuss your agreement, contact your VCS partner manager.</Alert>
             </Panel>
           </aside>
         </div>
@@ -143,7 +143,7 @@ export function CommissionHistory() {
   const applied = [...new Set(all.filter(isCaptured).map((t) => t.ruleId))];
   const rules = v ? rulesFor(org.id, v.industry).filter((r) => applied.includes(r.id) || (r.scope !== 'Global' && r.status !== 'Inactive')) : [];
   const rows = all.filter((t) => isCaptured(t) && (!rule || t.ruleId === rule) && (!prod || t.productId === prod)).sort(cmp<Txn>((t) => ({ at: t.at, eligible: oline(t).eligible, commission: t.commission }[sort.k]), sort.d));
-  const periods = [{ id: 'CR-002', span: '01 Jan – 31 Mar 2025', note: 'Marketplace launch promotion for all vendors.' }, { id: 'CR-001', span: '01 Apr – 31 Dec 2025', note: 'Global default after the promotion ended.' }, { id: 'CR-005', span: '01 Jan 2026 – present', note: 'Your negotiated partner rate. It continued to apply when the Information Technology tiered rate (CR-004) started on 01 Mar 2026, because vendor rules take precedence.' }];
+  const periods = [{ id: 'CR-002', span: '01 Jan – 31 Mar 2025', note: 'Marketplace launch promotion for all Academies.' }, { id: 'CR-001', span: '01 Apr – 31 Dec 2025', note: 'Global default after the promotion ended.' }, { id: 'CR-005', span: '01 Jan 2026 – present', note: 'Your negotiated partner rate. It continued to apply when the Information Technology tiered rate (CR-004) started on 01 Mar 2026, because Academy rules take precedence.' }];
   return (
     <FGate need={['earn']} what="view commission history" title="Commission history">
       <PageHead back={{ label: 'Commission', onClick: () => go({ page: 'fin', view: 'commission' }) }} title="Commission history" meta={<SampleTag />} description="Rules that applied to your sales over time, and the commission recorded on every transaction. Records can’t be edited." />
@@ -175,14 +175,14 @@ export function CommissionTxnDetails({ id }: { id?: string }) {
       <PageHead back={{ label: 'Commission history', onClick: () => go({ page: 'fin', view: 'commission-history' }) }} title={`Commission on ${t.id}`} meta={<><Badge tone="neutral"><Icon name="lock" size={11} className="me-1" />Immutable record</Badge><SampleTag /></>} description={`${fmtDT(t.at)} UTC · ${prodOf(t.productId).title}`} />
       <div className="grid gap-4 [&>*]:min-w-0 xl:grid-cols-2">
         <Panel title={`Calculation (${t.currency})`}>
-          {isCaptured(t) ? <Breakdown cur={t.currency} rows={[{ label: 'Gross amount', value: o.gross }, { label: 'Discounts', value: o.discount, op: '−' }, { label: 'Refunds', value: o.refund, op: '−' }, ...(o.chargeback ? [{ label: 'Chargebacks', value: o.chargeback, op: '−' as const }] : []), { label: 'Eligible sales', value: o.eligible, op: '=', strong: true }, { label: `Commission at ${r.rate}%`, value: o.commission, op: '−', note: `${money(o.eligible, t.currency)} × ${r.rate}% = ${money(o.commission, t.currency)}` }, { label: 'Net vendor earnings', value: o.net, op: '=', strong: true }]} /> : <Alert tone="info" title="No commission">This payment wasn’t captured, so no commission was charged.</Alert>}
+          {isCaptured(t) ? <Breakdown cur={t.currency} rows={[{ label: 'Gross amount', value: o.gross }, { label: 'Discounts', value: o.discount, op: '−' }, { label: 'Refunds', value: o.refund, op: '−' }, ...(o.chargeback ? [{ label: 'Chargebacks', value: o.chargeback, op: '−' as const }] : []), { label: 'Eligible sales', value: o.eligible, op: '=', strong: true }, { label: `Commission at ${r.rate}%`, value: o.commission, op: '−', note: `${money(o.eligible, t.currency)} × ${r.rate}% = ${money(o.commission, t.currency)}` }, { label: 'Net Academy earnings', value: o.net, op: '=', strong: true }]} /> : <Alert tone="info" title="No commission">This payment wasn’t captured, so no commission was charged.</Alert>}
           {t.currency !== cur && isCaptured(t) && <p className="mt-2 text-[12px] text-ink-3">In {cur} at the recorded rate {t.fxSettle}: eligible {money(s.eligible, cur)}, commission {money(s.commission, cur)}, net {money(s.net, cur)}.</p>}
         </Panel>
         <Panel title="Which rule applied">
           <DL cols={1} rows={[['Applied rule', `${r.id} · ${r.name}`], ['Rate', `${r.rate}%`], ['Basis', basisOf(r)], ['Effective', `${fmtD(r.from)}${r.to ? ` – ${fmtD(r.to)}` : ' onwards'}`]]} />
           <h3 className="mb-2 mt-4 text-[13px] font-semibold">Rules in force on {fmtD(d)}</h3>
           <ul className="space-y-1.5 text-[13px]">{cands.map((x) => <li key={x.id} className={cx('flex flex-wrap items-center justify-between gap-2 rounded-control border px-3 py-2', x.id === r.id ? 'border-brand-200 bg-brand-50' : 'border-line')}><span>{x.id} · {x.name} <span className="text-ink-3">({x.scope.toLowerCase()})</span></span>{x.id === r.id ? <Badge tone="brand">Applied</Badge> : <Badge tone="neutral">Not applied — lower precedence</Badge>}</li>)}</ul>
-          <p className="mt-2 text-[12px] text-ink-3">Precedence: vendor agreement, then industry, then global. Time-limited promotions take precedence over the global default while active.</p>
+          <p className="mt-2 text-[12px] text-ink-3">Precedence: Academy agreement, then industry, then global. Time-limited promotions take precedence over the global default while active.</p>
         </Panel>
       </div>
     </FGate>

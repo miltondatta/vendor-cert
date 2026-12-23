@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Select, TextInput, Textarea, cx } from '@/components/ui';
 import { GroupedBars, HBarList, SERIES } from '@/features/admin/core/charts';
 import { ChartCard } from '@/features/admin/core/charts';
-import { CORP_INDUSTRIES, KNOWN_ACCOUNTS, ORG_SIZES, ORG_TYPES, TODAY, fmtD, monthLabel, nameOf, productOf, vendorOf, type OrgInfo } from '@/data/domain/corporate';
+import { CORP_INDUSTRIES, KNOWN_ACCOUNTS, ORG_SIZES, ORG_TYPES, TODAY, fmtD, monthLabel, nameOf, productOf, academyOf, type OrgInfo } from '@/data/domain/corporate';
 import { assignStats, avg, domainPerf, inventory, memberStats, monthly, scopedAssignments, type Scope } from '@/features/corporate/portal/calc';
 import { AssignBadge, Bar, DList, Field2, Kpi, Panel, PageHead, Person, PrivacyNote, Steps, ago, useCo, useLoading, usePerm } from '@/features/corporate/portal/kit';
 import { ORGS0 } from '@/data/domain/admin';
@@ -44,7 +44,7 @@ export function Register() {
         {step === 0 && <div className="space-y-4">
           <h2 className="text-[16px] font-semibold">Who is registering?</h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {([['existing', 'Continue with my VCS account', 'Signed in as Amara Okafor · amara.okafor@example.com. Your candidate and vendor workspaces stay as they are.', 'user'], ['new', 'Create a new VCS account', 'For someone who doesn’t have VCS yet. Uses the standard VCS sign-up; one account per person.', 'plus']] as const).map(([k, t, b, ic]) => (
+            {([['existing', 'Continue with my VCS account', 'Signed in as Amara Okafor · amara.okafor@example.com. Your candidate and Academy workspaces stay as they are.', 'user'], ['new', 'Create a new VCS account', 'For someone who doesn’t have VCS yet. Uses the standard VCS sign-up; one account per person.', 'plus']] as const).map(([k, t, b, ic]) => (
               <label key={k} className={cx('flex cursor-pointer gap-3 rounded-card border p-4 focus-within:ring-2 focus-within:ring-brand/40', acct === k ? 'border-brand bg-brand-50' : 'border-line')}>
                 <input type="radio" name="acct" className="sr-only" checked={acct === k} onChange={() => setAcct(k)} /><Icon name={ic as IconName} size={18} className="mt-0.5 text-brand-dark" />
                 <span><span className="block text-[14px] font-semibold">{t}</span><span className="mt-0.5 block text-[13px] text-ink-2">{b}</span></span></label>))}
@@ -54,7 +54,7 @@ export function Register() {
             <Field2 label="Last name" htmlFor="na-l" required error={err.last}><TextInput id="na-l" value={na.last} onChange={(e) => setNa({ ...na, last: e.target.value })} invalid={!!err.last} /></Field2>
             <div className="sm:col-span-2"><Field2 label="Email" htmlFor="na-e" required error={err.naEmail} hint="You’ll verify this email and set a password in the standard VCS sign-up."><TextInput id="na-e" type="email" value={na.email} onChange={(e) => setNa({ ...na, email: e.target.value })} invalid={!!err.naEmail} /></Field2></div>
           </div>}
-          {acct === 'existing' && <Alert tone="info" title="No second account">Your organization membership is added to your existing VCS identity (USR-10004). Corporate roles are separate from your candidate and vendor access.</Alert>}
+          {acct === 'existing' && <Alert tone="info" title="No second account">Your organization membership is added to your existing VCS identity (USR-10004). Corporate roles are separate from your candidate and Academy access.</Alert>}
         </div>}
         {step === 1 && <div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2">
           <Field2 label="Organization name" htmlFor="o-n" required error={err.name}><TextInput id="o-n" value={o.name} onChange={(e) => set('name')(e.target.value)} invalid={!!err.name} placeholder="e.g. Delta Freight Partners" /></Field2>
@@ -78,7 +78,7 @@ export function Register() {
         </div>}
         {step === 3 && <div className="space-y-3">
           <h2 className="text-[16px] font-semibold">Terms and conditions</h2>
-          <div className="max-h-40 overflow-y-auto rounded-control border border-line bg-surface-2 p-3 text-[13px] text-ink-2">Corporate customers buy mock-exam entitlements from independent marketplace vendors through VCS. VCS doesn’t award certifications and practice results don’t guarantee an official exam result. Organizations may see only the results of exams they assign. (Sample terms for the prototype.)</div>
+          <div className="max-h-40 overflow-y-auto rounded-control border border-line bg-surface-2 p-3 text-[13px] text-ink-2">Corporate customers buy mock-exam entitlements from independent marketplace Academies through VCS. VCS doesn’t award certifications and practice results don’t guarantee an official exam result. Organizations may see only the results of exams they assign. (Sample terms for the prototype.)</div>
           {['I accept the VCS Corporate Customer Terms (sample).', 'I accept the Data Processing Agreement for employee data (sample).', 'I confirm I’m authorized to register this organization and the details are accurate.'].map((l, i) => <Checkbox key={l} checked={terms[i]} onChange={(v) => setTerms(terms.map((t, j) => (j === i ? v : t)))} label={l} invalid={!!err.terms && !terms[i]} />)}
           {err.terms && <p role="alert" className="text-[12px] text-error-700">{err.terms}</p>}
         </div>}
@@ -202,7 +202,7 @@ export function MyAssignments() {
     <div>
       <PageHead title="My assigned exams" description={`Exams ${c.org.name} has assigned to you. You take them in the Candidate Portal with your own VCS account; your other candidate activity stays private.`} actions={<Button leftIcon="user" onClick={c.toCandidate}>Open Candidate workspace</Button>} />
       {mine.length ? <div className="grid gap-3 [&>*]:min-w-0 md:grid-cols-2">{mine.map((a) => { const p = productOf(a.productId); return (
-        <Panel key={a.id}><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="font-semibold">{p.title}</p><p className="text-[13px] text-ink-3">{vendorOf(p.vendorId).name} · {a.version.id} v{a.version.v}</p></div><AssignBadge s={a.status} /></div>
+        <Panel key={a.id}><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="font-semibold">{p.title}</p><p className="text-[13px] text-ink-3">{academyOf(p.academyId).name} · {a.version.id} v{a.version.v}</p></div><AssignBadge s={a.status} /></div>
           <DList rows={[['Assigned', fmtD(a.assigned)], ['Deadline', fmtD(a.deadline)], ['Access', `${fmtD(a.accessStart)} – ${fmtD(a.accessEnd)}`], ['Attempts allowed', String(a.attempts)]]} />
           {a.instructions && <p className="mt-3 rounded-control bg-surface-2 p-3 text-[13px]"><b>From your organization:</b> {a.instructions}</p>}
           <Button className="mt-3" size="sm" onClick={c.toCandidate}>Go to My Exams</Button></Panel>); })}</div>

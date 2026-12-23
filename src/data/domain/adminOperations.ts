@@ -13,7 +13,7 @@ export const REVIEWERS = dataset('platform/operations/reviewers');
 const EXTRA_USERS: AdminUser[] = dataset('platform/operations/extra-users');
 export const USERS_M5: AdminUser[] = [...USERS0, ...EXTRA_USERS];
 
-/* ================= organizations (M4 set + new vendor applicants) ================= */
+/* ================= organizations (M4 set + new Academy applicants) ================= */
 const EXTRA_ORGS: Org[] = dataset('platform/operations/extra-orgs');
 export const ORGS_M5: Org[] = [...ORGS0, ...EXTRA_ORGS];
 export const CHECKLIST: { k: CheckKey; label: string; hint: string }[] = dataset('platform/operations/checklist');

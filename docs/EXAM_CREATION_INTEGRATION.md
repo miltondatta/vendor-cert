@@ -1,6 +1,6 @@
 # Examination creation: Standard and Custom Certification
 
-Blueprint initiative · Milestone 2. This document describes how the vendor's examination creation flow uses the
+Blueprint initiative · Milestone 2. This document describes how the Academy's examination creation flow uses the
 certification blueprint catalogue from Milestone 1 (see `CERTIFICATION_BLUEPRINT_ARCHITECTURE.md` and
 `BLUEPRINT_VERIFICATION_POLICY.md`).
 
@@ -17,7 +17,7 @@ certification blueprint catalogue from Milestone 1 (see `CERTIFICATION_BLUEPRINT
 
 ## The two paths
 
-`Vendor → Examination Management → Create examination` (`/vendor/examinations/new`) now opens with a choice.
+`Academy → Examination Management → Create examination` (`/academy/examinations/new`) now opens with a choice.
 
 | Path | What happens |
 | --- | --- |
@@ -28,10 +28,10 @@ certification blueprint catalogue from Milestone 1 (see `CERTIFICATION_BLUEPRINT
 
 | Route | Screen |
 | --- | --- |
-| `/vendor/examinations/new` | Creation path choice. The Custom path shows the original start form. |
-| `/vendor/examinations/standard` | Catalogue browser. Search by name or code, filter by provider and category, and a "Selectable only" filter. Each row shows the active blueprint versions with their status and the overall blueprint status. Only rows with a **Published** version can be opened. Other rows say why they can't be used. |
-| `/vendor/examinations/blueprint/<versionId>` | Blueprint preview and mock settings. Any version that is not currently published shows "can't be selected". |
-| `/vendor/examinations/edit/<examId>?filter={"step":"blueprint"}` | Wizard step 1 sub-step *Certification blueprint*, shown only for Standard examinations. |
+| `/academy/examinations/new` | Creation path choice. The Custom path shows the original start form. |
+| `/academy/examinations/standard` | Catalogue browser. Search by name or code, filter by provider and category, and a "Selectable only" filter. Each row shows the active blueprint versions with their status and the overall blueprint status. Only rows with a **Published** version can be opened. Other rows say why they can't be used. |
+| `/academy/examinations/blueprint/<versionId>` | Blueprint preview and mock settings. Any version that is not currently published shows "can't be selected". |
+| `/academy/examinations/edit/<examId>?filter={"step":"blueprint"}` | Wizard step 1 sub-step *Certification blueprint*, shown only for Standard examinations. |
 
 ### Blueprint preview
 
@@ -49,16 +49,16 @@ The preview shows:
   count is labelled "platform suggestion · not official".
 - **Source references:** numbered links to the official documents. Each official value cites its sources with
   `[n]` markers.
-- **Mock examination settings:** the vendor's own choices (see below). These are kept visually apart from the official
+- **Mock examination settings:** the Academy's own choices (see below). These are kept visually apart from the official
   requirements.
 
 ### Mock examination types
 
 | Type | Question count | Duration | Domains |
 | --- | --- | --- | --- |
-| Full-length mock | Official count, fixed, when stated. Otherwise the vendor enters it (for example, CCNA). | Official duration, fixed, when stated. Otherwise the vendor enters it. | All. One section. |
-| Short practice examination | Vendor-defined. Must be lower than the official count when one is stated. | Vendor-defined. Must be shorter than the official duration when one is stated. | All. One section. |
-| Domain-based practice | Vendor-defined. | Vendor-defined. | Vendor selects one or more domains. Each becomes a section. |
+| Full-length mock | Official count, fixed, when stated. Otherwise the Academy enters it (for example, CCNA). | Official duration, fixed, when stated. Otherwise the Academy enters it. | All. One section. |
+| Short practice examination | Academy-defined. Must be lower than the official count when one is stated. | Academy-defined. Must be shorter than the official duration when one is stated. | All. One section. |
+| Domain-based practice | Academy-defined. | Academy-defined. | Academy selects one or more domains. Each becomes a section. |
 
 Planned questions per domain use the official weights with the largest-remainder method, so they always add up to the
 question count. For domain-based practice the weights are rescaled to the selected domains. These are planning targets
@@ -72,7 +72,7 @@ only: no questions are attached.
 createExamFromBlueprint(
   sel: { certification, provider?, blueprint, version, evidence },
   settings: { format: 'full' | 'short' | 'domain'; questionCount: number | null; durationMinutes: number | null; domainIds: string[] },
-  base: Config,            // newConfig(...) — the existing defaults, with the vendor's taxonomy
+  base: Config,            // newConfig(...) — the existing defaults, with the Academy's taxonomy
   opts: { at: string; takenCodes: string[] },
 ): Config
 ```
@@ -88,13 +88,13 @@ Mapping onto the existing `Config` (every existing field is kept):
 
 | Config field | Standard Certification value |
 | --- | --- |
-| `basic` | Name `<certification> – <mock type>`. The code is unique in the vendor's format, e.g. `200-301-MOCK`, `PMP-PRACTICE`. Short description, description and instructions state that this is an independent practice examination, not the official one. The type is `timed` (full), `fixed` (one section) or `section` (several domains). Taxonomy comes from the vendor: the category whose name matches the certification category, otherwise the organization default. Subcategory and certification domain are left for the vendor. |
+| `basic` | Name `<certification> – <mock type>`. The code is unique in the Academy's format, e.g. `200-301-MOCK`, `PMP-PRACTICE`. Short description, description and instructions state that this is an independent practice examination, not the official one. The type is `timed` (full), `fixed` (one section) or `section` (several domains). Taxonomy comes from the Academy: the category whose name matches the certification category, otherwise the organization default. Subcategory and certification domain are left for the Academy. |
 | `sections` | One section with the planned count, or one section per selected domain. The planned domain split is in the section description. For a full-length mock, the official break policy is added to the section instructions when it is stated. |
-| `rules` | Duration from the settings, timer and auto-submit on. Navigation keeps the vendor default: official navigation rules are text and are not turned into settings. |
+| `rules` | Duration from the settings, timer and auto-submit on. Navigation keeps the Academy default: official navigation rules are text and are not turned into settings. |
 | `items` | **Always empty.** |
 | `pool` | No banks, subjects, tags or types, and a draw of 0. |
-| `evaluation` | Method *Domain-based scoring* with the blueprint domains and their official weights (rescaled to 100). Thresholds start at 0 because providers don't publish domain pass marks; the vendor sets them. |
-| `scoring`, `availability`, `attempts`, `access`, `eligibility` | The vendor's usual defaults from `newConfig`, unchanged. |
+| `evaluation` | Method *Domain-based scoring* with the blueprint domains and their official weights (rescaled to 100). Thresholds start at 0 because providers don't publish domain pass marks; the Academy sets them. |
+| `scoring`, `availability`, `attempts`, `access`, `eligibility` | The Academy's usual defaults from `newConfig`, unchanged. |
 | `certification` (new, optional) | See below. |
 
 ### Certification metadata (backward compatible)
@@ -106,7 +106,7 @@ Mapping onto the existing `Config` (every existing field is kept):
 | `creationMode` | `'standard'` or `'custom'`. |
 | `certificationId`, `blueprintId`, `blueprintVersion` | Catalogue references (`blueprintVersion` is the version id, e.g. `BPV-CCNA-20`). They are `null` for Custom. |
 | `officialBlueprintSnapshot` | Read-only copy of the published version when the draft was created: identity, parameters, rules and domains as `{ state, value, evidenceIds }`, plus source references. Only `known` fields keep a value. It holds no questions. |
-| `mockConfigurationOverrides` | Mock type, question count and duration, each with `source: 'official' \| 'vendor'`. Also the included domains, the planned questions per domain and when the settings were applied. |
+| `mockConfigurationOverrides` | Mock type, question count and duration, each with `source: 'official' \| 'academy'`. Also the included domains, the planned questions per domain and when the settings were applied. |
 
 Compatibility:
 
@@ -119,15 +119,15 @@ Compatibility:
 ### After creation
 
 - The new draft opens in the existing wizard on *Certification blueprint*. That sub-step shows the snapshot and its
-  official requirements, and lets the vendor change the mock settings. **Apply mock settings** (`applyMockSettings()`)
+  official requirements, and lets the Academy change the mock settings. **Apply mock settings** (`applyMockSettings()`)
   updates `basic.type`, `sections`, `rules.duration`, `evaluation.domains` and `domainWeights`. It also updates the name
-  if the vendor hasn't changed it. Everything else is kept, including any attached questions whose section still exists.
+  if the Academy hasn't changed it. Everything else is kept, including any attached questions whose section still exists.
 - The other wizard steps stay editable as usual. If the structure or duration is later changed in those steps, the
   *Certification blueprint* step and the validation checklist show a warning ("Certification blueprint settings").
   Nothing is blocked.
 - If the platform later publishes a newer blueprint version, the examination stays on its snapshot. The sub-step says
   that a newer version exists.
-- The draft starts with the usual blocking validation errors for an examination with no questions. The vendor selects
+- The draft starts with the usual blocking validation errors for an examination with no questions. The Academy selects
   questions from their own banks in *Question selection*.
 
 ## Examination list and details
@@ -138,7 +138,7 @@ Compatibility:
 - Examination details → Overview: a *Certification* section with the creation mode, certification, issuing
   organization, blueprint version, mock format and planned settings.
 
-## Where the vendor reads the catalogue
+## Where the Academy reads the catalogue
 
 Platform Admin owns the blueprint records. The admin screens store their review state in the browser demo store under
 `adm:bp:certifications`, `adm:bp:blueprints` and `adm:bp:evidence`. `src/services/examCreation/catalogue.ts` reads
@@ -170,11 +170,11 @@ conflicts (PMP 2026 has one), which a person must resolve in Platform Admin. It 
 2. Custom drafts keep the manual defaults and are marked Custom. A Config without metadata is treated as Custom.
 3. A published CCNA v2.0 blueprint:
    - produces a Config with every existing field, no items, no pool banks and complete metadata;
-   - uses the official 120 minutes and needs a vendor question count, because the count is not disclosed;
+   - uses the official 120 minutes and needs an Academy question count, because the count is not disclosed;
    - plans domain questions that add up, and keeps the undisclosed total as not known;
    - gets a unique code;
    - rejects a short practice examination at the official duration;
-   - applies domain-based practice correctly and keeps the vendor's policies.
+   - applies domain-based practice correctly and keeps the Academy's policies.
 4. PMP 2026 defaults to the official 180 questions and 240 minutes. A full-length mock refuses a non-official count,
    short-practice defaults are valid, and the Needs Review version cannot create an examination.
 

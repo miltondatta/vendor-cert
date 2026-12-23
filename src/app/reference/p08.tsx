@@ -20,7 +20,7 @@ const Slot = ({ label, className, icon = 'layout' }: { label: string; className?
 const Lines = ({ n = 3 }: { n?: number }) => <div className="space-y-2">{Array.from({ length: n }).map((_, i) => <Skeleton key={i} className={cx('h-3', ['w-full', 'w-5/6', 'w-2/3', 'w-3/4'][i % 4])} />)}</div>;
 
 export const GeneratedComponent = () => {
-  const s = useShellState({ portal: 'vendor' });
+  const s = useShellState({ portal: 'academy' });
   const { toasts, push, dismiss } = useToasts();
   const [tpl, setTpl] = useState<TKey>('dashboard');
   const cur = TEMPLATES.find((t) => t.key === tpl)!;

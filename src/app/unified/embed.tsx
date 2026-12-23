@@ -1,5 +1,5 @@
 /* VCS · Interactive prototype integration layer.
-   Lets a milestone host (public, admin, vendor, candidate, corporate) run inside the unified prototype shell.
+   Lets a milestone host (public, admin, Academy, candidate, corporate) run inside the unified prototype shell.
    Every export here is inert when no unified provider is present, so each milestone build behaves exactly as approved. */
 import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import type { IconName } from '@/components/icons';
@@ -48,7 +48,7 @@ export type UnifiedT = { workspaces: UnifiedWs[]; signOut: () => void; who: stri
 export const UnifiedCtx = createContext<UnifiedT | null>(null);
 export const useUnified = () => useContext(UnifiedCtx);
 
-const WS_ITEM = /^(Candidate workspace|Vendor workspace|Corporate workspace|Switch workspace|Sign out|Log out|Workspaces)/;
+const WS_ITEM = /^(Candidate workspace|Academy workspace|Corporate workspace|Switch workspace|Sign out|Log out|Workspaces)/;
 /** Replaces a portal's own workspace and sign-out entries with the unified prototype's (only the person's own memberships). */
 export function unifyMenu(items: MenuItem[], u: UnifiedT | null): MenuItem[] {
   if (!u) return items;

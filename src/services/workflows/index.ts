@@ -5,4 +5,4 @@ export { buildTransaction, recordTransactions, splitLines } from './transactions
 export { ensureProfile } from './examProfiles';
 export { purchaseForCandidate, activeEntitlement, ownsActive, readEntitlements, candidateEntitlements, candidateOrders, candKey, type PurchaseResult } from './purchases';
 export { corporateSale, recordCorporatePurchase } from './corporate';
-export { syncApplicationsToAdmin, syncApplicantFromAdmin, syncListingsToAdmin, syncListingDecisionsToVendor } from './reviews';
+export { syncApplicationsToAdmin, syncApplicantFromAdmin, syncListingsToAdmin, syncListingDecisionsToAcademy } from './reviews';

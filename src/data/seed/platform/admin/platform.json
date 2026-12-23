@@ -3,8 +3,8 @@
   "active": 6402,
   "pendingVerif": 318,
   "orgs": 92,
-  "activeVendors": 46,
-  "pendingVendors": 9,
+  "activeAcademies": 46,
+  "pendingAcademies": 9,
   "corporate": 34,
   "suspended": 57,
   "prev": {
@@ -12,8 +12,8 @@
     "active": 6010,
     "pendingVerif": 342,
     "orgs": 85,
-    "activeVendors": 43,
-    "pendingVendors": 6,
+    "activeAcademies": 43,
+    "pendingAcademies": 6,
     "corporate": 31,
     "suspended": 49
   }

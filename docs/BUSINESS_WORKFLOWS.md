@@ -9,7 +9,7 @@ operation**: no backend, no API, no database, no real payment, email or approval
 ```
                ┌──────────────── src/services/workflows ─────────────────┐
  Marketplace ─▶│ purchases.ts      order → entitlements → transactions   │─▶ Candidate (My Exams, Purchases)
- Candidate   ─▶│ transactions.ts   platform ledger (commission, fees)    │─▶ Admin finance · Vendor finance
+ Candidate   ─▶│ transactions.ts   platform ledger (commission, fees)    │─▶ Admin finance · Academy finance
  Corporate   ─▶│ corporate.ts      corporate orders → transactions       │
                │ examProfiles.ts   every entitlement can start an exam   │─▶ Examination environment
                │ reviews.ts        applications + listings ⇄ Admin       │─▶ Admin verification / moderation
@@ -23,9 +23,9 @@ operation**: no backend, no API, no database, no real payment, email or approval
 | Entity | Single source | Read/written by |
 |---|---|---|
 | Candidate orders, entitlements | DemoStore `cand:<cid>:orders`, `cand:<cid>:ents` (via `keepRepository`) | Marketplace checkout, Candidate checkout, Candidate workspace, Corporate sync |
-| Platform transactions | repository collection `platform/finance/txns` + the shared in-memory `TXNS` | Purchases, corporate checkout, Admin finance, Vendor finance |
-| Marketplace / finance catalogue | `PRODUCTS`, `PRODUCTS6` (shared module arrays) | Vendor publish sync, marketplace, finance |
-| Vendor products, exams, questions | DemoStore `ven:*` | Vendor workspace, listing review sync, exam profiles |
+| Platform transactions | repository collection `platform/finance/txns` + the shared in-memory `TXNS` | Purchases, corporate checkout, Admin finance, Academy finance |
+| Marketplace / finance catalogue | `PRODUCTS`, `PRODUCTS6` (shared module arrays) | Academy publish sync, marketplace, finance |
+| Academy products, exams, questions | DemoStore `ven:*` | Academy workspace, listing review sync, exam profiles |
 | Applications, orgs, moderation cases, commission rules | DemoStore `adm:*` | Admin workspace, review sync, transactions (rules) |
 | Corporate assignments, units, orders | DemoStore `corp:*` | Corporate workspace, Farah's candidate sync |
 
@@ -48,7 +48,7 @@ never collide with sample ids:
 in addition to each workspace's own activity logs.
 
 **Notifications.** Sync steps return notices that the app shows as toasts when the receiving workspace opens
-(e.g. "New vendor application", "Listing approved", "Already in My Exams").
+(e.g. "New Academy application", "Listing approved", "Already in My Exams").
 
 ## 2. Workflows
 
@@ -59,21 +59,21 @@ Public Marketplace → product → **Add to cart** → simulated checkout → co
 2. order created (`ORD-C-…`, invoice, simulated payment reference; free products: status *Free*, no transaction);
 3. one entitlement per product (`ENT-…`, access days, attempts and exam version from the product);
 4. one platform transaction per paid line (customer type *Candidate*, method *Card*, commission from the current
-   Admin commission rules) → visible in **Admin → Finance → Transactions** and the vendor's **Finance**;
+   Admin commission rules) → visible in **Admin → Finance → Transactions** and the Academy's **Finance**;
 5. exam profile attached → **Candidate → My Exams → Start** works → submit → result → performance (approved M13 flow).
 
 The Candidate workspace's own checkout (**Explore exams → product → Buy**) uses the same function
 (`origin: 'candidate'`), so both checkouts produce identical records.
 
-### Workflow 2 — Vendor product publishing
-Vendor → **Products → New product** (details, certification, pricing, linked exam) → **Submit for review** →
-review (Workflow 6) → **Approved** → **Publish** → `syncVendorListings` adds it to the public marketplace (`p-<productId>`)
-and to the finance catalogue → candidates can buy it; the sale is credited to the vendor.
+### Workflow 2 — Academy product publishing
+Academy → **Products → New product** (details, certification, pricing, linked exam) → **Submit for review** →
+review (Workflow 6) → **Approved** → **Publish** → `syncAcademyListings` adds it to the public marketplace (`p-<productId>`)
+and to the finance catalogue → candidates can buy it; the sale is credited to the Academy.
 Rules kept: USD-priced listings only (no invented currency conversion); unpublishing/archiving removes it from the
 marketplace while buyers keep their entitlements.
 
 ### Workflow 3 — Question and examination lifecycle
-Unchanged approved vendor rules (M8–M9): **Questions → Create → Submit for review → Approve** (reviewer ≠ author) →
+Unchanged approved Academy rules (M8–M9): **Questions → Create → Submit for review → Approve** (reviewer ≠ author) →
 **Examinations → add approved questions → Publish** → link the exam to a product → publish the product (Workflow 2).
 Integration: for Northwind products, the exam a candidate takes is built from Northwind's **approved** questions,
 newest first (`examProfiles.ts`), so a question approved during the demo appears in the candidate's exam.
@@ -91,15 +91,15 @@ Start exam → attempt created on the entitlement → answers submitted → auto
 assignment and unit status before the Corporate workspace opens, and logs an `assignment-result` event.
 
 ### Workflow 6 — Platform administration
-- **Vendor application:** public **Become a vendor** → submit (reference `VAP-SAMPLE-1042`; the admin sample data already
+- **Academy application:** public **Register your Academy** → submit (reference `VAP-SAMPLE-1042`; the admin sample data already
   contains this application, so the two are the same record, linked by reference, and no copy is made) →
   for any other reference `syncApplicationsToAdmin` creates the applicant
-  organization (*Pending*, verification *In review*) and the application (*Pending review*) → **Admin → Vendors** →
-  review → **Approve** → `syncApplicantFromAdmin` activates the applicant's vendor membership (*Active / Owner*) and
+  organization (*Pending*, verification *In review*) and the application (*Pending review*) → **Admin → Academies** →
+  review → **Approve** → `syncApplicantFromAdmin` activates the applicant's Academy membership (*Active / Owner*) and
   notifies them. *Rejected* / *More information required* are shown to the applicant as notices.
-- **Product review:** a listing **Submitted** in the Vendor workspace becomes a *Product Listing* case in
-  **Admin → Moderation** → moderator approves / requests changes / rejects → the vendor's listing status, reviewer,
-  feedback and timeline update when the Vendor workspace opens. The vendor-side "Simulate the VCS review outcome"
+- **Product review:** a listing **Submitted** in the Academy workspace becomes a *Product Listing* case in
+  **Admin → Moderation** → moderator approves / requests changes / rejects → the Academy's listing status, reviewer,
+  feedback and timeline update when the Academy workspace opens. The Academy-side "Simulate the VCS review outcome"
   prototype control is kept; using it closes the matching admin case.
 - **Monitor transactions:** Admin finance lists every purchase made in the demo next to the sample ledger.
 - **Manage users and organizations:** unchanged (M14–M15); new applicant organizations appear in **Organizations**.
@@ -111,9 +111,9 @@ assignment and unit status before the Corporate workspace opens, and logs an `as
 | No duplicate entitlement / purchase | `activeEntitlement()` — a product with a non-expired entitlement that still has attempts (purchased **or** organization-assigned) is not sold again. Enforced in the purchase service (both checkouts), and earlier in the marketplace **Add to cart** (`owned` embed hook). Expired or used-up access can be bought again. |
 | No double submission | purchases are serialised in a promise queue; two confirmations of the same cart produce one order. |
 | Idempotent sync | applications, orgs, moderation cases and published listings are keyed by stable ids and created once; notices are emitted once (`wf:notified:*`). |
-| Referential consistency | entitlements → marketplace product + order; transactions → finance product + vendor org + commission rule; cases → vendor org; applications → org. |
-| Roles and access | unchanged: workspace access by persona; vendors see only their organization's finance; Platform Admin is not reachable by other roles; Start Exam requires an entitlement. |
-| Finance coverage | transactions are recorded for products in the finance sample catalogue (vendors with a finance profile, plus products published in the demo). Products of other sample vendors (e.g. Harbor, Lumen) still create orders and entitlements but no platform transaction — the sample data has no commission/settlement profile for them, and none is invented. |
+| Referential consistency | entitlements → marketplace product + order; transactions → finance product + Academy + commission rule; cases → Academy; applications → org. |
+| Roles and access | unchanged: workspace access by persona; Academies see only their organization's finance; Platform Admin is not reachable by other roles; Start Exam requires an entitlement. |
+| Finance coverage | transactions are recorded for products in the finance sample catalogue (Academies with a finance profile, plus products published in the demo). Products of other sample Academies (e.g. Harbor, Lumen) still create orders and entitlements but no platform transaction — the sample data has no commission/settlement profile for them, and none is invented. |
 | Simulation honesty | wording stays "simulated"; no payment, refund, payout, email or DNS is claimed. |
 
 ## 4. Workflow validation report
@@ -128,7 +128,7 @@ Static validation done in this milestone (by Claude, without running the app):
 | MagicPath sources, `src/data/legacy`, git history | untouched |
 
 Automated workflow suite — **`npm run validate:workflows`** (`src/data/validation/validateWorkflows.ts`, runs in Node
-with in-memory storage; browser data is not touched). Run in Milestone 6: **12 passed, 0 failed** (the vendor-application check was corrected there: the sample application
+with in-memory storage; browser data is not touched). Run in Milestone 6: **12 passed, 0 failed** (the Academy-application check was corrected there: the sample application
 already exists in the admin data, so the check now expects one linked record, and a second check covers a new reference).
 
 | Area | Check |
@@ -137,20 +137,20 @@ already exists in the admin data, so the check now expects one linked record, an
 | W1 Purchase | buying the same product again is refused; no records added |
 | W1 Purchase | two concurrent confirmations create one order |
 | W1 Purchase | id counters advance |
-| W2 Publishing | a published vendor listing reaches the marketplace and finance catalogue and can be bought; the sale is credited to the vendor |
+| W2 Publishing | a published Academy listing reaches the marketplace and finance catalogue and can be bought; the sale is credited to the Academy |
 | W4 Corporate | a corporate order becomes a *Corporate* platform transaction |
-| W6 Admin | vendor application: submitted → one admin application (linked by reference) → approved → membership active |
+| W6 Admin | Academy application: submitted → one admin application (linked by reference) → approved → membership active |
 | W6 Admin | a new application reference is added to the admin queue with its organization |
-| W6 Admin | product listing: submitted → moderation case → approved → vendor listing *Approved* |
+| W6 Admin | product listing: submitted → moderation case → approved → Academy listing *Approved* |
 | Consistency | every transaction product is in the finance catalogue; every entitlement points to a product; workflow history has every event kind |
 
 Manual walk-through (browser, after `npm run dev`):
 1. **W1** — Marketplace as Amara: add *Cloud Security Associate – 3 Practice Exams Bundle* → checkout → confirm → toast *Added to My Exams*. Add it again
    → *Already in My Exams*. Candidate → My Exams → Start → submit → Results. Admin → Finance → Transactions: the newest
    row is the sale (`TXN-2612-8…`). Refresh: everything is still there.
-2. **W2/W6** — Vendor (Northwind) → Products → submit a draft listing → Admin → Moderation: *New product listing* case →
-   Approve → Vendor → toast *Listing approved* → Publish → Marketplace lists it → buy it as Amara → Vendor Finance shows the sale.
-3. **W6** — Public → Become a vendor → submit → Admin → Vendors: the application → Approve → Public account: membership active.
+2. **W2/W6** — Academy (Northwind) → Products → submit a draft listing → Admin → Moderation: *New product listing* case →
+   Approve → Academy → toast *Listing approved* → Publish → Marketplace lists it → buy it as Amara → Academy Finance shows the sale.
+3. **W6** — Public → Register your Academy → submit → Admin → Academies: the application → Approve → Public account: membership active.
 4. **W4/W5** — Journey 3 (Corporate): place an order → Admin finance shows a *Corporate* transaction; assign Farah →
    Farah takes the exam → Corporate Monitoring shows the result.
 5. **Reset demo data** → sample state restored; new ids start again from `…0001`.
@@ -166,7 +166,7 @@ All six workflows were executed in the UI on clean sample data in M7. Records, s
 - **W5:** the exam room runs for products with an exam profile (Northwind products plus `p-cma`, `p-idp`, `p-aml`).
   Others show the M12 hand-off. Evaluation finishes only while the submitted page is open; corporate monitoring
   updates once it finishes.
-- **W6:** approving a vendor application requires a reviewer, *Mark as under review*, and the full 7-item checklist.
+- **W6:** approving an Academy application requires a reviewer, *Mark as under review*, and the full 7-item checklist.
   Approve stays disabled until then (verified). The applicant then sees Approved and an active Owner membership.
 - **W2:** non-USD listings are published but stay out of the marketplace; the publish notice now says so.
 

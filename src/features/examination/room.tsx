@@ -172,7 +172,7 @@ export function ExamRoom({ id }: { id?: string }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line bg-surface-2 px-3 py-1.5 text-[12px] md:px-5">
           <span><span className="text-ink-3">Section {q.section + 1} of {ranges.length}:</span> <b>{names[q.section]}</b></span>
           <span><span className="text-ink-3">Question</span> <b className="tabular">{q.n}</b> <span className="text-ink-3">of {qs.length}</span></span>
-          {pol.showMarks ? <span><span className="text-ink-3">Marks:</span> <b>{q.marks}</b></span> : <span className="text-ink-3">Marks hidden by the vendor</span>}
+          {pol.showMarks ? <span><span className="text-ink-3">Marks:</span> <b>{q.marks}</b></span> : <span className="text-ink-3">Marks hidden by the Academy</span>}
           <span className="flex min-w-[140px] flex-1 items-center gap-2 sm:max-w-xs"><span className="shrink-0 text-ink-3">Section progress</span><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Section progress" aria-valuenow={secDone} aria-valuemin={0} aria-valuemax={secList.length}><span className="block h-full bg-brand" style={{ width: `${(secDone / secList.length) * 100}%` }} /></span><span className="shrink-0 tabular">{secDone}/{secList.length}</span></span>
         </div>
         {offline && <div role="alert" className="flex flex-wrap items-center gap-2 border-t border-warning/30 bg-warning-50 px-3 py-2 text-[13px] text-warning-700 md:px-5"><Icon name="wifi-off" size={15} />You’re offline. Keep answering — {s.pending.length} answer{s.pending.length === 1 ? '' : 's'} will sync when the connection returns. Last saved {hms(s.lastSaved)}. The timer keeps running.</div>}

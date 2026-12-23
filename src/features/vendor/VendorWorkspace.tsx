@@ -1,5 +1,5 @@
-/* VCS · Milestone 11 · Vendor Portal – Finance & Analytics — interactive prototype.
-   Builds on the approved Milestone 7–10 Vendor Portal. Adds the vendor's own finance (overview, transactions, orders, customers,
+/* VCS · Milestone 11 · Academy Portal – Finance & Analytics — interactive prototype.
+   Builds on the approved Milestone 7–10 Academy Portal. Adds the Academy's own finance (overview, transactions, orders, customers,
    earnings, commission, payouts, refunds, disputes) and analytics (sales, products, exams, customers, reports).
    Figures derive from the Milestone 6 platform ledger filtered to the signed-in organization, so they reconcile with Platform Admin.
    Sample data only: no payment, refund, payout, transfer or report export is real. */
@@ -10,7 +10,7 @@ import { useKeep, type Embed } from '@/app/unified/embed';
 import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
 import type { Notif } from '@/layouts/AppShell';
 import { ACTIVITY0, CUSTOM_ROLES0, GLOBAL_USERS, INVITES0, MEMBERS0, NOW, ORGS0, ROLE_HISTORY0, type Activity, type Invite, type Member, type OrgProfile, type Persona, type Role, type RoleEvent, type WsSettings } from '@/data/domain/vendorIdentity';
-import { PageHead, VendorCtx, VendorShell, type Account, type DataMode, type NavExt, type NotifPrefs, type VRoute, type VendorCtxT } from '@/features/vendor/organization/kit';
+import { PageHead, AcademyCtx, AcademyShell, type Account, type DataMode, type NavExt, type NotifPrefs, type VRoute, type AcademyCtxT } from '@/features/vendor/organization/kit';
 import { DashboardPage } from '@/features/vendor/organization/dashboard';
 import { CompletionPage, OrgEdit, OrgOverview, OrgPreviewPage, VerificationPage } from '@/features/vendor/organization/org';
 import { InvitationsPage, MemberList, MemberPage, TeamHome } from '@/features/vendor/organization/team';
@@ -226,7 +226,7 @@ function AnRoutes({ r }: { r: VRoute }) {
 }
 function Shell({ crumbs, notifs, children }: { crumbs: { label: string; onClick?: () => void }[]; notifs: Notif[]; children: ReactNode }) {
   const ext = useNav();
-  return <VendorShell crumbs={crumbs} notifs={notifs} ext={ext}>{children}</VendorShell>;
+  return <AcademyShell crumbs={crumbs} notifs={notifs} ext={ext}>{children}</AcademyShell>;
 }
 
 /* ---------------- jump list ---------------- */
@@ -313,7 +313,7 @@ const NOTIFS: Record<string, Notif[]> = {
 };
 let seq = 0;
 
-export const VendorHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) => {
+export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) => {
   const [persona0, setPersona0] = useState<Persona>('oliver');
   const persona = embed ? embed.persona : persona0; const setPersona = embed ? embed.setPersona : setPersona0;
   const [members, setMembers] = useKeep<Member[]>('members', MEMBERS0);
@@ -353,7 +353,7 @@ export const VendorHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) =
   const me = GLOBAL_USERS.find((u) => u.id === PERSONAS.find((p) => p.id === persona)!.userId)!;
   const actor = `${account.first} ${account.last}`;
   const go = (r: VRoute) => { setRoute(r); setJump(''); top.current?.scrollIntoView({ block: 'start' }); };
-  const ctx: VendorCtxT = {
+  const ctx: AcademyCtxT = {
     route, go, toast: push, persona, me, orgId, setOrgId, dataMode, orgs, setOrgs, members, setMembers, invites, setInvites, custom, setCustom,
     activity, log: (a) => setActivity((xs) => [{ ...a, id: `ACT-${5102 + ++seq}`, at: NOW, orgId, actor }, ...xs]),
     roleHistory, logRole: (e) => setRoleHistory((xs) => [{ ...e, id: `RH-${400 + ++seq}`, at: NOW, orgId, admin: actor }, ...xs]),
@@ -384,7 +384,7 @@ export const VendorHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) =
     if (fx === 'custom') setRange(rangeOf('custom', '2026-11-01', '2026-11-30'));
     if (fx === 'last12') setRange(rangeOf('12m'));
     if (fx === 'po-open') setPayouts([demo('PO-2612-01R', 'Requested', 1011.62, '2026-12-17', undefined, [{ at: '2026-12-17T16:05', by: 'Elena Petrova', status: 'Requested', text: 'Requested GBP 1,011.62 to •••• 4821 (demonstration scenario)' }]), ...PAYOUTS_ALL]);
-    if (fx === 'po-failed') setPayouts([demo('PO-2612-01F', 'Failed', 480, '2026-12-11', 'Beneficiary bank returned the transfer: account temporarily restricted (demonstration scenario).', [{ at: '2026-12-11T09:00', by: 'Elena Petrova', status: 'Requested', text: 'Requested GBP 480.00 to •••• 4821' }, { at: '2026-12-11T15:20', by: 'Farida Rahman', status: 'Approved', text: 'Approved after balance check' }, { at: '2026-12-12T08:30', by: 'System', status: 'Processing', text: 'Sent to the payout provider (simulated)' }, { at: '2026-12-14T10:10', by: 'System', status: 'Failed', text: 'Provider could not complete the transfer. Funds returned to the vendor balance.' }]), ...PAYOUTS_ALL]);
+    if (fx === 'po-failed') setPayouts([demo('PO-2612-01F', 'Failed', 480, '2026-12-11', 'Beneficiary bank returned the transfer: account temporarily restricted (demonstration scenario).', [{ at: '2026-12-11T09:00', by: 'Elena Petrova', status: 'Requested', text: 'Requested GBP 480.00 to •••• 4821' }, { at: '2026-12-11T15:20', by: 'Farida Rahman', status: 'Approved', text: 'Approved after balance check' }, { at: '2026-12-12T08:30', by: 'System', status: 'Processing', text: 'Sent to the payout provider (simulated)' }, { at: '2026-12-14T10:10', by: 'System', status: 'Failed', text: 'Provider could not complete the transfer. Funds returned to the Academy balance.' }]), ...PAYOUTS_ALL]);
     if (fx === 'po-rejected') setPayouts([demo('PO-2612-01D', 'Rejected', 1202.33, '2026-12-03', 'Duplicate request — PO-2612-01 already covers November earnings (demonstration scenario).', [{ at: '2026-12-03T09:02', by: 'Elena Petrova', status: 'Requested', text: 'Requested GBP 1,202.33 to •••• 4821' }, { at: '2026-12-03T14:40', by: 'Farida Rahman', status: 'Rejected', text: 'Rejected: duplicate of PO-2612-01' }]), ...PAYOUTS_ALL]);
     if (fx === 'wl-ready') setWl({ ...WHITELABEL0, draft: { ...WHITELABEL0.draft, previewed: true } });
   };
@@ -417,7 +417,7 @@ export const VendorHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) =
   const sel = 'h-7 rounded-md border border-white/20 bg-white/10 px-2 text-[12px] text-white cursor-pointer [&_option]:text-ink [&_optgroup]:text-ink ' + focusRing;
   const keyOf = `${r.page}-${r.view ?? ''}-${r.id ?? ''}-${r.dialog ?? ''}-${JSON.stringify(r.filter ?? {})}-${(r.select ?? []).join()}-${orgId}-${persona}-${dataMode}-${nonce}`;
   return (
-    <VendorCtx.Provider value={ctx}>
+    <AcademyCtx.Provider value={ctx}>
       <QmCtx.Provider value={qctx}>
         <EmCtx.Provider value={ectx}>
           <MkCtx.Provider value={mctx}>
@@ -461,6 +461,6 @@ export const VendorHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) =
           </MkCtx.Provider>
         </EmCtx.Provider>
       </QmCtx.Provider>
-    </VendorCtx.Provider>
+    </AcademyCtx.Provider>
   );
 };

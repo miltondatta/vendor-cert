@@ -1,9 +1,9 @@
 /* Types for the admin demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
 
-export type UserType = 'Candidate' | 'Vendor Member' | 'Corporate Member' | 'Platform Admin';
+export type UserType = 'Candidate' | 'Academy Member' | 'Corporate Member' | 'Platform Admin';
 export type AccountStatus = 'Active' | 'Pending' | 'Suspended' | 'Inactive';
 export type MemberStatus = 'Active' | 'Invited' | 'Pending approval' | 'Suspended';
-export type OrgType = 'Vendor' | 'Corporate';
+export type OrgType = 'Academy' | 'Corporate';
 export type OrgStatus = 'Active' | 'Pending' | 'Suspended' | 'Rejected';
 export type Membership = { orgId: string; role: string; status: MemberStatus; joined: string };
 export type AdminUser = {
@@ -39,9 +39,9 @@ export type OrgNotesSeed = Record<string, Note[]>;
 /** `REG_SERIES` · platform/admin/reg-series.json */
 export type RegSeriesSeed = { daily: { labels: string[]; reg: number[]; active: number[]; }; weekly: { labels: string[]; reg: number[]; active: number[]; }; monthly: { labels: string[]; reg: number[]; active: number[]; }; };
 /** `ORG_GROWTH` · platform/admin/org-growth.json */
-export type OrgGrowthSeed = { labels: string[]; vendor: number[]; corporate: number[]; approved: number[]; pending: number[]; };
+export type OrgGrowthSeed = { labels: string[]; academy: number[]; corporate: number[]; approved: number[]; pending: number[]; };
 /** `PLATFORM` · platform/admin/platform.json */
-export type PlatformSeed = { users: number; active: number; pendingVerif: number; orgs: number; activeVendors: number; pendingVendors: number; corporate: number; suspended: number; prev: { users: number; active: number; pendingVerif: number; orgs: number; activeVendors: number; pendingVendors: number; corporate: number; suspended: number; }; };
+export type PlatformSeed = { users: number; active: number; pendingVerif: number; orgs: number; activeAcademies: number; pendingAcademies: number; corporate: number; suspended: number; prev: { users: number; active: number; pendingVerif: number; orgs: number; activeAcademies: number; pendingAcademies: number; corporate: number; suspended: number; }; };
 /** `USER_DIST` · platform/admin/user-dist.json */
 export type UserDistSeed = { k: string; v: number; }[];
 /** `ORG_STATUS_DIST` · platform/admin/org-status-dist.json */

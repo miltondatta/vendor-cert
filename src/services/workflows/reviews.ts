@@ -1,16 +1,16 @@
 /* Platform review workflows (Workflow 6), synchronised when a workspace opens:
-   - Vendor application: an application submitted in the public "Become a vendor" flow appears in Platform Admin →
-     Vendor verification (with its applicant organization). Approval there activates the applicant's vendor membership
+   - Academy application: an application submitted in the public "Register your Academy" flow appears in Platform Admin →
+     Academy verification (with its applicant organization). Approval there activates the applicant's Academy membership
      in the public account; other decisions are shown to the applicant as notifications.
-   - Product listing review: a listing the vendor submits for marketplace review appears in Platform Admin → Content
-     moderation. The moderator's decision (approve, request changes, reject) is applied to the vendor's listing.
-     Approved listings can then be published by the vendor, which lists them in the public marketplace.
-   The approval rules of the approved designs are unchanged: vendors cannot approve their own listings (the vendor-side
+   - Product listing review: a listing the Academy submits for marketplace review appears in Platform Admin → Content
+     moderation. The moderator's decision (approve, request changes, reject) is applied to the Academy's listing.
+     Approved listings can then be published by the Academy, which lists them in the public marketplace.
+   The approval rules of the approved designs are unchanged: Academies cannot approve their own listings (the Academy-side
    "Simulate the VCS review outcome" prototype control is kept, and its result closes the matching admin case). */
 import type { Application, ModCase, Outcome } from '@/data/domain/adminOperations';
 import { APPS0, CASES0, ORGS_M5 } from '@/data/domain/adminOperations';
 import type { Org } from '@/data/domain/admin';
-import { COUNTRIES, MEMBERSHIPS, type VendorApp } from '@/data/domain/authentication';
+import { COUNTRIES, MEMBERSHIPS, type AcademyApp } from '@/data/domain/authentication';
 import { findPath } from '@/data/domain/marketplace';
 import { PEOPLE } from '@/data/domain/personas';
 import { PRODUCTS0 as VPRODUCTS0, type LEvent, type LStatus, type Product as VProduct } from '@/data/domain/vendorCommerce';
@@ -19,15 +19,15 @@ import { readKeep, writeKeep } from './keepRepository';
 import { DEMO_NOW, logWorkflow, type Notice } from './events';
 
 const DAY = DEMO_NOW.slice(0, 10);
-const NO_APP: VendorApp = { status: 'none', draft: null, ref: '', submitted: '' };
+const NO_APP: AcademyApp = { status: 'none', draft: null, ref: '', submitted: '' };
 const APPLICANT_MEMBERSHIP = 'm-applicant';
 const nameOf = (taxId: string | undefined) => (taxId ? findPath(taxId)?.slice(-1)[0]?.name ?? taxId : '—');
 const countryOf = (code: string | null) => COUNTRIES.find((c) => c.value === code)?.label ?? code ?? '—';
 const once = (key: string) => { const k = `wf:notified:${key}`; if (readKeep(k, () => false)) return false; writeKeep(k, true); return true; };
 
-/* ---------------- vendor application: public → admin ---------------- */
+/* ---------------- Academy application: public → admin ---------------- */
 export function syncApplicationsToAdmin(): Notice[] {
-  const app = readKeep<VendorApp>('pub:vendorApp', () => NO_APP);
+  const app = readKeep<AcademyApp>('pub:vendorApp', () => NO_APP);
   if (app.status === 'none' || !app.draft || !app.ref) return [];
   const apps = readKeep<Application[]>('adm:apps', () => APPS0);
   if (apps.some((a) => a.id === app.ref)) return [];
@@ -38,7 +38,7 @@ export function syncApplicationsToAdmin(): Notice[] {
   const name = d.display || d.legal;
   if (!orgs.some((o) => o.id === orgId)) {
     const org: Org = {
-      id: orgId, name, initials: name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(), tone: 'bg-brand-dark text-white', type: 'Vendor',
+      id: orgId, name, initials: name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(), tone: 'bg-brand-dark text-white', type: 'Academy',
       legal: d.legal, regNo: d.regNo, website: d.website.replace(/^https?:\/\//, ''), industry: nameOf(d.industries[0]), category: nameOf(d.categories[0]), country: countryOf(d.country),
       address: d.city, contactId: applicant?.userId ?? '', status: 'Pending', registered: DAY,
       verification: { status: 'In review', ref: app.ref, docs: d.doc ? [{ name: 'business-registration.pdf', size: '284 KB', uploaded: DAY }] : [] },
@@ -53,16 +53,16 @@ export function syncApplicationsToAdmin(): Notice[] {
     targets: d.industries.map(nameOf), proposed: [],
     docs: d.doc ? [{ id: 'reg', name: 'Business registration certificate', category: 'Legal registration', uploaded: DAY, status: 'Pending check', pages: 2, size: '284 KB' }] : [],
     checklist: { ...none }, notes: [],
-    history: [{ id: `${app.ref}-submitted`, at: DEMO_NOW, actor: applicant?.name ?? 'Applicant', kind: 'submitted', text: 'Application submitted from the public “Become a vendor” flow' }],
+    history: [{ id: `${app.ref}-submitted`, at: DEMO_NOW, actor: applicant?.name ?? 'Applicant', kind: 'submitted', text: 'Application submitted from the public “Register your Academy” flow' }],
   };
   writeKeep('adm:apps', [a, ...apps]);
-  logWorkflow('vendor-application', `${app.ref} (${name}) added to the vendor verification queue`, [app.ref, orgId]);
-  return [{ tone: 'info', title: 'New vendor application', body: `${name} (${app.ref}) is waiting in Vendor verification.` }];
+  logWorkflow('academy-application', `${app.ref} (${name}) added to the Academy verification queue`, [app.ref, orgId]);
+  return [{ tone: 'info', title: 'New Academy application', body: `${name} (${app.ref}) is waiting in Academy verification.` }];
 }
 
-/* ---------------- vendor application: admin decision → applicant ---------------- */
+/* ---------------- Academy application: admin decision → applicant ---------------- */
 export function syncApplicantFromAdmin(): Notice[] {
-  const app = readKeep<VendorApp>('pub:vendorApp', () => NO_APP);
+  const app = readKeep<AcademyApp>('pub:vendorApp', () => NO_APP);
   if (app.status !== 'pending') return [];
   const a = (readKeep<Application[]>('adm:apps', () => APPS0)).find((x) => x.id === app.ref);
   if (!a) return [];
@@ -71,16 +71,16 @@ export function syncApplicantFromAdmin(): Notice[] {
     const ms = readKeep('pub:memberships', () => MEMBERSHIPS.multi);
     writeKeep('pub:memberships', ms.map((m) => (m.id === APPLICANT_MEMBERSHIP ? { ...m, status: 'Active' as const, role: 'Owner' } : m)));
     logWorkflow('application-decision', `${app.ref} approved by Platform Admin; applicant membership activated`, [app.ref]);
-    return [{ tone: 'success', title: 'Vendor application approved', body: `VCS approved ${app.draft?.display ?? 'your organization'}. The vendor membership is now active.` }];
+    return [{ tone: 'success', title: 'Academy application approved', body: `VCS approved ${app.draft?.display ?? 'your organization'}. The Academy membership is now active.` }];
   }
   if ((a.status === 'Rejected' || a.status === 'More information required') && once(`${a.id}:${a.status}`)) {
     logWorkflow('application-decision', `${app.ref}: ${a.status.toLowerCase()} (Platform Admin)`, [app.ref]);
-    return [{ tone: 'warning', title: a.status === 'Rejected' ? 'Vendor application not approved' : 'More information needed', body: a.status === 'Rejected' ? 'VCS did not approve the vendor application. See the email sent to the applicant (simulated).' : 'VCS asked for more information about the vendor application (simulated email).' }];
+    return [{ tone: 'warning', title: a.status === 'Rejected' ? 'Academy application not approved' : 'More information needed', body: a.status === 'Rejected' ? 'VCS did not approve the Academy application. See the email sent to the applicant (simulated).' : 'VCS asked for more information about the Academy application (simulated email).' }];
   }
   return [];
 }
 
-/* ---------------- product listings: vendor ⇄ admin moderation ---------------- */
+/* ---------------- product listings: Academy ⇄ admin moderation ---------------- */
 const PENDING: LStatus[] = ['Submitted', 'Under Review'];
 const caseId = (p: VProduct) => `MOD-L-${p.id}-v${p.listing.version}`;
 const parseCase = (id: string) => { const m = /^MOD-L-(.+)-v(\d+)$/.exec(id); return m ? { productId: m[1], version: Number(m[2]) } : null; };
@@ -101,12 +101,12 @@ export function syncListingsToAdmin(): Notice[] {
       added.push({
         id, type: 'Product Listing', title: L.title || p.name, orgId: p.orgId, submitted: L.submitted ?? DAY, priority: 'Normal',
         status: L.status === 'Under Review' ? 'Under review' : 'Pending', moderator: null, source: 'New submission',
-        reason: `New product listing (version ${L.version}) submitted for marketplace review from the Vendor workspace.`,
+        reason: `New product listing (version ${L.version}) submitted for marketplace review from the Academy workspace.`,
         content: { heading: L.title || p.name, body: [L.short, L.detail].filter(Boolean), claims: L.highlights ?? [] }, decisions: [],
       });
     } else if (existing && existing.status !== 'Resolved' && !PENDING.includes(L.status)) {
       const outcome = OUTCOME_OF[L.status];
-      next = next.map((c) => (c.id === id ? { ...c, status: 'Resolved', outcome, decisions: [{ at: DEMO_NOW, by: 'Vendor workspace', action: outcome ?? `Listing ${L.status.toLowerCase()}`, reason: `Closed: the listing is now “${L.status}” (vendor-side simulated review outcome or withdrawal).` }, ...c.decisions] } : c));
+      next = next.map((c) => (c.id === id ? { ...c, status: 'Resolved', outcome, decisions: [{ at: DEMO_NOW, by: 'Academy workspace', action: outcome ?? `Listing ${L.status.toLowerCase()}`, reason: `Closed: the listing is now “${L.status}” (Academy-side simulated review outcome or withdrawal).` }, ...c.decisions] } : c));
     }
   }
   if (!added.length && next === cases) return [];
@@ -115,8 +115,8 @@ export function syncListingsToAdmin(): Notice[] {
   return added.length ? [{ tone: 'info', title: `${added.length} product listing${added.length > 1 ? 's' : ''} to review`, body: added.map((c) => c.title).join(', ') }] : [];
 }
 
-/** Before the Vendor workspace opens: moderation decisions are applied to the vendor's listings. */
-export function syncListingDecisionsToVendor(): Notice[] {
+/** Before the Academy workspace opens: moderation decisions are applied to the Academy's listings. */
+export function syncListingDecisionsToAcademy(): Notice[] {
   const cases = readKeep<ModCase[] | null>('adm:cases', () => null);
   if (!cases) return [];
   const vps = readKeep<VProduct[]>('ven:products', () => VPRODUCTS0);

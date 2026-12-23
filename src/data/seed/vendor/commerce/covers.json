@@ -38,6 +38,6 @@
     "label": "Uploaded image · contains a certification body’s logo",
     "icon": "award",
     "cls": "from-[#7F1D1D] to-[#B91C1C]",
-    "flagged": "Shows the Sample Cloud Security Council logo. Vendors can’t use another organization’s marks."
+    "flagged": "Shows the Sample Cloud Security Council logo. Academies can’t use another organization’s marks."
   }
 }

@@ -54,16 +54,16 @@ export function CurrencySelect({ id = 'rep-cur' }: { id?: string }) {
 export const RateNote = () => <p className="flex items-start gap-1.5 text-[12px] text-ink-3"><Icon name="info" size={13} className="mt-0.5 shrink-0" />{RATE_NOTE}</p>;
 
 /* ---------------- aggregation (USD) ---------------- */
-export type Agg = { count: number; captured: number; failed: number; pending: number; gross: number; discount: number; refunds: number; chargebacks: number; tax: number; commission: number; vendorEarn: number; fees: number; cbFees: number; subs: number; adj: number; net: number; platformRev: number; netPlatform: number };
+export type Agg = { count: number; captured: number; failed: number; pending: number; gross: number; discount: number; refunds: number; chargebacks: number; tax: number; commission: number; academyEarn: number; fees: number; cbFees: number; subs: number; adj: number; net: number; platformRev: number; netPlatform: number };
 const daysIn = (m: string) => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate();
 export function agg(txns: Txn[], from: string, to: string): Agg {
-  const a: Agg = { count: 0, captured: 0, failed: 0, pending: 0, gross: 0, discount: 0, refunds: 0, chargebacks: 0, tax: 0, commission: 0, vendorEarn: 0, fees: 0, cbFees: 0, subs: 0, adj: 0, net: 0, platformRev: 0, netPlatform: 0 };
+  const a: Agg = { count: 0, captured: 0, failed: 0, pending: 0, gross: 0, discount: 0, refunds: 0, chargebacks: 0, tax: 0, commission: 0, academyEarn: 0, fees: 0, cbFees: 0, subs: 0, adj: 0, net: 0, platformRev: 0, netPlatform: 0 };
   for (const t of txns) {
     const d = t.at.slice(0, 10); if (d < from || d > to) continue;
     a.count++; if (t.status === 'Failed') { a.failed++; continue; } if (t.status === 'Pending') { a.pending++; continue; }
     const f = t.fxUsd; a.captured++;
     a.gross += t.gross * f; a.discount += t.discount * f; a.refunds += t.refund * f; a.chargebacks += t.chargeback * f; a.tax += t.tax * f;
-    a.commission += t.commission * f; a.vendorEarn += t.vendorEarn * f; a.fees += t.fee * f; a.cbFees += t.cbFee * f;
+    a.commission += t.commission * f; a.academyEarn += t.academyEarn * f; a.fees += t.fee * f; a.cbFees += t.cbFee * f;
   }
   for (const m of MONTHS) {
     const ms = `${m}-01`, me = `${m}-${daysIn(m)}`; const s = ms > from ? ms : from, e = me < to ? me : to;
@@ -102,7 +102,7 @@ export const PAYOUT_ICON: Record<PayoutStatus, IconName> = { Requested: 'inbox',
 export const PayoutBadge = ({ s }: { s: PayoutStatus }) => <Badge tone={PAYOUT_TONE[s]} dot>{s}</Badge>;
 export const RULE_TONE: Record<RuleStatus, Tone> = { Active: 'success', Scheduled: 'info', Inactive: 'neutral' };
 export const RuleBadge = ({ s }: { s: RuleStatus }) => <Badge tone={RULE_TONE[s]} dot>{s}</Badge>;
-export const SCOPE_TONE: Record<RuleScope, Tone> = { Vendor: 'brand', Industry: 'info', Global: 'neutral' };
+export const SCOPE_TONE: Record<RuleScope, Tone> = { Academy: 'brand', Industry: 'info', Global: 'neutral' };
 export const ScopeBadge = ({ s }: { s: RuleScope }) => <Badge tone={SCOPE_TONE[s]}>{s === 'Global' ? 'Global' : `${s}-specific`}</Badge>;
 
 /* ---------------- breakdown table (reconciliation) ---------------- */

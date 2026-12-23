@@ -5,7 +5,7 @@ import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, SearchField, Select, Skeleton, TextInput, cx, focusRing } from '@/components/ui';
 import { ChartCard, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { quoteFor, type Coupon } from '@/features/marketplace/market/components';
-import { CERTS, PRODUCTS, listedProducts, RECENT, REVIEWS, TAXONOMY, VENDORS, addDays, categoryOf, certOf, daysBetween, fmtD, industryOf, isGenericSections, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, sectionsOf, statusOf, subcategoryOf, usd, usd0, vendorOf, versionOf, EVAL, type Attempt, type Entitlement, type Product } from '@/data/domain/candidate';
+import { CERTS, PRODUCTS, listedProducts, RECENT, REVIEWS, TAXONOMY, ACADEMIES, addDays, categoryOf, certOf, daysBetween, fmtD, industryOf, isGenericSections, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, sectionsOf, statusOf, subcategoryOf, usd, usd0, academyOf, versionOf, EVAL, type Attempt, type Entitlement, type Product } from '@/data/domain/candidate';
 import { inviteToken } from '@/services/examAccess';
 import { Bar, BandBadge, Disclaimer, ExamCard, Kpi, LoadError, MockLabel, PageHead, Panel, ProductIcon, SampleTag, accessText, attemptsText, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 
@@ -36,7 +36,7 @@ export function Dashboard() {
     .sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1)).slice(0, 6);
   const weakest = rows.length ? [...rows[rows.length - 1].s.domains].sort((a, b) => a.pct - b.pct)[0] : null;
   const ownedIds = new Set(ents.map((e) => e.productId));
-  const recos = listedProducts().filter((p) => !ownedIds.has(p.id) && p.availability === 'Available' && (isNew ? p.featured : ['v-harbor', 'v-lumen'].includes(p.vendorId) || p.featured)).slice(0, 3);
+  const recos = listedProducts().filter((p) => !ownedIds.has(p.id) && p.availability === 'Available' && (isNew ? p.featured : ['v-harbor', 'v-lumen'].includes(p.academyId) || p.featured)).slice(0, 3);
   const trend = rows.map((r) => r.s.pct);
   return (
     <div>
@@ -72,7 +72,7 @@ export function Dashboard() {
           <Panel title="Continue learning" actions={<Button size="sm" variant="ghost" onClick={() => go({ page: 'my-exams' })}>My Exams</Button>}>
             {loading ? <Skeleton className="h-28 w-full" /> : <div className="grid gap-3 md:grid-cols-3">{recent.map((e) => { const p = productOf(e.productId); const s = statusOf(e); const open = e.history.find((a) => a.status === 'In progress'); const prog = open ? (open.answered / p.questions) * 100 : (e.history.length / e.attempts) * 100; return (
               <div key={e.id} className="flex min-w-0 flex-col rounded-control border border-line p-3">
-                <p className="line-clamp-2 text-[14px] font-semibold leading-5">{p.title}</p><p className="mt-0.5 truncate text-[12px] text-ink-3">{vendorOf(p.vendorId).name} · {categoryOf(p)}</p>
+                <p className="line-clamp-2 text-[14px] font-semibold leading-5">{p.title}</p><p className="mt-0.5 truncate text-[12px] text-ink-3">{academyOf(p.academyId).name} · {categoryOf(p)}</p>
                 <div className="mt-2"><Bar value={prog} label={`Progress for ${p.title}`} /><p className="mt-1 text-[12px] text-ink-2">{open ? `Attempt ${open.n}: ${open.answered}/${p.questions} answered` : `${e.history.length}/${e.attempts} attempts used`}</p></div>
                 <p className="mt-1 text-[12px] text-ink-3">Last accessed {fmtD(e.lastAccess)} · {leftOf(e)} attempt{leftOf(e) === 1 ? '' : 's'} left</p>
                 <Button size="sm" className="mt-auto" variant={s === 'In progress' ? 'primary' : 'outline'} onClick={() => go({ page: s === 'In progress' || s === 'Not started' ? 'instructions' : 'exam', id: e.id })}>{s === 'In progress' ? 'Continue' : s === 'Not started' ? 'Start' : 'Open'}</Button>
@@ -109,7 +109,7 @@ export function Dashboard() {
 }
 function NewCandidate() {
   const { go } = useCp();
-  const steps: [string, string, string, () => void][] = [['user', 'Complete your profile', 'Add your goals so we can suggest relevant mock exams.', () => go({ page: 'cert-goals' })], ['search', 'Find a mock exam', 'Browse practice exams from verified vendors.', () => go({ page: 'explore' })], ['calendar', 'Plan your study time', 'Create a study goal and schedule sessions.', () => go({ page: 'goals' })], ['chart', 'Track your readiness', 'Results and domain reports appear after each attempt.', () => go({ page: 'performance' })]];
+  const steps: [string, string, string, () => void][] = [['user', 'Complete your profile', 'Add your goals so we can suggest relevant mock exams.', () => go({ page: 'cert-goals' })], ['search', 'Find a mock exam', 'Browse practice exams from verified Academies.', () => go({ page: 'explore' })], ['calendar', 'Plan your study time', 'Create a study goal and schedule sessions.', () => go({ page: 'goals' })], ['chart', 'Track your readiness', 'Results and domain reports appear after each attempt.', () => go({ page: 'performance' })]];
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{steps.map(([icon, t, b, f], i) => <button key={t} onClick={f} className={cx('rounded-card border border-line bg-surface p-4 text-start shadow-card hover:border-brand-200 cursor-pointer', focusRing)}><span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-dark"><Icon name={icon as 'user'} size={17} /></span><p className="mt-2 text-[12px] font-semibold text-ink-3">Step {i + 1}</p><p className="text-[15px] font-semibold">{t}</p><p className="mt-1 text-[13px] text-ink-2">{b}</p></button>)}</div>
@@ -133,7 +133,7 @@ export function Explore() {
   const [drawer, setDrawer] = useState(false);
   const searching = route.page === 'search' || !!q || Object.values(f).some(Boolean);
   const list = useMemo(() => listedProducts().filter((p) => {
-    const c = certOf(p.certId); const v = vendorOf(p.vendorId); const hay = `${p.title} ${c.name} ${c.code} ${v.name}`.toLowerCase();
+    const c = certOf(p.certId); const v = academyOf(p.academyId); const hay = `${p.title} ${c.name} ${c.code} ${v.name}`.toLowerCase();
     return (!q || q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) && (!f.industry || industryOf(p) === f.industry) && (!f.category || categoryOf(p) === f.category) && (!f.sub || subcategoryOf(p) === f.sub) && (!f.difficulty || p.difficulty === f.difficulty) && (!f.lang || p.languages.includes(f.lang)) && (!f.type || p.type === f.type)
       && (!f.price || (f.price === 'free' ? p.price === 0 : f.price === 'u30' ? p.price > 0 && p.price < 30 : f.price === '30-40' ? p.price >= 30 && p.price <= 40 : p.price > 40))
       && (!f.duration || (f.duration === 'untimed' ? p.duration === 0 : f.duration === 'short' ? p.duration > 0 && p.duration <= 90 : f.duration === 'mid' ? p.duration > 90 && p.duration <= 180 : p.duration > 180)) && (!f.rating || (p.rating?.avg ?? 0) >= +f.rating);
@@ -152,9 +152,9 @@ export function Explore() {
   const owned = new Set(ents.map((e) => e.productId));
   return (
     <div>
-      <PageHead title={searching ? 'Search results' : 'Explore Exams'} meta={<SampleTag />} description="Mock and practice exams from verified vendors on the VCS marketplace." actions={<Button variant="outline" leftIcon="heart" onClick={() => go({ page: 'wishlist' })}>Wishlist</Button>} />
+      <PageHead title={searching ? 'Search results' : 'Explore Exams'} meta={<SampleTag />} description="Mock and practice exams from verified Academies on the VCS marketplace." actions={<Button variant="outline" leftIcon="heart" onClick={() => go({ page: 'wishlist' })}>Wishlist</Button>} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <form className="flex w-full gap-2 sm:w-auto sm:flex-1" onSubmit={(e) => { e.preventDefault(); }}><SearchField value={q} onChange={setQ} placeholder="Search by exam, certification or vendor" className="w-full" /></form>
+        <form className="flex w-full gap-2 sm:w-auto sm:flex-1" onSubmit={(e) => { e.preventDefault(); }}><SearchField value={q} onChange={setQ} placeholder="Search by exam, certification or Academy" className="w-full" /></form>
         <div className="w-full sm:w-52"><label htmlFor="ex-sort" className="sr-only">Sort by</label><Select id="ex-sort" value={sort} onChange={setSort} options={SORTS} /></div>
         <Button variant="outline" leftIcon="filter" className="lg:hidden" onClick={() => setDrawer(true)}>Filters{Object.values(f).filter(Boolean).length ? ` (${Object.values(f).filter(Boolean).length})` : ''}</Button>
       </div>
@@ -165,7 +165,7 @@ export function Explore() {
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px] text-ink-2"><span><b className="text-ink">{list.length}</b> exam{list.length === 1 ? '' : 's'}{q ? <> for “{q}”</> : ''}</span>{Object.entries(f).filter(([, v]) => v).map(([k, v]) => <button key={k} onClick={() => setF({ ...f, [k]: '' })} className={cx('inline-flex min-h-6 items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-[12px] text-brand-dark hover:bg-brand-100 cursor-pointer', focusRing)}>{v}<Icon name="x" size={11} /><span className="sr-only">Remove filter</span></button>)}</div>
             {loading ? <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-56 w-full" />)}</div> : list.length ? <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">{list.map((p) => <ExamCard key={p.id} p={p} />)}</div>
-              : <EmptyState icon="search" title="No exams match your search" body="Try fewer words, another vendor, or clear some filters." action={<Button variant="outline" onClick={reset}>Clear search and filters</Button>} />}
+              : <EmptyState icon="search" title="No exams match your search" body="Try fewer words, another Academy, or clear some filters." action={<Button variant="outline" onClick={reset}>Clear search and filters</Button>} />}
           </div>
         </div>
       )}
@@ -180,12 +180,12 @@ function Discovery({ owned }: { owned: Set<string> }) {
   const cats = [...new Set(listedProducts().map(categoryOf))].map((c) => ({ c, n: listedProducts().filter((p) => categoryOf(p) === c).length, pop: listedProducts().filter((p) => categoryOf(p) === c).reduce((a, p) => a + p.popularity, 0) })).sort((a, b) => b.pop - a.pop).slice(0, 6);
   return <>
     <Row title="Featured mock exams" items={avail.filter((p) => p.featured).slice(0, 4)} action={() => go({ page: 'search', filter: {} })} />
-    <Row title="Recommended for you" items={avail.filter((p) => !owned.has(p.id) && ['v-harbor', 'v-lumen', 'v-northwind'].includes(p.vendorId)).slice(0, 4)} />
+    <Row title="Recommended for you" items={avail.filter((p) => !owned.has(p.id) && ['v-harbor', 'v-lumen', 'v-northwind'].includes(p.academyId)).slice(0, 4)} />
     <Row title="Popular exams" items={[...avail].sort((a, b) => b.popularity - a.popularity).slice(0, 4)} />
     <Row title="Recently added" items={RECENT.map(productOf).slice(0, 4)} />
     <div className="grid gap-4 [&>*]:min-w-0 lg:grid-cols-2">
       <Panel title="Trending certification categories"><div className="flex flex-wrap gap-2">{cats.map(({ c, n }) => <button key={c} onClick={() => go({ page: 'search', filter: { category: c } })} className={cx('rounded-full border border-line bg-surface-2 px-3 py-1.5 text-[13px] hover:border-brand-200 cursor-pointer', focusRing)}>{c} <span className="text-ink-3">· {n}</span></button>)}</div></Panel>
-      <Panel title="Featured vendors"><ul className="grid gap-2 sm:grid-cols-2">{VENDORS.slice(0, 6).map((v) => <li key={v.id}><button onClick={() => go({ page: 'search', q: v.name.split(' ')[0] })} className={cx('flex w-full items-center gap-2 rounded-control border border-line px-3 py-2 text-start hover:border-brand-200 cursor-pointer', focusRing)}><span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-dark text-[12px] font-semibold text-white">{v.initials}</span><span className="min-w-0"><span className="block truncate text-[13px] font-medium">{v.name}</span><span className="block text-[11px] text-ink-3">{listedProducts().filter((p) => p.vendorId === v.id).length} exams{v.verified ? ' · Verified' : ''}</span></span></button></li>)}</ul></Panel>
+      <Panel title="Featured Academies"><ul className="grid gap-2 sm:grid-cols-2">{ACADEMIES.slice(0, 6).map((v) => <li key={v.id}><button onClick={() => go({ page: 'search', q: v.name.split(' ')[0] })} className={cx('flex w-full items-center gap-2 rounded-control border border-line px-3 py-2 text-start hover:border-brand-200 cursor-pointer', focusRing)}><span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-dark text-[12px] font-semibold text-white">{v.initials}</span><span className="min-w-0"><span className="block truncate text-[13px] font-medium">{v.name}</span><span className="block text-[11px] text-ink-3">{listedProducts().filter((p) => p.academyId === v.id).length} exams{v.verified ? ' · Verified' : ''}</span></span></button></li>)}</ul></Panel>
     </div>
   </>;
 }
@@ -198,10 +198,10 @@ export function ProductDetails({ id }: { id?: string }) {
   const [buy, setBuy] = useState(route.dialog === 'buy');
   const [cmp, setCmp] = useState(false);
   if (dataMode === 'error') return <><PageHead title="Exam details" /><LoadError what="this exam" /></>;
-  // invitation-based exams are unlisted: open only with the vendor's invitation link, or once the candidate has access
+  // invitation-based exams are unlisted: open only with the Academy's invitation link, or once the candidate has access
   const invited = !!p?.examId && !!route.invite && route.invite === inviteToken(p.examId);
-  if (!p || (p.unlisted && !invited && !owned(p.id) && !entOf(p.id))) return <><PageHead title="Exam not found" back={{ label: 'Explore Exams', onClick: () => go({ page: 'explore' }) }} /><EmptyState icon="search" title="This exam isn’t available" body={p?.unlisted ? 'This examination is available by invitation only. Open the invitation link you received from the vendor.' : undefined} /></>;
-  const v = vendorOf(p.vendorId); const c = certOf(p.certId); const ent = owned(p.id); const past = entOf(p.id); const inWish = wish.some((w) => w.productId === p.id);
+  if (!p || (p.unlisted && !invited && !owned(p.id) && !entOf(p.id))) return <><PageHead title="Exam not found" back={{ label: 'Explore Exams', onClick: () => go({ page: 'explore' }) }} /><EmptyState icon="search" title="This exam isn’t available" body={p?.unlisted ? 'This examination is available by invitation only. Open the invitation link you received from the Academy.' : undefined} /></>;
+  const v = academyOf(p.academyId); const c = certOf(p.certId); const ent = owned(p.id); const past = entOf(p.id); const inWish = wish.some((w) => w.productId === p.id);
   const sec = sectionsOf(p); const rv = REVIEWS[p.id]; const open = ent?.history.find((a) => a.status === 'In progress'); const st = ent ? statusOf(ent) : null;
   const tabs = [['overview', 'Overview'], ['specs', 'Specifications'], ['coverage', 'Coverage'], ['reviews', `Reviews${p.rating ? ` (${p.rating.count})` : ''}`]];
   const actions = ent ? (
@@ -221,7 +221,7 @@ export function ProductDetails({ id }: { id?: string }) {
   );
   return (
     <div>
-      <PageHead back={{ label: 'Explore Exams', onClick: () => go({ page: 'explore' }) }} title={p.title} meta={<><MockLabel />{st && <Badge tone="success">Owned · {st}</Badge>}</>} description={<>{v.name}{v.verified && <Badge tone="brand" className="ms-2">Verified vendor</Badge>} · {c.name} ({c.code})</>}
+      <PageHead back={{ label: 'Explore Exams', onClick: () => go({ page: 'explore' }) }} title={p.title} meta={<><MockLabel />{st && <Badge tone="success">Owned · {st}</Badge>}</>} description={<>{v.name}{v.verified && <Badge tone="brand" className="ms-2">Verified Academy</Badge>} · {c.name} ({c.code})</>}
         actions={<><Button variant="ghost" leftIcon="link" onClick={() => { try { void navigator.clipboard?.writeText(`https://vcs.example/exams/${p.id}`); } catch { /* ignore */ } toast({ tone: 'success', title: 'Link copied', body: 'Share link to the public product page.' }); }}>Share</Button><Button variant="ghost" leftIcon="layers" onClick={() => setCmp(true)}>Compare</Button></>} />
       <div className="grid gap-5 [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div>
@@ -232,8 +232,8 @@ export function ProductDetails({ id }: { id?: string }) {
             <Panel title="Learning objectives"><ul className="list-disc space-y-1 ps-5 text-[14px] text-ink-2">{sec.map((s) => <li key={s.name}>Practise {s.name.toLowerCase()} questions at exam difficulty</li>)}<li>Build pacing for a {mins(p.duration).toLowerCase()} sitting</li></ul></Panel>
             <Panel title="Who it’s for"><p className="text-[14px] text-ink-2">Candidates who have studied the {c.name} syllabus and want to check readiness before booking the official exam. Not a substitute for official study materials.</p></Panel>
           </div>}
-          {tab === 'specs' && <Panel title="Exam specifications"><dl className="grid gap-3 text-[14px] sm:grid-cols-2">{[['Duration', mins(p.duration)], ['Number of questions', `${p.questions}`], ['Question types', p.questionTypes.join(', ')], ['Passing threshold', p.passMark != null && p.type !== 'Question set' ? `${p.passMark}% (set by the vendor)` : 'No pass mark'], ['Evaluation method', EVAL[p.type]], ['Attempts', `${p.attempts}`], ['Access validity', `${p.accessDays} days from purchase`], ['Retake policy', 'Retake any time while attempts and access remain'], ['Answer review', reviewOf(p.id).label]].map(([k, val]) => <div key={k}><dt className="text-[13px] text-ink-3">{k}</dt><dd className="font-medium">{val}</dd></div>)}</dl></Panel>}
-          {tab === 'coverage' && <Panel title="Exam coverage"><table className="w-full text-[14px]"><thead><tr className="border-b border-line text-start text-[12px] text-ink-3"><th scope="col" className="py-2 text-start font-semibold">Section / knowledge domain</th><th scope="col" className="py-2 text-end font-semibold">Weight</th></tr></thead><tbody>{sec.map((s) => <tr key={s.name} className="border-b border-line/70 last:border-0"><td className="py-2.5"><p className="font-medium">{s.name}</p><div className="mt-1 max-w-xs"><Bar value={s.weight} label={`${s.name} weight`} /></div></td><td className="py-2.5 text-end tabular">{s.weight}%</td></tr>)}</tbody></table>{isGenericSections(p) && <p className="mt-2 text-[12px] text-ink-3">Section names supplied by the vendor’s examination blueprint.</p>}</Panel>}
+          {tab === 'specs' && <Panel title="Exam specifications"><dl className="grid gap-3 text-[14px] sm:grid-cols-2">{[['Duration', mins(p.duration)], ['Number of questions', `${p.questions}`], ['Question types', p.questionTypes.join(', ')], ['Passing threshold', p.passMark != null && p.type !== 'Question set' ? `${p.passMark}% (set by the Academy)` : 'No pass mark'], ['Evaluation method', EVAL[p.type]], ['Attempts', `${p.attempts}`], ['Access validity', `${p.accessDays} days from purchase`], ['Retake policy', 'Retake any time while attempts and access remain'], ['Answer review', reviewOf(p.id).label]].map(([k, val]) => <div key={k}><dt className="text-[13px] text-ink-3">{k}</dt><dd className="font-medium">{val}</dd></div>)}</dl></Panel>}
+          {tab === 'coverage' && <Panel title="Exam coverage"><table className="w-full text-[14px]"><thead><tr className="border-b border-line text-start text-[12px] text-ink-3"><th scope="col" className="py-2 text-start font-semibold">Section / knowledge domain</th><th scope="col" className="py-2 text-end font-semibold">Weight</th></tr></thead><tbody>{sec.map((s) => <tr key={s.name} className="border-b border-line/70 last:border-0"><td className="py-2.5"><p className="font-medium">{s.name}</p><div className="mt-1 max-w-xs"><Bar value={s.weight} label={`${s.name} weight`} /></div></td><td className="py-2.5 text-end tabular">{s.weight}%</td></tr>)}</tbody></table>{isGenericSections(p) && <p className="mt-2 text-[12px] text-ink-3">Section names supplied by the Academy’s examination blueprint.</p>}</Panel>}
           {tab === 'reviews' && <Reviews p={p} />}
         </div>
         <aside className="space-y-4 xl:sticky xl:top-20 xl:self-start">
@@ -242,14 +242,14 @@ export function ProductDetails({ id }: { id?: string }) {
             <div className="mt-4">{actions}</div>
             <dl className="mt-4 space-y-1.5 border-t border-line pt-3 text-[12px]"><div className="flex justify-between gap-2"><dt className="text-ink-3">Access</dt><dd>{p.accessDays} days · {p.attempts} attempts</dd></div><div className="flex justify-between gap-2"><dt className="text-ink-3">Refunds</dt><dd className="text-end">Within 14 days if no attempt started</dd></div><div className="flex justify-between gap-2"><dt className="text-ink-3">Subscription</dt><dd className="text-end">{p.type === 'Question set' ? 'Included in Plus/Pro allowance' : 'Not required'}</dd></div></dl>
           </Panel>
-          <Panel title="Vendor"><p className="text-[14px] font-semibold">{v.name}</p><p className="mt-1 text-[13px] text-ink-2">{v.tagline}</p><p className="mt-2 text-[12px] text-ink-3">On VCS since {v.since} · {listedProducts().filter((x) => x.vendorId === v.id).length} exams</p></Panel>
+          <Panel title="Academy"><p className="text-[14px] font-semibold">{v.name}</p><p className="mt-1 text-[13px] text-ink-2">{v.tagline}</p><p className="mt-2 text-[12px] text-ink-3">On VCS since {v.since} · {listedProducts().filter((x) => x.academyId === v.id).length} exams</p></Panel>
           <Disclaimer />
         </aside>
       </div>
       <Checkout p={p} open={buy} onClose={() => setBuy(false)} />
       <Modal open={cmp} onClose={() => setCmp(false)} size="lg" title="Compare with similar exams" icon="layers" footer={<Button onClick={() => setCmp(false)}>Close</Button>}>
         <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-[13px]"><thead><tr className="border-b border-line text-[12px] text-ink-3"><th className="py-2 text-start">Exam</th><th className="py-2 text-end">Price</th><th className="py-2 text-end">Questions</th><th className="py-2 text-end">Duration</th><th className="py-2 text-end">Attempts</th><th className="py-2 text-end">Rating</th></tr></thead>
-          <tbody>{[p, ...listedProducts().filter((x) => x.id !== p.id && (categoryOf(x) === categoryOf(p) || x.vendorId === p.vendorId)).slice(0, 2)].map((x) => <tr key={x.id} className={cx('border-b border-line/70', x.id === p.id && 'bg-brand-50/50 font-medium')}><td className="py-2 pe-2">{x.title}</td><td className="py-2 text-end tabular">{usd(x.price)}</td><td className="py-2 text-end tabular">{x.questions}</td><td className="py-2 text-end">{mins(x.duration)}</td><td className="py-2 text-end">{x.attempts}</td><td className="py-2 text-end">{x.rating ? x.rating.avg : '—'}</td></tr>)}</tbody></table></div>
+          <tbody>{[p, ...listedProducts().filter((x) => x.id !== p.id && (categoryOf(x) === categoryOf(p) || x.academyId === p.academyId)).slice(0, 2)].map((x) => <tr key={x.id} className={cx('border-b border-line/70', x.id === p.id && 'bg-brand-50/50 font-medium')}><td className="py-2 pe-2">{x.title}</td><td className="py-2 text-end tabular">{usd(x.price)}</td><td className="py-2 text-end tabular">{x.questions}</td><td className="py-2 text-end">{mins(x.duration)}</td><td className="py-2 text-end">{x.attempts}</td><td className="py-2 text-end">{x.rating ? x.rating.avg : '—'}</td></tr>)}</tbody></table></div>
       </Modal>
     </div>
   );
@@ -299,10 +299,10 @@ export function Checkout({ p, open, onClose }: { p: Product; open: boolean; onCl
     <Modal open={open} onClose={close} title={step === 'done' ? 'You’re all set' : step === 'failed' ? 'Payment didn’t go through' : p.price === 0 ? 'Get free access' : 'Checkout'} icon={step === 'done' ? 'check-circle' : step === 'failed' ? 'x-circle' : 'cart'}
       footer={step === 'review' ? <><Button variant="outline" onClick={close}>Cancel</Button><Button disabled={!terms} onClick={() => finish(true)}>{p.price === 0 ? 'Confirm' : `Pay ${usd0(q.total)} (simulated)`}</Button></> : step === 'done' ? <><Button variant="outline" onClick={close}>Keep browsing</Button><Button onClick={() => { close(); go({ page: 'exam', id: entId }); }}>Go to My Exams</Button></> : step === 'failed' ? <><Button variant="outline" onClick={close}>Close</Button><Button onClick={() => setStep('review')}>Try again</Button></> : undefined}>
       {step === 'review' && <div className="space-y-3">
-        <div className="flex items-start gap-3 rounded-control border border-line p-3"><ProductIcon p={p} size={36} /><div className="min-w-0 flex-1"><p className="text-[14px] font-semibold">{p.title}</p><p className="text-[12px] text-ink-3">{vendorOf(p.vendorId).name} · {p.attempts} attempts · {p.accessDays}-day access · {versionOf(p.id).id} v{versionOf(p.id).v}</p></div><p className="font-semibold tabular">{usd(p.price)}</p></div>
+        <div className="flex items-start gap-3 rounded-control border border-line p-3"><ProductIcon p={p} size={36} /><div className="min-w-0 flex-1"><p className="text-[14px] font-semibold">{p.title}</p><p className="text-[12px] text-ink-3">{academyOf(p.academyId).name} · {p.attempts} attempts · {p.accessDays}-day access · {versionOf(p.id).id} v{versionOf(p.id).v}</p></div><p className="font-semibold tabular">{usd(p.price)}</p></div>
         {p.price > 0 && <div><Field label="Coupon code" htmlFor="co-code" error={err || undefined} hint={p.couponEligible ? 'Try SAMPLE10 in this prototype.' : 'This product isn’t eligible for coupons.'}><div className="flex gap-2"><TextInput id="co-code" value={code} disabled={!p.couponEligible} onChange={(e) => setCode(e.target.value.toUpperCase())} invalid={!!err} /><Button variant="outline" disabled={!p.couponEligible || !code} onClick={() => { if (code === 'SAMPLE10') { setCoupon({ code, pct: 10 }); setErr(''); } else { setCoupon(null); setErr('This code isn’t valid.'); } }}>Apply</Button></div></Field></div>}
         <dl className="space-y-1 rounded-control bg-surface-2 p-3 text-[14px]"><div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular">{usd0(q.subtotal)}</dd></div>{q.discount > 0 && <div className="flex justify-between text-success-700"><dt>Discount ({coupon?.code})</dt><dd className="tabular">−{usd0(q.discount)}</dd></div>}<div className="flex justify-between"><dt>Tax <span className="text-[12px] text-ink-3">({q.taxNote})</span></dt><dd className="tabular">{usd0(q.tax)}</dd></div><div className="flex justify-between border-t border-line pt-1 font-semibold"><dt>Total (USD)</dt><dd className="tabular">{usd0(q.total)}</dd></div></dl>
-        <Checkbox checked={terms} onChange={setTerms} label="I agree to the marketplace terms and the vendor’s refund policy" description="Refunds are reviewed by VCS within 14 days if no attempt has started." />
+        <Checkbox checked={terms} onChange={setTerms} label="I agree to the marketplace terms and the Academy’s refund policy" description="Refunds are reviewed by VCS within 14 days if no attempt has started." />
         {p.price > 0 && <p className="text-[12px] text-ink-3">Payment happens on the payment provider’s secure page. {PROTO_NOTE}</p>}
       </div>}
       {step === 'paying' && <div className="py-6 text-center text-[14px] text-ink-2"><span className="mx-auto mb-3 block h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" aria-hidden="true" />Confirming with the payment provider…</div>}
@@ -325,7 +325,7 @@ export function Wishlist() {
         <div className="space-y-3">{wish.map((w) => { const p = productOf(w.productId); const own = owned(p.id); return (
           <div key={w.productId} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
             <ProductIcon p={p} />
-            <div className="min-w-0 flex-1"><button onClick={() => go({ page: 'product', id: p.id })} className={cx('text-start text-[15px] font-semibold hover:underline cursor-pointer', focusRing)}>{p.title}</button><p className="text-[13px] text-ink-2">{vendorOf(p.vendorId).name}</p><p className="mt-0.5 text-[12px] text-ink-3">Added {fmtD(w.added)}</p></div>
+            <div className="min-w-0 flex-1"><button onClick={() => go({ page: 'product', id: p.id })} className={cx('text-start text-[15px] font-semibold hover:underline cursor-pointer', focusRing)}>{p.title}</button><p className="text-[13px] text-ink-2">{academyOf(p.academyId).name}</p><p className="mt-0.5 text-[12px] text-ink-3">Added {fmtD(w.added)}</p></div>
             <div className="text-end"><p className="text-[16px] font-semibold tabular">{usd(p.price)}</p><p className="text-[12px]">{p.couponEligible && p.price > 0 ? <span className="text-success-700">Coupon eligible</span> : <span className="text-ink-3">No discount</span>}</p><p className="text-[12px]">{p.availability === 'Available' ? <Badge tone="success">Available</Badge> : <Badge tone="warning">Coming soon</Badge>}</p></div>
             <div className="flex w-full flex-wrap gap-2 sm:w-auto"><Button size="sm" variant="ghost" onClick={() => go({ page: 'product', id: p.id })}>View details</Button><Button size="sm" variant="outline" onClick={() => { setWish((x) => x.filter((y) => y.productId !== p.id)); toast({ tone: 'success', title: 'Removed from wishlist' }); }}>Remove</Button>{own ? <Badge tone="success">Owned</Badge> : <Button size="sm" disabled={p.availability !== 'Available'} onClick={() => setBuy(p)}>{p.price === 0 ? 'Get free access' : 'Purchase'}</Button>}</div>
           </div>); })}</div>

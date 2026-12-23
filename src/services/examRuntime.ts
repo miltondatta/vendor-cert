@@ -1,6 +1,6 @@
 /* Blueprint initiative · Milestone 4 · Standard and Custom examinations in the existing Candidate Examination Engine.
    The candidate engine (src/features/examination) is not replaced. This adapter turns one published examination version
-   (a vendor Config) into what that engine already consumes: a marketplace Product (question count, duration, sections
+   (an Academy Config) into what that engine already consumes: a marketplace Product (question count, duration, sections
    with weights and counts, pass mark) and an exam Profile (authored items, navigation policy, scoring).
    Only behaviour the engine really has is configured. Everything else is reported as a RuntimeIssue with a supported
    mock-exam alternative, so nothing official is claimed that the engine doesn't do. */
@@ -42,11 +42,11 @@ export function runtimeIssues(c: Config): RuntimeIssue[] {
   if (c.rules.navigation === 'section' && isBlueprintExam(c) && c.sections.length === 1 && includedDomains(c).length > 1) add('section-nav', 'Section-locked navigation with several domains in one section', 'adapted', 'Each blueprint domain runs as its own engine section, so section locking applies per domain.', 'Use free navigation for a single-section mock.');
   if (isBlueprintExam(c)) {
     const brk = snapVal(c, 'parameters', 'breakPolicy');
-    if (brk) add('breaks', 'Official break policy', 'unsupported', `Official: ${String(brk).replace(/\.$/, '')}. The engine has no configurable breaks for vendor examinations, and the timer runs continuously.`, 'Use a short practice examination or domain-based practice to split the exam into shorter sittings.');
+    if (brk) add('breaks', 'Official break policy', 'unsupported', `Official: ${String(brk).replace(/\.$/, '')}. The engine has no configurable breaks for Academy mock examinations, and the timer runs continuously.`, 'Use a short practice examination or domain-based practice to split the exam into shorter sittings.');
     const nav = snapVal(c, 'rules', 'navigationRules');
     if (nav) add('official-nav', 'Official navigation rules', 'adapted', `Official: ${String(nav).replace(/\.$/, '')}.`, `The mock uses your navigation setting (${c.rules.navigation}).`);
     if (snapVal(c, 'parameters', 'unscoredQuestions')) add('unscored', 'Unscored (pretest) questions', 'adapted', 'The official exam includes unscored questions; every mock question is scored.', 'None needed — the mock scores all questions.');
-    add('pass', 'Passing score', 'adapted', snapVal(c, 'rules', 'passingScore') == null ? 'The provider doesn’t publish a passing score.' : `The official passing score isn’t reproduced by the mock.`, `Candidates see your pass mark (${c.evaluation.passPct}%) labelled as vendor-defined, never as an official result.`);
+    add('pass', 'Passing score', 'adapted', snapVal(c, 'rules', 'passingScore') == null ? 'The provider doesn’t publish a passing score.' : `The official passing score isn’t reproduced by the mock.`, `Candidates see your pass mark (${c.evaluation.passPct}%) labelled as Academy-defined, never as an official result.`);
     const fmts = snapVal(c, 'rules', 'questionFormats');
     const missing = Array.isArray(fmts) ? (fmts as string[]).filter((f) => FORMAT_NO.test(f) || !FORMAT_OK.test(f)) : [];
     if (missing.length) add('formats', 'Official question formats', 'unsupported', `Not available in the engine: ${missing.join(', ')}.`, 'Use single choice, multiple select, matching, ordering, fill-in-the-blank or scenario questions.');
@@ -168,7 +168,7 @@ const TYPE_NAME: Record<QType, string> = { mcq: 'Multiple choice', msq: 'Multipl
 
 /* ---------------- mock identity for candidate screens ---------------- */
 export type MockIdentity = {
-  examId: string; version: number; vendorPass: number;
+  examId: string; version: number; academyPass: number;
   certification: { name: string; code: string; provider: string; versionLabel: string; versionId: string; format: string; officialPass: string } | null;
 };
 /** The examination version an entitlement delivers: the version recorded at issue if it still exists, else the live one. */
@@ -181,7 +181,7 @@ export function mockIdentity(ex: Exam, v?: number): MockIdentity | null {
   const c = ver.cfg; const s = c.certification?.officialBlueprintSnapshot;
   const pass = s?.rules?.passingScore;
   return {
-    examId: ex.id, version: ver.v, vendorPass: c.evaluation.passPct,
+    examId: ex.id, version: ver.v, academyPass: c.evaluation.passPct,
     certification: isBlueprintExam(c) && s ? {
       name: s.certificationName, code: s.certificationCode, provider: s.provider.replace(/\.$/, ''), versionLabel: s.versionLabel, versionId: s.versionId,
       format: c.certification!.mockConfigurationOverrides!.format,

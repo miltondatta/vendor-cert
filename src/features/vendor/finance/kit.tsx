@@ -7,7 +7,7 @@ import { DL } from '@/features/admin/core/kit';
 import { Timeline } from '@/features/admin/operations/kit';
 import { NoPermission, PageHead, SampleTag, fmtDT, useOrg } from '@/features/vendor/organization/kit';
 import { money } from '@/data/domain/platformFinance';
-import { CURS, GRANS, PRESETS, TZ_NOTE, examRefOf, finVendorOf, inRange, isCaptured, oline, prodOf, rangeLabel, rangeOf, refundsOf, settlementOf, sline, txnsOf, type Cur, type Gran, type Range, type Refund, type Txn, type VPayout, type DStatus, type VStatus } from '@/data/domain/vendorFinance';
+import { CURS, GRANS, PRESETS, TZ_NOTE, examRefOf, finAcademyOf, inRange, isCaptured, oline, prodOf, rangeLabel, rangeOf, refundsOf, settlementOf, sline, txnsOf, type Cur, type Gran, type Range, type Refund, type Txn, type VPayout, type DStatus, type VStatus } from '@/data/domain/vendorFinance';
 
 /* ---------------- context ---------------- */
 export type ReportRun = { id: string; type: string; from: string; to: string; product: string; ptype: string; currency: string; status: string; group: string; format: 'CSV' | 'XLSX' | 'PDF'; at: string; by: string };
@@ -23,7 +23,7 @@ export const PROTO_F = 'Prototype — no money moved and nothing was sent to a b
 export function useFa() {
   const o = useOrg();
   const f = useContext(FaCtx)!;
-  const v = finVendorOf(o.org.id);
+  const v = finAcademyOf(o.org.id);
   const empty = o.dataMode === 'empty' || !v;
   const all = empty ? [] : txnsOf(o.org.id);
   const can = {
@@ -38,7 +38,7 @@ export function useFa() {
   const cur: Cur = v?.settle ?? 'USD';
   const M = (n: number, c: string = cur) => money(n, c);
   const inR = all.filter((t) => inRange(t.at, f.range));
-  return { ...o, ...f, v, all, txs: inR, can, why, cur, M, empty, payoutsMine: f.payouts.filter((p) => p.vendorId === o.org.id) };
+  return { ...o, ...f, v, all, txs: inR, can, why, cur, M, empty, payoutsMine: f.payouts.filter((p) => p.academyId === o.org.id) };
 }
 export const PERM_LABEL: Record<string, string> = { dash: 'fin.dash', tx: 'fin.tx', earn: 'fin.earn', payout: 'fin.payout', an: 'an.view', export: 'an.export', exam: 'exam.view' };
 /** Page-level gate: every listed permission is required. */
@@ -149,8 +149,8 @@ export function TxnDrawer({ t, onClose }: { t: Txn | null; onClose: () => void }
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="text-[14px] font-semibold">Financial breakdown</h3>
             {t.currency !== cur && <div role="tablist" aria-label="Currency" className="inline-flex rounded-control border border-line p-0.5">{(['orig', 'settle'] as const).map((k) => <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={cx('rounded-[6px] px-2.5 py-1 text-[12px] font-medium cursor-pointer', focusRing, view === k ? 'bg-brand-dark text-white' : 'text-ink-2')}>{k === 'orig' ? `Paid (${t.currency})` : `Settlement (${cur})`}</button>)}</div>}</div>
           {isCaptured(t) ? <Breakdown cur={c} rows={[{ label: 'Gross amount', value: L.gross }, { label: `Discount${t.coupon ? ` (${t.coupon})` : ''}`, value: L.discount, op: '−' }, { label: 'Refunds', value: L.refund, op: '−' }, ...(L.chargeback ? [{ label: 'Chargeback', value: L.chargeback, op: '−' as const }] : []), { label: 'Eligible sales', value: L.eligible, op: '=', strong: true },
-            { label: 'Platform commission', value: L.commission, op: '−', note: t.rateText }, { label: 'Net vendor earnings', value: L.net, op: '=', strong: true }]} /> : <Alert tone="info" title="No earnings">The payment was not captured, so nothing was earned or deducted.</Alert>}
-          {t.tax > 0 && isCaptured(t) && <p className="mt-2 text-[12px] text-ink-3">Tax of {money(view === 'orig' ? t.tax : s.tax, c)} was collected and remitted by VCS. It isn’t vendor revenue.</p>}
+            { label: 'Platform commission', value: L.commission, op: '−', note: t.rateText }, { label: 'Net Academy earnings', value: L.net, op: '=', strong: true }]} /> : <Alert tone="info" title="No earnings">The payment was not captured, so nothing was earned or deducted.</Alert>}
+          {t.tax > 0 && isCaptured(t) && <p className="mt-2 text-[12px] text-ink-3">Tax of {money(view === 'orig' ? t.tax : s.tax, c)} was collected and remitted by VCS. It isn’t Academy revenue.</p>}
         </section>
         <section><h3 className="mb-2 text-[14px] font-semibold">Timeline</h3><Timeline items={events} /></section>
       </div>

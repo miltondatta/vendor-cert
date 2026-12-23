@@ -15,7 +15,7 @@ import { ExamDetails, MyExams, PreExam } from '@/features/candidate/portal/exams
 import { Calendar, MyLearning, PlannerDashboard, SessionDetails, SessionForm, StudyGoals } from '@/features/candidate/portal/learning';
 import { Performance, ReadinessReport, ResultDetails, ResultsList, findAttempt } from '@/features/candidate/portal/results';
 import { InvoicePreview, PurchaseDetails, PurchaseHistory, SubscriptionBilling } from '@/features/candidate/portal/billing';
-import { BecomeVendor, CertGoals, HelpSupport, MyProfile, NotificationSettings, Preferences, Security, WorkspaceDone, WorkspaceSwitch } from '@/features/candidate/portal/account';
+import { BecomeAcademy, CertGoals, HelpSupport, MyProfile, NotificationSettings, Preferences, Security, WorkspaceDone, WorkspaceSwitch } from '@/features/candidate/portal/account';
 import { PROFILES, creditOf, profileByEnt, type Resp } from '@/data/domain/examProfiles';
 import { ExCtx, newSession, qsOf, type Session } from '@/features/examination/engine';
 import { ExamStart, ResumeScreen, type ResumeReason } from '@/features/examination/start';
@@ -99,7 +99,7 @@ const NOTIFS: Record<CandidateId, Notif[]> = {
 };
 const profileOfC = (c: CandidateId): Profile => { const x = CANDIDATES[c]; return { first: x.user.first, last: x.user.last, display: x.display, email: x.user.email, phone: x.phone, country: x.user.country, tz: x.tz, lang: 'English', title: x.title, org: x.org, industry: x.industry, level: x.level, interests: x.interests, photo: false }; };
 const PREFS0 = (c: CandidateId): Prefs => ({ lang: 'English', currency: 'USD', tz: CANDIDATES[c].tz, dateFmt: 'DD MMM YYYY', theme: 'Light', reduceMotion: false, largeText: false, highContrast: false, captions: true });
-const LABEL: Record<string, string> = { dashboard: 'Dashboard', explore: 'Explore Exams', search: 'Search results', product: 'Exam details', wishlist: 'Wishlist', 'my-exams': 'My Exams', exam: 'Exam details', instructions: 'Exam start', learning: 'My Learning', planner: 'Study Planner', calendar: 'Calendar', session: 'Session', 'session-new': 'New session', 'session-edit': 'Edit session', goals: 'Study goals', performance: 'Performance', results: 'Results & Reports', result: 'Result', readiness: 'Readiness report', purchases: 'Purchase History', purchase: 'Order', invoice: 'Invoice', billing: 'Subscription & Billing', profile: 'My Profile', 'cert-goals': 'Certification goals', preferences: 'Preferences', notifications: 'Notifications', security: 'Security', help: 'Help & Support', workspace: 'Switch workspace', 'workspace-done': 'Vendor workspace', 'become-vendor': 'Become a Vendor', 'exam-resume': 'Resume exam' };
+const LABEL: Record<string, string> = { dashboard: 'Dashboard', explore: 'Explore Exams', search: 'Search results', product: 'Exam details', wishlist: 'Wishlist', 'my-exams': 'My Exams', exam: 'Exam details', instructions: 'Exam start', learning: 'My Learning', planner: 'Study Planner', calendar: 'Calendar', session: 'Session', 'session-new': 'New session', 'session-edit': 'Edit session', goals: 'Study goals', performance: 'Performance', results: 'Results & Reports', result: 'Result', readiness: 'Readiness report', purchases: 'Purchase History', purchase: 'Order', invoice: 'Invoice', billing: 'Subscription & Billing', profile: 'My Profile', 'cert-goals': 'Certification goals', preferences: 'Preferences', notifications: 'Notifications', security: 'Security', help: 'Help & Support', workspace: 'Switch workspace', 'workspace-done': 'Academy workspace', 'become-academy': 'Register your Academy', 'exam-resume': 'Resume exam' };
 const PARENT: Record<string, string> = { search: 'explore', product: 'explore', wishlist: 'explore', exam: 'my-exams', instructions: 'my-exams', 'exam-resume': 'my-exams', calendar: 'planner', session: 'planner', 'session-new': 'planner', 'session-edit': 'planner', goals: 'planner', result: 'results', readiness: 'results', purchase: 'purchases', invoice: 'purchases', 'cert-goals': 'profile' };
 
 export const CandidateHost = ({ embed }: { embed?: Embed<CRoute, CandidateId> } = {}) => {
@@ -242,7 +242,7 @@ export const CandidateHost = ({ embed }: { embed?: Embed<CRoute, CandidateId> } 
                 {P === 'help' && <HelpSupport />}
                 {P === 'workspace' && <WorkspaceSwitch id={r.id} />}
                 {P === 'workspace-done' && <WorkspaceDone id={r.id} />}
-                {P === 'become-vendor' && <BecomeVendor />}
+                {P === 'become-academy' && <BecomeAcademy />}
               </div>
             </CandidateShell>
           )}

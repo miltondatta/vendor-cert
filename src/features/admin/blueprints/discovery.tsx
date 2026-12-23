@@ -75,7 +75,7 @@ export function DiscoveryHome() {
       </Panel>
       <Panel className="mt-5" title="How discovery works">
         <ol className="grid grid-cols-1 gap-3 text-[13px] text-ink-2 md:grid-cols-2 xl:grid-cols-5">
-          {[['search', 'Find official documentation', 'Provider exam guides, content outlines and exam pages only.'], ['file', 'Extract with evidence', 'Every value keeps its source, page or section, and the extracted statement.'], ['flag', 'Flag gaps and conflicts', 'Distinct states for missing data; disagreeing sources are flagged, not silently chosen.'], ['copy', 'Compare versions', 'Changes between blueprint versions are listed with evidence.'], ['badge-check', 'Human verification', 'Admins verify field by field before anything is published to vendors.']].map(([ic, t, b]) => (
+          {[['search', 'Find official documentation', 'Provider exam guides, content outlines and exam pages only.'], ['file', 'Extract with evidence', 'Every value keeps its source, page or section, and the extracted statement.'], ['flag', 'Flag gaps and conflicts', 'Distinct states for missing data; disagreeing sources are flagged, not silently chosen.'], ['copy', 'Compare versions', 'Changes between blueprint versions are listed with evidence.'], ['badge-check', 'Human verification', 'Admins verify field by field before anything is published to Academies.']].map(([ic, t, b]) => (
             <li key={t} className="rounded-control border border-line p-3"><Icon name={ic as 'file'} size={17} className="text-brand-dark" /><p className="mt-1.5 font-semibold text-ink">{t}</p><p className="mt-0.5 text-[12px]">{b}</p></li>
           ))}
         </ol>
@@ -266,7 +266,7 @@ export function JobPage() {
       )}
       <ProtoNote />
       <ConfirmDialog open={dlg === 'approve'} onClose={() => setDlg(null)} onConfirm={(r) => decide(true, r)} title="Approve research draft for review" icon="badge-check" tone="success" confirmLabel="Approve for review" reason="optional"
-        body="The draft moves to Needs Review. Approval accepts the research for checking — it does not verify any value." consequences={['Each field still needs human verification against its source.', 'Conflicts must be resolved by an admin.', 'Nothing is selectable by vendors until the blueprint is verified and published.']} />
+        body="The draft moves to Needs Review. Approval accepts the research for checking — it does not verify any value." consequences={['Each field still needs human verification against its source.', 'Conflicts must be resolved by an admin.', 'Nothing is selectable by Academies until the blueprint is verified and published.']} />
       <ConfirmDialog open={dlg === 'reject'} onClose={() => setDlg(null)} onConfirm={(r) => decide(false, r)} title="Reject research draft" icon="x-circle" tone="error" destructive confirmLabel="Reject draft" reason="required"
         body="The draft is rejected and kept for audit. You can run new research later." consequences={['The blueprint draft is marked Rejected.']} />
     </>

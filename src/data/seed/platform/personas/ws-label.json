@@ -1,7 +1,7 @@
 {
   "public": "Public Marketplace",
   "admin": "Platform Admin",
-  "vendor": "Vendor Workspace",
+  "academy": "Academy Workspace",
   "candidate": "Candidate Workspace",
   "corporate": "Corporate Workspace"
 }

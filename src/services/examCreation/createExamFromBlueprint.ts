@@ -1,9 +1,9 @@
 /* Blueprint initiative · Milestone 2 · createExamFromBlueprint()
-   Converts a published certification blueprint version plus the vendor's mock settings into the existing examination
+   Converts a published certification blueprint version plus the Academy's mock settings into the existing examination
    Config (basic, sections, rules, items, pool, evaluation, scoring, availability, attempts, access, eligibility).
    It does not create a new examination model and never supplies questions: `items` stays empty and the question pool
-   keeps no banks. Questions are chosen later from the vendor's own Question Management records (Milestone 3).
-   Official values are used only when the blueprint states them (state "known"); everything else is a vendor setting. */
+   keeps no banks. Questions are chosen later from the Academy's own Question Management records (Milestone 3).
+   Official values are used only when the blueprint states them (state "known"); everything else is an Academy setting. */
 import type {
   CertificationMeta, Config, MockConfigurationOverrides, MockFormat, OfficialBlueprintSnapshot, Section, SettingSource, SnapshotField,
 } from '@/types/vendorExaminations';
@@ -20,7 +20,7 @@ export const MOCK_FORMATS: { id: MockFormat; label: string; desc: string }[] = [
 ];
 export const mockFormatLabel = (f: MockFormat) => MOCK_FORMATS.find((x) => x.id === f)!.label;
 
-/** What the vendor chooses. `null` means "not set yet". */
+/** What the Academy chooses. `null` means "not set yet". */
 export type MockSettings = { format: MockFormat; questionCount: number | null; durationMinutes: number | null; domainIds: string[] };
 export type BlueprintSelection = { certification: Certification; provider?: CertificationProvider; blueprint: CertificationBlueprint; version: BlueprintVersion; evidence: SourceEvidence[] };
 
@@ -59,7 +59,7 @@ export const officialText = (f: SnapshotField | undefined): string | null => (f 
 const officialTotals = (s: OfficialBlueprintSnapshot) => ({ questions: officialNumber(s.parameters.totalQuestions), minutes: officialNumber(s.parameters.durationMinutes) });
 const pro = (minutes: number | null, total: number | null, count: number) => (minutes && total ? Math.max(5, Math.round((minutes * count) / total)) : null);
 
-/** Suggested starting settings for a format. Short and domain-based values are platform suggestions the vendor can change. */
+/** Suggested starting settings for a format. Short and domain-based values are platform suggestions the Academy can change. */
 export function defaultMockSettings(s: OfficialBlueprintSnapshot, format: MockFormat): MockSettings {
   const o = officialTotals(s); const all = s.domains.map((d) => d.id);
   if (format === 'full') return { format, questionCount: o.questions, durationMinutes: o.minutes, domainIds: all };
@@ -110,7 +110,7 @@ export function resolveOverrides(s: OfficialBlueprintSnapshot, m: MockSettings, 
   const issues = mockSettingIssues(s, m);
   if (issues.length) throw new ExamCreationError(issues.join(' '));
   const o = officialTotals(s);
-  const src = (value: number, official: number | null): SettingSource => (m.format === 'full' && official !== null && value === official ? 'official' : 'vendor');
+  const src = (value: number, official: number | null): SettingSource => (m.format === 'full' && official !== null && value === official ? 'official' : 'academy');
   const ids = m.format === 'domain' ? s.domains.filter((d) => m.domainIds.includes(d.id)).map((d) => d.id) : s.domains.map((d) => d.id);
   const weighted = s.domains.filter((d) => ids.includes(d.id)).map((d) => ({ id: d.id, w: officialNumber(d.weight) ?? 0 }));
   return {
@@ -125,7 +125,7 @@ export function resolveOverrides(s: OfficialBlueprintSnapshot, m: MockSettings, 
 const blankSection = (i: number, name: string, x: Partial<Section>): Section => ({ id: `s${i}`, name, desc: '', count: 0, marks: 0, duration: null, mandatory: true, nav: 'free', diff: { Easy: 0, Medium: 0, Hard: 0 }, types: {}, source: [], instructions: '', ...x });
 const planLine = (s: OfficialBlueprintSnapshot, ov: MockConfigurationOverrides) => s.domains.filter((d) => ov.domainIds.includes(d.id)).map((d) => `${d.code} ${d.name}: ${ov.domainAllocation[d.id] ?? 0}`).join(' · ');
 
-/** Applies mock settings to a Config that already carries an official blueprint snapshot. Keeps every other vendor setting. */
+/** Applies mock settings to a Config that already carries an official blueprint snapshot. Keeps every other Academy setting. */
 export function applyMockSettings(cfg: Config, m: MockSettings, at: string): Config {
   const meta = cfg.certification;
   const s = meta?.officialBlueprintSnapshot;
@@ -160,12 +160,12 @@ export function applyMockSettings(cfg: Config, m: MockSettings, at: string): Con
     ...cfg,
     basic: {
       ...cfg.basic, type: m.format === 'full' ? 'timed' : multi ? 'section' : 'fixed',
-      // A name the vendor hasn't changed follows the format; a name they edited is kept.
+      // A name the Academy hasn't changed follows the format; a name they edited is kept.
       name: meta.mockConfigurationOverrides && cfg.basic.name === `${s.certificationName} – ${mockFormatLabel(meta.mockConfigurationOverrides.format)}` ? `${s.certificationName} – ${mockFormatLabel(m.format)}` : cfg.basic.name,
     },
     multi, sections,
     rules: { ...cfg.rules, duration: ov.durationMinutes.value, timer: true, autoSubmit: true, navigation: cfg.rules.navigation === 'section' && !multi ? 'free' : cfg.rules.navigation },
-    // Questions are never generated from a blueprint. Anything the vendor attached later stays if its section still exists.
+    // Questions are never generated from a blueprint. Anything the Academy attached later stays if its section still exists.
     items,
     evaluation: {
       ...cfg.evaluation, method: 'domain', weightBasis: 'domain',
@@ -178,7 +178,7 @@ export function applyMockSettings(cfg: Config, m: MockSettings, at: string): Con
   };
 }
 
-/** Unique exam code in the vendor's format (capital letters, numbers, hyphens). */
+/** Unique exam code in the Academy's format (capital letters, numbers, hyphens). */
 export function mockExamCode(certCode: string, format: MockFormat, taken: string[]): string {
   const base = `${certCode.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'CERT'}-${{ full: 'MOCK', short: 'PRACTICE', domain: 'DOMAIN' }[format]}`;
   const used = new Set(taken.map((c) => c.toUpperCase()));
@@ -190,8 +190,8 @@ export function mockExamCode(certCode: string, format: MockFormat, taken: string
 /**
  * Creates the Config of a Standard Certification examination draft.
  * @param sel   the certification, its published blueprint version and the evidence store
- * @param m     the vendor's mock settings
- * @param base  a new Config from the existing defaults (`newConfig`), carrying the vendor's taxonomy and default policies
+ * @param m     the Academy's mock settings
+ * @param base  a new Config from the existing defaults (`newConfig`), carrying the Academy's taxonomy and default policies
  */
 export function createExamFromBlueprint(sel: BlueprintSelection, m: MockSettings, base: Config, opts: { at: string; takenCodes: string[] }): Config {
   const { certification, blueprint, version } = sel;

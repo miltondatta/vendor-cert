@@ -7,7 +7,7 @@ separate, secure service that will replace the simulation.
 
 Discover and structure the official examination process of a certification from its provider, and return a
 **draft** blueprint in which every value carries source evidence. The service proposes; Platform Admins verify.
-Nothing it returns is visible to vendors until a human verifies and publishes it.
+Nothing it returns is visible to Academies until a human verifies and publishes it.
 
 ## 2. Principles
 

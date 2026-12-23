@@ -22,9 +22,9 @@
     "email": "oliver.whitfield@northwind-cert.example",
     "userId": "USR-10011",
     "ws": {
-      "vendor": "oliver"
+      "academy": "oliver"
     },
-    "home": "vendor"
+    "home": "academy"
   },
   {
     "id": "amara",
@@ -33,7 +33,7 @@
     "userId": "USR-10004",
     "ws": {
       "candidate": "amara",
-      "vendor": "amara"
+      "academy": "amara"
     },
     "home": "candidate"
   },
@@ -43,9 +43,9 @@
     "email": "lucia.romero@northwind-cert.example",
     "userId": "USR-10105",
     "ws": {
-      "vendor": "lucia"
+      "academy": "lucia"
     },
-    "home": "vendor"
+    "home": "academy"
   },
   {
     "id": "daniel",
@@ -53,9 +53,9 @@
     "email": "daniel.mensah@northwind-cert.example",
     "userId": "USR-10013",
     "ws": {
-      "vendor": "daniel"
+      "academy": "daniel"
     },
-    "home": "vendor"
+    "home": "academy"
   },
   {
     "id": "elena",
@@ -63,9 +63,9 @@
     "email": "elena.petrova@northwind-cert.example",
     "userId": "USR-10103",
     "ws": {
-      "vendor": "elena"
+      "academy": "elena"
     },
-    "home": "vendor"
+    "home": "academy"
   },
   {
     "id": "sophie",
@@ -73,9 +73,9 @@
     "email": "sophie.laurent@northwind-cert.example",
     "userId": "USR-10101",
     "ws": {
-      "vendor": "sophie"
+      "academy": "sophie"
     },
-    "home": "vendor"
+    "home": "academy"
   },
   {
     "id": "tomasz",
@@ -83,9 +83,9 @@
     "email": "tomasz.nowak@northwind-cert.example",
     "userId": "USR-10104",
     "ws": {
-      "vendor": "tomasz"
+      "academy": "tomasz"
     },
-    "home": "vendor"
+    "home": "academy"
   },
   {
     "id": "pieter",

@@ -1,7 +1,7 @@
 /* Blueprint initiative · Milestone 4 · acceptance tests: Standard and Custom examinations in the existing Candidate
    Examination Engine. Runs inside `npm run validate:workflows` against the in-memory demo store. Every test uses the
    real services and engine functions (createExamFromBlueprint, domain attachment, the runtime adapter, ensureProfile,
-   newSession, toAttempt, scoreOf). No question is created: only the vendor's existing approved questions are used. */
+   newSession, toAttempt, scoreOf). No question is created: only the Academy's existing approved questions are used. */
 import { CERTIFICATIONS0, BLUEPRINTS0 } from '@/data/domain/certifications';
 import { PRODUCTS } from '@/data/domain/marketplace';
 import { PROFILES, profileByEnt, type Profile } from '@/data/domain/examProfiles';
@@ -29,7 +29,7 @@ export async function runRuntimeAcceptance(attempt: Attempter, fail: (m: string)
     const found = findSelectableVersion(versionId) ?? fail(`${versionId} is not published`);
     return { certification: CERTIFICATIONS0.find((c) => c.id === found.blueprint.certificationId)!, blueprint: found.blueprint, version: found.version, evidence: found.evidence };
   };
-  /** Maps subjects to domains and attaches every approved question of the vendor that is mapped there, up to the requirement. */
+  /** Maps subjects to domains and attaches every approved question of the Academy that is mapped there, up to the requirement. */
   const fill = (c0: Config, mapping: Record<string, string[]>, random: Record<string, { banks: string[]; diff: [number, number, number] }> = {}) => {
     let c = c0;
     const doms = includedDomains(c);
@@ -44,7 +44,7 @@ export async function runRuntimeAcceptance(attempt: Attempter, fail: (m: string)
     return c;
   };
   let seq = 0;
-  /** Publishes a configuration as a vendor examination with direct candidate access (demo store only). */
+  /** Publishes a configuration as an Academy mock examination with direct candidate access (demo store only). */
   const publishExam = (cfg: Config, id = `EX-QA-${++seq}`): string => {
     const exams = readKeep<Exam[]>('ven:exams', () => EXAMS0);
     const ex: Exam = { id, orgId: ORG, status: 'Published', authorId: 'QA', created: AT, updated: AT, review: [], products: [], versions: [{ v: 1, status: 'Published', authorId: 'QA', created: AT, approved: AT, published: AT, summary: 'QA', cfg: { ...cfg, eligibility: { mode: 'all', note: '' }, previewed: true } }] };
@@ -62,7 +62,7 @@ export async function runRuntimeAcceptance(attempt: Attempter, fail: (m: string)
     const s0 = newSession(pr, ent, att);
     const items = qsOf(s0);
     const answers: Record<number, never> = {}; const manualScores: Record<number, number> = {};
-    for (const q of items) { const a = answer(q); if (a === null || a === undefined) continue; answers[q.n] = (q.manual ? 'Vendor-reviewed answer' : a) as never; if (q.manual) manualScores[q.n] = 1; }
+    for (const q of items) { const a = answer(q); if (a === null || a === undefined) continue; answers[q.n] = (q.manual ? 'Academy-reviewed answer' : a) as never; if (q.manual) manualScores[q.n] = 1; }
     const done = toAttempt({ ...s0, answers, manualScores, status: 'submitted', submittedAt: `${AT}:30`, stage: 'completed', elapsed: 600, remaining: s0.total - 600 }, att);
     return { pr, p, items, done, score: scoreOf(p, done), ent };
   };
@@ -103,7 +103,7 @@ export async function runRuntimeAcceptance(attempt: Attempter, fail: (m: string)
     if (p.questions !== 15 || p.duration !== 30 || p.sections.map((s) => s.count).join() !== '5,6,4') fail(`product ${p.questions} q / ${p.duration} min / ${p.sections.map((s) => s.count).join()}`);
     const { score, done } = sit(shortId, 'ENT-QA-SHORT');
     if (!score || score.pct !== 100 || score.pass !== true || done.answered !== 15) fail(`score ${JSON.stringify(score)}`);
-    return `15 questions in 3 domains (5/6/4); all correct → ${score.pct}%, vendor pass mark ${p.passMark}%`;
+    return `15 questions in 3 domains (5/6/4); all correct → ${score.pct}%, Academy pass mark ${p.passMark}%`;
   });
 
   /* 3 · PMP domain practice */
@@ -186,7 +186,7 @@ export async function runRuntimeAcceptance(attempt: Attempter, fail: (m: string)
     const w = productOf(pid).sections[0].weight;
     if (score.domains.map((d) => d.pct).join() !== '100,0,0' || score.pct !== w) fail(`domains ${score.domains.map((d) => d.pct).join()}, total ${score.pct} (expected ${w})`);
     if (score.pass !== false) fail('a 33% mock passed');
-    return `People only → ${score.pct}% overall (People weight ${w}%), result below the vendor pass mark`;
+    return `People only → ${score.pct}% overall (People weight ${w}%), result below the Academy pass mark`;
   });
 
   /* 9 · Examination submission, 10 · result generation */
@@ -195,15 +195,15 @@ export async function runRuntimeAcceptance(attempt: Attempter, fail: (m: string)
     if (done.status !== 'Submitted' || done.answered !== Math.ceil(items.length / 2) || done.correct.length !== 2) fail(JSON.stringify(done));
     return `${done.answered} of ${items.length} answered; credit ${done.correct.join(' / ')}`;
   });
-  await attempt('M4 Runtime', '10 · Result generation: mock result names blueprint, vendor exam and vendor pass mark, never official', () => {
+  await attempt('M4 Runtime', '10 · Result generation: mock result names blueprint, Academy exam and Academy pass mark, never official', () => {
     const ex = readKeep<Exam[]>('ven:exams', () => EXAMS0).find((x) => x.id === shortId)!;
     const m = mockIdentity(ex, 1) ?? fail('no identity');
     if (!m.certification || m.certification.code !== 'PMP' || !m.certification.versionId.startsWith('BPV-PMP-2026')) fail(JSON.stringify(m));
-    if (m.vendorPass !== productOf(`p-exam-${shortId.toLowerCase()}`).passMark) fail('vendor pass mark differs from the product');
+    if (m.academyPass !== productOf(`p-exam-${shortId.toLowerCase()}`).passMark) fail('Academy pass mark differs from the product');
     if (!/not published/i.test(m.certification.officialPass)) fail(`official pass "${m.certification.officialPass}" — an unverified value was shown`);
     const p = productOf(`p-exam-${shortId.toLowerCase()}`);
     if (!p.includes.some((x) => /not an official exam/.test(x))) fail('catalogue entry doesn’t say it is not official');
-    return `${m.certification.provider} ${m.certification.code} · ${m.certification.versionLabel} · vendor pass ${m.vendorPass}% · official: ${m.certification.officialPass}`;
+    return `${m.certification.provider} ${m.certification.code} · ${m.certification.versionLabel} · Academy pass ${m.academyPass}% · official: ${m.certification.officialPass}`;
   });
 
   /* 11 · Browser refresh and persistence */

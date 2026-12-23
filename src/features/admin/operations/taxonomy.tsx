@@ -28,7 +28,7 @@ function TaxTabs({ value }: { value: View }) {
     { value: 'home', label: 'Overview', icon: 'dashboard' }, { value: 'industries', label: 'Industries', icon: 'building' }, { value: 'categories', label: 'Categories', icon: 'folder' },
     { value: 'subcategories', label: 'Subcategories', icon: 'layers' }, { value: 'domains', label: 'Certification domains', icon: 'target' }, { value: 'explorer', label: 'Hierarchy explorer', icon: 'list' }, { value: 'history', label: 'Change history', icon: 'clock' }]} />;
 }
-const Header = ({ actions }: { actions?: ReactNode }) => <AdminHeader title="Industry & Taxonomy" meta={<Badge tone="warning">Demonstration data</Badge>} description="The classification vendors choose from when they register and create products, and candidates browse in the marketplace. Items are deactivated, never deleted." actions={actions} />;
+const Header = ({ actions }: { actions?: ReactNode }) => <AdminHeader title="Industry & Taxonomy" meta={<Badge tone="warning">Demonstration data</Badge>} description="The classification Academies choose from when they register and create products, and candidates browse in the marketplace. Items are deactivated, never deleted." actions={actions} />;
 
 /* ---------------- shared actions: status change + reorder ---------------- */
 export function useTaxActions() {
@@ -54,7 +54,7 @@ function StatusDialog({ it, onClose }: { it: TaxItem; onClose: () => void }) {
   const desc = descOf(tax, it.id);
   const activeDesc = desc.filter((d) => d.status === 'Active');
   const products = it.products + desc.reduce((a, d) => a + d.products, 0);
-  const inUse = products > 0 || it.vendors > 0;
+  const inUse = products > 0 || it.academies > 0;
   const blockedBy = activating ? inactiveAncestor(tax, it) : undefined;
   const apply = (reason: string) => {
     setTax((ts) => ts.map((t) => (t.id === it.id ? { ...t, status: activating ? 'Active' : 'Inactive', updated: '2026-12-18', updatedBy: ADMIN.name } : t)));
@@ -64,10 +64,10 @@ function StatusDialog({ it, onClose }: { it: TaxItem; onClose: () => void }) {
   };
   if (activating) return <ConfirmDialog open onClose={onClose} title={`Activate ${it.name}?`} icon="check-circle" tone="success" confirmLabel="Activate" reason="optional" reasonLabel="Note"
     body={<>{KIND_LABEL[it.kind]} · {pathText(tax, it.id)}</>}
-    consequences={[blockedBy ? `Its parent “${blockedBy.name}” is inactive, so this item stays hidden from vendors until the parent is activated.` : 'Vendors can select it again when registering and creating products.', 'Child items keep their own status.', 'Recorded in the taxonomy change history.']} onConfirm={apply} />;
+    consequences={[blockedBy ? `Its parent “${blockedBy.name}” is inactive, so this item stays hidden from Academies until the parent is activated.` : 'Academies can select it again when registering and creating products.', 'Child items keep their own status.', 'Recorded in the taxonomy change history.']} onConfirm={apply} />;
   return <ConfirmDialog open onClose={onClose} title={`Deactivate ${it.name}?`} icon="alert" tone="warning" destructive confirmLabel="Deactivate" reason={inUse ? 'required' : 'optional'} reasonLabel="Reason for deactivation"
-    body={inUse ? <Alert tone="warning" title="This item is in use">{products} published product{products === 1 ? '' : 's'} and {it.vendors} vendor{it.vendors === 1 ? '' : 's'} are classified under it.</Alert> : <>{KIND_LABEL[it.kind]} · {pathText(tax, it.id)}. Not used by any product or vendor.</>}
-    consequences={['Hidden from new vendor registrations, new products and marketplace filters.', 'Existing products, exams and vendor profiles keep their classification — historical references are preserved.', activeDesc.length ? `${activeDesc.length} active child item${activeDesc.length === 1 ? '' : 's'} will be hidden too (their own status is not changed).` : 'No active child items.', 'Nothing is deleted. You can reactivate at any time.']} onConfirm={apply} />;
+    body={inUse ? <Alert tone="warning" title="This item is in use">{products} published product{products === 1 ? '' : 's'} and {it.academies} {it.academies === 1 ? 'Academy' : 'Academies'} are classified under it.</Alert> : <>{KIND_LABEL[it.kind]} · {pathText(tax, it.id)}. Not used by any product or Academy.</>}
+    consequences={['Hidden from new Academy registrations, new products and marketplace filters.', 'Existing products, exams and Academy profiles keep their classification — historical references are preserved.', activeDesc.length ? `${activeDesc.length} active child item${activeDesc.length === 1 ? '' : 's'} will be hidden too (their own status is not changed).` : 'No active child items.', 'Nothing is deleted. You can reactivate at any time.']} onConfirm={apply} />;
 }
 
 /* ---------------- create / edit form (screens 11, 13, 15, 17) ---------------- */
@@ -87,7 +87,7 @@ export function TaxForm({ kind, item, parentId, onClose, onSaved }: { kind: TaxK
   useEffect(() => { if (!item && !f.code && parentItem && f.name.length > 2) setF((x) => ({ ...x, code: `${parentItem.code}-${x.name.replace(/&/g, ' ').split(/\s+/).filter(Boolean).map((w) => w[0]).join('').toUpperCase().slice(0, 4)}` })); }, [f.name]);
   const dupCode = tax.find((t) => t.code.toUpperCase() === f.code.trim().toUpperCase() && t.id !== item?.id);
   const dupName = siblings.find((s) => s.name.toLowerCase() === f.name.trim().toLowerCase());
-  const inUse = item && (item.products > 0 || item.vendors > 0);
+  const inUse = item && (item.products > 0 || item.academies > 0);
   const e: Record<string, string> = {
     ind: kind !== 'industry' && !ind ? 'Choose the parent industry' : '',
     cat: (kind === 'subcategory' || kind === 'domain') && !cat ? 'Choose the parent category' : '',
@@ -110,10 +110,10 @@ export function TaxForm({ kind, item, parentId, onClose, onSaved }: { kind: TaxK
       toast({ tone: 'success', title: `${KIND_LABEL[kind]} updated`, body: changed.length ? `${base.name}: ${changed.length} field${changed.length === 1 ? '' : 's'} changed and saved.` : 'No changes.' });
       onSaved?.({ ...item, ...base });
     } else {
-      const it: TaxItem = { id: `new-${Date.now()}`, kind, vendors: 0, products: 0, ...base };
+      const it: TaxItem = { id: `new-${Date.now()}`, kind, academies: 0, products: 0, ...base };
       setTax((ts) => [...ts, it]);
       logTax({ action: 'Created', itemId: it.id, kind, name: it.name, after: `${parent ? `${pathText(tax, parent)} → ` : ''}${it.name} · ${it.code} · ${it.status}` });
-      toast({ tone: 'success', title: `${KIND_LABEL[kind]} created`, body: `${it.name} was saved${it.status === 'Active' ? ' and is available to vendors' : ' as inactive'}.` });
+      toast({ tone: 'success', title: `${KIND_LABEL[kind]} created`, body: `${it.name} was saved${it.status === 'Active' ? ' and is available to Academies' : ' as inactive'}.` });
       onSaved?.(it);
     }
     onClose();
@@ -139,7 +139,7 @@ export function TaxForm({ kind, item, parentId, onClose, onSaved }: { kind: TaxK
         <Field label="Unique code" htmlFor="tf-code" required error={t('code')} hint={dupCode && !touched ? undefined : 'Used in exports and integrations. Capitals, numbers, hyphens.'}>
           <TextInput id="tf-code" dir="ltr" value={f.code} invalid={!!t('code') || !!dupCode} onChange={(x) => setF({ ...f, code: x.target.value.toUpperCase() })} className="font-mono" /></Field>
         {dupCode && !touched && <div className="sm:col-span-2"><Alert tone="warning" title="Duplicate code">“{f.code}” is already used by {dupCode.name} ({pathText(tax, dupCode.id)}). Codes must be unique across the whole taxonomy.</Alert></div>}
-        <Field label="Description" htmlFor="tf-desc" required className="sm:col-span-2" error={t('desc')} hint="Shown to vendors when they classify products."><Textarea id="tf-desc" rows={3} maxLength={300} value={f.desc} invalid={!!t('desc')} onChange={(x) => setF({ ...f, desc: x.target.value })} /></Field>
+        <Field label="Description" htmlFor="tf-desc" required className="sm:col-span-2" error={t('desc')} hint="Shown to Academies when they classify products."><Textarea id="tf-desc" rows={3} maxLength={300} value={f.desc} invalid={!!t('desc')} onChange={(x) => setF({ ...f, desc: x.target.value })} /></Field>
         {(kind === 'industry' || kind === 'category') && (
           <fieldset className="sm:col-span-2"><legend className="mb-1.5 text-[13px] font-medium">Icon <span className="font-normal text-ink-3">(optional)</span></legend>
             <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Icon">{ICONS.map((ic) => <button key={ic} type="button" role="radio" aria-checked={f.icon === ic} aria-label={ic} onClick={() => setF({ ...f, icon: ic })} className={cx('flex h-10 w-10 items-center justify-center rounded-control border cursor-pointer', focusRing, f.icon === ic ? 'border-brand bg-brand-50 text-brand-dark ring-1 ring-brand/30' : 'border-line text-ink-2 hover:border-line-strong')}><Icon name={ic} size={18} /></button>)}</div>
@@ -147,7 +147,7 @@ export function TaxForm({ kind, item, parentId, onClose, onSaved }: { kind: TaxK
         )}
         <Field label="Display order" htmlFor="tf-order" required error={t('order')} hint={`Position among ${siblings.length + 1} sibling${siblings.length ? 's' : ''}`}><TextInput id="tf-order" type="number" min={1} value={f.order} invalid={!!t('order')} onChange={(x) => setF({ ...f, order: x.target.value })} /></Field>
         <fieldset><legend className="mb-1.5 text-[13px] font-medium">Status</legend><RadioGroup name="tf-status" inline value={f.status} onChange={(v) => setF({ ...f, status: v as 'Active' | 'Inactive' })} options={[{ value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' }]} /></fieldset>
-        {item && f.status === 'Inactive' && item.status === 'Active' && inUse && <div className="sm:col-span-2"><Alert tone="warning" title="This item is in use">{item.products} published products and {item.vendors} vendors use it. They keep their classification; the item is only hidden from new selections.</Alert></div>}
+        {item && f.status === 'Inactive' && item.status === 'Active' && inUse && <div className="sm:col-span-2"><Alert tone="warning" title="This item is in use">{item.products} published products and {item.academies} Academies use it. They keep their classification; the item is only hidden from new selections.</Alert></div>}
         {item && <p className="text-[12px] text-ink-3 sm:col-span-2"><Icon name="lock" size={12} className="me-1 inline" />Internal ID {item.id} never changes, so products and exams keep their historical classification even if the name or code is edited.</p>}
       </div>
     </Modal>
@@ -169,7 +169,7 @@ export function TaxonomyHome() {
     <>
       <Header actions={<Button leftIcon="plus" onClick={() => goOps('taxonomy', 'industries', { dialog: 'new' })}>Create industry</Button>} />
       <TaxTabs value="home" />
-      {dataMode === 'empty' && <div className="mb-4"><Alert tone="info" title="No taxonomy yet">Create the first industry to start the classification. Vendors can’t register until at least one industry is active.</Alert></div>}
+      {dataMode === 'empty' && <div className="mb-4"><Alert tone="info" title="No taxonomy yet">Create the first industry to start the classification. Academies can’t register until at least one industry is active.</Alert></div>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiTile loading={loading} label="Total industries" value={c('industry')} icon="building" onClick={() => goOps('taxonomy', 'industries')} />
         <KpiTile loading={loading} label="Active industries" value={list.filter((t) => t.kind === 'industry' && t.status === 'Active').length} icon="check-circle" tone="success" onClick={() => goOps('taxonomy', 'industries', { filter: { status: 'Active' } })} />
@@ -246,7 +246,7 @@ function LevelTable({ kind, items, showPath, emptyTitle, emptyBody, onCreate }: 
           <thead className="border-b border-line bg-surface-2"><tr>
             <SortTh k="order" label={showPath ? 'Path' : 'Order'} sort={sort} setSort={setSort} className="w-20" /><SortTh k="name" label={`${KIND_LABEL[kind]} name`} sort={sort} setSort={setSort} /><SortTh k="code" label="Code" sort={sort} setSort={setSort} />
             <SortTh label="Description" sort={sort} setSort={setSort} />{childKind[kind] && <SortTh label={KIND_PLURAL[childKind[kind]!]} sort={sort} setSort={setSort} className="text-end" />}
-            {kind === 'industry' && <SortTh label="Vendors" sort={sort} setSort={setSort} className="text-end" />}<SortTh k="products" label="Products" sort={sort} setSort={setSort} className="text-end" />
+            {kind === 'industry' && <SortTh label="Academies" sort={sort} setSort={setSort} className="text-end" />}<SortTh k="products" label="Products" sort={sort} setSort={setSort} className="text-end" />
             <SortTh label="Status" sort={sort} setSort={setSort} /><SortTh k="updated" label="Last updated" sort={sort} setSort={setSort} /><th className="w-28"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody className="divide-y divide-line">{visible.map((t) => { const off = t.status === 'Inactive' || !!inactiveAncestor(tax, t); return (
@@ -259,7 +259,7 @@ function LevelTable({ kind, items, showPath, emptyTitle, emptyBody, onCreate }: 
               <td className="whitespace-nowrap px-3 font-mono text-[12px] text-ink-2">{t.code}</td>
               <td className="max-w-[280px] px-3 text-[13px] text-ink-2"><span className="line-clamp-2">{t.desc}</span></td>
               {childKind[kind] && <td className="px-3 text-end text-[13px] tabular">{childCount(t)}</td>}
-              {kind === 'industry' && <td className="px-3 text-end text-[13px] tabular">{t.vendors}</td>}
+              {kind === 'industry' && <td className="px-3 text-end text-[13px] tabular">{t.academies}</td>}
               <td className="px-3 text-end text-[13px] tabular">{t.products + descOf(tax, t.id).reduce((a, x) => a + x.products, 0)}</td>
               <td className="px-3"><span className="flex flex-col items-start gap-0.5"><TaxStatusBadge s={t.status} />{t.status === 'Active' && inactiveAncestor(tax, t) && <span className="text-[11px] text-ink-3">Hidden · parent inactive</span>}</span></td>
               <td className="whitespace-nowrap px-3 text-[12px] text-ink-3">{fmtD(t.updated)}<br />{t.updatedBy}</td>
@@ -321,7 +321,7 @@ export function IndustriesPage() {
     <ListShell view="industries" title="Industries" actions={<Button leftIcon="plus" onClick={() => setCreate(true)}>Create industry</Button>}
       toolbar={<><SearchField value={lf.q} onChange={lf.setQ} placeholder="Search industry name, code or description" className="lg:max-w-sm lg:flex-1" /><StatusSelect id="ind-st" value={lf.status} onChange={lf.setStatus} /><p className="text-[12px] text-ink-3 lg:ms-auto lg:pb-2">{items.length} of {all.length} industries · examples, not a fixed list</p></>}>
       {all.length && !items.length ? <NoResults q={lf.q} filtered={!!lf.status} onClear={() => { lf.setQ(''); lf.setStatus(''); }} />
-        : <LevelTable kind="industry" items={items} emptyTitle="No industries yet" emptyBody="Create the first industry. Vendors choose from active industries when they register." onCreate={() => setCreate(true)} />}
+        : <LevelTable kind="industry" items={items} emptyTitle="No industries yet" emptyBody="Create the first industry. Academies choose from active industries when they register." onCreate={() => setCreate(true)} />}
       {create && <TaxForm kind="industry" onClose={() => setCreate(false)} />}
       {showEdit && edit && <TaxForm kind="industry" item={edit} onClose={() => setShowEdit(false)} />}
     </ListShell>
@@ -350,7 +350,7 @@ export function CategoriesPage() {
       </div>}
       toolbar={<><Field label="Industry" htmlFor="cat-ind" className="lg:w-72"><Select id="cat-ind" value={ind?.id ?? null} onChange={(v) => goOps('taxonomy', 'categories', { id: v })} options={inds.map((i) => ({ value: i.id, label: i.name, hint: i.status === 'Inactive' ? 'Inactive' : undefined }))} /></Field>
         <SearchField value={lf.q} onChange={lf.setQ} placeholder="Search categories" className="lg:max-w-xs lg:flex-1" /><StatusSelect id="cat-st" value={lf.status} onChange={lf.setStatus} />
-        <p className="text-[12px] text-ink-3 lg:ms-auto lg:pb-2">Use the arrows to reorder. Order sets how vendors and candidates see the list.</p></>}>
+        <p className="text-[12px] text-ink-3 lg:ms-auto lg:pb-2">Use the arrows to reorder. Order sets how Academies and candidates see the list.</p></>}>
       {all.length && !items.length ? <NoResults q={lf.q} filtered={!!lf.status} onClear={() => { lf.setQ(''); lf.setStatus(''); }} />
         : <LevelTable kind="category" items={items} emptyTitle={`No categories in ${ind?.name ?? 'this industry'}`} emptyBody="Add the first category. Every category belongs to exactly one industry." onCreate={() => setCreate(true)} />}
       {create && ind && <TaxForm kind="category" parentId={ind.id} onClose={() => setCreate(false)} />}
@@ -397,7 +397,7 @@ export function DomainsPage() {
   const items = all.filter(lf.match);
   return (
     <ListShell view="domains" title="Certification domains" actions={<Button leftIcon="plus" onClick={() => setCreate(true)}>Add certification domain</Button>}
-      intro={<div className="mb-4"><Alert tone="info" title="What is a certification domain?">A subject area or competency inside a category or subcategory — for example Identity & Access Management under Cloud Security. Vendors map products and question sections to domains. VCS does not issue certifications.</Alert></div>}
+      intro={<div className="mb-4"><Alert tone="info" title="What is a certification domain?">A subject area or competency inside a category or subcategory — for example Identity & Access Management under Cloud Security. Academies map products and question sections to domains. VCS does not issue certifications.</Alert></div>}
       toolbar={<><Field label="Industry" htmlFor="dom-ind" className="lg:w-60"><Select id="dom-ind" value={ind} onChange={setInd} options={[{ value: '', label: 'All industries' }, ...kidsOf(tax, null).map((i) => ({ value: i.id, label: i.name }))]} /></Field>
         <SearchField value={lf.q} onChange={lf.setQ} placeholder="Search domains" className="lg:max-w-xs lg:flex-1" /><StatusSelect id="dom-st" value={lf.status} onChange={lf.setStatus} /></>}>
       {all.length && !items.length ? <NoResults q={lf.q} filtered={!!lf.status} onClear={() => { lf.setQ(''); lf.setStatus(''); }} />
@@ -481,7 +481,7 @@ export function ExplorerPage() {
                   <div className="col-span-2"><dt className="text-[11px] uppercase tracking-wide text-ink-3">Description</dt><dd className="text-ink-2">{item.desc}</dd></div>
                   <div className="col-span-2"><dt className="text-[11px] uppercase tracking-wide text-ink-3">Last updated</dt><dd className="text-ink-2">{fmtD(item.updated)} by {item.updatedBy}</dd></div>
                 </dl>
-                {inactiveAncestor(list, item) && item.status === 'Active' && <div className="mt-3"><Alert tone="info" title="Hidden by an inactive parent">{inactiveAncestor(list, item)!.name} is inactive, so this item isn’t offered to vendors.</Alert></div>}
+                {inactiveAncestor(list, item) && item.status === 'Active' && <div className="mt-3"><Alert tone="info" title="Hidden by an inactive parent">{inactiveAncestor(list, item)!.name} is inactive, so this item isn’t offered to Academies.</Alert></div>}
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   {childOptions.length > 0 ? childOptions.map((k) => <Button key={k} size="sm" variant="outline" leftIcon="plus" className="col-span-2" onClick={() => setForm({ kind: k, parentId: item.id })}>Add {KIND_LABEL[k].toLowerCase()}</Button>)
                     : <p className="col-span-2 text-[12px] text-ink-3">Certification domains are the deepest level in use today. The model is parent-linked, so a further level can be introduced later.</p>}

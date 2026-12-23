@@ -1,4 +1,4 @@
-/* VCS · M7 · Vendor Dashboard (screen 2). Team figures are live from the workspace; exam/product/candidate figures belong to later milestones and are labelled sample data. */
+/* VCS · M7 · Academy Dashboard (screen 2). Team figures are live from the workspace; exam/product/candidate figures belong to later milestones and are labelled sample data. */
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Button, EmptyState, Skeleton, cx, focusRing } from '@/components/ui';

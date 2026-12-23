@@ -105,7 +105,7 @@ export function GeneralSettings() {
           {unsupported.length > 0 && <div className="md:col-span-2"><Alert tone="warning" title="Not every currency is supported by the payment provider">{`${unsupported.join(', ')} ${unsupported.length === 1 ? 'is' : 'are'} not supported by ${provider}. Customers will not be able to pay in ${unsupported.length === 1 ? 'it' : 'them'} until a provider that supports ${unsupported.length === 1 ? 'it' : 'them'} is configured.`}</Alert></div>}
         </Row></Section>
       </div>
-      <SaveFlow area="General settings" module="Settings" form={f} errors={Object.values(err).filter(Boolean).length} onTouched={() => setTouched(true)} critical="Currency changes affect checkout, reporting and vendor settlement. Existing transactions keep their original currency." />
+      <SaveFlow area="General settings" module="Settings" form={f} errors={Object.values(err).filter(Boolean).length} onTouched={() => setTouched(true)} critical="Currency changes affect checkout, reporting and Academy settlement. Existing transactions keep their original currency." />
     </PageState>
   );
 }
@@ -174,7 +174,7 @@ export function PaymentSettings() {
         </Row></Section>
         <Section title="Refund policy"><Row>
           <Field label="Refund request window (days)" htmlFor="ps-r" error={E('refundDays')} hint="Days after purchase a customer can request a refund."><TextInput id="ps-r" type="number" value={x.refundDays} invalid={!!E('refundDays')} onChange={(e) => f.set({ refundDays: e.target.value })} className="max-w-[160px]" /></Field>
-          <Field label="Processing fee on refunds" htmlFor="ps-fee"><Select id="ps-fee" value={x.feeOnRefund} onChange={(feeOnRefund) => f.set({ feeOnRefund })} options={[{ value: 'Platform', label: 'Absorbed by the platform' }, { value: 'Vendor', label: 'Deducted from vendor earnings' }]} /></Field>
+          <Field label="Processing fee on refunds" htmlFor="ps-fee"><Select id="ps-fee" value={x.feeOnRefund} onChange={(feeOnRefund) => f.set({ feeOnRefund })} options={[{ value: 'Platform', label: 'Absorbed by the platform' }, { value: 'Academy', label: 'Deducted from Academy earnings' }]} /></Field>
           <div className="md:col-span-2"><Toggle checked={x.partial} onChange={(partial) => f.set({ partial })} label="Allow partial refunds" description="Admins can refund part of a transaction, for example unused seats." /></div>
         </Row></Section>
         <Section title="Payment notifications"><div className="space-y-3">
@@ -219,8 +219,8 @@ export function PricingSettings() {
   const err = { trialDays: x.trial && !(Number(x.trialDays) >= 1 && Number(x.trialDays) <= 90) ? 'Between 1 and 90 days' : '' };
   const list = dataMode === 'empty' ? [] : plans;
   return (
-    <PageState section="set-pricing" title="Subscription & Pricing Settings" desc="Platform subscription plans for vendors and corporate customers.">
-      <div className="mb-4"><Alert tone="info" title="Platform plans are not exam product prices">These plans are what vendors and corporate customers pay to use the platform. Exam product prices are set by each vendor in their own catalogue and are not managed here.</Alert></div>
+    <PageState section="set-pricing" title="Subscription & Pricing Settings" desc="Platform subscription plans for Academies and corporate customers.">
+      <div className="mb-4"><Alert tone="info" title="Platform plans are not exam product prices">These plans are what Academies and corporate customers pay to use the platform. Exam product prices are set by each Academy in their own catalogue and are not managed here.</Alert></div>
       <div className="space-y-5">
         <Section title="Subscription plans" actions={<Button size="sm" leftIcon="plus" onClick={() => setEdit('new')}>Add plan</Button>}>
           {!list.length ? <EmptyState compact icon="tags" title="No plans yet" body="Add the first platform plan." /> : <>
@@ -236,7 +236,7 @@ export function PricingSettings() {
           <p className="mt-3 text-[12px] text-ink-3">Plan prices are in USD. Billing is not connected in this prototype.</p>
         </Section>
         <Section title="Free trial"><div className="space-y-3">
-          <Toggle checked={x.trial} onChange={(trial) => f.set({ trial })} label="Offer a free trial on paid vendor plans" />
+          <Toggle checked={x.trial} onChange={(trial) => f.set({ trial })} label="Offer a free trial on paid Academy plans" />
           {x.trial && <Field label="Trial length (days)" htmlFor="pp-t" error={touched && err.trialDays ? err.trialDays : undefined}><TextInput id="pp-t" type="number" value={x.trialDays} invalid={touched && !!err.trialDays} onChange={(e) => f.set({ trialDays: e.target.value })} className="max-w-[160px]" /></Field>}
         </div></Section>
         <Section title="Plan change and cancellation policies"><div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -256,7 +256,7 @@ export function PricingSettings() {
   );
 }
 function PlanDialog({ plan, onClose, onSave }: { plan?: Plan; onClose: () => void; onSave: (p: Plan, reason: string) => void }) {
-  const [p, setP] = useState({ name: plan?.name ?? '', desc: plan?.desc ?? '', audience: plan?.audience ?? 'Vendor', price: String(plan?.price ?? ''), cycle: plan?.cycle ?? 'Monthly', features: plan?.features.join('\n') ?? '', limits: plan?.limits ?? '', status: plan?.status ?? 'Draft', available: plan?.available ?? false });
+  const [p, setP] = useState({ name: plan?.name ?? '', desc: plan?.desc ?? '', audience: plan?.audience ?? 'Academy', price: String(plan?.price ?? ''), cycle: plan?.cycle ?? 'Monthly', features: plan?.features.join('\n') ?? '', limits: plan?.limits ?? '', status: plan?.status ?? 'Draft', available: plan?.available ?? false });
   const [reason, setReason] = useState('');
   const [touched, setTouched] = useState(false);
   const priceChanged = !!plan && Number(p.price) !== plan.price;
@@ -266,7 +266,7 @@ function PlanDialog({ plan, onClose, onSave }: { plan?: Plan; onClose: () => voi
     <Modal open onClose={onClose} size="lg" icon="tags" title={plan ? `Edit ${plan.name}` : 'Add subscription plan'} footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={() => { if (Object.values(err).some(Boolean)) { setTouched(true); return; } onSave({ id: plan?.id ?? `PL-${Date.now().toString().slice(-4)}`, subscribers: plan?.subscribers ?? 0, name: p.name.trim(), desc: p.desc.trim(), audience: p.audience as Plan['audience'], price: Number(p.price), cycle: p.cycle as Plan['cycle'], features: p.features.split('\n').map((s) => s.trim()).filter(Boolean), limits: p.limits.trim() || '—', status: p.status as Plan['status'], available: p.available }, reason.trim()); }}>Save plan</Button></>}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Plan name" htmlFor="pd-n" required error={E('name')}><TextInput id="pd-n" value={p.name} invalid={!!E('name')} onChange={(e) => setP({ ...p, name: e.target.value })} /></Field>
-        <Field label="For" htmlFor="pd-a"><Select id="pd-a" value={p.audience} onChange={(audience) => setP({ ...p, audience: audience as Plan['audience'] })} options={[{ value: 'Vendor', label: 'Vendors' }, { value: 'Corporate', label: 'Corporate customers' }]} /></Field>
+        <Field label="For" htmlFor="pd-a"><Select id="pd-a" value={p.audience} onChange={(audience) => setP({ ...p, audience: audience as Plan['audience'] })} options={[{ value: 'Academy', label: 'Academies' }, { value: 'Corporate', label: 'Corporate customers' }]} /></Field>
         <Field label="Description" htmlFor="pd-d" className="sm:col-span-2"><Textarea id="pd-d" rows={2} value={p.desc} onChange={(e) => setP({ ...p, desc: e.target.value })} /></Field>
         <Field label="Price (USD)" htmlFor="pd-p" required error={E('price')}><TextInput id="pd-p" type="number" value={p.price} invalid={!!E('price')} onChange={(e) => setP({ ...p, price: e.target.value })} /></Field>
         <Field label="Billing cycle" htmlFor="pd-c"><Select id="pd-c" value={p.cycle} onChange={(cycle) => setP({ ...p, cycle: cycle as Plan['cycle'] })} options={[{ value: 'Monthly', label: 'Monthly' }, { value: 'Annual', label: 'Annual' }]} /></Field>
@@ -284,14 +284,14 @@ function PlanDialog({ plan, onClose, onSave }: { plan?: Plan; onClose: () => voi
 /* ================= Screen 24 — notification settings ================= */
 const N_CATS: { k: string; label: string; desc: string; icon: IconName }[] = [
   { k: 'system', label: 'System alerts', desc: 'Outages, failed jobs and maintenance windows', icon: 'server' },
-  { k: 'verify', label: 'Vendor verification', desc: 'New applications, resubmissions and decisions', icon: 'shield-check' },
+  { k: 'verify', label: 'Academy verification', desc: 'New applications, resubmissions and decisions', icon: 'shield-check' },
   { k: 'payment', label: 'Payments', desc: 'Failed payments, refunds and chargebacks', icon: 'credit-card' },
   { k: 'payout', label: 'Payouts', desc: 'New requests, approvals, failures and completions', icon: 'banknote' },
   { k: 'security', label: 'Security', desc: 'Sign-in failures, lockouts and settings changes', icon: 'lock' },
 ];
 type Notify = Record<string, boolean | string>;
 const NOTIFY0: Notify = { 'system.email': true, 'system.app': true, 'verify.email': true, 'verify.app': true, 'payment.email': true, 'payment.app': true, 'payout.email': true, 'payout.app': true, 'security.email': true, 'security.app': true, digest: 'daily', quiet: false };
-const TEMPLATES = ['Payout approved (vendor)', 'Payout completed (vendor)', 'Refund decision (customer)', 'Verification decision (vendor)', 'Security alert (admin)', 'Payment failed (customer)'];
+const TEMPLATES = ['Payout approved (Academy)', 'Payout completed (Academy)', 'Refund decision (customer)', 'Verification decision (Academy)', 'Security alert (admin)', 'Payment failed (customer)'];
 export function NotificationSettings() {
   const spec: Spec<Notify> = Object.fromEntries([...N_CATS.flatMap((c) => [[`${c.k}.email`, { label: `${c.label} · email` }], [`${c.k}.app`, { label: `${c.label} · in-app` }]]), ['digest', { label: 'Email digest' }], ['quiet', { label: 'Quiet hours' }]]);
   const f = useSettingsForm<Notify>('notify', NOTIFY0, spec);

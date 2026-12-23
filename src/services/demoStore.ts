@@ -4,13 +4,15 @@
 
    Versioned (Milestone 6): the saved value is an envelope { schema, seedVersion, savedAt, data }.
    - schema 1 (the bare object saved before Milestone 6, key ...:v1) is migrated on first load;
+   - schema 2 data still uses the old Vendor names; it is rewritten to the Academy names whenever it is read;
    - a damaged or newer-schema value is kept aside as a backup and the prototype starts from the sample data;
    - data saved from another version of the seed files is kept, and the app offers a reset;
    - save failures (storage full or blocked) are reported once; the data stays in memory for this session. */
 import type { KeepStore } from '@/app/unified/embed';
+import { PRE_ACADEMY_SEED_VERSION, normalizeAcademyState } from '@/data/migrations/academyTerminology';
 import { SEED_VERSION } from '@/data/seed';
 
-export const STORE_SCHEMA = 2;
+export const STORE_SCHEMA = 3;
 const KEY = 'vcs-prototype:data:v2';
 const LEGACY_KEY = 'vcs-prototype:data:v1';
 const BACKUP_KEY = 'vcs-prototype:data:backup';
@@ -51,7 +53,7 @@ class DemoStore implements KeepStore {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private failed = false;
   /** Keys this tab changed or removed since its last write. Every other key is taken from what other tabs saved,
-      so two tabs (e.g. Platform Admin and a Vendor) never overwrite each other's changes. */
+      so two tabs (e.g. Platform Admin and an Academy) never overwrite each other's changes. */
   private dirty = new Set<string>();
   private removed = new Set<string>();
   constructor() {
@@ -62,7 +64,7 @@ class DemoStore implements KeepStore {
   /** The data currently saved in browser storage (by any tab), or null when there is none or it cannot be read. */
   private readSaved(raw = safeGet(KEY)): Record<string, unknown> | null {
     if (raw === null) return null;
-    try { const env: unknown = JSON.parse(raw, reviver); return isRecord(env) && isRecord(env.data) ? env.data : null; } catch { return null; }
+    try { const env: unknown = JSON.parse(raw, reviver); return isRecord(env) && isRecord(env.data) ? normalizeAcademyState(env.data, !(Number(env.schema) >= STORE_SCHEMA)).data : null; } catch { return null; }
   }
   /** Takes over what another tab saved, except keys this tab has changed and not written yet. Listeners are told. */
   private adopt(raw: string) {
@@ -92,8 +94,13 @@ class DemoStore implements KeepStore {
         reportIssue({ kind: 'newer-version', detail: 'Saved screen data comes from a newer version of the prototype and cannot be used by this one. The workspaces started from the sample data; the newer data was kept aside.' });
         return;
       }
-      this.fill(env.data);
-      if (env.seedVersion !== SEED_VERSION) reportIssue({ kind: 'seed-changed', detail: 'Saved screen data was created with a different version of the sample data. Some screens may not match until you reset the demo data.' });
+      const { data, changed } = normalizeAcademyState(env.data, env.schema < STORE_SCHEMA);
+      this.fill(data);
+      if (changed || env.schema < STORE_SCHEMA) {
+        this.writeNow();
+        reportIssue({ kind: 'migrated', detail: 'Saved screen data was updated to the Academy terminology. No records were removed.' });
+      }
+      if (env.seedVersion !== SEED_VERSION && env.seedVersion !== PRE_ACADEMY_SEED_VERSION) reportIssue({ kind: 'seed-changed', detail: 'Saved screen data was created with a different version of the sample data. Some screens may not match until you reset the demo data.' });
       return;
     }
     const legacy = safeGet(LEGACY_KEY);
@@ -101,7 +108,7 @@ class DemoStore implements KeepStore {
     try {
       const data: unknown = JSON.parse(legacy, reviver);
       if (!isRecord(data)) throw new Error('not an object');
-      this.fill(data);
+      this.fill(normalizeAcademyState(data).data);
       this.writeNow();
       safeRemove(LEGACY_KEY);
       reportIssue({ kind: 'migrated', detail: 'Saved screen data was upgraded to the current storage format.' });

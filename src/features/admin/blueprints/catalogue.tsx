@@ -6,7 +6,7 @@ import { AdminHeader, DL, IdText, Panel, useAdmin } from '@/features/admin/core/
 import { KpiTile } from '@/features/admin/operations/kit';
 import { PROVIDERS, providerById } from '@/data/domain/certifications';
 import type { BlueprintVersion, Certification, CertificationBlueprint } from '@/types/certifications';
-import { reviewProgress, vendorSelectableVersions } from '@/services/blueprints';
+import { reviewProgress, academySelectableVersions } from '@/services/blueprints';
 import { BpTabs, ProtoNote, StatusBadge, useBp, useBpNav } from './kit';
 
 const currentVersion = (bp?: CertificationBlueprint): BlueprintVersion | undefined =>
@@ -51,12 +51,12 @@ export function CataloguePage() {
     return true;
   }), [list, q, cat, prov, bpState, blueprints]);
   const versions = blueprints.flatMap((b) => b.versions);
-  const selectable = vendorSelectableVersions(blueprints);
+  const selectable = academySelectableVersions(blueprints);
   const cats = [...new Set(certs.map((c) => c.category))];
   return (
     <>
       <AdminHeader title="Certification Catalogue" meta={<Badge tone="warning">Demonstration data</Badge>}
-        description="Recognized professional and vendor certifications with their official examination blueprints — structure, parameters, domains and rules. Blueprints never contain exam questions; questions and question banks stay vendor-owned."
+        description="Recognized professional and vendor certifications with their official examination blueprints — structure, parameters, domains and rules. Blueprints never contain exam questions; questions and question banks stay Academy-owned."
         actions={<><Button variant="outline" leftIcon="sparkle" onClick={() => goBp('bp-discovery')}>Blueprint discovery</Button><Button leftIcon="plus" onClick={() => goBp('bp-discovery', 'new')}>Research a certification</Button></>} />
       <BpTabs value="bp-catalog" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -64,10 +64,10 @@ export function CataloguePage() {
         <KpiTile label="Blueprint versions" value={versions.length} icon="layers" tone="neutral" hint={`${blueprints.length} blueprints`} />
         <KpiTile label="Needs review" value={versions.filter((v) => v.status === 'Needs Review').length} icon="eye" tone="warning" hint="Human verification pending" onClick={() => setBpState('Needs Review')} />
         <KpiTile label="AI research completed" value={versions.filter((v) => v.status === 'AI Research Completed').length} icon="sparkle" tone="brand" hint="Awaiting approval for review" onClick={() => setBpState('AI Research Completed')} />
-        <KpiTile label="Published" value={selectable.length} icon="globe" tone="success" hint="Selectable by vendors" onClick={() => setBpState('Published')} />
+        <KpiTile label="Published" value={selectable.length} icon="globe" tone="success" hint="Selectable by Academies" onClick={() => setBpState('Published')} />
         <KpiTile label="Catalogue only" value={list.filter((c) => !c.blueprintId).length} icon="clock" tone="neutral" hint={`${jobs.filter((j) => j.status === 'Queued').length} research jobs queued`} onClick={() => setBpState('none')} />
       </div>
-      {selectable.length === 0 && <div className="mt-4"><Alert tone="info" title="No blueprint is published yet">Vendors can select only verified and published blueprints. PMP 2026 and CCNA are waiting for field-level human verification.</Alert></div>}
+      {selectable.length === 0 && <div className="mt-4"><Alert tone="info" title="No blueprint is published yet">Academies can select only verified and published blueprints. PMP 2026 and CCNA are waiting for field-level human verification.</Alert></div>}
       <Panel className="mt-5" pad={false} title="Certifications" actions={<span className="text-[12px] text-ink-3">{rows.length} of {list.length}</span>}>
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
           <SearchField value={q} onChange={setQ} placeholder="Search name, code or provider" className="w-full sm:w-72" />
@@ -80,7 +80,7 @@ export function CataloguePage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[920px] text-[13px]">
               <thead><tr className="border-b border-line bg-surface-2 text-start text-[12px] text-ink-3">
-                {['Certification', 'Code', 'Provider', 'Category', 'Current blueprint', 'Review', 'Vendor selectable'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{h}</th>)}
+                {['Certification', 'Code', 'Provider', 'Category', 'Current blueprint', 'Review', 'Academy selectable'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{h}</th>)}
               </tr></thead>
               <tbody className="divide-y divide-line">
                 {rows.map((c) => {
@@ -130,7 +130,7 @@ export function CertificationPage() {
                 <li key={v.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                   <div className="min-w-0 flex-1">
                     <button onClick={() => goBp('bp-catalog', 'version', { id: v.id })} className={cx('text-start text-[14px] font-semibold hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{v.label}</button>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-ink-3"><IdText>{v.id}</IdText><span>Effective {v.identity.effectiveFrom.state === 'known' ? String(v.identity.effectiveFrom.value) : 'not confirmed'}</span>{v.id === bp.publishedVersionId && <Badge tone="success">Published to vendors</Badge>}</div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-ink-3"><IdText>{v.id}</IdText><span>Effective {v.identity.effectiveFrom.state === 'known' ? String(v.identity.effectiveFrom.value) : 'not confirmed'}</span>{v.id === bp.publishedVersionId && <Badge tone="success">Published to Academies</Badge>}</div>
                   </div>
                   <ReviewBar v={v} />
                   <StatusBadge s={v.status} />

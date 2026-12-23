@@ -123,6 +123,9 @@ Browser storage keys:
 - `vcs-prototype:data:v1`: screen state saved by the workspaces (unchanged).
 - `vcs-prototype:meta:v1`: the reviewer session (persona, toolbar, journey; unchanged).
 
+Since the Academy terminology migration, collections and screen state use schema 3. Data saved with the former Vendor
+names is upgraded when read; see `docs/MILESTONE_2_TERMINOLOGY_MIGRATION.md`. Dataset keys keep their `vendor/…` names.
+
 ## 6. Reset demo data
 
 The toolbar's **Reset demo data** (confirmation dialog unchanged) now calls `resetDemoData()`:
@@ -153,7 +156,7 @@ Run `npm run validate:data`. It runs `src/data/validation/validateDemoData.ts` i
 | JSON | every manifest key has a file, no stray files, every file parses |
 | Original data | every collection equals the original TypeScript dataset in `src/data/legacy` |
 | Records | unique string ids in every record collection |
-| Relationships | 18 links: products → vendors and certifications; vendor members → organizations and users; questions → banks; exams → organizations; corporate members → departments; department managers → members; corporate orders and campaigns → products; campaigns → departments; payouts → finance vendors; transactions → finance products; exam profiles, candidate entitlements and order lines → products; admin memberships → organizations; persona entry points → people |
+| Relationships | 18 links: products → Academies and certifications; vendor members → organizations and users; questions → banks; exams → organizations; corporate members → departments; department managers → members; corporate orders and campaigns → products; campaigns → departments; payouts → finance vendors; transactions → finance products; exam profiles, candidate entitlements and order lines → products; admin memberships → organizations; persona entry points → people |
 | CRUD | create / getById / update / delete, duplicate and unknown ids, copies not live references; document get / set / reset |
 | Persistence | changes survive the next launch and are not overwritten; a missing collection is seeded without touching others |
 | Reset | every collection equals the seed afterwards |

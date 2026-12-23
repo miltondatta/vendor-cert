@@ -23,7 +23,7 @@ import { FinCtx, type FinCtxT, type Settings } from '@/features/admin/finance/ki
 import { FinanceHome, RefundsPage, TransactionPage, TransactionsPage } from '@/features/admin/finance/finance';
 import { CommissionHome, RulePage, RulesPage, SimulationPage } from '@/features/admin/finance/commission';
 import { AccountPage, AccountsPage, PayoutListPage, PayoutPage, PayoutsHome } from '@/features/admin/finance/payouts';
-import { CommissionReport, PayoutReport, ReportsHome, RevenueReport, VendorEarningsReport } from '@/features/admin/finance/reports';
+import { CommissionReport, PayoutReport, ReportsHome, RevenueReport, AcademyEarningsReport } from '@/features/admin/finance/reports';
 import { BlueprintModule, BlueprintProvider } from '@/features/admin/blueprints/BlueprintModule';
 import { AuditLogs, GeneralSettings, NotificationSettings, PaymentSettings, PricingSettings, SecuritySettings } from '@/features/admin/finance/settings';
 
@@ -32,7 +32,7 @@ const X = (section: string, view?: string, extra: Partial<Extract<AdminRoute, { 
 const txOf = (s: string) => TXNS.find((t) => t.status === s)?.id ?? TXNS[0].id;
 const TX_OK = TXNS.find((t) => t.status === 'Successful' && t.discount > 0 && t.tax > 0)?.id ?? txOf('Successful');
 const RF_OPEN = REFUNDS0.find((r) => r.status === 'Requested' || r.status === 'Under review');
-const F = 'M6 · Finance', C = 'M6 · Commission', P = 'M6 · Vendor payouts', R = 'M6 · Financial reports', S = 'M6 · Platform configuration';
+const F = 'M6 · Finance', C = 'M6 · Commission', P = 'M6 · Academy payouts', R = 'M6 · Financial reports', S = 'M6 · Platform configuration';
 const JUMP_M6: { g: string; label: string; r: AdminRoute }[] = [
   { g: F, label: 'F1 · Finance dashboard', r: X('fin-home') },
   { g: F, label: 'F2 · Transaction list', r: X('fin-tx', 'list') },
@@ -53,7 +53,7 @@ const JUMP_M6: { g: string; label: string; r: AdminRoute }[] = [
   { g: C, label: 'C8c · Scheduled rule', r: X('fin-commission', 'rule', { id: 'CR-006' }) },
   { g: C, label: 'C9 · Commission simulation', r: X('fin-commission', 'simulate') },
   { g: P, label: 'P10 · Payout dashboard', r: X('fin-payouts') },
-  { g: P, label: 'P11 · Vendor payout list', r: X('fin-payouts', 'list') },
+  { g: P, label: 'P11 · Academy payout list', r: X('fin-payouts', 'list') },
   { g: P, label: 'P12 · Payout details (pending)', r: X('fin-payouts', 'payout', { id: 'PO-2612-09' }) },
   { g: P, label: 'P12b · Approved payout', r: X('fin-payouts', 'payout', { id: 'PO-2612-03' }) },
   { g: P, label: 'P12c · Processing payout', r: X('fin-payouts', 'payout', { id: 'PO-2612-02' }) },
@@ -63,11 +63,11 @@ const JUMP_M6: { g: string; label: string; r: AdminRoute }[] = [
   { g: P, label: 'P12g · Reject with reason', r: X('fin-payouts', 'payout', { id: 'PO-2612-09', dialog: 'reject' }) },
   { g: P, label: 'P13 · Payout review dialog', r: X('fin-payouts', 'payout', { id: 'PO-2612-09', dialog: 'approve' }) },
   { g: P, label: 'P13b · Insufficient balance warning', r: X('fin-payouts', 'payout', { id: 'PO-2612-21', dialog: 'approve' }) },
-  { g: P, label: 'P14 · Vendor financial account', r: X('fin-payouts', 'account', { id: 'ORG-2001' }) },
-  { g: P, label: 'P14b · Vendor accounts overview', r: X('fin-payouts', 'accounts') },
+  { g: P, label: 'P14 · Academy financial account', r: X('fin-payouts', 'account', { id: 'ORG-2001' }) },
+  { g: P, label: 'P14b · Academy accounts overview', r: X('fin-payouts', 'accounts') },
   { g: R, label: 'R15 · Report center', r: X('fin-reports') },
   { g: R, label: 'R16 · Revenue report', r: X('fin-reports', 'revenue') },
-  { g: R, label: 'R17 · Vendor earnings report', r: X('fin-reports', 'vendors') },
+  { g: R, label: 'R17 · Academy earnings report', r: X('fin-reports', 'academies') },
   { g: R, label: 'R18 · Commission report', r: X('fin-reports', 'commission') },
   { g: R, label: 'R19 · Payout report', r: X('fin-reports', 'payouts') },
   { g: R, label: 'R20 · Report export preview', r: X('fin-reports', 'revenue', { dialog: 'preview' }) },
@@ -83,7 +83,7 @@ const JUMP_M6: { g: string; label: string; r: AdminRoute }[] = [
 ];
 const JUMP_PREV: { g: string; label: string; r: AdminRoute }[] = [
   { g: 'M5 · Platform Operations', label: 'V1 · Verification dashboard', r: X('verify', 'home') },
-  { g: 'M5 · Platform Operations', label: 'V2 · Vendor application list', r: X('verify', 'list') },
+  { g: 'M5 · Platform Operations', label: 'V2 · Academy application list', r: X('verify', 'list') },
   { g: 'M5 · Platform Operations', label: 'V3 · Application details', r: X('verify', 'app', { id: 'VAP-2026-0998' }) },
   { g: 'M5 · Platform Operations', label: 'T9 · Taxonomy dashboard', r: X('taxonomy', 'home') },
   { g: 'M5 · Platform Operations', label: 'T16 · Hierarchy explorer', r: X('taxonomy', 'explorer') },
@@ -117,7 +117,7 @@ const GROUPS = [B, F, C, P, R, S, 'M5 · Platform Operations', 'M4 · Platform A
 const NAV_M6: NavGroup[] = [
   NAV[0],
   { id: 'ops', label: 'Platform Operations', items: [
-    { id: 'verify', label: 'Vendor Verification', icon: 'clipboard', badge: 4 },
+    { id: 'verify', label: 'Academy Verification', icon: 'clipboard', badge: 4 },
     { id: 'taxonomy', label: 'Industry & Taxonomy', icon: 'tags' },
     { id: 'moderation', label: 'Content Moderation', icon: 'flag' },
   ] },
@@ -129,7 +129,7 @@ const NAV_M6: NavGroup[] = [
     { id: 'fin-home', label: 'Finance Dashboard', icon: 'chart' },
     { id: 'fin-tx', label: 'Transactions', icon: 'receipt' },
     { id: 'fin-commission', label: 'Commission Management', icon: 'percent' },
-    { id: 'fin-payouts', label: 'Vendor Payouts', icon: 'banknote', badge: 2 },
+    { id: 'fin-payouts', label: 'Academy Payouts', icon: 'banknote', badge: 2 },
     { id: 'fin-reports', label: 'Financial Reports', icon: 'file' },
   ] },
   { id: 'config', label: 'Platform Configuration', items: [
@@ -147,8 +147,8 @@ const NOTIFS_M6: Notif[] = [
   { id: 23, icon: 'percent', tone: 'text-info', title: 'CR-008 overlaps CR-007 for Engineering mock exams', time: 'Yesterday', unread: true },
   ...ADMIN_NOTIFS.slice(0, 2),
 ];
-const SECTION_LABEL: Record<string, string> = { 'bp-catalog': 'Certification Catalogue', 'bp-discovery': 'Blueprint Discovery', verify: 'Vendor Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Vendor Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
-const VIEW_LABEL: Record<string, string> = { new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Vendor accounts', revenue: 'Revenue report', vendors: 'Vendor earnings report', commission: 'Commission report', payouts: 'Payout report' };
+const SECTION_LABEL: Record<string, string> = { 'bp-catalog': 'Certification Catalogue', 'bp-discovery': 'Blueprint Discovery', verify: 'Academy Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
+const VIEW_LABEL: Record<string, string> = { new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Academy accounts', revenue: 'Revenue report', academies: 'Academy earnings report', commission: 'Commission report', payouts: 'Payout report' };
 const GROUP_OF = (s: string) => (s.startsWith('bp-') ? 'Certification Blueprints' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
 const keyOf = (r: AdminRoute) => JSON.stringify(r);
 let seq = 0;
@@ -229,7 +229,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
     if (x.name !== 'ext') return { title: '', crumbs: [] };
     const Sx = SECTION_LABEL[x.section] ?? x.section;
     const home = { label: Sx, onClick: () => go({ name: 'ext', section: x.section, view: 'home' }) };
-    const detail: Record<string, [string, string, string]> = { cert: ['Certification Catalogue', 'bp-catalog', 'home'], version: ['Certification Catalogue', 'bp-catalog', 'home'], job: ['Blueprint Discovery', 'bp-discovery', 'home'], app: ['Applications', 'verify', 'list'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Vendor accounts', 'fin-payouts', 'accounts'] };
+    const detail: Record<string, [string, string, string]> = { cert: ['Certification Catalogue', 'bp-catalog', 'home'], version: ['Certification Catalogue', 'bp-catalog', 'home'], job: ['Blueprint Discovery', 'bp-discovery', 'home'], app: ['Applications', 'verify', 'list'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Academy accounts', 'fin-payouts', 'accounts'] };
     const d = x.view ? detail[x.view] : undefined;
     const leaf = d ? x.id ?? x.view! : x.view && x.view !== 'home' ? VIEW_LABEL[x.view] : undefined;
     const mid = d && d[1] === x.section && d[0] !== Sx ? [{ label: d[0], onClick: () => go({ name: 'ext', section: d[1], view: d[2] }) }] : [];
@@ -254,7 +254,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
             <label className="flex items-center gap-1.5"><span className="hidden text-white/70 xl:inline">Data</span>
               <select aria-label="Simulated data state" value={dataMode} onChange={(e) => setDataMode(e.target.value as DataMode)} className={sel}><option value="ready">Sample data</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Error</option></select></label>
             {!embed && <label className="flex items-center gap-1.5"><span className="hidden text-white/70 xl:inline">Signed in as</span>
-              <select aria-label="Simulated access" value={denied ? 'vendor' : 'admin'} onChange={(e) => setDenied(e.target.value === 'vendor')} className={sel}><option value="admin">Platform Admin</option><option value="vendor">Vendor admin · no access</option></select></label>}
+              <select aria-label="Simulated access" value={denied ? 'academy' : 'admin'} onChange={(e) => setDenied(e.target.value === 'academy')} className={sel}><option value="admin">Platform Admin</option><option value="academy">Academy admin · no access</option></select></label>}
             {!embed && <button onClick={reset} className={cx('rounded-md px-2 py-1 text-white/80 hover:bg-white/10 hover:text-white cursor-pointer', focusRing)}>Reset</button>}
           </>); return embed ? (embed.tools ? createPortal(bar, embed.tools) : null) : <div className="bg-ink text-white"><div className="flex min-h-[34px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1 text-[12px] md:px-6">{bar}</div></div>; })()}
         <AdminShell title={head.title} crumbs={head.crumbs} nav={NAV_M6} notifs={NOTIFS_M6}>
@@ -275,7 +275,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
             {r.name === 'ext' && r.section === 'fin-tx' && (v === 'tx' ? <TransactionPage /> : v === 'refunds' ? <RefundsPage /> : <TransactionsPage />)}
             {r.name === 'ext' && r.section === 'fin-commission' && ({ rules: <RulesPage />, rule: <RulePage />, simulate: <SimulationPage /> }[v] ?? <CommissionHome />)}
             {r.name === 'ext' && r.section === 'fin-payouts' && ({ list: <PayoutListPage />, payout: <PayoutPage />, accounts: <AccountsPage />, account: <AccountPage /> }[v] ?? <PayoutsHome />)}
-            {r.name === 'ext' && r.section === 'fin-reports' && ({ revenue: <RevenueReport />, vendors: <VendorEarningsReport />, commission: <CommissionReport />, payouts: <PayoutReport /> }[v] ?? <ReportsHome />)}
+            {r.name === 'ext' && r.section === 'fin-reports' && ({ revenue: <RevenueReport />, academies: <AcademyEarningsReport />, commission: <CommissionReport />, payouts: <PayoutReport /> }[v] ?? <ReportsHome />)}
             {r.name === 'ext' && r.section === 'set-general' && <GeneralSettings />}
             {r.name === 'ext' && r.section === 'set-payment' && <PaymentSettings />}
             {r.name === 'ext' && r.section === 'set-pricing' && <PricingSettings />}

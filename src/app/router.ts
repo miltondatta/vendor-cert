@@ -3,6 +3,7 @@
    URLs and back, so browser back/forward, refresh and direct links work. No server routes exist. */
 import { useEffect, useState } from 'react';
 import type { WsId } from '@/data/domain/personas';
+import { normalizeAcademyData } from '@/data/migrations/academyTerminology';
 
 type R = Record<string, unknown>;
 /** [path pattern, route template]. ':x' segments fill route field x; remaining route fields travel in the query string. */
@@ -20,14 +21,14 @@ const page = (base: string, p: string, home?: string): Entry[] => [
 export const TABLES: Record<Exclude<WsId, 'public'> | 'market' | 'auth', Entry[]> = {
   market: [
     ['/marketplace', { name: 'home' }], ['/marketplace/industries', { name: 'industries' }], ['/marketplace/categories/:id', { name: 'category' }],
-    ['/marketplace/categories', { name: 'industries' }], ['/marketplace/search', { name: 'search' }], ['/marketplace/vendors/:id', { name: 'vendor' }],
-    ['/marketplace/vendors', { name: 'vendors' }], ['/marketplace/products/:id', { name: 'product' }], ['/marketplace/products', { name: 'search' }],
+    ['/marketplace/categories', { name: 'industries' }], ['/marketplace/search', { name: 'search' }], ['/marketplace/academies/:id', { name: 'academy' }],
+    ['/marketplace/academies', { name: 'academies' }], ['/marketplace/products/:id', { name: 'product' }], ['/marketplace/products', { name: 'search' }],
     ['/marketplace/cart', { name: 'cart' }], ['/marketplace/checkout/:status', { name: 'confirmation' }],
   ],
   auth: [
     ['/auth/sign-in', { name: 'login' }], ['/auth/sign-up', { name: 'signup' }],
-    ['/auth/candidate-registration', { name: 'register', intent: 'candidate' }], ['/auth/vendor-registration', { name: 'register', intent: 'vendor' }],
-    ['/auth/register', { name: 'register' }], ['/auth/vendor-application/status', { name: 'vendor-status' }], ['/auth/vendor-application', { name: 'vendor-apply' }],
+    ['/auth/candidate-registration', { name: 'register', intent: 'candidate' }], ['/auth/academy-registration', { name: 'register', intent: 'academy' }],
+    ['/auth/register', { name: 'register' }], ['/auth/academy-application/status', { name: 'academy-status' }], ['/auth/academy-application', { name: 'academy-apply' }],
     ['/auth/two-step', { name: 'mfa' }], ['/auth/workspaces', { name: 'orgs' }], ['/auth/preferences', { name: 'prefs' }], ['/auth/account-state', { name: 'state', kind: 'session-expired' }],
     ['/auth/profile-setup', { name: 'profile' }], ['/auth/:name', {}],
   ],
@@ -36,19 +37,19 @@ export const TABLES: Record<Exclude<WsId, 'public'> | 'market' | 'auth', Entry[]
     ['/admin/users/:id', { name: 'user' }], ['/admin/users', { name: 'users' }],
     ['/admin/organizations/new', { name: 'org-new' }], ['/admin/organizations/:id', { name: 'org' }], ['/admin/organizations', { name: 'orgs' }],
     ...ext('/admin/certifications/discovery', 'bp-discovery'), ...ext('/admin/certifications', 'bp-catalog'),
-    ...ext('/admin/vendors', 'verify'), ...ext('/admin/taxonomy', 'taxonomy'), ...ext('/admin/moderation', 'moderation'),
+    ...ext('/admin/academies', 'verify'), ...ext('/admin/taxonomy', 'taxonomy'), ...ext('/admin/moderation', 'moderation'),
     ...ext('/admin/finance/transactions', 'fin-tx'), ...ext('/admin/finance/commission', 'fin-commission'), ...ext('/admin/finance/payouts', 'fin-payouts'),
     ...ext('/admin/finance/reports', 'fin-reports'), ...ext('/admin/finance', 'fin-home'),
     ...ext('/admin/settings/payment', 'set-payment'), ...ext('/admin/settings/pricing', 'set-pricing'), ...ext('/admin/settings/notifications', 'set-notify'),
     ...ext('/admin/settings/security', 'set-security'), ...ext('/admin/settings/audit-log', 'set-audit'), ...ext('/admin/settings', 'set-general'),
   ],
-  vendor: [
-    ['/vendor/dashboard', { page: 'dashboard' }], ...page('/vendor/organization', 'org'), ...page('/vendor/team', 'team'), ...page('/vendor/roles', 'roles'),
-    ['/vendor/settings', { page: 'ws-settings' }], ['/vendor/account', { page: 'account' }], ['/vendor/notifications', { page: 'notify' }], ['/vendor/activity', { page: 'activity' }],
-    ...page('/vendor/questions', 'qm', 'home'), ...page('/vendor/examinations', 'em', 'home'),
-    ['/vendor/listings', { page: 'mk', view: 'listings' }], ['/vendor/storefront', { page: 'wl', view: 'sf-home' }],
-    ...page('/vendor/products', 'mk', 'home'), ...page('/vendor/white-label', 'wl', 'wl-home'),
-    ...page('/vendor/finance', 'fin', 'home'), ...page('/vendor/analytics', 'an', 'sales'),
+  academy: [
+    ['/academy/dashboard', { page: 'dashboard' }], ...page('/academy/organization', 'org'), ...page('/academy/team', 'team'), ...page('/academy/roles', 'roles'),
+    ['/academy/settings', { page: 'ws-settings' }], ['/academy/account', { page: 'account' }], ['/academy/notifications', { page: 'notify' }], ['/academy/activity', { page: 'activity' }],
+    ...page('/academy/questions', 'qm', 'home'), ...page('/academy/examinations', 'em', 'home'),
+    ['/academy/listings', { page: 'mk', view: 'listings' }], ['/academy/storefront', { page: 'wl', view: 'sf-home' }],
+    ...page('/academy/products', 'mk', 'home'), ...page('/academy/white-label', 'wl', 'wl-home'),
+    ...page('/academy/finance', 'fin', 'home'), ...page('/academy/analytics', 'an', 'sales'),
   ],
   candidate: [
     ['/candidate/dashboard', { page: 'dashboard' }], ['/candidate/explore/search', { page: 'search' }], ['/candidate/explore/:id', { page: 'product' }],
@@ -65,7 +66,7 @@ export const TABLES: Record<Exclude<WsId, 'public'> | 'market' | 'auth', Entry[]
     ['/candidate/billing', { page: 'billing' }], ['/candidate/profile', { page: 'profile' }], ['/candidate/certification-goals', { page: 'cert-goals' }],
     ['/candidate/preferences', { page: 'preferences' }], ['/candidate/notifications', { page: 'notifications' }], ['/candidate/security', { page: 'security' }],
     ['/candidate/help', { page: 'help' }], ['/candidate/workspaces/:id/opened', { page: 'workspace-done' }], ['/candidate/workspaces/:id', { page: 'workspace' }],
-    ['/candidate/become-vendor', { page: 'become-vendor' }],
+    ['/candidate/register-academy', { page: 'become-academy' }],
   ],
   corporate: [
     ['/corporate/dashboard', { page: 'dashboard' }], ['/corporate/my-assignments', { page: 'my-assignments' }], ['/corporate/pending-verification', { page: 'pending' }],
@@ -86,7 +87,20 @@ export const TABLES: Record<Exclude<WsId, 'public'> | 'market' | 'auth', Entry[]
 
 /** Route names each host can render (anything else is a Not Found). */
 const KNOWN: Record<string, string[]> = {
-  auth: ['signup', 'register', 'login', 'vendor-apply', 'vendor-status', 'onboarded', 'verify', 'forgot', 'reset', 'mfa', 'redirect', 'profile', 'orgs', 'invite', 'prefs', 'state', 'handoff'],
+  auth: ['signup', 'register', 'login', 'academy-apply', 'academy-status', 'onboarded', 'verify', 'forgot', 'reset', 'mfa', 'redirect', 'profile', 'orgs', 'invite', 'prefs', 'state', 'handoff'],
+};
+
+/* ---------------- old links (before the Academy terminology) ---------------- */
+/** Old path prefix → current one. Bookmarks and shared links keep working; App.tsx shows the current address. */
+const OLD_PATHS: [string, string][] = [
+  ['/vendor', '/academy'], ['/admin/vendors', '/admin/academies'], ['/admin/finance/reports/vendors', '/admin/finance/reports/academies'],
+  ['/marketplace/vendors', '/marketplace/academies'], ['/candidate/become-vendor', '/candidate/register-academy'],
+  ['/auth/vendor-registration', '/auth/academy-registration'], ['/auth/vendor-application', '/auth/academy-application'],
+  ['/auth/vendor-apply', '/auth/academy-apply'], ['/auth/vendor-status', '/auth/academy-status'],
+];
+const currentPath = (path: string) => {
+  const hit = OLD_PATHS.find(([old]) => path === old || path.startsWith(`${old}/`));
+  return hit ? hit[1] + path.slice(hit[0].length) : path;
 };
 
 /* ---------------- value encoding ---------------- */
@@ -105,20 +119,31 @@ function match(pattern: string, path: string): Record<string, string> | null {
   return out;
 }
 
+/** Query values as route fields, with the current names. */
+const queryRoute = (search: string): R => { const r: R = {}; new URLSearchParams(search).forEach((v, k) => { r[k] = dec(v); }); return normalizeAcademyData(r, false); };
+/** The current address for an old link, or null when the address is already current. */
+export function currentUrl(pathname: string, search: string): string | null {
+  if (!/vendor/i.test(pathname + search)) return null;
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(queryRoute(search))) q.set(k, enc(v));
+  const url = currentPath(pathname) + (q.toString() ? `?${q}` : '');
+  return url === pathname + search ? null : url;
+}
+
 export type Loc = { ws: WsId; route: R } | { ws: 'landing' } | { ws: 'notfound'; path: string };
 
 export function decode(pathname: string, search: string): Loc {
-  const path = pathname.replace(/\/+$/, '') || '/';
+  const path = currentPath(pathname.replace(/\/+$/, '') || '/');
   if (path === '/' || path === '/index.html') return { ws: 'landing' };
-  const q = new URLSearchParams(search);
+  const q = queryRoute(search);
   const groups: [WsId, Entry[]][] = path.startsWith('/marketplace') ? [['public', TABLES.market]]
     : path === '/auth/corporate-registration' ? [['corporate', TABLES.corporate]]
     : path.startsWith('/auth') ? [['public', TABLES.auth]]
-    : (['admin', 'vendor', 'candidate', 'corporate'] as const).filter((w) => path.startsWith(`/${w}`)).map((w) => [w, TABLES[w]] as [WsId, Entry[]]);
+    : (['admin', 'academy', 'candidate', 'corporate'] as const).filter((w) => path.startsWith(`/${w}`)).map((w) => [w, TABLES[w]] as [WsId, Entry[]]);
   for (const [ws, table] of groups) for (const [pat, tpl] of table) {
     const m = match(pat, path); if (!m) continue;
     const route: R = { ...tpl, ...m };
-    q.forEach((v, k) => { if (k !== 'b') route[k] = dec(v); });
+    for (const [k, v] of Object.entries(q)) if (k !== 'b') route[k] = v;
     if (table === TABLES.auth && !KNOWN.auth.includes(String(route.name))) continue;
     return { ws, route };
   }

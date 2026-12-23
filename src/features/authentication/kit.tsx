@@ -4,17 +4,17 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Menu, Select, Toggle, cx, focusRing, controlBase, controlState, type MenuItem } from '@/components/ui';
 import { BrandMark, LANGS, type Lang } from '@/layouts/AppShell';
 import type { Route } from '@/features/marketplace/market/components';
-import { TIMEZONES, type Invitation, type Membership, type Persona, type VendorApp } from '@/data/domain/authentication';
+import { TIMEZONES, type Invitation, type Membership, type Persona, type AcademyApp } from '@/data/domain/authentication';
 
 /* ---------------- routing & context ---------------- */
 export type StateKind = 'session-expired' | 'unauthorized' | 'suspended' | 'deactivated' | 'verification-required' | 'invite-expired' | 'offline' | 'unavailable' | 'profile-incomplete' | 'org-denied';
 export type AuthRoute =
   | { name: 'signup' } | { name: 'register'; intent?: Intent } | { name: 'login' }
-  | { name: 'vendor-apply'; step?: number } | { name: 'vendor-status'; sim?: 'pending' | 'approved' } | { name: 'onboarded' } | { name: 'verify' } | { name: 'forgot' } | { name: 'reset' }
+  | { name: 'academy-apply'; step?: number } | { name: 'academy-status'; sim?: 'pending' | 'approved' } | { name: 'onboarded' } | { name: 'verify' } | { name: 'forgot' } | { name: 'reset' }
   | { name: 'mfa'; mode: 'setup' | 'challenge' } | { name: 'redirect' } | { name: 'profile' } | { name: 'orgs' }
   | { name: 'invite' } | { name: 'prefs'; tab?: string } | { name: 'state'; kind: StateKind } | { name: 'handoff' };
 export type AnyRoute = Route | AuthRoute;
-export type Intent = 'candidate' | 'vendor';
+export type Intent = 'candidate' | 'academy';
 export type Workspace = { kind: 'personal' } | { kind: 'org'; m: Membership } | { kind: 'admin' };
 export type Toaster = (t: { tone: 'success' | 'warning' | 'error' | 'info'; title: string; body?: string }) => void;
 
@@ -24,7 +24,7 @@ export type AuthCtxT = {
   session: { name: string; email: string } | null; signOut: () => void;
   /** Called once the identity provider reports success. Starts the server-driven, role-aware redirect. */
   completeSignIn: (opts?: { newAccount?: boolean }) => void;
-  returnTo: { r: AnyRoute; reason: 'checkout' | 'signin' | 'invite' | 'vendor' } | null; setReturnTo: (v: AuthCtxT['returnTo']) => void;
+  returnTo: { r: AnyRoute; reason: 'checkout' | 'signin' | 'invite' | 'academy' } | null; setReturnTo: (v: AuthCtxT['returnTo']) => void;
   pendingEmail: string; setPendingEmail: (e: string) => void;
   pendingName: string; setPendingName: (n: string) => void;
   profileDone: boolean; setProfileDone: (v: boolean) => void;
@@ -36,7 +36,7 @@ export type AuthCtxT = {
   verifyMethod: 'link' | 'code'; setVerifyMethod: (v: 'link' | 'code') => void;
   /** Which sign-up journey the visitor chose. Not an account type — the identity stays global. */
   intent: Intent | null; setIntent: (i: Intent | null) => void;
-  vendorApp: VendorApp; setVendorApp: (a: VendorApp) => void;
+  academyApp: AcademyApp; setAcademyApp: (a: AcademyApp) => void;
 };
 export const AuthCtx = createContext<AuthCtxT>(null as unknown as AuthCtxT);
 export const useAuth = () => useContext(AuthCtx);
@@ -105,9 +105,9 @@ export function AuthLayout({ children, aside = true, wide }: { children: ReactNo
           <button onClick={() => go({ name: 'home' })} className={cx('relative w-fit rounded-control', focusRing)} aria-label="Back to the VCS marketplace"><BrandMark sub="Certification Preparation Marketplace" /></button>
           <div className="relative">
             <h2 className="max-w-md text-[30px] font-semibold leading-[38px] tracking-tight">One account for every certification journey.</h2>
-            <p className="mt-3 max-w-md text-[15px] leading-6 text-nav-muted">Practise as a candidate today. Join vendor or corporate teams by invitation whenever you need to — no second account required.</p>
+            <p className="mt-3 max-w-md text-[15px] leading-6 text-nav-muted">Practise as a candidate today. Join Academy or corporate teams by invitation whenever you need to — no second account required.</p>
             <ul className="mt-8 space-y-4">
-              {([['user', 'One global identity', 'The same sign-in works across the marketplace and every portal.'], ['building', 'Many organizations', 'Belong to several vendor and corporate teams, each with its own role.'], ['shield', 'Protected by design', 'Optional two-step verification, session controls and private recovery.']] as [IconName, string, string][]).map(([ic, h, b]) => (
+              {([['user', 'One global identity', 'The same sign-in works across the marketplace and every portal.'], ['building', 'Many organizations', 'Belong to several Academy and corporate teams, each with its own role.'], ['shield', 'Protected by design', 'Optional two-step verification, session controls and private recovery.']] as [IconName, string, string][]).map(([ic, h, b]) => (
                 <li key={h} className="flex gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-white/10"><Icon name={ic} size={18} /></span><div><p className="text-[14px] font-semibold">{h}</p><p className="text-[13px] text-nav-muted">{b}</p></div></li>
               ))}
             </ul>
@@ -269,7 +269,7 @@ export function InvitationCard({ inv, busy, onAccept, onDecline }: { inv: Invita
       <div className="flex items-start gap-3">
         <OrgLogo initials={inv.initials} tone={inv.tone} size={40} />
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-semibold">{inv.org} <span className="text-[13px] font-normal text-ink-3">· {inv.kind === 'vendor' ? 'Vendor organization' : 'Corporate organization'}</span></p>
+          <p className="text-[15px] font-semibold">{inv.org} <span className="text-[13px] font-normal text-ink-3">· {inv.kind === 'academy' ? 'Academy' : 'Corporate organization'}</span></p>
           <p className="mt-0.5 text-[13px] text-ink-2"><b className="font-medium">{inv.inviter}</b> invited you as <b className="font-medium">{inv.role}</b></p>
           <p className="mt-1 flex items-center gap-1 text-[12px] text-ink-3"><Icon name="clock" size={12} />Expires {inv.expires}</p>
         </div>
@@ -288,7 +288,7 @@ export function WorkspaceSwitcher() {
   const { workspace, memberships, go } = useAuth();
   const items: MenuItem[] = [
     { label: 'Personal · Candidate', icon: 'user', checked: workspace?.kind === 'personal', onSelect: () => go({ name: 'orgs' }) },
-    ...memberships.filter((m) => m.status === 'Active').map((m) => ({ label: m.org, icon: (m.kind === 'vendor' ? 'store' : 'building') as IconName, checked: workspace?.kind === 'org' && workspace.m.id === m.id, onSelect: () => go({ name: 'orgs' }) })),
+    ...memberships.filter((m) => m.status === 'Active').map((m) => ({ label: m.org, icon: (m.kind === 'academy' ? 'store' : 'building') as IconName, checked: workspace?.kind === 'org' && workspace.m.id === m.id, onSelect: () => go({ name: 'orgs' }) })),
     { label: '', divider: true },
     { label: 'All workspaces & invitations', icon: 'layers', onSelect: () => go({ name: 'orgs' }) },
   ];
@@ -397,4 +397,4 @@ export function JourneySteps({ steps, current, label }: { steps: string[]; curre
   );
 }
 export const CANDIDATE_JOURNEY = ['Account', 'Verify email', 'Profile', 'Done'];
-export const VENDOR_JOURNEY = ['Your account', 'Organization', 'Verification', 'Review', 'Approval'];
+export const ACADEMY_JOURNEY = ['Your account', 'Organization', 'Verification', 'Review', 'Approval'];

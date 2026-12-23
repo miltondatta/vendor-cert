@@ -1,5 +1,5 @@
 /* VCS · M4 · Organization Management — list, details (5 tabs), create wizard, edit, approve/reject/suspend/reactivate dialogs, member actions.
-   Organizations are Vendor or Corporate only (candidates are users). Membership changes never touch a member's global account. */
+   Organizations are Academy or Corporate only (candidates are users). Membership changes never touch a member's global account. */
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Menu, Modal, Pagination, SearchField, Select, Stepper, TextInput, Textarea, cx, focusRing, type MenuItem } from '@/components/ui';
@@ -23,22 +23,22 @@ export function OrgActionDialog({ kind, org, onClose }: { kind: Exclude<OrgDialo
     toast({ tone: 'success', title: `${org.name} ${verb}`, body: 'Prototype — no real organization or email changed.' });
     onClose();
   };
-  const vendor = org.type === 'Vendor';
+  const academy = org.type === 'Academy';
   if (kind === 'approve') return <ConfirmDialog open onClose={onClose} title={`Approve ${org.name}?`} icon="badge-check" tone="success" confirmLabel="Approve organization" reason="optional" reasonLabel="Approval note"
-    body={<>{vendor ? <>Vendor application <span className="font-mono">{org.verification.ref}</span> has been reviewed.</> : 'This corporate organization has been reviewed.'} Approving makes it <b className="font-semibold text-ink">Active</b>.</>}
-    consequences={[vendor ? 'The owner can open the vendor workspace and invite their team — the same “approved” step candidates see in vendor onboarding.' : 'The learning manager can invite employees and assign practice exams.', 'The owner is notified by email and in VCS.', 'Product publishing still follows content review (later milestone).']}
-    onConfirm={(r) => set('Active', 'approved', r, vendor ? 'Verified' : org.verification.status)} />;
+    body={<>{academy ? <>Academy application <span className="font-mono">{org.verification.ref}</span> has been reviewed.</> : 'This corporate organization has been reviewed.'} Approving makes it <b className="font-semibold text-ink">Active</b>.</>}
+    consequences={[academy ? 'The owner can open the Academy workspace and invite their team — the same “approved” step candidates see in Academy onboarding.' : 'The learning manager can invite employees and assign practice exams.', 'The owner is notified by email and in VCS.', 'Product publishing still follows content review (later milestone).']}
+    onConfirm={(r) => set('Active', 'approved', r, academy ? 'Verified' : org.verification.status)} />;
   if (kind === 'reject') return <ConfirmDialog open onClose={onClose} title={`Reject ${org.name}?`} icon="x-circle" tone="error" destructive confirmLabel="Reject application" reason="required" reasonLabel="Reason shared with the applicant" reasonHint="Shown to the applicant in their status page and email. Keep it factual."
     body={<>The application will be closed as <b className="font-semibold text-ink">Rejected</b>.</>}
-    consequences={['No organization workspace is created; vendor permissions are never granted.', `The applicant’s personal VCS account stays active — they can still use VCS as a candidate.`, 'They can submit a new application after addressing the reason.']}
+    consequences={['No organization workspace is created; Academy permissions are never granted.', `The applicant’s personal VCS account stays active — they can still use VCS as a candidate.`, 'They can submit a new application after addressing the reason.']}
     onConfirm={(r) => set('Rejected', 'rejected', r, 'Rejected')} />;
   if (kind === 'suspend') return <ConfirmDialog open onClose={onClose} title={`Suspend ${org.name}?`} icon="lock" tone="error" destructive confirmLabel="Suspend organization" reason="required" reasonLabel="Reason for suspension"
     body={<>All {members.length} members lose access to this organization’s workspace until it’s reactivated.</>}
-    consequences={['Members’ global VCS accounts are not suspended — they can still sign in and use their other organizations and candidate workspace.', vendor ? 'Published products are hidden from the marketplace; existing candidate purchases stay available.' : 'Exam assignments are paused; results already recorded are kept.', 'All data and history are kept.']}
+    consequences={['Members’ global VCS accounts are not suspended — they can still sign in and use their other organizations and candidate workspace.', academy ? 'Published products are hidden from the marketplace; existing candidate purchases stay available.' : 'Exam assignments are paused; results already recorded are kept.', 'All data and history are kept.']}
     onConfirm={(r) => set('Suspended', 'suspended', r)} />;
   return <ConfirmDialog open onClose={onClose} title={`Reactivate ${org.name}?`} icon="refresh" tone="success" confirmLabel="Reactivate organization" reason="required" reasonLabel="Reason for reactivation"
     body={<>The organization returns to <b className="font-semibold text-ink">Active</b>.</>}
-    consequences={['Members with an Active membership regain workspace access immediately.', 'Individually suspended memberships stay suspended.', vendor ? 'Previously published products become visible again.' : 'Paused assignments resume.']}
+    consequences={['Members with an Active membership regain workspace access immediately.', 'Individually suspended memberships stay suspended.', academy ? 'Previously published products become visible again.' : 'Paused assignments resume.']}
     onConfirm={(r) => set('Active', 'reactivated', r)} />;
 }
 
@@ -86,14 +86,14 @@ export function OrgsPage({ filter }: { filter?: Partial<OrgFilters> }) {
   const contact = (o: Org) => userById(users, o.contactId);
   return (
     <>
-      <AdminHeader title="Organization Management" description="Vendor and corporate organizations on VCS. Candidates are individual users and are managed in User Management."
+      <AdminHeader title="Organization Management" description="Academy and corporate organizations on VCS. Candidates are individual users and are managed in User Management."
         actions={<><Button variant="outline" leftIcon="download" onClick={() => toast({ tone: 'success', title: 'Export started', body: `${rows.length} organizations · prototype, no file is created.` })}>Export</Button><Button leftIcon="plus" onClick={() => go({ name: 'org-new' })}>Create organization</Button></>} />
       <StatStrip loading={loading} items={[
         { label: 'Total organizations', value: all.length, icon: 'building', onClick: () => setF(EMPTY_OF), active: !filterCount && !f.q },
         { label: 'Active', value: count((o) => o.status === 'Active'), icon: 'check-circle', tone: 'bg-success-50 text-success-700', onClick: () => toggleStatus('Active'), active: f.status.join() === 'Active' && !f.type },
         { label: 'Pending', value: count((o) => o.status === 'Pending'), icon: 'clock', tone: 'bg-warning-50 text-warning-700', onClick: () => toggleStatus('Pending'), active: f.status.join() === 'Pending' && !f.type },
         { label: 'Suspended', value: count((o) => o.status === 'Suspended'), icon: 'lock', tone: 'bg-error-50 text-error-700', onClick: () => toggleStatus('Suspended'), active: f.status.join() === 'Suspended' },
-        { label: 'Vendor', value: count((o) => o.type === 'Vendor'), icon: 'store', onClick: () => setF({ ...f, type: f.type === 'Vendor' ? '' : 'Vendor' }), active: f.type === 'Vendor' },
+        { label: 'Academy', value: count((o) => o.type === 'Academy'), icon: 'store', onClick: () => setF({ ...f, type: f.type === 'Academy' ? '' : 'Academy' }), active: f.type === 'Academy' },
         { label: 'Corporate', value: count((o) => o.type === 'Corporate'), icon: 'briefcase', tone: 'bg-info-50 text-info-700', onClick: () => setF({ ...f, type: f.type === 'Corporate' ? '' : 'Corporate' }), active: f.type === 'Corporate' },
       ]} />
       <section className="mt-5 rounded-card border border-line bg-surface shadow-card">
@@ -105,7 +105,7 @@ export function OrgsPage({ filter }: { filter?: Partial<OrgFilters> }) {
         </div>
         {showFilters && (
           <div className="grid gap-3 border-b border-line bg-surface-2 p-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <Field label="Organization type" htmlFor="of-type"><Select id="of-type" value={f.type} onChange={(type) => setF({ ...f, type })} options={[{ value: '', label: 'All types' }, { value: 'Vendor', label: 'Vendor' }, { value: 'Corporate', label: 'Corporate' }]} /></Field>
+            <Field label="Organization type" htmlFor="of-type"><Select id="of-type" value={f.type} onChange={(type) => setF({ ...f, type })} options={[{ value: '', label: 'All types' }, { value: 'Academy', label: 'Academy' }, { value: 'Corporate', label: 'Corporate' }]} /></Field>
             <fieldset className="sm:col-span-2"><legend className="mb-1.5 text-[13px] font-medium">Status</legend><div className="flex flex-wrap gap-1.5">{STATUSES.map((s) => { const on = f.status.includes(s); return <button key={s} type="button" aria-pressed={on} onClick={() => setF({ ...f, status: on ? f.status.filter((x) => x !== s) : [...f.status, s] })} className={cx('inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[12px] font-medium cursor-pointer', focusRing, on ? 'border-brand bg-brand-50 text-brand-dark' : 'border-line bg-surface text-ink-2')}>{on && <Icon name="check" size={12} strokeWidth={2.5} />}{s}</button>; })}</div></fieldset>
             <Field label="Industry" htmlFor="of-ind"><Select id="of-ind" value={f.industry} onChange={(industry) => setF({ ...f, industry })} options={[{ value: '', label: 'All industries' }, ...Object.keys(INDUSTRIES).map((i) => ({ value: i, label: i }))]} /></Field>
             <Field label="Country" htmlFor="of-country"><Select id="of-country" value={f.country} onChange={(country) => setF({ ...f, country })} options={[{ value: '', label: 'All countries' }, ...[...new Set(orgs.map((o) => o.country))].sort().map((c) => ({ value: c, label: c }))]} /></Field>
@@ -116,7 +116,7 @@ export function OrgsPage({ filter }: { filter?: Partial<OrgFilters> }) {
         {sel.length > 0 && <div className="flex flex-wrap items-center gap-2 border-b border-brand-100 bg-brand-50 px-3 py-2"><p className="me-2 text-[13px] font-semibold text-brand-dark">{sel.length} selected</p><Button size="sm" variant="outline" leftIcon="download" onClick={() => toast({ tone: 'success', title: `Exporting ${sel.length} organizations`, body: 'Prototype — no file is created.' })}>Export selected</Button><span className="text-[12px] text-brand-dark/80">Status changes are made one organization at a time, with a reason.</span><Button size="sm" variant="ghost" className="ms-auto" onClick={() => setSel([])}>Clear</Button></div>}
         {dataMode === 'error' ? <LoadError what="organizations" onRetry={() => setRetry(retry + 1)} />
           : loading ? <TableSkeleton />
-          : !all.length ? <EmptyState icon="building" title="No organizations yet" body="Vendor organizations appear when an application is submitted; corporate organizations when they register or are created here." action={<Button leftIcon="plus" onClick={() => go({ name: 'org-new' })}>Create organization</Button>} />
+          : !all.length ? <EmptyState icon="building" title="No organizations yet" body="Academies appear when an application is submitted; corporate organizations when they register or are created here." action={<Button leftIcon="plus" onClick={() => go({ name: 'org-new' })}>Create organization</Button>} />
           : !rows.length ? <NoResults q={f.q} filtered={filterCount > 0} onClear={() => setF(filterCount ? { ...EMPTY_OF, q: f.q } : { ...f, q: '' })} />
           : <>
             <div className="relative hidden overflow-x-auto md:block">
@@ -170,13 +170,13 @@ export function OrgDetailPage({ id, tab = 'overview', dialog: d0 }: { id: string
   if (!o) return <EmptyState icon="building" title="Organization not found" action={<Button onClick={() => go({ name: 'orgs' })}>Back to organizations</Button>} />;
   const members = users.filter((u) => u.memberships.some((m) => m.orgId === id)).map((u) => ({ u, m: u.memberships.find((m) => m.orgId === id)! }));
   const c = userById(users, o.contactId);
-  const vendor = o.type === 'Vendor';
+  const academy = o.type === 'Academy';
   const setTab = (t: OrgTab) => go({ name: 'org', id, tab: t });
   const history = [
     ...activity.filter((a) => a.target?.kind === 'org' && a.target.id === id),
     ...members.map(({ u, m }, i) => ({ id: `om${i}`, at: `${m.joined}T11:00`, actor: fullName(u), text: `${m.status === 'Invited' ? 'was invited' : 'joined'} as ${m.role}`, kind: 'org' as const, target: { kind: 'user' as const, id: u.id } })),
-    ...(o.status === 'Active' && vendor ? [{ id: 'o-appr', at: `${o.registered}T15:00`, actor: 'Tomás Herrera', text: 'approved the organization', kind: 'admin' as const, status: 'Approved' }] : []),
-    ...(vendor ? [{ id: 'o-sub', at: `${o.registered}T10:30`, actor: c ? fullName(c) : 'Owner', text: 'submitted verification documents', kind: 'org' as const }] : []),
+    ...(o.status === 'Active' && academy ? [{ id: 'o-appr', at: `${o.registered}T15:00`, actor: 'Tomás Herrera', text: 'approved the organization', kind: 'admin' as const, status: 'Approved' }] : []),
+    ...(academy ? [{ id: 'o-sub', at: `${o.registered}T10:30`, actor: c ? fullName(c) : 'Owner', text: 'submitted verification documents', kind: 'org' as const }] : []),
     { id: 'o-new', at: `${o.registered}T10:00`, actor: c ? fullName(c) : 'Owner', text: `created ${o.name}`, kind: 'org' as const },
   ].sort((a, b) => (a.at < b.at ? 1 : -1));
   const statusActions = o.status === 'Pending' ? <><Button variant="outline" leftIcon="x-circle" onClick={() => setDialog('reject')}>Reject</Button><Button leftIcon="badge-check" onClick={() => setDialog('approve')}>Approve</Button></>
@@ -196,7 +196,7 @@ export function OrgDetailPage({ id, tab = 'overview', dialog: d0 }: { id: string
         title={<span className="flex items-center gap-3"><OrgLogo o={o} size={44} />{o.name}</span>} meta={<><OrgBadge s={o.status} /><TypeLabel t={`${o.type}`} /></>}
         description={<span className="flex flex-wrap items-center gap-x-3"><IdText>{o.id}</IdText><span>{o.industry} · {o.country}</span></span>}
         actions={<><Button variant="outline" leftIcon="edit" onClick={() => setDialog('edit')}>Edit</Button>{statusActions}</>} />
-      {o.status === 'Pending' && vendor && <div className="mb-4"><Alert tone="warning" title="Vendor application awaiting review" action={<Button size="sm" variant="outline" onClick={() => setTab('verification')}>Review verification</Button>}>Submitted {fmtD(o.registered)} · {o.verification.ref}. The applicant sees “Pending review” until you approve or reject. No vendor permissions are active.</Alert></div>}
+      {o.status === 'Pending' && academy && <div className="mb-4"><Alert tone="warning" title="Academy application awaiting review" action={<Button size="sm" variant="outline" onClick={() => setTab('verification')}>Review verification</Button>}>Submitted {fmtD(o.registered)} · {o.verification.ref}. The applicant sees “Pending review” until you approve or reject. No Academy permissions are active.</Alert></div>}
       {o.status === 'Suspended' && <div className="mb-4"><Alert tone="error" title="Organization suspended">Members can’t open this workspace. Their global accounts and other memberships are unaffected.</Alert></div>}
       <TabStrip label="Organization details" value={tab} onChange={setTab} tabs={[{ value: 'overview', label: 'Overview', icon: 'building' }, { value: 'members', label: 'Members', icon: 'users', count: members.length }, { value: 'verification', label: 'Verification', icon: 'badge-check' }, { value: 'activity', label: 'Activity', icon: 'clock' }, { value: 'notes', label: 'Administrative notes', icon: 'message', count: (orgNotes[id] ?? []).length }]} />
       <div className="mt-5">
@@ -234,16 +234,16 @@ export function OrgDetailPage({ id, tab = 'overview', dialog: d0 }: { id: string
           {tab === 'verification' && (
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
               <div className="space-y-5">
-                <Panel title={vendor ? 'Vendor verification' : 'Business verification'} actions={<Badge tone={({ Verified: 'success', 'In review': 'warning', Rejected: 'error', 'Not submitted': 'neutral', 'Not required': 'neutral' } as const)[o.verification.status]} dot>{o.verification.status}</Badge>}>
+                <Panel title={academy ? 'Academy verification' : 'Business verification'} actions={<Badge tone={({ Verified: 'success', 'In review': 'warning', Rejected: 'error', 'Not submitted': 'neutral', 'Not required': 'neutral' } as const)[o.verification.status]} dot>{o.verification.status}</Badge>}>
                   {o.verification.status === 'Not required' ? <p className="text-[14px] text-ink-2">Corporate organizations don’t publish content, so document verification isn’t required. Business details below were provided at registration.</p> : <>
                     <h3 className="text-[13px] font-semibold uppercase tracking-wide text-ink-3">Submitted documents</h3>
                     <ul className="mt-2 space-y-2">{o.verification.docs.map((d) => <li key={d.name} className="flex items-center gap-3 rounded-control border border-line p-3"><span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand-50 text-brand-dark"><Icon name="file" size={18} /></span><div className="min-w-0 flex-1"><p className="truncate text-[14px] font-medium">{d.name}</p><p className="text-[12px] text-ink-3">{d.size} · uploaded {fmtD(d.uploaded)}</p></div><Button size="sm" variant="ghost" leftIcon="eye" onClick={() => toast({ tone: 'info', title: 'Document preview', body: 'Opens in a secure viewer (prototype — sample file).' })}>View</Button></li>)}</ul>
                   </>}
                   <h3 className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-ink-3">Submitted information</h3>
                   <div className="mt-2"><DL rows={[['Legal name', o.legal], ['Registration number', o.regNo], ['Country of registration', o.country], ['Website', o.website], ['Industry · category', `${o.industry} · ${o.category}`], ['Application reference', o.verification.ref ?? '—']]} /></div>
-                  {vendor && <ul className="mt-5 space-y-1.5">{['Authorized to register the organization', 'Owns or is licensed to publish all content', 'Will not publish real or leaked exam questions', 'Accepted Vendor Terms and Content Policy'].map((x) => <li key={x} className="flex gap-2 text-[13px] text-ink-2"><Icon name="check-circle" size={15} className="mt-0.5 text-success" />{x}</li>)}</ul>}
+                  {academy && <ul className="mt-5 space-y-1.5">{['Authorized to register the organization', 'Owns or is licensed to publish all content', 'Will not publish real or leaked exam questions', 'Accepted Academy Terms and Content Policy'].map((x) => <li key={x} className="flex gap-2 text-[13px] text-ink-2"><Icon name="check-circle" size={15} className="mt-0.5 text-success" />{x}</li>)}</ul>}
                 </Panel>
-                {o.status === 'Pending' && <div className="flex flex-col gap-2 rounded-card border border-warning/40 bg-warning-50 p-4 sm:flex-row sm:items-center"><p className="flex-1 text-[14px] text-warning-700">Decision needed. Approval creates vendor access; rejection keeps the applicant’s personal account.</p><div className="flex gap-2"><Button variant="outline" onClick={() => setDialog('reject')}>Reject</Button><Button onClick={() => setDialog('approve')}>Approve</Button></div></div>}
+                {o.status === 'Pending' && <div className="flex flex-col gap-2 rounded-card border border-warning/40 bg-warning-50 p-4 sm:flex-row sm:items-center"><p className="flex-1 text-[14px] text-warning-700">Decision needed. Approval creates Academy access; rejection keeps the applicant’s personal account.</p><div className="flex gap-2"><Button variant="outline" onClick={() => setDialog('reject')}>Reject</Button><Button onClick={() => setDialog('approve')}>Approve</Button></div></div>}
               </div>
               <div className="space-y-5">
                 <Panel title="Reviewer notes">{(orgNotes[id] ?? []).length ? <p className="text-[14px] text-ink-2">{orgNotes[id][orgNotes[id].length - 1].text}</p> : <p className="text-[13px] text-ink-3">No reviewer notes yet.</p>}<Button variant="link" size="sm" className="mt-2 !px-0" onClick={() => setTab('notes')}>All notes</Button></Panel>
@@ -301,13 +301,13 @@ export function CreateOrgPage({ step: s0 = 0 }: { step?: number }) {
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState(s0 > 0
-    ? { type: 'Vendor' as OrgType | null, name: 'Northstar Nursing Institute', legal: 'Northstar Nursing Institute Ltd', regNo: 'GH-CS-882041', website: 'northstar-nursing.example', industry: 'Healthcare', category: 'Nursing', country: 'Ghana', address: '14 Independence Ave, Accra', cName: 'Kwame Asante', cEmail: 'kwame.asante@example.com', cPhone: '+233 30 555 0188' }
+    ? { type: 'Academy' as OrgType | null, name: 'Northstar Nursing Institute', legal: 'Northstar Nursing Institute Ltd', regNo: 'GH-CS-882041', website: 'northstar-nursing.example', industry: 'Healthcare', category: 'Nursing', country: 'Ghana', address: '14 Independence Ave, Accra', cName: 'Kwame Asante', cEmail: 'kwame.asante@example.com', cPhone: '+233 30 555 0188' }
     : { type: null as OrgType | null, name: '', legal: '', regNo: '', website: '', industry: '', category: '', country: '', address: '', cName: '', cEmail: '', cPhone: '' });
   const existing = users.find((u) => u.email.toLowerCase() === f.cEmail.trim().toLowerCase());
   const dupName = orgs.find((o) => o.name.toLowerCase() === f.name.trim().toLowerCase());
   const errs = [
     { type: !f.type ? 'Choose an organization type' : '' },
-    { name: f.name.trim().length < 2 ? 'Enter the organization name' : dupName ? 'An organization with this name already exists' : '', legal: f.legal.trim().length < 2 ? 'Enter the legal / business name' : '', regNo: f.type === 'Vendor' && f.regNo.trim().length < 3 ? 'Required for vendor organizations' : '', website: f.website && !URL_RE.test(f.website) ? 'Enter a valid website' : '', industry: !f.industry ? 'Choose an industry' : '', country: !f.country ? 'Choose a country' : '' },
+    { name: f.name.trim().length < 2 ? 'Enter the organization name' : dupName ? 'An organization with this name already exists' : '', legal: f.legal.trim().length < 2 ? 'Enter the legal / business name' : '', regNo: f.type === 'Academy' && f.regNo.trim().length < 3 ? 'Required for Academies' : '', website: f.website && !URL_RE.test(f.website) ? 'Enter a valid website' : '', industry: !f.industry ? 'Choose an industry' : '', country: !f.country ? 'Choose a country' : '' },
     { cName: !existing && f.cName.trim().length < 2 ? 'Enter the contact’s name' : '', cEmail: !EMAIL_RE.test(f.cEmail) ? 'Enter a valid email address' : '', cPhone: f.cPhone && !/^\+?[\d\s()-]{7,}$/.test(f.cPhone) ? 'Enter a valid phone number' : '' },
     {},
   ] as Record<string, string>[];
@@ -318,9 +318,9 @@ export function CreateOrgPage({ step: s0 = 0 }: { step?: number }) {
     setBusy(true); await new Promise((r) => setTimeout(r, 1000)); setBusy(false);
     const id = `ORG-${2100 + orgs.length}`;
     let contactId = existing?.id;
-    if (!existing) { contactId = `USR-${10300 + users.length}`; const [first, ...rest] = f.cName.trim().split(' '); setUsers((us) => [{ id: contactId!, first, last: rest.join(' ') || '—', email: f.cEmail.trim(), phone: f.cPhone, country: f.country, type: f.type === 'Vendor' ? 'Vendor Member' : 'Corporate Member', status: 'Pending', verified: false, registered: TODAY, lastLogin: null, mfa: false, locked: false, memberships: [{ orgId: id, role: ROLES[f.type!][0], status: 'Invited', joined: TODAY }] }, ...us]); }
+    if (!existing) { contactId = `USR-${10300 + users.length}`; const [first, ...rest] = f.cName.trim().split(' '); setUsers((us) => [{ id: contactId!, first, last: rest.join(' ') || '—', email: f.cEmail.trim(), phone: f.cPhone, country: f.country, type: f.type === 'Academy' ? 'Academy Member' : 'Corporate Member', status: 'Pending', verified: false, registered: TODAY, lastLogin: null, mfa: false, locked: false, memberships: [{ orgId: id, role: ROLES[f.type!][0], status: 'Invited', joined: TODAY }] }, ...us]); }
     else setUsers((us) => us.map((u) => (u.id === existing.id ? { ...u, memberships: [...u.memberships, { orgId: id, role: ROLES[f.type!][0], status: 'Invited', joined: TODAY }] } : u)));
-    setOrgs((os) => [{ id, name: f.name.trim(), initials: f.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase(), tone: tones[os.length % tones.length], type: f.type!, legal: f.legal, regNo: f.regNo || '—', website: f.website, industry: f.industry, category: f.category, country: f.country, address: f.address, contactId: contactId!, status: 'Pending', registered: TODAY, verification: f.type === 'Vendor' ? { status: 'Not submitted', docs: [] } : { status: 'Not required', docs: [] } }, ...os]);
+    setOrgs((os) => [{ id, name: f.name.trim(), initials: f.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase(), tone: tones[os.length % tones.length], type: f.type!, legal: f.legal, regNo: f.regNo || '—', website: f.website, industry: f.industry, category: f.category, country: f.country, address: f.address, contactId: contactId!, status: 'Pending', registered: TODAY, verification: f.type === 'Academy' ? { status: 'Not submitted', docs: [] } : { status: 'Not required', docs: [] } }, ...os]);
     log({ kind: 'admin', text: `created ${f.type?.toLowerCase()} organization ${f.name}`, status: 'Pending', target: { kind: 'org', id } });
     toast({ tone: 'success', title: 'Organization created', body: existing ? `${fullName(existing)} was invited as primary contact — no new account created.` : 'A new account was created for the contact and invited (prototype).' });
     go({ name: 'org', id });
@@ -328,7 +328,7 @@ export function CreateOrgPage({ step: s0 = 0 }: { step?: number }) {
   const inds = Object.keys(INDUSTRIES).map((i) => ({ value: i, label: i }));
   return (
     <>
-      <AdminHeader back={{ label: 'All organizations', onClick: () => go({ name: 'orgs' }) }} title="Create organization" description="Registers a vendor or corporate organization. People are linked to it as members — no user account is duplicated." />
+      <AdminHeader back={{ label: 'All organizations', onClick: () => go({ name: 'orgs' }) }} title="Create organization" description="Registers an Academy or corporate organization. People are linked to it as members — no user account is duplicated." />
       <div className="mx-auto max-w-3xl">
         <div className="hidden sm:block"><Stepper steps={[{ label: 'Type' }, { label: 'Information' }, { label: 'Primary contact' }, { label: 'Review' }]} current={step} onStep={(i) => i <= max && to(i)} /></div>
         <p className="text-[13px] font-medium text-ink-2 sm:hidden">Step {step + 1} of 4</p>
@@ -336,7 +336,7 @@ export function CreateOrgPage({ step: s0 = 0 }: { step?: number }) {
           {step === 0 && (
             <fieldset><legend className="text-h3 font-semibold">Organization type</legend><p className="mt-1 text-[14px] text-ink-3">Candidates are individual users, not organizations.</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Organization type">
-                {([['Vendor', 'store', 'Training providers that publish certification preparation products and mock exams. Starts as Pending until verified.'], ['Corporate', 'briefcase', 'Employers that assign practice exams to their teams and track readiness.']] as const).map(([v, ic, b]) => (
+                {([['Academy', 'store', 'Training providers that publish certification preparation products and mock exams. Starts as Pending until verified.'], ['Corporate', 'briefcase', 'Employers that assign practice exams to their teams and track readiness.']] as const).map(([v, ic, b]) => (
                   <button key={v} role="radio" aria-checked={f.type === v} onClick={() => setF({ ...f, type: v })} className={cx('flex flex-col items-start gap-2 rounded-card border p-4 text-start cursor-pointer transition-colors', focusRing, f.type === v ? 'border-brand bg-brand-50 ring-1 ring-brand/30' : 'border-line hover:border-line-strong')}>
                     <span className="flex w-full items-center justify-between"><span className="flex h-10 w-10 items-center justify-center rounded-control bg-surface text-brand-dark ring-1 ring-line"><Icon name={ic} size={20} /></span><span className={cx('flex h-5 w-5 items-center justify-center rounded-full border-2', f.type === v ? 'border-brand bg-brand' : 'border-line-strong')}>{f.type === v && <Icon name="check" size={12} className="text-white" strokeWidth={3} />}</span></span>
                     <span className="text-[15px] font-semibold">{v} organization</span><span className="text-[13px] text-ink-2">{b}</span>
@@ -348,7 +348,7 @@ export function CreateOrgPage({ step: s0 = 0 }: { step?: number }) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><h2 className="text-h3 font-semibold sm:col-span-2">Organization information</h2>
               <Field label="Organization name" htmlFor="co-name" required error={t('name')}><TextInput id="co-name" value={f.name} invalid={!!t('name')} onChange={(x) => setF({ ...f, name: x.target.value })} /></Field>
               <Field label="Legal / business name" htmlFor="co-legal" required error={t('legal')}><TextInput id="co-legal" value={f.legal} invalid={!!t('legal')} onChange={(x) => setF({ ...f, legal: x.target.value })} /></Field>
-              <Field label="Registration number" htmlFor="co-reg" required={f.type === 'Vendor'} optional={f.type !== 'Vendor'} error={t('regNo')}><TextInput id="co-reg" value={f.regNo} invalid={!!t('regNo')} onChange={(x) => setF({ ...f, regNo: x.target.value })} /></Field>
+              <Field label="Registration number" htmlFor="co-reg" required={f.type === 'Academy'} optional={f.type !== 'Academy'} error={t('regNo')}><TextInput id="co-reg" value={f.regNo} invalid={!!t('regNo')} onChange={(x) => setF({ ...f, regNo: x.target.value })} /></Field>
               <Field label="Website" htmlFor="co-web" optional error={t('website')}><TextInput id="co-web" dir="ltr" placeholder="https://" value={f.website} invalid={!!t('website')} onChange={(x) => setF({ ...f, website: x.target.value })} /></Field>
               <Field label="Industry" htmlFor="co-ind" required error={t('industry')}><Select id="co-ind" value={f.industry || null} onChange={(industry) => setF({ ...f, industry, category: '' })} options={inds} placeholder="Choose industry" invalid={!!t('industry')} /></Field>
               <Field label="Category" htmlFor="co-cat" optional><Select id="co-cat" value={f.category || null} onChange={(category) => setF({ ...f, category })} options={(INDUSTRIES[f.industry] ?? []).map((c) => ({ value: c, label: c }))} placeholder={f.industry ? 'Choose category' : 'Choose an industry first'} disabled={!f.industry} /></Field>
@@ -374,7 +374,7 @@ export function CreateOrgPage({ step: s0 = 0 }: { step?: number }) {
               {([['Organization type', 0, [['Type', `${f.type} organization`]]], ['Organization information', 1, [['Name', f.name], ['Legal / business name', f.legal], ['Registration number', f.regNo], ['Website', f.website], ['Industry', f.industry], ['Category', f.category], ['Country', f.country], ['Address', f.address]]], ['Primary contact', 2, [['Contact', existing ? `${fullName(existing)} (existing account ${existing.id})` : f.cName], ['Email', f.cEmail], ['Phone', existing ? existing.phone : f.cPhone]]]] as [string, number, [string, string][]][]).map(([h, i, rows]) => (
                 <div key={h} className="rounded-card border border-line p-4"><div className="mb-2 flex items-center justify-between"><h3 className="text-[14px] font-semibold">{h}</h3><Button size="sm" variant="ghost" leftIcon="edit" onClick={() => to(i)}>Edit</Button></div><DL rows={rows} /></div>
               ))}
-              <Alert tone="info" title="What happens next">The organization is created as <b>Pending</b>{f.type === 'Vendor' ? ' with verification “Not submitted”. The contact is invited to upload documents; approve it from the Verification tab.' : '. Approve it to let the learning manager invite employees.'} {existing ? 'The existing account gets a membership invitation.' : 'One new account is created for the contact.'}</Alert>
+              <Alert tone="info" title="What happens next">The organization is created as <b>Pending</b>{f.type === 'Academy' ? ' with verification “Not submitted”. The contact is invited to upload documents; approve it from the Verification tab.' : '. Approve it to let the learning manager invite employees.'} {existing ? 'The existing account gets a membership invitation.' : 'One new account is created for the contact.'}</Alert>
             </div>
           )}
           <div className="mt-6 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:items-center">

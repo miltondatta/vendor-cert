@@ -9,7 +9,7 @@ import { taxName } from '@/data/domain/vendorIdentity';
 import { EmCtx, totals, fmtMin } from '@/features/vendor/examinations/kit';
 import { ecur, examType, type Exam, type EVersion } from '@/data/domain/vendorExaminations';
 import { AppCtx, DisclaimerNote, SampleBadge, SpecList, Thumb, type Ctx } from '@/features/marketplace/market/components';
-import { CERTS, VENDORS } from '@/data/domain/marketplace';
+import { CERTS, ACADEMIES } from '@/data/domain/marketplace';
 import { RULES0, money, resolveRule, ruleSummary, type Cur } from '@/data/domain/platformFinance';
 import { COVERS, TODAY, NOW, prodType, promoStatus, type Brand, type DEvent, type Domain, type LStatus, type MAct, type PStatus, type Pricing, type Product, type Promo, type Storefront, type WhiteLabel } from '@/data/domain/vendorCommerce';
 
@@ -211,7 +211,7 @@ export function useMarketCtx(onClick?: () => void) {
   const { toast } = useOrg();
   return useMemo(() => ({ toast, cart: [], add: () => undefined, go: () => (onClick ? onClick() : toast({ tone: 'info', title: 'Preview only', body: 'Links and purchase buttons are inactive in the preview.' })), lang: 'en', dir: 'ltr' }) as unknown as Ctx, [toast]);
 }
-const vendorFor = (orgId: string, name: string) => VENDORS.find((v) => (orgId === 'ORG-2001' ? v.id === 'v-northwind' : orgId === 'ORG-2003' ? v.id === 'v-atlas' : v.id === 'v-meridian')) ?? { id: 'v-x', name, initials: name.slice(0, 2), tagline: '', about: '', industries: [], languages: [], verified: false, since: '2026' } as never;
+const academyFor = (orgId: string, name: string) => ACADEMIES.find((v) => (orgId === 'ORG-2001' ? v.id === 'v-northwind' : orgId === 'ORG-2003' ? v.id === 'v-atlas' : v.id === 'v-meridian')) ?? { id: 'v-x', name, initials: name.slice(0, 2), tagline: '', about: '', industries: [], languages: [], verified: false, since: '2026' } as never;
 export function marketView(p: Product, allExams: Exam[], promos: Promo[] = []) {
   const ex = p.exams.map((r) => examInfo(allExams, r));
   const cert = CERTS.find((c) => c.id === p.certId);
@@ -223,7 +223,7 @@ export function marketView(p: Product, allExams: Exam[], promos: Promo[] = []) {
   };
 }
 /** The Milestone 2 product card, rebuilt with currency support (the Milestone 2 card shows USD only). */
-export function MarketCard({ p, vendorName, layout = 'grid' }: { p: Product; vendorName: string; layout?: 'grid' | 'row' }) {
+export function MarketCard({ p, academyName, layout = 'grid' }: { p: Product; academyName: string; layout?: 'grid' | 'row' }) {
   const { allExams, promos } = useMk();
   const v = marketView(p, allExams, promos);
   const meta = (
@@ -239,7 +239,7 @@ export function MarketCard({ p, vendorName, layout = 'grid' }: { p: Product; ven
     <article className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:p-5">
       <Cover id={p.listing.images[0] ?? p.image} className="h-16 w-16 shrink-0" compact />
       <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-1.5"><Badge tone="brand">{v.typeLabel}</Badge><Badge tone="neutral">{v.difficulty}</Badge></div>
-        <p className="mt-1.5 text-[16px] font-semibold leading-snug text-ink">{v.title}</p><p className="mt-0.5 text-[13px] text-ink-3">Prepares for {v.cert?.name ?? '—'} · by {vendorName}</p><div className="mt-2">{meta}</div></div>
+        <p className="mt-1.5 text-[16px] font-semibold leading-snug text-ink">{v.title}</p><p className="mt-0.5 text-[13px] text-ink-3">Prepares for {v.cert?.name ?? '—'} · by {academyName}</p><div className="mt-2">{meta}</div></div>
       <div className="flex items-center justify-between gap-4 border-t border-line pt-3 sm:flex-col sm:items-end sm:border-0 sm:pt-0">{priceEl}{cta}</div>
     </article>
   );
@@ -249,7 +249,7 @@ export function MarketCard({ p, vendorName, layout = 'grid' }: { p: Product; ven
       <div className="flex items-start justify-between gap-3 px-5 pt-3"><Thumb icon="shield" size="sm" /><div className="flex flex-wrap justify-end gap-1.5"><Badge tone="brand">{v.typeLabel}</Badge>{v.price.was != null && <Badge tone="warning">Sale</Badge>}</div></div>
       <div className="flex flex-1 flex-col p-5 pt-3">
         <p className="text-[15px] font-semibold leading-snug text-ink">{v.title}</p>
-        <p className="mt-1 text-[12px] text-ink-3">{v.cert?.name ?? 'Independent practice'} · {vendorName}</p>
+        <p className="mt-1 text-[12px] text-ink-3">{v.cert?.name ?? 'Independent practice'} · {academyName}</p>
         <div className="mt-3">{meta}</div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 mt-4">{priceEl}{cta}</div>
       </div>
@@ -257,7 +257,7 @@ export function MarketCard({ p, vendorName, layout = 'grid' }: { p: Product; ven
   );
 }
 /** The Milestone 2 product detail layout (hero, specs, what’s included, purchase panel) with this product’s listing. */
-export function MarketDetail({ p, vendorName }: { p: Product; vendorName: string }) {
+export function MarketDetail({ p, academyName }: { p: Product; academyName: string }) {
   const { allExams, promos, org } = useMk();
   const v = marketView(p, allExams, promos); const L = p.listing;
   const market = useMarketCtx();
@@ -272,7 +272,7 @@ export function MarketDetail({ p, vendorName }: { p: Product; vendorName: string
               <div className="min-w-0">
                 <div className="flex flex-wrap gap-1.5"><Badge tone="brand">{v.typeLabel}</Badge><Badge tone="neutral">{v.difficulty}</Badge>{L.lang && <Badge tone="neutral">{L.lang}</Badge>}</div>
                 <h3 className="mt-2 text-h2 font-semibold leading-tight text-ink">{v.title}</h3>
-                <p className="mt-1 text-[13px] text-ink-3">Prepares for {v.cert ? `${v.cert.name} (${v.cert.code})` : 'an independent certification area'} · by <b className="font-medium text-ink-2">{vendorName}</b>{org.vstatus === 'Approved' && <Icon name="badge-check" size={13} className="ms-1 inline text-brand" />}</p>
+                <p className="mt-1 text-[13px] text-ink-3">Prepares for {v.cert ? `${v.cert.name} (${v.cert.code})` : 'an independent certification area'} · by <b className="font-medium text-ink-2">{academyName}</b>{org.vstatus === 'Approved' && <Icon name="badge-check" size={13} className="ms-1 inline text-brand" />}</p>
                 <p className="mt-2 text-[14px] leading-6 text-ink-2">{v.short}</p>
               </div>
             </div>
@@ -342,6 +342,6 @@ export function ViewportSwitch({ value, onChange }: { value: 'desktop' | 'tablet
 export const frameWidth = (v: 'desktop' | 'tablet' | 'mobile') => (v === 'mobile' ? 'max-w-[390px]' : v === 'tablet' ? 'max-w-[768px]' : 'max-w-full');
 export const WlOff = () => {
   const { go } = useOrg();
-  return <Alert tone="info" title="White-label isn’t enabled for this organization" action={<Button size="sm" variant="outline" onClick={() => go({ page: 'wl', view: 'wl-home' })}>What’s the difference?</Button>}>VCS enables the white-label portal as an add-on to a vendor subscription. Your standard marketplace storefront is unaffected. Ask VCS partner support to enable it — this prototype doesn’t request it.</Alert>;
+  return <Alert tone="info" title="White-label isn’t enabled for this organization" action={<Button size="sm" variant="outline" onClick={() => go({ page: 'wl', view: 'wl-home' })}>What’s the difference?</Button>}>VCS enables the white-label portal as an add-on to an Academy subscription. Your standard marketplace storefront is unaffected. Ask VCS partner support to enable it — this prototype doesn’t request it.</Alert>;
 };
-export { vendorFor };
+export { academyFor };
