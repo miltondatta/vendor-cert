@@ -4,8 +4,25 @@ Resume point for the frontend restructuring. Update at the end of every work ses
 
 ## Current milestone
 
-**Academy initiative · Milestone 5: Academy Standard Certification Creation.**
+**Academy initiative · Milestone 6: Academy Question Integration.**
 Complete (2026-12-23), awaiting user review, uncommitted.
+- Functionality: question bank view, template formats in the eligibility rules, a reason for every refusal, more filters,
+  moving questions between domains, recorded versions for randomized pools, official and Academy numbers shown separately,
+  and a question summary. Question Management and the candidate engine are reused.
+- Fixed: a randomized pool of a published Standard examination followed later question edits.
+- Created: `templateFormats.ts`, `questionSummary.ts` (services), `questionIntegration.tsx` (screens),
+  `validateQuestionIntegration.ts` (tests).
+- Modified: `domainAttachment.ts`, `examRuntime.ts`, question screens in `src/features/vendor/examinations/`,
+  `VendorWorkspace.tsx`, examination types (one optional field), existing tests. Full list in the doc.
+- Results: type-check 0 errors · build OK · `validate:data` 40/40 · `validate:workflows` 69/69 · scenarios A–H passed ·
+  105 screens compared with Milestone 5.
+- Known issues: earlier drafts with formats the template doesn't accept now show blocking errors; examinations published
+  before this milestone have no recorded pool versions.
+- Doc: `docs/MILESTONE_6_ACADEMY_QUESTION_INTEGRATION.md`
+- **Next: Custom Certification verification (Milestone 7). Not started; waiting for the user's authorization.**
+
+**Academy initiative · Milestone 5: Academy Standard Certification Creation.**
+Complete (2026-12-23), committed as `bce8fb8`.
 - Functionality: guided creation (authority → certification → published template version → official standard → mock
   details → review → draft), a permanent template snapshot, a fresh check when the draft is saved, and official values
   read-only in the examination editor. Custom Certification keeps its behaviour.
@@ -18,7 +35,7 @@ Complete (2026-12-23), awaiting user review, uncommitted.
 - Known issues: no real template is published, so trying the workflow needs the prototype control or a Platform Admin
   review; some question-selection texts still say "blueprint".
 - Docs: `docs/MILESTONE_5_ACADEMY_STANDARD_EXAM_CREATION.md`.
-- **Next: Academy Question Integration (Milestone 6). Not started; waiting for the user's authorization.**
+- Followed by Milestone 6.
 
 **Academy initiative · Milestone 4: Platform Admin Template Management.**
 Complete (2026-12-23), since committed (`1e78e75`).

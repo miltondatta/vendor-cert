@@ -187,7 +187,7 @@ export function syncPublishedExams() {
       sections: rt.sections.map((s) => ({ name: s.name, weight: s.weight, count: s.count })), questionTypes: rt.questionTypes.length ? rt.questionTypes : ['Multiple choice'],
       attempts: c.attempts.unlimited ? 99 : Math.max(1, c.attempts.max), accessDays: 365, passMark: c.evaluation.passPct,
       includes: [
-        `${rt.items.length} questions · ${rt.sections.length} ${mock ? 'blueprint domain' : 'section'}${rt.sections.length === 1 ? '' : 's'}`,
+        `${rt.items.length} questions · ${rt.sections.length} ${mock ? 'certification domain' : 'section'}${rt.sections.length === 1 ? '' : 's'}`,
         ...(mock ? [`Independent mock based on the ${mock.provider} ${mock.code} blueprint ${mock.versionLabel.split(' · ')[0]} — not an official exam`, `Pass mark ${c.evaluation.passPct}% set by the Academy, not the official passing score`] : []),
         mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published from the Academy Portal in this prototype session',
       ],

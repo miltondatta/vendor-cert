@@ -11,7 +11,7 @@ import { officialDeviations } from '@/services/examCreation/createExamFromBluepr
 import { keepTemplateSnapshot } from '@/services/examCreation/standardCreation';
 import { CreationBadge } from '@/features/vendor/examinations/certMeta';
 import { runtimeIssues } from '@/services/examRuntime';
-import { blueprintTotals, domainIssues, domainOfSection, isBlueprintExam, methodOf } from '@/services/examCreation/domainAttachment';
+import { blueprintTotals, domainIssues, domainOfSection, isBlueprintExam, methodOf, pinPools } from '@/services/examCreation/domainAttachment';
 import { TAX_SUBJ, eligible, poolByDiff, poolCandidates, subjectHit, verOf, versionOk, vtext } from '@/services/examCreation/questionEligibility';
 export { TAX_SUBJ, eligible, poolByDiff, poolCandidates, subjectHit, verOf, versionOk, vtext };
 import { NOW, READINESS_DISCLAIMER, TODAY, ecur, elive, examType, isStandard, pname, type Config, type EAct, type EReview, type EStatus, type EVStatus, type Exam } from '@/data/domain/vendorExaminations';
@@ -33,10 +33,12 @@ export function useEm() {
   const editBlock = (x: Exam): string | null => (!can.edit ? `Your role (${o.myRole?.name ?? 'none'}) doesn’t include “Edit exams”.` : x.status === 'In Review' ? 'Locked while in review.' : ['Published', 'Scheduled', 'Approved', 'Rejected', 'Archived'].includes(x.status) ? (x.status === 'Archived' ? 'Archived examinations are read-only.' : `This version is ${x.status.toLowerCase()} and can’t be changed. Create a new version to make changes.`) : null);
   /** Only the current Academy's examinations can be opened or changed. */
   const mine = (x: Exam, id?: string) => x.id === id && x.orgId === o.org.id;
-  const update = (id: string, f: (c: Config) => Config) => e.setExams((xs) => xs.map((x) => { if (!mine(x, id)) return x; const c = ecur(x); return { ...x, updated: TODAY, versions: x.versions.map((v) => (v.v === c.v ? { ...v, cfg: keepTemplateSnapshot(v.cfg, f(v.cfg)) } : v)) }; }));
+  const update = (id: string, f: (c: Config) => Config) => e.setExams((xs) => xs.map((x) => { if (!mine(x, id)) return x; const c = ecur(x); return { ...x, updated: TODAY, versions: x.versions.map((v) => (v.v === c.v ? { ...v, cfg: pinPools(keepTemplateSnapshot(v.cfg, f(v.cfg)), qm.questions, o.org.id) } : v)) }; }));
+  /* A Standard examination leaves the draft stage with the question versions of its randomized pools recorded. */
+  const LEAVES_DRAFT: EStatus[] = ['In Review', 'Approved', 'Scheduled', 'Published'];
   const setStatus = (id: string, status: EStatus, ev?: Omit<EReview, 'id' | 'at' | 'by' | 'v'> & { by?: string }, extra: Partial<Exam['versions'][number]> = {}) => e.setExams((xs) => xs.map((x) => { if (!mine(x, id)) return x; const c = ecur(x);
     const supersede = status === 'Published' || status === 'Scheduled';
-    return { ...x, status, updated: TODAY, versions: x.versions.map((v) => (v.v === c.v ? { ...v, status, ...extra } : supersede && (v.status === 'Published' || v.status === 'Scheduled') ? { ...v, status: 'Superseded' as EVStatus } : v)),
+    return { ...x, status, updated: TODAY, versions: x.versions.map((v) => (v.v === c.v ? { ...v, status, ...extra, ...(LEAVES_DRAFT.includes(status) && { cfg: pinPools(v.cfg, qm.questions, o.org.id) }) } : supersede && (v.status === 'Published' || v.status === 'Scheduled') ? { ...v, status: 'Superseded' as EVStatus } : v)),
       review: ev ? [{ id: `ER-${Date.now() % 100000}${Math.floor(Math.random() * 90 + 10)}`, at: NOW, by: ev.by ?? meId, v: c.v, kind: ev.kind, note: ev.note }, ...x.review] : x.review }; }));
   return { ...o, ...qm, ...e, exams, can, meId, reviewBlock, editBlock, update, setStatus, examById: (id?: string) => e.exams.find((x) => mine(x, id)), allExams: e.exams };
 }
@@ -79,14 +81,14 @@ export function validate(c: Config, qs: Question[], orgId?: string): Check[] {
   if (t.random) { const have = poolCandidates(c, qs).length; const byD = poolByDiff(c, qs); if (!c.pool.banks.length) countErr.push('Choose at least one source bank.'); if (c.pool.draw <= 0) countErr.push('Set how many questions to draw.'); if (have < c.pool.draw) countErr.push(`Insufficient eligible questions: ${have} available, ${c.pool.draw} required.`); (['Easy', 'Medium', 'Hard'] as Difficulty[]).forEach((d) => { if (byD[d] < c.pool.diff[d]) countErr.push(`${d}: ${c.pool.diff[d]} required but only ${byD[d]} eligible.`); }); if (sum(c.pool.diff) !== c.pool.draw) countErr.push(`Difficulty distribution (${sum(c.pool.diff)}) doesn’t match the draw (${c.pool.draw}).`); if (have < c.pool.draw * 2 && have >= c.pool.draw) countWarn.push('The pool has fewer than twice the questions drawn, so attempts will overlap a lot.'); }
   else { if (!c.items.length) countErr.push('Select at least one question.'); if (c.multi) c.sections.forEach((s) => { const n = c.items.filter((i) => i.sectionId === s.id).length; if (s.count && n !== s.count) countWarn.push(`${s.name}: ${n} selected, ${s.count} planned.`); }); }
   if (isBlueprintExam(c) && !t.random) {
-    // Standard Certification: requirements per blueprint domain replace the generic count check.
+    // Standard Certification: requirements per template domain replace the generic count check.
     const owner = orgId ?? qs.find((q) => c.items.some((i) => i.qid === q.id))?.orgId ?? '';
     const di = domainIssues(c, qs, owner);
     add('count', 'Required question count satisfied', 'domains', di.count, []);
-    add('domains', 'Blueprint domain coverage and mapping', 'domains', di.errors, di.warnings);
+    add('domains', 'Template domain coverage and mapping', 'domains', di.errors, di.warnings);
   } else add('count', 'Required question count satisfied', t.random ? 'random' : 'select', countErr, countWarn);
   const bad = t.random ? [] : c.items.filter((i) => !versionOk(Q(i.qid), i.v));
-  const newer = t.random ? [] : c.items.filter((i) => { const lv = liveVersion(Q(i.qid)!); return lv && lv.v > i.v; });
+  const newer = t.random ? [] : c.items.filter((i) => { const q = Q(i.qid); const lv = q && liveVersion(q); return lv && lv.v > i.v; });
   add('versions', 'Question versions approved', 'snapshot', bad.map((i) => `${i.qid} v${i.v} is ${verOf(Q(i.qid), i.v)?.status.toLowerCase() ?? 'missing'} — only approved versions can be used.`), newer.map((i) => `${i.qid}: v${liveVersion(Q(i.qid)!)!.v} is newer than the pinned v${i.v}.`));
   add('marks', 'Total marks configured', 'structure', [t.marks <= 0 && 'Total marks must be greater than 0.'].filter(Boolean) as string[]);
   add('evaluation', 'Evaluation settings valid', 'eval', evalErrors(c), c.evaluation.method === 'readiness' || (c.evaluation.method === 'hybrid' && c.evaluation.hybrid.readiness) ? ['Readiness disclaimer will be shown to candidates.'] : []);
@@ -137,7 +139,7 @@ export function EmTabs({ tabs, value }: { tabs: { value: string; label: string; 
 export const STEPS: { id: string; label: string; subs: { id: string; label: string; only?: (c: Config) => boolean }[] }[] = [
   { id: 'basic', label: 'Basic information', subs: [{ id: 'basic', label: 'Basic information' }, { id: 'blueprint', label: 'Certification template', only: isStandard }] },
   { id: 'structure', label: 'Exam structure', subs: [{ id: 'structure', label: 'Sections' }, { id: 'rules', label: 'Rules & instructions' }] },
-  { id: 'questions', label: 'Question selection', subs: [{ id: 'domains', label: 'Blueprint domains', only: isStandard }, { id: 'pool', label: 'Question pool' }, { id: 'select', label: 'Selection workspace', only: (c) => c.basic.type !== 'random' }, { id: 'random', label: 'Randomized pool', only: (c) => c.basic.type === 'random' || isStandard(c) }, { id: 'sections', label: 'Section distribution', only: (c) => c.multi }, { id: 'snapshot', label: 'Eligibility & versions' }] },
+  { id: 'questions', label: 'Question selection', subs: [{ id: 'domains', label: 'Template domains', only: isStandard }, { id: 'pool', label: 'Question pool' }, { id: 'select', label: 'Selection workspace', only: (c) => c.basic.type !== 'random' }, { id: 'random', label: 'Randomized pool', only: (c) => c.basic.type === 'random' || isStandard(c) }, { id: 'sections', label: 'Section distribution', only: (c) => c.multi }, { id: 'snapshot', label: 'Eligibility & versions' }, { id: 'summary', label: 'Question summary', only: isStandard }] },
   { id: 'evaluation', label: 'Evaluation', subs: [{ id: 'eval', label: 'Evaluation method' }, { id: 'scoring', label: 'Negative marking & partial credit' }] },
   { id: 'availability', label: 'Availability', subs: [{ id: 'availability', label: 'Schedule' }, { id: 'attempts', label: 'Attempt policy' }, { id: 'access', label: 'Access & security' }, { id: 'eligibility', label: 'Candidate eligibility' }] },
   { id: 'validate', label: 'Preview & validation', subs: [{ id: 'validate', label: 'Validation checklist' }] },

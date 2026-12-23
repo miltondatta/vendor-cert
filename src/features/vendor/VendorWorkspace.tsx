@@ -30,6 +30,9 @@ import { EvalSettingsPage, ExamDashboard, ExamDetails, ExamList, TemplatesPage a
 import { BlueprintStep } from '@/features/vendor/examinations/standard';
 import { StandardCreate } from '@/features/vendor/examinations/standardCreate';
 import { DomainsStep } from '@/features/vendor/examinations/domains';
+import { BankStep, SummaryStep } from '@/features/vendor/examinations/questionIntegration';
+import { isBlueprintExam } from '@/services/examCreation';
+import { ecur as ecurOf } from '@/data/domain/vendorExaminations';
 import { BasicStep as EBasic, PoolStep, RandomStep, RulesStep, SectionsStep, SelectStep, SnapshotStep, StructureStep, WizardIntro } from '@/features/vendor/examinations/wizard';
 import { EvalStep, ScoringStep } from '@/features/vendor/examinations/evaluation';
 import { AccessStep, AttemptsStep, AvailabilityStep, EligibilityStep, ExamPreview, SimSummary, SubmitStep, ValidateStep } from '@/features/vendor/examinations/availability';
@@ -162,7 +165,7 @@ function ExamEdit({ r }: { r: VRoute }) {
   const e = examById(r.id);
   if (!e) return <PageHead title="Examination not found" description="It doesn’t exist or belongs to another organization." back={{ label: 'All examinations', onClick: () => go({ page: 'em', view: 'list' }) }} />;
   const S: Record<string, ReactNode> = {
-    basic: <EBasic e={e} />, blueprint: <BlueprintStep e={e} />, structure: <StructureStep e={e} />, rules: <RulesStep e={e} />, domains: <DomainsStep e={e} />, pool: <PoolStep e={e} />, select: <SelectStep e={e} />, random: <RandomStep e={e} />, sections: <SectionsStep e={e} />, snapshot: <SnapshotStep e={e} />,
+    basic: <EBasic e={e} />, blueprint: <BlueprintStep e={e} />, structure: <StructureStep e={e} />, rules: <RulesStep e={e} />, domains: <DomainsStep e={e} />, pool: isBlueprintExam(ecurOf(e).cfg) ? <BankStep e={e} /> : <PoolStep e={e} />, summary: <SummaryStep e={e} />, select: <SelectStep e={e} />, random: <RandomStep e={e} />, sections: <SectionsStep e={e} />, snapshot: <SnapshotStep e={e} />,
     eval: <EvalStep e={e} />, scoring: <ScoringStep e={e} />, availability: <AvailabilityStep e={e} />, attempts: <AttemptsStep e={e} />, access: <AccessStep e={e} />, eligibility: <EligibilityStep e={e} />, validate: <ValidateStep e={e} />, submit: <SubmitStep e={e} />,
   };
   return <>{S[r.filter?.step ?? 'basic'] ?? S.basic}</>;

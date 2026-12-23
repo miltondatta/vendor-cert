@@ -63,7 +63,7 @@ function examProfile(e: Entitlement, examId: string, productId: string): boolean
   const rt = buildRuntimeExam(ver.cfg, qs, ex.orgId, e.id);
   if (!rt.items.length) return false;
   const base = PROFILES.find((p) => p.id === 'cma')!;
-  const kind = rt.sections.some((s) => s.domainId) ? 'blueprint domains as sections' : `${rt.sections.length} section${rt.sections.length === 1 ? '' : 's'}`;
+  const kind = rt.sections.some((s) => s.domainId) ? 'certification domains as sections' : `${rt.sections.length} section${rt.sections.length === 1 ? '' : 's'}`;
   PROFILES.push({
     ...base, id: `ex-${e.id}`, productId, entId: e.id, prior: undefined,
     label: `${ex.id} v${ver.v} · ${ver.cfg.rules.navigation} navigation · ${kind} · ${rt.policy.evaluation === 'hybrid' ? 'some answers reviewed by the Academy' : 'automatic evaluation'}`,

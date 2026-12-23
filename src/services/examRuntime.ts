@@ -39,7 +39,7 @@ export function runtimeIssues(c: Config): RuntimeIssue[] {
   if (marks.size > 1) add('marks', 'Different marks per question', 'adapted', 'The engine gives every question the same weight inside its section or domain.', 'Use section or domain weights to weight content areas.');
   const pools = isBlueprintExam(c) ? Object.entries(planOf(c).pools).filter(([d]) => planOf(c).methods[d] === 'random').map(([, p]) => p) : c.basic.type === 'random' ? [c.pool] : [];
   if (pools.some((p) => p.method === 'per-attempt')) add('draw', 'New random draw on every attempt', 'adapted', 'Randomized questions are drawn once per candidate access, so a retake shows the same questions in the same order.', 'Choose “per candidate” or “fixed form” to match what candidates get.');
-  if (c.rules.navigation === 'section' && isBlueprintExam(c) && c.sections.length === 1 && includedDomains(c).length > 1) add('section-nav', 'Section-locked navigation with several domains in one section', 'adapted', 'Each blueprint domain runs as its own engine section, so section locking applies per domain.', 'Use free navigation for a single-section mock.');
+  if (c.rules.navigation === 'section' && isBlueprintExam(c) && c.sections.length === 1 && includedDomains(c).length > 1) add('section-nav', 'Section-locked navigation with several domains in one section', 'adapted', 'Each template domain runs as its own engine section, so section locking applies per domain.', 'Use free navigation for a single-section mock.');
   if (isBlueprintExam(c)) {
     const brk = snapVal(c, 'parameters', 'breakPolicy');
     if (brk) add('breaks', 'Official break policy', 'unsupported', `Official: ${String(brk).replace(/\.$/, '')}. The engine has no configurable breaks for Academy mock examinations, and the timer runs continuously.`, 'Use a short practice examination or domain-based practice to split the exam into shorter sittings.');
@@ -119,8 +119,8 @@ export function buildRuntimeExam(c: Config, qs: Question[], orgId: string, seed:
       const ew = c.evaluation.domains.find((x) => x.id === d.id)?.weight; const ow = d.weight.state === 'known' ? Number(d.weight.value) : null;
       const manual = c.items.filter((i) => itemDomain(c, i, byId.get(i.qid)).domainId === d.id).map((i) => ({ q: byId.get(i.qid)!, v: i.v })).filter((x) => x.q);
       const pool = plan.methods[d.id] === 'random' ? plan.pools[d.id] : undefined;
-      const drawn = pool ? drawPool(domainPoolCandidates(c, qs, orgId, d.id), pool, rng(pool.method === 'fixed-form' ? `form:${d.id}` : `${seed}:${d.id}`)).map((q) => ({ q, v: liveVersion(q)!.v })) : [];
-      return { name: domainLabel(d), weight: ew ?? ow, domainId: d.id, note: `Blueprint domain ${d.code}${ow != null ? ` · official weight ${ow}%` : ''}.`, picks: [...manual, ...drawn] };
+      const drawn = pool ? drawPool(domainPoolCandidates(c, qs, orgId, d.id, true), pool, rng(pool.method === 'fixed-form' ? `form:${d.id}` : `${seed}:${d.id}`)).map((q) => ({ q, v: liveVersion(q)!.v })) : [];
+      return { name: domainLabel(d), weight: ew ?? ow, domainId: d.id, note: `Certification domain ${d.code}${ow != null ? ` · official weight ${ow}%` : ''}.`, picks: [...manual, ...drawn] };
     });
   } else if (c.basic.type === 'random') {
     const drawn = drawPool(poolCandidates(c, qs), c.pool, rng(c.pool.method === 'fixed-form' ? 'form' : seed));

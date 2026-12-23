@@ -83,7 +83,12 @@ export type DomainPlan = {
   mapping: Record<string, string[]>;
   /** Explicit domain of individual questions whose metadata matches no rule (or more than one). */
   questionDomains: Record<string, string>;
+  /** Question versions each randomized pool draws from (Academy initiative M6). Recorded when the pool is configured and
+      never updated on its own. Absent in examinations made before it: those follow the latest approved versions. */
+  poolPins?: Record<string, PoolPin>;
 };
+/** `key` identifies the pool settings and mapping the members were resolved from. */
+export type PoolPin = { key: string; members: { qid: string; v: number }[] };
 export type CertificationMeta = {
   creationMode: CreationMode;
   certificationId: string | null;

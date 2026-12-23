@@ -20,6 +20,7 @@ import { normalizeAcademyData, normalizeAcademyState } from '@/data/migrations/a
 import type { CheckResult } from './validateDemoData';
 import { runTemplateAdminAcceptance } from './validateTemplateAdmin';
 import { runStandardCreationAcceptance } from './validateStandardCreation';
+import { runQuestionIntegrationAcceptance } from './validateQuestionIntegration';
 import { runTemplateAcceptance } from './validateTemplates';
 import { runRuntimeAcceptance } from './validateRuntime';
 import { newConfig, certificationOf } from '@/data/domain/vendorExaminations';
@@ -283,7 +284,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     const wrong = { ...c, items: [{ ...c.items[0], domainId: d1 }] };
     if (!domainIssues(wrong, QUESTIONS0, ORG).errors.some((m) => m.includes('but its mapping says'))) fail('incompatible domain not reported');
     const unmapped = { ...c, items: [...c.items, { qid: 'Q-NW-1100', v: liveVersion(Q('Q-NW-1100'))!.v, sectionId: 's1', marks: 1 }] };
-    if (!domainIssues(unmapped, QUESTIONS0, ORG).errors.some((m) => m.includes('not mapped to a blueprint domain'))) fail('unmapped attached question not reported');
+    if (!domainIssues(unmapped, QUESTIONS0, ORG).errors.some((m) => m.includes('not mapped to a template domain'))) fail('unmapped attached question not reported');
     if (!domainIssues(c, QUESTIONS0, ORG).count.some((m) => m.includes('1 of 4 required'))) fail('unmet domain requirement not reported');
     // Individual mapping for a question no rule covers.
     c = setQuestionDomain(c, 'Q-NW-1100', d1);
@@ -339,6 +340,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
   await runTemplateAcceptance(attempt, fail);
   await runTemplateAdminAcceptance(attempt, fail);
   await runStandardCreationAcceptance(attempt, fail);
+  await runQuestionIntegrationAcceptance(attempt, fail);
 
   demo.clear();
   return out;

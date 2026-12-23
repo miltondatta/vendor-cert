@@ -14,7 +14,7 @@ import { syncPublishedExams } from '@/services/bridge';
 import { ensureProfile } from '@/services/workflows/examProfiles';
 import { readKeep, writeKeep } from '@/services/workflows/keepRepository';
 import { createVersion, resolveConflict } from '@/services/blueprints';
-import { BP_STORE, applyMockSettings, attachQuestion, createExamFromBlueprint, domainIssues, findSelectableVersion, includedDomains, isAttachable, questionDomain, readBlueprintCatalogue, setMapping, setMethod, setPool, emptyPool, simulatePlatformPublication } from '@/services/examCreation';
+import { BP_STORE, applyMockSettings, attachQuestion, createExamFromBlueprint, domainIssues, findSelectableVersion, includedDomains, isEligibleFor, questionDomain, readBlueprintCatalogue, setMapping, setMethod, setPool, emptyPool, simulatePlatformPublication } from '@/services/examCreation';
 import { buildRuntimeExam, mockIdentity, runtimeIssues } from '@/services/examRuntime';
 import { newSession, qsOf, toAttempt } from '@/features/examination/engine';
 
@@ -38,7 +38,7 @@ export async function runRuntimeAcceptance(attempt: Attempter, fail: (m: string)
       const req = (c.certification!.mockConfigurationOverrides!.domainAllocation[d.id] ?? 0);
       const rnd = random[d.code];
       if (rnd) { c = setMethod(c, d.id, 'random'); c = setPool(c, d.id, { ...emptyPool(req), banks: rnd.banks, diff: { Easy: rnd.diff[0], Medium: rnd.diff[1], Hard: rnd.diff[2] }, method: 'per-candidate' }); continue; }
-      const mine = qs.filter((q) => isAttachable(q, ORG) && questionDomain(c, q).domainId === d.id).sort((a, b) => a.id.localeCompare(b.id)).slice(0, req);
+      const mine = qs.filter((q) => isEligibleFor(c, q, ORG) && questionDomain(c, q).domainId === d.id).sort((a, b) => a.id.localeCompare(b.id)).slice(0, req);
       for (const q of mine) c = attachQuestion(c, q, d.id, ORG);
     }
     return c;
@@ -76,7 +76,8 @@ export async function runRuntimeAcceptance(attempt: Attempter, fail: (m: string)
     simulatePlatformPublication('BPV-PMP-2026', AT);
     sel('BPV-PMP-2026');
   });
-  const PMP_MAP = { I: ['Identity & access'], II: ['Network security', 'Data protection'], III: ['Compliance', 'Governance'] };
+  // Only formats the PMP template accepts count (Academy initiative M6), so Business Environment also takes Zero Trust questions.
+  const PMP_MAP = { I: ['Identity & access'], II: ['Network security', 'Data protection'], III: ['Compliance', 'Governance', 'Zero Trust'] };
 
   /* 1 · PMP full-length mock */
   await attempt('M4 Runtime', '1 · PMP full-length mock: official 180 q / 240 min, unsupported rules reported, not publishable short of questions', () => {
