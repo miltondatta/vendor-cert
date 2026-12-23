@@ -124,7 +124,8 @@ Browser storage keys:
 - `vcs-prototype:meta:v1`: the reviewer session (persona, toolbar, journey; unchanged).
 
 Since the Academy terminology migration, screen state uses schema 3; collections use schema 4 since the template data
-model (see `docs/MILESTONE_3_DATA_MODEL.md`). Data saved with the former Vendor
+model (see `docs/MILESTONE_3_DATA_MODEL.md`) and schema 5 since the illustrative samples
+(see `docs/MILESTONE_4_ADMIN_TEMPLATE_MANAGEMENT.md`). Data saved with the former Vendor
 names is upgraded when read; see `docs/MILESTONE_2_TERMINOLOGY_MIGRATION.md`. Dataset keys keep their `vendor/…` names.
 
 ## 6. Reset demo data

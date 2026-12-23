@@ -879,5 +879,476 @@
     "comparedWithVersionId": null,
     "conflicts": [],
     "versionChanges": []
+  },
+  {
+    "id": "JOB-0007",
+    "providerId": "PRV-SAMPLE",
+    "certificationId": "CERT-SAMPLE-OPS",
+    "certificationName": "Sample Operations Associate (illustrative)",
+    "certificationCode": "SAMPLE-201",
+    "officialWebsite": "https://www.example.org/sample-201",
+    "instructions": "Illustrative sample: a research result with missing information and sources that disagree.",
+    "status": "AI Research Completed",
+    "requestedBy": "Sample data",
+    "requestedAt": "2026-12-15T10:00",
+    "completedAt": "2026-12-15T10:00",
+    "steps": [
+      {
+        "key": "identify-sources",
+        "label": "Identify official provider documentation",
+        "status": "done",
+        "summary": "2 fictional sample documents."
+      },
+      {
+        "key": "retrieve-guides",
+        "label": "Retrieve exam guides and content outlines",
+        "status": "done",
+        "summary": "Both sample documents read."
+      },
+      {
+        "key": "extract-parameters",
+        "label": "Extract examination parameters",
+        "status": "warning",
+        "summary": "Duration found. The question count differs between the two documents."
+      },
+      {
+        "key": "domains-weights",
+        "label": "Identify domains and weights",
+        "status": "done",
+        "summary": "2 sample domains with weights."
+      },
+      {
+        "key": "question-formats",
+        "label": "Identify question formats",
+        "status": "warning",
+        "summary": "Not stated in the sample documents."
+      },
+      {
+        "key": "timing-breaks",
+        "label": "Identify timing and break arrangements",
+        "status": "warning",
+        "summary": "Not stated in the sample documents."
+      },
+      {
+        "key": "navigation",
+        "label": "Identify navigation restrictions",
+        "status": "warning",
+        "summary": "Not stated in the sample documents."
+      },
+      {
+        "key": "scoring",
+        "label": "Identify scoring information",
+        "status": "done",
+        "summary": "Passing score: stated as not published."
+      },
+      {
+        "key": "version-changes",
+        "label": "Identify changes between blueprint versions",
+        "status": "skipped",
+        "summary": "No earlier version to compare."
+      },
+      {
+        "key": "structured-draft",
+        "label": "Produce structured JSON blueprint draft",
+        "status": "warning",
+        "summary": "Sample result prepared. Most fields still need official documentation."
+      }
+    ],
+    "sources": [
+      {
+        "id": "SRC-SAMPLE-OPS1",
+        "title": "Sample examination guide (fictional)",
+        "url": "https://www.example.org/sample-guide-1",
+        "organization": "Example Certification Board (fictional)",
+        "sourceType": "Exam content outline",
+        "official": false,
+        "retrieval": "retrieved",
+        "note": "made up for demonstration"
+      },
+      {
+        "id": "SRC-SAMPLE-OPS2",
+        "title": "Sample examination guide (fictional)",
+        "url": "https://www.example.org/sample-guide-2",
+        "organization": "Example Certification Board (fictional)",
+        "sourceType": "Exam content outline",
+        "official": false,
+        "retrieval": "retrieved",
+        "note": "made up for demonstration"
+      }
+    ],
+    "evidenceIds": [
+      "EV-SMP-6",
+      "EV-SMP-7",
+      "EV-SMP-8",
+      "EV-SMP-9"
+    ],
+    "resultVersionId": "BPV-SAMPLE-OPS-R1",
+    "findings": {
+      "id": "BPV-SAMPLE-OPS-R1",
+      "blueprintId": "BP-SAMPLE-OPS",
+      "label": "Sample research result · Sample Operations Associate",
+      "versionNumber": "0.1",
+      "status": "AI Research Completed",
+      "supersedesVersionId": null,
+      "discoveryJobId": "JOB-0007",
+      "createdAt": "2026-12-15T10:00",
+      "updatedAt": "2026-12-15T10:00",
+      "identity": {
+        "examCode": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "examName": {
+          "state": "known",
+          "value": "Sample Operations Associate",
+          "evidenceIds": [
+            "EV-SMP-6"
+          ],
+          "origin": "ai-extraction",
+          "verification": "source-matched",
+          "note": "Made-up sample value. Not an official examination parameter."
+        },
+        "issuingOrganization": {
+          "state": "known",
+          "value": "Example Certification Board (fictional)",
+          "evidenceIds": [
+            "EV-SMP-6"
+          ],
+          "origin": "ai-extraction",
+          "verification": "source-matched",
+          "note": "Made-up sample value. Not an official examination parameter."
+        },
+        "effectiveFrom": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "effectiveTo": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "documentRevision": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "publicationDate": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        }
+      },
+      "parameters": {
+        "durationMinutes": {
+          "state": "known",
+          "value": 120,
+          "evidenceIds": [
+            "EV-SMP-6"
+          ],
+          "origin": "ai-extraction",
+          "verification": "source-matched",
+          "note": "Made-up sample value. Not an official examination parameter."
+        },
+        "totalQuestions": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [
+            "EV-SMP-7",
+            "EV-SMP-8"
+          ],
+          "origin": "ai-extraction",
+          "verification": "conflict",
+          "note": "Two sample sources disagree. Not resolved automatically.",
+          "conflict": {
+            "note": "One sample source states 80 questions, the other 75.",
+            "candidates": [
+              {
+                "value": 80,
+                "state": "known",
+                "evidenceId": "EV-SMP-7"
+              },
+              {
+                "value": 75,
+                "state": "known",
+                "evidenceId": "EV-SMP-8"
+              }
+            ]
+          }
+        },
+        "scoredQuestions": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "unscoredQuestions": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "deliveryModes": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "breakPolicy": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "languages": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "sectionCount": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        }
+      },
+      "domains": [
+        {
+          "id": "DOM-SMP-OPS-1",
+          "code": "1",
+          "name": "Daily operations",
+          "description": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not found in the sample guide. Official documentation is missing."
+          },
+          "weight": {
+            "state": "known",
+            "value": 60,
+            "evidenceIds": [
+              "EV-SMP-9"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "Made-up sample value. Not an official examination parameter."
+          },
+          "topics": [],
+          "topicsEvidenceIds": [],
+          "recommendedMockQuestionCount": {
+            "state": "known",
+            "value": 60,
+            "evidenceIds": [],
+            "origin": "derived",
+            "verification": "unverified",
+            "note": "Platform recommendation: domain weight × total. Not an official figure."
+          }
+        },
+        {
+          "id": "DOM-SMP-OPS-2",
+          "code": "2",
+          "name": "Incident handling",
+          "description": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "ai-extraction",
+            "verification": "unverified",
+            "note": "Not found in the sample guide. Official documentation is missing."
+          },
+          "weight": {
+            "state": "known",
+            "value": 40,
+            "evidenceIds": [
+              "EV-SMP-9"
+            ],
+            "origin": "ai-extraction",
+            "verification": "source-matched",
+            "note": "Made-up sample value. Not an official examination parameter."
+          },
+          "topics": [],
+          "topicsEvidenceIds": [],
+          "recommendedMockQuestionCount": {
+            "state": "known",
+            "value": 40,
+            "evidenceIds": [],
+            "origin": "derived",
+            "verification": "unverified",
+            "note": "Platform recommendation: domain weight × total. Not an official figure."
+          }
+        }
+      ],
+      "domainsEvidenceIds": [
+        "EV-SMP-9"
+      ],
+      "rules": {
+        "questionFormats": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "approachMix": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "navigationRules": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "scoringMethod": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "passingScore": {
+          "state": "not-disclosed",
+          "value": null,
+          "evidenceIds": [
+            "EV-SMP-7"
+          ],
+          "origin": "ai-extraction",
+          "verification": "source-matched",
+          "note": "Sample guide says this is not published."
+        },
+        "sectionRestrictions": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "breakRestrictions": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "reviewRules": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "sectionProgression": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "negativeMarking": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "randomizationRestrictions": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "formatRestrictions": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        },
+        "otherConditions": {
+          "state": "needs-verification",
+          "value": null,
+          "evidenceIds": [],
+          "origin": "ai-extraction",
+          "verification": "unverified",
+          "note": "Not found in the sample guide. Official documentation is missing."
+        }
+      },
+      "verification": {
+        "reviewer": null,
+        "verifiedAt": null,
+        "publishedAt": null,
+        "rejectedReason": null,
+        "decisions": []
+      },
+      "history": [
+        {
+          "id": "CH-SMP-R1",
+          "at": "2026-12-15T10:00",
+          "actor": "Simulated research",
+          "kind": "ai-research",
+          "note": "Illustrative sample result."
+        }
+      ]
+    },
+    "comparedWithVersionId": null,
+    "conflicts": [
+      {
+        "id": "CF-0007-1",
+        "field": "parameters.totalQuestions",
+        "summary": "One sample source states 80 questions, the other 75.",
+        "evidenceIds": [
+          "EV-SMP-7",
+          "EV-SMP-8"
+        ]
+      }
+    ],
+    "versionChanges": []
   }
 ]

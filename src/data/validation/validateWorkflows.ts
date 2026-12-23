@@ -18,6 +18,7 @@ import { JOURNEYS } from '@/app/journeys';
 import { currentUrl, decode, encode } from '@/app/router';
 import { normalizeAcademyData, normalizeAcademyState } from '@/data/migrations/academyTerminology';
 import type { CheckResult } from './validateDemoData';
+import { runTemplateAdminAcceptance } from './validateTemplateAdmin';
 import { runTemplateAcceptance } from './validateTemplates';
 import { runRuntimeAcceptance } from './validateRuntime';
 import { newConfig, certificationOf } from '@/data/domain/vendorExaminations';
@@ -335,6 +336,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
   });
 
   await runTemplateAcceptance(attempt, fail);
+  await runTemplateAdminAcceptance(attempt, fail);
 
   demo.clear();
   return out;

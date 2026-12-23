@@ -1,13 +1,13 @@
 /* Checks for choosing a Standard Examination Template (Academy initiative · Milestone 3). Pure functions, no screens. */
 import { fieldRefs, reviewable } from '@/services/blueprints/model';
-import { publishedVersionOf, sourceReferencesOf, versionIssues, type Issue } from '@/services/blueprints/validation';
+import { publishBlockers, publishedVersionOf, sourceReferencesOf, verifyBlockers, versionIssues, type Issue } from '@/services/blueprints/validation';
 import type { BlueprintVersion, Certification, CertificationAuthority, CertificationBlueprint, SourceEvidence } from '@/types/certifications';
 
 export type Catalogue = { providers: CertificationAuthority[]; certifications: Certification[]; blueprints: CertificationBlueprint[]; evidence: SourceEvidence[] };
 export type TemplateSelection = { authorityId: string; certificationId: string; templateId: string; templateVersionId: string };
 
 export type SelectionIssueCode =
-  | 'authority-missing' | 'authority-inactive' | 'certification-missing' | 'certification-authority-mismatch' | 'certification-inactive'
+  | 'authority-missing' | 'authority-inactive' | 'authority-illustrative' | 'certification-missing' | 'certification-authority-mismatch' | 'certification-inactive'
   | 'template-missing' | 'template-certification-mismatch' | 'template-archived' | 'version-missing' | 'version-not-published' | 'version-expired'
   | 'not-verified' | 'disclosure-missing' | 'source-not-official' | 'structure' | 'not-recorded';
 export type SelectionIssue = Issue & { code: SelectionIssueCode };
@@ -44,6 +44,13 @@ export function templateVersionIssues(v: BlueprintVersion, authority: Certificat
   return out;
 }
 
+/** Why a version can't be approved or published yet: the workflow's own conditions plus official sources. */
+export function lifecycleBlockers(step: 'approve' | 'publish', t: CertificationBlueprint, v: BlueprintVersion, authority: CertificationAuthority | undefined, evidence: SourceEvidence[]): string[] {
+  const own = step === 'approve' ? verifyBlockers(v, evidence) : publishBlockers(v, evidence);
+  const sources = authority ? templateVersionIssues(v, authority, evidence).filter((i) => i.code === 'source-not-official').map((i) => i.message) : ['The certification authority does not exist.'];
+  return [...new Set([...(t.archivedAt ? ['The template is archived. Restore it first.'] : []), ...own, ...(step === 'approve' && !v.domains.length ? ['The version has no domains.'] : []), ...sources])];
+}
+
 /** Whether an Academy may use this exact selection for a new examination. Errors block it; warnings inform. */
 export function validateTemplateSelection(s: TemplateSelection, cat: Catalogue, today = new Date().toISOString().slice(0, 10)): SelectionIssue[] {
   const out: SelectionIssue[] = [];
@@ -54,6 +61,7 @@ export function validateTemplateSelection(s: TemplateSelection, cat: Catalogue, 
   const version = template?.versions.find((v) => v.id === s.templateVersionId);
   if (!authority) add('authority-missing', 'The certification authority does not exist.');
   else if (authority.status === 'Inactive' || authority.status === 'Retired') add('authority-inactive', `${authority.name} is not active.`);
+  if (authority?.illustrative) add('authority-illustrative', `${authority.name} is a fictional sample and cannot be used for an examination.`);
   if (!cert) add('certification-missing', 'The certification does not exist.');
   else {
     if (cert.providerId !== s.authorityId) add('certification-authority-mismatch', `${cert.name} does not belong to the selected authority.`);

@@ -143,5 +143,22 @@
     "status": "Active",
     "createdAt": "2026-12-23T16:00",
     "updatedAt": "2026-12-23T16:00"
+  },
+  {
+    "id": "PRV-SAMPLE",
+    "code": "SAMPLE",
+    "name": "Example Certification Board (fictional)",
+    "shortName": "Example Board",
+    "type": "Certification body",
+    "officialWebsite": "https://www.example.org",
+    "officialDomains": [
+      "example.org"
+    ],
+    "logo": null,
+    "description": "Fictional authority used to demonstrate the template lifecycle. All of its certifications, values and sources are made up.",
+    "status": "Active",
+    "illustrative": true,
+    "createdAt": "2026-10-01T09:00",
+    "updatedAt": "2026-10-01T09:00"
   }
 ]

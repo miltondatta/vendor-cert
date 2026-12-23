@@ -10,7 +10,7 @@ import type {
   BlueprintChange, BlueprintField, BlueprintStatus, BlueprintVersion, CertificationBlueprint, ChangeKind, FieldState, VerificationDecision,
 } from '@/types/certifications';
 import { isLocked } from './immutability';
-import { NUMERIC_PATHS, completeDraft, displayField, fieldRefs, getField, setField } from './model';
+import { completeDraft, displayField, fieldRefs, getField, isNumericPath, setField } from './model';
 import { publishBlockers, sourceReferencesOf, verifyBlockers } from './validation';
 import type { SourceEvidence } from '@/types/certifications';
 
@@ -34,7 +34,7 @@ const show = (f?: BlueprintField<unknown>) => (f ? [displayField(f).text, displa
 
 /* ---------------- field-level actions ---------------- */
 export class WorkflowError extends Error {}
-const assertEditable = (v: BlueprintVersion) => { if (isLocked(v)) throw new WorkflowError(`${v.label} is ${v.status.toLowerCase()} and cannot be changed. Create a new version instead.`); };
+export const assertEditable = (v: BlueprintVersion) => { if (isLocked(v)) throw new WorkflowError(`${v.label} is ${v.status.toLowerCase()} and cannot be changed. Create a new version instead.`); };
 
 export function verifyField(v: BlueprintVersion, path: string, who: Who, note?: string): BlueprintVersion {
   assertEditable(v);
@@ -56,6 +56,16 @@ export function rejectField(v: BlueprintVersion, path: string, who: Who, reason:
   return log(next, who, 'field-rejected', { field: path, from: show(f), note: reason });
 }
 
+/** Takes back a verification or rejection, so the value has to be reviewed again. */
+export function reopenField(v: BlueprintVersion, path: string, who: Who): BlueprintVersion {
+  assertEditable(v);
+  const f = getField(v, path);
+  if (!f) throw new WorkflowError(`Unknown field ${path}`);
+  if (f.verification !== 'human-verified' && f.verification !== 'rejected') throw new WorkflowError('This value has not been reviewed yet.');
+  const next = setField(v, path, (o) => ({ ...o, verification: o.evidenceIds.length ? 'source-matched' : 'unverified', verifiedBy: undefined, verifiedAt: undefined }));
+  return log(next, who, 'field-reopened', { field: path, from: show(f) });
+}
+
 export type Correction = { state: FieldState; value: unknown; evidenceIds: string[]; note?: string };
 
 /** Admin correction: records a final state and value. Counts as a human decision on the field. */
@@ -65,11 +75,11 @@ export function correctField(v: BlueprintVersion, path: string, c: Correction, w
   if (!f) throw new WorkflowError(`Unknown field ${path}`);
   if (c.state === 'known' && (c.value === null || c.value === '' || (Array.isArray(c.value) && !c.value.length))) throw new WorkflowError('A known value cannot be empty.');
   if (c.state === 'known' && !c.evidenceIds.length) throw new WorkflowError('A known value needs official source evidence. Unsupported values are not accepted.');
-  if (NUMERIC_PATHS.has(path) && c.state === 'known' && typeof c.value !== 'number') throw new WorkflowError('Enter a number.');
+  if (isNumericPath(path) && c.state === 'known' && typeof c.value !== 'number') throw new WorkflowError('Enter a number.');
   const final = c.state !== 'needs-verification';
   let next = setField(v, path, (o) => ({
     ...o, state: c.state, value: c.state === 'known' || c.state === 'needs-verification' ? c.value : null, evidenceIds: c.evidenceIds,
-    origin: 'admin-entry', note: c.note ?? o.note, verification: final ? 'human-verified' : 'unverified',
+    origin: 'admin-entry', note: c.note ?? (final && o.state === 'needs-verification' ? undefined : o.note), verification: final ? 'human-verified' : 'unverified',
     verifiedBy: final ? who.actor : undefined, verifiedAt: final ? who.at : undefined,
     conflict: o.conflict ? { ...o.conflict, resolvedAt: who.at, resolvedBy: who.actor } : undefined,
   }));

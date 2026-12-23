@@ -97,19 +97,23 @@ const JUMP_PREV: { g: string; label: string; r: AdminRoute }[] = [
   { g: 'M4 · Platform Administration', label: '14 · Org details', r: { name: 'org', id: O, tab: 'overview' } },
   { g: 'M4 · Platform Administration', label: '19 · Create organization wizard', r: { name: 'org-new' } },
 ];
-const B = 'Blueprints · Catalogue & discovery';
+const B = 'Certification Management';
 const JUMP_BP: { g: string; label: string; r: AdminRoute }[] = [
-  { g: B, label: 'B1 · Certification catalogue', r: X('bp-catalog') },
+  { g: B, label: 'B0 · Certification authorities', r: X('bp-authorities') },
+  { g: B, label: 'B1 · Certifications', r: X('bp-catalog') },
   { g: B, label: 'B2 · Certification details (PMP)', r: X('bp-catalog', 'cert', { id: 'CERT-PMP' }) },
-  { g: B, label: 'B3 · PMP 2026 blueprint (needs review)', r: X('bp-catalog', 'version', { id: 'BPV-PMP-2026' }) },
-  { g: B, label: 'B3b · PMP 2026 domains', r: X('bp-catalog', 'version', { id: 'BPV-PMP-2026', tab: 'domains' }) },
-  { g: B, label: 'B3c · PMP 2026 evidence review', r: X('bp-catalog', 'version', { id: 'BPV-PMP-2026', tab: 'evidence' }) },
-  { g: B, label: 'B3d · PMP 2021 → 2026 comparison', r: X('bp-catalog', 'version', { id: 'BPV-PMP-2026', tab: 'compare' }) },
-  { g: B, label: 'B4 · CCNA v2.0 draft (AI research completed)', r: X('bp-catalog', 'version', { id: 'BPV-CCNA-20' }) },
-  { g: B, label: 'B5 · Blueprint discovery', r: X('bp-discovery') },
+  { g: B, label: 'B2b · Examination templates', r: X('bp-templates') },
+  { g: B, label: 'B2c · Template with history (illustrative sample)', r: X('bp-templates', 'template', { id: 'BP-SAMPLE-SVC' }) },
+  { g: B, label: 'B3 · PMP 2026 template version (under review)', r: X('bp-templates', 'version', { id: 'BPV-PMP-2026' }) },
+  { g: B, label: 'B3b · PMP 2026 domains', r: X('bp-templates', 'version', { id: 'BPV-PMP-2026', tab: 'domains' }) },
+  { g: B, label: 'B3c · PMP 2026 evidence review', r: X('bp-templates', 'version', { id: 'BPV-PMP-2026', tab: 'evidence' }) },
+  { g: B, label: 'B3d · PMP 2021 → 2026 comparison', r: X('bp-templates', 'version', { id: 'BPV-PMP-2026', tab: 'compare' }) },
+  { g: B, label: 'B4 · CCNA v2.0 (research result)', r: X('bp-templates', 'version', { id: 'BPV-CCNA-20' }) },
+  { g: B, label: 'B5 · Research workspace', r: X('bp-discovery') },
   { g: B, label: 'B6 · New research request', r: X('bp-discovery', 'new') },
   { g: B, label: 'B7 · Research job (PMP, approved)', r: X('bp-discovery', 'job', { id: 'JOB-0001' }) },
   { g: B, label: 'B7b · Research job (CCNA, awaiting approval)', r: X('bp-discovery', 'job', { id: 'JOB-0002' }) },
+  { g: B, label: 'B7d · Research with gaps and a conflict (illustrative)', r: X('bp-discovery', 'job', { id: 'JOB-0007' }) },
   { g: B, label: 'B7c · Queued research job (AWS)', r: X('bp-discovery', 'job', { id: 'JOB-0003' }) },
 ];
 const JUMP = [...JUMP_BP, ...JUMP_M6, ...JUMP_PREV];
@@ -121,9 +125,11 @@ const NAV_M6: NavGroup[] = [
     { id: 'taxonomy', label: 'Industry & Taxonomy', icon: 'tags' },
     { id: 'moderation', label: 'Content Moderation', icon: 'flag' },
   ] },
-  { id: 'blueprints', label: 'Certification Blueprints', items: [
-    { id: 'bp-catalog', label: 'Certification Catalogue', icon: 'award' },
-    { id: 'bp-discovery', label: 'Blueprint Discovery', icon: 'sparkle' },
+  { id: 'blueprints', label: 'Certification Management', items: [
+    { id: 'bp-authorities', label: 'Certification Authorities', icon: 'landmark' },
+    { id: 'bp-catalog', label: 'Certifications', icon: 'award' },
+    { id: 'bp-templates', label: 'Examination Templates', icon: 'layers' },
+    { id: 'bp-discovery', label: 'Research Workspace', icon: 'sparkle' },
   ] },
   { id: 'finance', label: 'Finance', items: [
     { id: 'fin-home', label: 'Finance Dashboard', icon: 'chart' },
@@ -147,9 +153,9 @@ const NOTIFS_M6: Notif[] = [
   { id: 23, icon: 'percent', tone: 'text-info', title: 'CR-008 overlaps CR-007 for Engineering mock exams', time: 'Yesterday', unread: true },
   ...ADMIN_NOTIFS.slice(0, 2),
 ];
-const SECTION_LABEL: Record<string, string> = { 'bp-catalog': 'Certification Catalogue', 'bp-discovery': 'Blueprint Discovery', verify: 'Academy Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
+const SECTION_LABEL: Record<string, string> = { 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', verify: 'Academy Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
 const VIEW_LABEL: Record<string, string> = { new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Academy accounts', revenue: 'Revenue report', academies: 'Academy earnings report', commission: 'Commission report', payouts: 'Payout report' };
-const GROUP_OF = (s: string) => (s.startsWith('bp-') ? 'Certification Blueprints' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
+const GROUP_OF = (s: string) => (s.startsWith('bp-') ? 'Certification Management' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
 const keyOf = (r: AdminRoute) => JSON.stringify(r);
 let seq = 0;
 
@@ -229,7 +235,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
     if (x.name !== 'ext') return { title: '', crumbs: [] };
     const Sx = SECTION_LABEL[x.section] ?? x.section;
     const home = { label: Sx, onClick: () => go({ name: 'ext', section: x.section, view: 'home' }) };
-    const detail: Record<string, [string, string, string]> = { cert: ['Certification Catalogue', 'bp-catalog', 'home'], version: ['Certification Catalogue', 'bp-catalog', 'home'], job: ['Blueprint Discovery', 'bp-discovery', 'home'], app: ['Applications', 'verify', 'list'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Academy accounts', 'fin-payouts', 'accounts'] };
+    const detail: Record<string, [string, string, string]> = { authority: ['Certification Authorities', 'bp-authorities', 'home'], cert: ['Certifications', 'bp-catalog', 'home'], template: ['Examination Templates', 'bp-templates', 'home'], version: ['Examination Templates', 'bp-templates', 'home'], job: ['Research Workspace', 'bp-discovery', 'home'], app: ['Applications', 'verify', 'list'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Academy accounts', 'fin-payouts', 'accounts'] };
     const d = x.view ? detail[x.view] : undefined;
     const leaf = d ? x.id ?? x.view! : x.view && x.view !== 'home' ? VIEW_LABEL[x.view] : undefined;
     const mid = d && d[1] === x.section && d[0] !== Sx ? [{ label: d[0], onClick: () => go({ name: 'ext', section: d[1], view: d[2] }) }] : [];

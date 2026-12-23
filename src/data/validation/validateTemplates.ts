@@ -39,7 +39,9 @@ export async function runTemplateAcceptance(attempt: Attempter, fail: (m: string
   });
 
   await attempt(AREA, 'the initial catalogue claims nothing: no template approved or published, empty drafts hold no value', () => {
-    const c = store();
+    // The fictional sample authority (Milestone 4) is excluded: it demonstrates a published template with made-up values.
+    const all = store(); const samples = new Set(all.providers.filter((p) => p.illustrative).map((p) => p.id)); const real = all.certifications.filter((x) => !samples.has(x.providerId)).map((x) => x.id);
+    const c = { ...all, blueprints: all.blueprints.filter((b) => real.includes(b.certificationId)) };
     for (const b of c.blueprints) if (!['draft', 'under_review'].includes(templateStatusOf(b)) || b.publishedVersionId) fail(`${b.id} is ${templateStatusOf(b)}`);
     if (c.blueprints.some((b) => b.versions.some((v) => /human-verified/.test(text([v.identity, v.parameters, v.domains, v.rules]))))) fail('a seed value claims human verification');
     for (const id of ['BP-AWS-SAA', 'BP-AZ-104', 'BP-SECPLUS', 'BP-ITIL4F']) {

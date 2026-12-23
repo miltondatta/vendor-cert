@@ -21,20 +21,19 @@ class CheckedRepository<T extends { id: string }> extends KeepRepository<T> {
 }
 const removed = <T extends { id: string }>(prev: T[], next: T[]) => prev.filter((p) => !next.some((n) => n.id === p.id));
 
-export const authorityRepository = new CheckedRepository<CertificationAuthority>(BP_STORE.providers, () => PROVIDERS, (prev, next) => {
+type Check<T, L> = (prev: T[], next: T[], links: L) => void;
+/* The same checks guard the repositories and the Platform Admin screens. */
+export const checkAuthorities: Check<CertificationAuthority, { certifications: Certification[] }> = (prev, next, { certifications }) => {
   next.forEach((a, i) => { if (!a.code.trim() || next.some((b, j) => j < i && same(a.code, b.code))) refuse(`Authority code “${a.code}” is empty or already used.`); });
-  const { certifications } = readBlueprintStore();
   for (const a of removed(prev, next)) if (certifications.some((c) => c.providerId === a.id)) refuse(`${a.name} has certifications and cannot be deleted. Make it inactive instead.`);
-});
+};
 
-export const certificationRepository = new CheckedRepository<Certification>(BP_STORE.certifications, () => CERTIFICATIONS0, (prev, next) => {
-  const { providers, blueprints } = readBlueprintStore();
+export const checkCertifications: Check<Certification, { providers: CertificationAuthority[]; blueprints: CertificationBlueprint[] }> = (prev, next, { providers, blueprints }) => {
   for (const c of next) if (!providers.some((a) => a.id === c.providerId)) refuse(`${c.name} refers to an authority that does not exist.`);
   for (const c of removed(prev, next)) if (blueprints.some((t) => t.certificationId === c.id)) refuse(`${c.name} has an examination template and cannot be deleted. Make it inactive instead.`);
-});
+};
 
-export const templateRepository = new CheckedRepository<CertificationBlueprint>(BP_STORE.blueprints, () => BLUEPRINTS0, (prev, next) => {
-  const { certifications } = readBlueprintStore();
+export const checkTemplates: Check<CertificationBlueprint, { certifications: Certification[] }> = (prev, next, { certifications }) => {
   for (const p of prev) { const [first] = immutabilityViolations(p, next.find((n) => n.id === p.id)); if (first) refuse(first); }
   next.forEach((t, i) => {
     if (!certifications.some((c) => c.id === t.certificationId)) refuse(`${t.title} refers to a certification that does not exist.`);
@@ -42,7 +41,11 @@ export const templateRepository = new CheckedRepository<CertificationBlueprint>(
     if (t.versions.some((v) => v.blueprintId !== t.id)) refuse(`${t.title} holds a version of another template.`);
     if (findQuestionContent(t).length) refuse('Templates cannot hold questions, options or answers.');
   });
-});
+};
+
+export const authorityRepository = new CheckedRepository<CertificationAuthority>(BP_STORE.providers, () => PROVIDERS, (prev, next) => checkAuthorities(prev, next, readBlueprintStore()));
+export const certificationRepository = new CheckedRepository<Certification>(BP_STORE.certifications, () => CERTIFICATIONS0, (prev, next) => checkCertifications(prev, next, readBlueprintStore()));
+export const templateRepository = new CheckedRepository<CertificationBlueprint>(BP_STORE.blueprints, () => BLUEPRINTS0, (prev, next) => checkTemplates(prev, next, readBlueprintStore()));
 
 /** Evidence records. A published version keeps its own copy, so changes here never reach it. */
 export const sourceRepository = new CheckedRepository<SourceEvidence>(BP_STORE.evidence, () => EVIDENCE0, (_prev, next) => {

@@ -3,4 +3,5 @@ export * from './model';
 export * from './validation';
 export * from './immutability';
 export * from './workflow';
+export * from './editing';
 export * from './researchAdapter';

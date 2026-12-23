@@ -238,11 +238,12 @@ export async function runDemoDataValidation(input: ValidationInput): Promise<Che
     const errs = versions.flatMap((v) => versionIssues(v, ev).filter((i) => i.severity === 'error').map((i) => `${v.id}: ${i.message}`));
     check('Blueprints', 'every known value cites existing official evidence; numbers valid; weights total 100%', errs.length === 0, errs.slice(0, 5).join(' | ') || undefined);
     const ids = new Set(versions.map((v) => v.id));
+    const results = new Set(jobs.flatMap((j) => (j.findings ? [j.findings.id] : [])));
     check('Blueprints', 'version ids unique', ids.size === versions.length);
     const badEv = ev.filter((e) => !/^https:\/\//.test(e.url) || !e.reference || !e.statement || !e.extractedAt);
     check('Blueprints', 'evidence has an https URL, reference, statement and extraction date', badEv.length === 0, badEv.map((e) => e.id).join(', ') || `${ev.length} statements`);
     const certIds = new Set(certs.map((c) => c.id));
-    const orphan = [...bps.filter((b) => !certIds.has(b.certificationId)).map((b) => b.id), ...jobs.filter((j) => j.certificationId && !certIds.has(j.certificationId)).map((j) => j.id), ...jobs.filter((j) => j.resultVersionId && !ids.has(j.resultVersionId)).map((j) => j.id)];
+    const orphan = [...bps.filter((b) => !certIds.has(b.certificationId)).map((b) => b.id), ...jobs.filter((j) => j.certificationId && !certIds.has(j.certificationId)).map((j) => j.id), ...jobs.filter((j) => j.resultVersionId && !ids.has(j.resultVersionId) && !results.has(j.resultVersionId)).map((j) => j.id)];
     check('Blueprints', 'blueprints and jobs reference catalogue records and versions', orphan.length === 0, orphan.join(', ') || undefined);
     const sel = academySelectableVersions(bps);
     check('Blueprints', 'only Published versions are Academy-selectable', sel.every((v) => v.status === 'Published'), `${sel.length} selectable in the seed`);

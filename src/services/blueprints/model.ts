@@ -50,6 +50,8 @@ export function completeDraft(v: BlueprintVersion): BlueprintVersion {
 
 /** Numeric fields: their value must be a number or null. */
 export const NUMERIC_PATHS = new Set(['parameters.durationMinutes', 'parameters.totalQuestions', 'parameters.scoredQuestions', 'parameters.unscoredQuestions', 'parameters.sectionCount']);
+export const isNumericPath = (path: string) => NUMERIC_PATHS.has(path) || /^(domains\..+\.(weight|questionAllocation)|sections\..+\.durationMinutes)$/.test(path);
+export const isRangePath = (path: string) => /(totalQuestionsRange|weightRange)$/.test(path);
 export const LIST_PATHS = new Set(['parameters.deliveryModes', 'parameters.languages', 'rules.questionFormats']);
 
 export function fieldRefs(v: BlueprintVersion): FieldRef[] {

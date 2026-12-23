@@ -4,8 +4,26 @@ Resume point for the frontend restructuring. Update at the end of every work ses
 
 ## Current milestone
 
+**Academy initiative · Milestone 4: Platform Admin Template Management.**
+Complete (2026-12-23), awaiting user review, uncommitted.
+- Functionality: management of certification authorities, certifications and examination templates; an editor for
+  parameters, domains, sections, formats, rules and sources; simulated research with review and conversion to a draft;
+  Draft → Under review → Approved → Published, plus archiving.
+- Created: `authorities.tsx`, `templates.tsx`, `structure.tsx`, `fields.tsx`, `sources.tsx` and `lifecycle.tsx` in
+  `src/features/admin/blueprints/`; `src/services/blueprints/editing.ts`;
+  `src/data/validation/validateTemplateAdmin.ts`; `docs/MILESTONE_4_ADMIN_TEMPLATE_MANAGEMENT.md`.
+- Modified: the other files in `src/features/admin/blueprints/`; `AdminWorkspace.tsx` (menu) and `router.ts`; blueprint,
+  template and exam-creation services; types; storage upgrade (collections schema 5); certification seeds (fictional
+  samples only); tests; README and architecture docs.
+- Results: type-check 0 errors · build OK · `validate:data` 40/40 · `validate:workflows` 53/53 · the 20 specified
+  scenarios passed in a browser · 105 screens compared with Milestone 3.
+- Known issues: one admin role, so no separation between submitter and approver; domain topics can't be edited; actions
+  are in version history, not in Audit Logs; no real template is published until a person verifies it.
+- **Next: Academy Standard Certification creation workflow (Milestone 5). Not started; waiting for the user's
+  authorization.**
+
 **Academy initiative · Milestone 3: Certification Authority and Standard Examination Template Data Model.**
-Complete (2026-12-23), awaiting user review, uncommitted. Data layer only; no new screens.
+Complete (2026-12-23), since committed (`3ab8474`). Data layer only; no new screens.
 - Models: `CertificationAuthority`, `Certification`, `StandardExamTemplate` and `StandardExamTemplateVersion`, made by
   extending the blueprint records in place. New: sections, ranges, question allocation, six more rules, disclosure and
   verification statuses, frozen sources, locked versions, selection checks, checked repositories.
@@ -18,7 +36,7 @@ Complete (2026-12-23), awaiting user review, uncommitted. Data layer only; no ne
 - Known issues: no editor yet for sections, ranges, allocations and format rules; admin screens read authorities as
   loaded at start-up; versions published earlier have no frozen sources.
 - Docs: `docs/MILESTONE_3_DATA_MODEL.md`.
-- **Next: Platform Admin Template Management (Milestone 4). Not started; waiting for the user's authorization.**
+- Followed by Milestone 4 (above).
 
 **Academy initiative · Milestone 2: Vendor-to-Academy Terminology Migration.**
 Complete (2026-12-23), since committed (`acc17b6`).

@@ -72,6 +72,8 @@ export type CertificationAuthority = {
   logo: string | null;
   description: string;
   status: CatalogueStatus;
+  /** Fictional sample authority. Everything below it is made up for demonstration: never official, never offered to Academies. */
+  illustrative?: boolean;
   createdAt: string | null;
   updatedAt: string | null;
 };
@@ -242,7 +244,8 @@ export type BlueprintVerification = {
 /* ---------------- 8 · Blueprint Change History ---------------- */
 export type ChangeKind =
   | 'created' | 'ai-research' | 'field-verified' | 'field-corrected' | 'field-rejected' | 'conflict-resolved'
-  | 'evidence-attached' | 'source-reviewed' | 'status-changed' | 'version-created';
+  | 'evidence-attached' | 'source-reviewed' | 'status-changed' | 'version-created'
+  | 'field-reopened' | 'structure-changed' | 'info-changed' | 'review-note';
 
 export type BlueprintChange = {
   id: string;
@@ -321,7 +324,7 @@ export type DiscoveryStep = {
   summary: string;
 };
 
-export type DiscoveryJobStatus = 'Queued' | 'Researching' | 'AI Research Completed' | 'Approved for review' | 'Rejected' | 'Failed';
+export type DiscoveryJobStatus = 'Queued' | 'Researching' | 'AI Research Completed' | 'Approved for review' | 'Draft created' | 'Rejected' | 'Failed';
 
 export type DiscoveredSource = {
   id: string;
@@ -362,6 +365,8 @@ export type BlueprintDiscoveryJob = {
   /** Evidence produced by this job (ids in blueprint-sources.json). */
   evidenceIds: string[];
   resultVersionId: string | null;
+  /** The research result while it is reviewed. It joins a template only when an admin creates a draft from it. */
+  findings?: BlueprintVersion;
   comparedWithVersionId: string | null;
   conflicts: DiscoveryConflict[];
   versionChanges: VersionChange[];

@@ -70,7 +70,8 @@ who reviewed it.
 
 > **Extended by Academy initiative · Milestone 3.** Providers are Certification Authorities and blueprints are Standard
 > Examination Templates; published versions are locked and keep a copy of their sources. See
-> [MILESTONE_3_DATA_MODEL.md](MILESTONE_3_DATA_MODEL.md).
+> [MILESTONE_3_DATA_MODEL.md](MILESTONE_3_DATA_MODEL.md). The admin screens are described in
+> [MILESTONE_4_ADMIN_TEMPLATE_MANAGEMENT.md](MILESTONE_4_ADMIN_TEMPLATE_MANAGEMENT.md).
 
 ## 4. Storage and runtime
 

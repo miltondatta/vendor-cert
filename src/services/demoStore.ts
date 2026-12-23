@@ -9,7 +9,7 @@
    - data saved from another version of the seed files is kept, and the app offers a reset;
    - save failures (storage full or blocked) are reported once; the data stays in memory for this session. */
 import type { KeepStore } from '@/app/unified/embed';
-import { PRE_TEMPLATES_SEED_VERSION } from '@/data/migrations/examTemplates';
+import { PRE_SAMPLES_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION } from '@/data/migrations/examTemplates';
 import { PRE_ACADEMY_SEED_VERSION, normalizeAcademyState } from '@/data/migrations/academyTerminology';
 import { SEED_VERSION } from '@/data/seed';
 
@@ -101,7 +101,7 @@ class DemoStore implements KeepStore {
         this.writeNow();
         reportIssue({ kind: 'migrated', detail: 'Saved screen data was updated to the Academy terminology. No records were removed.' });
       }
-      if (![SEED_VERSION, PRE_ACADEMY_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION].includes(String(env.seedVersion))) reportIssue({ kind: 'seed-changed', detail: 'Saved screen data was created with a different version of the sample data. Some screens may not match until you reset the demo data.' });
+      if (![SEED_VERSION, PRE_ACADEMY_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION, PRE_SAMPLES_SEED_VERSION].includes(String(env.seedVersion))) reportIssue({ kind: 'seed-changed', detail: 'Saved screen data was created with a different version of the sample data. Some screens may not match until you reset the demo data.' });
       return;
     }
     const legacy = safeGet(LEGACY_KEY);

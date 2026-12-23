@@ -9,7 +9,7 @@
 
    After initializeDemoData() resolves, the data modules (src/data/domain) read their collections with dataset(),
    and other code can use repositories() for asynchronous CRUD access. */
-import { CATALOGUE_STORE, PRE_TEMPLATES_SEED_VERSION, isCatalogueKey, upgradeCatalogue } from '@/data/migrations/examTemplates';
+import { CATALOGUE_STORE, PRE_SAMPLES_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION, isCatalogueKey, upgradeCatalogue } from '@/data/migrations/examTemplates';
 import { PRE_ACADEMY_SEED_VERSION, normalizeAcademyData } from '@/data/migrations/academyTerminology';
 import { SEED_COLLECTIONS, SEED_KEYS, SEED_VERSION, type SeedCollections, type SeedKey } from '@/data/seed';
 import {
@@ -20,10 +20,10 @@ import { demo, reportIssue } from '@/services/demoStore';
 
 const META_KEY = '__meta';
 /** Storage format of the saved collections. 1 = Milestone 3 (no schema field), 2 = Vendor names,
-    3 = Academy names, 4 = Certification Authority and template fields. Increase when the saved shape changes. */
-export const COLLECTIONS_SCHEMA = 4;
+    3 = Academy names, 4 = Certification Authority and template fields, 5 = illustrative samples. Increase when the saved shape changes. */
+export const COLLECTIONS_SCHEMA = 5;
 const ACADEMY_SCHEMA = 3;
-const TEMPLATES_SCHEMA = 4;
+const CATALOGUE_SCHEMA = 5;
 /** Kept with the saved collections. */
 export type DataMeta = { schema?: number; seedVersion: string; createdAt: string; resetAt?: string };
 
@@ -69,7 +69,7 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
   }
 
   const beforeAcademy = (meta?.schema ?? 1) < ACADEMY_SCHEMA;
-  const beforeTemplates = (meta?.schema ?? 1) < TEMPLATES_SCHEMA;
+  const beforeTemplates = (meta?.schema ?? 1) < CATALOGUE_SCHEMA;
   const missing: SeedKey[] = [];
   const loadSeed = async (key: SeedKey) => { try { return await seed.load(key); } catch { missing.push(key); return undefined; } };
   const shapeOk = (key: SeedKey, v: unknown) => SEED_COLLECTIONS[key].kind !== 'records' || Array.isArray(v);
@@ -101,7 +101,7 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
     demo.set(CATALOGUE_STORE[key], upgradeCatalogue(key, demo.get(CATALOGUE_STORE[key]), value));
   }
   // Upgraded data of an earlier sample-data version equals the current one, so no reset is suggested for it.
-  if (meta && [PRE_ACADEMY_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION].includes(meta.seedVersion)) meta = { ...meta, seedVersion: SEED_VERSION };
+  if (meta && [PRE_ACADEMY_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION, PRE_SAMPLES_SEED_VERSION].includes(meta.seedVersion)) meta = { ...meta, seedVersion: SEED_VERSION };
   if (meta && meta.seedVersion !== SEED_VERSION) reportIssue({ kind: 'seed-changed', detail: 'Saved data was created with a different version of the sample data. Some screens may not match until you reset the demo data.' });
 
   const nextMeta: DataMeta = meta ? { ...meta, schema: COLLECTIONS_SCHEMA } : { schema: COLLECTIONS_SCHEMA, seedVersion: SEED_VERSION, createdAt: new Date().toISOString() };

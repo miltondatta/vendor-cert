@@ -81,8 +81,8 @@ export class SimulatedBlueprintResearchAdapter implements BlueprintResearchAdapt
 
   async run(jobId: string, req: ResearchRequest, onProgress: (job: BlueprintDiscoveryJob) => void, signal?: AbortSignal): Promise<ResearchResult> {
     const at = () => new Date().toISOString().slice(0, 16);
-    const template = this.prepared.jobs.find((j) => j.certificationId && j.certificationId === req.certificationId && j.resultVersionId);
-    const source = template && this.prepared.blueprints.flatMap((b) => b.versions).find((v) => v.id === template.resultVersionId);
+    const template = this.prepared.jobs.find((j) => j.certificationId && j.certificationId === req.certificationId && (j.findings || j.resultVersionId));
+    const source = template?.findings ?? (template && this.prepared.blueprints.flatMap((b) => b.versions).find((v) => v.id === template.resultVersionId));
     let job: BlueprintDiscoveryJob = {
       id: jobId, ...req, status: 'Researching', requestedAt: at(), completedAt: null,
       steps: DISCOVERY_STEPS.map(([key, label]) => ({ key, label, status: 'pending', summary: '' })),
@@ -102,10 +102,10 @@ export class SimulatedBlueprintResearchAdapter implements BlueprintResearchAdapt
     const versionId = nextId('BPV-RUN');
     const label = `Research draft · ${req.certificationName} · ${at().slice(0, 10)}`;
     const version: BlueprintVersion = source
-      ? { ...structuredClone(source), id: versionId, label, status: 'AI Research Completed', discoveryJobId: jobId, createdAt: at(), updatedAt: at(), verification: { reviewer: null, verifiedAt: null, publishedAt: null, rejectedReason: null, decisions: [] }, domains: source.domains.map((d) => ({ ...structuredClone(d), id: `${d.id}-${versionId}` })), history: [] }
+      ? { ...structuredClone(source), id: versionId, label, status: 'AI Research Completed', discoveryJobId: jobId, createdAt: at(), updatedAt: at(), verification: { reviewer: null, verifiedAt: null, publishedAt: null, rejectedReason: null, decisions: [] }, domains: source.domains.map((d) => ({ ...structuredClone(d), id: `${d.id}-${versionId}` })), ...(source.sections && { sections: source.sections.map((s) => ({ ...structuredClone(s), domainIds: s.domainIds.map((d) => `${d}-${versionId}`) })) }), sourceReferences: undefined, history: [] }
       : { ...emptyDraft(req.certificationId ? `BP-${req.certificationId.replace(/^CERT-/, '')}` : 'BP-NEW', versionId, label, at(), 'No official source has been retrieved for this certification. Research must be run by the secure discovery service or entered by an admin with evidence.'), discoveryJobId: jobId };
     version.history = [{ id: nextId('CH-ADM'), at: at(), actor: 'AI Blueprint Discovery (simulated)', kind: 'ai-research', note: source ? `Replayed prepared research ${template!.id}.` : 'No sources retrieved; empty draft.' }];
-    job = { ...job, status: 'AI Research Completed', completedAt: at(), resultVersionId: versionId, evidenceIds: template?.evidenceIds ?? [], conflicts: template?.conflicts ?? [], versionChanges: template?.versionChanges ?? [] };
+    job = { ...job, status: 'AI Research Completed', completedAt: at(), resultVersionId: versionId, findings: version, evidenceIds: template?.evidenceIds ?? [], conflicts: template?.conflicts ?? [], versionChanges: template?.versionChanges ?? [] };
     onProgress(job);
     return { job, version, evidence: [] };
   }

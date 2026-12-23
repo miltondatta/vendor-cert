@@ -1,24 +1,31 @@
-/* Certification Blueprints — shared admin kit: state context, navigation, status vocabulary and the provenance
+/* Certification Management (formerly Certification Blueprints) — shared admin kit: state context, navigation, status vocabulary and the provenance
    indicators (AI-generated · Official source evidence · Human-verified · Unverified). */
 import { createContext, useContext, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
-import { Badge, Tooltip, cx, type Tone } from '@/components/ui';
+import { Alert, Badge, Tooltip, cx, type Tone } from '@/components/ui';
 import { useAdmin } from '@/features/admin/core/kit';
 import { ModuleTabs } from '@/features/admin/operations/kit';
 import type {
-  BlueprintDiscoveryJob, BlueprintField, BlueprintStatus, BlueprintVersion, Certification, CertificationBlueprint, DiscoveryJobStatus, SourceEvidence, VerificationStatus,
+  BlueprintDiscoveryJob, BlueprintField, BlueprintStatus, BlueprintVersion, Certification, CertificationAuthority, CertificationBlueprint, DiscoveryJobStatus, SourceEvidence, VerificationStatus,
 } from '@/types/certifications';
+import { fieldVerificationOf, templateStatusOf, type FieldVerification, type TemplateStatus } from '@/services/examTemplates';
 import { STATE_LABEL, displayField, provenanceOf, type BlueprintResearchAdapter, type Who } from '@/services/blueprints';
 
 /* ---------------- state ---------------- */
 export type BpCtxT = {
-  certs: Certification[]; setCerts: (f: (c: Certification[]) => Certification[]) => void;
-  blueprints: CertificationBlueprint[]; setBlueprints: (f: (b: CertificationBlueprint[]) => CertificationBlueprint[]) => void;
+  authorities: CertificationAuthority[];
+  /** Checked saves (services/examTemplates/repositories.ts): add or replace one record; a refusal is shown as a toast. */
+  saveAuthority: (a: CertificationAuthority, ok: string) => boolean;
+  saveCertification: (c: Certification, ok: string) => boolean;
+  /** Adds or replaces a template and links it to its certification. */
+  saveTemplate: (t: CertificationBlueprint, ok: string) => boolean;
+  certs: Certification[];
+  blueprints: CertificationBlueprint[];
   evidence: SourceEvidence[]; setEvidence: (f: (e: SourceEvidence[]) => SourceEvidence[]) => void;
   jobs: BlueprintDiscoveryJob[]; setJobs: (f: (j: BlueprintDiscoveryJob[]) => BlueprintDiscoveryJob[]) => void;
   adapter: BlueprintResearchAdapter;
   who: () => Who;
-  /** Applies a workflow function to one version; shows its error as a toast instead of changing anything. */
+  /** Applies a workflow function to one version, or to a research result that is not in a template yet; shows its error as a toast instead of changing anything. */
   applyVersion: (versionId: string, f: (v: BlueprintVersion) => BlueprintVersion, ok?: string) => boolean;
   /** Applies a function to a whole blueprint (publish, new version). */
   applyBlueprint: (blueprintId: string, f: (b: CertificationBlueprint) => CertificationBlueprint, ok?: string) => boolean;
@@ -32,7 +39,8 @@ export const findVersion = (bps: CertificationBlueprint[], id?: string) => {
 };
 
 /* ---------------- routing ---------------- */
-export type BpSection = 'bp-catalog' | 'bp-discovery';
+/** `bp-catalog` is the Certifications screen, `bp-discovery` the Research Workspace; the ids are kept for saved links. */
+export type BpSection = 'bp-authorities' | 'bp-catalog' | 'bp-templates' | 'bp-discovery';
 export function useBpNav() {
   const { go, route } = useAdmin();
   const r = route.name === 'ext' ? route : null;
@@ -43,20 +51,49 @@ export function useBpNav() {
 export function BpTabs({ value }: { value: BpSection }) {
   const { goBp } = useBpNav();
   const { jobs } = useBp();
-  return <ModuleTabs label="Certification blueprints" value={value} onChange={(v) => goBp(v)} tabs={[
-    { value: 'bp-catalog', label: 'Catalogue', icon: 'book' },
-    { value: 'bp-discovery', label: 'Blueprint discovery', icon: 'sparkle', count: jobs.filter((j) => j.status === 'AI Research Completed' || j.status === 'Researching').length },
+  return <ModuleTabs label="Certification management" value={value} onChange={(v) => goBp(v)} tabs={[
+    { value: 'bp-authorities', label: 'Authorities', icon: 'landmark' },
+    { value: 'bp-catalog', label: 'Certifications', icon: 'award' },
+    { value: 'bp-templates', label: 'Examination templates', icon: 'layers' },
+    { value: 'bp-discovery', label: 'Research workspace', icon: 'sparkle', count: jobs.filter((j) => j.status === 'AI Research Completed' || j.status === 'Researching').length },
   ]} />;
 }
 
 /* ---------------- status vocabulary ---------------- */
 export const STATUS_TONE: Record<BlueprintStatus, Tone> = { Draft: 'neutral', 'AI Research Completed': 'brand', 'Needs Review': 'warning', Verified: 'info', Published: 'success', Rejected: 'error', Superseded: 'neutral' };
 export const STATUS_ICON: Record<BlueprintStatus, IconName> = { Draft: 'edit', 'AI Research Completed': 'sparkle', 'Needs Review': 'eye', Verified: 'badge-check', Published: 'globe', Rejected: 'x-circle', Superseded: 'layers' };
-export const StatusBadge = ({ s }: { s: BlueprintStatus }) => <Badge tone={STATUS_TONE[s]}><Icon name={STATUS_ICON[s]} size={11} className="me-1 inline" />{s}</Badge>;
-export const WORKFLOW: BlueprintStatus[] = ['Draft', 'AI Research Completed', 'Needs Review', 'Verified', 'Published'];
+/** Names shown to admins. The stored status values are unchanged. */
+export const STATUS_LABEL: Record<BlueprintStatus, string> = { Draft: 'Draft', 'AI Research Completed': 'Research result', 'Needs Review': 'Under review', Verified: 'Approved', Published: 'Published', Rejected: 'Rejected', Superseded: 'Historical' };
+export const StatusBadge = ({ s }: { s: BlueprintStatus }) => <Badge tone={STATUS_TONE[s]}><Icon name={STATUS_ICON[s]} size={11} className="me-1 inline" />{STATUS_LABEL[s]}</Badge>;
+export const WORKFLOW: BlueprintStatus[] = ['Draft', 'Needs Review', 'Verified', 'Published'];
 
-export const JOB_TONE: Record<DiscoveryJobStatus, Tone> = { Queued: 'neutral', Researching: 'info', 'AI Research Completed': 'brand', 'Approved for review': 'success', Rejected: 'error', Failed: 'error' };
-export const JobBadge = ({ s }: { s: DiscoveryJobStatus }) => <Badge tone={JOB_TONE[s]} dot>{s}</Badge>;
+export const TEMPLATE_STATUS: Record<TemplateStatus, [string, Tone]> = { draft: ['Draft', 'neutral'], under_review: ['Under review', 'warning'], approved: ['Approved', 'info'], published: ['Published', 'success'], archived: ['Archived', 'neutral'] };
+export const TemplateBadge = ({ t }: { t: CertificationBlueprint }) => { const [label, tone] = TEMPLATE_STATUS[templateStatusOf(t)]; return <Badge tone={tone} dot>{label}</Badge>; };
+
+/* Records of a fictional authority. Their values are made up, so they are never shown as official or verified. */
+export const IllustrativeCtx = createContext(false);
+export const IllustrativeBadge = () => <Badge tone="warning"><Icon name="info" size={11} className="me-1 inline" />Illustrative sample</Badge>;
+export const IllustrativeNote = () => <div className="mb-4"><Alert tone="warning" title="Illustrative sample, not a real examination">This authority is fictional. Every value and source here is made up to demonstrate the workflow, and Academies can’t see or select it.</Alert></div>;
+export function useIllustrative(certificationId?: string | null) {
+  const { certs, authorities } = useBp();
+  const c = certs.find((x) => x.id === certificationId);
+  return !!authorities.find((a) => a.id === c?.providerId)?.illustrative;
+}
+
+const FIELD_STATUS: Record<FieldVerification, [string, Tone, IconName]> = { verified: ['Verified', 'success', 'badge-check'], unverified: ['Unverified', 'warning', 'alert'], not_disclosed: ['Not disclosed', 'neutral', 'minus'], requires_review: ['Requires review', 'warning', 'eye'], conflicting_sources: ['Conflicting sources', 'error', 'flag'] };
+export const FIELD_STATUSES = Object.keys(FIELD_STATUS) as FieldVerification[];
+export const fieldStatusLabel = (s: FieldVerification) => FIELD_STATUS[s][0];
+/** Verification status of one value. */
+export function FieldStatus({ field }: { field: BlueprintField<unknown> }) {
+  const sample = useContext(IllustrativeCtx);
+  if (field.origin === 'derived') return null;
+  const s = fieldVerificationOf(field), [label, tone, icon] = FIELD_STATUS[s];
+  if (sample && s === 'verified') return <Badge tone="neutral">Not verified · sample value</Badge>;
+  return <Badge tone={tone}><Icon name={icon} size={11} className="me-1 inline" />{label}</Badge>;
+}
+
+export const JOB_TONE: Record<DiscoveryJobStatus, Tone> = { Queued: 'neutral', Researching: 'info', 'AI Research Completed': 'brand', 'Approved for review': 'success', 'Draft created': 'success', Rejected: 'error', Failed: 'error' };
+export const JobBadge = ({ s }: { s: DiscoveryJobStatus }) => <Badge tone={JOB_TONE[s]} dot>{s === 'AI Research Completed' ? 'Ready for review' : s}</Badge>;
 
 export const EV_TONE: Record<Exclude<VerificationStatus, 'conflict'>, Tone> = { unverified: 'warning', 'source-matched': 'info', 'human-verified': 'success', rejected: 'error' };
 export const EV_LABEL: Record<Exclude<VerificationStatus, 'conflict'>, string> = { unverified: 'Not reviewed', 'source-matched': 'AI matched · not reviewed', 'human-verified': 'Reviewed by admin', rejected: 'Rejected' };
@@ -80,31 +117,22 @@ export function ChipView({ c, count, compact }: { c: Chip; count?: number; compa
     </Tooltip>
   );
 }
-export function ProvenanceChips({ field, compact }: { field: BlueprintField<unknown>; compact?: boolean }) {
+/** `origin` shows only where the value came from (FieldStatus shows the rest). */
+export function ProvenanceChips({ field, compact, origin }: { field: BlueprintField<unknown>; compact?: boolean; origin?: boolean }) {
   const { evidence } = useBp();
+  const sample = useContext(IllustrativeCtx);
   const p = provenanceOf(field, evidence);
   const live = evidence.filter((e) => field.evidenceIds.includes(e.id) && e.verification !== 'rejected').length;
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {p.derived && <ChipView c={CHIP.derived} compact={compact} />}
       {p.ai && <ChipView c={CHIP.ai} compact={compact} />}
-      {p.official && <ChipView c={CHIP.official} count={live} compact={compact} />}
-      {p.conflict && <ChipView c={CHIP.conflict} compact={compact} />}
-      {p.human ? <ChipView c={CHIP.human} compact={compact} /> : p.unverified && !p.conflict && <ChipView c={CHIP.unverified} compact={compact} />}
+      {p.official && !sample && <ChipView c={CHIP.official} count={live} compact={compact} />}
+      {p.conflict && !origin && <ChipView c={CHIP.conflict} compact={compact} />}
+      {origin || sample ? null : p.human ? <ChipView c={CHIP.human} compact={compact} /> : p.unverified && !p.conflict && <ChipView c={CHIP.unverified} compact={compact} />}
     </span>
   );
 }
-export function ProvenanceLegend() {
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-surface px-4 py-3 text-[12px] text-ink-2" role="note" aria-label="Legend">
-      <span className="font-semibold text-ink">Legend</span>
-      {(['ai', 'official', 'human', 'unverified'] as const).map((k) => <span key={k} className="inline-flex items-center gap-1.5"><ChipView c={CHIP[k]} /><span className="hidden lg:inline">{CHIP[k].tip}</span></span>)}
-      <span className="inline-flex items-center gap-1.5"><ChipView c={CHIP.conflict} /></span>
-      <span className="inline-flex items-center gap-1.5"><ChipView c={CHIP.derived} /></span>
-    </div>
-  );
-}
-
 /** Field value: the value when known, otherwise the distinct state label (and any proposed value). */
 export function FieldValue({ field, unit }: { field: BlueprintField<unknown>; unit?: string }) {
   const d = displayField(field);
@@ -119,5 +147,5 @@ export function FieldValue({ field, unit }: { field: BlueprintField<unknown>; un
 
 export const ProtoNote = ({ children }: { children?: ReactNode }) => (
   <p className="mt-6 flex items-start gap-2 text-[12px] text-ink-3"><Icon name="info" size={14} className="mt-0.5 shrink-0" />
-    <span>{children ?? 'Frontend prototype. Research results are simulated from JSON prepared from official provider sources; no AI service is called and no key is held in the browser. Review changes are saved in this browser only — the JSON seed files are never modified. Blueprints never contain exam questions.'}</span></p>
+    <span>{children ?? 'Frontend prototype. Research results are simulated from JSON prepared from official provider sources; no AI service is called and no key is held in the browser. Review changes are saved in this browser only — the JSON seed files are never modified. Templates never contain exam questions.'}</span></p>
 );

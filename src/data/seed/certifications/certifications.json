@@ -485,5 +485,43 @@
     "tags": [
       "ethical hacking"
     ]
+  },
+  {
+    "id": "CERT-SAMPLE-SVC",
+    "providerId": "PRV-SAMPLE",
+    "name": "Sample Service Associate (illustrative)",
+    "code": "SAMPLE-101",
+    "codeVerification": "unverified",
+    "category": "Other",
+    "level": "Associate",
+    "description": "Fictional certification for demonstration only. It does not describe a real examination.",
+    "officialWebsite": "https://www.example.org/sample-101",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-10-01T09:00",
+    "updatedAt": "2026-10-01T09:00",
+    "blueprintId": "BP-SAMPLE-SVC",
+    "tags": [
+      "illustrative sample"
+    ]
+  },
+  {
+    "id": "CERT-SAMPLE-OPS",
+    "providerId": "PRV-SAMPLE",
+    "name": "Sample Operations Associate (illustrative)",
+    "code": "SAMPLE-201",
+    "codeVerification": "unverified",
+    "category": "Other",
+    "level": "Associate",
+    "description": "Fictional certification for demonstration only. It does not describe a real examination.",
+    "officialWebsite": "https://www.example.org/sample-201",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-10-01T09:00",
+    "updatedAt": "2026-10-01T09:00",
+    "blueprintId": null,
+    "tags": [
+      "illustrative sample"
+    ]
   }
 ]
