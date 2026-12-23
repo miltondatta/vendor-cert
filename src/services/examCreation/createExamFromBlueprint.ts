@@ -88,7 +88,7 @@ export function mockSettingIssues(s: OfficialBlueprintSnapshot, m: MockSettings)
     if (o.minutes !== null && m.durationMinutes !== null && m.durationMinutes >= o.minutes) out.push(`A short practice examination needs less than the official ${o.minutes} minutes.`);
   }
   if (m.format === 'domain' && !m.domainIds.length) out.push('Select at least one domain.');
-  if (m.domainIds.some((id) => !s.domains.some((d) => d.id === id))) out.push('A selected domain is not in this blueprint version.');
+  if (m.domainIds.some((id) => !s.domains.some((d) => d.id === id))) out.push('A selected domain is not in this template version.');
   const known = s.domains.filter((d) => m.domainIds.includes(d.id) && officialNumber(d.weight) !== null);
   if (m.domainIds.length && !known.length) out.push('None of the selected domains has an official weight, so questions cannot be planned per domain.');
   if (m.questionCount !== null && known.length && m.questionCount < known.length) out.push(`Plan at least one question per selected domain (${known.length}).`);
@@ -134,16 +134,16 @@ const planLine = (s: OfficialBlueprintSnapshot, ov: MockConfigurationOverrides) 
 export function applyMockSettings(cfg: Config, m: MockSettings, at: string): Config {
   const meta = cfg.certification;
   const s = meta?.officialBlueprintSnapshot;
-  if (!meta || meta.creationMode !== 'standard' || !s) throw new ExamCreationError('This examination was not created from a certification blueprint.');
+  if (!meta || meta.creationMode !== 'standard' || !s) throw new ExamCreationError('This examination was not created from an examination template.');
   const ov = resolveOverrides(s, m, at);
   const included = s.domains.filter((d) => ov.domainIds.includes(d.id));
   const weights = includedWeights(s, ov.domainIds);
   const breakPolicy = officialText(s.parameters.breakPolicy);
   const sections: Section[] = m.format === 'domain'
-    ? included.map((d, i) => blankSection(i + 1, `${d.code} ${d.name}`.trim(), { count: ov.domainAllocation[d.id] ?? 0, marks: ov.domainAllocation[d.id] ?? 0, desc: `Blueprint domain ${d.code} (official weight ${officialNumber(d.weight) ?? '—'}%).`, source: [] }))
+    ? included.map((d, i) => blankSection(i + 1, `${d.code} ${d.name}`.trim(), { count: ov.domainAllocation[d.id] ?? 0, marks: ov.domainAllocation[d.id] ?? 0, desc: `Template domain ${d.code} (official weight ${officialNumber(d.weight) ?? '—'}%).`, source: [] }))
     : [blankSection(1, m.format === 'full' ? 'Full-length mock' : 'Practice questions', {
         count: ov.questionCount.value, marks: ov.questionCount.value,
-        desc: `Planned questions per blueprint domain — ${planLine(s, ov)}.`,
+        desc: `Planned questions per template domain — ${planLine(s, ov)}.`,
         instructions: m.format === 'full' && breakPolicy ? `Official break policy: ${breakPolicy}` : '',
       })];
   const multi = sections.length > 1;
@@ -200,12 +200,12 @@ export function mockExamCode(certCode: string, format: MockFormat, taken: string
  */
 export function createExamFromBlueprint(sel: BlueprintSelection, m: MockSettings, base: Config, opts: { at: string; takenCodes: string[] }): Config {
   const { certification, blueprint, version } = sel;
-  if (blueprint.certificationId !== certification.id) throw new ExamCreationError('The blueprint belongs to another certification.');
+  if (blueprint.certificationId !== certification.id) throw new ExamCreationError('The template belongs to another certification.');
   if (sel.provider && sel.provider.id !== certification.providerId) throw new ExamCreationError('The certification belongs to another authority.');
-  if (version.status !== 'Published' || publishedVersionOf(blueprint)?.id !== version.id) throw new ExamCreationError('Only the published version of a verified blueprint can be used.');
-  if (findQuestionContent(version).length) throw new ExamCreationError('The blueprint contains question content and cannot be used.');
+  if (version.status !== 'Published' || publishedVersionOf(blueprint)?.id !== version.id) throw new ExamCreationError('Only the published version of a verified template can be used.');
+  if (findQuestionContent(version).length) throw new ExamCreationError('The template contains question content and cannot be used.');
   const errors = versionIssues(version, sel.evidence).filter((i) => i.severity === 'error');
-  if (errors.length) throw new ExamCreationError(`The blueprint has data problems: ${errors.map((e) => e.message).join(' ')}`);
+  if (errors.length) throw new ExamCreationError(`The template has data problems: ${errors.map((e) => e.message).join(' ')}`);
   const snapshot = snapshotBlueprint(sel, opts.at);
   const meta: CertificationMeta = {
     creationMode: 'standard', certificationId: certification.id, authorityId: certification.providerId, blueprintId: blueprint.id, blueprintVersion: version.id,
@@ -220,10 +220,10 @@ export function createExamFromBlueprint(sel: BlueprintSelection, m: MockSettings
       ...base.basic,
       name: `${certification.name} – ${label}`,
       code: mockExamCode(examCode, m.format, opts.takenCodes),
-      short: `${label} modelled on the published ${certification.name} blueprint (${version.label}).`.slice(0, 160),
-      desc: `${label} built from the ${provider} examination blueprint ${version.label}. This is an independent practice examination: it is not the official examination and is not endorsed by ${provider}.`,
-      tags: [...new Set([...base.basic.tags, certification.code.toLowerCase().replace(/\s+/g, '-'), 'certification-blueprint'])],
-      instructions: `${base.basic.instructions} This practice examination follows the published blueprint for ${certification.name} (${version.label}); it is not the official examination.`.trim(),
+      short: `${label} modelled on the published ${certification.name} template (${version.label}).`.slice(0, 160),
+      desc: `${label} built from the ${provider} examination template ${version.label}. This is an independent practice examination: it is not the official examination and is not endorsed by ${provider}.`,
+      tags: [...new Set([...base.basic.tags, certification.code.toLowerCase().replace(/\s+/g, '-'), 'certification-template'])],
+      instructions: `${base.basic.instructions} This practice examination follows the published examination template for ${certification.name} (${version.label}); it is not the official examination.`.trim(),
     },
     items: [],
     pool: { ...base.pool, banks: [], subjects: [], tags: [], types: [], draw: 0 },

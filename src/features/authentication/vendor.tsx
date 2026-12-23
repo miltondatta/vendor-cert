@@ -70,7 +70,7 @@ export function AcademyApplyPage({ step: step0 }: { step?: number }) {
         <JourneySteps label="Academy registration progress" steps={ACADEMY_JOURNEY} current={step < 3 ? 1 : step === 3 ? 2 : 3} />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div><p className="text-[13px] font-medium text-brand-dark">Register your Academy</p><h1 className="mt-1 text-h1 font-semibold tracking-tight md:text-[28px]">Register your training organization</h1>
-            <p className="mt-1 text-[14px] text-ink-2">Applying as <b className="font-medium text-ink">{session?.name ?? ME.name}</b> ({maskEmail(session?.email ?? ME.email)}). You’ll be the organization owner once it’s approved.</p></div>
+            <p className="mt-1 text-[14px] text-ink-2">Applying as <b className="font-medium text-ink">{session?.name ?? ME.name}</b> ({maskEmail(session?.email ?? ME.email)}). You’ll be the Academy Owner once it’s approved.</p></div>
           <Button variant="ghost" size="sm" leftIcon="download" onClick={() => toast({ tone: 'success', title: 'Draft saved', body: 'You can finish your application later.' })}>Save draft</Button>
         </div>
         <div className="mt-6 hidden sm:block"><Stepper steps={STEPS} current={step} onStep={(i) => i <= maxStep && to(i)} /></div>

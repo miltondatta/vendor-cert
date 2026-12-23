@@ -1,7 +1,7 @@
 /* Exam profiles for entitlements (Workflow 1, 3 and 5): every entitlement can be started in the examination
    environment. Uses the approved M13 profiles, or for Northwind products the questions Northwind has approved in its
    own question bank (so questions created and approved in the Academy workspace are what the candidate answers). */
-import { PRODUCTS } from '@/data/domain/marketplace';
+import { PRODUCTS, productAt } from '@/data/domain/marketplace';
 import { PROFILES, type Item, type Profile } from '@/data/domain/examProfiles';
 import { QUESTIONS0, type Question } from '@/data/domain/vendorQuestions';
 import type { Entitlement } from '@/data/domain/candidate';
@@ -40,7 +40,7 @@ function itemsFromAcademyQuestions(only?: string[]): Item[] {
 /** Makes sure the M13 exam environment can run this entitlement. */
 export function ensureProfile(e: Entitlement) {
   if (PROFILES.some((p) => p.entId === e.id)) return;
-  const prod = PRODUCTS.find((p) => p.id === e.productId);
+  const prod = productAt(e.productId, e.version?.v);
   // Blueprint initiative · M4: a product that delivers one Academy mock examination runs that examination version as configured
   if (prod?.examId && examProfile(e, prod.examId, prod.id)) return;
   const same = PROFILES.find((p) => p.productId === e.productId);
@@ -65,7 +65,7 @@ function examProfile(e: Entitlement, examId: string, productId: string): boolean
   const base = PROFILES.find((p) => p.id === 'cma')!;
   const kind = rt.sections.some((s) => s.domainId) ? 'certification domains as sections' : `${rt.sections.length} section${rt.sections.length === 1 ? '' : 's'}`;
   PROFILES.push({
-    ...base, id: `ex-${e.id}`, productId, entId: e.id, prior: undefined,
+    ...base, id: `ex-${e.id}`, productId, version: ver.v, entId: e.id, prior: undefined,
     label: `${ex.id} v${ver.v} · ${ver.cfg.rules.navigation} navigation · ${kind} · ${rt.policy.evaluation === 'hybrid' ? 'some answers reviewed by the Academy' : 'automatic evaluation'}`,
     policy: { ...base.policy, ...rt.policy, calculator: 'Not specified by the Academy', references: 'No reference materials', fullscreen: false, scheduled: false, exit: 'warn', timerOnLeave: 'continues', resume: 'while-time-remains', confirmStart: true, unansweredAllowed: true, accommodations: 'None configured for this attempt' },
     scoring: rt.scoring, authored: rt.items, sectionNotes: rt.sections.map((s) => s.note),

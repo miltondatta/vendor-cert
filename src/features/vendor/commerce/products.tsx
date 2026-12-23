@@ -515,7 +515,7 @@ export function PreviewStep({ p }: { p: Product }) {
   const checks = productChecks(p, allExams); const bl = blockers(checks); const wn = warns(checks);
   const draft = ['Draft', 'Changes Requested', 'Rejected', 'Not started'].includes(p.listing.status) && !p.archived;
   return (
-    <ProductFrame p={p} step="preview" lockFor="none" title="Product preview" description="How the product appears in the public marketplace, using the Milestone 2 card and product page. This is a preview — nothing is listed.">
+    <ProductFrame p={p} step="preview" lockFor="none" title="Product preview" description="How the product appears in the public marketplace, using the marketplace card and product page. This is a preview — nothing is listed.">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div role="tablist" aria-label="Preview type" className="inline-flex rounded-control border border-line bg-surface p-0.5">{(['detail', 'card'] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={cx('rounded-[6px] px-3 py-1.5 text-[13px] font-medium cursor-pointer', focusRing, view === v ? 'bg-brand-dark text-white' : 'text-ink-2 hover:bg-surface-2')}>{v === 'detail' ? 'Product page' : 'Marketplace card'}</button>)}</div>
         <Badge tone="warning">Preview · not listed</Badge>

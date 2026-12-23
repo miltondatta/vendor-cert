@@ -4746,5 +4746,1358 @@
       ]
     },
     "products": []
+  },
+  {
+    "id": "EX-NW-21",
+    "orgId": "ORG-2001",
+    "status": "Published",
+    "authorId": "USR-10105",
+    "created": "2026-11-24",
+    "updated": "2026-11-28",
+    "versions": [
+      {
+        "v": 1,
+        "authorId": "USR-10105",
+        "created": "2026-11-24",
+        "status": "Published",
+        "approved": "2026-11-27",
+        "published": "2026-11-28",
+        "summary": "Initial version",
+        "reviewerId": "USR-10101",
+        "cfg": {
+          "basic": {
+            "name": "Sample Service Associate – Practice Mock (illustrative)",
+            "code": "SAMPLE-101-PRACTICE",
+            "short": "Short practice examination modelled on the published Sample Service Associate (illustrative) template (Sample edition 1).",
+            "desc": "A short practice mock for a fictional certification. It shows how an Academy builds a Standard Certification mock with its own questions.\n\nThis is an independent practice examination: it is not the official examination and is not endorsed by Example Certification Board (fictional).",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "fixed",
+            "difficulty": "Mixed",
+            "instructions": "Read each question carefully and choose the best answer. This practice examination follows the published examination template for Sample Service Associate (illustrative) (Sample edition 1); it is not the official examination.",
+            "tags": [
+              "sample-101",
+              "certification-template"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "Practice questions",
+              "desc": "Planned questions per template domain — 1 Service basics: 4 · 2 Service design: 4 · 3 Service improvement: 2.",
+              "count": 10,
+              "marks": 10,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1102",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-1-1"
+            },
+            {
+              "qid": "Q-NW-1106",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-1-1"
+            },
+            {
+              "qid": "Q-NW-1110",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-1-1"
+            },
+            {
+              "qid": "Q-NW-1109",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-1-1"
+            },
+            {
+              "qid": "Q-NW-1117",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-1-2"
+            },
+            {
+              "qid": "Q-NW-1119",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-1-2"
+            },
+            {
+              "qid": "Q-NW-1122",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-1-2"
+            },
+            {
+              "qid": "Q-NW-1123",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-1-2"
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "all",
+            "note": ""
+          },
+          "previewed": false,
+          "certification": {
+            "creationMode": "standard",
+            "certificationId": "CERT-SAMPLE-SVC",
+            "authorityId": "PRV-SAMPLE",
+            "blueprintId": "BP-SAMPLE-SVC",
+            "blueprintVersion": "BPV-SAMPLE-SVC-1",
+            "officialBlueprintSnapshot": {
+              "capturedAt": "2026-11-24T10:00",
+              "authorityId": "PRV-SAMPLE",
+              "certificationId": "CERT-SAMPLE-SVC",
+              "certificationName": "Sample Service Associate (illustrative)",
+              "certificationCode": "SAMPLE-101",
+              "provider": "Example Certification Board (fictional)",
+              "templateTitle": "Sample Service Associate template (illustrative)",
+              "blueprintId": "BP-SAMPLE-SVC",
+              "versionId": "BPV-SAMPLE-SVC-1",
+              "versionLabel": "Sample edition 1",
+              "versionNumber": "1.0",
+              "publishedAt": "2026-10-01T09:00",
+              "identity": {
+                "examCode": {
+                  "state": "known",
+                  "value": "SAMPLE-101",
+                  "evidenceIds": [
+                    "EV-SMP-1"
+                  ]
+                },
+                "examName": {
+                  "state": "known",
+                  "value": "Sample Service Associate",
+                  "evidenceIds": [
+                    "EV-SMP-1"
+                  ]
+                },
+                "issuingOrganization": {
+                  "state": "known",
+                  "value": "Example Certification Board (fictional)",
+                  "evidenceIds": [
+                    "EV-SMP-1"
+                  ]
+                },
+                "effectiveFrom": {
+                  "state": "known",
+                  "value": "2026-10-01",
+                  "evidenceIds": [
+                    "EV-SMP-1"
+                  ]
+                },
+                "effectiveTo": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "documentRevision": {
+                  "state": "known",
+                  "value": "edition 1",
+                  "evidenceIds": [
+                    "EV-SMP-1"
+                  ]
+                },
+                "publicationDate": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                }
+              },
+              "parameters": {
+                "durationMinutes": {
+                  "state": "known",
+                  "value": 90,
+                  "evidenceIds": [
+                    "EV-SMP-1"
+                  ]
+                },
+                "totalQuestions": {
+                  "state": "known",
+                  "value": 60,
+                  "evidenceIds": [
+                    "EV-SMP-1"
+                  ]
+                },
+                "scoredQuestions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "unscoredQuestions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "deliveryModes": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "breakPolicy": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "languages": {
+                  "state": "known",
+                  "value": [
+                    "English"
+                  ],
+                  "evidenceIds": [
+                    "EV-SMP-1"
+                  ]
+                },
+                "sectionCount": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                }
+              },
+              "rules": {
+                "questionFormats": {
+                  "state": "known",
+                  "value": [
+                    "Single answer",
+                    "Multiple answer"
+                  ],
+                  "evidenceIds": [
+                    "EV-SMP-3"
+                  ]
+                },
+                "approachMix": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "navigationRules": {
+                  "state": "known",
+                  "value": "Questions can be answered in any order.",
+                  "evidenceIds": [
+                    "EV-SMP-3"
+                  ]
+                },
+                "scoringMethod": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "passingScore": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "sectionRestrictions": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "breakRestrictions": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "reviewRules": {
+                  "state": "known",
+                  "value": "Answers can be reviewed until the end.",
+                  "evidenceIds": [
+                    "EV-SMP-3"
+                  ]
+                },
+                "sectionProgression": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "negativeMarking": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "randomizationRestrictions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "formatRestrictions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "otherConditions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                }
+              },
+              "domains": [
+                {
+                  "id": "DOM-SMP-1-1",
+                  "code": "1",
+                  "name": "Service basics",
+                  "weight": {
+                    "state": "known",
+                    "value": 40,
+                    "evidenceIds": [
+                      "EV-SMP-2"
+                    ]
+                  },
+                  "topics": [],
+                  "recommendedMockQuestionCount": {
+                    "state": "known",
+                    "value": 24,
+                    "evidenceIds": []
+                  },
+                  "description": {
+                    "state": "not-disclosed",
+                    "value": null,
+                    "evidenceIds": []
+                  }
+                },
+                {
+                  "id": "DOM-SMP-1-2",
+                  "code": "2",
+                  "name": "Service design",
+                  "weight": {
+                    "state": "known",
+                    "value": 35,
+                    "evidenceIds": [
+                      "EV-SMP-2"
+                    ]
+                  },
+                  "topics": [],
+                  "recommendedMockQuestionCount": {
+                    "state": "known",
+                    "value": 21,
+                    "evidenceIds": []
+                  },
+                  "description": {
+                    "state": "not-disclosed",
+                    "value": null,
+                    "evidenceIds": []
+                  }
+                },
+                {
+                  "id": "DOM-SMP-1-3",
+                  "code": "3",
+                  "name": "Service improvement",
+                  "weight": {
+                    "state": "known",
+                    "value": 25,
+                    "evidenceIds": [
+                      "EV-SMP-2"
+                    ]
+                  },
+                  "topics": [],
+                  "recommendedMockQuestionCount": {
+                    "state": "known",
+                    "value": 15,
+                    "evidenceIds": []
+                  },
+                  "description": {
+                    "state": "not-disclosed",
+                    "value": null,
+                    "evidenceIds": []
+                  }
+                }
+              ],
+              "sources": [
+                {
+                  "id": "EV-SMP-1",
+                  "title": "Sample examination guide (fictional), edition 1",
+                  "url": "https://www.example.org/sample-guide-1",
+                  "organization": "Example Certification Board (fictional)",
+                  "reference": "Page 1",
+                  "accessedAt": "2026-10-01",
+                  "documentRevision": "edition 1"
+                },
+                {
+                  "id": "EV-SMP-2",
+                  "title": "Sample examination guide (fictional), edition 1",
+                  "url": "https://www.example.org/sample-guide-1",
+                  "organization": "Example Certification Board (fictional)",
+                  "reference": "Page 2",
+                  "accessedAt": "2026-10-01",
+                  "documentRevision": "edition 1"
+                },
+                {
+                  "id": "EV-SMP-3",
+                  "title": "Sample examination guide (fictional), edition 1",
+                  "url": "https://www.example.org/sample-guide-1",
+                  "organization": "Example Certification Board (fictional)",
+                  "reference": "Page 3",
+                  "accessedAt": "2026-10-01",
+                  "documentRevision": "edition 1"
+                }
+              ]
+            },
+            "mockConfigurationOverrides": {
+              "format": "short",
+              "questionCount": {
+                "value": 10,
+                "source": "academy"
+              },
+              "durationMinutes": {
+                "value": 20,
+                "source": "academy"
+              },
+              "domainIds": [
+                "DOM-SMP-1-1",
+                "DOM-SMP-1-2",
+                "DOM-SMP-1-3"
+              ],
+              "domainAllocation": {
+                "DOM-SMP-1-1": 4,
+                "DOM-SMP-1-2": 4,
+                "DOM-SMP-1-3": 2
+              },
+              "appliedAt": "2026-11-24T10:00",
+              "sectionDomains": {}
+            },
+            "internalDescription": "Demonstration example, built on sample edition 1.",
+            "domainPlan": {
+              "overrides": {},
+              "methods": {
+                "DOM-SMP-1-3": "random"
+              },
+              "pools": {
+                "DOM-SMP-1-3": {
+                  "banks": [
+                    "QB-104"
+                  ],
+                  "subjects": [],
+                  "tags": [],
+                  "types": [],
+                  "draw": 2,
+                  "diff": {
+                    "Easy": 1,
+                    "Medium": 0,
+                    "Hard": 1
+                  },
+                  "method": "per-candidate",
+                  "subjectDist": {}
+                }
+              },
+              "mapping": {
+                "DOM-SMP-1-3": [
+                  "Data protection"
+                ]
+              },
+              "questionDomains": {},
+              "poolPins": {
+                "DOM-SMP-1-3": {
+                  "key": "[[\"QB-104\"],[],[],[],[[\"DOM-SMP-1-1\",[]],[\"DOM-SMP-1-2\",[]],[\"DOM-SMP-1-3\",[\"Data protection\"]]],[]]",
+                  "members": [
+                    {
+                      "qid": "Q-NW-1112",
+                      "v": 1
+                    },
+                    {
+                      "qid": "Q-NW-1115",
+                      "v": 1
+                    },
+                    {
+                      "qid": "Q-NW-1116",
+                      "v": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "rules": {
+            "duration": 20,
+            "navigation": "linear",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "domain",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {
+              "DOM-SMP-1-1": 40,
+              "DOM-SMP-1-2": 35,
+              "DOM-SMP-1-3": 25
+            },
+            "weightBasis": "domain",
+            "domains": [
+              {
+                "id": "DOM-SMP-1-1",
+                "name": "1 Service basics",
+                "weight": 40,
+                "threshold": 0,
+                "subjects": []
+              },
+              {
+                "id": "DOM-SMP-1-2",
+                "name": "2 Service design",
+                "weight": 35,
+                "threshold": 0,
+                "subjects": []
+              },
+              {
+                "id": "DOM-SMP-1-3",
+                "name": "3 Service improvement",
+                "weight": 25,
+                "threshold": 0,
+                "subjects": [
+                  "Data protection"
+                ]
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "ER-2104",
+        "at": "2026-11-28T09:00",
+        "kind": "Published",
+        "by": "USR-10101",
+        "v": 1
+      },
+      {
+        "id": "ER-2103",
+        "at": "2026-11-27T11:00",
+        "kind": "Approved",
+        "by": "USR-10101",
+        "v": 1
+      },
+      {
+        "id": "ER-2102",
+        "at": "2026-11-27T09:10",
+        "kind": "Review started",
+        "by": "USR-10101",
+        "v": 1
+      },
+      {
+        "id": "ER-2101",
+        "at": "2026-11-25T16:00",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "products": []
+  },
+  {
+    "id": "EX-NW-22",
+    "orgId": "ORG-2001",
+    "status": "Draft",
+    "authorId": "USR-10105",
+    "created": "2026-12-15",
+    "updated": "2026-12-16",
+    "versions": [
+      {
+        "v": 1,
+        "authorId": "USR-10105",
+        "created": "2026-12-15",
+        "status": "Draft",
+        "summary": "Initial version",
+        "cfg": {
+          "basic": {
+            "name": "Sample Service Associate – Edition 2 Mock (illustrative)",
+            "code": "SAMPLE-101-PRACTICE-2",
+            "short": "Short practice examination modelled on the published Sample Service Associate (illustrative) template (Sample edition 2).",
+            "desc": "A draft practice mock for a fictional certification, built on the current sample edition.\n\nThis is an independent practice examination: it is not the official examination and is not endorsed by Example Certification Board (fictional).",
+            "industry": "it",
+            "category": "it-cloud",
+            "subcategory": "it-cloud-sec",
+            "domain": "d-iam",
+            "lang": "English",
+            "type": "fixed",
+            "difficulty": "Mixed",
+            "instructions": "Read each question carefully and choose the best answer. This practice examination follows the published examination template for Sample Service Associate (illustrative) (Sample edition 2); it is not the official examination.",
+            "tags": [
+              "sample-101",
+              "certification-template"
+            ]
+          },
+          "multi": false,
+          "sections": [
+            {
+              "id": "s1",
+              "name": "Practice questions",
+              "desc": "Planned questions per template domain — 1 Service basics: 4 · 2 Service design: 3 · 3 Service improvement: 3.",
+              "count": 10,
+              "marks": 10,
+              "duration": null,
+              "mandatory": true,
+              "nav": "free",
+              "diff": {
+                "Easy": 0,
+                "Medium": 0,
+                "Hard": 0
+              },
+              "types": {},
+              "source": [],
+              "instructions": ""
+            }
+          ],
+          "items": [
+            {
+              "qid": "Q-NW-1102",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-2-1"
+            },
+            {
+              "qid": "Q-NW-1106",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-2-1"
+            },
+            {
+              "qid": "Q-NW-1110",
+              "v": 1,
+              "sectionId": "s1",
+              "marks": 1,
+              "domainId": "DOM-SMP-2-1"
+            }
+          ],
+          "pool": {
+            "banks": [],
+            "subjects": [],
+            "tags": [],
+            "types": [],
+            "draw": 0,
+            "diff": {
+              "Easy": 0,
+              "Medium": 0,
+              "Hard": 0
+            },
+            "method": "per-attempt",
+            "subjectDist": {}
+          },
+          "scoring": {
+            "negative": false,
+            "penalty": 0.25,
+            "partial": true,
+            "msq": "proportional",
+            "unanswered": "zero",
+            "floorZero": true
+          },
+          "availability": {
+            "mode": "immediate",
+            "start": "",
+            "end": "",
+            "tz": "Europe/London (GMT)",
+            "enrollStart": "",
+            "enrollEnd": "",
+            "conditions": [
+              "Candidate account verified"
+            ]
+          },
+          "attempts": {
+            "max": 3,
+            "unlimited": false,
+            "retake": true,
+            "wait": 2,
+            "showPrevious": true,
+            "policy": "best",
+            "release": "immediate",
+            "releaseDate": ""
+          },
+          "access": {
+            "identity": false,
+            "accessCode": false,
+            "code": "",
+            "timeout": 30,
+            "browserWarning": true,
+            "period": 0,
+            "acknowledge": true
+          },
+          "eligibility": {
+            "mode": "all",
+            "note": ""
+          },
+          "previewed": false,
+          "certification": {
+            "creationMode": "standard",
+            "certificationId": "CERT-SAMPLE-SVC",
+            "authorityId": "PRV-SAMPLE",
+            "blueprintId": "BP-SAMPLE-SVC",
+            "blueprintVersion": "BPV-SAMPLE-SVC-2",
+            "officialBlueprintSnapshot": {
+              "capturedAt": "2026-12-15T10:00",
+              "authorityId": "PRV-SAMPLE",
+              "certificationId": "CERT-SAMPLE-SVC",
+              "certificationName": "Sample Service Associate (illustrative)",
+              "certificationCode": "SAMPLE-101",
+              "provider": "Example Certification Board (fictional)",
+              "templateTitle": "Sample Service Associate template (illustrative)",
+              "blueprintId": "BP-SAMPLE-SVC",
+              "versionId": "BPV-SAMPLE-SVC-2",
+              "versionLabel": "Sample edition 2",
+              "versionNumber": "2.0",
+              "publishedAt": "2026-12-01T09:00",
+              "identity": {
+                "examCode": {
+                  "state": "known",
+                  "value": "SAMPLE-101",
+                  "evidenceIds": [
+                    "EV-SMP-4"
+                  ]
+                },
+                "examName": {
+                  "state": "known",
+                  "value": "Sample Service Associate",
+                  "evidenceIds": [
+                    "EV-SMP-4"
+                  ]
+                },
+                "issuingOrganization": {
+                  "state": "known",
+                  "value": "Example Certification Board (fictional)",
+                  "evidenceIds": [
+                    "EV-SMP-4"
+                  ]
+                },
+                "effectiveFrom": {
+                  "state": "known",
+                  "value": "2026-12-01",
+                  "evidenceIds": [
+                    "EV-SMP-4"
+                  ]
+                },
+                "effectiveTo": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "documentRevision": {
+                  "state": "known",
+                  "value": "edition 2",
+                  "evidenceIds": [
+                    "EV-SMP-4"
+                  ]
+                },
+                "publicationDate": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                }
+              },
+              "parameters": {
+                "durationMinutes": {
+                  "state": "known",
+                  "value": 90,
+                  "evidenceIds": [
+                    "EV-SMP-4"
+                  ]
+                },
+                "totalQuestions": {
+                  "state": "known",
+                  "value": 65,
+                  "evidenceIds": [
+                    "EV-SMP-4"
+                  ]
+                },
+                "scoredQuestions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "unscoredQuestions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "deliveryModes": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "breakPolicy": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "languages": {
+                  "state": "known",
+                  "value": [
+                    "English"
+                  ],
+                  "evidenceIds": [
+                    "EV-SMP-4"
+                  ]
+                },
+                "sectionCount": {
+                  "state": "known",
+                  "value": 2,
+                  "evidenceIds": [
+                    "EV-SMP-4"
+                  ]
+                }
+              },
+              "rules": {
+                "questionFormats": {
+                  "state": "known",
+                  "value": [
+                    "Single answer",
+                    "Multiple answer"
+                  ],
+                  "evidenceIds": [
+                    "EV-SMP-3"
+                  ]
+                },
+                "approachMix": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "navigationRules": {
+                  "state": "known",
+                  "value": "Questions can be answered in any order.",
+                  "evidenceIds": [
+                    "EV-SMP-3"
+                  ]
+                },
+                "scoringMethod": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "passingScore": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "sectionRestrictions": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "breakRestrictions": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "reviewRules": {
+                  "state": "known",
+                  "value": "Answers can be reviewed until the end.",
+                  "evidenceIds": [
+                    "EV-SMP-3"
+                  ]
+                },
+                "sectionProgression": {
+                  "state": "not-applicable",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "negativeMarking": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "randomizationRestrictions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "formatRestrictions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                },
+                "otherConditions": {
+                  "state": "not-disclosed",
+                  "value": null,
+                  "evidenceIds": []
+                }
+              },
+              "domains": [
+                {
+                  "id": "DOM-SMP-2-1",
+                  "code": "1",
+                  "name": "Service basics",
+                  "weight": {
+                    "state": "known",
+                    "value": 35,
+                    "evidenceIds": [
+                      "EV-SMP-5"
+                    ]
+                  },
+                  "topics": [],
+                  "recommendedMockQuestionCount": {
+                    "state": "known",
+                    "value": 23,
+                    "evidenceIds": []
+                  },
+                  "description": {
+                    "state": "not-disclosed",
+                    "value": null,
+                    "evidenceIds": []
+                  }
+                },
+                {
+                  "id": "DOM-SMP-2-2",
+                  "code": "2",
+                  "name": "Service design",
+                  "weight": {
+                    "state": "known",
+                    "value": 35,
+                    "evidenceIds": [
+                      "EV-SMP-5"
+                    ]
+                  },
+                  "topics": [],
+                  "recommendedMockQuestionCount": {
+                    "state": "known",
+                    "value": 23,
+                    "evidenceIds": []
+                  },
+                  "description": {
+                    "state": "not-disclosed",
+                    "value": null,
+                    "evidenceIds": []
+                  }
+                },
+                {
+                  "id": "DOM-SMP-2-3",
+                  "code": "3",
+                  "name": "Service improvement",
+                  "weight": {
+                    "state": "known",
+                    "value": 30,
+                    "evidenceIds": [
+                      "EV-SMP-5"
+                    ]
+                  },
+                  "topics": [],
+                  "recommendedMockQuestionCount": {
+                    "state": "known",
+                    "value": 19,
+                    "evidenceIds": []
+                  },
+                  "description": {
+                    "state": "not-disclosed",
+                    "value": null,
+                    "evidenceIds": []
+                  }
+                }
+              ],
+              "sections": [
+                {
+                  "id": "SEC-SMP-1",
+                  "name": "Part A",
+                  "order": 1,
+                  "durationMinutes": {
+                    "state": "not-disclosed",
+                    "value": null,
+                    "evidenceIds": []
+                  },
+                  "domainIds": [
+                    "DOM-SMP-2-1"
+                  ]
+                },
+                {
+                  "id": "SEC-SMP-2",
+                  "name": "Part B",
+                  "order": 2,
+                  "durationMinutes": {
+                    "state": "not-disclosed",
+                    "value": null,
+                    "evidenceIds": []
+                  },
+                  "domainIds": [
+                    "DOM-SMP-2-2",
+                    "DOM-SMP-2-3"
+                  ]
+                }
+              ],
+              "sources": [
+                {
+                  "id": "EV-SMP-3",
+                  "title": "Sample examination guide (fictional), edition 1",
+                  "url": "https://www.example.org/sample-guide-1",
+                  "organization": "Example Certification Board (fictional)",
+                  "reference": "Page 3",
+                  "accessedAt": "2026-10-01",
+                  "documentRevision": "edition 1"
+                },
+                {
+                  "id": "EV-SMP-4",
+                  "title": "Sample examination guide (fictional), edition 2",
+                  "url": "https://www.example.org/sample-guide-2",
+                  "organization": "Example Certification Board (fictional)",
+                  "reference": "Page 1",
+                  "accessedAt": "2026-10-01",
+                  "documentRevision": "edition 2"
+                },
+                {
+                  "id": "EV-SMP-5",
+                  "title": "Sample examination guide (fictional), edition 2",
+                  "url": "https://www.example.org/sample-guide-2",
+                  "organization": "Example Certification Board (fictional)",
+                  "reference": "Page 2",
+                  "accessedAt": "2026-10-01",
+                  "documentRevision": "edition 2"
+                }
+              ]
+            },
+            "mockConfigurationOverrides": {
+              "format": "short",
+              "questionCount": {
+                "value": 10,
+                "source": "academy"
+              },
+              "durationMinutes": {
+                "value": 20,
+                "source": "academy"
+              },
+              "domainIds": [
+                "DOM-SMP-2-1",
+                "DOM-SMP-2-2",
+                "DOM-SMP-2-3"
+              ],
+              "domainAllocation": {
+                "DOM-SMP-2-1": 4,
+                "DOM-SMP-2-2": 3,
+                "DOM-SMP-2-3": 3
+              },
+              "appliedAt": "2026-12-15T10:00",
+              "sectionDomains": {}
+            },
+            "internalDescription": "Demonstration example: question selection is not finished."
+          },
+          "rules": {
+            "duration": 20,
+            "navigation": "linear",
+            "prevNext": true,
+            "markReview": true,
+            "changeAnswers": true,
+            "randQ": false,
+            "randOpts": true,
+            "sectionInstr": true,
+            "showMarks": true,
+            "timer": true,
+            "autoSubmit": true
+          },
+          "evaluation": {
+            "method": "domain",
+            "passPct": 70,
+            "passMarks": 0,
+            "minScore": 0,
+            "sectionPass": {},
+            "rounding": "nearest",
+            "decimals": 0,
+            "grades": [
+              {
+                "id": "g1",
+                "label": "Distinction",
+                "min": 85
+              },
+              {
+                "id": "g2",
+                "label": "Merit",
+                "min": 75
+              },
+              {
+                "id": "g3",
+                "label": "Pass",
+                "min": 70
+              },
+              {
+                "id": "g4",
+                "label": "Not yet",
+                "min": 0
+              }
+            ],
+            "sectionWeights": {},
+            "domainWeights": {
+              "DOM-SMP-2-1": 35,
+              "DOM-SMP-2-2": 35,
+              "DOM-SMP-2-3": 30
+            },
+            "weightBasis": "domain",
+            "domains": [
+              {
+                "id": "DOM-SMP-2-1",
+                "name": "1 Service basics",
+                "weight": 35,
+                "threshold": 0,
+                "subjects": []
+              },
+              {
+                "id": "DOM-SMP-2-2",
+                "name": "2 Service design",
+                "weight": 35,
+                "threshold": 0,
+                "subjects": []
+              },
+              {
+                "id": "DOM-SMP-2-3",
+                "name": "3 Service improvement",
+                "weight": 30,
+                "threshold": 0,
+                "subjects": []
+              }
+            ],
+            "scaleMin": 100,
+            "scaleMax": 1000,
+            "scalePass": 700,
+            "scaleMethod": "linear",
+            "scaleNote": "Scaled scores are an illustrative reporting scale for this practice exam only.",
+            "rubric": [
+              {
+                "id": "r1",
+                "criterion": "Technical accuracy",
+                "desc": "Statements are correct and precise.",
+                "weight": 40
+              },
+              {
+                "id": "r2",
+                "criterion": "Completeness",
+                "desc": "Covers every part of the prompt.",
+                "weight": 30
+              },
+              {
+                "id": "r3",
+                "criterion": "Reasoning",
+                "desc": "Justifies choices and trade-offs.",
+                "weight": 20
+              },
+              {
+                "id": "r4",
+                "criterion": "Clarity",
+                "desc": "Well organized and easy to follow.",
+                "weight": 10
+              }
+            ],
+            "rubricScale": 4,
+            "evaluatorNote": "Mark each criterion independently. Add a short comment for any score below 2.",
+            "levels": [
+              {
+                "id": "l1",
+                "label": "Ready",
+                "min": 80,
+                "feedback": "Strong across all domains.",
+                "recommendation": "Take a final timed mock, then schedule your official exam when you feel confident."
+              },
+              {
+                "id": "l2",
+                "label": "Nearly ready",
+                "min": 65,
+                "feedback": "Solid, with one or two weaker domains.",
+                "recommendation": "Review the domains below 60% and retake this exam in 1–2 weeks."
+              },
+              {
+                "id": "l3",
+                "label": "Developing",
+                "min": 45,
+                "feedback": "Foundations in place; several gaps.",
+                "recommendation": "Work through the study guide chapters for each weak domain before retaking."
+              },
+              {
+                "id": "l4",
+                "label": "Getting started",
+                "min": 0,
+                "feedback": "Early in preparation.",
+                "recommendation": "Start with the topic practice exams before attempting full mocks."
+              }
+            ],
+            "domainReq": 60,
+            "hybrid": {
+              "objective": 60,
+              "domain": 25,
+              "manual": 15,
+              "readiness": true
+            }
+          }
+        }
+      }
+    ],
+    "review": [],
+    "products": []
   }
 ]

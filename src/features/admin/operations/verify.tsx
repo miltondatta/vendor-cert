@@ -46,7 +46,7 @@ export function VerifyDashboard() {
       <AdminHeader title="Academy Verification" meta={<Badge tone="warning">Demonstration data</Badge>} description="Review Academy applications. Approval lets a verified organization open its Academy workspace — it is not a certification or accreditation."
         actions={<Button leftIcon="clipboard" onClick={() => goOps('verify', 'list', { filter: { status: 'open' } })}>Open review queue</Button>} />
       <VerifyTabs value="home" />
-      {dataMode === 'empty' && <div className="mb-4"><Alert tone="info" title="No Academy applications yet">Applications appear here when an organization completes the Academy onboarding wizard (Milestone 3).</Alert></div>}
+      {dataMode === 'empty' && <div className="mb-4"><Alert tone="info" title="No Academy applications yet">Applications appear here when an organization completes the Academy onboarding wizard.</Alert></div>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiTile loading={loading} label="Total applications" value={n()} icon="clipboard" tone="brand" hint="All time" onClick={() => goOps('verify', 'list')} />
         <KpiTile loading={loading} label="Pending review" value={n('Pending review')} icon="clock" tone="warning" hint={`${unassigned.length} unassigned`} onClick={() => goOps('verify', 'list', { filter: { status: 'Pending review' } })} />

@@ -3,7 +3,7 @@ import { MockIdentityPanel } from '@/features/examination/mock';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, cx } from '@/components/ui';
-import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, sectionsOf, statusOf, academyOf } from '@/data/domain/candidate';
+import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOfEnt, productAt, sectionsOf, statusOf, academyOf } from '@/data/domain/candidate';
 import { DList, MockLabel, PageHead, Panel, useCp } from '@/features/candidate/portal/kit';
 import { NoEntitlement, startBlock, windowState } from '@/features/candidate/portal/exams';
 import { NAV_TEXT, PROD_NOTE, profileByEnt, timeWords, type Profile } from '@/data/domain/examProfiles';
@@ -15,7 +15,7 @@ function Rule({ ok, label, detail }: { ok: boolean | null; label: string; detail
   return <li className="flex items-start gap-3 border-b border-line/70 py-2.5 last:border-0"><Icon name={icon} size={16} className={cx('mt-0.5 shrink-0', ok == null ? 'text-info-700' : ok ? 'text-success-700' : 'text-ink-3')} /><div className="min-w-0"><p className="text-[14px] font-medium">{label}<span className="sr-only">: {ok == null ? 'information' : ok ? 'yes' : 'no'}</span></p><p className="text-[13px] text-ink-2">{detail}</p></div></li>;
 }
 export function rulesFor(pr: Profile) {
-  const p = productOf(pr.productId); const pol = pr.policy; const sc = pr.scoring;
+  const p = productAt(pr.productId, pr.version); const pol = pr.policy; const sc = pr.scoring;
   return [
     { ok: null, label: 'Navigation policy', detail: NAV_TEXT[pol.navigation] },
     { ok: pol.navigation !== 'linear', label: 'Revisit previous questions', detail: pol.navigation === 'free' ? 'Yes, any question.' : pol.navigation === 'section' ? 'Yes, within the current section only.' : 'No. Each question locks when you move on.' },
@@ -44,7 +44,7 @@ export function ExamStart({ id }: { id?: string }) {
   const [checks, setChecks] = useState(0);
   useEffect(() => { if (checks >= 5) return; const t = setTimeout(() => setChecks((c) => c + 1), 350); return () => clearTimeout(t); }, [checks]);
   if (!e || !pr) return <NoEntitlement />;
-  const p = productOf(e.productId); const s = statusOf(e); const open = e.history.find((a) => a.status === 'In progress'); const sess = sessions[e.id];
+  const p = productOfEnt(e); const s = statusOf(e); const open = e.history.find((a) => a.status === 'In progress'); const sess = sessions[e.id];
   if (open) return <ResumeScreen entId={e.id} reason={sess ? 'reopen' : 'reopen'} />;
   const block = startBlock(e); const win = windowState(e); const winBlock = win && win.state !== 'open' ? win.text : null; const next = e.history.length + 1;
   const pol = pr.policy; const narrow = typeof window !== 'undefined' && window.innerWidth < 360;
@@ -114,7 +114,7 @@ export function ResumeScreen({ entId, reason }: { entId: string; reason: ResumeR
   const e = ents.find((x) => x.id === entId); const pr = profileByEnt(entId);
   const open = e?.history.find((a) => a.status === 'In progress');
   if (!e || !pr) return <NoEntitlement />;
-  const p = productOf(e.productId); const pol = pr.policy;
+  const p = productOfEnt(e); const pol = pr.policy;
   if (!open) return <><PageHead title="No attempt in progress" back={{ label: 'My Exams', onClick: () => go({ page: 'my-exams' }) }} /><EmptyState icon="clipboard" title="This exam has no open attempt" body="The attempt may already have been submitted." action={<Button onClick={() => go({ page: 'exam', id: e.id })}>Exam details</Button>} /></>;
   const sess: Session = sessions[e.id] ?? newSession(pr, e, open);
   const away = pol.timerOnLeave === 'continues' && (reason === 'closed' || reason === 'refresh' || reason === 'network') ? (reason === 'refresh' ? 20 : 150) : 0;

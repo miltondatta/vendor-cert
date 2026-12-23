@@ -2,7 +2,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, cx } from '@/components/ui';
-import { fmtD, productOf, academyOf } from '@/data/domain/candidate';
+import { fmtD, productAt, academyOf } from '@/data/domain/candidate';
 import { DList, Panel, useCp } from '@/features/candidate/portal/kit';
 import { PROD_NOTE, timeWords } from '@/data/domain/examProfiles';
 import { hasManual, hms, profileOf, qsOf, toAttempt, useEx, type Session, type Stage } from '@/features/examination/engine';
@@ -34,7 +34,7 @@ export function ExamDone({ id }: { id?: string }) {
     return () => clearTimeout(t);
   }, [s?.stage]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!s || !e) return <div className="p-6"><EmptyState icon="file" title="No submitted attempt" action={<Button onClick={() => go({ page: 'my-exams' })}>My Exams</Button>} /></div>;
-  const pr = profileOf(s); const p = productOf(pr.productId); const stage = s.stage ?? 'received'; const qs = qsOf(s);
+  const pr = profileOf(s); const p = productAt(pr.productId, pr.version); const stage = s.stage ?? 'received'; const qs = qsOf(s);
   const manualQs = qs.filter((q) => q.manual); const objective = qs.length - manualQs.length;
   const idx = ORDER.indexOf(stage); const hybrid = pr.policy.evaluation === 'hybrid' && hasManual(s);
   const st = (k: Stage) => (stage === 'failed' ? (k === 'auto' ? 'fail' : ORDER.indexOf(k) < 2 ? 'done' : 'todo') : ORDER.indexOf(k) < idx ? 'done' : k === stage ? (k === 'manual' ? 'wait' : k === 'completed' ? 'done' : 'active') : 'todo');

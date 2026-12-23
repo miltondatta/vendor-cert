@@ -21,7 +21,7 @@ export function useGuard() {
     const perm = act === 'role' ? 'team.role' : act === 'suspend' ? 'team.suspend' : 'team.remove';
     if (!o.can(perm)) return o.frozen ? 'Paused while VCS has this organization suspended.' : `Your role (${o.myRole?.name ?? 'none'}) doesn’t include “${PERMS.find((p) => p.id === perm)!.label}”.`;
     if (m.userId === o.me.id && act !== 'role') return act === 'remove' ? 'You can’t remove yourself here. Use “Leave organization” in account settings.' : 'You can’t suspend your own membership.';
-    if (m.roleId === 'owner' && o.myRole?.id !== 'owner') return 'Only an Organization Owner can change another owner.';
+    if (m.roleId === 'owner' && o.myRole?.id !== 'owner') return 'Only an Academy Owner can change another owner.';
     return null;
   };
 }
@@ -30,10 +30,10 @@ export function useGuard() {
 export function LastOwnerDialog({ open, onClose, action, onTransfer }: { open: boolean; onClose: () => void; action: string; onTransfer: () => void }) {
   const { myRole } = useOrg();
   return (
-    <Modal open={open} onClose={onClose} title="This is the only active Organization Owner" icon="shield" tone="warning" size="md"
+    <Modal open={open} onClose={onClose} title="This is the only active Academy Owner" icon="shield" tone="warning" size="md"
       footer={<><Button variant="outline" onClick={onClose}>Cancel</Button>{myRole?.id === 'owner' && <Button leftIcon="key" onClick={onTransfer}>Transfer ownership first</Button>}</>}>
       <div className="space-y-3 text-[14px] text-ink-2">
-        <p>You can’t {action} the last active owner. Every organization must always have at least one active Organization Owner who can manage the workspace and recover access.</p>
+        <p>You can’t {action} the last active owner. Every organization must always have at least one active Academy Owner who can manage the workspace and recover access.</p>
         <ul className="space-y-1.5 rounded-control border border-line bg-surface-2 p-3 text-[13px]">
           <li className="flex gap-2"><Icon name="info" size={15} className="mt-0.5 shrink-0 text-ink-3" />Transfer ownership to another active member, or make another member an owner, then try again.</li>
           <li className="flex gap-2"><Icon name="info" size={15} className="mt-0.5 shrink-0 text-ink-3" />If no owner can be reached, VCS support can help after identity checks.</li>
@@ -55,9 +55,9 @@ export function TransferDialog({ open, onClose }: { open: boolean; onClose: () =
   const go = () => {
     setTouched(true); if (!target || !ack) return;
     o.setMembers((ms) => ms.map((m) => (m.id === target.id ? { ...m, roleId: 'owner' } : m.userId === o.me.id && m.orgId === o.org.id && keep === 'admin' ? { ...m, roleId: 'admin' } : m)));
-    o.logRole({ kind: 'Role assigned', role: 'Organization Owner', target: nameOf(target.userId), detail: 'Ownership transfer' });
-    if (keep === 'admin') o.logRole({ kind: 'Role assigned', role: 'Organization Administrator', target: fullName(o.me), detail: 'Former owner after transfer' });
-    o.log({ kind: 'role', text: `transferred ownership to ${nameOf(target.userId)}`, target: nameOf(target.userId), detail: keep === 'admin' ? 'Former owner is now Organization Administrator' : 'Both remain owners' });
+    o.logRole({ kind: 'Role assigned', role: 'Academy Owner', target: nameOf(target.userId), detail: 'Ownership transfer' });
+    if (keep === 'admin') o.logRole({ kind: 'Role assigned', role: 'Academy Admin', target: fullName(o.me), detail: 'Former owner after transfer' });
+    o.log({ kind: 'role', text: `transferred ownership to ${nameOf(target.userId)}`, target: nameOf(target.userId), detail: keep === 'admin' ? 'Former owner is now Academy Admin' : 'Both remain owners' });
     onClose(); o.toast({ tone: 'success', title: 'Ownership transfer recorded in this prototype', body: `${nameOf(target.userId)} is shown as an owner. In the product they would confirm by email first. ${PROTO}` });
   };
   return (
@@ -66,7 +66,7 @@ export function TransferDialog({ open, onClose }: { open: boolean; onClose: () =
       <div className="space-y-4">
         <Field label="New owner" htmlFor="tr-to" required error={touched && !target ? 'Choose an active member' : undefined} hint="Only active members can become owners."><Select id="tr-to" value={to} invalid={touched && !target} onChange={setTo} options={candidates.map((m) => ({ value: m.id, label: `${nameOf(m.userId)} · ${roleName(o.roleById(m.roleId))}` }))} /></Field>
         <fieldset><legend className="mb-2 text-[13px] font-medium">Your role afterwards</legend>
-          <div className="space-y-2">{([['admin', 'Organization Administrator', 'Recommended — the new owner holds sole ownership.'], ['owner', 'Stay an owner too', 'Two owners share full control.']] as const).map(([v, l, h]) => (
+          <div className="space-y-2">{([['admin', 'Academy Admin', 'Recommended — the new owner holds sole ownership.'], ['owner', 'Stay an owner too', 'Two owners share full control.']] as const).map(([v, l, h]) => (
             <label key={v} className={cx('flex cursor-pointer gap-3 rounded-control border p-3', keep === v ? 'border-brand bg-brand-50' : 'border-line')}><input type="radio" name="keep" checked={keep === v} onChange={() => setKeep(v)} className="mt-1 accent-[var(--color-brand)]" /><span><b className="block text-[14px] font-medium">{l}</b><span className="text-[12px] text-ink-3">{h}</span></span></label>))}</div></fieldset>
         <Checkbox checked={ack} onChange={setAck} invalid={touched && !ack} label="I understand the new owner gets full control of this organization, including its team and settings." />
         {touched && !ack && <p className="text-[12px] text-error-700">Confirm you understand to continue.</p>}
@@ -201,7 +201,7 @@ export function EditRoleDialog({ m, onClose, onLastOwner, presetRole }: { m: Mem
       footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={to === m.roleId}>Change role</Button></>}>
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-3 rounded-control border border-line bg-surface-2 p-3"><Avatar name={nameOf(m.userId)} size={36} /><div className="min-w-0 flex-1"><p className="text-[14px] font-semibold">{nameOf(m.userId)}{self && <span className="ms-1 text-[12px] font-normal text-ink-3">(you)</span>}</p><p className="text-[12px] text-ink-3">{userById(m.userId).email} · <span className="font-mono">{m.userId}</span></p></div><span className="text-[13px] text-ink-2">Current: <RoleTag r={cur} /></span></div>
-        {o.isLastOwner(m) && <Alert tone="warning" title="Last active owner">This member is the only active Organization Owner. Transfer ownership before choosing a different role.</Alert>}
+        {o.isLastOwner(m) && <Alert tone="warning" title="Last active owner">This member is the only active Academy Owner. Transfer ownership before choosing a different role.</Alert>}
         {self && !o.isLastOwner(m) && <Alert tone="warning" title="You’re changing your own role">You may lose access to this page. Another administrator would need to restore it.</Alert>}
         <fieldset><legend className="mb-2 text-[13px] font-medium">New role</legend>
           <div className="grid gap-2 sm:grid-cols-2">{o.roles.map((r) => { const dis = r.status === 'Inactive' || ownerOnly(r); return (

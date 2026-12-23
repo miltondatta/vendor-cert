@@ -34,7 +34,7 @@ export function PricingHome() {
       <MkTabs value="pricing" />
       <div className="mb-4 grid gap-4 lg:grid-cols-3">
         <div className="rounded-card border border-brand-200 bg-brand-50 p-4 lg:col-span-2"><p className="flex items-center gap-2 text-[14px] font-semibold text-brand-dark"><Icon name="info" size={16} />Product price vs subscription fee</p>
-          <ul className="mt-2 space-y-1 text-[13px] text-ink-2"><li><b>Product price</b> — what a candidate pays for one product, in its currency. Set here.</li><li><b>Subscription fee</b> — what your organization pays VCS for its plan (sample: {PLANS0[1].name}, {money(PLANS0[1].price, 'USD')}/month). Billed separately and never added to product prices.</li><li><b>Platform commission</b> — set by VCS commission rules (Finance, Milestone 6). Not configured or calculated here.</li></ul></div>
+          <ul className="mt-2 space-y-1 text-[13px] text-ink-2"><li><b>Product price</b> — what a candidate pays for one product, in its currency. Set here.</li><li><b>Subscription fee</b> — what your organization pays VCS for its plan (sample: {PLANS0[1].name}, {money(PLANS0[1].price, 'USD')}/month). Billed separately and never added to product prices.</li><li><b>Platform commission</b> — set by VCS commission rules (Finance). Not configured or calculated here.</li></ul></div>
         <div className="grid grid-cols-2 gap-3"><KpiTile label="Invalid pricing" value={invalid.length} icon="alert" tone={invalid.length ? 'error' : 'success'} loading={loading} /><KpiTile label="Automatic discounts" value={discounts.filter((x) => promoStatus(x) === 'Active').length} icon="percent" tone="info" hint={`${discounts.length} configured`} loading={loading} /></div>
       </div>
       <div className="mb-3 flex flex-wrap gap-2"><SearchField value={q} onChange={setQ} placeholder="Search products" className="w-full sm:w-72" /></div>
@@ -115,7 +115,7 @@ export function PricingStep({ p }: { p: Product }) {
             {lp.was != null && d.showCompare && <p className="text-[14px] text-ink-3 line-through tabular">{money(lp.was, d.currency)}</p>}
             <p className="mt-1 text-[12px] text-ink-3">{d.free ? 'Free with a VCS account.' : d.tax === 'inclusive' ? 'Includes applicable tax.' : 'Plus applicable tax at checkout.'} Promotion codes are applied by candidates at checkout.</p>
           </Panel>
-          <Panel title="Platform commission"><p className="text-[13px] text-ink-2">Set by VCS. The rule that currently applies to {org.name.replace(/\.$/, '')}:</p><p className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-[13px] font-medium">{commissionRef(org.id, p.industry, p.type)}</p><p className="mt-2 text-[12px] text-ink-3">Commission and Academy earnings are calculated per sale by Finance (Milestone 6). This screen doesn’t calculate or change them.</p></Panel>
+          <Panel title="Platform commission"><p className="text-[13px] text-ink-2">Set by VCS. The rule that currently applies to {org.name.replace(/\.$/, '')}:</p><p className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-[13px] font-medium">{commissionRef(org.id, p.industry, p.type)}</p><p className="mt-2 text-[12px] text-ink-3">Commission and Academy earnings are calculated per sale by Finance. This screen doesn’t calculate or change them.</p></Panel>
           {everPublished && <SimNote>Changing the price creates a pricing-history entry. Historical purchases keep the price that was paid.</SimNote>}
         </aside>
       </div>
@@ -133,7 +133,7 @@ export function PricingHistory({ id }: { id?: string }) {
     <div>
       <PageHead back={p ? { label: p.id, onClick: () => go({ page: 'mk', view: 'product', id: p.id }) } : { label: 'Pricing & discounts', onClick: () => go({ page: 'mk', view: 'pricing' }) }} title="Pricing history" description="Every price change, who made it and why. Updating a price never changes what past buyers paid." />
       <div className="mb-3 flex flex-wrap gap-2"><FSel label="Product" value={prod} onChange={setProd} all="All products" options={products.map((x) => ({ value: x.id, label: `${x.id} · ${x.name}` }))} /></div>
-      <Alert tone="info" title="Historical purchase prices are kept">Each purchase records the price, currency and exchange rate at the time of payment (Milestone 6 transaction snapshot). Later price changes don’t alter them.</Alert>
+      <Alert tone="info" title="Historical purchase prices are kept">Each purchase records the price, currency and exchange rate at the time of payment (transaction snapshot). Later price changes don’t alter them.</Alert>
       <div className="mt-4 overflow-hidden rounded-card border border-line bg-surface shadow-card">
         {!rows.length ? <EmptyState icon="clock" title="No price changes yet" /> : <div className="overflow-x-auto"><table className="w-full min-w-[900px] text-[14px]">
           <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Product', 'Previous price', 'New price', 'Currency', 'Effective date', 'Updated by', 'Change reason'].map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-start font-semibold">{h}</th>)}</tr></thead>
@@ -336,7 +336,7 @@ export function PromotionPerformance({ id }: { id?: string }) {
   return (
     <div>
       <PageHead back={{ label: 'Promotions', onClick: () => go({ page: 'mk', view: 'promotions' }) }} title={x.name} meta={<><PromoBadge p={x} /><SampleTag label="Demonstration data" /></>} description={`${x.code ? `Code ${x.code}` : 'Automatic discount'} · ${x.type === 'percent' ? `${x.value}%` : money(x.value, cur)} off · ${fmtD(x.start)} – ${fmtD(x.end)}`} />
-      <Alert tone="warning" title="Demonstration data — not real sales">These figures are illustrative samples to show how promotion reporting will look. They aren’t actual candidate purchases. Academy earnings would come from Finance (Milestone 6) commission rules.</Alert>
+      <Alert tone="warning" title="Demonstration data — not real sales">These figures are illustrative samples to show how promotion reporting will look. They aren’t actual candidate purchases. Academy earnings would come from Finance commission rules.</Alert>
       {!p ? <div className="mt-4"><EmptyState icon="chart" title={s === 'Scheduled' ? `Starts ${fmtD(x.start)}` : 'No activity yet'} body="Performance appears here once the promotion has run. Nothing is shown for promotions that haven’t started." /></div> : <>
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <KpiTile label="Promotion views" value={p.views} icon="eye" tone="info" hint="Sample" />

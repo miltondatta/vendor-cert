@@ -283,7 +283,7 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
           <div ref={top} className={cx('flex w-full flex-col overflow-hidden bg-app text-ink', embed ? 'min-h-0 flex-1' : 'h-screen min-h-[600px]')} style={{ fontFamily: 'var(--font-body)' }}>
             {(() => { const bar = (<>
                 {!embed && <><span className="inline-flex items-center gap-1.5 font-semibold"><Icon name="briefcase" size={13} /><span className="hidden sm:inline">VCS Corporate Portal prototype</span><span className="sm:hidden">Prototype</span></span>
-                <span className="hidden text-white/70 2xl:inline">Milestone 14 · sample data · nothing is sent, charged or stored</span></>}
+                <span className="hidden text-white/70 2xl:inline">Sample data · nothing is sent, charged or stored</span></>}
                 <label className="ms-auto flex items-center gap-1.5"><span className="hidden text-white/70 2xl:inline">Jump to</span>
                   <select aria-label="Jump to prototype screen" value={jump} onChange={(e) => doJump(e.target.value)} className={cx(sel, 'max-w-[120px] sm:max-w-[280px]')}>
                     <option value="">Current screen</option>
@@ -316,7 +316,7 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
                   {cP === 'result' && <ResultDetails id={croute.id} />}
                   {cP === 'readiness' && <ReadinessReport id={croute.id} />}
                   {cP === 'profile' && <MyProfile />}
-                  {!['dashboard', 'explore', 'search', 'product', 'my-exams', 'exam', 'instructions', 'exam-resume', 'performance', 'results', 'result', 'readiness', 'profile'].includes(cP) && <div className="rounded-card border border-line bg-surface p-6"><h1 className="text-[20px] font-semibold">Candidate workspace</h1><p className="mt-2 text-[14px] text-ink-2">This part of the Candidate Portal is unchanged from Milestone 12 and isn’t repeated in the corporate prototype.</p><button onClick={() => cgo({ page: 'my-exams' })} className={cx('mt-3 font-medium text-brand-dark hover:underline cursor-pointer', focusRing)}>Go to My Exams</button></div>}
+                  {!['dashboard', 'explore', 'search', 'product', 'my-exams', 'exam', 'instructions', 'exam-resume', 'performance', 'results', 'result', 'readiness', 'profile'].includes(cP) && <div className="rounded-card border border-line bg-surface p-6"><h1 className="text-[20px] font-semibold">Candidate workspace</h1><p className="mt-2 text-[14px] text-ink-2">This part of the Candidate Portal isn’t repeated in the corporate workspace.</p><button onClick={() => cgo({ page: 'my-exams' })} className={cx('mt-3 font-medium text-brand-dark hover:underline cursor-pointer', focusRing)}>Go to My Exams</button></div>}
                 </div>
               </CandidateShell>
             )}

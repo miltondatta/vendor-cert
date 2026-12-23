@@ -251,7 +251,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
       <div ref={top} className={cx('flex w-full flex-col overflow-hidden bg-app text-ink', embed ? 'min-h-0 flex-1' : 'h-screen min-h-[600px]')} style={{ fontFamily: 'var(--font-body)' }}>
         {(() => { const bar = (<>
             {!embed && <><span className="inline-flex items-center gap-1.5 font-semibold"><Icon name="shield" size={13} /><span className="hidden sm:inline">VCS Platform Admin prototype</span><span className="sm:hidden">Prototype</span></span>
-            <span className="hidden text-white/60 2xl:inline">Milestone 6 · demonstration data · no money is moved</span></>}
+            <span className="hidden text-white/60 2xl:inline">Demonstration data · no money is moved</span></>}
             <label className="ms-auto flex items-center gap-1.5"><span className="hidden text-white/70 xl:inline">Jump to</span>
               <select aria-label="Jump to prototype screen" value={jumpLabel} onChange={(e) => { const j = JUMP.find((x) => x.label === e.target.value); if (j) { setDenied(false); setDataMode('ready'); setRoute(j.r); setJumpLabel(j.label); top.current?.scrollIntoView({ block: 'start' }); } }} className={cx(sel, 'max-w-[150px] sm:max-w-[220px]')}>
                 <option value="">Current screen</option>

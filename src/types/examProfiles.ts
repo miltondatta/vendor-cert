@@ -23,7 +23,7 @@ export type Item = {
   marks: number; manual?: boolean; placeholder?: boolean;
   key?: number | number[] | boolean | string[] | Record<string, string>;
 };
-export type Profile = { id: 'cma' | 'idp' | 'aml' | (string & {}); productId: string; entId: string; label: string; scoring: Pick<Scoring, 'negative' | 'penalty' | 'partial' | 'msq'>; policy: Policy; authored: Item[]; sectionNotes: string[]; prior?: { upTo: number; credit: number[] } };
+export type Profile = { id: 'cma' | 'idp' | 'aml' | (string & {}); productId: string; /** Academy examination version delivered. */ version?: number; entId: string; label: string; scoring: Pick<Scoring, 'negative' | 'penalty' | 'partial' | 'msq'>; policy: Policy; authored: Item[]; sectionNotes: string[]; prior?: { upTo: number; credit: number[] } };
 export type Q = Item & { section: number };
 export type Resp = number | number[] | boolean | string[] | string | Record<string, string> | null;
 

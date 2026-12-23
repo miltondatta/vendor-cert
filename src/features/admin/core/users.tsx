@@ -297,7 +297,7 @@ export function UserDetailPage({ id, tab = 'overview', dialog: d0 }: { id: strin
                 </ul>
               </Panel>
               <Panel title="Recent security events"><ul className="space-y-3">{secEvents.map(([t, when, tone], i) => <li key={i} className="flex gap-3"><Icon name={tone === 'error' ? 'alert' : tone === 'success' ? 'check-circle' : 'info'} size={17} className={cx('mt-0.5 shrink-0', tone === 'error' ? 'text-error' : tone === 'success' ? 'text-success' : 'text-ink-3')} /><div><p className="text-[14px]">{t}</p><p className="text-[12px] text-ink-3">{when}</p></div></li>)}</ul>
-                <p className="mt-4 text-[12px] text-ink-3">IP addresses and device fingerprints are kept in the audit log (later milestone) and aren’t shown here.</p></Panel>
+                <p className="mt-4 text-[12px] text-ink-3">IP addresses and device fingerprints are kept in the audit log and aren’t shown here.</p></Panel>
             </div>
           )}
           {tab === 'notes' && <NotesPanel kind="user" id={id} />}
@@ -393,7 +393,7 @@ export function CreateUserPage() {
               <Field label="Organization" htmlFor="cu-org" optional hint={needsOrg ? 'Sends a membership invitation' : f.type === 'Candidate' ? 'Candidates don’t need an organization' : f.type === 'Platform Admin' ? 'Admin access is a platform role, not a membership' : 'Choose a user type first'}>
                 <Select id="cu-org" value={f.org} onChange={(o) => setF({ ...f, org: o, role: '' })} options={[{ value: '', label: 'No organization' }, ...orgOpts]} disabled={!needsOrg} /></Field>
               {f.org && <Field label="Role in organization" htmlFor="cu-role" required error={t('role')}><Select id="cu-role" value={f.role || null} onChange={(role) => setF({ ...f, role })} options={roleOpts} placeholder="Choose role" invalid={!!t('role')} /></Field>}
-              {f.type === 'Platform Admin' && <div className="sm:col-span-2"><Alert tone="warning" title="Platform Admin is a privileged role">The new admin must turn on two-step verification at first sign-in. A second admin’s approval is required in production (later milestone).</Alert></div>}
+              {f.type === 'Platform Admin' && <div className="sm:col-span-2"><Alert tone="warning" title="Platform Admin is a privileged role">The new admin must turn on two-step verification at first sign-in. A second admin’s approval is required in production.</Alert></div>}
             </div>
           </Panel>
           <Panel title="Account setup">

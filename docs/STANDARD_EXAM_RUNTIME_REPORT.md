@@ -85,7 +85,7 @@ sure the vendor knows what candidates will actually get.
 
 ## 5. Known limitations (not fixed in M4)
 
-1. **Marketplace product follows the latest published version.** The candidate's delivered questions come from the
+1. **Marketplace product follows the latest published version.** *(Fixed in Academy Milestone 8: results use the version of the entitlement.)* The candidate's delivered questions come from the
    entitlement's own exam version. But the product's section weights, used by `scoreOf` for the overall percentage,
    come from the latest published version. If a vendor publishes a new version with different section weights, older
    attempts would be re-weighted on display. Fixing this needs version-aware products (Milestone 10, marketplace

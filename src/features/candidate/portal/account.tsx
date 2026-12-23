@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Modal, MultiSelect, SearchField, Select, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { CERTS, FAQ, LOGINS, SESSIONS_SEC, ACADEMIES, fmtD, fmtDT, productOf, academyWorkspacesOf, type Ticket } from '@/data/domain/candidate';
+import { CERTS, FAQ, LOGINS, SESSIONS_SEC, ACADEMIES, fmtD, fmtDT, productOf, productOfEnt, academyWorkspacesOf, type Ticket } from '@/data/domain/candidate';
 import { DList, PageHead, Panel, PROTO, SampleTag, useCp, type Prefs, type Profile } from '@/features/candidate/portal/kit';
 
 const COUNTRIES = ['Nigeria', 'Bangladesh', 'Ghana', 'Kenya', 'United Kingdom', 'United Arab Emirates', 'India', 'United States'];
@@ -159,7 +159,7 @@ export function HelpSupport() {
   const errs = { subject: f.subject.trim().length < 5 ? 'Enter a subject (at least 5 characters).' : '', category: !f.category ? 'Choose a category.' : '', desc: f.desc.trim().length < 20 ? 'Describe the issue in at least 20 characters.' : '' };
   const e = (k: keyof typeof errs) => (touched ? errs[k] || undefined : undefined);
   const faq = FAQ.filter((x) => !q || `${x.q} ${x.a}`.toLowerCase().includes(q.toLowerCase()));
-  const related = [...orders.map((x) => ({ value: x.id, label: `${x.id} · ${productOf(x.lines[0].productId).title}` })), ...ents.map((x) => ({ value: x.id, label: `${x.id} · ${productOf(x.productId).title}` }))];
+  const related = [...orders.map((x) => ({ value: x.id, label: `${x.id} · ${productOf(x.lines[0].productId).title}` })), ...ents.map((x) => ({ value: x.id, label: `${x.id} · ${productOfEnt(x).title}` }))];
   const GUIDES: [string, string, string][] = [['clipboard', 'Taking an exam', 'Before you start, during the attempt, connection problems and submission.'], ['cart', 'Purchases & access', 'How access periods, attempts and coupons work.'], ['refresh', 'Refund policy', 'Refunds are reviewed within 14 days of purchase if no attempt has started. Academy access codes and subscription sets aren’t refundable.'], ['chart', 'Results & readiness', 'How scores, domain results and readiness estimates are calculated.']];
   return (
     <div>
@@ -203,7 +203,7 @@ export function WorkspaceSwitch({ id }: { id?: string }) {
         <div className="flex items-center gap-4"><Avatar name={`${profile.first} ${profile.last}`} size={48} /><div><p className="text-[15px] font-semibold">{profile.first} {profile.last}</p><p className="text-[13px] text-ink-3">{profile.email} · {cand.user.id}</p></div></div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2"><div className="rounded-control border border-line p-3"><p className="text-[12px] text-ink-3">From</p><p className="font-semibold">Candidate workspace</p><p className="text-[12px] text-ink-3">Your exams, results and purchases</p></div><div className="rounded-control border border-brand bg-brand-50/50 p-3"><p className="text-[12px] text-ink-3">To</p><p className="font-semibold">{ws.org}</p><p className="text-[12px] text-ink-3">{ROLE_LABEL[ws.role] ?? ws.role} · {ws.title}</p></div></div>
         <ul className="mt-4 space-y-1.5 text-[14px] text-ink-2"><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success-700" />Same account and sign-in — no new login or second account.</li><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success-700" />The Academy portal shows only what your {ROLE_LABEL[ws.role] ?? ws.role} role allows.</li><li className="flex gap-2"><Icon name="check" size={15} className="mt-0.5 text-success-700" />Your candidate results and purchases stay private to you; the Academy can’t see them from this switch.</li></ul>
-        <Alert tone="info" title="Prototype hand-off">The Academy Portal (Milestones 4–11) is a separate preview in this prototype. In the product, this switch would open it in the same session.</Alert>
+        <Alert tone="info" title="Prototype hand-off">This page shows the hand-over between workspaces. Use the account menu to open an Academy workspace you belong to.</Alert>
         <div className="mt-4 flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={() => go({ page: 'dashboard' })}>Stay in candidate workspace</Button><Button rightIcon="arrow-right" onClick={() => go({ page: 'workspace-done', id: ws.orgId })}>Open Academy workspace</Button></div>
       </Panel>
     </div>
@@ -225,7 +225,7 @@ export function BecomeAcademy() {
         <ol className="space-y-3 text-[14px]">{[['Organization details', 'Name, country, website and what you’ll publish.'], ['Verification', 'VCS reviews your organization before you can publish.'], ['Set up your workspace', 'Invite your team and create your first exam.']].map(([t, b], i) => <li key={t} className="flex gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[13px] font-semibold text-brand-dark">{i + 1}</span><span><b>{t}</b><br /><span className="text-ink-2">{b}</span></span></li>)}</ol>
         <div className="mt-4 rounded-control bg-surface-2 p-3 text-[13px] text-ink-2">You’ll apply as <b>{cand.user.first} {cand.user.last}</b> ({cand.user.email}). No second account is created; you’ll get an Academy workspace alongside your candidate workspace.</div>
         <div className="mt-4"><Checkbox checked={ok} onChange={setOk} label="I’m authorised to register an organization" description="You’ll confirm the Academy terms in the next step." /></div>
-        <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => go({ page: 'dashboard' })}>Not now</Button><Button disabled={!ok} rightIcon="arrow-right" onClick={() => toast({ tone: 'info', title: 'Continues in Academy registration (Milestone 3)', body: 'The registration flow is a separate preview in this prototype. Nothing was submitted.' })}>Start Academy registration</Button></div>
+        <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => go({ page: 'dashboard' })}>Not now</Button><Button disabled={!ok} rightIcon="arrow-right" onClick={() => toast({ tone: 'info', title: 'Continues in Academy registration', body: 'The registration flow is a separate preview in this prototype. Nothing was submitted.' })}>Start Academy registration</Button></div>
       </Panel>}
     </div>
   );

@@ -5,7 +5,7 @@ import { Alert, Badge, Button, Checkbox, EmptyState, Modal, RadioGroup, SearchFi
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { TabStrip } from '@/features/admin/core/kit';
 import { MockIdentityPanel, isBlueprintMock, mockResultText } from '@/features/examination/mock';
-import { QUESTIONS, READINESS_DISCLAIMER, TODAY, band, daysBetween, fmtD, fmtDT, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, statusOf, academyOf, type Entitlement } from '@/data/domain/candidate';
+import { QUESTIONS, READINESS_DISCLAIMER, TODAY, band, daysBetween, fmtD, fmtDT, leftOf, mins, productOf, productOfEnt, r1, readinessOf, reviewOf, scoreOf, statusOf, academyOf, type Entitlement } from '@/data/domain/candidate';
 import { BandBadge, DList, Kpi, LoadError, PageHead, Panel, ReadinessDisclaimer, ResultBadge, SampleTag, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 import { avg, scoredRows, submittedRows, type Row } from '@/features/candidate/portal/home';
 
@@ -116,7 +116,7 @@ export function ResultsList() {
 }
 
 /* ======================= 27–29 · Result details, domain results, question review ======================= */
-export function findAttempt(ents: Entitlement[], aid?: string) { for (const e of ents) { const a = e.history.find((x) => x.id === aid); if (a) return { e, a, p: productOf(e.productId) }; } return null; }
+export function findAttempt(ents: Entitlement[], aid?: string) { for (const e of ents) { const a = e.history.find((x) => x.id === aid); if (a) return { e, a, p: productOfEnt(e) }; } return null; }
 export function reviewAccess(e: Entitlement) {
   const pol = reviewOf(e.productId);
   if (pol.mode === 'none') return { ok: false, why: 'The Academy doesn’t show answers for this exam.' };
@@ -160,7 +160,7 @@ export function ResultDetails({ id }: { id?: string }) {
 }
 function QuestionReview({ e, ok, why }: { e: Entitlement; aid: string; ok: boolean; why: string }) {
   const { go } = useCp();
-  const p = productOf(e.productId); const pol = reviewOf(e.productId); const items = QUESTIONS[p.id] ?? [];
+  const p = productOfEnt(e); const pol = reviewOf(e.productId); const items = QUESTIONS[p.id] ?? [];
   const [only, setOnly] = useState<'all' | 'wrong'>('all');
   if (!ok) return <Panel title="Question review"><EmptyState icon="lock" title="Question review isn’t available" body={why} action={<Button variant="outline" onClick={() => go({ page: 'result', id: e.history.filter((a) => a.status === 'Submitted').slice(-1)[0]?.id, tab: 'domains' })}>See domain results</Button>} /><p className="mt-2 text-center text-[12px] text-ink-3">Academy setting: {pol.label}</p></Panel>;
   const shown = items.filter((q) => only === 'all' || q.restricted || q.response !== q.answer);
@@ -183,11 +183,11 @@ function QuestionReview({ e, ok, why }: { e: Entitlement; aid: string; ok: boole
 /* ======================= 30 · Readiness report ======================= */
 export function ReadinessReport({ id }: { id?: string }) {
   const { ents, go, toast, profile, goal } = useCp();
-  const options = ents.filter((e) => productOf(e.productId).type !== 'Question set' && e.history.some((a) => a.status === 'Submitted'));
+  const options = ents.filter((e) => productOfEnt(e).type !== 'Question set' && e.history.some((a) => a.status === 'Submitted'));
   const [eid, setEid] = useState(id && options.some((o) => o.id === id) ? id : (options.find((o) => o.productId === goal?.examId) ?? options[0])?.id ?? '');
   const [print, setPrint] = useState(false); const [share, setShare] = useState(false);
   const e = options.find((o) => o.id === eid);
-  const data = useMemo(() => { if (!e) return null; const p = productOf(e.productId); const rs = scoredRows([e]); const last = rs[rs.length - 1]; return { p, rs, last, ready: readinessOf(p, e)! }; }, [e]);
+  const data = useMemo(() => { if (!e) return null; const p = productOfEnt(e); const rs = scoredRows([e]); const last = rs[rs.length - 1]; return { p, rs, last, ready: readinessOf(p, e)! }; }, [e]);
   if (!e || !data) return <><PageHead title="Readiness report" back={{ label: 'Results & Reports', onClick: () => go({ page: 'results' }) }} /><EmptyState icon="target" title="No readiness report yet" body="A readiness estimate needs at least one submitted mock or readiness attempt." action={<Button onClick={() => go({ page: 'my-exams' })}>Go to My Exams</Button>} /><div className="mt-4"><ReadinessDisclaimer /></div></>;
   const { p, rs, last, ready } = data;
   const strengths = last.s.domains.filter((d) => d.pct >= 75); const weak = [...last.s.domains].filter((d) => d.pct < 75).sort((a, b) => a.pct - b.pct);

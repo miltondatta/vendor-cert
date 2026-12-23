@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, Skeleton, Tooltip, cx, focusRing } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOf, reviewOf, scoreOf, sectionsOf, statusOf, academyOf, versionOf, type EStatus, type Entitlement } from '@/data/domain/candidate';
+import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOfEnt, reviewOf, scoreOf, sectionsOf, statusOf, academyOf, versionOf, type EStatus, type Entitlement } from '@/data/domain/candidate';
 import { DList, Disclaimer, LoadError, MockLabel, PageHead, Panel, ProductIcon, ResultBadge, SampleTag, StatusBadge, accessText, attemptsText, useCp, useLoading } from '@/features/candidate/portal/kit';
 
 /** Why an action is unavailable — null when allowed. Every Start/Retake path goes through this. */
@@ -46,7 +46,7 @@ export function MyExams() {
 }
 function MyExamCard({ e }: { e: Entitlement }) {
   const { go } = useCp();
-  const p = productOf(e.productId); const s = statusOf(e); const open = e.history.find((a) => a.status === 'In progress'); const block = startBlock(e); const submitted = e.history.filter((a) => a.status === 'Submitted'); const win = windowState(e);
+  const p = productOfEnt(e); const s = statusOf(e); const open = e.history.find((a) => a.status === 'In progress'); const block = startBlock(e); const submitted = e.history.filter((a) => a.status === 'Submitted'); const win = windowState(e);
   return (
     <article className={cx('flex flex-col rounded-card border bg-surface p-4 shadow-card', s === 'Expired' ? 'border-line opacity-90' : 'border-line')}>
       <div className="flex items-start gap-3"><ProductIcon p={p} />
@@ -79,7 +79,7 @@ export function ExamDetails({ id }: { id?: string }) {
   const { ents, go } = useCp();
   const e = ents.find((x) => x.id === id);
   if (!e) return <NoEntitlement />;
-  const p = productOf(e.productId); const s = statusOf(e); const block = startBlock(e); const open = e.history.find((a) => a.status === 'In progress'); const v = versionOf(e.productId); const pol = reviewOf(e.productId);
+  const p = productOfEnt(e); const s = statusOf(e); const block = startBlock(e); const open = e.history.find((a) => a.status === 'In progress'); const v = versionOf(e.productId); const pol = reviewOf(e.productId);
   const newer = v.v !== e.version.v;
   return (
     <div>
@@ -128,7 +128,7 @@ export function PreExam({ id }: { id?: string }) {
   const [confirm, setConfirm] = useState(false);
   const [handoff, setHandoff] = useState<null | { kind: 'start' | 'resume'; n: number; at: number }>(null);
   if (!e) return <NoEntitlement />;
-  const p = productOf(e.productId); const s = statusOf(e); const open = e.history.find((a) => a.status === 'In progress'); const block = startBlock(e); const win = windowState(e); const next = e.history.length + 1;
+  const p = productOfEnt(e); const s = statusOf(e); const open = e.history.find((a) => a.status === 'In progress'); const block = startBlock(e); const win = windowState(e); const next = e.history.length + 1;
   const winBlock = !open && win && win.state !== 'open' ? (win.state === 'upcoming' ? `This attempt is scheduled. ${win.text}.` : 'The scheduled window has closed. Reschedule to start.') : null;
   const can = !block && !winBlock;
   const allChecked = chk.every(Boolean);
@@ -175,7 +175,7 @@ export function PreExam({ id }: { id?: string }) {
         onConfirm={() => { setEnts((xs) => xs.map((x) => (x.id === e.id ? { ...x, lastAccess: NOW, history: [...x.history, { id: `ATT-73${100 + next}`, n: next, started: NOW, minutes: 0, answered: 0, correct: [], status: 'In progress' }] } : x))); setConfirm(false); setHandoff({ kind: 'start', n: next, at: 1 }); }} />
       <Modal open={!!handoff} onClose={() => setHandoff(null)} icon="external" title={handoff?.kind === 'start' ? 'Attempt started' : 'Opening your attempt'} footer={<><Button variant="outline" onClick={() => { setHandoff(null); go({ page: 'exam', id: e.id }); }}>Back to exam details</Button><Button onClick={() => setHandoff(null)}>Close</Button></>}>
         <div className="space-y-3 text-[14px]"><p>{handoff?.kind === 'start' ? `Attempt ${handoff.n} is recorded as in progress on your entitlement.` : `Attempt ${handoff?.n} would reopen at question ${handoff?.at} with your saved answers.`}</p>
-          <Alert tone="info" title="Exam environment — Milestone 13">The examination interface (questions, timer, autosave and submission) is designed in Milestone 13. This prototype stops at the hand-off.</Alert></div>
+          <Alert tone="info" title="Exam environment">The examination interface opens from “My exams”. This preview stops at the hand-over.</Alert></div>
       </Modal>
     </div>
   );

@@ -6,7 +6,8 @@ import { ConfirmDialog, DL, NoResults, TableSkeleton, TabStrip } from '@/feature
 import { SortTh, cmp, Timeline, type Sort } from '@/features/admin/operations/kit';
 import { PageHead, Panel, VLoadError, fmtD, useLoading } from '@/features/vendor/organization/kit';
 import { taxName } from '@/data/domain/vendorIdentity';
-import { QTYPES, QSTATUSES, TODAY, addDays, cur, examById, liveVersion, personName, qtype, type Content, type Difficulty, type Meta, type QStatus, type QType, type Question, type ReviewEvent, type Version } from '@/data/domain/vendorQuestions';
+import { useQuestionUses } from '@/features/vendor/questions/usage';
+import { QTYPES, QSTATUSES, TODAY, addDays, cur, liveVersion, personName, qtype, type Content, type Difficulty, type Meta, type QStatus, type QType, type Question, type ReviewEvent, type Version } from '@/data/domain/vendorQuestions';
 import { DiffTag, PROTO_Q, PreviewPanel, QBadge, QGate, TypeTag, UsageWarning, VerTag, excerpt, fmtDur, setCurStatus, useQm } from '@/features/vendor/questions/kit';
 import { TagInput } from '@/features/vendor/questions/home';
 
@@ -42,6 +43,7 @@ type Col = 'id' | 'preview' | 'type' | 'subject' | 'difficulty' | 'lang' | 'stat
 const COLS: { id: Col; label: string }[] = [{ id: 'id', label: 'ID' }, { id: 'preview', label: 'Question' }, { id: 'type', label: 'Type' }, { id: 'subject', label: 'Subject' }, { id: 'difficulty', label: 'Difficulty' }, { id: 'lang', label: 'Language' }, { id: 'status', label: 'Status' }, { id: 'version', label: 'Version' }, { id: 'author', label: 'Created by' }, { id: 'updated', label: 'Updated' }];
 type QK = 'id' | 'subject' | 'difficulty' | 'status' | 'updated' | 'version';
 export function QuestionTable({ rows, compact, sel, setSel, cols = COLS.map((c) => c.id), onDuplicate }: { rows: Question[]; compact?: boolean; sel?: string[]; setSel?: (s: string[]) => void; cols?: Col[]; onDuplicate?: (q: Question) => void }) {
+  const { publishedUses } = useQuestionUses();
   const { go, can } = useQm();
   const [sort, setSort] = useState<Sort<QK>>({ k: 'updated', d: -1 });
   const [page, setPage] = useState(1);
@@ -64,7 +66,7 @@ export function QuestionTable({ rows, compact, sel, setSel, cols = COLS.map((c) 
           <tr key={q.id} className={cx('group border-b border-line/70 last:border-0 hover:bg-surface-2/60', q.status === 'Archived' && 'text-ink-3')}>
             {setSel && <td className="px-3 py-3"><Checkbox checked={sel!.includes(q.id)} onChange={(v) => setSel(v ? [...sel!, q.id] : sel!.filter((x) => x !== q.id))} label={<span className="sr-only">Select {q.id}</span>} /></td>}
             {on('id') && <td className="px-3 py-3 whitespace-nowrap font-mono text-[12px]">{q.id}</td>}
-            {on('preview') && <td className="max-w-[340px] px-3 py-3"><button onClick={() => go({ page: 'qm', view: 'question', id: q.id })} className={cx('line-clamp-2 text-start hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{q.title ? <b className="font-semibold">{q.title}: </b> : null}{excerpt(q, 120)}</button>{q.usage.some((u) => examById(u.examId)?.status === 'Published') && <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-brand-dark"><Icon name="clipboard" size={11} />In published exam</span>}</td>}
+            {on('preview') && <td className="max-w-[340px] px-3 py-3"><button onClick={() => go({ page: 'qm', view: 'question', id: q.id })} className={cx('line-clamp-2 text-start hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{q.title ? <b className="font-semibold">{q.title}: </b> : null}{excerpt(q, 120)}</button>{publishedUses(q.id).length > 0 && <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-brand-dark"><Icon name="clipboard" size={11} />In published exam</span>}</td>}
             {on('type') && <td className="px-3 py-3"><TypeTag t={q.type} /></td>}
             {on('subject') && <td className="px-3 py-3 text-[13px] text-ink-2">{c.meta.subject}<span className="block text-[12px] text-ink-3">{c.meta.topic}</span></td>}
             {on('difficulty') && <td className="px-3 py-3"><DiffTag d={c.meta.difficulty} /></td>}
@@ -145,6 +147,7 @@ export function AllQuestions() {
 }
 
 function BulkDialog({ kind, ids, onClose, onDone }: { kind: Bulk; ids: string[]; onClose: () => void; onDone: () => void }) {
+  const { publishedUses } = useQuestionUses();
   const { questions, banks, setQuestions, toast, go, logQ, meId, allQuestions, org, event } = useQm();
   const [bank, setBank] = useState('');
   const [add, setAdd] = useState<string[]>([]);
@@ -152,7 +155,7 @@ function BulkDialog({ kind, ids, onClose, onDone }: { kind: Bulk; ids: string[];
   const qs = questions.filter((q) => ids.includes(q.id));
   const eligible = kind === 'submit' ? qs.filter((q) => q.status === 'Draft' || q.status === 'Changes Requested') : kind === 'archive' ? qs.filter((q) => q.status !== 'Archived') : kind === 'move' || kind === 'tags' ? qs.filter((q) => q.status !== 'Archived') : qs;
   const skipped = qs.length - eligible.length;
-  const used = eligible.filter((q) => q.usage.some((u) => examById(u.examId)?.status === 'Published'));
+  const used = eligible.filter((q) => publishedUses(q.id).length);
   const T: Record<Bulk, [string, string, string]> = { move: ['Move questions to another bank', 'folder', 'Move'], tags: ['Change tags', 'tags', 'Apply tags'], submit: ['Submit for review', 'arrow-right', 'Submit'], archive: ['Archive questions', 'inbox', 'Archive'], export: ['Export selected questions', 'download', 'Continue to export'], duplicate: ['Duplicate questions', 'copy', 'Duplicate'] };
   const allTags = [...new Set(eligible.flatMap((q) => cur(q).meta.tags))];
   const run = () => {
@@ -254,20 +257,21 @@ export function ReviewTrail({ q }: { q: Question }) {
   return <Panel title="Review history">{q.review.length ? <Timeline items={q.review.map((r) => ({ id: r.id, at: r.at, actor: personName(r.by), text: <><b className="font-semibold">{r.kind}</b> · v{r.v}{r.by === q.authorId ? <Badge tone="neutral" className="ms-2">Author</Badge> : r.kind !== 'Assigned' ? <Badge tone="info" className="ms-2">Reviewer</Badge> : null}</>, detail: r.note, icon: RV_ICON[r.kind], tone: RV_TONE[r.kind] }))} /> : <EmptyState compact icon="shield" title="Not submitted for review yet" body="Review events appear here once the author submits the question." />}</Panel>;
 }
 function UsageTab({ q }: { q: Question }) {
-  const c = cur(q);
-  return <Panel title="Usage in exams" actions={<Badge tone="warning">Demonstration references</Badge>}>
-    {q.usage.length ? <ul className="divide-y divide-line">{q.usage.map((u) => { const e = examById(u.examId); return <li key={u.examId} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"><span><span className="font-medium">{e.name}</span><span className="block font-mono text-[12px] text-ink-3">{e.id}</span></span><span className="flex flex-wrap items-center gap-2 text-[13px]"><Badge tone={e.status === 'Published' ? 'brand' : 'neutral'}>{e.status === 'Published' ? `Published ${fmtD(e.published)}` : 'Draft exam'}</Badge><span>uses v{u.v}</span>{u.v !== c.v && <Badge tone="warning">v{c.v} is newer</Badge>}</span></li>; })}</ul>
-      : <EmptyState compact icon="clipboard" title="Not used in any exam" body="Exams are built in the Exam Builder (a later milestone)." />}
+  const c = cur(q); const { go } = useQm(); const uses = useQuestionUses().usesOf(q.id);
+  return <Panel title="Usage in exams">
+    {uses.length ? <ul className="divide-y divide-line">{uses.map((u) => <li key={`${u.examId}-${u.v}`} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"><span><button onClick={() => go({ page: 'em', view: 'exam', id: u.examId })} className={cx('text-start font-medium hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{u.name}</button><span className="block font-mono text-[12px] text-ink-3">{u.examId}</span></span><span className="flex flex-wrap items-center gap-2 text-[13px]"><Badge tone={u.live ? 'brand' : 'neutral'}>{u.published ? `${u.status} ${fmtD(u.published)}` : u.status}</Badge><span>{u.pool ? 'pool, ' : ''}uses v{u.v}</span>{u.v !== c.v && <Badge tone="warning">v{c.v} is newer</Badge>}</span></li>)}</ul>
+      : <EmptyState compact icon="clipboard" title="Not used in any exam" body="Add it to an examination in Examination Management." />}
     <p className="mt-3 text-[12px] text-ink-3">Exams pin the exact question version they were built with. Editing or restoring versions here never changes a published exam.</p></Panel>;
 }
 
 /* ---------------- 34 · version history ---------------- */
 export function VersionTable({ q, standalone }: { q: Question; standalone?: boolean }) {
+  const { usesOf } = useQuestionUses();
   const { go, can } = useQm();
   const [view, setView] = useState<Version | null>(null);
   const [pick, setPick] = useState<number[]>([]);
   const c = cur(q);
-  const used = (v: number) => q.usage.filter((u) => u.v === v).map((u) => examById(u.examId));
+  const used = (v: number) => usesOf(q.id).filter((u) => u.v === v);
   return (
     <Panel title="Version history" actions={<Button size="sm" variant="outline" leftIcon="layers" disabled={pick.length !== 2} onClick={() => go({ page: 'qm', view: 'compare', id: q.id, filter: { a: String(Math.min(...pick)), b: String(Math.max(...pick)) } })}>Compare selected{pick.length ? ` (${pick.length}/2)` : ''}</Button>} pad={false}>
       <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-[14px]">

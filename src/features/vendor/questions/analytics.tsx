@@ -5,7 +5,9 @@ import { Alert, Badge, Button, EmptyState, Skeleton, cx, focusRing } from '@/com
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { KpiTile } from '@/features/admin/operations/kit';
 import { PageHead, Panel, VLoadError, fmtD, useLoading } from '@/features/vendor/organization/kit';
-import { DUPLICATES, EXAMS, QTYPES, TODAY, addDays, cur, examById, personName, type Question } from '@/data/domain/vendorQuestions';
+import { useQuestionUses } from '@/features/vendor/questions/usage';
+import { ecur } from '@/data/domain/vendorExaminations';
+import { DUPLICATES, QTYPES, TODAY, addDays, cur, personName, type Question } from '@/data/domain/vendorQuestions';
 import { AN_TABS, QBadge, QmTabs, TypeTag, excerpt, useQm } from '@/features/vendor/questions/kit';
 
 const sel = cx('h-9 rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing);
@@ -113,27 +115,26 @@ export function QualityPage() {
 export function UsagePage() {
   const { questions, org, go } = useQm();
   const busy = useLoading('qm-usage');
-  const pub = (q: Question) => q.usage.filter((u) => examById(u.examId)?.status === 'Published');
+  const { exams, usesOf, publishedUses } = useQuestionUses(); const usedIn = (q: Question) => new Set(usesOf(q.id).map((u) => u.examId)).size;
   const groups: { id: string; label: string; icon: IconName; rows: Question[]; desc: string }[] = [
-    { id: 'used', label: 'Used in exams', icon: 'clipboard', rows: questions.filter((q) => q.usage.length), desc: 'Referenced by at least one exam.' },
-    { id: 'unused', label: 'Not used yet', icon: 'inbox', rows: questions.filter((q) => !q.usage.length && (q.status === 'Approved' || q.status === 'Published')), desc: 'Approved or published, but no exam uses them.' },
-    { id: 'multi', label: 'Used in several exams', icon: 'layers', rows: questions.filter((q) => q.usage.length > 1), desc: 'Changes need extra care.' },
+    { id: 'used', label: 'Used in exams', icon: 'clipboard', rows: questions.filter((q) => usedIn(q)), desc: 'Referenced by at least one exam.' },
+    { id: 'unused', label: 'Not used yet', icon: 'inbox', rows: questions.filter((q) => !usedIn(q) && (q.status === 'Approved' || q.status === 'Published')), desc: 'Approved or published, but no exam uses them.' },
+    { id: 'multi', label: 'Used in several exams', icon: 'layers', rows: questions.filter((q) => usedIn(q) > 1), desc: 'Changes need extra care.' },
     { id: 'waiting', label: 'Awaiting review before use', icon: 'eye', rows: questions.filter((q) => q.status === 'In Review' || q.status === 'Changes Requested'), desc: 'Can’t be added to an exam until approved.' },
-    { id: 'newer', label: 'Newer version than exam uses', icon: 'refresh', rows: questions.filter((q) => pub(q).some((u) => u.v < cur(q).v)), desc: 'A published exam uses an older version; it isn’t updated automatically.' },
+    { id: 'newer', label: 'Newer version than exam uses', icon: 'refresh', rows: questions.filter((q) => publishedUses(q.id).some((u) => u.v < cur(q).v)), desc: 'A published exam uses an older version; it isn’t updated automatically.' },
   ];
   const [open, setOpen] = useState('newer');
   const g = groups.find((x) => x.id === open)!;
-  const exams = EXAMS.filter((e) => e.orgId === org.id);
   return (
     <>
-      <PageHead title="Usage in exams" description="Where questions are used. Exam references are demonstration data — the Exam Builder arrives in a later milestone." actions={<Badge tone="warning">Sample exam references</Badge>} />
+      <PageHead title="Usage in exams" description="Which examinations use your questions, and in which version." />
       <QmTabs tabs={AN_TABS} value="usage" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{groups.map((x) => <KpiTile key={x.id} loading={busy} label={x.label} value={x.rows.length} icon={x.icon} tone={x.id === 'newer' ? 'warning' : x.id === 'waiting' ? 'info' : 'brand'} onClick={() => setOpen(x.id)} />)}</div>
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Panel title={g.label} pad={false}><p className="border-b border-line px-5 py-2.5 text-[13px] text-ink-2">{g.desc}</p>
           {busy ? <div className="p-5"><Skeleton className="h-40 w-full" /></div> : g.rows.length ? <ul className="max-h-[440px] divide-y divide-line overflow-y-auto">{g.rows.map((q) => <li key={q.id} className="flex flex-col gap-1 px-5 py-3 md:flex-row md:items-center md:gap-3"><button onClick={() => go({ page: 'qm', view: 'question', id: q.id, filter: { tab: 'usage' } })} className={cx('font-mono text-[12px] text-brand-dark hover:underline cursor-pointer', focusRing)}>{q.id}</button><span className="min-w-0 flex-1 truncate text-[13px]">{excerpt(q, 80)}</span><TypeTag t={q.type} /><span className="text-[12px] text-ink-3">{q.usage.length ? q.usage.map((u) => `${u.examId} v${u.v}`).join(', ') : '—'}</span>{g.id === 'newer' && <Badge tone="warning">latest v{cur(q).v}</Badge>}<QBadge s={q.status} /></li>)}</ul> : <EmptyState compact icon="check-circle" title="No questions in this group" />}
         </Panel>
-        <Panel title="Sample exams" pad={false}>{exams.length ? <ul className="divide-y divide-line">{exams.map((e) => { const n = questions.filter((q) => q.usage.some((u) => u.examId === e.id)).length; return <li key={e.id} className="px-5 py-3"><p className="text-[14px] font-medium">{e.name}</p><p className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-ink-3"><span className="font-mono">{e.id}</span><Badge tone={e.status === 'Published' ? 'brand' : 'neutral'}>{e.status}{e.published ? ` ${fmtD(e.published)}` : ''}</Badge><span>{n} questions from this bank set</span></p></li>; })}</ul> : <EmptyState compact icon="clipboard" title="No exams yet" body="Exams are built in a later milestone." />}
+        <Panel title="Examinations" pad={false}>{exams.length ? <ul className="divide-y divide-line">{exams.map((e) => { const n = questions.filter((q) => usesOf(q.id).some((u) => u.examId === e.id)).length; return <li key={e.id} className="px-5 py-3"><p className="text-[14px] font-medium">{ecur(e).cfg.basic.name || e.id}</p><p className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-ink-3"><span className="font-mono">{e.id}</span><Badge tone={e.status === 'Published' ? 'brand' : 'neutral'}>{e.status}</Badge><span>{!n && ecur(e).cfg.basic.type === 'random' ? 'Drawn from a pool' : `${n} question${n === 1 ? '' : 's'}`}</span></p></li>; })}</ul> : <EmptyState compact icon="clipboard" title="No exams yet" body="Create one in Examination Management." />}
           <p className="border-t border-line px-5 py-3 text-[12px] text-ink-3">Published exams pin the question version they were built with. New versions never change them automatically.</p></Panel>
       </div>
     </>

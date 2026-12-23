@@ -60,6 +60,10 @@ const SEED_TEXT: Record<string, string> = {
     'submitted an Academy application for Ledgerline Finance Institute',
   'Suspended: copyright complaint from a certification body regarding 2 published exams. Awaiting vendor response.':
     'Suspended: copyright complaint from a certification body regarding 2 published exams. Awaiting Academy response.',
+  'Organization Owner':
+    'Academy Owner',
+  'Organization Administrator':
+    'Academy Admin',
   'Vendor members':
     'Academy members',
   'Correction — vendor earnings recorded twice on a corporate order':

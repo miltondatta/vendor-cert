@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Drawer, EmptyState, Modal, cx, focusRing } from '@/components/ui';
-import { fmtD, productOf, sectionsOf } from '@/data/domain/candidate';
+import { fmtD, productAt, sectionsOf } from '@/data/domain/candidate';
 import { useCp } from '@/features/candidate/portal/kit';
 import { NAV_TEXT, PROD_NOTE, fmtClock, sectionRanges, timeState, timeWords, type Q, type Resp } from '@/data/domain/examProfiles';
 import { answered, canEdit, canGo, clockOf, hms, profileOf, qsOf, useEx, type Session } from '@/features/examination/engine';
@@ -57,7 +57,7 @@ export function Legend() {
   </ul>;
 }
 function Navigator({ s, onGo }: { s: Session; onGo: (n: number) => void }) {
-  const pr = profileOf(s); const p = productOf(pr.productId); const qs = qsOf(s); const names = sectionsOf(p).map((x) => x.name);
+  const pr = profileOf(s); const p = productAt(pr.productId, pr.version); const qs = qsOf(s); const names = sectionsOf(p).map((x) => x.name);
   return (
     <nav aria-label="Question navigation" className="space-y-4">
       <p className="text-[12px] text-ink-2">{NAV_TEXT[pr.policy.navigation]}</p>
@@ -123,7 +123,7 @@ export function ExamRoom({ id }: { id?: string }) {
   if (!s) { const open = e.history.find((a) => a.status === 'In progress'); return <div className="overflow-y-auto p-4 md:p-8">{open ? <ResumeScreen entId={e.id} reason="refresh" /> : <EmptyState icon="clipboard" title="No attempt in progress" body="Start the exam from My Exams." action={<Button onClick={() => go({ page: 'instructions', id: e.id })}>Exam start</Button>} />}</div>; }
   if (s.status === 'submitted') return <div className="p-6"><EmptyState icon="lock" title="This attempt has been submitted" body="Answers can’t be changed after submission." action={<Button onClick={() => go({ page: 'exam-done', id: e.id })}>View submission status</Button>} /></div>;
 
-  const pr = profileOf(s); const pol = pr.policy; const p = productOf(pr.productId); const names = sectionsOf(p).map((x) => x.name); const ranges = sectionRanges(p);
+  const pr = profileOf(s); const pol = pr.policy; const p = productAt(pr.productId, pr.version); const names = sectionsOf(p).map((x) => x.name); const ranges = sectionRanges(p);
   const q = qs[s.current - 1]; const st = qstate(s, q); const editable = canEdit(s, q); const val = s.answers[q.n];
   const secR = ranges[q.section]; const secList = qs.slice(secR.from - 1, secR.to); const secDone = secList.filter((x) => answered(s, x)).length;
   const isLast = s.current === qs.length; const lastInSection = pol.navigation === 'section' && s.current === secR.to && q.section < ranges.length - 1;

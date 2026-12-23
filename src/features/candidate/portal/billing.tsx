@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, EmptyState, SearchField, Select, cx, type Tone } from '@/components/ui';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
-import { PLANS, REFUND_NOTE, SUB_INVOICES, SUBSCRIPTION, TODAY, fmtD, fmtDT, productOf, statusOf, usd0, academyOf, type Order } from '@/data/domain/candidate';
+import { PLANS, REFUND_NOTE, SUB_INVOICES, SUBSCRIPTION, TODAY, fmtD, fmtDT, productOf, productOfEnt, statusOf, usd0, academyOf, type Order } from '@/data/domain/candidate';
 import { Bar, DList, LoadError, PageHead, Panel, SampleTag, useCp, useLoading } from '@/features/candidate/portal/kit';
 
 const PAY_TONE: Record<Order['status'], Tone> = { Paid: 'success', Free: 'brand', Refunded: 'neutral', Pending: 'warning', Failed: 'error' };
@@ -89,7 +89,7 @@ export function InvoicePreview({ id }: { id?: string }) {
         <div className="grid gap-4 py-5 text-[13px] sm:grid-cols-2"><div><p className="text-[12px] font-semibold uppercase tracking-wide text-ink-3">Billed to</p><p className="mt-1 font-medium">{profile.first} {profile.last}</p><p>{profile.email}</p><p>{profile.country}</p></div><div className="sm:text-end"><p className="text-[12px] font-semibold uppercase tracking-wide text-ink-3">Details</p>{o && <p className="mt-1">Order {o.id}</p>}<p>Status: {o ? o.status : sub!.status}</p><p>Currency: USD</p>{o && <p>Reference: <span className="font-mono">{o.ref}</span></p>}</div></div>
         <div className="overflow-x-auto"><table className="w-full min-w-[440px] text-[14px]"><thead><tr className="border-b border-line text-[12px] text-ink-3"><th scope="col" className="py-2 text-start font-semibold">Description</th><th scope="col" className="py-2 text-start font-semibold">Seller</th><th scope="col" className="py-2 text-end font-semibold">Amount</th></tr></thead><tbody>{lines.map((l) => <tr key={l.d} className="border-b border-line/70"><td className="py-2.5 pe-3">{l.d}</td><td className="py-2.5 pe-3 text-ink-2">{l.v}</td><td className="py-2.5 text-end tabular">{usd0(l.amt)}</td></tr>)}</tbody></table></div>
         <dl className="ms-auto mt-4 max-w-xs space-y-1 text-[14px]">{o && o.discount > 0 && <div className="flex justify-between text-success-700"><dt>Discount</dt><dd className="tabular">−{usd0(o.discount)}</dd></div>}<div className="flex justify-between"><dt>Tax</dt><dd className="tabular">{usd0(o ? o.tax : 0)}</dd></div><div className="flex justify-between border-t border-line pt-1 text-[16px] font-semibold"><dt>Total</dt><dd className="tabular">{usd0(total)}</dd></div></dl>
-        <p className="mt-6 border-t border-line pt-4 text-[12px] text-ink-3">Prototype preview. VCS doesn’t generate real invoices in this milestone. Tax shown: {o ? o.taxNote : 'No tax applies (Nigeria)'}.</p>
+        <p className="mt-6 border-t border-line pt-4 text-[12px] text-ink-3">Prototype preview. VCS doesn’t generate real invoices. Tax shown: {o ? o.taxNote : 'No tax applies (Nigeria)'}.</p>
       </div>
     </div>
   );
@@ -120,7 +120,7 @@ export function SubscriptionBilling() {
             <li><div className="flex justify-between"><span>Included question sets</span><span className="tabular">{used} of {cur.allowance} used · {Math.max(0, cur.allowance - used)} left</span></div><div className="mt-1"><Bar value={cur.allowance ? (used / cur.allowance) * 100 : 0} label="Question set allowance" /></div></li>
             {cur.limits.slice(0, 2).map(([k, v]) => <li key={k} className="flex justify-between gap-2"><span>{k}</span><span className="text-ink-2">{v}</span></li>)}
           </ul>
-          {included.length > 0 && <div className="mt-4 border-t border-line pt-3"><p className="text-[13px] font-semibold">Included through your plan</p><ul className="mt-1 space-y-1 text-[13px]">{included.map((e) => <li key={e.id} className="flex justify-between gap-2"><button className="text-start text-brand-dark hover:underline cursor-pointer" onClick={() => go({ page: 'exam', id: e.id })}>{productOf(e.productId).title}</button><span className="text-ink-3">until {fmtD(e.expires)}</span></li>)}</ul><p className="mt-1 text-[12px] text-ink-3">Included sets stay available while your plan is active.</p></div>}
+          {included.length > 0 && <div className="mt-4 border-t border-line pt-3"><p className="text-[13px] font-semibold">Included through your plan</p><ul className="mt-1 space-y-1 text-[13px]">{included.map((e) => <li key={e.id} className="flex justify-between gap-2"><button className="text-start text-brand-dark hover:underline cursor-pointer" onClick={() => go({ page: 'exam', id: e.id })}>{productOfEnt(e).title}</button><span className="text-ink-3">until {fmtD(e.expires)}</span></li>)}</ul><p className="mt-1 text-[12px] text-ink-3">Included sets stay available while your plan is active.</p></div>}
           <p className="mt-3 text-[12px] text-ink-3">{ents.filter((e) => e.source === 'Purchase').length} purchased exam{ents.filter((e) => e.source === 'Purchase').length === 1 ? '' : 's'} and {ents.filter((e) => e.source === 'Academy access code').length} Academy access code{ents.filter((e) => e.source === 'Academy access code').length === 1 ? '' : 's'} don’t depend on your plan.</p>
         </Panel>
       </div>

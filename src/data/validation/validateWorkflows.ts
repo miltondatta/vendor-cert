@@ -1,6 +1,7 @@
 /* Business-workflow validation suite (Milestone 5). Run with `npm run validate:workflows`
    (scripts/validate-workflows.mjs: Node, in-memory storage; the browser's saved data is not touched).
    Imported only after initializeDemoData() has run, because the data modules read their datasets at load time. */
+import { runIntegrationAcceptance } from '@/data/validation/validateIntegration';
 import { PRODUCTS } from '@/data/domain/marketplace';
 import { PRODUCTS6, TXNS } from '@/data/domain/platformFinance';
 import { PROFILES } from '@/data/domain/examProfiles';
@@ -343,6 +344,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
   await runStandardCreationAcceptance(attempt, fail);
   await runQuestionIntegrationAcceptance(attempt, fail);
   await runCustomCertificationAcceptance(attempt, fail);
+  await runIntegrationAcceptance(attempt, fail);
 
   demo.clear();
   return out;

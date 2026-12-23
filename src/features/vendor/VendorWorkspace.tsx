@@ -239,7 +239,7 @@ type Jump = { g: string; label: string; r: VRoute; p?: Persona; org?: string; mo
 const J = (g: string, label: string, r: VRoute, x: Partial<Jump> = {}): Jump => ({ g, label, r, ...x });
 const F = (view: string, x: Partial<VRoute> = {}): VRoute => ({ page: 'fin', view, ...x });
 const A = (view: string, x: Partial<VRoute> = {}): VRoute => ({ page: 'an', view, ...x });
-const G1 = 'Finance overview', G2 = 'Transactions & orders', G3 = 'Earnings & commission', G4 = 'Payouts', G5 = 'Refunds & disputes', G6 = 'Analytics', G7 = 'Reports', G8 = 'States', G9 = 'Permissions (RBAC)', G10 = 'Earlier milestones';
+const G1 = 'Finance overview', G2 = 'Transactions & orders', G3 = 'Earnings & commission', G4 = 'Payouts', G5 = 'Refunds & disputes', G6 = 'Analytics', G7 = 'Reports', G8 = 'States', G9 = 'Permissions (RBAC)', G10 = 'Other screens';
 const JUMP: Jump[] = [
   J(G1, '1 · Finance overview', F('home')),
   J(G1, '2 · Finance overview · custom date range', F('home'), { fx: 'custom' }),
@@ -429,7 +429,7 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
             <div ref={top} className={cx('flex w-full flex-col overflow-hidden bg-app text-ink', embed ? 'min-h-0 flex-1' : 'h-screen min-h-[600px]')} style={{ fontFamily: 'var(--font-body)' }}>
               {(() => { const bar = (<>
                   {!embed && <><span className="inline-flex items-center gap-1.5 font-semibold"><Icon name="wallet" size={13} /><span className="hidden sm:inline">VCS Finance & Analytics prototype</span><span className="sm:hidden">Prototype</span></span>
-                  <span className="hidden text-white/70 2xl:inline">Milestone 11 · sample data · no money moves, nothing is transferred or exported</span></>}
+                  <span className="hidden text-white/70 2xl:inline">Sample data · no money moves, nothing is transferred or exported</span></>}
                   <label className="ms-auto flex items-center gap-1.5"><span className="hidden text-white/70 2xl:inline">Jump to</span>
                     <select aria-label="Jump to prototype screen" value={jump} onChange={(e) => doJump(e.target.value)} className={cx(sel, 'max-w-[140px] sm:max-w-[260px]')}>
                       <option value="">Current screen</option>

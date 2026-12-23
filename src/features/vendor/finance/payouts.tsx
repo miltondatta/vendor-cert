@@ -113,7 +113,7 @@ export function PayoutRequest() {
   const open = payoutsMine.find((p) => inFlight(p.status));
   const fee = d ? payoutFee(d.method, n || 0) : 0;
   const back = () => go({ page: 'fin', view: 'payouts' });
-  if (why.payout) return <><PageHead title="Request payout" back={{ label: 'Payouts', onClick: back }} /><Alert tone="warning" title="You can’t request payouts">{why.payout} Ask your organization owner or a finance manager.</Alert></>;
+  if (why.payout) return <><PageHead title="Request payout" back={{ label: 'Payouts', onClick: back }} /><Alert tone="warning" title="You can’t request payouts">{why.payout} Ask your Academy Owner or a finance manager.</Alert></>;
   if (step === 'done' && made) return (
     <div className="mx-auto max-w-xl py-6 text-center">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-50 text-success-700"><Icon name="check-circle" size={28} /></span>

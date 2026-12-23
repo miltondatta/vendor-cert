@@ -150,7 +150,7 @@ export function PortalIdentity() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel title="Identity"><div className="grid gap-4 md:grid-cols-2">
           <Field label="Portal name" htmlFor="pi-name" required hint={`${d.portalName.length}/40`} error={!d.portalName.trim() ? 'A portal name is required.' : bad ? 'Use your own name — the portal can’t suggest another organization or an official body.' : d.portalName.length > 40 ? 'Too long.' : ''}><TextInput id="pi-name" value={d.portalName} invalid={bad || !d.portalName.trim()} onChange={(e) => set({ portalName: e.target.value })} /></Field>
-          <Field label="Organization name" htmlFor="pi-org" hint="From your verified organization profile (Milestone 7)."><TextInput id="pi-org" value={org.name} readOnly disabled /></Field>
+          <Field label="Organization name" htmlFor="pi-org" hint="From your verified organization profile."><TextInput id="pi-org" value={org.name} readOnly disabled /></Field>
           <Field label="Description" htmlFor="pi-desc" required hint={`${d.desc.length}/160`} className="md:col-span-2"><Textarea id="pi-desc" rows={2} value={d.desc} onChange={(e) => set({ desc: e.target.value })} /></Field>
           <Field label="Support email" htmlFor="pi-email" required error={!emailOk(d.supportEmail) ? 'Enter a valid email.' : ''}><TextInput id="pi-email" type="email" value={d.supportEmail} invalid={!emailOk(d.supportEmail)} onChange={(e) => set({ supportEmail: e.target.value })} /></Field>
           <Field label="Contact information" htmlFor="pi-contact" optional><TextInput id="pi-contact" value={d.contact} onChange={(e) => set({ contact: e.target.value })} /></Field>
@@ -188,7 +188,7 @@ export function PortalFeatures() {
         <Panel title="Features"><ul className="divide-y divide-line">{WL_FEATURES.map((x) => (
           <li key={x.id} className="flex items-start gap-3 py-3"><Icon name={x.icon} size={18} className={cx('mt-0.5 shrink-0', x.available ? 'text-brand-dark' : 'text-ink-3')} /><div className="min-w-0 flex-1"><p className={cx('text-[14px] font-medium', !x.available && 'text-ink-3')}>{x.label}{x.required && <Badge tone="neutral" className="ms-2">Always on</Badge>}{!x.available && <Badge tone="neutral" className="ms-2">Coming later</Badge>}</p><p className="text-[12px] text-ink-3">{x.available ? x.desc : x.needs}</p></div>
             <Toggle checked={x.available && d.features[x.id]} disabled={!x.available || x.required} onChange={(v) => f(x.id, v)} label={<span className="sr-only">{x.label}</span>} /></li>))}</ul>
-          <p className="mt-2 text-[12px] text-ink-3">Registration and sign-in open the VCS candidate flows with your branding. This milestone doesn’t add candidate portal functionality.</p></Panel>
+          <p className="mt-2 text-[12px] text-ink-3">Registration and sign-in open the VCS candidate flows with your branding. White-label settings don’t add candidate portal functionality.</p></Panel>
         <Panel title="Navigation menu"><NavEditor nav={d.nav} set={(n) => set({ nav: n })} /><p className="mt-2 text-[12px] text-ink-3">Links to features that are switched off are hidden automatically.</p></Panel>
       </div>
     </SetupFrame>

@@ -4,7 +4,8 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, cx, focusRing, type Tone } from '@/components/ui';
 import { TabStrip } from '@/features/admin/core/kit';
 import { useOrg, NoPermission, PageHead } from '@/features/vendor/organization/kit';
-import { EXAMS, NOW, QTYPES, TODAY, cur, examById, liveVersion, personName, qtype, type Bank, type Content, type Difficulty, type ImportRec, type Meta, type QAct, type QStatus, type QType, type Question, type ReviewEvent, type VStatus, type Version } from '@/data/domain/vendorQuestions';
+import { useQuestionUses } from '@/features/vendor/questions/usage';
+import { NOW, QTYPES, TODAY, cur, liveVersion, personName, qtype, type Bank, type Content, type Difficulty, type ImportRec, type Meta, type QAct, type QStatus, type QType, type Question, type ReviewEvent, type VStatus, type Version } from '@/data/domain/vendorQuestions';
 
 export type QmCtxT = {
   questions: Question[]; setQuestions: (f: (q: Question[]) => Question[]) => void;
@@ -66,12 +67,12 @@ export const excerpt = (q: Question, n = 90) => { const c = cur(q).content; cons
 
 /** Warns when a question (any version) is referenced by a published exam. */
 export function UsageWarning({ q, compact }: { q: Question; compact?: boolean }) {
-  const pub = q.usage.filter((u) => examById(u.examId)?.status === 'Published');
+  const pub = useQuestionUses().publishedUses(q.id);
   if (!pub.length) return null;
   const c = cur(q);
   const behind = pub.filter((u) => u.v !== c.v);
   return <Alert tone="warning" title={`Used in ${pub.length} published exam${pub.length > 1 ? 's' : ''}`}>
-    {compact ? 'Published exams keep the version they were built with.' : <>{pub.map((u) => `${examById(u.examId).name} (v${u.v})`).join(' · ')}. Published exams keep the exact version they were built with; changes here create a new version and don’t alter those exams.{behind.length ? ` A newer version (v${c.v}) exists than the one in use.` : ''}</>}
+    {compact ? 'Published exams keep the version they were built with.' : <>{pub.map((u) => `${u.name} (v${u.v})`).join(' · ')}. Published exams keep the exact version they were built with; changes here create a new version and don’t alter those exams.{behind.length ? ` A newer version (v${c.v}) exists than the one in use.` : ''}</>}
   </Alert>;
 }
 
@@ -151,6 +152,6 @@ export function PreviewPanel({ type, content, meta, title = 'Candidate preview',
   );
 }
 export const fmtDur = (s: number) => (s >= 120 ? `${Math.round(s / 60)} min` : `${s} s`);
-export { EXAMS, QTYPES, personName, cur, liveVersion, examById };
+export { QTYPES, personName, cur, liveVersion };
 export const ButtonLink = ({ children, onClick }: { children: ReactNode; onClick: () => void }) => <button onClick={onClick} className={cx('font-medium text-brand-dark hover:underline cursor-pointer', focusRing)}>{children}</button>;
 export { Button };

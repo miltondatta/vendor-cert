@@ -4,7 +4,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, IconButton, Menu, Skeleton, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
 import { HelpMenu, NotificationsButton, Sidebar, type NavGroup, type Notif } from '@/layouts/AppShell';
-import { CANDIDATES, PLANS, READINESS_DISCLAIMER, categoryOf, fmtD, leftOf, mins, productOf, statusOf, usd, academyOf, academyWorkspacesOf, type CandidateId, type Entitlement, type EStatus, type Goal, type Order, type PlanId, type Product, type Session, type Ticket } from '@/data/domain/candidate';
+import { CANDIDATES, PLANS, READINESS_DISCLAIMER, categoryOf, fmtD, leftOf, mins, productOfEnt, statusOf, usd, academyOf, academyWorkspacesOf, type CandidateId, type Entitlement, type EStatus, type Goal, type Order, type PlanId, type Product, type Session, type Ticket } from '@/data/domain/candidate';
 
 export type CRoute = { page: string; id?: string; tab?: string; q?: string; filter?: Record<string, string>; dialog?: string; /** invitation token from an Academy's exam invitation link */ invite?: string };
 export type DataMode = 'ready' | 'loading' | 'empty' | 'error';
@@ -117,7 +117,7 @@ export function ExamCard({ p, compact }: { p: Product; compact?: boolean }) {
 }
 
 /* ---------------- my-exam helpers ---------------- */
-export const entTitle = (e: Entitlement) => productOf(e.productId).title;
+export const entTitle = (e: Entitlement) => productOfEnt(e).title;
 export function accessText(e: Entitlement) { const s = statusOf(e); const d = Math.round((Date.parse(e.expires) - Date.parse('2026-12-18')) / 864e5); return s === 'Expired' ? `Expired ${fmtD(e.expires)}` : d <= 21 ? `Ends ${fmtD(e.expires)} · ${d} days left` : `Until ${fmtD(e.expires)}`; }
 export const attemptsText = (e: Entitlement) => `${e.history.length} of ${e.attempts} used · ${leftOf(e)} left`;
 

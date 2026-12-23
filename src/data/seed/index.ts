@@ -519,4 +519,4 @@ export type RecordKey =
 export type DocumentKey = Exclude<SeedKey, RecordKey>;
 
 /** Changes whenever the seed JSON changes (recorded with the saved demo data). */
-export const SEED_VERSION = '4fed90d0633bda0a';
+export const SEED_VERSION = '447f12d1d0c72e07';

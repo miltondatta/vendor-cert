@@ -290,7 +290,7 @@ export function StorefrontContent() {
   const errors = [...(['intro', 'about', 'services', 'footer'] as const).map((k) => len(k, c[k]).error), emailErr].filter(Boolean);
   return (
     <div>
-      <PageHead back={{ label: 'Storefront', onClick: () => go({ page: 'wl', view: 'sf-home' }) }} title="Storefront content" description="Text used across your storefront sections. Some fields start from your organization profile (Milestone 7)." />
+      <PageHead back={{ label: 'Storefront', onClick: () => go({ page: 'wl', view: 'sf-home' }) }} title="Storefront content" description="Text used across your storefront sections. Some fields start from your organization profile." />
       {why.edit && <div className="mb-4"><Alert tone="info" title="View only">{why.edit}</Alert></div>}
       <fieldset disabled={!!why.edit} className="grid min-w-0 gap-4 xl:grid-cols-2">
         <Panel title="Introduction & about">

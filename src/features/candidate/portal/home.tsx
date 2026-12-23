@@ -5,13 +5,13 @@ import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, SearchField, Select, Skeleton, TextInput, cx, focusRing } from '@/components/ui';
 import { ChartCard, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { quoteFor, type Coupon } from '@/features/marketplace/market/components';
-import { CERTS, PRODUCTS, listedProducts, RECENT, REVIEWS, TAXONOMY, ACADEMIES, addDays, categoryOf, certOf, daysBetween, fmtD, industryOf, isGenericSections, leftOf, mins, productOf, r1, readinessOf, reviewOf, scoreOf, sectionsOf, statusOf, subcategoryOf, usd, usd0, academyOf, versionOf, EVAL, type Attempt, type Entitlement, type Product } from '@/data/domain/candidate';
+import { CERTS, PRODUCTS, listedProducts, RECENT, REVIEWS, TAXONOMY, ACADEMIES, addDays, categoryOf, certOf, daysBetween, fmtD, industryOf, isGenericSections, leftOf, mins, productOf, productOfEnt, r1, readinessOf, reviewOf, scoreOf, sectionsOf, statusOf, subcategoryOf, usd, usd0, academyOf, versionOf, EVAL, type Attempt, type Entitlement, type Product } from '@/data/domain/candidate';
 import { inviteToken } from '@/services/examAccess';
 import { Bar, BandBadge, Disclaimer, ExamCard, Kpi, LoadError, MockLabel, PageHead, Panel, ProductIcon, SampleTag, accessText, attemptsText, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 
 /* ---------------- shared stats ---------------- */
 export type Row = { e: Entitlement; p: Product; a: Attempt; s: NonNullable<ReturnType<typeof scoreOf>> };
-export const submittedRows = (ents: Entitlement[]): Row[] => ents.flatMap((e) => { const p = productOf(e.productId); return e.history.filter((a) => a.status === 'Submitted' && !a.review).map((a) => ({ e, p, a, s: scoreOf(p, a)! })); }).sort((x, y) => (x.a.submitted! < y.a.submitted! ? -1 : 1));
+export const submittedRows = (ents: Entitlement[]): Row[] => ents.flatMap((e) => { const p = productOfEnt(e); return e.history.filter((a) => a.status === 'Submitted' && !a.review).map((a) => ({ e, p, a, s: scoreOf(p, a)! })); }).sort((x, y) => (x.a.submitted! < y.a.submitted! ? -1 : 1));
 export const scoredRows = (ents: Entitlement[]) => submittedRows(ents).filter((r) => r.p.type !== 'Question set');
 export const avg = (xs: number[]) => (xs.length ? r1(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
 
@@ -25,7 +25,7 @@ export function Dashboard() {
   const isNew = !ents.length && !orders.length;
   const inProg = ents.filter((e) => statusOf(e) === 'In progress');
   const goalEnt = goal ? ents.find((e) => e.productId === goal.examId) : null;
-  const ready = goalEnt ? readinessOf(productOf(goalEnt.productId), goalEnt) : null;
+  const ready = goalEnt ? readinessOf(productOfEnt(goalEnt), goalEnt) : null;
   const last30 = sessions.filter((s) => s.done && daysBetween(s.date, '2026-12-18') <= 30).reduce((a, s) => a + (s.actual ?? s.minutes), 0) + all.filter((r) => daysBetween(r.a.submitted!, '2026-12-18') <= 30).reduce((a, r) => a + r.a.minutes, 0);
   const prev30 = sessions.filter((s) => s.done && daysBetween(s.date, '2026-12-18') > 30 && daysBetween(s.date, '2026-12-18') <= 60).reduce((a, s) => a + (s.actual ?? s.minutes), 0) + all.filter((r) => { const d = daysBetween(r.a.submitted!, '2026-12-18'); return d > 30 && d <= 60; }).reduce((a, r) => a + r.a.minutes, 0);
   const recent = [...ents].filter((e) => statusOf(e) !== 'Expired').sort((a, b) => (a.lastAccess < b.lastAccess ? 1 : -1)).slice(0, 3);
@@ -70,7 +70,7 @@ export function Dashboard() {
         </div>
         <div className="mt-5 grid gap-4 [&>*]:min-w-0 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <Panel title="Continue learning" actions={<Button size="sm" variant="ghost" onClick={() => go({ page: 'my-exams' })}>My Exams</Button>}>
-            {loading ? <Skeleton className="h-28 w-full" /> : <div className="grid gap-3 md:grid-cols-3">{recent.map((e) => { const p = productOf(e.productId); const s = statusOf(e); const open = e.history.find((a) => a.status === 'In progress'); const prog = open ? (open.answered / p.questions) * 100 : (e.history.length / e.attempts) * 100; return (
+            {loading ? <Skeleton className="h-28 w-full" /> : <div className="grid gap-3 md:grid-cols-3">{recent.map((e) => { const p = productOfEnt(e); const s = statusOf(e); const open = e.history.find((a) => a.status === 'In progress'); const prog = open ? (open.answered / p.questions) * 100 : (e.history.length / e.attempts) * 100; return (
               <div key={e.id} className="flex min-w-0 flex-col rounded-control border border-line p-3">
                 <p className="line-clamp-2 text-[14px] font-semibold leading-5">{p.title}</p><p className="mt-0.5 truncate text-[12px] text-ink-3">{academyOf(p.academyId).name} · {categoryOf(p)}</p>
                 <div className="mt-2"><Bar value={prog} label={`Progress for ${p.title}`} /><p className="mt-1 text-[12px] text-ink-2">{open ? `Attempt ${open.n}: ${open.answered}/${p.questions} answered` : `${e.history.length}/${e.attempts} attempts used`}</p></div>
@@ -229,7 +229,7 @@ export function ProductDetails({ id }: { id?: string }) {
           {tab === 'overview' && <div className="space-y-4">
             <Panel title="Overview"><p className="text-[14px] text-ink-2">A {p.type.toLowerCase()} for candidates preparing for the {c.name} ({c.body}) examination. Questions follow the published section structure so you can practise timing and identify weak areas.</p>
               <dl className="mt-4 grid gap-3 text-[13px] sm:grid-cols-2">{[['Certification category', `${industryOf(p)} › ${categoryOf(p)}`], ['Product type', p.type], ['Difficulty', p.difficulty], ['Languages', p.languages.join(', ')], ['Certification level', c.level], ['Examination version', `${versionOf(p.id).id} v${versionOf(p.id).v} · published ${fmtD(versionOf(p.id).published)}`]].map(([k, val]) => <div key={k}><dt className="text-ink-3">{k}</dt><dd className="font-medium">{val}</dd></div>)}</dl></Panel>
-            <Panel title="Learning objectives"><ul className="list-disc space-y-1 ps-5 text-[14px] text-ink-2">{sec.map((s) => <li key={s.name}>Practise {s.name.toLowerCase()} questions at exam difficulty</li>)}<li>Build pacing for a {mins(p.duration).toLowerCase()} sitting</li></ul></Panel>
+            <Panel title="Learning objectives"><ul className="list-disc space-y-1 ps-5 text-[14px] text-ink-2">{sec.map((s) => <li key={s.name}>Practise {s.name.replace(/^[\d.]+\s+/, '').toLowerCase()} questions at exam difficulty</li>)}<li>Build pacing for a {mins(p.duration).toLowerCase()} sitting</li></ul></Panel>
             <Panel title="Who it’s for"><p className="text-[14px] text-ink-2">Candidates who have studied the {c.name} syllabus and want to check readiness before booking the official exam. Not a substitute for official study materials.</p></Panel>
           </div>}
           {tab === 'specs' && <Panel title="Exam specifications"><dl className="grid gap-3 text-[14px] sm:grid-cols-2">{[['Duration', mins(p.duration)], ['Number of questions', `${p.questions}`], ['Question types', p.questionTypes.join(', ')], ['Passing threshold', p.passMark != null && p.type !== 'Question set' ? `${p.passMark}% (set by the Academy)` : 'No pass mark'], ['Evaluation method', EVAL[p.type]], ['Attempts', `${p.attempts}`], ['Access validity', `${p.accessDays} days from purchase`], ['Retake policy', 'Retake any time while attempts and access remain'], ['Answer review', reviewOf(p.id).label]].map(([k, val]) => <div key={k}><dt className="text-[13px] text-ink-3">{k}</dt><dd className="font-medium">{val}</dd></div>)}</dl></Panel>}

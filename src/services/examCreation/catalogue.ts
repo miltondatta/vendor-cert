@@ -51,7 +51,7 @@ export function readBlueprintCatalogue(): { entries: CatalogueEntry[]; evidence:
     const reason = published ? null
       : inactive ? 'Platform Admin has made this certification or its authority inactive.'
       : blueprint?.archivedAt ? 'The examination template is archived.'
-      : !blueprint ? 'No blueprint has been researched for this certification yet.'
+      : !blueprint ? 'No template has been researched for this certification yet.'
       : `No version is published yet (${blueprintStatus}). Platform Admin must verify and publish a version before Academies can use it.`;
     return { certification, provider, blueprint, activeVersions, published, blueprintStatus, reason };
   });

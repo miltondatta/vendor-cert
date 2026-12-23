@@ -5,7 +5,7 @@
 import { dataset } from '@/services/dataInitialization';
 import type { Attempt, CandidateId, EStatus, Entitlement, Goal, Order, PlanId, QItem, ReviewPolicy, Session, Ticket } from '@/types/candidate';
 export type * from '@/types/candidate';
-import { CERTS, PRODUCTS, TAXONOMY, ACADEMIES, certOf, findPath, listedProducts, productOf, academyOf, type Product } from '@/data/domain/marketplace';
+import { CERTS, PRODUCTS, TAXONOMY, ACADEMIES, certOf, findPath, listedProducts, productAt, productOf, academyOf, type Product } from '@/data/domain/marketplace';
 import { GLOBAL_USERS, MEMBERS0, ORGS0, type GUser } from '@/data/domain/vendorIdentity';
 
 export const TODAY = '2026-12-18';
@@ -21,8 +21,10 @@ export const usd0 = (n: number) => new Intl.NumberFormat('en-US', { style: 'curr
 export const mins = (m: number) => (m === 0 ? 'Untimed' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
 
 /* ---------------- catalogue helpers ---------------- */
-export { CERTS, PRODUCTS, TAXONOMY, ACADEMIES, certOf, productOf, academyOf, findPath, listedProducts };
+export { CERTS, PRODUCTS, TAXONOMY, ACADEMIES, certOf, productAt, productOf, academyOf, findPath, listedProducts };
 export type { Product };
+/** What a candidate's access delivers: the product at the examination version it was issued for. */
+export const productOfEnt = (e: Pick<Entitlement, 'productId' | 'version'>) => productAt(e.productId, e.version?.v);
 export const industryOf = (p: Product) => findPath(certOf(p.certId).categoryId)?.[0]?.name ?? '—';
 export const categoryOf = (p: Product) => { const t = findPath(certOf(p.certId).categoryId) ?? []; return t[1]?.name ?? t[0]?.name ?? '—'; };
 export const subcategoryOf = (p: Product) => { const t = findPath(certOf(p.certId).categoryId) ?? []; return t.length > 2 ? t[t.length - 1].name : '—'; };

@@ -227,6 +227,8 @@ export function PublishPage({ id }: { id?: string }) {
     ['Review completion', e.review.some((r) => r.kind === 'Approved' && r.v === v.v), 'Reviewed by someone other than the author'],
   ];
   const ready = items.every((x) => x[1]);
+  /** Open or invited access: no marketplace product is needed. */
+  const direct = c.eligibility.mode === 'all' || c.eligibility.mode === 'invite';
   return (
     <div>
       <PageHead back={{ label: e.id, onClick: () => go({ page: 'em', view: 'exam', id: e.id }) }} title="Publish examination" meta={<><EBadge s={e.status} /><span className="font-mono text-[12px] text-ink-3">{e.id} · v{v.v}</span></>} description={c.basic.name} />
@@ -237,15 +239,15 @@ export function PublishPage({ id }: { id?: string }) {
         <Panel title="What publishing does">
           <ul className="space-y-2 text-[13px] text-ink-2">
             <li className="flex gap-2"><Icon name="lock" size={15} className="mt-0.5 shrink-0 text-brand" />Version {v.v} becomes immutable, together with its question version snapshot.</li>
-            <li className="flex gap-2"><Icon name="store" size={15} className="mt-0.5 shrink-0 text-brand" />The examination becomes eligible to be added to a marketplace product. Products and pricing are configured in Milestone 10; no product is created here.</li>
+            <li className="flex gap-2"><Icon name="store" size={15} className="mt-0.5 shrink-0 text-brand" />{direct ? 'Candidates who are allowed to take it find it in their workspace. It can also be added to a marketplace product.' : 'The examination can be added to a marketplace product. Products and pricing are set in Products & Marketplace.'}</li>
             {live && <li className="flex gap-2"><Icon name="layers" size={15} className="mt-0.5 shrink-0 text-brand" />v{live.v} is marked Superseded. Its content and results are kept unchanged.</li>}
-            <li className="flex gap-2"><Icon name="calendar" size={15} className="mt-0.5 shrink-0 text-brand" />{sched ? `Scheduled: available from ${fmtDT(c.availability.start)}.` : 'Available as soon as it’s linked to a product.'}</li>
+            <li className="flex gap-2"><Icon name="calendar" size={15} className="mt-0.5 shrink-0 text-brand" />{sched ? `Scheduled: available from ${fmtDT(c.availability.start)}.` : direct ? 'Available to candidates straight away.' : 'Available as soon as it’s linked to a product.'}</li>
           </ul>
           <GuardBtn className="mt-4 w-full" reason={ready ? null : 'Complete every checklist item first.'} leftIcon="badge-check" onClick={() => setOpen(true)}>{sched ? 'Schedule publication…' : 'Publish…'}</GuardBtn>
         </Panel>
       </div>
-      <Modal open={open} onClose={() => setOpen(false)} title={`${sched ? 'Schedule' : 'Publish'} ${e.id} v${v.v}?`} icon="badge-check" tone="brand" description="Please confirm. This is a prototype: nothing is actually published and no candidate can take the exam."
-        footer={<><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={!ack} onClick={() => { setStatus(e.id, sched ? 'Scheduled' : 'Published', { kind: 'Published', note: sched ? `Scheduled for ${fmtDT(c.availability.start)}` : undefined }, { published: TODAY }); logE({ kind: 'published', text: `${sched ? 'scheduled' : 'published'} ${e.id} v${v.v}`, ref: e.id }); setOpen(false); toast({ tone: 'success', title: `${e.id} v${v.v} ${sched ? 'scheduled' : 'published'} (simulated)`, body: 'Nothing was actually published. Marketplace products are set up in Milestone 10.' }); go({ page: 'em', view: 'exam', id: e.id }); }}>{sched ? 'Schedule' : 'Publish'}</Button></>}>
+      <Modal open={open} onClose={() => setOpen(false)} title={`${sched ? 'Schedule' : 'Publish'} ${e.id} v${v.v}?`} icon="badge-check" tone="brand" description={direct ? 'Please confirm. In this prototype, sample candidates in this browser can then take the examination. Nothing is published outside it.' : 'Please confirm. Candidates get it through a marketplace product. In this prototype nothing is published outside this browser.'}
+        footer={<><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button disabled={!ack} onClick={() => { setStatus(e.id, sched ? 'Scheduled' : 'Published', { kind: 'Published', note: sched ? `Scheduled for ${fmtDT(c.availability.start)}` : undefined }, { published: TODAY }); logE({ kind: 'published', text: `${sched ? 'scheduled' : 'published'} ${e.id} v${v.v}`, ref: e.id }); setOpen(false); toast({ tone: 'success', title: `${e.id} v${v.v} ${sched ? 'scheduled' : 'published'} (simulated)`, body: direct && !sched ? 'It’s now listed for the sample candidates of this prototype.' : direct ? 'It opens for the sample candidates of this prototype on that date.' : 'Add it to a product in Products & Marketplace to offer it to candidates.' }); go({ page: 'em', view: 'exam', id: e.id }); }}>{sched ? 'Schedule' : 'Publish'}</Button></>}>
         <DL cols={1} rows={[['Examination', c.basic.name], ['Version', `v${v.v} · ${totals(c).questions} questions · ${totals(c).marks} marks`], ['Availability', sched ? `${fmtDT(c.availability.start)} (${c.availability.tz})` : 'Immediate'], ...(live ? [['Replaces', `v${live.v} (kept as Superseded)`] as [string, string]] : [])]} />
         <div className="mt-4"><Checkbox checked={ack} onChange={setAck} label="I understand published versions can’t be edited; changes need a new version that goes through review again." /></div>
       </Modal>

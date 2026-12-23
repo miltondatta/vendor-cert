@@ -3,6 +3,8 @@
    original TypeScript datasets, record ids, relationships, CRUD, persistence across launches, reset, and that the
    data modules expose the same values as before the conversion. */
 import { PRE_ACADEMY_SEED_VERSION, normalizeAcademyData } from '@/data/migrations/academyTerminology';
+import { demo } from '@/services/demoStore';
+import { PRE_EXAMPLES_SEED_VERSION, STANDARD_EXAMPLE_IDS } from '@/data/migrations/standardExamples';
 import { SEED_COLLECTIONS, SEED_KEYS, SEED_VERSION, type SeedKey } from '@/data/seed';
 import { MemoryPersistenceAdapter, RepositoryError, type SeedSource } from '@/data/repositories';
 import { COLLECTIONS_SCHEMA, dataset, initializeDemoData, repositories, resetDemoData } from '@/services/dataInitialization';
@@ -44,6 +46,9 @@ const rows = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.fi
 const field = (v: unknown, f: string): unknown[] => rows(v).flatMap((r) => (Array.isArray(r[f]) ? (r[f] as unknown[]) : [r[f]]));
 const byPersona = (v: unknown): Record<string, unknown>[] => (isObj(v) ? Object.values(v).flatMap(rows) : []);
 
+/** Without the Standard Certification examples, which the original data doesn't have (Milestone 8). */
+const original = (v: unknown) => (Array.isArray(v) && v.some((r) => isObj(r) && STANDARD_EXAMPLE_IDS.includes(r.id as string)) ? v.filter((r) => !(isObj(r) && STANDARD_EXAMPLE_IDS.includes(r.id as string))) : v);
+
 /** Links between collections that the sample data guarantees. */
 type Link = { name: string; from: () => unknown[]; to: () => Set<unknown> };
 const LINKS: Link[] = [
@@ -53,6 +58,10 @@ const LINKS: Link[] = [
   { name: 'Academy members → global users', from: () => field(dataset('vendor/organization/members'), 'userId'), to: () => new Set(field(dataset('vendor/organization/global-users'), 'id')) },
   { name: 'questions → question banks', from: () => field(dataset('vendor/questions/questions'), 'bankId'), to: () => new Set(field(dataset('vendor/questions/banks'), 'id')) },
   { name: 'exams → Academies', from: () => field(dataset('vendor/examinations/exams'), 'orgId'), to: () => new Set(field(dataset('vendor/organization/orgs'), 'id')) },
+  { name: 'examination questions → question versions', from: () => rows(dataset('vendor/examinations/exams')).flatMap((e) => rows(e.versions)).flatMap((v) => rows((v.cfg as Record<string, unknown>).items)).map((i) => `${i.qid} v${i.v}`), to: () => new Set(rows(dataset('vendor/questions/questions')).flatMap((q) => rows(q.versions).map((v) => `${q.id} v${v.v}`))) },
+  { name: 'certifications → authorities', from: () => field(dataset('certifications/certifications'), 'providerId'), to: () => new Set(field(dataset('certifications/providers'), 'id')) },
+  { name: 'templates → certifications', from: () => field(dataset('certifications/blueprints'), 'certificationId'), to: () => new Set(field(dataset('certifications/certifications'), 'id')) },
+  { name: 'Standard examinations → template versions', from: () => rows(dataset('vendor/examinations/exams')).flatMap((e) => rows(e.versions)).map((v) => ((v.cfg as Record<string, unknown>).certification as Record<string, unknown> | undefined)?.blueprintVersion).filter(Boolean), to: () => new Set(rows(dataset('certifications/blueprints')).flatMap((b) => field(b.versions, 'id'))) },
   { name: 'corporate members → departments', from: () => field(dataset('corporate/members'), 'deptId'), to: () => new Set(field(dataset('corporate/depts'), 'id')) },
   { name: 'department managers → corporate members', from: () => field(dataset('corporate/depts'), 'managerId'), to: () => new Set(field(dataset('corporate/members'), 'id')) },
   { name: 'corporate orders → marketplace products', from: () => field(dataset('corporate/orders'), 'productId'), to: () => new Set(field(dataset('marketplace/products'), 'id')) },
@@ -90,7 +99,7 @@ export async function runDemoDataValidation(input: ValidationInput): Promise<Che
   const privateKeys = SEED_KEYS.filter((k) => { const [mod, name] = SEED_COLLECTIONS[k].source.split('.'); return !(input.legacy[mod] && name in input.legacy[mod]); });
   const unequal = SEED_KEYS.filter((k) => !privateKeys.includes(k)).filter((k) => {
     const [mod, name] = SEED_COLLECTIONS[k].source.split('.');
-    return !sameData(seedValues.get(k), normalizeAcademyData(input.legacy[mod]?.[name]));
+    return !sameData(original(seedValues.get(k)), normalizeAcademyData(input.legacy[mod]?.[name]));
   });
   check('Original data', 'JSON equals the original datasets (ids, relationships, dates, amounts, questions and answers)', unequal.length === 0, unequal.join(', ') || `${SEED_KEYS.length - privateKeys.length} collections compared directly; ${privateKeys.length} private to their module, covered by the module check`);
 
@@ -198,6 +207,22 @@ export async function runDemoDataValidation(input: ValidationInput): Promise<Che
     return `${oldKeys.length} collections`;
   });
 
+  await attempt('Migration', 'data saved before the Standard examples gets them in both saved places; own examinations are kept', async () => {
+    const old = new MemoryPersistenceAdapter(); const seedExams = rows(await input.seed.load('vendor/examinations/exams' as never));
+    const before = [...seedExams.filter((e) => !STANDARD_EXAMPLE_IDS.includes(e.id as string)), { ...seedExams[0], id: 'EX-NW-12' }];
+    await old.write('vendor/examinations/exams', before); demo.set('ven:exams', before.slice(1));
+    const roles = rows(await input.seed.load('vendor/organization/system-roles' as never)); await old.write('vendor/organization/system-roles', roles.map((r) => (r.id === 'owner' ? { ...r, name: 'Organization Owner' } : r)));
+    await old.write('__meta', { schema: 5, seedVersion: PRE_EXAMPLES_SEED_VERSION, createdAt: '2026-12-01T00:00:00.000Z' });
+    try {
+      const s = await initializeDemoData({ adapter: old, seed: input.seed });
+      if (s.savedSeedVersion !== SEED_VERSION) fail('a reset would be suggested');
+      if (!sameData(dataset('vendor/organization/system-roles'), roles)) fail('role names');
+      for (const [now, was] of [[rows(dataset('vendor/examinations/exams')), before], [rows(demo.get('ven:exams')), before.slice(1)]]) if (!sameData(now, [...was, ...seedExams.filter((e) => STANDARD_EXAMPLE_IDS.includes(e.id as string))])) fail('records changed or examples missing');
+      // removed later by the user: not added again
+      demo.set('ven:exams', before); await initializeDemoData({ adapter: old, seed: input.seed }); if (!sameData(demo.get('ven:exams'), before)) fail('examples were added again');
+    } finally { demo.delete('ven:exams'); await initializeDemoData({ adapter, seed: input.seed }); }
+  });
+
   /* 7 · reset */
   await attempt('Reset', 'reset restores every seed collection', async () => {
     await repositories().records('vendor/organization/orgs').delete('ORG-2001');
@@ -216,7 +241,7 @@ export async function runDemoDataValidation(input: ValidationInput): Promise<Che
       for (const [name, v] of Object.entries(legacy)) {
         const cur = domain[mod]?.[currentExport(name)];
         if (typeof v === 'function') { if (typeof cur !== 'function') diffs.push(`${mod}.${name} (function)`); continue; }
-        if (!sameData(cur, normalizeAcademyData(v))) diffs.push(`${mod}.${name}`);
+        if (!sameData(original(cur), normalizeAcademyData(v))) diffs.push(`${mod}.${name}`);
       }
     }
     if (diffs.length) fail(diffs.slice(0, 10).join(', '));

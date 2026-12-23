@@ -1,7 +1,7 @@
 [
   {
     "id": "owner",
-    "name": "Organization Owner",
+    "name": "Academy Owner",
     "type": "System",
     "desc": "Full control of the organization, including ownership transfer. At least one active owner is always required.",
     "perms": [
@@ -47,7 +47,7 @@
   },
   {
     "id": "admin",
-    "name": "Organization Administrator",
+    "name": "Academy Admin",
     "type": "System",
     "desc": "Manages the organization profile, team, roles and settings. Cannot change or remove an owner.",
     "perms": [

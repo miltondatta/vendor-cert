@@ -97,7 +97,7 @@ export function Unauthorized() {
       <p className="mt-2 text-[14px] text-ink-2">You’re signed in with an Academy role. Platform Administration needs the Platform Admin role, granted only by VCS. Your Academy and candidate workspaces are unaffected.</p>
       <p className="mt-2 text-[12px] text-ink-3">Reference: AUTH-403</p>
       <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-        <Button onClick={() => toast({ tone: 'info', title: 'Workspace selection', body: 'Opens the Milestone 3 workspace list.' })}>Go to my workspaces</Button>
+        <Button onClick={() => toast({ tone: 'info', title: 'Workspace selection', body: 'Opens your list of workspaces.' })}>Go to my workspaces</Button>
         <Button variant="outline" onClick={() => toast({ tone: 'info', title: 'Access request sent', body: 'Prototype only — no request was sent.' })}>Request access</Button>
       </div>
     </div>
@@ -222,7 +222,7 @@ export function TabStrip<T extends string>({ tabs, value, onChange, label }: { t
 /* ---------------- application shell ---------------- */
 export const NAV: NavGroup[] = [
   { id: 'core', items: [{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }, { id: 'users', label: 'User Management', icon: 'users' }, { id: 'orgs', label: 'Organization Management', icon: 'building' }] },
-  { id: 'later', label: 'Other modules · future milestones', items: [
+  { id: 'later', label: 'Other modules', items: [
     { id: 'x-academy', label: 'Academy applications', icon: 'clipboard', disabled: true, hint: 'Later' },
     { id: 'x-catalog', label: 'Products & pricing', icon: 'cart', disabled: true, hint: 'Later' },
     { id: 'x-taxonomy', label: 'Taxonomy', icon: 'tags', disabled: true, hint: 'Later' },
@@ -249,7 +249,7 @@ export function AdminShell({ title, crumbs, children, nav: navGroups = NAV, noti
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => { setDrawer(false); scroller.current?.scrollTo({ top: 0 }); }, [route]);
   const nav = (id: string) => go(CORE.includes(id) ? { name: id as 'dashboard' | 'users' | 'orgs' } : { name: 'ext', section: id });
-  const signOut = () => u ? u.signOut() : toast({ tone: 'info', title: 'Sign out', body: 'Prototype — returns to the Milestone 3 sign-in page in the product.' });
+  const signOut = () => u ? u.signOut() : toast({ tone: 'info', title: 'Sign out', body: 'Prototype — returns to the sign-in page in the product.' });
   const footer = (c: boolean) => (
     <div className={cx('border-t border-white/10 p-3', c && 'flex flex-col items-center gap-2')}>
       {c ? <><Avatar name={ADMIN.name} size={32} tone="light" /><button onClick={signOut} aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-control text-nav-text/80 hover:bg-nav-hover hover:text-nav-text cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"><Icon name="logout" size={17} /></button></>
@@ -283,13 +283,13 @@ export function AdminShell({ title, crumbs, children, nav: navGroups = NAV, noti
             <SearchField value={q} onChange={setQ} placeholder="Search users, organizations… (coming later)" className="hidden w-72 shrink-0 2xl:block" />
             <div className="ms-auto flex items-center gap-1">
               <span className="me-1 hidden items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[12px] font-semibold text-brand-dark xl:inline-flex" title="Platform-wide access. Every action is audited."><Icon name="shield" size={13} />Platform Admin</span>
-              <IconButton icon="search" label="Search" className="2xl:hidden" onClick={() => toast({ tone: 'info', title: 'Global search', body: 'Placeholder — designed in a later milestone.' })} />
+              <IconButton icon="search" label="Search" className="2xl:hidden" onClick={() => toast({ tone: 'info', title: 'Global search', body: 'Global search isn’t part of this prototype. Use the search inside each section.' })} />
               <HelpMenu />
               <NotificationsButton initial={notifs} />
               <span className="mx-1 hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
               <Menu width="w-64"
                 header={<div className="flex items-center gap-3 px-2.5 py-2.5"><Avatar name={ADMIN.name} size={36} /><div className="min-w-0"><p className="truncate text-[14px] font-semibold">{ADMIN.name}</p><p className="truncate text-[12px] text-ink-3">{ADMIN.email}</p><Badge tone="brand" className="mt-1">Platform Admin</Badge></div></div>}
-                items={unifyMenu([{ label: 'Profile settings', icon: 'user', onSelect: () => toast({ tone: 'info', title: 'Profile settings', body: 'Uses the Milestone 3 account preferences.' }) }, { label: 'Security & two-step', icon: 'lock', onSelect: () => toast({ tone: 'info', title: 'Security', body: 'Two-step verification is required for platform admins.' }) }, { divider: true, label: '' }, { label: 'Sign out', icon: 'logout', danger: true, onSelect: signOut }], u)}
+                items={unifyMenu([{ label: 'Profile settings', icon: 'user', onSelect: () => toast({ tone: 'info', title: 'Profile settings', body: 'Uses the account preferences.' }) }, { label: 'Security & two-step', icon: 'lock', onSelect: () => toast({ tone: 'info', title: 'Security', body: 'Two-step verification is required for platform admins.' }) }, { divider: true, label: '' }, { label: 'Sign out', icon: 'logout', danger: true, onSelect: signOut }], u)}
                 trigger={({ toggle, open }) => (
                   <button onClick={toggle} aria-expanded={open} aria-haspopup="menu" aria-label={`Account menu for ${ADMIN.name}`} className={cx('flex items-center gap-2 rounded-control p-1 hover:bg-surface-2 cursor-pointer', focusRing)}>
                     <Avatar name={ADMIN.name} size={30} /><span className="hidden flex-col items-start leading-tight 2xl:flex"><span className="text-[13px] font-semibold">{ADMIN.name}</span><span className="text-[11px] text-ink-3">Platform Admin</span></span><Icon name="chevron-down" size={14} className="hidden text-ink-3 sm:block" />

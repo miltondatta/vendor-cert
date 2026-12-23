@@ -25,7 +25,7 @@ const PAY_STATUSES: PayStatus[] = ['processing', 'confirmed', 'failed', 'cancell
 const NO_APP: AcademyApp = { status: 'none', draft: null, ref: '', submitted: '' };
 const sampleApplicant = (status: 'Pending approval' | 'Active'): Membership => ({ id: 'm-applicant', org: 'Brightpath Learning', initials: 'BL', kind: 'academy', orgType: 'Training company', role: status === 'Active' ? 'Owner' : 'Owner (applicant)', status, since: 'Dec 2026', tone: 'bg-brand-dark text-white' });
 
-const GROUPS = ['Marketplace entry points', 'Sign-up & sign-in journeys', 'Milestone 3 pages'];
+const GROUPS = ['Marketplace entry points', 'Sign-up & sign-in journeys', 'Account pages'];
 const JUMP: { group: string; label: string; route: AnyRoute }[] = [
   { group: 'Marketplace entry points', label: 'Marketplace · Sign in / Sign up in header', route: { name: 'home' } },
   { group: 'Sign-up & sign-in journeys', label: 'A · Sign Up choice', route: { name: 'signup' } },
@@ -39,15 +39,15 @@ const JUMP: { group: string; label: string; route: AnyRoute }[] = [
   { group: 'Sign-up & sign-in journeys', label: 'I · Organization selection', route: { name: 'orgs' } },
   { group: 'Sign-up & sign-in journeys', label: 'J · Candidate onboarding complete', route: { name: 'onboarded' } },
   { group: 'Marketplace entry points', label: 'Product · Buy now (keeps purchase intent)', route: { name: 'product', id: 'p-csa-mock' } },
-  { group: 'Milestone 3 pages', label: '3 · Email verification', route: { name: 'verify' } },
-  { group: 'Milestone 3 pages', label: '4a · Forgot password', route: { name: 'forgot' } },
-  { group: 'Milestone 3 pages', label: '4b · Reset password', route: { name: 'reset' } },
-  { group: 'Milestone 3 pages', label: '5a · Two-step setup', route: { name: 'mfa', mode: 'setup' } },
-  { group: 'Milestone 3 pages', label: '5b · Two-step sign-in challenge', route: { name: 'mfa', mode: 'challenge' } },
-  { group: 'Milestone 3 pages', label: '6 · Profile setup wizard', route: { name: 'profile' } },
-  { group: 'Milestone 3 pages', label: '8 · Invitation acceptance', route: { name: 'invite' } },
-  { group: 'Milestone 3 pages', label: '9 · Account preferences', route: { name: 'prefs' } },
-  { group: 'Milestone 3 pages', label: '10 · Account states & errors', route: { name: 'state', kind: 'session-expired' } },
+  { group: 'Account pages', label: '3 · Email verification', route: { name: 'verify' } },
+  { group: 'Account pages', label: '4a · Forgot password', route: { name: 'forgot' } },
+  { group: 'Account pages', label: '4b · Reset password', route: { name: 'reset' } },
+  { group: 'Account pages', label: '5a · Two-step setup', route: { name: 'mfa', mode: 'setup' } },
+  { group: 'Account pages', label: '5b · Two-step sign-in challenge', route: { name: 'mfa', mode: 'challenge' } },
+  { group: 'Account pages', label: '6 · Profile setup wizard', route: { name: 'profile' } },
+  { group: 'Account pages', label: '8 · Invitation acceptance', route: { name: 'invite' } },
+  { group: 'Account pages', label: '9 · Account preferences', route: { name: 'prefs' } },
+  { group: 'Account pages', label: '10 · Account states & errors', route: { name: 'state', kind: 'session-expired' } },
 ];
 const keyOf = (r: AnyRoute) => JSON.stringify(r);
 
@@ -128,6 +128,7 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
     confirmed: embed?.purchased,
     session,
     requestAuth: (mode: 'login' | 'register', r: Route, reason?: 'checkout' | 'signin') => { if (mode === 'register' && reason !== 'checkout') { setReturnTo(null); go({ name: 'signup' }); return; } setReturnTo({ r, reason: reason ?? 'signin' }); go({ name: mode }); },
+    openCandidate: embed && session ? () => embed.handoff({ kind: 'personal' }) : undefined,
     startAcademy: () => { setIntent('academy'); go(session ? { name: 'academy-apply' } : { name: 'register', intent: 'academy' }); },
     accountMenu: [
       { label: 'Workspaces', icon: 'layers' as const, onSelect: () => go({ name: 'orgs' }) },
@@ -145,7 +146,7 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
         <div ref={top} dir={dir} lang={lang} className={cx('flex w-full flex-col overflow-x-clip bg-app text-ink', embed ? 'min-h-0 flex-1 overflow-y-auto' : 'min-h-screen')} style={{ fontFamily: 'var(--font-body)' }}>
           {(() => { const bar = (<>
               {!embed && <><span className="inline-flex items-center gap-1.5 font-semibold"><Icon name="shield" size={13} />VCS Auth & Onboarding prototype</span>
-              <span className="hidden text-white/60 xl:inline">Milestone 3 · simulated responses · no real authentication</span>
+              <span className="hidden text-white/60 xl:inline">Simulated responses · no real authentication</span>
               <span className={cx('hidden rounded-full px-2 py-0.5 sm:inline', session ? 'bg-success/30' : 'bg-white/10')}>{session ? `Signed in · ${PERSONAS.find((p) => p.id === persona)!.label}` : 'Signed out'}</span></>}
               <label className="ms-auto flex items-center gap-2"><span className="hidden text-white/70 sm:inline">Jump to</span>
                 <select value={current ? keyOf(current.route) : ''} onChange={(e) => { const j = JUMP.find((x) => keyOf(x.route) === e.target.value); if (j) jump(j.route); }} aria-label="Jump to prototype page"

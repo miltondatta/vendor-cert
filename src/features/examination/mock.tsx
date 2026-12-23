@@ -3,7 +3,7 @@
    pass mark, and never presents the mock score as an official certification result. */
 import { Icon } from '@/components/icons';
 import { cx } from '@/components/ui';
-import { productOf, academyOf } from '@/data/domain/candidate';
+import { productAt, academyOf } from '@/data/domain/candidate';
 import { EXAMS0, type Exam } from '@/data/domain/vendorExaminations';
 import { mockIdentity, type MockIdentity } from '@/services/examRuntime';
 import { readKeep } from '@/services/workflows/keepRepository';
@@ -11,7 +11,7 @@ import { mockFormatLabel } from '@/services/examCreation';
 
 /** Mock identity of the examination a product delivers, at the version the entitlement holds. */
 export function mockOf(productId: string, v?: number): MockIdentity | null {
-  const p = productOf(productId); if (!p?.examId) return null;
+  const p = productAt(productId, v); if (!p?.examId) return null;
   const ex = readKeep<Exam[]>('ven:exams', () => EXAMS0).find((x) => x.id === p.examId);
   return ex ? mockIdentity(ex, v) : null;
 }
@@ -22,7 +22,7 @@ export const mockResultText = (pass: boolean, mark: number) => (pass ? `At or ab
 
 export function MockIdentityPanel({ productId, v, stage, className }: { productId: string; v?: number; stage: 'start' | 'result'; className?: string }) {
   const m = mockOf(productId, v); const c = m?.certification; if (!m || !c) return null;
-  const p = productOf(productId);
+  const p = productAt(productId, v);
   const rows: [string, string][] = [
     ['Examination template', `${c.provider} · ${c.name} (${c.code}) · template ${c.versionLabel}`],
     ['Academy-created mock exam', `${academyOf(p.academyId).name} · ${m.examId} v${m.version} · ${mockFormatLabel(c.format as 'full')}`],

@@ -1,6 +1,6 @@
 # Academy initiative · Milestone 7: Custom Certification Verification and Regression Testing
 
-Status: complete (2026-12-23), awaiting user review, uncommitted.
+Status: complete (2026-12-23), committed as `307e3f4`.
 
 ## 1. Method
 

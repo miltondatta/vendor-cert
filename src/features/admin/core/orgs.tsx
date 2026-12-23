@@ -26,7 +26,7 @@ export function OrgActionDialog({ kind, org, onClose }: { kind: Exclude<OrgDialo
   const academy = org.type === 'Academy';
   if (kind === 'approve') return <ConfirmDialog open onClose={onClose} title={`Approve ${org.name}?`} icon="badge-check" tone="success" confirmLabel="Approve organization" reason="optional" reasonLabel="Approval note"
     body={<>{academy ? <>Academy application <span className="font-mono">{org.verification.ref}</span> has been reviewed.</> : 'This corporate organization has been reviewed.'} Approving makes it <b className="font-semibold text-ink">Active</b>.</>}
-    consequences={[academy ? 'The owner can open the Academy workspace and invite their team — the same “approved” step candidates see in Academy onboarding.' : 'The learning manager can invite employees and assign practice exams.', 'The owner is notified by email and in VCS.', 'Product publishing still follows content review (later milestone).']}
+    consequences={[academy ? 'The owner can open the Academy workspace and invite their team — the same “approved” step candidates see in Academy onboarding.' : 'The learning manager can invite employees and assign practice exams.', 'The owner is notified by email and in VCS.', 'Product publishing still follows content review.']}
     onConfirm={(r) => set('Active', 'approved', r, academy ? 'Verified' : org.verification.status)} />;
   if (kind === 'reject') return <ConfirmDialog open onClose={onClose} title={`Reject ${org.name}?`} icon="x-circle" tone="error" destructive confirmLabel="Reject application" reason="required" reasonLabel="Reason shared with the applicant" reasonHint="Shown to the applicant in their status page and email. Keep it factual."
     body={<>The application will be closed as <b className="font-semibold text-ink">Rejected</b>.</>}
@@ -212,7 +212,7 @@ export function OrgDetailPage({ id, tab = 'overview', dialog: d0 }: { id: string
             </div>
           )}
           {tab === 'members' && (
-            <Panel pad={false} title="Members" actions={<Button size="sm" variant="outline" leftIcon="plus" onClick={() => toast({ tone: 'info', title: 'Invite member', body: 'Invitations reuse the Milestone 3 flow; they attach a membership to an existing or new global account.' })}>Invite member</Button>}>
+            <Panel pad={false} title="Members" actions={<Button size="sm" variant="outline" leftIcon="plus" onClick={() => toast({ tone: 'info', title: 'Invite member', body: 'Invitations reuse the invitation flow; they attach a membership to an existing or new global account.' })}>Invite member</Button>}>
               {!members.length ? <EmptyState compact icon="users" title="No members yet" body="Members join by invitation." /> : <>
                 <div className="relative hidden overflow-x-auto md:block"><table className="w-full min-w-[820px]">
                   <thead className="border-b border-line bg-surface-2"><tr>{['Member', 'Email', 'Organization role', 'Membership', 'Joined', 'Last login', ''].map((h) => <th key={h} scope="col" className="px-4 py-2.5 text-start text-[12px] font-semibold text-ink-3">{h}</th>)}</tr></thead>

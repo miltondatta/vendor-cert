@@ -264,7 +264,7 @@ export function ListingPublish({ id }: { id?: string }) {
         <div className="min-w-0 space-y-4">
           <Panel title="Product information"><div className="flex flex-col gap-4 sm:flex-row"><Cover id={L.images[0] ?? p.image} className="h-24 w-full shrink-0 sm:w-36" /><DL rows={[['Product', p.name], ['Product ID', p.id], ['Type', p.type === 'bundle' ? `Bundle · ${p.exams.length} examinations` : p.type === 'practice' ? 'Practice package' : 'Single mock examination'], ['Examination', p.exams.map((r) => `${r.examId} v${r.v}`).join(', ')]]} /></div></Panel>
           <Panel title="Listing details"><DL rows={[['Listing title', L.title], ['Marketplace category', taxName(L.category)], ['Language', L.lang], ['Images', `${L.images.length}`], ['Keywords', L.keywords.join(', ')], ['Listing version', `v${L.version}`]]} /></Panel>
-          <Panel title="Academy identity"><DL rows={[['Academy', org.name], ['Verification', <VBadge s={org.vstatus} />], ['Public profile', 'Milestone 7 organization profile'], ['Support email', org.supportEmail || '—']]} /></Panel>
+          <Panel title="Academy identity"><DL rows={[['Academy', org.name], ['Verification', <VBadge s={org.vstatus} />], ['Public profile', 'Organization profile'], ['Support email', org.supportEmail || '—']]} /></Panel>
         </div>
         <aside className="space-y-4">
           <Panel title="Current price"><p className="text-display font-semibold tabular">{fmtM(lp.now, p.pricing.currency)}</p>{lp.was != null && <p className="text-[13px] text-ink-3 line-through">{money(lp.was, p.pricing.currency)}</p>}<p className="mt-1 text-[12px] text-ink-3">{p.pricing.currency} · {p.pricing.tax === 'inclusive' ? 'tax included' : 'plus tax at checkout'}</p></Panel>

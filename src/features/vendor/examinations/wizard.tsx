@@ -95,7 +95,7 @@ export function BasicStep({ e }: { e: Exam }) {
         </div>
       </Panel>
       <Panel title="Classification" className="mt-4">
-        <p className="mb-3 text-[13px] text-ink-3">Taxonomy values come from the VCS platform hierarchy managed by Platform Admin (Milestone 5). Inactive items can’t be chosen.</p>
+        <p className="mb-3 text-[13px] text-ink-3">Taxonomy values come from the VCS platform hierarchy managed by Platform Admin. Inactive items can’t be chosen.</p>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Industry" htmlFor="eb-ind" required error={E('industry')}><Select id="eb-ind" invalid={!!E('industry')} value={b.industry} onChange={(v) => set((x) => ({ ...x, basic: { ...x.basic, industry: v, category: '', subcategory: '', domain: '' } }))} options={inds.map((t) => ({ value: t.id, label: t.name }))} /></Field>
           <Field label="Category" htmlFor="eb-cat" required error={E('category')}><Select id="eb-cat" invalid={!!E('category')} disabled={!b.industry} value={b.category} onChange={(v) => set((x) => ({ ...x, basic: { ...x.basic, category: v, subcategory: '', domain: '' } }))} options={cats.map((t) => ({ value: t.id, label: t.name }))} /></Field>
@@ -188,7 +188,7 @@ export function RulesStep({ e }: { e: Exam }) {
   const c = ecur(e).cfg; const r = c.rules; const officialTime = templateLocks(c).duration;
   const R = (k: keyof typeof r, v: unknown) => set((x) => ({ ...x, rules: { ...x.rules, [k]: v } }));
   return (
-    <EditorFrame exam={e} sub="rules" title="Exam rules and candidate instructions" description="These settings describe how the examination should behave for candidates. The prototype records them; the examination environment arrives in a later milestone.">
+    <EditorFrame exam={e} sub="rules" title="Exam rules and candidate instructions" description="These settings describe how the examination should behave for candidates. Settings the examination environment doesn’t apply are listed as warnings.">
       <Panel title="Timing">
         <Opt title="Total exam duration" desc={officialTime ? 'Official duration from the central examination standard. A full-length mock always uses it.' : 'Time allowed for the whole examination, including all sections.'}><NumIn disabled={officialTime} label="Total exam duration in minutes" value={r.duration} onChange={(v) => R('duration', v)} suffix="min" invalid={r.timer && !r.duration} /></Opt>
         <Opt title="Display timer" desc="Show the remaining time to candidates at all times."><Toggle checked={r.timer} onChange={(v) => R('timer', v)} label={<span className="sr-only">Display timer</span>} /></Opt>

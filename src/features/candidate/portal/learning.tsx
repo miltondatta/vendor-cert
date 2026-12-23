@@ -4,7 +4,7 @@ import { Alert, Badge, Button, EmptyState, Field, Modal, MultiSelect, Select, Te
 import { ConfirmDialog } from '@/features/admin/core/kit';
 import { ChartCard, GroupedBars, SERIES } from '@/features/admin/core/charts';
 import { Timeline } from '@/features/admin/operations/kit';
-import { TODAY, addDays, daysBetween, fmtD, fmtDT, mins, productOf, r1, sectionsOf, statusOf, type Session } from '@/data/domain/candidate';
+import { TODAY, addDays, daysBetween, fmtD, fmtDT, mins, productOf, productOfEnt, r1, sectionsOf, statusOf, type Session } from '@/data/domain/candidate';
 import { Bar, BandBadge, DList, Kpi, LoadError, PageHead, Panel, SampleTag, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 import { avg, scoredRows, submittedRows } from '@/features/candidate/portal/home';
 
@@ -26,7 +26,7 @@ export function MyLearning() {
   const timeline = [...all.map((r) => ({ id: r.a.id, at: r.a.submitted!, actor: 'You', text: <>Submitted attempt {r.a.n} of <b>{r.p.title}</b> — {r.s.pct}%</>, icon: 'check-circle' as const, tone: 'success' as const })),
     ...done.map((s) => ({ id: s.id, at: `${s.date}T${s.start}`, actor: 'You', text: <>Completed study session “{s.title}” · {mins(s.actual ?? s.minutes)}</>, icon: 'book' as const, tone: 'brand' as const })),
     ...ents.filter((e) => e.history.some((a) => a.status === 'In progress')).map((e) => { const a = e.history.find((x) => x.status === 'In progress')!; return { id: a.id, at: a.started, actor: 'You', text: <>Started attempt {a.n} of <b>{entTitle(e)}</b></>, icon: 'clock' as const, tone: 'info' as const }; })]
-    .sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 8).map((t) => ({ ...t, at: fmtDT(t.at) }));
+    .sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 8);
   return (
     <div>
       <PageHead title="My Learning" meta={<SampleTag />} description="Your goals, preparation progress and study activity. Study materials stay with each Academy’s exam." actions={<Button variant="outline" leftIcon="calendar" onClick={() => go({ page: 'planner' })}>Study Planner</Button>} />
@@ -41,7 +41,7 @@ export function MyLearning() {
           {goal ? <GoalProgress /> : <EmptyState compact icon="target" title="No study goal" body="Set a target exam, date and weekly hours to track progress." action={<Button size="sm" onClick={() => go({ page: 'goals' })}>Set a goal</Button>} />}
         </Panel>
         <Panel title="Preparation progress by exam">
-          <ul className="space-y-3">{ents.filter((e) => statusOf(e) !== 'Expired').map((e) => { const p = productOf(e.productId); const last = rows.filter((r) => r.e.id === e.id).slice(-1)[0]; const open = e.history.find((a) => a.status === 'In progress'); return <li key={e.id}><div className="flex flex-wrap items-center justify-between gap-2 text-[13px]"><button onClick={() => go({ page: 'exam', id: e.id })} className={cx('truncate text-start font-medium hover:underline cursor-pointer', focusRing)}>{p.title}</button><span className="text-ink-2">{open ? `Attempt ${open.n} · ${open.answered}/${p.questions}` : last ? `Latest ${last.s.pct}%` : p.type === 'Question set' && e.history.length ? 'Practice set done' : 'Not started'}</span></div><div className="mt-1"><Bar value={(e.history.filter((a) => a.status === 'Submitted').length / e.attempts) * 100} label={`${p.title} attempts used`} /></div><p className="mt-0.5 text-[12px] text-ink-3">{e.history.filter((a) => a.status === 'Submitted').length} of {e.attempts} attempts submitted</p></li>; })}</ul>
+          <ul className="space-y-3">{ents.filter((e) => statusOf(e) !== 'Expired').map((e) => { const p = productOfEnt(e); const last = rows.filter((r) => r.e.id === e.id).slice(-1)[0]; const open = e.history.find((a) => a.status === 'In progress'); return <li key={e.id}><div className="flex flex-wrap items-center justify-between gap-2 text-[13px]"><button onClick={() => go({ page: 'exam', id: e.id })} className={cx('truncate text-start font-medium hover:underline cursor-pointer', focusRing)}>{p.title}</button><span className="text-ink-2">{open ? `Attempt ${open.n} · ${open.answered}/${p.questions}` : last ? `Latest ${last.s.pct}%` : p.type === 'Question set' && e.history.length ? 'Practice set done' : 'Not started'}</span></div><div className="mt-1"><Bar value={(e.history.filter((a) => a.status === 'Submitted').length / e.attempts) * 100} label={`${p.title} attempts used`} /></div><p className="mt-0.5 text-[12px] text-ink-3">{e.history.filter((a) => a.status === 'Submitted').length} of {e.attempts} attempts submitted</p></li>; })}</ul>
         </Panel>
       </div>
       <div className="mt-4 grid gap-4 [&>*]:min-w-0 xl:grid-cols-2">
@@ -203,7 +203,7 @@ export function SessionDetails({ id }: { id?: string }) {
 /* ======================= 22 · Study goals ======================= */
 export function StudyGoals() {
   const { goal, setGoal, ents, go, toast } = useCp();
-  const owned = ents.filter((e) => statusOf(e) !== 'Expired' && productOf(e.productId).type !== 'Question set');
+  const owned = ents.filter((e) => statusOf(e) !== 'Expired' && productOfEnt(e).type !== 'Question set');
   const [f, setF] = useState(goal ?? { examId: owned[0]?.productId ?? '', date: addDays(TODAY, 42), hours: 5, target: 75, domains: [] as string[] });
   const [touched, setTouched] = useState(false);
   const [remove, setRemove] = useState(false);

@@ -4,8 +4,30 @@ Resume point for the frontend restructuring. Update at the end of every work ses
 
 ## Current milestone
 
-**Academy initiative · Milestone 7: Custom Certification Verification and Regression Testing.**
+**Academy initiative · Milestone 8: Full Integration, End-to-End Testing and Prototype Readiness.**
 Complete (2026-12-23), awaiting user review, uncommitted.
+- Fixed: completed results and candidate access followed the newest exam version (critical); wrong activity dates; fixed sample
+  figures on the Academy dashboard and in question usage; a dead button; a wrong publish text; milestone wording; role names.
+- Added: two illustrative Standard examples (`EX-NW-21`, `EX-NW-22`), data schema 6 with a one-time upgrade,
+  `validateIntegration.ts` (7 tests).
+- Results: type-check 0 errors · build OK · `validate:data` 45/45 · `validate:workflows` 85/85 · 120 browser scenarios passed ·
+  170 screens at three widths without overflow or console errors.
+- Docs: `docs/MILESTONE_8_FINAL_INTEGRATION_REPORT.md`, `docs/PROTOTYPE_DEMO_GUIDE.md`
+- **Next: nothing started. Production backend and API work waits for the user's instructions.**
+
+| Milestone | Status |
+|---|---|
+| 1. Codebase Audit and Implementation Plan | Completed |
+| 2. Vendor-to-Academy Terminology Migration | Completed |
+| 3. Authority and Template Data Model | Completed |
+| 4. Platform Admin Template Management | Completed with known limitations (one role submits and approves; not in Audit Logs) |
+| 5. Academy Standard Certification Creation | Completed with known limitations (real templates need the simulated publication) |
+| 6. Academy Question Integration | Completed |
+| 7. Custom Certification Verification | Completed with known limitations (engine limits shown as warnings) |
+| 8. Final Integration | Completed with known limitations (report, section 13) |
+
+**Academy initiative · Milestone 7: Custom Certification Verification and Regression Testing.**
+Complete (2026-12-23), committed as `307e3f4`.
 - Tested: Custom creation, configuration, selection, pools, validation, lifecycle, candidate attempt and result, data saved
   by the original version, Standard Certification, two Academies. The original version was built and compared side by side.
 - Fixed: published randomized pools followed later question edits; delivery didn't check question ownership; a published
@@ -18,7 +40,7 @@ Complete (2026-12-23), awaiting user review, uncommitted.
   105 screens unchanged.
 - Known issues: randomized examinations published earlier have no recorded pool; engine limits are shown as warnings; see the doc.
 - Doc: `docs/MILESTONE_7_CUSTOM_CERTIFICATION_REGRESSION.md`
-- **Next: Final integration and prototype readiness (Milestone 8). Not started; waiting for the user's authorization.**
+- Followed by Milestone 8.
 
 **Academy initiative · Milestone 6: Academy Question Integration.**
 Complete (2026-12-23), committed as `fafa2bb`.

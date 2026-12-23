@@ -7,7 +7,8 @@ import { ChartCard, HBarList, LineMultiples, SERIES } from '@/features/admin/cor
 import { KpiTile, SortTh, cmp, Timeline, type Sort, type TimelineItem } from '@/features/admin/operations/kit';
 import { OrgSwitcherV, PageHead, Panel, SampleTag, VLoadError, fmtD, fmtDT, useLoading, nameOf } from '@/features/vendor/organization/kit';
 import { TAX, taxChildren, taxName } from '@/data/domain/vendorIdentity';
-import { QTYPES, QSTATUSES, TODAY, addDays, cur, examById, personName, qtype, type Bank, type Difficulty, type QStatus } from '@/data/domain/vendorQuestions';
+import { useQuestionUses } from '@/features/vendor/questions/usage';
+import { QTYPES, QSTATUSES, TODAY, addDays, cur, personName, qtype, type Bank, type Difficulty, type QStatus } from '@/data/domain/vendorQuestions';
 import { BANK_TABS, PROTO_Q, QBadge, QmTabs, useQm } from '@/features/vendor/questions/kit';
 import { QuestionTable } from '@/features/vendor/questions/questions';
 
@@ -178,13 +179,13 @@ export function BankList() {
 }
 
 export function ArchiveBankDialog({ bank, onClose, onDone }: { bank: Bank | null; onClose: () => void; onDone?: () => void }) {
-  const { questions, setBanks, toast } = useQm();
+  const { questions, setBanks, toast } = useQm(); const { publishedUses } = useQuestionUses();
   if (!bank) return null;
   const inBank = questions.filter((q) => q.bankId === bank.id);
-  const used = inBank.filter((q) => q.usage.some((u) => examById(u.examId)?.status === 'Published'));
-  const exams = [...new Set(used.flatMap((q) => q.usage.map((u) => u.examId)))].map(examById).filter((e) => e.status === 'Published');
+  const used = inBank.filter((q) => publishedUses(q.id).length);
+  const exams = [...new Set(used.flatMap((q) => publishedUses(q.id).map((u) => u.name)))];
   return <ConfirmDialog open onClose={onClose} title={`Archive “${bank.name}”?`} icon="inbox" tone="warning" destructive confirmLabel="Archive bank" reason="required" reasonLabel="Reason for archiving" reasonHint="Shown in the bank’s activity log."
-    body={used.length ? <Alert tone="warning" title={`${used.length} of ${inBank.length} questions are used in published exams`}>{exams.map((e) => e.name).join(' · ')}. Archiving the bank hides it from authors; those published exams keep the question versions they were built with.</Alert> : undefined}
+    body={used.length ? <Alert tone="warning" title={`${used.length} of ${inBank.length} questions are used in published exams`}>{exams.join(' · ')}. Archiving the bank hides it from authors; those published exams keep the question versions they were built with.</Alert> : undefined}
     consequences={[`${inBank.length} questions become read-only and are hidden from new exam selection.`, 'Version history and review records are kept.', 'You can restore the bank later.']}
     onConfirm={() => { setBanks((bs) => bs.map((x) => (x.id === bank.id ? { ...x, status: 'Archived', updated: TODAY } : x))); toast({ tone: 'success', title: `${bank.name} archived`, body: PROTO_Q }); onClose(); onDone?.(); }} />;
 }

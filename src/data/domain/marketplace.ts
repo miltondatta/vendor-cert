@@ -21,7 +21,13 @@ export const PRODUCTS: Product[] = dataset('marketplace/products');
 
 export const academyOf = (id: string) => ACADEMIES.find((v) => v.id === id)!;
 export const certOf = (id: string) => CERTS.find((c) => c.id === id)!;
-export const productOf = (id: string) => PRODUCTS.find((p) => p.id === id)!;
+/* Products of Academy examinations at every version that was published (Academy initiative · Milestone 8). They are not listed;
+   candidates who hold an earlier version, or an examination that is no longer offered, still see what they took. */
+const HELD = new Map<string, Product>();
+export const holdProduct = (p: Product, v: number, latest: boolean) => { HELD.set(`${p.id}@${v}`, p); if (latest || !HELD.has(p.id)) HELD.set(p.id, p); };
+export const productOf = (id: string) => (PRODUCTS.find((p) => p.id === id) ?? HELD.get(id))!;
+/** The product as it was at an examination version; the current product when that version is not known. */
+export const productAt = (id: string, v?: number) => (v != null ? HELD.get(`${id}@${v}`) : undefined) ?? productOf(id);
 /** Products shown in catalogue browse lists (invitation-only exam products are left out). */
 export const listedProducts = () => PRODUCTS.filter((p) => !p.unlisted);
 export const industryOfCert = (c: Cert) => findPath(c.categoryId)![0];

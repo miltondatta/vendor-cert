@@ -122,10 +122,10 @@ export function AccountSettings() {
         </div>
         <aside className="space-y-5">
           <Panel title="Security"><div className="space-y-4">
-            <div className="flex items-start justify-between gap-3"><div><p className="text-[14px] font-medium">Password</p><p className="text-[12px] text-ink-3">Last changed {fmtD('2026-08-02')}</p></div><Button size="sm" variant="outline" onClick={() => o.toast({ tone: 'info', title: 'Change password', body: 'Opens the Milestone 3 password flow. Nothing changes in this prototype.' })}>Change</Button></div>
+            <div className="flex items-start justify-between gap-3"><div><p className="text-[14px] font-medium">Password</p><p className="text-[12px] text-ink-3">Last changed {fmtD('2026-08-02')}</p></div><Button size="sm" variant="outline" onClick={() => o.toast({ tone: 'info', title: 'Change password', body: 'Opens the password flow. Nothing changes in this prototype.' })}>Change</Button></div>
             <div className="flex items-start justify-between gap-3"><div><p className="text-[14px] font-medium">Two-step verification</p><p className="text-[12px] text-ink-3">{o.me.mfa ? 'Authenticator app' : 'Not set up'}</p></div>{o.me.mfa ? <Badge tone="success" dot>On</Badge> : <Badge tone="warning" dot>Off</Badge>}</div>
             {!o.me.mfa && <Alert tone="warning" title="Protect your account">Owners and administrators should use two-step verification.</Alert>}
-            <Button size="sm" variant="outline" className="w-full" onClick={() => o.toast({ tone: 'info', title: 'Two-step verification', body: 'Opens the Milestone 3 security settings. Nothing changes in this prototype.' })}>Manage security</Button>
+            <Button size="sm" variant="outline" className="w-full" onClick={() => o.toast({ tone: 'info', title: 'Two-step verification', body: 'Opens the security settings. Nothing changes in this prototype.' })}>Manage security</Button>
           </div></Panel>
           <Panel title="Identity"><DL cols={1} rows={[['VCS user ID', <span className="font-mono">{o.me.id}</span>], ['Account status', <Badge tone="success" dot>{o.me.status}</Badge>], ['Member of this organization since', fmtD(o.mine?.joined)]]} /></Panel>
           <Panel title="Leave organization"><p className="text-[13px] text-ink-2">Leaving removes your membership in {o.org.name}. Your VCS account and other memberships stay.</p><Button size="sm" variant="outline" className="mt-3 text-error-700" onClick={() => setLeave(true)}>Leave {o.org.name}</Button></Panel>

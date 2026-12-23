@@ -30,12 +30,12 @@ export const prodsOf = (orgId: string) => [...new Set(txnsOf(orgId).map((t) => t
 export function examRefOf(t: Txn): { label: string; exams: { id: string; v: number }[] } {
   const d = t.at.slice(0, 10);
   const nw01 = d >= '2026-09-14' ? 2 : d >= '2026-06-01' ? 1 : 0;
-  if (t.productId === 'p-csa-mock') return nw01 ? { label: `EX-NW-01 v${nw01}`, exams: [{ id: 'EX-NW-01', v: nw01 }] } : { label: 'Legacy content — sold before examination versioning (Milestone 9)', exams: [] };
+  if (t.productId === 'p-csa-mock') return nw01 ? { label: `EX-NW-01 v${nw01}`, exams: [{ id: 'EX-NW-01', v: nw01 }] } : { label: 'Legacy content — sold before examination versioning', exams: [] };
   if (t.productId === 'p-csa-bundle') {
     const ex = [...(nw01 ? [{ id: 'EX-NW-01', v: nw01 }] : []), ...(d >= '2026-10-20' ? [{ id: 'EX-NW-02', v: 1 }] : [])];
-    return ex.length ? { label: ex.map((e) => `${e.id} v${e.v}`).join(' + ') + (ex.length < 2 ? ' + legacy practice sets' : ''), exams: ex } : { label: 'Legacy content — sold before examination versioning (Milestone 9)', exams: [] };
+    return ex.length ? { label: ex.map((e) => `${e.id} v${e.v}`).join(' + ') + (ex.length < 2 ? ' + legacy practice sets' : ''), exams: ex } : { label: 'Legacy content — sold before examination versioning', exams: [] };
   }
-  return { label: 'Legacy content — no Milestone 9 examination recorded', exams: [] };
+  return { label: 'Legacy content — no examination recorded', exams: [] };
 }
 
 /* ---------------- settlement-currency figures ---------------- */

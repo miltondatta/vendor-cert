@@ -3,6 +3,7 @@
 import type { Config, Exam } from '@/types/vendorExaminations';
 import type { Question } from '@/types/vendorQuestions';
 import { QUESTIONS0, liveVersion } from '@/data/domain/vendorQuestions';
+import { STANDARD_EXAMPLE_IDS } from '@/data/migrations/standardExamples';
 import { EXAMS0, EXAM_TYPES, certificationOf, ecur, isStandard, newConfig } from '@/data/domain/vendorExaminations';
 import { domainIssues, isBlueprintExam, keepTemplateSnapshot, pinPools, poolCandidates, recordPublishedPool, templateLocks } from '@/services/examCreation';
 import { examinationReferenceOf } from '@/services/examTemplates';
@@ -33,8 +34,8 @@ export async function runCustomCertificationAcceptance(attempt: Attempter, fail:
   });
 
   await attempt(AREA, 'examinations saved before Standard Certification count as Custom and are never rewritten', () => {
-    let versions = 0;
-    for (const e of EXAMS0) for (const v of e.versions) {
+    let versions = 0; const custom = EXAMS0.filter((e) => !STANDARD_EXAMPLE_IDS.includes(e.id));
+    for (const e of custom) for (const v of e.versions) {
       versions += 1; const { certification: _c, ...legacy } = v.cfg; const old = legacy as Config;
       if (isStandard(old) || examinationReferenceOf(e, old).examinationType !== 'custom') fail(`${e.id} v${v.v} is not Custom`);
       if (pinPools(old, qs, e.orgId) !== old || keepTemplateSnapshot(old, old) !== old) fail(`${e.id} v${v.v} was rewritten by a Standard rule`);
@@ -42,7 +43,7 @@ export async function runCustomCertificationAcceptance(attempt: Attempter, fail:
       const ids = new Set(buildRuntimeExam(old, qs, e.orgId, 'x').sources.map((s) => `${s.qid}@${s.v}`)); if (old.basic.type !== 'random' && old.items.some((i) => !ids.has(`${i.qid}@${i.v}`))) fail(`${e.id} v${v.v}: a selected question is not delivered`);
       if (mockIdentity(e, v.v)?.certification) fail(`${e.id} is presented as a certification mock`);
     }
-    return `${EXAMS0.length} examinations, ${versions} versions`;
+    return `${custom.length} examinations, ${versions} versions`;
   });
 
   await attempt(AREA, 'selected questions keep their version after later edits', () => {

@@ -8,7 +8,7 @@ import { Icon } from '@/components/icons';
 import { useKeep, type Embed } from '@/app/unified/embed';
 import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
 import type { Notif } from '@/layouts/AppShell';
-import { CANDIDATES, CERT_GOALS0, ENTITLEMENTS0, GOAL0, NOTIF_PREFS0, NOW, ORDERS0, SESSIONS0, TICKETS0, WISHLIST0, productOf, type Attempt, type CandidateId, type Entitlement, type Goal, type Order, type PlanId, type Session as StudySession, type Ticket } from '@/data/domain/candidate';
+import { CANDIDATES, CERT_GOALS0, ENTITLEMENTS0, GOAL0, NOTIF_PREFS0, NOW, ORDERS0, SESSIONS0, TICKETS0, WISHLIST0, productOf, productOfEnt, type Attempt, type CandidateId, type Entitlement, type Goal, type Order, type PlanId, type Session as StudySession, type Ticket } from '@/data/domain/candidate';
 import { CandidateShell, CpCtx, type CRoute, type CpCtxT, type DataMode, type Prefs, type Profile } from '@/features/candidate/portal/kit';
 import { Dashboard, Explore, ProductDetails, Wishlist } from '@/features/candidate/portal/home';
 import { ExamDetails, MyExams, PreExam } from '@/features/candidate/portal/exams';
@@ -77,7 +77,7 @@ const JUMP: J[] = [
   { g: 'Evaluation', label: 'Evaluation – manual review pending (essay)', r: { page: 'exam-done', id: 'ENT-30533' }, fx: { p: 'idp', fill: true, s: { status: 'submitted', stage: 'manual', submittedAt: '2026-12-18T11:12:40', remaining: 600 } } },
   { g: 'Evaluation', label: 'Evaluation – failed, requires review', r: { page: 'exam-done', id: 'ENT-30418' }, fx: { p: 'cma', fill: true, s: { status: 'submitted', stage: 'failed', stageFail: true, submittedAt: '2026-12-18T13:52:10', remaining: 1300 } } },
   { g: 'Evaluation', label: '30 · Evaluation completed – result hand-off', r: { page: 'exam-done', id: 'ENT-30418' }, fx: { p: 'cma', fill: true, s: { status: 'submitted', stage: 'completed', submittedAt: '2026-12-18T13:52:10', remaining: 1300 } } },
-  { g: 'Evaluation', label: 'Result (Milestone 12 result page)', r: { page: 'result', id: 'ATT-73103' }, fx: { p: 'cma', fill: true, s: { status: 'submitted', stage: 'completed', submittedAt: '2026-12-18T13:52:10', remaining: 1300 } } },
+  { g: 'Evaluation', label: 'Result page', r: { page: 'result', id: 'ATT-73103' }, fx: { p: 'cma', fill: true, s: { status: 'submitted', stage: 'completed', submittedAt: '2026-12-18T13:52:10', remaining: 1300 } } },
   { g: 'Portal', label: 'Dashboard', r: { page: 'dashboard' } },
   { g: 'Portal', label: 'Results & Reports', r: { page: 'results' } },
 ];
@@ -178,7 +178,7 @@ export const CandidateHost = ({ embed }: { embed?: Embed<CRoute, CandidateId> } 
     if (P === 'dashboard') return [root, { label: 'Dashboard' }];
     const parent = PARENT[P];
     const ent = ents.find((e) => e.id === r.id);
-    const detail = P === 'product' ? productOf(r.id ?? '')?.title : (P === 'exam' || P === 'instructions' || P === 'exam-resume') && ent ? productOf(ent.productId).title : P === 'result' ? (findAttempt(ents, r.id) ? `Attempt ${findAttempt(ents, r.id)!.a.n}` : r.id) : P === 'purchase' || P === 'invoice' ? r.id : undefined;
+    const detail = P === 'product' ? productOf(r.id ?? '')?.title : (P === 'exam' || P === 'instructions' || P === 'exam-resume') && ent ? productOfEnt(ent).title : P === 'result' ? (findAttempt(ents, r.id) ? `Attempt ${findAttempt(ents, r.id)!.a.n}` : r.id) : P === 'purchase' || P === 'invoice' ? r.id : undefined;
     return [root, ...(parent ? [{ label: LABEL[parent], onClick: () => go({ page: parent }) }] : []), { label: detail ? (P === 'instructions' ? `${detail} · Exam start` : detail) : LABEL[P] ?? P }];
   }, [r, ents]); // eslint-disable-line react-hooks/exhaustive-deps
   const sel = 'h-7 rounded-md border border-white/20 bg-white/10 px-2 text-[12px] text-white cursor-pointer [&_option]:text-ink [&_optgroup]:text-ink ' + focusRing;
@@ -190,7 +190,7 @@ export const CandidateHost = ({ embed }: { embed?: Embed<CRoute, CandidateId> } 
         <div ref={top} className={cx('flex w-full flex-col overflow-hidden bg-app text-ink', embed ? 'min-h-0 flex-1' : 'h-screen min-h-[600px]')} style={{ fontFamily: 'var(--font-body)' }}>
           {(() => { const bar = (<>
               {!embed && <><span className="inline-flex items-center gap-1.5 font-semibold"><Icon name="clipboard" size={13} /><span className="hidden sm:inline">VCS Examination Environment prototype</span><span className="sm:hidden">Prototype</span></span>
-              <span className="hidden text-white/70 2xl:inline">Milestone 13 · simulated timer, autosave and evaluation · nothing is stored</span></>}
+              <span className="hidden text-white/70 2xl:inline">Simulated timer, autosave and evaluation · nothing is stored</span></>}
               {!(embed && cid !== 'amara') && <label className="ms-auto flex items-center gap-1.5"><span className="hidden text-white/70 2xl:inline">Jump to</span>
                 <select aria-label="Jump to prototype screen" value={jump} onChange={(e) => doJump(e.target.value)} className={cx(sel, 'max-w-[130px] sm:max-w-[280px]')}>
                   <option value="">Current screen</option>

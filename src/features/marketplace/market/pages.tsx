@@ -120,7 +120,7 @@ export function HomePage() {
       <Container className="py-12 md:py-16">
         <div className="flex flex-col gap-6 rounded-card bg-nav p-8 text-nav-text md:flex-row md:items-center md:justify-between md:p-10">
           <div className="max-w-xl"><p className="text-[12px] font-semibold uppercase tracking-wider text-nav-muted">For training providers</p><h2 className="mt-2 text-h1 font-semibold">Publish your practice examinations on VCS</h2><p className="mt-2 text-[14px] text-nav-muted">Reach candidates across industries and regions, or run your own white-label portal.</p></div>
-          <div className="flex flex-wrap gap-3"><Button size="lg" className="bg-surface !text-brand-dark hover:bg-brand-50" onClick={() => (startAcademy ? startAcademy() : toast({ tone: 'info', title: 'Academy registration', body: 'Designed in Milestone 3.' }))}>Register your Academy</Button><Button size="lg" variant="ghost" className="!text-nav-text hover:bg-white/10">Learn more</Button></div>
+          <div className="flex flex-wrap gap-3"><Button size="lg" className="bg-surface !text-brand-dark hover:bg-brand-50" onClick={() => (startAcademy ? startAcademy() : toast({ tone: 'info', title: 'Academy registration', body: 'Registration isn’t available in this preview.' }))}>Register your Academy</Button><Button size="lg" variant="ghost" className="!text-nav-text hover:bg-white/10" onClick={() => go({ name: 'academies' })}>See published Academies</Button></div>
         </div>
 
         <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
@@ -609,7 +609,7 @@ export const sessionOutcome: { value: PayStatus; amount?: import('@/features/mar
 
 /* =============== PAGE 8 · PURCHASE CONFIRMATION =============== */
 export function ConfirmationPage({ status }: { status: PayStatus }) {
-  const { go, lastOrder, cart, toast, clearCart, confirmed } = useApp();
+  const { go, lastOrder, cart, toast, clearCart, confirmed, openCandidate } = useApp();
   const [s, setS] = useState<PayStatus>(status);
   const [order, setOrder] = useState<{ id: string; at: string } | undefined>();
   const lines = lastOrder.length ? lastOrder : cart.length ? cart : [{ productId: 'p-csa-mock', qty: 1 }];
@@ -620,7 +620,7 @@ export function ConfirmationPage({ status }: { status: PayStatus }) {
     const t = setTimeout(() => { const next = sessionOutcome.value === 'cancelled' ? 'confirmed' : sessionOutcome.value; setS(next); if (next === 'confirmed') { clearCart(); Promise.resolve(confirmed?.(lines)).then((o) => { if (o) setOrder(o); }); } }, 2200);
     return () => clearTimeout(t);
   }, [s]);
-  const later = (what: string) => toast({ tone: 'info', title: what, body: 'Designed in a later milestone.' });
+  const later = (what: string) => (openCandidate ? openCandidate() : toast({ tone: 'info', title: what, body: 'Open it from your candidate workspace after signing in.' }));
   return (
     <Container className="py-8">
       <MarketBreadcrumb items={[{ label: 'Home', route: { name: 'home' } }, { label: 'Order status' }]} />

@@ -47,7 +47,7 @@ export const DISCOVERY_STEPS: [DiscoveryStep['key'], string][] = [
   ['identify-sources', 'Identify official provider documentation'], ['retrieve-guides', 'Retrieve exam guides and content outlines'],
   ['extract-parameters', 'Extract examination parameters'], ['domains-weights', 'Identify domains and weights'], ['question-formats', 'Identify question formats'],
   ['timing-breaks', 'Identify timing and break arrangements'], ['navigation', 'Identify navigation restrictions'], ['scoring', 'Identify scoring information'],
-  ['version-changes', 'Identify changes between blueprint versions'], ['structured-draft', 'Produce structured JSON blueprint draft'],
+  ['version-changes', 'Identify changes between template versions'], ['structured-draft', 'Produce structured template draft'],
 ];
 
 const nvField = <T,>(note: string): BlueprintField<T> => ({ state: 'needs-verification', value: null, evidenceIds: [], origin: 'ai-extraction', verification: 'unverified', note });

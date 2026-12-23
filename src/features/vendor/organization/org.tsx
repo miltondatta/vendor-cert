@@ -156,7 +156,7 @@ export function OrgEdit() {
             <Field label="Description" htmlFor="o-desc" className="sm:col-span-2" error={err('desc')} hint="Internal summary used by VCS reviewers. Up to 400 characters."><Textarea id="o-desc" rows={4} maxLength={400} value={d.desc} invalid={!!err('desc')} onChange={(e) => set('desc', e.target.value)} /></Field>
           </div>}
           {sec === 'industry' && <div className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2"><Alert tone="info" title="Uses the VCS taxonomy">Options come from the industry list maintained by VCS Platform Administration (Milestone 5). Retired entries can stay on your profile but can’t be newly selected.</Alert></div>
+            <div className="sm:col-span-2"><Alert tone="info" title="Uses the VCS taxonomy">Options come from the industry list maintained by VCS Platform Administration. Retired entries can stay on your profile but can’t be newly selected.</Alert></div>
             <Field label="Primary industry" htmlFor="o-ind" required error={err('industry')}><Select id="o-ind" value={d.industry} invalid={!!err('industry')} onChange={(v) => setD((x) => ({ ...x, industry: v, category: '', subcategory: null, domains: [] }))} options={inds.filter((t) => t.status === 'Active' || t.id === d.industry).map(opt)} /></Field>
             <Field label="Category" htmlFor="o-cat" required error={err('category')}><Select id="o-cat" value={d.category || null} invalid={!!err('category')} disabled={!d.industry} onChange={(v) => setD((x) => ({ ...x, category: v, subcategory: null, domains: [] }))} options={cats.filter((t) => t.status === 'Active' || t.id === d.category).map(opt)} placeholder={cats.length ? 'Select…' : 'No categories'} /></Field>
             <Field label="Subcategory" htmlFor="o-sub" optional hint={subs.length ? undefined : 'This category has no subcategories.'}><Select id="o-sub" value={d.subcategory} disabled={!subs.length} onChange={(v) => setD((x) => ({ ...x, subcategory: v, domains: x.domains.filter((id) => taxDomainsUnder([x.category, v]).some((t) => t.id === id)) }))} options={subs.filter((t) => t.status === 'Active').map(opt)} /></Field>
@@ -219,7 +219,7 @@ export function PublicPreview({ open, onClose, o }: { open: boolean; onClose: ()
   const v = toAcademy(o);
   const market = useMemo(() => ({ toast, go: () => toast({ tone: 'info', title: 'Preview only', body: 'Links are inactive in the preview.' }) }) as unknown as Ctx, [toast]);
   return (
-    <Modal open={open} onClose={onClose} title="Public marketplace preview" description="How candidates will see your Academy profile in the marketplace (Milestone 2 layout). Draft changes are included; nothing is published." size="lg" icon="eye" tone="brand"
+    <Modal open={open} onClose={onClose} title="Public marketplace preview" description="How candidates will see your Academy profile in the marketplace. Draft changes are included; nothing is published." size="lg" icon="eye" tone="brand"
       footer={<Button onClick={onClose}>Close preview</Button>}>
       <AppCtx.Provider value={market}>
         <div className="-mx-1 space-y-4 rounded-card bg-app p-3 sm:p-4">

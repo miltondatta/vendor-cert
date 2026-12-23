@@ -6,12 +6,12 @@
 import { dataset } from '@/services/dataInitialization';
 import type { Policy, Profile, Q, Resp } from '@/types/examProfiles';
 export type * from '@/types/examProfiles';
-import { productOf, sectionCounts, sectionsOf, type Product } from '@/data/domain/candidate';
+import { productAt, sectionCounts, sectionsOf, type Product } from '@/data/domain/candidate';
 
 export const PROFILES: Profile[] = dataset('examination/profiles');
 export const profileByEnt = (entId?: string) => PROFILES.find((p) => p.entId === entId);/** Full question list for an attempt: authored items at their numbers, generated sample items elsewhere (content not authored in the prototype). */
 export function questionsOf(pr: Profile): Q[] {
-  const p = productOf(pr.productId); const counts = sectionCounts(p); const names = sectionsOf(p).map((s) => s.name);
+  const p = productAt(pr.productId, pr.version); const counts = sectionCounts(p); const names = sectionsOf(p).map((s) => s.name);
   const secOf = (n: number) => { let acc = 0; for (let i = 0; i < counts.length; i++) { acc += counts[i]; if (n <= acc) return i; } return counts.length - 1; };
   return Array.from({ length: p.questions }, (_, i) => {
     const n = i + 1; const a = pr.authored.find((x) => x.n === n);

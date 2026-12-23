@@ -10,6 +10,7 @@
    After initializeDemoData() resolves, the data modules (src/data/domain) read their collections with dataset(),
    and other code can use repositories() for asynchronous CRUD access. */
 import { CATALOGUE_STORE, PRE_SAMPLES_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION, isCatalogueKey, upgradeCatalogue } from '@/data/migrations/examTemplates';
+import { PRE_EXAMPLES_SEED_VERSION, addStandardExamples, updateTemplateTitles } from '@/data/migrations/standardExamples';
 import { PRE_ACADEMY_SEED_VERSION, normalizeAcademyData } from '@/data/migrations/academyTerminology';
 import { SEED_COLLECTIONS, SEED_KEYS, SEED_VERSION, type SeedCollections, type SeedKey } from '@/data/seed';
 import {
@@ -20,10 +21,16 @@ import { demo, reportIssue } from '@/services/demoStore';
 
 const META_KEY = '__meta';
 /** Storage format of the saved collections. 1 = Milestone 3 (no schema field), 2 = Vendor names,
-    3 = Academy names, 4 = Certification Authority and template fields, 5 = illustrative samples. Increase when the saved shape changes. */
-export const COLLECTIONS_SCHEMA = 5;
+    3 = Academy names, 4 = Certification Authority and template fields, 5 = illustrative samples,
+    6 = Standard Certification examples. Increase when the saved shape changes. */
+export const COLLECTIONS_SCHEMA = 6;
 const ACADEMY_SCHEMA = 3;
 const CATALOGUE_SCHEMA = 5;
+const EXAMPLES_SCHEMA = 6;
+/** Collections of the schema 6 upgrade → where changes to them are kept in the screen state. */
+const EXAMPLE_STORE: Partial<Record<SeedKey, string>> = { 'vendor/examinations/exams': 'ven:exams', 'certifications/blueprints': 'adm:bp:blueprints' };
+/** Its role names became Academy Owner and Academy Admin in schema 6. */
+const ROLES_KEY: SeedKey = 'vendor/organization/system-roles';
 /** Kept with the saved collections. */
 export type DataMeta = { schema?: number; seedVersion: string; createdAt: string; resetAt?: string };
 
@@ -70,6 +77,8 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
 
   const beforeAcademy = (meta?.schema ?? 1) < ACADEMY_SCHEMA;
   const beforeTemplates = (meta?.schema ?? 1) < CATALOGUE_SCHEMA;
+  const beforeExamples = (meta?.schema ?? 1) < EXAMPLES_SCHEMA;
+  const upgradeExamples = (key: SeedKey, value: unknown[], fresh: unknown): unknown[] => (key === 'vendor/examinations/exams' ? addStandardExamples(value, fresh) : key === 'certifications/blueprints' ? updateTemplateTitles(value, fresh) : value);
   const missing: SeedKey[] = [];
   const loadSeed = async (key: SeedKey) => { try { return await seed.load(key); } catch { missing.push(key); return undefined; } };
   const shapeOk = (key: SeedKey, v: unknown) => SEED_COLLECTIONS[key].kind !== 'records' || Array.isArray(v);
@@ -79,6 +88,8 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
     if (saved !== undefined && saved !== null && shapeOk(key, saved)) {
       let current = normalizeAcademyData(saved, beforeAcademy && !/^vendor\/(questions|examinations)\//.test(key));
       if (beforeTemplates && isCatalogueKey(key)) { const fresh = await loadSeed(key); if (fresh !== undefined) current = upgradeCatalogue(key, current, fresh); }
+      if (beforeExamples && key === ROLES_KEY) current = normalizeAcademyData(current);
+      if (beforeExamples && EXAMPLE_STORE[key] && Array.isArray(current)) { const fresh = await loadSeed(key); if (fresh !== undefined) current = upgradeExamples(key, current, fresh); }
       if (current !== saved) { migrated++; try { await adapter.write(key, current); } catch { unsaved.push(key); } }
       return [key, current];
     }
@@ -100,8 +111,13 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
     if (!isCatalogueKey(key) || !Array.isArray(demo.get(CATALOGUE_STORE[key]))) continue;
     demo.set(CATALOGUE_STORE[key], upgradeCatalogue(key, demo.get(CATALOGUE_STORE[key]), value));
   }
+  // The same for the Academies' own examinations and the template titles kept in the screen state.
+  if (beforeExamples) for (const [key, value] of entries) {
+    const at = EXAMPLE_STORE[key]; const own = at ? demo.get(at) : undefined; if (!at || !Array.isArray(own) || !Array.isArray(value)) continue;
+    const next = upgradeExamples(key, own, value); if (next !== own) demo.set(at, next);
+  }
   // Upgraded data of an earlier sample-data version equals the current one, so no reset is suggested for it.
-  if (meta && [PRE_ACADEMY_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION, PRE_SAMPLES_SEED_VERSION].includes(meta.seedVersion)) meta = { ...meta, seedVersion: SEED_VERSION };
+  if (meta && [PRE_ACADEMY_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION, PRE_SAMPLES_SEED_VERSION, PRE_EXAMPLES_SEED_VERSION].includes(meta.seedVersion)) meta = { ...meta, seedVersion: SEED_VERSION };
   if (meta && meta.seedVersion !== SEED_VERSION) reportIssue({ kind: 'seed-changed', detail: 'Saved data was created with a different version of the sample data. Some screens may not match until you reset the demo data.' });
 
   const nextMeta: DataMeta = meta ? { ...meta, schema: COLLECTIONS_SCHEMA } : { schema: COLLECTIONS_SCHEMA, seedVersion: SEED_VERSION, createdAt: new Date().toISOString() };

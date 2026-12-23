@@ -1,6 +1,7 @@
 /* Academy initiative · Milestone 3 · Certification Authority and Standard Examination Template data model.
    Runs inside `npm run validate:workflows` on the in-memory demo store, starting from the catalogue seed. Uses the real
    workflow, repositories and examination creation. The "official" values changed below exist only in these tests. */
+import { STANDARD_EXAMPLE_IDS } from '@/data/migrations/standardExamples';
 import { EXAMS0, newConfig } from '@/data/domain/vendorExaminations';
 import { QUESTIONS0 } from '@/data/domain/vendorQuestions';
 import { PRE_TEMPLATES_SEED_VERSION, upgradeCatalogue } from '@/data/migrations/examTemplates';
@@ -199,13 +200,14 @@ export async function runTemplateAcceptance(attempt: Attempter, fail: (m: string
   });
 
   await attempt(AREA, '10–11 · custom exams keep their configuration; questions stay with their Academy', () => {
-    for (const e of EXAMS0) { const r = examinationReferenceOf(e); if (r.examinationType !== 'custom' || r.academyId !== e.orgId) fail(`${e.id} is not custom`); }
+    const custom = EXAMS0.filter((e) => !STANDARD_EXAMPLE_IDS.includes(e.id));
+    for (const e of custom) { const r = examinationReferenceOf(e); if (r.examinationType !== 'custom' || r.academyId !== e.orgId) fail(`${e.id} is not custom`); }
     const c = newConfig('section'); if (examinationReferenceOf({ orgId: 'ORG-2001', versions: [{ v: 1, status: 'Draft', authorId: 'QA', created: AT, summary: '', cfg: c }] }).examinationType !== 'custom' || c.certification?.officialBlueprintSnapshot) fail('new custom exam');
     const cfg = exam!.versions[0].cfg; const d = cfg.certification!.officialBlueprintSnapshot!.domains[0].id; const mine = QUESTIONS0.find((q) => isAttachable(q, 'ORG-2001'))!; const other = QUESTIONS0.find((q) => q.orgId !== 'ORG-2001');
     if (isAttachable(mine, 'ORG-OTHER') || (other && isAttachable(other, 'ORG-2001'))) fail('a question crossed Academies');
     const mapped = { ...cfg, certification: { ...cfg.certification!, domainPlan: { overrides: {}, methods: {}, pools: {}, mapping: {}, questionDomains: { [mine.id]: d } } } };
     const next = attachQuestion(mapped, mine, d, 'ORG-2001'); if (next.items.length !== 1 || next.items[0].qid !== mine.id) fail('attachment changed');
     if (findQuestionContent(store().blueprints).length || text(store().blueprints).includes(mine.id)) fail('a question reached a template');
-    return `${EXAMS0.length} custom exams, ${QUESTIONS0.length} questions`;
+    return `${custom.length} custom exams, ${QUESTIONS0.length} questions`;
   });
 }

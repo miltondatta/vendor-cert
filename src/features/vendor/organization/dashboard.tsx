@@ -1,11 +1,14 @@
-/* VCS · M7 · Academy Dashboard (screen 2). Team figures are live from the workspace; exam/product/candidate figures belong to later milestones and are labelled sample data. */
-import type { ReactNode } from 'react';
+/* VCS · M7 · Academy Dashboard (screen 2). Team figures are live from the workspace; exam, product and customer figures come from those modules. */
+import { useContext, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Button, EmptyState, Skeleton, cx, focusRing } from '@/components/ui';
 import { TableSkeleton } from '@/features/admin/core/kit';
 import { Timeline, type TimelineItem } from '@/features/admin/operations/kit';
-import { FUTURE_METRICS, TODAY, taxName, userById, type ActKind } from '@/data/domain/vendorIdentity';
-import { FUTURE, MemberBadge, OrgMark, PageHead, Panel, SampleTag, VBadge, VLoadError, ago, fmtD, nameOf, useLoading, useOrg } from '@/features/vendor/organization/kit';
+import { customersOf, txnsOf } from '@/data/domain/vendorFinance';
+import { EmCtx } from '@/features/vendor/examinations/kit';
+import { MkCtx } from '@/features/vendor/commerce/kit';
+import { TODAY, taxName, userById, type ActKind } from '@/data/domain/vendorIdentity';
+import { MemberBadge, OrgMark, PageHead, Panel, VBadge, VLoadError, ago, fmtD, nameOf, useLoading, useOrg } from '@/features/vendor/organization/kit';
 import { completionOf } from '@/features/vendor/organization/org';
 
 export const ACT_ICON: Record<ActKind, IconName> = { invite: 'mail', join: 'user', role: 'key', profile: 'building', settings: 'settings', security: 'shield', membership: 'users', expired: 'clock', suspended: 'lock' };
@@ -26,7 +29,11 @@ export function DashboardPage() {
   const c = useOrg();
   const { org, members, invites, can, go, toast, myRole, dataMode } = c;
   const loading = useLoading(`dash-${org.id}`);
-  const f = FUTURE_METRICS[org.id] ?? { published: 0, drafts: 0, products: 0, candidates: 0 };
+  const has = dataMode !== 'empty';
+  const allExams = useContext(EmCtx)?.exams, allProducts = useContext(MkCtx)?.products;
+  const exams = has ? (allExams ?? []).filter((e) => e.orgId === org.id) : [];
+  const products = has ? (allProducts ?? []).filter((p) => p.orgId === org.id && !p.archived && p.listing.status === 'Published').length : 0;
+  const customers = has ? customersOf(txnsOf(org.id)).length : 0;
   const active = members.filter((m) => m.status === 'Active');
   const pendingInv = invites.filter((i) => i.status === 'Pending');
   const pendingMembers = members.filter((m) => m.status === 'Pending');
@@ -68,10 +75,10 @@ export function DashboardPage() {
         <Kpi loading={loading} label="Active team members" value={active.length} icon="check-circle" onClick={() => go({ page: 'team', view: 'members', filter: { status: 'Active' } })} hint={`${members.length - active.length} pending or suspended`} />
         <Kpi loading={loading} label="Pending invitations" value={pendingInv.length} icon="mail" onClick={() => go({ page: 'team', view: 'invitations', filter: { status: 'Pending' } })} hint={pendingInv.length ? `Next expires ${fmtD([...pendingInv].sort((a, b) => (a.expires < b.expires ? -1 : 1))[0].expires)}` : 'None waiting'} />
         <Kpi loading={loading} label="Pending actions" value={pendingActions} icon="inbox" onClick={() => go({ page: 'dashboard', filter: { focus: 'actions' } })} hint="Approvals, expiring invites, profile" />
-        <Kpi loading={loading} label="Published exams" value={f.published} icon="clipboard" future="Examination Management" onClick={() => toast({ tone: 'info', title: 'Examination Management', body: 'This module arrives in a later milestone. The figure is sample data.' })} />
-        <Kpi loading={loading} label="Draft exams" value={f.drafts} icon="edit" future="Examination Management" onClick={() => toast({ tone: 'info', title: 'Examination Management', body: 'This module arrives in a later milestone. The figure is sample data.' })} />
-        <Kpi loading={loading} label="Active marketplace products" value={f.products} icon="store" future="Products & Marketplace" onClick={() => toast({ tone: 'info', title: 'Products & Marketplace', body: 'This module arrives in a later milestone. The figure is sample data.' })} />
-        <Kpi loading={loading} label="Total candidates" value={f.candidates} icon="grad-cap" future="Sales & Analytics" onClick={() => toast({ tone: 'info', title: 'Sales & Analytics', body: 'This module arrives in a later milestone. The figure is sample data.' })} />
+        <Kpi loading={loading} label="Published exams" value={exams.filter((e) => e.status === 'Published').length} icon="clipboard" hint="In Examination Management" onClick={can('exam.view') ? () => go({ page: 'em', view: 'list', filter: { status: 'Published' } }) : undefined} />
+        <Kpi loading={loading} label="Draft exams" value={exams.filter((e) => e.status === 'Draft').length} icon="edit" hint="Not submitted for review yet" onClick={can('exam.view') ? () => go({ page: 'em', view: 'list', filter: { status: 'Draft' } }) : undefined} />
+        <Kpi loading={loading} label="Published marketplace products" value={products} icon="store" hint="In Products & Marketplace" onClick={can('mkt.view') ? () => go({ page: 'mk', view: 'listing-list' }) : undefined} />
+        <Kpi loading={loading} label="Customers" value={customers} icon="grad-cap" hint="From sample transactions" onClick={can('an.view') && can('fin.dash') ? () => go({ page: 'an', view: 'customers' }) : undefined} />
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -116,10 +123,6 @@ export function DashboardPage() {
               {([['Edit organization profile', 'edit', () => go({ page: 'org', view: 'edit' }), 'org.edit'], ['Invite team member', 'mail', () => go({ page: 'team', view: 'members', dialog: 'invite' }), 'team.invite'], ['Manage roles', 'key', () => go({ page: 'roles' }), 'team.view'], ['Organization settings', 'settings', () => go({ page: 'ws-settings' }), 'org.view']] as [string, IconName, () => void, string][]).map(([label, icon, fn, perm]) => (
                 <button key={label} onClick={fn} disabled={!can(perm)} title={!can(perm) ? 'Not available for your role' : undefined} className={cx('flex flex-col items-start gap-2 rounded-control border border-line p-3 text-start text-[13px] font-medium hover:border-brand-200 hover:bg-brand-50/40 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50', focusRing)}><Icon name={icon} size={18} className="text-brand-dark" />{label}</button>))}
             </div>
-          </Panel>
-          <Panel title="Coming to your workspace">
-            <ul className="space-y-2">{FUTURE.map((x) => <li key={x.id} className="flex items-center gap-2 text-[13px] text-ink-2"><Icon name={x.icon} size={15} className="text-ink-3" /><span className="flex-1">{x.label}</span><span className="text-[12px] text-ink-3">{x.milestone}</span></li>)}</ul>
-            <p className="mt-3 flex items-center gap-1.5 text-[12px] text-ink-3"><SampleTag label="Sample" />Exam, product and candidate figures above are illustrative until these modules arrive.</p>
           </Panel>
         </aside>
       </div>

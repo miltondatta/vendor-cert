@@ -8,7 +8,7 @@
    - products an Academy publishes appear in the public marketplace and in the finance catalogue;
    - Academy applications and product listings go to Platform Admin review and the decisions come back (workflows/reviews.ts). */
 import type { CartLine } from '@/features/marketplace/market/components';
-import { CERTS, PRODUCTS, TAXONOMY, findPath, type Product as MProduct, type TaxNode } from '@/data/domain/marketplace';
+import { CERTS, PRODUCTS, TAXONOMY, findPath, holdProduct, type Product as MProduct, type TaxNode } from '@/data/domain/marketplace';
 import { examProductId } from '@/services/examAccess';
 import type { CandidateId, Entitlement } from '@/data/domain/candidate';
 import { PRODUCTS6, type ProductType } from '@/data/domain/platformFinance';
@@ -19,7 +19,7 @@ import { EXAMS0, elive, type Exam } from '@/data/domain/vendorExaminations';
 import { TAX0, type TaxItem } from '@/data/domain/adminOperations';
 import { TAX } from '@/data/domain/vendorIdentity';
 import { demo } from '@/services/demoStore';
-import { buildRuntimeExam, mockIdentity } from '@/services/examRuntime';
+import { buildRuntimeExam, mockIdentity, wasPublished } from '@/services/examRuntime';
 import { isBlueprintExam } from '@/services/examCreation/domainAttachment';
 import { CERTIFICATIONS0 } from '@/data/domain/certifications';
 import { QUESTIONS0, type Question } from '@/data/domain/vendorQuestions';
@@ -110,28 +110,35 @@ export function syncAcademyListings() {
   const logged = readKeep<string[]>('wf:published', () => []);
   const newlyLogged: string[] = [];
   for (const v of vps) {
-    if (v.archived || v.listing.status !== 'Published' || seededPublished.has(v.id)) continue;
+    // a listing that is no longer offered stays readable for its buyers
+    const listed = !v.archived && v.listing.status === 'Published'; if ((!listed && !logged.includes(v.id)) || seededPublished.has(v.id)) continue;
     const academyId = ACADEMY_OF[v.orgId]; if (!academyId || v.pricing.currency !== 'USD') continue;
     const id = `p-${v.id.toLowerCase()}`; if (PRODUCTS.some((p) => p.id === id)) continue;
     const size = examSize(exams, v.exams[0]);
     // Blueprint initiative · M4: a listing whose examination is a published Standard Certification mock delivers that
     // examination through the runtime adapter (custom listings keep their existing behaviour)
     const lex = v.exams[0] && exams.find((e) => e.id === v.exams[0].examId); const llive = lex && elive(lex);
-    const lrt = llive && isBlueprintExam(llive.cfg) ? buildRuntimeExam(llive.cfg, readKeep<Question[]>('ven:questions', () => QUESTIONS0), lex!.orgId, `catalogue:${lex!.id}`) : null;
-    const type: MProduct['type'] = v.type === 'bundle' ? 'Practice bundle' : v.type === 'practice' ? 'Question set' : 'Mock examination';
-    const price = v.pricing.free ? 0 : v.pricing.sale ?? v.pricing.base;
-    const mp: MProduct = {
-      id, title: v.listing.title || v.name, certId: (lrt && llive ? blueprintCert(llive.cfg) : null) ?? (CERTS.some((c) => c.id === v.certId) ? v.certId : 'c-csa'), academyId,
-      type, questions: lrt ? lrt.items.length : size.questions, duration: lrt ? lrt.duration : size.duration, languages: ['English'], price, currency: 'USD',
-      difficulty: v.difficulty, availability: 'Available', added: DAY, popularity: 1,
-      sections: lrt ? lrt.sections.map((x) => ({ name: x.name, weight: x.weight, count: x.count })) : [{ name: v.domain || 'General', weight: 100 }],
-      questionTypes: lrt ? lrt.questionTypes : ['Multiple choice'], attempts: 3, accessDays: 90, includes: [...v.listing.features.slice(0, 3), 'Published from the Academy Portal in this prototype session'], couponEligible: false,
-      ...(lrt && lrt.items.length ? { examId: lex!.id, passMark: llive!.cfg.evaluation.passPct } : {}),
+    const build = (ver: Exam['versions'][number] | undefined): MProduct => {
+      const lrt = ver && isBlueprintExam(ver.cfg) ? buildRuntimeExam(ver.cfg, readKeep<Question[]>('ven:questions', () => QUESTIONS0), lex!.orgId, `catalogue:${lex!.id}`) : null;
+      const type: MProduct['type'] = v.type === 'bundle' ? 'Practice bundle' : v.type === 'practice' ? 'Question set' : 'Mock examination';
+      const price = v.pricing.free ? 0 : v.pricing.sale ?? v.pricing.base;
+      return {
+        id, title: v.listing.title || v.name, certId: (lrt && ver ? blueprintCert(ver.cfg) : null) ?? (CERTS.some((c) => c.id === v.certId) ? v.certId : 'c-csa'), academyId,
+        type, questions: lrt ? lrt.items.length : size.questions, duration: lrt ? lrt.duration : size.duration, languages: ['English'], price, currency: 'USD',
+        difficulty: v.difficulty, availability: 'Available', added: DAY, popularity: 1,
+        sections: lrt ? lrt.sections.map((x) => ({ name: x.name, weight: x.weight, count: x.count })) : [{ name: v.domain || 'General', weight: 100 }],
+        questionTypes: lrt ? lrt.questionTypes : ['Multiple choice'], attempts: 3, accessDays: 90, includes: [...v.listing.features.slice(0, 3), 'Published from the Academy Portal in this prototype session'], couponEligible: false,
+        ...(lrt && lrt.items.length ? { examId: lex!.id, passMark: ver!.cfg.evaluation.passPct } : {}),
+      };
     };
-    if (lrt && lrt.items.length) VERSION[id] = { id: lex!.id, v: llive!.v, published: (llive!.published ?? DAY).slice(0, 10) };
+    const mp = build(llive);
+    for (const x of lex ? lex.versions.filter((y) => y === llive || wasPublished(y)) : []) { const p = x === llive ? mp : build(x); if (p.examId) holdProduct(p, x.v, x === llive); }
+    holdProduct(mp, 0, !!llive || !lex);
+    if (!listed) continue;
+    if (llive && mp.examId) VERSION[id] = { id: lex!.id, v: llive.v, published: (llive.published ?? DAY).slice(0, 10) };
     PRODUCTS.push(mp); added.add(id);
     // the finance catalogue uses the same product id, so sales of this product reach admin and Academy finance
-    if (!PRODUCTS6.some((p) => p.id === id)) PRODUCTS6.push({ id, academyId: v.orgId, title: mp.title, type: TYPE_OF[v.type] ?? 'Mock examination', usd: price });
+    if (!PRODUCTS6.some((p) => p.id === id)) PRODUCTS6.push({ id, academyId: v.orgId, title: mp.title, type: TYPE_OF[v.type] ?? 'Mock examination', usd: mp.price });
     if (!logged.includes(v.id)) newlyLogged.push(v.id);
   }
   if (newlyLogged.length) {
@@ -170,32 +177,37 @@ export function syncPublishedExams() {
   const qs = readKeep<Question[]>('ven:questions', () => QUESTIONS0);
   for (const ex of exams) {
     // the live version stays available while a newer version is drafted or reviewed
-    if (ex.status === 'Archived') continue;
-    const live = elive(ex); if (!live) continue;
-    const c = live.cfg; const mode = c.eligibility.mode;
-    if (mode !== 'all' && mode !== 'invite') continue;
-    const academyId = ACADEMY_OF[ex.orgId]; if (!academyId) continue;
-    const id = examProductId(ex.id); if (PRODUCTS.some((p) => p.id === id)) continue;
-    // Blueprint initiative · M4: the product describes exactly what the candidate engine will run (runtime adapter)
-    const rt = buildRuntimeExam(c, qs, ex.orgId, `catalogue:${ex.id}`);
-    const mock = mockIdentity(ex, live.v)?.certification;
-    PRODUCTS.push({
-      id, title: c.basic.name || ex.id, certId: blueprintCert(c) ?? certFor(c.basic, academyId).id, academyId,
-      type: c.basic.type === 'practice' ? 'Question set' : 'Mock examination',
-      questions: rt.items.length, duration: rt.duration, languages: [c.basic.lang || 'English'], price: 0, currency: 'USD',
-      difficulty: c.basic.difficulty === 'Easy' ? 'Beginner' : c.basic.difficulty === 'Hard' ? 'Advanced' : 'Intermediate',
-      availability: live.status === 'Scheduled' ? 'Coming soon' : 'Available', added: live.published ?? DAY, popularity: 1,
-      sections: rt.sections.map((s) => ({ name: s.name, weight: s.weight, count: s.count })), questionTypes: rt.questionTypes.length ? rt.questionTypes : ['Multiple choice'],
-      attempts: c.attempts.unlimited ? 99 : Math.max(1, c.attempts.max), accessDays: 365, passMark: c.evaluation.passPct,
-      includes: [
-        `${rt.items.length} questions · ${rt.sections.length} ${mock ? 'certification domain' : 'section'}${rt.sections.length === 1 ? '' : 's'}`,
-        ...(mock ? [`Independent mock based on the ${mock.provider} ${mock.code} examination template ${mock.versionLabel.split(' · ')[0]} — not an official exam`, `Pass mark ${c.evaluation.passPct}% set by the Academy, not the official passing score`] : []),
-        mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published from the Academy Portal in this prototype session',
-      ],
-      couponEligible: false, examId: ex.id,
-    });
-    VERSION[id] = { id: ex.id, v: live.v, published: (live.published ?? DAY).slice(0, 10) };
-    examAdded.add(id);
+    const listedV = ex.status === 'Archived' ? undefined : elive(ex);
+    // every version candidates may hold; only the live one is listed
+    for (const live of ex.versions.filter((x) => x === listedV || wasPublished(x))) {
+      const c = live.cfg; const mode = c.eligibility.mode;
+      if (mode !== 'all' && mode !== 'invite') continue;
+      const academyId = ACADEMY_OF[ex.orgId]; if (!academyId) continue;
+      const id = examProductId(ex.id); if (live === listedV && PRODUCTS.some((p) => p.id === id)) continue;
+      // Blueprint initiative · M4: the product describes exactly what the candidate engine will run (runtime adapter)
+      const rt = buildRuntimeExam(c, qs, ex.orgId, `catalogue:${ex.id}`);
+      const mock = mockIdentity(ex, live.v)?.certification;
+      const product: MProduct = {
+        id, title: c.basic.name || ex.id, certId: blueprintCert(c) ?? certFor(c.basic, academyId).id, academyId,
+        type: c.basic.type === 'practice' ? 'Question set' : 'Mock examination',
+        questions: rt.items.length, duration: rt.duration, languages: [c.basic.lang || 'English'], price: 0, currency: 'USD',
+        difficulty: c.basic.difficulty === 'Easy' ? 'Beginner' : c.basic.difficulty === 'Hard' ? 'Advanced' : 'Intermediate',
+        availability: live.status === 'Scheduled' ? 'Coming soon' : 'Available', added: live.published ?? DAY, popularity: 1,
+        sections: rt.sections.map((s) => ({ name: s.name, weight: s.weight, count: s.count })), questionTypes: rt.questionTypes.length ? rt.questionTypes : ['Multiple choice'],
+        attempts: c.attempts.unlimited ? 99 : Math.max(1, c.attempts.max), accessDays: 365, passMark: c.evaluation.passPct,
+        includes: [
+          `${rt.items.length} questions · ${rt.sections.length} ${mock ? 'certification domain' : 'section'}${rt.sections.length === 1 ? '' : 's'}`,
+          ...(mock ? [`Independent mock based on the ${mock.provider} ${mock.code} examination template ${mock.versionLabel.split(' · ')[0]} — not an official exam`, `Pass mark ${c.evaluation.passPct}% set by the Academy, not the official passing score`] : []),
+          mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published by the Academy in this prototype',
+        ],
+        couponEligible: false, examId: ex.id,
+      };
+      holdProduct(product, live.v, live === listedV);
+      if (live !== listedV) continue;
+      PRODUCTS.push(product);
+      VERSION[id] = { id: ex.id, v: live.v, published: (live.published ?? DAY).slice(0, 10) };
+      examAdded.add(id);
+    }
   }
 }
 

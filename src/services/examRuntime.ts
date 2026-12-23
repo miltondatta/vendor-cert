@@ -177,10 +177,12 @@ export type MockIdentity = {
   examId: string; version: number; academyPass: number;
   certification: { name: string; code: string; provider: string; versionLabel: string; versionId: string; format: string; officialPass: string } | null;
 };
-/** The examination version an entitlement delivers: the version recorded at issue if it still exists, else the live one. */
+/** The examination version an entitlement delivers: the version recorded at issue if it was published (also after a newer one
+    replaced it, or the examination was archived), else the live one. */
+export const wasPublished = (x: EVersion) => x.status === 'Published' || (!!x.published && (x.status === 'Superseded' || x.status === 'Archived'));
 export function examVersionFor(ex: Exam, v?: number): EVersion | undefined {
   const live = [...ex.versions].reverse().find((x) => x.status === 'Published');
-  return (v != null ? ex.versions.find((x) => x.v === v && x.status === 'Published') : undefined) ?? live;
+  return (v != null ? ex.versions.find((x) => x.v === v && wasPublished(x)) : undefined) ?? live;
 }
 export function mockIdentity(ex: Exam, v?: number): MockIdentity | null {
   const ver = examVersionFor(ex, v); if (!ver) return null;

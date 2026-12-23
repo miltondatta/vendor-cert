@@ -30,6 +30,8 @@ export type Ctx = {
   accountMenu?: MenuItem[];
   /** Opens the Academy registration journey (M3). */
   startAcademy?: () => void;
+  /** Opens the signed-in person's candidate workspace (unified prototype). */
+  openCandidate?: () => void;
 };
 export const AppCtx = createContext<Ctx>(null as unknown as Ctx);
 export const useApp = () => useContext(AppCtx);
@@ -79,7 +81,7 @@ export const DisclaimerNote = ({ compact }: { compact?: boolean }) => (
 /* ---------------- 1. Marketplace header ---------------- */
 export function MarketHeader() {
   const { go, lang, setLang, cart, route, toast, requestAuth, session, accountMenu } = useApp();
-  const authAs = (m: 'login' | 'register') => (requestAuth ? requestAuth(m, route, 'signin') : toast({ tone: 'info', title: 'Sign-in & registration', body: 'Authentication flows are designed in a later milestone.' }));
+  const authAs = (m: 'login' | 'register') => (requestAuth ? requestAuth(m, route, 'signin') : toast({ tone: 'info', title: 'Sign-in & registration', body: 'Sign-in isn’t available in this preview.' }));
   const auth = () => authAs('login');
   const [mobile, setMobile] = useState(false);
   const [q, setQ] = useState('');
@@ -561,7 +563,7 @@ export function ConfirmationPanel({ status, lines, amount, order, onRetry, onSta
 /* ---------------- 18. Marketplace footer ---------------- */
 export function MarketFooter() {
   const { go, toast, startAcademy } = useApp();
-  const soon = (what: string) => toast({ tone: 'info', title: what, body: 'Static content page — outside this milestone.' });
+  const soon = (what: string) => toast({ tone: 'info', title: what, body: 'Static content page — not part of this prototype.' });
   const cols: { h: string; links: [string, () => void][] }[] = [
     { h: 'Marketplace', links: [['Browse industries', () => go({ name: 'industries' })], ['Explore certifications', () => go({ name: 'search' })], ['Mock exams', () => go({ name: 'search', type: 'Mock examination' })], ['Academies', () => go({ name: 'academies' })]] },
     { h: 'Company', links: [['About VCS', () => soon('About')], ['Contact', () => soon('Contact')], ['Help & support', () => soon('Help & support')]] },

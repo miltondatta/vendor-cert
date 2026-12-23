@@ -1,6 +1,6 @@
 /* VCS · M13 · Attempt session state (prototype only). In production the attempt, timer and responses live on the server. */
 import { createContext, useContext } from 'react';
-import { productOf, sectionCounts, type Attempt, type Entitlement } from '@/data/domain/candidate';
+import { productAt, sectionCounts, type Attempt, type Entitlement } from '@/data/domain/candidate';
 import { PROFILES, creditOf, isAnswered, questionsOf, type Profile, type Q, type Resp } from '@/data/domain/examProfiles';
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'failed' | 'offline' | 'reconnecting' | 'syncing' | 'pending';
@@ -34,7 +34,7 @@ export const qsOf = (s: Session) => (cache[s.profileId] ??= questionsOf(profileO
 export const answered = (s: Session, q: Q) => (profileOf(s).prior && q.n <= profileOf(s).prior!.upTo) || isAnswered(q, s.answers[q.n]);
 
 export function newSession(pr: Profile, ent: Entitlement, att: Attempt): Session {
-  const p = productOf(pr.productId); const total = p.duration * 60; const prior = pr.prior;
+  const p = productAt(pr.productId, pr.version); const total = p.duration * 60; const prior = pr.prior;
   const resumed = att.minutes > 0 && prior;
   const visited = resumed ? Array.from({ length: prior!.upTo }, (_, i) => i + 1) : [];
   const first = resumed ? prior!.upTo + 1 : 1;
@@ -65,7 +65,7 @@ export function canEdit(s: Session, q: Q) {
 
 /** Converts the finished session into the Milestone 12 attempt record (credit per section; manual items need review first). */
 export function toAttempt(s: Session, base: Attempt): Attempt {
-  const pr = profileOf(s); const p = productOf(pr.productId); const qs = qsOf(s); const counts = sectionCounts(p);
+  const pr = profileOf(s); const p = productAt(pr.productId, pr.version); const qs = qsOf(s); const counts = sectionCounts(p);
   const credit = counts.map((_, i) => (pr.prior ? pr.prior.credit[i] : 0));
   let answeredN = pr.prior ? pr.prior.upTo : 0; let pendingManual = false;
   for (const q of qs) {

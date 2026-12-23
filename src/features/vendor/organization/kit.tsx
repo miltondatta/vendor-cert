@@ -151,11 +151,11 @@ export const SampleTag = ({ label = 'Sample data' }: { label?: string }) => <Bad
 
 /* ---------------- Academy Portal shell (screen 1) ---------------- */
 export const FUTURE: { id: string; label: string; icon: IconName; milestone: string }[] = [
-  { id: 'qb', label: 'Question Bank', icon: 'book', milestone: 'Milestone 8' },
-  { id: 'exams', label: 'Examination Management', icon: 'clipboard', milestone: 'Later milestone' },
-  { id: 'products', label: 'Products & Marketplace', icon: 'store', milestone: 'Later milestone' },
-  { id: 'sales', label: 'Sales & Analytics', icon: 'chart', milestone: 'Later milestone' },
-  { id: 'finance', label: 'Finance & Payouts', icon: 'wallet', milestone: 'Later milestone' },
+  { id: 'qb', label: 'Question Bank', icon: 'book', milestone: 'Not enabled' },
+  { id: 'exams', label: 'Examination Management', icon: 'clipboard', milestone: 'Not enabled' },
+  { id: 'products', label: 'Products & Marketplace', icon: 'store', milestone: 'Not enabled' },
+  { id: 'sales', label: 'Sales & Analytics', icon: 'chart', milestone: 'Not enabled' },
+  { id: 'finance', label: 'Finance & Payouts', icon: 'wallet', milestone: 'Not enabled' },
 ];
 const WORKSPACE: { id: Page; label: string; icon: IconName }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }, { id: 'org', label: 'Organization Profile', icon: 'building' }, { id: 'team', label: 'Team Management', icon: 'users' }, { id: 'roles', label: 'Roles & Permissions', icon: 'key' },
@@ -181,9 +181,9 @@ export function OrgSwitcherV({ compact }: { compact?: boolean }) {
       items={[
         ...list.map(({ m, o }) => ({ label: `${o.name} · ${m.status === 'Active' ? [...SYSTEM_ROLES, ...(c.custom[o.id] ?? [])].find((r) => r.id === m.roleId)?.name ?? 'Member' : m.status === 'Suspended' ? 'Membership suspended' : 'Membership pending approval'}`, icon: (o.id === c.orgId ? 'check' : 'building') as IconName, checked: o.id === c.orgId, disabled: m.status !== 'Active',
           onSelect: () => { c.setOrgId(o.id); c.go({ page: 'dashboard' }); c.toast({ tone: 'info', title: `Switched to ${o.name}`, body: 'Navigation, dashboard, team and permissions now reflect this organization.' }); } })),
-        ...pendingInv.map((i) => ({ label: `${c.orgs.find((o) => o.id === i.orgId)?.name ?? i.orgId} · invitation pending`, icon: 'mail' as IconName, onSelect: () => c.toast({ tone: 'info', title: 'Invitation waiting', body: 'Accepting opens the Milestone 3 invitation page and adds a membership to your existing VCS account.' }) })),
+        ...pendingInv.map((i) => ({ label: `${c.orgs.find((o) => o.id === i.orgId)?.name ?? i.orgId} · invitation pending`, icon: 'mail' as IconName, onSelect: () => c.toast({ tone: 'info', title: 'Invitation waiting', body: 'Accepting opens the invitation page and adds a membership to your existing VCS account.' }) })),
         { divider: true, label: '' },
-        { label: 'All workspaces (candidate, corporate…)', icon: 'grid', onSelect: () => c.toast({ tone: 'info', title: 'Workspace selection', body: 'Opens the Milestone 3 workspace list.' }) },
+        { label: 'All workspaces (candidate, corporate…)', icon: 'grid', onSelect: () => c.toast({ tone: 'info', title: 'Workspace selection', body: 'Opens your list of workspaces.' }) },
       ]}
       trigger={({ toggle, open }) => (
         <button onClick={toggle} aria-expanded={open} aria-haspopup="menu" aria-label={`Switch organization. Active: ${org.name}`} className={cx('flex w-full items-center gap-2 rounded-control text-start cursor-pointer hover:bg-surface-2', !compact && 'border border-line bg-surface p-2', focusRing)}>
@@ -222,7 +222,7 @@ function AcademySidebar({ active, onNav, className, ext }: { active: string; onN
             <li key={i.key}><button onClick={() => go(i.route)} aria-current={on ? 'page' : undefined} className={cx('relative flex h-11 w-full items-center gap-3 rounded-control px-3 text-[14px] font-medium cursor-pointer lg:h-9', focusRing, on ? 'bg-brand-50 text-brand-dark' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
               {on && <span className="absolute -start-3 top-1.5 bottom-1.5 w-1 rounded-e bg-brand" aria-hidden="true" />}<Icon name={i.icon} size={18} className="shrink-0" /><span className="flex-1 truncate text-start">{i.label}</span>
               {i.badge ? <span className="rounded-full bg-brand-dark px-1.5 text-[11px] font-semibold leading-[18px] text-white tabular">{i.badge}</span> : null}</button></li>); })}</ul></div>))}
-        {(ext?.future ?? [{ title: 'Coming in later milestones', items: FUTURE }]).map((g) => (<div key={g.title}>
+        {(ext?.future ?? [{ title: 'Other modules', items: FUTURE }]).map((g) => (<div key={g.title}>
           <p className="mb-1 mt-5 px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">{g.title}</p>
           <ul className="flex flex-col gap-0.5">{g.items.map((f) => (
             <li key={f.id}><span aria-disabled="true" title={`${f.label} — ${f.milestone}`} className="flex h-11 items-center gap-3 rounded-control px-3 text-[14px] font-medium text-ink-3/70 cursor-not-allowed lg:h-9"><Icon name={f.icon} size={18} /><span className="flex-1 truncate">{f.label}</span><span className="rounded-full border border-line px-1.5 text-[11px] leading-[16px]">Soon</span></span></li>))}</ul></div>))}
@@ -243,7 +243,7 @@ export function AcademyShell({ crumbs, children, notifs, blocked, ext }: { crumb
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => { setDrawer(false); scroller.current?.scrollTo({ top: 0 }); }, [c.route, c.orgId]);
   const nav = (p: Page) => c.go({ page: p });
-  const signOut = () => u ? u.signOut() : c.toast({ tone: 'info', title: 'Sign out', body: 'Prototype — returns to the Milestone 3 sign-in page in the product.' });
+  const signOut = () => u ? u.signOut() : c.toast({ tone: 'info', title: 'Sign out', body: 'Prototype — returns to the sign-in page in the product.' });
   const meName = `${c.account.first} ${c.account.last}`;
   return (
     <div className="flex min-h-0 w-full flex-1 overflow-hidden">
@@ -264,16 +264,16 @@ export function AcademyShell({ crumbs, children, notifs, blocked, ext }: { crumb
             <IconButton icon="menu" label="Open navigation" onClick={() => setDrawer(true)} className="lg:hidden" tooltip={false} />
             <div className="flex min-w-0 items-center gap-2 lg:hidden"><OrgMark o={org} size={28} /><span className="truncate text-[14px] font-semibold">{org.name}</span></div>
             <div className="hidden min-w-0 flex-1 lg:block"><Breadcrumb items={crumbs} /></div>
-            <SearchField value={q} onChange={setQ} placeholder="Search this workspace (coming later)" className="hidden w-72 shrink-0 2xl:block" />
+            <SearchField value={q} onChange={setQ} placeholder="Search (not in this prototype)" className="hidden w-72 shrink-0 2xl:block" />
             <div className="ms-auto flex items-center gap-1">
               <span className="me-1 hidden max-w-[260px] items-center gap-1.5 truncate rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[12px] font-medium text-ink-2 xl:inline-flex" title="Active organization"><Icon name="building" size={13} className="text-brand-dark" />{org.name}</span>
-              <IconButton icon="search" label="Search" className="2xl:hidden" onClick={() => c.toast({ tone: 'info', title: 'Workspace search', body: 'Placeholder — designed in a later milestone.' })} />
+              <IconButton icon="search" label="Search" className="2xl:hidden" onClick={() => c.toast({ tone: 'info', title: 'Workspace search', body: 'Workspace search isn’t part of this prototype. Use the search inside each section.' })} />
               <HelpMenu />
               <NotificationsButton key={c.orgId} initial={notifs} />
               <span className="mx-1 hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
               <Menu width="w-72"
                 header={<div className="flex items-center gap-3 px-2.5 py-2.5"><Avatar name={meName} size={36} /><div className="min-w-0"><p className="truncate text-[14px] font-semibold">{meName}</p><p className="truncate text-[12px] text-ink-3">{c.account.email}</p><p className="mt-1 flex flex-wrap gap-1"><Badge tone="brand">{myRole?.name ?? 'No role'}</Badge><Badge tone="neutral">{c.me.id}</Badge></p></div></div>}
-                items={unifyMenu([{ label: 'Account settings', icon: 'user', onSelect: () => c.go({ page: 'account' }) }, { label: 'Notification preferences', icon: 'bell', onSelect: () => c.go({ page: 'notify' }) }, { label: 'Switch workspace', icon: 'grid', onSelect: () => c.toast({ tone: 'info', title: 'Workspace selection', body: 'Opens the Milestone 3 workspace list.' }) }, { divider: true, label: '' }, { label: 'Log out', icon: 'logout', danger: true, onSelect: signOut }], u)}
+                items={unifyMenu([{ label: 'Account settings', icon: 'user', onSelect: () => c.go({ page: 'account' }) }, { label: 'Notification preferences', icon: 'bell', onSelect: () => c.go({ page: 'notify' }) }, { label: 'Switch workspace', icon: 'grid', onSelect: () => c.toast({ tone: 'info', title: 'Workspace selection', body: 'Opens your list of workspaces.' }) }, { divider: true, label: '' }, { label: 'Log out', icon: 'logout', danger: true, onSelect: signOut }], u)}
                 trigger={({ toggle, open }) => (
                   <button onClick={toggle} aria-expanded={open} aria-haspopup="menu" aria-label={`Account menu for ${meName}`} className={cx('flex items-center gap-2 rounded-control p-1 hover:bg-surface-2 cursor-pointer', focusRing)}>
                     <Avatar name={meName} size={30} /><span className="hidden flex-col items-start leading-tight 2xl:flex"><span className="text-[13px] font-semibold">{meName}</span><span className="text-[11px] text-ink-3">{myRole?.name ?? '—'}</span></span><Icon name="chevron-down" size={14} className="hidden text-ink-3 sm:block" />
