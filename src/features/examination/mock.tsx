@@ -24,10 +24,10 @@ export function MockIdentityPanel({ productId, v, stage, className }: { productI
   const m = mockOf(productId, v); const c = m?.certification; if (!m || !c) return null;
   const p = productOf(productId);
   const rows: [string, string][] = [
-    ['Certification blueprint', `${c.provider} · ${c.name} (${c.code}) · blueprint ${c.versionLabel}`],
+    ['Examination template', `${c.provider} · ${c.name} (${c.code}) · template ${c.versionLabel}`],
     ['Academy-created mock exam', `${academyOf(p.academyId).name} · ${m.examId} v${m.version} · ${mockFormatLabel(c.format as 'full')}`],
     ['Passing threshold', `${m.academyPass}% — set by the Academy. Official passing score: ${c.officialPass}.`],
-    ...(stage === 'result' ? [['Your mock performance', 'Practice score on this Academy’s questions. It is not an official certification result and doesn’t predict one.'], ['Domain-level performance', 'Shown per blueprint domain in Domain results, weighted by the blueprint domain weights.']] as [string, string][] : []),
+    ...(stage === 'result' ? [['Your mock performance', 'Practice score on this Academy’s questions. It is not an official certification result and doesn’t predict one.'], ['Domain-level performance', 'Shown per certification domain in Domain results, weighted by the template’s domain weights.']] as [string, string][] : []),
   ];
   return (
     <section aria-label="Mock examination identity" className={cx('rounded-card border border-info/30 bg-info-50/40 p-4', className)}>

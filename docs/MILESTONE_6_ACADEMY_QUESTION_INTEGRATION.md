@@ -1,6 +1,6 @@
 # Academy initiative · Milestone 6: Academy Question Integration
 
-Status: complete (2026-12-23), awaiting user review, uncommitted.
+Status: complete (2026-12-23), committed as `fafa2bb`.
 
 ## 1. Approach
 

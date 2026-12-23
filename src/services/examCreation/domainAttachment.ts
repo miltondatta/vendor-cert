@@ -356,3 +356,19 @@ export function bankSources(c: Config, qs: Question[]): string[] {
   const fromPools = includedDomains(c).filter((d) => plan.methods[d.id] === 'random').flatMap((d) => plan.pools[d.id]?.banks ?? []);
   return [...new Set([...fromItems, ...fromPools])];
 }
+
+/* ---------------- Custom Certification: one randomized pool for the whole examination ---------------- */
+/** Questions a Custom randomized examination draws from: the versions recorded at publishing, otherwise (an examination
+    published before they were recorded) the Academy's current eligible questions. */
+export function customPoolForDelivery(c: Config, qs: Question[], orgId: string): Question[] {
+  const own = qs.filter((q) => q.orgId === orgId);
+  if (!c.publishedPool) return poolCandidates(c, own);
+  const byId = new Map(own.map((q) => [q.id, q]));
+  return c.publishedPool.flatMap((m) => { const q = byId.get(m.qid); return q && verOf(q, m.v) ? [asPinned(q, m.v)] : []; });
+}
+/** Records the pool of a Custom randomized examination when it is published. Other examinations keep no recorded pool. */
+export function recordPublishedPool(c: Config, qs: Question[], orgId: string): Config {
+  if (!isBlueprintExam(c) && c.basic.type === 'random') return { ...c, publishedPool: toMembers(poolCandidates(c, qs.filter((q) => q.orgId === orgId))) };
+  if (!c.publishedPool) return c;
+  const { publishedPool: _old, ...rest } = c; return rest;
+}

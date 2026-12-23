@@ -4,8 +4,24 @@ Resume point for the frontend restructuring. Update at the end of every work ses
 
 ## Current milestone
 
-**Academy initiative · Milestone 6: Academy Question Integration.**
+**Academy initiative · Milestone 7: Custom Certification Verification and Regression Testing.**
 Complete (2026-12-23), awaiting user review, uncommitted.
+- Tested: Custom creation, configuration, selection, pools, validation, lifecycle, candidate attempt and result, data saved
+  by the original version, Standard Certification, two Academies. The original version was built and compared side by side.
+- Fixed: published randomized pools followed later question edits; delivery didn't check question ownership; a published
+  examination disappeared for candidates when a new version was started; ignored domain weights and section times weren't
+  named; a false threshold warning on new examinations; leftover "blueprint" wording on Standard mock screens.
+- Created: `validateCustomCertification.ts` (9 tests).
+- Modified: `domainAttachment.ts`, `examRuntime.ts`, `bridge.ts`, `kit.tsx`, `availability.tsx`, `mock.tsx`, `results.tsx`,
+  examination types (one optional field), `validateWorkflows.ts`.
+- Results: type-check 0 errors · build OK · `validate:data` 40/40 · `validate:workflows` 78/78 · all browser scenarios passed ·
+  105 screens unchanged.
+- Known issues: randomized examinations published earlier have no recorded pool; engine limits are shown as warnings; see the doc.
+- Doc: `docs/MILESTONE_7_CUSTOM_CERTIFICATION_REGRESSION.md`
+- **Next: Final integration and prototype readiness (Milestone 8). Not started; waiting for the user's authorization.**
+
+**Academy initiative · Milestone 6: Academy Question Integration.**
+Complete (2026-12-23), committed as `fafa2bb`.
 - Functionality: question bank view, template formats in the eligibility rules, a reason for every refusal, more filters,
   moving questions between domains, recorded versions for randomized pools, official and Academy numbers shown separately,
   and a question summary. Question Management and the candidate engine are reused.
@@ -19,7 +35,7 @@ Complete (2026-12-23), awaiting user review, uncommitted.
 - Known issues: earlier drafts with formats the template doesn't accept now show blocking errors; examinations published
   before this milestone have no recorded pool versions.
 - Doc: `docs/MILESTONE_6_ACADEMY_QUESTION_INTEGRATION.md`
-- **Next: Custom Certification verification (Milestone 7). Not started; waiting for the user's authorization.**
+- Followed by Milestone 7.
 
 **Academy initiative · Milestone 5: Academy Standard Certification Creation.**
 Complete (2026-12-23), committed as `bce8fb8`.

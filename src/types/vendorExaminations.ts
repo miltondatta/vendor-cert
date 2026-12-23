@@ -105,7 +105,9 @@ export type CertificationMeta = {
   /** Question attachment plan per blueprint domain (Milestone 3). Absent until the Academy configures it. */
   domainPlan?: DomainPlan;
 };
-export type Config = { basic: Basic; multi: boolean; sections: Section[]; rules: Rules; items: Item[]; pool: Pool; evaluation: Evaluation; scoring: Scoring; availability: Availability; attempts: Attempts; access: Access; eligibility: Eligibility; previewed: boolean; certification?: CertificationMeta };
+export type Config = { basic: Basic; multi: boolean; sections: Section[]; rules: Rules; items: Item[]; pool: Pool; evaluation: Evaluation; scoring: Scoring; availability: Availability; attempts: Attempts; access: Access; eligibility: Eligibility; previewed: boolean; certification?: CertificationMeta;
+  /** Custom randomized examinations: the question versions of the pool, recorded when the version is published. Absent on drafts and on examinations published earlier. */
+  publishedPool?: PoolPin['members'] };
 export type EVersion = { v: number; status: EVStatus; authorId: string; reviewerId?: string; created: string; approved?: string; published?: string; summary: string; cfg: Config };
 export type EReviewKind = 'Submitted' | 'Assigned' | 'Review started' | 'Changes requested' | 'Resubmitted' | 'Approved' | 'Rejected' | 'Published' | 'Note' | 'New version';
 export type EReview = { id: string; at: string; kind: EReviewKind; by: string; v: number; note?: string };

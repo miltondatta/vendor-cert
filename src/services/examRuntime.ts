@@ -8,8 +8,8 @@ import type { Item as RItem, Policy, Profile } from '@/types/examProfiles';
 import type { Config, Exam, EVersion, Item as CItem } from '@/types/vendorExaminations';
 import type { Difficulty, Question, QType } from '@/types/vendorQuestions';
 import { liveVersion } from '@/data/domain/vendorQuestions';
-import { domainLabel, domainPoolCandidates, includedDomains, isBlueprintExam, itemDomain, planOf } from '@/services/examCreation/domainAttachment';
-import { poolCandidates, verOf } from '@/services/examCreation/questionEligibility';
+import { customPoolForDelivery, domainLabel, domainPoolCandidates, includedDomains, isBlueprintExam, itemDomain, planOf } from '@/services/examCreation/domainAttachment';
+import { verOf } from '@/services/examCreation/questionEligibility';
 
 /* ---------------- deterministic randomness ---------------- */
 const hash = (s: string) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -34,7 +34,13 @@ export function runtimeIssues(c: Config): RuntimeIssue[] {
   if (!c.rules.timer) add('untimed', 'Untimed examination', 'unsupported', 'The candidate engine always runs a countdown timer.', `The configured duration (${c.rules.duration} min) is enforced. Use a long duration for relaxed practice.`);
   if (c.scoring.negative) add('negative', 'Negative marking', 'unsupported', 'The candidate engine doesn’t deduct marks for wrong answers.', 'Wrong answers score zero. Turn off negative marking so candidates aren’t told otherwise.');
   if (!['percent', 'passfail', 'domain', 'weighted'].includes(c.evaluation.method)) add('method', 'Evaluation method', 'unsupported', `The engine reports a weighted percentage and a pass mark; “${c.evaluation.method}” evaluation isn’t computed for candidates.`, 'Use percentage, pass/fail, weighted or domain-based evaluation.');
-  if (c.evaluation.domains.some((d) => d.threshold > 0) || Object.values(c.evaluation.sectionPass).some((x) => x > 0) || c.evaluation.domainReq > 0) add('thresholds', 'Per-domain or per-section pass thresholds', 'unsupported', 'Only the overall pass mark decides the result; domain and section thresholds aren’t enforced.', 'Domain results are still shown with Strong / Moderate / Needs improvement bands.');
+  // every configuration carries default thresholds; only the chosen method's own thresholds matter
+  const ev = c.evaluation;
+  if ((ev.method === 'domain' && ev.domains.some((d) => d.threshold > 0)) || (ev.method === 'passfail' && Object.values(ev.sectionPass).some((x) => x > 0)) || (ev.method === 'readiness' && ev.domainReq > 0)) add('thresholds', 'Per-domain or per-section pass thresholds', 'unsupported', 'Only the overall pass mark decides the result; domain and section thresholds aren’t enforced.', 'Domain results are still shown with Strong / Moderate / Needs improvement bands.');
+  if (!isBlueprintExam(c)) {
+    if (c.evaluation.method === 'domain' || (c.evaluation.method === 'weighted' && c.evaluation.weightBasis === 'domain')) add('domain-weights', 'Knowledge-domain weights', 'unsupported', 'Candidates’ results are calculated per section; the weights of your evaluation domains aren’t used.', 'Use one section per knowledge domain and weight the sections.');
+    if (c.basic.type !== 'random' && c.sections.length > 1 && c.sections.some((s) => s.duration)) add('section-time', 'Section time limits', 'unsupported', 'Only the total examination time is enforced; section durations aren’t.', `Candidates can divide the total time (${c.rules.duration} min) between sections themselves.`);
+  }
   const marks = new Set(c.items.map((i) => i.marks));
   if (marks.size > 1) add('marks', 'Different marks per question', 'adapted', 'The engine gives every question the same weight inside its section or domain.', 'Use section or domain weights to weight content areas.');
   const pools = isBlueprintExam(c) ? Object.entries(planOf(c).pools).filter(([d]) => planOf(c).methods[d] === 'random').map(([, p]) => p) : c.basic.type === 'random' ? [c.pool] : [];
@@ -123,7 +129,7 @@ export function buildRuntimeExam(c: Config, qs: Question[], orgId: string, seed:
       return { name: domainLabel(d), weight: ew ?? ow, domainId: d.id, note: `Certification domain ${d.code}${ow != null ? ` · official weight ${ow}%` : ''}.`, picks: [...manual, ...drawn] };
     });
   } else if (c.basic.type === 'random') {
-    const drawn = drawPool(poolCandidates(c, qs), c.pool, rng(c.pool.method === 'fixed-form' ? 'form' : seed));
+    const drawn = drawPool(customPoolForDelivery(c, qs, orgId), c.pool, rng(c.pool.method === 'fixed-form' ? 'form' : seed));
     groups = [{ name: c.sections[0]?.name || 'Questions', weight: null, note: c.sections[0]?.instructions || 'Randomly drawn questions.', picks: drawn.map((q) => ({ q, v: liveVersion(q)!.v })) }];
   } else {
     const secs = c.sections.length ? c.sections : [{ id: 's1', name: 'Questions', instructions: '' } as Config['sections'][number]];

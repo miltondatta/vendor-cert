@@ -169,7 +169,8 @@ export function syncPublishedExams() {
   const exams = (demo.get('ven:exams') as Exam[] | undefined) ?? EXAMS0;
   const qs = readKeep<Question[]>('ven:questions', () => QUESTIONS0);
   for (const ex of exams) {
-    if (ex.status !== 'Published' && ex.status !== 'Scheduled') continue;
+    // the live version stays available while a newer version is drafted or reviewed
+    if (ex.status === 'Archived') continue;
     const live = elive(ex); if (!live) continue;
     const c = live.cfg; const mode = c.eligibility.mode;
     if (mode !== 'all' && mode !== 'invite') continue;
@@ -183,12 +184,12 @@ export function syncPublishedExams() {
       type: c.basic.type === 'practice' ? 'Question set' : 'Mock examination',
       questions: rt.items.length, duration: rt.duration, languages: [c.basic.lang || 'English'], price: 0, currency: 'USD',
       difficulty: c.basic.difficulty === 'Easy' ? 'Beginner' : c.basic.difficulty === 'Hard' ? 'Advanced' : 'Intermediate',
-      availability: ex.status === 'Scheduled' ? 'Coming soon' : 'Available', added: live.published ?? DAY, popularity: 1,
+      availability: live.status === 'Scheduled' ? 'Coming soon' : 'Available', added: live.published ?? DAY, popularity: 1,
       sections: rt.sections.map((s) => ({ name: s.name, weight: s.weight, count: s.count })), questionTypes: rt.questionTypes.length ? rt.questionTypes : ['Multiple choice'],
       attempts: c.attempts.unlimited ? 99 : Math.max(1, c.attempts.max), accessDays: 365, passMark: c.evaluation.passPct,
       includes: [
         `${rt.items.length} questions · ${rt.sections.length} ${mock ? 'certification domain' : 'section'}${rt.sections.length === 1 ? '' : 's'}`,
-        ...(mock ? [`Independent mock based on the ${mock.provider} ${mock.code} blueprint ${mock.versionLabel.split(' · ')[0]} — not an official exam`, `Pass mark ${c.evaluation.passPct}% set by the Academy, not the official passing score`] : []),
+        ...(mock ? [`Independent mock based on the ${mock.provider} ${mock.code} examination template ${mock.versionLabel.split(' · ')[0]} — not an official exam`, `Pass mark ${c.evaluation.passPct}% set by the Academy, not the official passing score`] : []),
         mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published from the Academy Portal in this prototype session',
       ],
       couponEligible: false, examId: ex.id,

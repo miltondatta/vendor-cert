@@ -21,6 +21,7 @@ import type { CheckResult } from './validateDemoData';
 import { runTemplateAdminAcceptance } from './validateTemplateAdmin';
 import { runStandardCreationAcceptance } from './validateStandardCreation';
 import { runQuestionIntegrationAcceptance } from './validateQuestionIntegration';
+import { runCustomCertificationAcceptance } from './validateCustomCertification';
 import { runTemplateAcceptance } from './validateTemplates';
 import { runRuntimeAcceptance } from './validateRuntime';
 import { newConfig, certificationOf } from '@/data/domain/vendorExaminations';
@@ -341,6 +342,7 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
   await runTemplateAdminAcceptance(attempt, fail);
   await runStandardCreationAcceptance(attempt, fail);
   await runQuestionIntegrationAcceptance(attempt, fail);
+  await runCustomCertificationAcceptance(attempt, fail);
 
   demo.clear();
   return out;

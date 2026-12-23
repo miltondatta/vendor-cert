@@ -139,7 +139,7 @@ function RuntimePanel({ c }: { c: Config }) {
   const runs = [
     `Duration ${c.rules.duration} min with a countdown timer${c.rules.autoSubmit ? ' and automatic submission' : ''}`,
     `${c.rules.navigation === 'free' ? 'Free' : c.rules.navigation === 'linear' ? 'Sequential' : 'Section-locked'} navigation${c.rules.markReview && c.rules.navigation !== 'linear' ? ', flag for review' : ''}`,
-    isBlueprintExam(c) ? 'Each blueprint domain runs as a section; domain results use the domain weights' : `${c.sections.length || 1} section${c.sections.length === 1 ? '' : 's'}; results per section`,
+    isBlueprintExam(c) ? 'Each template domain runs as a section; domain results use the domain weights' : `${c.sections.length || 1} section${c.sections.length === 1 ? '' : 's'}; results per section`,
     c.basic.type === 'random' || (isBlueprintExam(c) && Object.values(c.certification?.domainPlan?.methods ?? {}).includes('random')) ? 'Random draws keep the difficulty split, fixed per candidate access' : 'Questions at their pinned approved versions',
     [c.rules.randQ && 'Question order randomized', c.rules.randOpts && 'answer options shuffled', `overall pass mark ${c.evaluation.passPct}%`].filter(Boolean).join(', ').replace(/^./, (x) => x.toUpperCase()),
   ];

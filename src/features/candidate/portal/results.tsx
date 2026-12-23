@@ -145,7 +145,7 @@ export function ResultDetails({ id }: { id?: string }) {
           <div className="mt-5 grid grid-cols-3 gap-3 text-center">{[['Correct', s.correct, 'text-success-700'], ['Incorrect', s.incorrect, 'text-error-700'], ['Unanswered', s.unanswered, 'text-ink-2']].map(([l, v, c]) => <div key={l as string} className="rounded-control border border-line p-3"><p className={cx('text-[22px] font-semibold tabular', c as string)}>{v}</p><p className="text-[12px] text-ink-3">{l} of {p.questions}</p></div>)}</div>
         </Panel>
         <div className="space-y-4">
-          <Panel title="How this was scored"><p className="text-[13px] text-ink-2">{mock ? 'Each blueprint domain’s percentage correct is multiplied by its domain weight and added up. Every question counts equally within its domain. Unanswered questions score zero.' : 'Each section’s percentage correct is multiplied by its published weight and added up. Unanswered questions score zero.'}</p></Panel>
+          <Panel title="How this was scored"><p className="text-[13px] text-ink-2">{mock ? 'Each certification domain’s percentage correct is multiplied by its domain weight and added up. Every question counts equally within its domain. Unanswered questions score zero.' : 'Each section’s percentage correct is multiplied by its published weight and added up. Unanswered questions score zero.'}</p></Panel>
           {!isQs && <ReadinessDisclaimer />}
         </div>
       </div>}

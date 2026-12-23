@@ -11,7 +11,7 @@ import { officialDeviations } from '@/services/examCreation/createExamFromBluepr
 import { keepTemplateSnapshot } from '@/services/examCreation/standardCreation';
 import { CreationBadge } from '@/features/vendor/examinations/certMeta';
 import { runtimeIssues } from '@/services/examRuntime';
-import { blueprintTotals, domainIssues, domainOfSection, isBlueprintExam, methodOf, pinPools } from '@/services/examCreation/domainAttachment';
+import { blueprintTotals, domainIssues, domainOfSection, isBlueprintExam, methodOf, pinPools, recordPublishedPool } from '@/services/examCreation/domainAttachment';
 import { TAX_SUBJ, eligible, poolByDiff, poolCandidates, subjectHit, verOf, versionOk, vtext } from '@/services/examCreation/questionEligibility';
 export { TAX_SUBJ, eligible, poolByDiff, poolCandidates, subjectHit, verOf, versionOk, vtext };
 import { NOW, READINESS_DISCLAIMER, TODAY, ecur, elive, examType, isStandard, pname, type Config, type EAct, type EReview, type EStatus, type EVStatus, type Exam } from '@/data/domain/vendorExaminations';
@@ -38,7 +38,8 @@ export function useEm() {
   const LEAVES_DRAFT: EStatus[] = ['In Review', 'Approved', 'Scheduled', 'Published'];
   const setStatus = (id: string, status: EStatus, ev?: Omit<EReview, 'id' | 'at' | 'by' | 'v'> & { by?: string }, extra: Partial<Exam['versions'][number]> = {}) => e.setExams((xs) => xs.map((x) => { if (!mine(x, id)) return x; const c = ecur(x);
     const supersede = status === 'Published' || status === 'Scheduled';
-    return { ...x, status, updated: TODAY, versions: x.versions.map((v) => (v.v === c.v ? { ...v, status, ...extra, ...(LEAVES_DRAFT.includes(status) && { cfg: pinPools(v.cfg, qm.questions, o.org.id) }) } : supersede && (v.status === 'Published' || v.status === 'Scheduled') ? { ...v, status: 'Superseded' as EVStatus } : v)),
+    const publishes = (was: EVStatus) => supersede && was !== 'Published' && was !== 'Scheduled';
+    return { ...x, status, updated: TODAY, versions: x.versions.map((v) => (v.v === c.v ? { ...v, status, ...extra, ...(LEAVES_DRAFT.includes(status) && { cfg: publishes(v.status) ? recordPublishedPool(pinPools(v.cfg, qm.questions, o.org.id), qm.questions, o.org.id) : pinPools(v.cfg, qm.questions, o.org.id) }) } : supersede && (v.status === 'Published' || v.status === 'Scheduled') ? { ...v, status: 'Superseded' as EVStatus } : v)),
       review: ev ? [{ id: `ER-${Date.now() % 100000}${Math.floor(Math.random() * 90 + 10)}`, at: NOW, by: ev.by ?? meId, v: c.v, kind: ev.kind, note: ev.note }, ...x.review] : x.review }; }));
   return { ...o, ...qm, ...e, exams, can, meId, reviewBlock, editBlock, update, setStatus, examById: (id?: string) => e.exams.find((x) => mine(x, id)), allExams: e.exams };
 }
