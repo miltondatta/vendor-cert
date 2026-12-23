@@ -2,11 +2,12 @@
    Platform Admin owns the catalogue (Milestone 1). Its review state lives in the shared demo store under the admin
    workspace keys; Academies only read it. Only Published versions can be selected for an examination. */
 import { BLUEPRINTS0, CERTIFICATIONS0, EVIDENCE0, PROVIDERS } from '@/data/domain/certifications';
+import { publishedVersionOf } from '@/services/blueprints/validation';
 import { readKeep } from '@/services/workflows/keepRepository';
 import type { BlueprintStatus, BlueprintVersion, Certification, CertificationBlueprint, CertificationProvider, SourceEvidence } from '@/types/certifications';
 
 /** Store keys written by Platform Admin → Certification Blueprints (useKeep in the `adm` namespace). */
-export const BP_STORE = { certifications: 'adm:bp:certifications', blueprints: 'adm:bp:blueprints', evidence: 'adm:bp:evidence' } as const;
+export const BP_STORE = { providers: 'adm:bp:providers', certifications: 'adm:bp:certifications', blueprints: 'adm:bp:blueprints', evidence: 'adm:bp:evidence' } as const;
 
 export type CatalogueEntry = {
   certification: Certification;
@@ -26,20 +27,17 @@ const ORDER: BlueprintStatus[] = ['Draft', 'AI Research Completed', 'Needs Revie
 
 export function readBlueprintStore() {
   return {
+    providers: readKeep<CertificationProvider[]>(BP_STORE.providers, () => PROVIDERS),
     certifications: readKeep<Certification[]>(BP_STORE.certifications, () => CERTIFICATIONS0),
     blueprints: readKeep<CertificationBlueprint[]>(BP_STORE.blueprints, () => BLUEPRINTS0),
     evidence: readKeep<SourceEvidence[]>(BP_STORE.evidence, () => EVIDENCE0),
   };
 }
 
-/** The published version of a blueprint: it must be the blueprint's `publishedVersionId` and have status Published. */
-export function publishedVersionOf(bp: CertificationBlueprint | null | undefined): BlueprintVersion | null {
-  const v = bp?.versions.find((x) => x.id === bp.publishedVersionId);
-  return v && v.status === 'Published' ? v : null;
-}
+export { publishedVersionOf };
 
 export function readBlueprintCatalogue(): { entries: CatalogueEntry[]; evidence: SourceEvidence[]; blueprints: CertificationBlueprint[] } {
-  const { certifications, blueprints, evidence } = readBlueprintStore();
+  const { providers, certifications, blueprints, evidence } = readBlueprintStore();
   const entries = certifications.filter((c) => c.status !== 'Retired').map((certification): CatalogueEntry => {
     const blueprint = blueprints.find((b) => b.id === certification.blueprintId || b.certificationId === certification.id) ?? null;
     const activeVersions = (blueprint?.versions ?? []).filter((v) => v.status !== 'Superseded' && v.status !== 'Rejected').reverse();
@@ -47,9 +45,10 @@ export function readBlueprintCatalogue(): { entries: CatalogueEntry[]; evidence:
     const best = activeVersions.reduce<BlueprintStatus | null>((a, v) => (a === null || ORDER.indexOf(v.status) > ORDER.indexOf(a) ? v.status : a), null);
     const blueprintStatus = published ? 'Published' : best ?? 'No blueprint';
     const reason = published ? null
+      : blueprint?.archivedAt ? 'The examination template is archived.'
       : !blueprint ? 'No blueprint has been researched for this certification yet.'
       : `No version is published yet (${blueprintStatus}). Platform Admin must verify and publish a version before Academies can use it.`;
-    return { certification, provider: PROVIDERS.find((p) => p.id === certification.providerId), blueprint, activeVersions, published, blueprintStatus, reason };
+    return { certification, provider: providers.find((p) => p.id === certification.providerId), blueprint, activeVersions, published, blueprintStatus, reason };
   });
   return { entries, evidence, blueprints };
 }

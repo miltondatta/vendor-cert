@@ -9,8 +9,9 @@ import { demo } from '@/services/demoStore';
 import type {
   BlueprintChange, BlueprintField, BlueprintStatus, BlueprintVersion, CertificationBlueprint, ChangeKind, FieldState, VerificationDecision,
 } from '@/types/certifications';
-import { NUMERIC_PATHS, displayField, fieldRefs, getField, setField } from './model';
-import { publishBlockers, verifyBlockers } from './validation';
+import { isLocked } from './immutability';
+import { NUMERIC_PATHS, completeDraft, displayField, fieldRefs, getField, setField } from './model';
+import { publishBlockers, sourceReferencesOf, verifyBlockers } from './validation';
 import type { SourceEvidence } from '@/types/certifications';
 
 /* ---------------- ids ---------------- */
@@ -33,8 +34,10 @@ const show = (f?: BlueprintField<unknown>) => (f ? [displayField(f).text, displa
 
 /* ---------------- field-level actions ---------------- */
 export class WorkflowError extends Error {}
+const assertEditable = (v: BlueprintVersion) => { if (isLocked(v)) throw new WorkflowError(`${v.label} is ${v.status.toLowerCase()} and cannot be changed. Create a new version instead.`); };
 
 export function verifyField(v: BlueprintVersion, path: string, who: Who, note?: string): BlueprintVersion {
+  assertEditable(v);
   const f = getField(v, path);
   if (!f) throw new WorkflowError(`Unknown field ${path}`);
   if (f.origin === 'derived') throw new WorkflowError('Platform-derived values are recalculated, not verified.');
@@ -46,6 +49,7 @@ export function verifyField(v: BlueprintVersion, path: string, who: Who, note?: 
 }
 
 export function rejectField(v: BlueprintVersion, path: string, who: Who, reason: string): BlueprintVersion {
+  assertEditable(v);
   const f = getField(v, path);
   if (!f) throw new WorkflowError(`Unknown field ${path}`);
   const next = setField(v, path, (o) => ({ ...o, verification: 'rejected', verifiedBy: who.actor, verifiedAt: who.at }));
@@ -56,6 +60,7 @@ export type Correction = { state: FieldState; value: unknown; evidenceIds: strin
 
 /** Admin correction: records a final state and value. Counts as a human decision on the field. */
 export function correctField(v: BlueprintVersion, path: string, c: Correction, who: Who): BlueprintVersion {
+  assertEditable(v);
   const f = getField(v, path);
   if (!f) throw new WorkflowError(`Unknown field ${path}`);
   if (c.state === 'known' && (c.value === null || c.value === '' || (Array.isArray(c.value) && !c.value.length))) throw new WorkflowError('A known value cannot be empty.');
@@ -73,6 +78,7 @@ export function correctField(v: BlueprintVersion, path: string, c: Correction, w
 }
 
 export function resolveConflict(v: BlueprintVersion, path: string, candidate: number, who: Who, note: string): BlueprintVersion {
+  assertEditable(v);
   const f = getField(v, path);
   const cand = f?.conflict?.candidates[candidate];
   if (!f || !cand) throw new WorkflowError('Conflict candidate not found.');
@@ -85,6 +91,7 @@ export function resolveConflict(v: BlueprintVersion, path: string, candidate: nu
 }
 
 export function attachEvidence(v: BlueprintVersion, path: string, evidenceId: string, who: Who): BlueprintVersion {
+  assertEditable(v);
   const f = getField(v, path);
   if (!f) throw new WorkflowError(`Unknown field ${path}`);
   if (f.evidenceIds.includes(evidenceId)) return v;
@@ -138,10 +145,13 @@ export function transition(v: BlueprintVersion, to: BlueprintStatus, who: Who, e
     reviewer: to === 'Verified' ? who.actor : v.verification.reviewer,
     verifiedAt: to === 'Verified' ? who.at : v.verification.verifiedAt,
     publishedAt: to === 'Published' ? who.at : v.verification.publishedAt,
+    ...(to === 'Published' ? { publishedBy: who.actor } : {}),
     rejectedReason: to === 'Rejected' ? note ?? null : to === 'Draft' ? null : v.verification.rejectedReason,
     decisions: action ? [{ id: nextId('DEC'), at: who.at, by: who.actor, action, note }, ...v.verification.decisions] : v.verification.decisions,
   };
-  return log({ ...v, status: to, verification }, who, 'status-changed', { from: v.status, to, note });
+  // Publishing freezes the cited evidence with the version, so later edits to the evidence records can't change it.
+  const frozen = to === 'Published' ? { sourceReferences: structuredClone(sourceReferencesOf(v, evidence)) } : {};
+  return log({ ...v, ...frozen, status: to, verification }, who, 'status-changed', { from: v.status, to, note });
 }
 
 /** Publishes a verified version; the previously published version of the same blueprint becomes Superseded. */
@@ -150,13 +160,13 @@ export function publish(bp: CertificationBlueprint, versionId: string, who: Who,
   if (!target) throw new WorkflowError('Version not found.');
   const published = transition(target, 'Published', who, evidence);
   return {
-    ...bp, publishedVersionId: versionId,
+    ...bp, publishedVersionId: versionId, updatedAt: who.at, updatedBy: who.actor,
     versions: bp.versions.map((x) => (x.id === versionId ? published : x.status === 'Published' ? transition(x, 'Superseded', who, evidence, `Superseded by ${target.label}`) : x)),
   };
 }
 
 /** Starts a new Draft version from an existing one. Values and evidence are kept; every human verification is reset. */
-export function createVersion(bp: CertificationBlueprint, fromId: string, label: string, versionNumber: string, who: Who): { bp: CertificationBlueprint; version: BlueprintVersion } {
+export function createVersion(bp: CertificationBlueprint, fromId: string, label: string, versionNumber: string, who: Who, changeSummary?: string): { bp: CertificationBlueprint; version: BlueprintVersion } {
   const from = bp.versions.find((x) => x.id === fromId);
   if (!from) throw new WorkflowError('Version not found.');
   const id = nextId(`BPV-${bp.id.replace(/^BP-/, '')}`);
@@ -164,26 +174,36 @@ export function createVersion(bp: CertificationBlueprint, fromId: string, label:
     ...f, verification: f.origin === 'derived' ? f.verification : f.evidenceIds.length ? 'source-matched' : 'unverified', verifiedBy: undefined, verifiedAt: undefined,
   });
   const mapGroup = <O extends object>(o: O): O => Object.fromEntries(Object.entries(o).map(([k, f]) => [k, reset(f as BlueprintField<unknown>)])) as O;
-  const version: BlueprintVersion = {
-    ...from, id, label, versionNumber, status: 'Draft', supersedesVersionId: from.id, discoveryJobId: null, createdAt: who.at, updatedAt: who.at,
+  const version: BlueprintVersion = completeDraft({
+    ...structuredClone(from), sourceReferences: undefined, changeSummary, id, label, versionNumber, status: 'Draft', supersedesVersionId: from.id, discoveryJobId: null, createdAt: who.at, updatedAt: who.at,
     identity: mapGroup(from.identity), parameters: mapGroup(from.parameters), rules: mapGroup(from.rules),
-    domains: from.domains.map((d) => ({ ...d, id: `${d.id}-${id}`, weight: reset(d.weight), description: reset(d.description) })),
+    domains: from.domains.map((d) => ({ ...d, id: `${d.id}-${id}`, weight: reset(d.weight), description: reset(d.description), ...(d.weightRange && { weightRange: reset(d.weightRange) }), ...(d.questionAllocation && { questionAllocation: reset(d.questionAllocation) }) })),
+    ...(from.sections && { sections: from.sections.map((s) => ({ ...s, durationMinutes: reset(s.durationMinutes), domainIds: s.domainIds.map((d) => `${d}-${id}`) })) }),
     verification: { reviewer: null, verifiedAt: null, publishedAt: null, rejectedReason: null, decisions: [] },
     history: [{ id: nextId('CH-ADM'), at: who.at, actor: who.actor, kind: 'version-created', from: from.label, to: label, note: 'Values and evidence copied; all human verifications reset.' }],
-  };
-  return { bp: { ...bp, versions: [version, ...bp.versions] }, version };
+  });
+  return { bp: { ...bp, updatedAt: who.at, updatedBy: who.actor, versions: [version, ...bp.versions] }, version };
 }
+
+/* ---------------- template records ---------------- */
+/** A new template for a certification, without versions. */
+export const newTemplate = (id: string, certificationId: string, title: string, who: Who): CertificationBlueprint => ({
+  id, certificationId, templateCode: id.replace(/^BP-/, 'TPL-'), title, description: '', createdAt: who.at, updatedAt: who.at, createdBy: who.actor, updatedBy: who.actor, publishedVersionId: null, versions: [],
+});
+/** Archived templates keep every version but can't be used for new examinations. Existing examinations are unaffected. */
+export const archiveTemplate = (bp: CertificationBlueprint, who: Who): CertificationBlueprint => ({ ...bp, archivedAt: who.at, updatedAt: who.at, updatedBy: who.actor });
+export const restoreTemplate = (bp: CertificationBlueprint, who: Who): CertificationBlueprint => ({ ...bp, archivedAt: null, updatedAt: who.at, updatedBy: who.actor });
 
 /* ---------------- comparison ---------------- */
 export type CompareRow = { area: 'Identity' | 'Parameters' | 'Rules' | 'Domains'; label: string; a: string; b: string; changed: boolean };
 
 export function compareVersions(a: BlueprintVersion, b: BlueprintVersion): CompareRow[] {
   const text = (f?: BlueprintField<unknown>) => (f ? show(f) : '—');
-  const ra = fieldRefs(a).filter((r) => r.group !== 'domains');
-  const rows: CompareRow[] = ra.map((r) => {
-    const fb = getField(b, r.path);
-    const area = r.group === 'identity' ? 'Identity' : r.group === 'parameters' ? 'Parameters' : 'Rules';
-    return { area, label: r.label, a: text(r.field), b: text(fb), changed: text(r.field) !== text(fb) };
+  const ra = fieldRefs(a), rb = fieldRefs(b).filter((r) => !ra.some((x) => x.path === r.path));
+  const rows: CompareRow[] = [...ra, ...rb].filter((r) => r.group !== 'domains').map((r) => {
+    const fa = getField(a, r.path), fb = getField(b, r.path);
+    const area = r.group === 'identity' ? 'Identity' : r.group === 'rules' ? 'Rules' : 'Parameters';
+    return { area, label: r.label, a: text(fa), b: text(fb), changed: text(fa) !== text(fb) };
   });
   const codes = [...new Set([...a.domains.map((d) => d.code), ...b.domains.map((d) => d.code)])];
   for (const code of codes) {

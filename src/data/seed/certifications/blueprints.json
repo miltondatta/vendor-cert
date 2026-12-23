@@ -2,7 +2,13 @@
   {
     "id": "BP-PMP",
     "certificationId": "CERT-PMP",
+    "templateCode": "TPL-PMP",
     "title": "PMP examination blueprint",
+    "description": "Official structure researched from the authority’s documents. Not yet verified or published.",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00",
+    "createdBy": "VCS initial catalogue",
+    "updatedBy": "VCS initial catalogue",
     "publishedVersionId": null,
     "versions": [
       {
@@ -70,6 +76,14 @@
             "origin": "ai-extraction",
             "verification": "source-matched",
             "note": "An earlier “July 2026” edition of the same outline is also published; see the break-placement conflict."
+          },
+          "publicationDate": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
           }
         },
         "parameters": {
@@ -497,6 +511,54 @@
             ],
             "origin": "ai-extraction",
             "verification": "source-matched"
+          },
+          "reviewRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionProgression": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "negativeMarking": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "randomizationRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "formatRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "otherConditions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
           }
         },
         "verification": {
@@ -1062,7 +1124,13 @@
   {
     "id": "BP-CCNA",
     "certificationId": "CERT-CCNA",
+    "templateCode": "TPL-CCNA",
     "title": "CCNA 200-301 examination blueprint",
+    "description": "Official structure researched from the authority’s documents. Not yet verified or published.",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00",
+    "createdBy": "VCS initial catalogue",
+    "updatedBy": "VCS initial catalogue",
     "publishedVersionId": null,
     "versions": [
       {
@@ -1128,6 +1196,14 @@
             ],
             "origin": "ai-extraction",
             "verification": "source-matched"
+          },
+          "publicationDate": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
           }
         },
         "parameters": {
@@ -1602,6 +1678,54 @@
             ],
             "origin": "ai-extraction",
             "verification": "source-matched"
+          },
+          "reviewRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionProgression": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "negativeMarking": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "randomizationRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "formatRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "otherConditions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
           }
         },
         "verification": {
@@ -1701,6 +1825,14 @@
             ],
             "origin": "ai-extraction",
             "verification": "source-matched"
+          },
+          "publicationDate": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
           }
         },
         "parameters": {
@@ -2344,6 +2476,54 @@
             ],
             "origin": "ai-extraction",
             "verification": "source-matched"
+          },
+          "reviewRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionProgression": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "negativeMarking": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "randomizationRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "formatRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "otherConditions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
           }
         },
         "verification": {
@@ -2377,6 +2557,1102 @@
             "to": "Needs Review"
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "BP-AWS-SAA",
+    "certificationId": "CERT-AWS-SAA",
+    "templateCode": "TPL-AWS-SAA",
+    "title": "AWS Solutions Architect Associate examination template",
+    "description": "Draft without official parameters. Every value still has to be researched and verified.",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "createdBy": "VCS initial catalogue",
+    "updatedBy": "VCS initial catalogue",
+    "publishedVersionId": null,
+    "versions": [
+      {
+        "id": "BPV-AWS-SAA-DRAFT",
+        "blueprintId": "BP-AWS-SAA",
+        "label": "Initial draft · nothing recorded yet",
+        "versionNumber": "0.1",
+        "status": "Draft",
+        "supersedesVersionId": null,
+        "discoveryJobId": null,
+        "createdAt": "2026-12-23T16:00",
+        "updatedAt": "2026-12-23T16:00",
+        "identity": {
+          "examCode": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "examName": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "issuingOrganization": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "effectiveFrom": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "effectiveTo": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "documentRevision": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "publicationDate": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "parameters": {
+          "durationMinutes": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "totalQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "scoredQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "unscoredQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "deliveryModes": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "breakPolicy": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "languages": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionCount": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "domains": [],
+        "domainsEvidenceIds": [],
+        "rules": {
+          "questionFormats": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "approachMix": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "navigationRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "scoringMethod": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "passingScore": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "breakRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "reviewRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionProgression": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "negativeMarking": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "randomizationRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "formatRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "otherConditions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "verification": {
+          "reviewer": null,
+          "verifiedAt": null,
+          "publishedAt": null,
+          "rejectedReason": null,
+          "decisions": []
+        },
+        "history": [
+          {
+            "id": "CH-SEED-AWS-SAA",
+            "at": "2026-12-23T16:00",
+            "actor": "VCS initial catalogue",
+            "kind": "created",
+            "note": "Empty draft: every official value still has to be researched and verified."
+          }
+        ],
+        "changeSummary": "First draft. No official parameters recorded."
+      }
+    ]
+  },
+  {
+    "id": "BP-AZ-104",
+    "certificationId": "CERT-AZ-104",
+    "templateCode": "TPL-AZ-104",
+    "title": "Microsoft AZ-104 examination template",
+    "description": "Draft without official parameters. Every value still has to be researched and verified.",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "createdBy": "VCS initial catalogue",
+    "updatedBy": "VCS initial catalogue",
+    "publishedVersionId": null,
+    "versions": [
+      {
+        "id": "BPV-AZ-104-DRAFT",
+        "blueprintId": "BP-AZ-104",
+        "label": "Initial draft · nothing recorded yet",
+        "versionNumber": "0.1",
+        "status": "Draft",
+        "supersedesVersionId": null,
+        "discoveryJobId": null,
+        "createdAt": "2026-12-23T16:00",
+        "updatedAt": "2026-12-23T16:00",
+        "identity": {
+          "examCode": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "examName": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "issuingOrganization": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "effectiveFrom": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "effectiveTo": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "documentRevision": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "publicationDate": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "parameters": {
+          "durationMinutes": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "totalQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "scoredQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "unscoredQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "deliveryModes": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "breakPolicy": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "languages": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionCount": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "domains": [],
+        "domainsEvidenceIds": [],
+        "rules": {
+          "questionFormats": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "approachMix": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "navigationRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "scoringMethod": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "passingScore": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "breakRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "reviewRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionProgression": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "negativeMarking": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "randomizationRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "formatRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "otherConditions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "verification": {
+          "reviewer": null,
+          "verifiedAt": null,
+          "publishedAt": null,
+          "rejectedReason": null,
+          "decisions": []
+        },
+        "history": [
+          {
+            "id": "CH-SEED-AZ-104",
+            "at": "2026-12-23T16:00",
+            "actor": "VCS initial catalogue",
+            "kind": "created",
+            "note": "Empty draft: every official value still has to be researched and verified."
+          }
+        ],
+        "changeSummary": "First draft. No official parameters recorded."
+      }
+    ]
+  },
+  {
+    "id": "BP-SECPLUS",
+    "certificationId": "CERT-SECPLUS",
+    "templateCode": "TPL-SECPLUS",
+    "title": "CompTIA Security+ examination template",
+    "description": "Draft without official parameters. Every value still has to be researched and verified.",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "createdBy": "VCS initial catalogue",
+    "updatedBy": "VCS initial catalogue",
+    "publishedVersionId": null,
+    "versions": [
+      {
+        "id": "BPV-SECPLUS-DRAFT",
+        "blueprintId": "BP-SECPLUS",
+        "label": "Initial draft · nothing recorded yet",
+        "versionNumber": "0.1",
+        "status": "Draft",
+        "supersedesVersionId": null,
+        "discoveryJobId": null,
+        "createdAt": "2026-12-23T16:00",
+        "updatedAt": "2026-12-23T16:00",
+        "identity": {
+          "examCode": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "examName": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "issuingOrganization": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "effectiveFrom": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "effectiveTo": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "documentRevision": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "publicationDate": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "parameters": {
+          "durationMinutes": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "totalQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "scoredQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "unscoredQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "deliveryModes": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "breakPolicy": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "languages": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionCount": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "domains": [],
+        "domainsEvidenceIds": [],
+        "rules": {
+          "questionFormats": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "approachMix": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "navigationRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "scoringMethod": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "passingScore": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "breakRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "reviewRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionProgression": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "negativeMarking": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "randomizationRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "formatRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "otherConditions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "verification": {
+          "reviewer": null,
+          "verifiedAt": null,
+          "publishedAt": null,
+          "rejectedReason": null,
+          "decisions": []
+        },
+        "history": [
+          {
+            "id": "CH-SEED-SECPLUS",
+            "at": "2026-12-23T16:00",
+            "actor": "VCS initial catalogue",
+            "kind": "created",
+            "note": "Empty draft: every official value still has to be researched and verified."
+          }
+        ],
+        "changeSummary": "First draft. No official parameters recorded."
+      }
+    ]
+  },
+  {
+    "id": "BP-ITIL4F",
+    "certificationId": "CERT-ITIL4F",
+    "templateCode": "TPL-ITIL4F",
+    "title": "ITIL 4 Foundation examination template",
+    "description": "Draft without official parameters. Every value still has to be researched and verified.",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "createdBy": "VCS initial catalogue",
+    "updatedBy": "VCS initial catalogue",
+    "publishedVersionId": null,
+    "versions": [
+      {
+        "id": "BPV-ITIL4F-DRAFT",
+        "blueprintId": "BP-ITIL4F",
+        "label": "Initial draft · nothing recorded yet",
+        "versionNumber": "0.1",
+        "status": "Draft",
+        "supersedesVersionId": null,
+        "discoveryJobId": null,
+        "createdAt": "2026-12-23T16:00",
+        "updatedAt": "2026-12-23T16:00",
+        "identity": {
+          "examCode": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "examName": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "issuingOrganization": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "effectiveFrom": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "effectiveTo": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "documentRevision": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "publicationDate": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "parameters": {
+          "durationMinutes": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "totalQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "scoredQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "unscoredQuestions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "deliveryModes": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "breakPolicy": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "languages": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionCount": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "domains": [],
+        "domainsEvidenceIds": [],
+        "rules": {
+          "questionFormats": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "approachMix": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "navigationRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "scoringMethod": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "passingScore": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "breakRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "reviewRules": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "sectionProgression": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "negativeMarking": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "randomizationRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "formatRestrictions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          },
+          "otherConditions": {
+            "state": "needs-verification",
+            "value": null,
+            "evidenceIds": [],
+            "origin": "admin-entry",
+            "verification": "unverified",
+            "note": "Not recorded yet. Check the authority’s official documentation."
+          }
+        },
+        "verification": {
+          "reviewer": null,
+          "verifiedAt": null,
+          "publishedAt": null,
+          "rejectedReason": null,
+          "decisions": []
+        },
+        "history": [
+          {
+            "id": "CH-SEED-ITIL4F",
+            "at": "2026-12-23T16:00",
+            "actor": "VCS initial catalogue",
+            "kind": "created",
+            "note": "Empty draft: every official value still has to be researched and verified."
+          }
+        ],
+        "changeSummary": "First draft. No official parameters recorded."
       }
     ]
   }

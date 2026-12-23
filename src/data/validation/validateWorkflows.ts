@@ -18,6 +18,7 @@ import { JOURNEYS } from '@/app/journeys';
 import { currentUrl, decode, encode } from '@/app/router';
 import { normalizeAcademyData, normalizeAcademyState } from '@/data/migrations/academyTerminology';
 import type { CheckResult } from './validateDemoData';
+import { runTemplateAcceptance } from './validateTemplates';
 import { runRuntimeAcceptance } from './validateRuntime';
 import { newConfig, certificationOf } from '@/data/domain/vendorExaminations';
 import { CERTIFICATIONS0, PROVIDERS } from '@/data/domain/certifications';
@@ -332,6 +333,8 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
     if (missing.length) fail(`missing: ${missing.join(', ')}`);
     return `${workflowEvents().length} events`;
   });
+
+  await runTemplateAcceptance(attempt, fail);
 
   demo.clear();
   return out;

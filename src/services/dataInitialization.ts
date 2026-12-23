@@ -9,6 +9,7 @@
 
    After initializeDemoData() resolves, the data modules (src/data/domain) read their collections with dataset(),
    and other code can use repositories() for asynchronous CRUD access. */
+import { CATALOGUE_STORE, PRE_TEMPLATES_SEED_VERSION, isCatalogueKey, upgradeCatalogue } from '@/data/migrations/examTemplates';
 import { PRE_ACADEMY_SEED_VERSION, normalizeAcademyData } from '@/data/migrations/academyTerminology';
 import { SEED_COLLECTIONS, SEED_KEYS, SEED_VERSION, type SeedCollections, type SeedKey } from '@/data/seed';
 import {
@@ -19,8 +20,10 @@ import { demo, reportIssue } from '@/services/demoStore';
 
 const META_KEY = '__meta';
 /** Storage format of the saved collections. 1 = Milestone 3 (no schema field), 2 = Vendor names,
-    3 = Academy names. Increase when the saved shape changes. */
-export const COLLECTIONS_SCHEMA = 3;
+    3 = Academy names, 4 = Certification Authority and template fields. Increase when the saved shape changes. */
+export const COLLECTIONS_SCHEMA = 4;
+const ACADEMY_SCHEMA = 3;
+const TEMPLATES_SCHEMA = 4;
 /** Kept with the saved collections. */
 export type DataMeta = { schema?: number; seedVersion: string; createdAt: string; resetAt?: string };
 
@@ -65,7 +68,8 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
     reportIssue({ kind: 'newer-version', detail: 'Saved sample data comes from a newer version of the prototype and was replaced with this version’s sample data.' });
   }
 
-  const beforeAcademy = (meta?.schema ?? 1) < COLLECTIONS_SCHEMA;
+  const beforeAcademy = (meta?.schema ?? 1) < ACADEMY_SCHEMA;
+  const beforeTemplates = (meta?.schema ?? 1) < TEMPLATES_SCHEMA;
   const missing: SeedKey[] = [];
   const loadSeed = async (key: SeedKey) => { try { return await seed.load(key); } catch { missing.push(key); return undefined; } };
   const shapeOk = (key: SeedKey, v: unknown) => SEED_COLLECTIONS[key].kind !== 'records' || Array.isArray(v);
@@ -73,7 +77,8 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
   const entries = await Promise.all(SEED_KEYS.map(async (key): Promise<[SeedKey, unknown]> => {
     const saved = await adapter.read<unknown>(key);
     if (saved !== undefined && saved !== null && shapeOk(key, saved)) {
-      const current = normalizeAcademyData(saved, beforeAcademy && !/^vendor\/(questions|examinations)\//.test(key));
+      let current = normalizeAcademyData(saved, beforeAcademy && !/^vendor\/(questions|examinations)\//.test(key));
+      if (beforeTemplates && isCatalogueKey(key)) { const fresh = await loadSeed(key); if (fresh !== undefined) current = upgradeCatalogue(key, current, fresh); }
       if (current !== saved) { migrated++; try { await adapter.write(key, current); } catch { unsaved.push(key); } }
       return [key, current];
     }
@@ -89,9 +94,14 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
   }
   if (repaired.length) reportIssue({ kind: 'damaged', detail: `${repaired.length} saved data collection${repaired.length > 1 ? 's were' : ' was'} damaged and restored from the sample data (${repaired.slice(0, 3).join(', ')}${repaired.length > 3 ? ', …' : ''}).` });
   if (unsaved.length) reportIssue({ kind: 'unsaved', detail: 'Some sample data could not be saved in this browser (storage full or blocked). Changes are kept until the page is closed.' });
-  if (migrated) reportIssue({ kind: 'migrated', detail: `${migrated} saved data collections were updated to the Academy terminology. No records were removed.` });
-  // Normalized data of the previous sample-data version equals the current one, so no reset is suggested for it.
-  if (meta?.seedVersion === PRE_ACADEMY_SEED_VERSION) meta = { ...meta, seedVersion: SEED_VERSION };
+  if (migrated) reportIssue({ kind: 'migrated', detail: `${migrated} saved data collections were updated to the current data format. No records were removed.` });
+  // Platform Admin's own changes to the catalogue live in the screen state: upgrade them once, the same way.
+  if (beforeTemplates) for (const [key, value] of entries) {
+    if (!isCatalogueKey(key) || !Array.isArray(demo.get(CATALOGUE_STORE[key]))) continue;
+    demo.set(CATALOGUE_STORE[key], upgradeCatalogue(key, demo.get(CATALOGUE_STORE[key]), value));
+  }
+  // Upgraded data of an earlier sample-data version equals the current one, so no reset is suggested for it.
+  if (meta && [PRE_ACADEMY_SEED_VERSION, PRE_TEMPLATES_SEED_VERSION].includes(meta.seedVersion)) meta = { ...meta, seedVersion: SEED_VERSION };
   if (meta && meta.seedVersion !== SEED_VERSION) reportIssue({ kind: 'seed-changed', detail: 'Saved data was created with a different version of the sample data. Some screens may not match until you reset the demo data.' });
 
   const nextMeta: DataMeta = meta ? { ...meta, schema: COLLECTIONS_SCHEMA } : { schema: COLLECTIONS_SCHEMA, seedVersion: SEED_VERSION, createdAt: new Date().toISOString() };

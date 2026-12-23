@@ -9,7 +9,7 @@ import { AdminHeader, ConfirmDialog, DL, IdText, Panel } from '@/features/admin/
 import { KpiTile } from '@/features/admin/operations/kit';
 import { PROVIDERS, providerById } from '@/data/domain/certifications';
 import type { BlueprintDiscoveryJob, BlueprintField, Certification, DiscoveryStep } from '@/types/certifications';
-import { fieldRefs, nextId, transition, type ResearchRequest } from '@/services/blueprints';
+import { fieldRefs, newTemplate, nextId, transition, type ResearchRequest } from '@/services/blueprints';
 import { BpTabs, FieldValue, JobBadge, ProtoNote, ProvenanceChips, ProvenanceLegend, StatusBadge, findVersion, useBp, useBpNav } from './kit';
 
 /* ---------------- running research (shared by the new-research form and queued jobs) ---------------- */
@@ -28,7 +28,7 @@ function useRunResearch() {
       const version = { ...v, blueprintId: bpId };
       setBlueprints((bs) => bs.some((b) => b.id === bpId)
         ? bs.map((b) => (b.id === bpId ? { ...b, versions: [version, ...b.versions] } : b))
-        : [...bs, { id: bpId, certificationId: req.certificationId!, title: `${req.certificationName} examination blueprint`, publishedVersionId: null, versions: [version] }]);
+        : [...bs, { ...newTemplate(bpId, req.certificationId!, `${req.certificationName} examination blueprint`, { actor: req.requestedBy, at: version.createdAt }), versions: [version] }]);
       if (!cert?.blueprintId) setCerts((cs) => cs.map((c) => (c.id === req.certificationId ? { ...c, blueprintId: bpId } : c)));
     } catch (e) {
       setJobs((js) => js.map((x) => (x.id === jobId ? { ...x, status: 'Failed', reviewNote: e instanceof Error ? e.message : String(e) } : x)));
@@ -111,7 +111,7 @@ export function NewResearchPage() {
     let id = certId;
     if (!id) {
       id = nextId('CERT-NEW');
-      const c: Certification = { id, providerId: provider, name: name.trim(), code: code.trim(), codeVerification: 'unverified', category: 'Other', level: '—', description: 'Catalogue record created from a research request. Not verified.', officialWebsite: site.trim(), status: 'Active', blueprintId: null, tags: [] };
+      const c: Certification = { id, providerId: provider, name: name.trim(), code: code.trim(), codeVerification: 'unverified', category: 'Other', level: '—', description: 'Catalogue record created from a research request. Not verified.', officialWebsite: site.trim(), officialExamGuideUrl: null, createdAt: who().at, updatedAt: who().at, status: 'Active', blueprintId: null, tags: [] };
       setCerts((cs) => [...cs, c]);
     }
     const jobId = nextId('JOB-RUN');

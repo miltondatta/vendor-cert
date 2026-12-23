@@ -94,7 +94,7 @@ corporate users. **Demo Journeys** in the toolbar walk through the main workflow
   factory and shared by all workspaces. Replacing the browser adapter with an API adapter is the planned path to a
   real backend.
 - **Runtime changes:** saved in `localStorage`, versioned —
-  `vcs-demo:collections:v1:*` (collections, schema 3), `vcs-prototype:data:v2` (workspace data, schema 3) and
+  `vcs-demo:collections:v1:*` (collections, schema 4), `vcs-prototype:data:v2` (workspace data, schema 3) and
   `vcs-prototype:meta:v1` (selected persona and toolbar). Older formats, including data saved with the
   former Vendor names, are upgraded automatically; damaged data is
   repaired from the seed and reported.

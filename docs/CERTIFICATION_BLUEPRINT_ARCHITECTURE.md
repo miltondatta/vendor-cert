@@ -68,6 +68,10 @@ Source Evidence records: source title, official URL (https), source organization
 reference, extracted statement (short), extraction date, document revision, verification status, who retrieved it and
 who reviewed it.
 
+> **Extended by Academy initiative · Milestone 3.** Providers are Certification Authorities and blueprints are Standard
+> Examination Templates; published versions are locked and keep a copy of their sources. See
+> [MILESTONE_3_DATA_MODEL.md](MILESTONE_3_DATA_MODEL.md).
+
 ## 4. Storage and runtime
 
 ```

@@ -1,6 +1,6 @@
 /* Types for the academyExaminations demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
 import type { Difficulty, QType } from '@/types/vendorQuestions';
-import type { FieldState } from '@/types/certifications';
+import type { FieldState, NumberRange } from '@/types/certifications';
 
 /* ---------------- types ---------------- */
 export type ExamType = 'fixed' | 'random' | 'section' | 'practice' | 'timed';
@@ -40,15 +40,20 @@ export type CreationMode = 'standard' | 'custom';
 export type MockFormat = 'full' | 'short' | 'domain';
 /** A blueprint value as it was when the draft was created: its state, value and the evidence ids that support it. */
 export type SnapshotField<T = unknown> = { state: FieldState; value: T | null; evidenceIds: string[] };
-export type SnapshotDomain = { id: string; code: string; name: string; weight: SnapshotField<number>; topics: string[]; recommendedMockQuestionCount: SnapshotField<number> };
-export type SnapshotSource = { id: string; title: string; url: string; organization: string; reference: string };
+export type SnapshotDomain = { id: string; code: string; name: string; weight: SnapshotField<number>; topics: string[]; recommendedMockQuestionCount: SnapshotField<number>;
+  /** Present when the template version records them. */
+  description?: SnapshotField<string>; weightRange?: SnapshotField<NumberRange>; questionAllocation?: SnapshotField<number> };
+export type SnapshotSection = { id: string; name: string; order: number; durationMinutes: SnapshotField<number>; domainIds: string[] };
+export type SnapshotSource = { id: string; title: string; url: string; organization: string; reference: string; accessedAt?: string; documentRevision?: string };
 /** Read-only copy of the published blueprint version used to create the examination. It never contains questions. */
 export type OfficialBlueprintSnapshot = {
   capturedAt: string;
+  /** Absent in snapshots taken before Academy initiative M3. */
+  authorityId?: string; certificationId?: string;
   certificationName: string; certificationCode: string; provider: string;
   blueprintId: string; versionId: string; versionLabel: string; versionNumber: string; publishedAt: string | null;
   identity: Record<string, SnapshotField>; parameters: Record<string, SnapshotField>; rules: Record<string, SnapshotField>;
-  domains: SnapshotDomain[]; sources: SnapshotSource[];
+  domains: SnapshotDomain[]; sections?: SnapshotSection[]; sources: SnapshotSource[];
 };
 /** Where a mock setting came from: the official blueprint or the Academy. */
 export type SettingSource = 'official' | 'academy';
@@ -80,8 +85,11 @@ export type DomainPlan = {
 export type CertificationMeta = {
   creationMode: CreationMode;
   certificationId: string | null;
+  /** Certification Authority. Absent in drafts made before Academy initiative M3; read it with standardExamReference(). */
+  authorityId?: string | null;
+  /** Standard Examination Template (templateId). */
   blueprintId: string | null;
-  /** Blueprint version id, e.g. BPV-CCNA-20. */
+  /** Template version id (templateVersionId), e.g. BPV-CCNA-20. */
   blueprintVersion: string | null;
   officialBlueprintSnapshot: OfficialBlueprintSnapshot | null;
   mockConfigurationOverrides: MockConfigurationOverrides | null;

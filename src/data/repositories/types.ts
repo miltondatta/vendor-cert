@@ -45,7 +45,7 @@ export interface SeedSource {
 export type RecordOf<K extends RecordKey> = SeedCollections[K] extends readonly (infer E)[] ? (E extends Entity ? E : never) : never;
 
 export class RepositoryError extends Error {
-  constructor(message: string, readonly code: 'duplicate-id' | 'not-found' | 'storage' | 'seed-missing' | 'not-initialized') {
+  constructor(message: string, readonly code: 'duplicate-id' | 'not-found' | 'storage' | 'seed-missing' | 'not-initialized' | 'invalid') {
     super(message);
     this.name = 'RepositoryError';
   }

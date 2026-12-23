@@ -1,56 +1,147 @@
 [
   {
     "id": "PRV-PMI",
+    "code": "PMI",
     "name": "Project Management Institute",
     "shortName": "PMI",
     "type": "Professional body",
     "officialWebsite": "https://www.pmi.org",
+    "officialDomains": [
+      "pmi.org"
+    ],
+    "logo": null,
     "description": "Global professional association for project management; issues the PMP, CAPM and other credentials.",
-    "status": "Active"
+    "status": "Active",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00"
   },
   {
     "id": "PRV-CISCO",
+    "code": "CISCO",
     "name": "Cisco Systems, Inc.",
     "shortName": "Cisco",
     "type": "Technology vendor",
     "officialWebsite": "https://www.cisco.com",
+    "officialDomains": [
+      "cisco.com"
+    ],
+    "logo": null,
     "description": "Networking vendor; runs the Cisco certification program (CCNA, CCNP, CCIE and others).",
-    "status": "Active"
+    "status": "Active",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00"
   },
   {
     "id": "PRV-AWS",
+    "code": "AWS",
     "name": "Amazon Web Services",
     "shortName": "AWS",
     "type": "Technology vendor",
     "officialWebsite": "https://aws.amazon.com/certification/",
+    "officialDomains": [
+      "aws.amazon.com",
+      "awsstatic.com"
+    ],
+    "logo": null,
     "description": "Cloud provider; runs the AWS Certification program.",
-    "status": "Active"
+    "status": "Active",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00"
   },
   {
     "id": "PRV-MSFT",
+    "code": "MICROSOFT",
     "name": "Microsoft",
     "shortName": "Microsoft",
     "type": "Technology vendor",
     "officialWebsite": "https://learn.microsoft.com/credentials/",
+    "officialDomains": [
+      "microsoft.com"
+    ],
+    "logo": null,
     "description": "Technology vendor; runs Microsoft Certifications, including Azure role-based and fundamentals certifications.",
-    "status": "Active"
+    "status": "Active",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00"
   },
   {
     "id": "PRV-COMPTIA",
+    "code": "COMPTIA",
     "name": "CompTIA",
     "shortName": "CompTIA",
     "type": "Certification body",
     "officialWebsite": "https://www.comptia.org",
+    "officialDomains": [
+      "comptia.org"
+    ],
+    "logo": null,
     "description": "Vendor-neutral IT certification body (A+, Network+, Security+ and others).",
-    "status": "Active"
+    "status": "Active",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00"
   },
   {
     "id": "PRV-PEOPLECERT",
+    "code": "PEOPLECERT",
     "name": "PeopleCert",
     "shortName": "PeopleCert",
     "type": "Certification body",
     "officialWebsite": "https://www.peoplecert.org",
+    "officialDomains": [
+      "peoplecert.org"
+    ],
+    "logo": null,
     "description": "Examination institute for the ITIL best-practice framework.",
-    "status": "Active"
+    "status": "Active",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00"
+  },
+  {
+    "id": "PRV-ISACA",
+    "code": "ISACA",
+    "name": "ISACA",
+    "shortName": "ISACA",
+    "type": "Professional body",
+    "officialWebsite": "https://www.isaca.org",
+    "officialDomains": [
+      "isaca.org"
+    ],
+    "logo": null,
+    "description": "Professional association for IT audit, governance, risk and security; issues the CISA, CISM and CRISC credentials.",
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00"
+  },
+  {
+    "id": "PRV-ISC2",
+    "code": "ISC2",
+    "name": "ISC2",
+    "shortName": "ISC2",
+    "type": "Professional body",
+    "officialWebsite": "https://www.isc2.org",
+    "officialDomains": [
+      "isc2.org"
+    ],
+    "logo": null,
+    "description": "Professional association for cybersecurity; issues the CISSP and CCSP credentials.",
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00"
+  },
+  {
+    "id": "PRV-ECCOUNCIL",
+    "code": "EC-COUNCIL",
+    "name": "EC-Council",
+    "shortName": "EC-Council",
+    "type": "Certification body",
+    "officialWebsite": "https://www.eccouncil.org",
+    "officialDomains": [
+      "eccouncil.org"
+    ],
+    "logo": null,
+    "description": "Cybersecurity certification body; issues the Certified Ethical Hacker (CEH) credential.",
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00"
   }
 ]

@@ -4,8 +4,24 @@ Resume point for the frontend restructuring. Update at the end of every work ses
 
 ## Current milestone
 
+**Academy initiative · Milestone 3: Certification Authority and Standard Examination Template Data Model.**
+Complete (2026-12-23), awaiting user review, uncommitted. Data layer only; no new screens.
+- Models: `CertificationAuthority`, `Certification`, `StandardExamTemplate` and `StandardExamTemplateVersion`, made by
+  extending the blueprint records in place. New: sections, ranges, question allocation, six more rules, disclosure and
+  verification statuses, frozen sources, locked versions, selection checks, checked repositories.
+- Examinations: `examinationReferenceOf()` gives Academy, authority, certification, template, version and snapshot.
+- Catalogue: 9 authorities, 25 certifications, 6 templates (4 empty drafts). Nothing is approved or published.
+- Modified: types, blueprint and exam-creation services, storage upgrade (collections schema 4), certification seeds.
+  Created: `src/services/examTemplates/`, `immutability.ts`, a migration and a test module. Full list in the doc.
+- Results: type-check 0 errors · build OK · `validate:data` 40/40 · `validate:workflows` 45/45 · 105 screens compared ·
+  upgrade of data saved by the Milestone 2 build tested in a browser.
+- Known issues: no editor yet for sections, ranges, allocations and format rules; admin screens read authorities as
+  loaded at start-up; versions published earlier have no frozen sources.
+- Docs: `docs/MILESTONE_3_DATA_MODEL.md`.
+- **Next: Platform Admin Template Management (Milestone 4). Not started; waiting for the user's authorization.**
+
 **Academy initiative · Milestone 2: Vendor-to-Academy Terminology Migration.**
-Complete (2026-12-23), awaiting user review, uncommitted.
+Complete (2026-12-23), since committed (`acc17b6`).
 - Done: interface text, sample data, identifiers, data fields and routes now say Academy; old links redirect; saved
   browser data is upgraded from schema 2 to 3 with the same records, ids and owners; current-behaviour docs updated.
 - Files: 168 source files changed, new `src/data/migrations/academyTerminology.ts`. Full list in the milestone doc.
@@ -13,8 +29,7 @@ Complete (2026-12-23), awaiting user review, uncommitted.
   between the old and new builds · upgrade of real saved data tested in one browser.
 - Remaining: source folder and file names still say `vendor`; old saved log lines keep their wording.
 - Docs: `docs/MILESTONE_2_TERMINOLOGY_MIGRATION.md`.
-- **Next: Certification Authority and Standard Examination Template data model (Milestone 3). Not started; waiting for
-  the user's authorization.**
+- Followed by Milestone 3 (above).
 
 **Academy initiative · Milestone 1: Codebase Audit and Implementation Plan.**
 Audit and plan complete (2026-12-23), awaiting user review, uncommitted. Read-only milestone: no application source changed.

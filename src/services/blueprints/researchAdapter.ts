@@ -14,6 +14,7 @@
 import type {
   BlueprintDiscoveryJob, BlueprintField, BlueprintVersion, CertificationBlueprint, DiscoveryStep, SourceEvidence,
 } from '@/types/certifications';
+import { completeDraft } from './model';
 import { nextId } from './workflow';
 
 export type ResearchRequest = {
@@ -54,7 +55,7 @@ const nvField = <T,>(note: string): BlueprintField<T> => ({ state: 'needs-verifi
 /** A draft in which nothing is known: every field "Needs verification", no domains. */
 export function emptyDraft(blueprintId: string, id: string, label: string, at: string, note: string): BlueprintVersion {
   const f = <T,>() => nvField<T>(note);
-  return {
+  return completeDraft({
     id, blueprintId, label, versionNumber: '0.1', status: 'AI Research Completed', supersedesVersionId: null, discoveryJobId: null, createdAt: at, updatedAt: at,
     identity: { examCode: f(), examName: f(), issuingOrganization: f(), effectiveFrom: f(), effectiveTo: f(), documentRevision: f() },
     parameters: { durationMinutes: f(), totalQuestions: f(), scoredQuestions: f(), unscoredQuestions: f(), deliveryModes: f(), breakPolicy: f(), languages: f(), sectionCount: f() },
@@ -62,7 +63,7 @@ export function emptyDraft(blueprintId: string, id: string, label: string, at: s
     rules: { questionFormats: f(), approachMix: f(), navigationRules: f(), scoringMethod: f(), passingScore: f(), sectionRestrictions: f(), breakRestrictions: f() },
     verification: { reviewer: null, verifiedAt: null, publishedAt: null, rejectedReason: null, decisions: [] },
     history: [],
-  };
+  });
 }
 
 const wait = (ms: number, signal?: AbortSignal) => new Promise<void>((res, rej) => {

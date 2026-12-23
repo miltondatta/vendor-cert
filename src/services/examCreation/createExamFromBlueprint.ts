@@ -7,8 +7,8 @@
 import type {
   CertificationMeta, Config, MockConfigurationOverrides, MockFormat, OfficialBlueprintSnapshot, Section, SettingSource, SnapshotField,
 } from '@/types/vendorExaminations';
-import type { BlueprintField, BlueprintVersion, Certification, CertificationBlueprint, CertificationProvider, SourceEvidence } from '@/types/certifications';
-import { citedEvidenceIds, findQuestionContent, versionIssues } from '@/services/blueprints/validation';
+import type { BlueprintField, BlueprintVersion, Certification, CertificationBlueprint, CertificationProvider, NumberRange, SourceEvidence } from '@/types/certifications';
+import { findQuestionContent, publishedVersionOf, sourceReferencesOf, versionIssues } from '@/services/blueprints/validation';
 import { formatValue } from '@/services/blueprints/model';
 
 export class ExamCreationError extends Error {}
@@ -27,15 +27,14 @@ export type BlueprintSelection = { certification: Certification; provider?: Cert
 const LIMITS = { questions: 500, minutes: 600 };
 
 /* ---------------- snapshot ---------------- */
-const snapField = (f: BlueprintField<unknown>): SnapshotField => ({ state: f.state, value: f.state === 'known' ? (f.value as unknown) ?? null : null, evidenceIds: [...f.evidenceIds] });
+const snapField = (f: BlueprintField<unknown>): SnapshotField => ({ state: f.state, value: f.state === 'known' ? structuredClone(f.value) ?? null : null, evidenceIds: [...f.evidenceIds] });
 const snapGroup = (g: Record<string, BlueprintField<unknown>>) => Object.fromEntries(Object.entries(g).map(([k, f]) => [k, snapField(f)]));
 
 /** Read-only copy of the published version. Only "known" values keep a value; other states keep their state only. */
 export function snapshotBlueprint(sel: BlueprintSelection, at: string): OfficialBlueprintSnapshot {
   const { certification, provider, version } = sel;
-  const cited = new Set(citedEvidenceIds(version));
   return {
-    capturedAt: at,
+    capturedAt: at, authorityId: certification.providerId, certificationId: certification.id,
     certificationName: certification.name, certificationCode: certification.code, provider: provider?.name ?? certification.providerId,
     blueprintId: version.blueprintId, versionId: version.id, versionLabel: version.label, versionNumber: version.versionNumber,
     publishedAt: version.verification.publishedAt,
@@ -45,9 +44,13 @@ export function snapshotBlueprint(sel: BlueprintSelection, at: string): Official
     domains: version.domains.map((d) => ({
       id: d.id, code: d.code, name: d.name, weight: snapField(d.weight) as SnapshotField<number>,
       topics: d.topics.map((t) => `${t.code} ${t.title}`.trim()), recommendedMockQuestionCount: snapField(d.recommendedMockQuestionCount) as SnapshotField<number>,
+      description: snapField(d.description) as SnapshotField<string>,
+      ...(d.weightRange && { weightRange: snapField(d.weightRange) as SnapshotField<NumberRange> }),
+      ...(d.questionAllocation && { questionAllocation: snapField(d.questionAllocation) as SnapshotField<number> }),
     })),
-    sources: sel.evidence.filter((e) => cited.has(e.id) && e.verification !== 'rejected')
-      .map((e) => ({ id: e.id, title: e.title, url: e.url, organization: e.organization, reference: e.reference })),
+    ...(version.sections?.length && { sections: version.sections.map((x) => ({ id: x.id, name: x.name, order: x.order, durationMinutes: snapField(x.durationMinutes) as SnapshotField<number>, domainIds: [...x.domainIds] })) }),
+    sources: sourceReferencesOf(version, sel.evidence).filter((e) => e.verification !== 'rejected')
+      .map((e) => ({ id: e.id, title: e.title, url: e.url, organization: e.organization, reference: e.reference, accessedAt: e.extractedAt, ...(e.documentRevision && { documentRevision: e.documentRevision }) })),
   };
 }
 
@@ -195,13 +198,15 @@ export function mockExamCode(certCode: string, format: MockFormat, taken: string
  */
 export function createExamFromBlueprint(sel: BlueprintSelection, m: MockSettings, base: Config, opts: { at: string; takenCodes: string[] }): Config {
   const { certification, blueprint, version } = sel;
-  if (version.status !== 'Published' || blueprint.publishedVersionId !== version.id) throw new ExamCreationError('Only the published version of a verified blueprint can be used.');
+  if (blueprint.certificationId !== certification.id) throw new ExamCreationError('The blueprint belongs to another certification.');
+  if (sel.provider && sel.provider.id !== certification.providerId) throw new ExamCreationError('The certification belongs to another authority.');
+  if (version.status !== 'Published' || publishedVersionOf(blueprint)?.id !== version.id) throw new ExamCreationError('Only the published version of a verified blueprint can be used.');
   if (findQuestionContent(version).length) throw new ExamCreationError('The blueprint contains question content and cannot be used.');
   const errors = versionIssues(version, sel.evidence).filter((i) => i.severity === 'error');
   if (errors.length) throw new ExamCreationError(`The blueprint has data problems: ${errors.map((e) => e.message).join(' ')}`);
   const snapshot = snapshotBlueprint(sel, opts.at);
   const meta: CertificationMeta = {
-    creationMode: 'standard', certificationId: certification.id, blueprintId: blueprint.id, blueprintVersion: version.id,
+    creationMode: 'standard', certificationId: certification.id, authorityId: certification.providerId, blueprintId: blueprint.id, blueprintVersion: version.id,
     officialBlueprintSnapshot: snapshot, mockConfigurationOverrides: null,
   };
   const label = mockFormatLabel(m.format);

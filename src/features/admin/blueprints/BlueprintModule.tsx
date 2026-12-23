@@ -8,13 +8,16 @@ import { useAdmin } from '@/features/admin/core/kit';
 import { ADMIN } from '@/data/domain/admin';
 import { BLUEPRINTS0, CERTIFICATIONS0, DISCOVERY_JOBS0, EVIDENCE0 } from '@/data/domain/certifications';
 import type { BlueprintDiscoveryJob, Certification, CertificationBlueprint, SourceEvidence } from '@/types/certifications';
-import { SimulatedBlueprintResearchAdapter, WorkflowError } from '@/services/blueprints';
+import { SimulatedBlueprintResearchAdapter, WorkflowError, immutabilityViolations } from '@/services/blueprints';
 import { BpCtx, type BpCtxT } from './kit';
 import { CataloguePage, CertificationPage } from './catalogue';
 import { VersionPage } from './blueprint';
 import { DiscoveryHome, JobPage, NewResearchPage } from './discovery';
 
 const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+
+/** Published and superseded versions never change (services/blueprints/immutability.ts). */
+const checked = (prev: CertificationBlueprint, next: CertificationBlueprint) => { const [first] = immutabilityViolations(prev, next); if (first) throw new WorkflowError(first); return next; };
 
 export function BlueprintProvider({ children }: { children: ReactNode }) {
   const { toast } = useAdmin();
@@ -33,7 +36,10 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
       if (!bp || !v) return fail(new WorkflowError('Version not found.'));
       try {
         const next = f(v);
-        setBlueprints((bs) => bs.map((b) => (b.id === bp.id ? { ...b, versions: b.versions.map((x) => (x.id === versionId ? next : x)) } : b)));
+        const w = ctx.who();
+        const put = (b: CertificationBlueprint): CertificationBlueprint => ({ ...b, updatedAt: w.at, updatedBy: w.actor, versions: b.versions.map((x) => (x.id === versionId ? next : x)) });
+        checked(bp, put(bp));
+        setBlueprints((bs) => bs.map((b) => (b.id === bp.id ? put(b) : b)));
         if (ok) toast({ tone: 'success', title: ok });
         return true;
       } catch (e) { return fail(e); }
@@ -42,7 +48,7 @@ export function BlueprintProvider({ children }: { children: ReactNode }) {
       const bp = blueprints.find((b) => b.id === blueprintId);
       if (!bp) return fail(new WorkflowError('Blueprint not found.'));
       try {
-        const next = f(bp);
+        const next = checked(bp, f(bp));
         setBlueprints((bs) => bs.map((b) => (b.id === blueprintId ? next : b)));
         if (ok) toast({ tone: 'success', title: ok });
         return true;

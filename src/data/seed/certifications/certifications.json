@@ -9,7 +9,10 @@
     "level": "Professional",
     "description": "Professional certification for project managers covering people, process and business environment across predictive, agile and hybrid approaches.",
     "officialWebsite": "https://www.pmi.org/certifications/project-management-pmp",
+    "officialExamGuideUrl": "https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/pmp/pmp-examination-content-outline.pdf",
     "status": "Active",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00",
     "blueprintId": "BP-PMP",
     "tags": [
       "project management",
@@ -27,7 +30,10 @@
     "level": "Associate",
     "description": "Associate-level networking certification earned by passing the 200-301 CCNA exam.",
     "officialWebsite": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+    "officialExamGuideUrl": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/exams-and-training.html",
     "status": "Active",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00",
     "blueprintId": "BP-CCNA",
     "tags": [
       "networking",
@@ -45,8 +51,11 @@
     "level": "Associate",
     "description": "Catalogue record only. Exam parameters have not been researched yet; nothing is published.",
     "officialWebsite": "https://aws.amazon.com/certification/certified-solutions-architect-associate/",
+    "officialExamGuideUrl": null,
     "status": "Active",
-    "blueprintId": null,
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00",
+    "blueprintId": "BP-AWS-SAA",
     "tags": [
       "cloud",
       "architecture"
@@ -62,7 +71,10 @@
     "level": "Fundamentals",
     "description": "Catalogue record only. Exam parameters have not been researched yet; nothing is published.",
     "officialWebsite": "https://learn.microsoft.com/credentials/certifications/azure-fundamentals/",
+    "officialExamGuideUrl": null,
     "status": "Active",
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00",
     "blueprintId": null,
     "tags": [
       "cloud",
@@ -79,8 +91,11 @@
     "level": "Core",
     "description": "Catalogue record only. Exam parameters have not been researched yet; nothing is published.",
     "officialWebsite": "https://www.comptia.org/certifications/security",
+    "officialExamGuideUrl": null,
     "status": "Active",
-    "blueprintId": null,
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00",
+    "blueprintId": "BP-SECPLUS",
     "tags": [
       "security"
     ]
@@ -95,11 +110,380 @@
     "level": "Foundation",
     "description": "Catalogue record only. Exam code and parameters have not been researched yet; nothing is published.",
     "officialWebsite": "https://www.peoplecert.org",
+    "officialExamGuideUrl": null,
     "status": "Active",
-    "blueprintId": null,
+    "createdAt": "2026-12-22T09:00",
+    "updatedAt": "2026-12-22T09:00",
+    "blueprintId": "BP-ITIL4F",
     "tags": [
       "itsm",
       "service management"
+    ]
+  },
+  {
+    "id": "CERT-CAPM",
+    "providerId": "PRV-PMI",
+    "name": "Certified Associate in Project Management (CAPM)",
+    "code": "CAPM",
+    "codeVerification": "unverified",
+    "category": "Project Management",
+    "level": "Associate",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.pmi.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "project management"
+    ]
+  },
+  {
+    "id": "CERT-PMI-ACP",
+    "providerId": "PRV-PMI",
+    "name": "PMI Agile Certified Practitioner (PMI-ACP)",
+    "code": "PMI-ACP",
+    "codeVerification": "unverified",
+    "category": "Project Management",
+    "level": "Practitioner",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.pmi.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "agile"
+    ]
+  },
+  {
+    "id": "CERT-CCNP-ENT",
+    "providerId": "PRV-CISCO",
+    "name": "CCNP Enterprise",
+    "code": "",
+    "codeVerification": "unverified",
+    "category": "Networking",
+    "level": "Professional",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.cisco.com",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "networking"
+    ]
+  },
+  {
+    "id": "CERT-CCNP-SEC",
+    "providerId": "PRV-CISCO",
+    "name": "CCNP Security",
+    "code": "",
+    "codeVerification": "unverified",
+    "category": "Cybersecurity",
+    "level": "Professional",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.cisco.com",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "network security"
+    ]
+  },
+  {
+    "id": "CERT-AWS-CP",
+    "providerId": "PRV-AWS",
+    "name": "AWS Certified Cloud Practitioner",
+    "code": "",
+    "codeVerification": "unverified",
+    "category": "Cloud Computing",
+    "level": "Foundational",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://aws.amazon.com/certification/",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "cloud"
+    ]
+  },
+  {
+    "id": "CERT-AWS-SAP",
+    "providerId": "PRV-AWS",
+    "name": "AWS Certified Solutions Architect – Professional",
+    "code": "",
+    "codeVerification": "unverified",
+    "category": "Cloud Computing",
+    "level": "Professional",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://aws.amazon.com/certification/",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "cloud",
+      "architecture"
+    ]
+  },
+  {
+    "id": "CERT-AZ-104",
+    "providerId": "PRV-MSFT",
+    "name": "Microsoft Certified: Azure Administrator Associate",
+    "code": "AZ-104",
+    "codeVerification": "unverified",
+    "category": "Cloud Computing",
+    "level": "Associate",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://learn.microsoft.com/credentials/",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": "BP-AZ-104",
+    "tags": [
+      "cloud",
+      "azure"
+    ]
+  },
+  {
+    "id": "CERT-AZ-305",
+    "providerId": "PRV-MSFT",
+    "name": "Microsoft Certified: Azure Solutions Architect Expert",
+    "code": "AZ-305",
+    "codeVerification": "unverified",
+    "category": "Cloud Computing",
+    "level": "Expert",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://learn.microsoft.com/credentials/",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "cloud",
+      "azure",
+      "architecture"
+    ]
+  },
+  {
+    "id": "CERT-AZ-500",
+    "providerId": "PRV-MSFT",
+    "name": "Microsoft Certified: Azure Security Engineer Associate",
+    "code": "AZ-500",
+    "codeVerification": "unverified",
+    "category": "Cybersecurity",
+    "level": "Associate",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://learn.microsoft.com/credentials/",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "azure",
+      "security"
+    ]
+  },
+  {
+    "id": "CERT-CISA",
+    "providerId": "PRV-ISACA",
+    "name": "Certified Information Systems Auditor (CISA)",
+    "code": "CISA",
+    "codeVerification": "unverified",
+    "category": "IT Governance & Risk",
+    "level": "Not recorded",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.isaca.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "audit"
+    ]
+  },
+  {
+    "id": "CERT-CISM",
+    "providerId": "PRV-ISACA",
+    "name": "Certified Information Security Manager (CISM)",
+    "code": "CISM",
+    "codeVerification": "unverified",
+    "category": "Cybersecurity",
+    "level": "Not recorded",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.isaca.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "security management"
+    ]
+  },
+  {
+    "id": "CERT-CRISC",
+    "providerId": "PRV-ISACA",
+    "name": "Certified in Risk and Information Systems Control (CRISC)",
+    "code": "CRISC",
+    "codeVerification": "unverified",
+    "category": "IT Governance & Risk",
+    "level": "Not recorded",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.isaca.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "risk"
+    ]
+  },
+  {
+    "id": "CERT-APLUS",
+    "providerId": "PRV-COMPTIA",
+    "name": "CompTIA A+",
+    "code": "",
+    "codeVerification": "unverified",
+    "category": "Other",
+    "level": "Core",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.comptia.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "it support"
+    ]
+  },
+  {
+    "id": "CERT-NETPLUS",
+    "providerId": "PRV-COMPTIA",
+    "name": "CompTIA Network+",
+    "code": "",
+    "codeVerification": "unverified",
+    "category": "Networking",
+    "level": "Core",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.comptia.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "networking"
+    ]
+  },
+  {
+    "id": "CERT-CISSP",
+    "providerId": "PRV-ISC2",
+    "name": "Certified Information Systems Security Professional (CISSP)",
+    "code": "CISSP",
+    "codeVerification": "unverified",
+    "category": "Cybersecurity",
+    "level": "Not recorded",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.isc2.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "security"
+    ]
+  },
+  {
+    "id": "CERT-CCSP",
+    "providerId": "PRV-ISC2",
+    "name": "Certified Cloud Security Professional (CCSP)",
+    "code": "CCSP",
+    "codeVerification": "unverified",
+    "category": "Cybersecurity",
+    "level": "Not recorded",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.isc2.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "cloud security"
+    ]
+  },
+  {
+    "id": "CERT-PRINCE2F",
+    "providerId": "PRV-PEOPLECERT",
+    "name": "PRINCE2 Foundation",
+    "code": "",
+    "codeVerification": "unverified",
+    "category": "Project Management",
+    "level": "Foundation",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.peoplecert.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "project management"
+    ]
+  },
+  {
+    "id": "CERT-PRINCE2P",
+    "providerId": "PRV-PEOPLECERT",
+    "name": "PRINCE2 Practitioner",
+    "code": "",
+    "codeVerification": "unverified",
+    "category": "Project Management",
+    "level": "Practitioner",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.peoplecert.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "project management"
+    ]
+  },
+  {
+    "id": "CERT-CEH",
+    "providerId": "PRV-ECCOUNCIL",
+    "name": "Certified Ethical Hacker (CEH)",
+    "code": "CEH",
+    "codeVerification": "unverified",
+    "category": "Cybersecurity",
+    "level": "Not recorded",
+    "description": "Catalogue record. Exam parameters have not been researched or verified; nothing is published.",
+    "officialWebsite": "https://www.eccouncil.org",
+    "officialExamGuideUrl": null,
+    "status": "Active",
+    "createdAt": "2026-12-23T16:00",
+    "updatedAt": "2026-12-23T16:00",
+    "blueprintId": null,
+    "tags": [
+      "ethical hacking"
     ]
   }
 ]

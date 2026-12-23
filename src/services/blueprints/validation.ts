@@ -10,8 +10,9 @@
    5. When every domain weight is known, the weights total 100.
    6. Verification requires every reviewable field to be human-verified, no open conflict, no "needs verification"
       state left, and every cited source statement to be reviewed.
-   7. Only Published versions can be selected by Academies. */
-import type { BlueprintVersion, CertificationBlueprint, SourceEvidence } from '@/types/certifications';
+   7. Only Published versions can be selected by Academies.
+   8. The official numbers agree with each other (structureIssues). Undisclosed numbers are never checked or assumed. */
+import type { BlueprintField, BlueprintVersion, CertificationBlueprint, NumberRange, SourceEvidence } from '@/types/certifications';
 import { NUMERIC_PATHS, fieldRefs, reviewable } from './model';
 
 const FORBIDDEN_KEYS = ['question', 'questions', 'questionText', 'stem', 'options', 'choices', 'answer', 'answers', 'correctAnswer', 'answerKey', 'distractors', 'explanation', 'rationale'];
@@ -30,8 +31,67 @@ export function findQuestionContent(value: unknown, path = ''): string[] {
 
 export type Issue = { path: string; severity: 'error' | 'warning'; message: string };
 
-export function versionIssues(v: BlueprintVersion, evidence: SourceEvidence[]): Issue[] {
-  const issues: Issue[] = [];
+/** The evidence a version relies on: its frozen copy once published, the live records before that. */
+export const sourceReferencesOf = (v: BlueprintVersion, evidence: SourceEvidence[]): SourceEvidence[] => {
+  if (v.sourceReferences) return v.sourceReferences;
+  const cited = new Set(citedEvidenceIds(v));
+  return evidence.filter((e) => cited.has(e.id));
+};
+
+const num = (f?: BlueprintField<number>) => (f?.state === 'known' && typeof f.value === 'number' ? f.value : null);
+const range = (f?: BlueprintField<NumberRange>) => (f?.state === 'known' ? f.value : null);
+
+/** Consistency of the numbers the authority states. A number that isn't disclosed is skipped, never treated as zero. */
+export function structureIssues(v: BlueprintVersion): Issue[] {
+  const out: Issue[] = [];
+  const err = (path: string, message: string) => out.push({ path, severity: 'error', message });
+  const p = v.parameters;
+  for (const k of ['durationMinutes', 'totalQuestions', 'sectionCount'] as const) { const n = num(p[k]); if (n !== null && (!Number.isInteger(n) || n < 1)) err(`parameters.${k}`, `${k} must be a whole number above 0 (now ${n}).`); }
+  for (const k of ['scoredQuestions', 'unscoredQuestions'] as const) { const n = num(p[k]); if (n !== null && (!Number.isInteger(n) || n < 0)) err(`parameters.${k}`, `${k} must be a whole number (now ${n}).`); }
+  const total = num(p.totalQuestions), scored = num(p.scoredQuestions), unscored = num(p.unscoredQuestions);
+  if (total !== null && scored !== null && unscored !== null && scored + unscored !== total) err('parameters.totalQuestions', `Scored (${scored}) and unscored (${unscored}) questions don’t add up to ${total}.`);
+  else if (total !== null && Math.max(scored ?? 0, unscored ?? 0) > total) err('parameters.totalQuestions', `Scored or unscored questions exceed the total of ${total}.`);
+  const badRange = (r: NumberRange) => (r.min === null && r.max === null) || (r.min !== null && r.min < 0) || (r.min !== null && r.max !== null && r.min > r.max);
+  const tr = range(p.totalQuestionsRange);
+  if (tr && badRange(tr)) err('parameters.totalQuestionsRange', 'The question count range is not valid.');
+  else if (tr && total !== null && ((tr.min !== null && total < tr.min) || (tr.max !== null && total > tr.max))) err('parameters.totalQuestions', `The total of ${total} is outside the official range.`);
+
+  const ds = v.domains;
+  const dup = (xs: string[]) => xs.filter((x, i) => xs.indexOf(x) !== i);
+  for (const id of dup(ds.map((d) => d.id))) err('domains', `Domain ${id} is listed twice.`);
+  const weights = ds.map((d) => num(d.weight));
+  ds.forEach((d, i) => {
+    const w = weights[i], r = range(d.weightRange), a = num(d.questionAllocation);
+    if (w !== null && (w <= 0 || w > 100)) err(`domains.${d.id}.weight`, `${d.code} ${d.name}: a weight must be above 0 and at most 100 (now ${w}).`);
+    if (r && (badRange(r) || (r.max ?? 0) > 100)) err(`domains.${d.id}.weightRange`, `${d.code} ${d.name}: the weight range is not valid.`);
+    if (a !== null && (!Number.isInteger(a) || a < 0)) err(`domains.${d.id}.questionAllocation`, `${d.code} ${d.name}: the question allocation must be a whole number.`);
+  });
+  const stated = weights.reduce<number>((n, w) => n + (w ?? 0), 0);
+  if (weights.includes(null) && stated > 100.01) err('domains', `The stated domain weights already total ${stated}%.`);
+  const ranges = ds.map((d) => range(d.weightRange));
+  if (ds.length && ranges.every((r) => r && r.min !== null && r.max !== null)) {
+    const lo = ranges.reduce((n, r) => n + r!.min!, 0), hi = ranges.reduce((n, r) => n + r!.max!, 0);
+    if (lo > 100 || hi < 100) err('domains', `The domain weight ranges (${lo}–${hi}%) can’t total 100%.`);
+  }
+  const alloc = ds.map((d) => num(d.questionAllocation));
+  const sum = alloc.reduce<number>((n, a) => n + (a ?? 0), 0);
+  if (total !== null && alloc.some((a) => a !== null) && (alloc.includes(null) ? sum > total : sum !== total)) err('domains', `Domain question allocations total ${sum}, but the examination has ${total} questions.`);
+
+  const ss = v.sections ?? [];
+  for (const x of dup(ss.map((s) => s.id))) err('sections', `Section ${x} is listed twice.`);
+  for (const x of dup(ss.map((s) => String(s.order)))) err('sections', `Two sections have position ${x}.`);
+  for (const s of ss) for (const d of s.domainIds) if (!ds.some((x) => x.id === d)) err(`sections.${s.id}`, `${s.name} refers to domain ${d}, which is not in this version.`);
+  const count = num(p.sectionCount);
+  if (ss.length && count !== null && count !== ss.length) err('sections', `${ss.length} sections are described, but the official number is ${count}.`);
+  const minutes = ss.reduce((n, s) => n + (num(s.durationMinutes) ?? 0), 0), duration = num(p.durationMinutes);
+  if (duration !== null && minutes > duration) err('sections', `Section durations total ${minutes} minutes, more than the examination’s ${duration}.`);
+  return out;
+}
+
+export function versionIssues(v: BlueprintVersion, live: SourceEvidence[]): Issue[] {
+  // A published version is judged by the evidence it was published with.
+  const evidence = v.sourceReferences ?? live;
+  const issues: Issue[] = structureIssues(v);
   const byId = new Map(evidence.map((e) => [e.id, e]));
   for (const p of findQuestionContent(v)) issues.push({ path: p, severity: 'error', message: 'Blueprints must not contain exam question content.' });
   for (const r of fieldRefs(v)) {
@@ -52,7 +112,7 @@ export function versionIssues(v: BlueprintVersion, evidence: SourceEvidence[]): 
 
 /** Evidence cited anywhere in the version. */
 export function citedEvidenceIds(v: BlueprintVersion): string[] {
-  return [...new Set([...fieldRefs(v).flatMap((r) => r.field.evidenceIds), ...v.domainsEvidenceIds, ...v.domains.flatMap((d) => d.topicsEvidenceIds)])];
+  return [...new Set([...fieldRefs(v).flatMap((r) => r.field.evidenceIds), ...v.domainsEvidenceIds, ...(v.sections ?? []).flatMap((s) => s.evidenceIds), ...v.domains.flatMap((d) => d.topicsEvidenceIds)])];
 }
 
 export function verifyBlockers(v: BlueprintVersion, evidence: SourceEvidence[]): string[] {
@@ -76,8 +136,16 @@ export function verifyBlockers(v: BlueprintVersion, evidence: SourceEvidence[]):
 export function publishBlockers(v: BlueprintVersion, evidence: SourceEvidence[]): string[] {
   const out: string[] = [];
   if (v.status !== 'Verified') out.push(`Only Verified versions can be published (now “${v.status}”).`);
+  if (!v.domains.length) out.push('The version has no domains.');
   out.push(...versionIssues(v, evidence).filter((i) => i.severity === 'error').map((e) => e.message));
   return out;
+}
+
+/** The version Academies can use: the template's published version, unless the template is archived. */
+export function publishedVersionOf(bp: CertificationBlueprint | null | undefined): BlueprintVersion | null {
+  if (!bp || bp.archivedAt) return null;
+  const v = bp.versions.find((x) => x.id === bp.publishedVersionId);
+  return v && v.status === 'Published' ? v : null;
 }
 
 /** Versions an Academy may select when configuring an examination: Published only. */
