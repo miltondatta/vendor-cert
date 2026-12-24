@@ -10,7 +10,7 @@ import type {
   BlueprintChange, BlueprintField, BlueprintStatus, BlueprintVersion, CertificationBlueprint, ChangeKind, FieldState, VerificationDecision,
 } from '@/types/certifications';
 import { isLocked } from './immutability';
-import { completeDraft, displayField, fieldRefs, getField, isNumericPath, setField } from './model';
+import { completeDraft, displayField, fieldRefs, getField, isNumericPath, reviewable, setField } from './model';
 import { publishBlockers, sourceReferencesOf, verifyBlockers } from './validation';
 import type { SourceEvidence } from '@/types/certifications';
 
@@ -144,10 +144,29 @@ const ACTION: Partial<Record<BlueprintStatus, VerificationDecision['action']>> =
   'Needs Review': 'submitted-for-review', Verified: 'verified', Published: 'published', Rejected: 'rejected', Draft: 'returned-to-draft',
 };
 
-export function transition(v: BlueprintVersion, to: BlueprintStatus, who: Who, evidence: SourceEvidence[], note?: string): BlueprintVersion {
+/** Demo-only "Force Approve?" override: marks every reviewable field human-verified (and any open conflict resolved)
+ *  without changing its disclosure state or value. Approving with `transition(..., force: true)` alone only skips the
+ *  blocker check here — Academy exam creation runs its own, separate "not verified" check on individual fields
+ *  (services/examTemplates/validation.ts), so without this a force-approved, published version would still show as
+ *  "no published template" to Academies. Real structural problems (missing domains, bad numbers, unofficial
+ *  sources) are untouched and still block publishing normally. */
+export function forceVerifyAll(v: BlueprintVersion, who: Who): BlueprintVersion {
+  let next = v;
+  for (const r of fieldRefs(v).filter(reviewable)) {
+    if (r.field.verification === 'human-verified') continue;
+    next = setField(next, r.path, (o) => ({
+      ...o, verification: 'human-verified', verifiedBy: who.actor, verifiedAt: who.at,
+      conflict: o.conflict ? { ...o.conflict, resolvedAt: who.at, resolvedBy: who.actor } : o.conflict,
+    }));
+  }
+  return log(next, who, 'review-note', { note: 'Forced verification — demo override, fields were not individually reviewed' });
+}
+
+/** `force` skips the verify/publish blocker checks (demo-only "Force Approve?" override — temporary). */
+export function transition(v: BlueprintVersion, to: BlueprintStatus, who: Who, evidence: SourceEvidence[], note?: string, force?: boolean): BlueprintVersion {
   if (!canTransition(v.status, to)) throw new WorkflowError(`A ${v.status} version cannot move to ${to}.`);
-  if (to === 'Verified') { const b = verifyBlockers(v, evidence); if (b.length) throw new WorkflowError(b[0]); }
-  if (to === 'Published') { const b = publishBlockers(v, evidence); if (b.length) throw new WorkflowError(b[0]); }
+  if (!force && to === 'Verified') { const b = verifyBlockers(v, evidence); if (b.length) throw new WorkflowError(b[0]); }
+  if (!force && to === 'Published') { const b = publishBlockers(v, evidence); if (b.length) throw new WorkflowError(b[0]); }
   if (to === 'Rejected' && !note?.trim()) throw new WorkflowError('Give a reason for the rejection.');
   const action = ACTION[to];
   const verification = {

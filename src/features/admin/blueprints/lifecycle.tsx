@@ -6,7 +6,7 @@ import type { IconName } from '@/components/icons';
 import { Alert, Button, Field, Modal, Select, TextInput, Textarea } from '@/components/ui';
 import { ConfirmDialog } from '@/features/admin/core/kit';
 import type { BlueprintStatus, BlueprintVersion, CertificationBlueprint } from '@/types/certifications';
-import { archiveTemplate, createVersion, draftFromResearch, newDraft, newTemplate, publish, restoreTemplate, transition, updateVersionInfo } from '@/services/blueprints';
+import { archiveTemplate, createVersion, draftFromResearch, forceVerifyAll, newDraft, newTemplate, publish, restoreTemplate, transition, updateVersionInfo } from '@/services/blueprints';
 import { lifecycleBlockers } from '@/services/examTemplates';
 import { useAuthorityOf } from './sources';
 import { useBp, useBpNav } from './kit';
@@ -56,7 +56,11 @@ export function LifecycleDialogs({ target, onClose }: { target: LifecycleTarget 
   if (step === 'convert' && v) return <ConvertDialog version={v} certificationId={bp.certificationId} onClose={onClose} />;
   if ((step === 'approve' || step === 'publish') && blockers.length) return (
     <Modal open onClose={onClose} title={step === 'approve' ? 'This version can’t be approved yet' : 'This version can’t be published yet'} icon="alert" tone="warning"
-      footer={<><Button variant="outline" onClick={onClose}>Close</Button>{v && <Button onClick={() => { onClose(); goBp('bp-templates', 'version', { id: v.id, tab: 'review' }); }}>Open verification</Button>}</>}>
+      footer={<>
+        <Button variant="outline" onClick={onClose}>Close</Button>
+        {v && <Button onClick={() => { onClose(); goBp('bp-templates', 'version', { id: v.id, tab: 'review' }); }}>Open verification</Button>}
+        {step === 'approve' && v && <Button variant="destructive" onClick={() => { if (applyVersion(v.id, (x) => transition(forceVerifyAll(x, who()), 'Verified', who(), evidence, 'Forced approval — demo override, verification skipped', true), 'Version approved (forced)')) onClose(); }}>Force Approve?</Button>}
+      </>}>
       <BlockerList title="Still to do" items={blockers} />
     </Modal>
   );
