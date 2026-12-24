@@ -18,6 +18,10 @@ import { NOW, READINESS_DISCLAIMER, TODAY, ecur, elive, examType, isStandard, pn
 
 export type EmCtxT = { exams: Exam[]; setExams: (f: (e: Exam[]) => Exam[]) => void; eact: EAct[]; logE: (a: Omit<EAct, 'id' | 'at' | 'orgId' | 'who'>) => void };
 export const EmCtx = createContext<EmCtxT | null>(null);
+/** TEMPORARY, for reviewing the prototype: shows "Force Submit" on Review & publish. A version submitted with it can also be
+    approved and published despite blocking validation errors. Set to false (or remove its uses) to restore the rules. */
+export const FORCE_SUBMIT = true;
+export const isForced = (v: Exam['versions'][number]) => FORCE_SUBMIT && !!v.forced;
 export const PROTO_E = 'Prototype — nothing was saved or published.';
 
 export function useEm() {
@@ -118,7 +122,7 @@ export const EBadge = ({ s }: { s: EVStatus }) => (
     : <Badge tone={E_TONE[s]} dot>{s}</Badge>
 );
 export const ETypeTag = ({ t }: { t: Exam['versions'][number]['cfg']['basic']['type'] }) => <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] text-ink-2"><Icon name={examType(t).icon as IconName} size={13} className="text-ink-3" />{examType(t).label.replace(' Exam', '')}</span>;
-export const EVer = ({ e }: { e: Exam }) => { const c = ecur(e); const l = elive(e); return <span className="whitespace-nowrap font-mono text-[12px]">v{c.v}{l && l.v !== c.v && <span className="ms-1 font-sans text-[11px] text-brand-dark">· v{l.v} live</span>}</span>; };
+export const EVer = ({ e }: { e: Exam }) => { const c = ecur(e); const l = elive(e); return <span className="whitespace-nowrap font-mono text-[12px]">v{c.v}{l && l.v !== c.v && <span className="block font-sans text-[11px] text-brand-dark">v{l.v} live</span>}</span>; };
 export const fmtMin = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
 export const taxLine = (c: Config) => `${taxName(c.basic.industry || null)} › ${taxName(c.basic.category || null)}${c.basic.subcategory ? ` › ${taxName(c.basic.subcategory)}` : ''}`;
 export const Disclaimer = () => <Alert tone="info" title="Readiness disclaimer">{READINESS_DISCLAIMER}</Alert>;
@@ -166,7 +170,7 @@ export function EditorFrame({ exam, sub, children, title, description }: { exam:
           <h1 className="mt-0.5 truncate text-h2 font-semibold">{c.basic.name || 'Untitled examination'}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-ink-3"><EBadge s={exam.status} />{isStandard(c) && <CreationBadge c={c} />}<span className="font-mono">v{ecur(exam).v}</span><ETypeTag t={c.basic.type} /><span>{t.questions} questions · {t.marks} marks · {fmtMin(t.duration)}</span></p>
         </div>
-        <div className="flex flex-wrap gap-2"><Button variant="outline" leftIcon="eye" onClick={() => go({ page: 'em', view: 'preview', id: exam.id })}>Preview exam</Button><Button variant="outline" leftIcon="shield" onClick={() => nav('validate')}>Validate ({blocking(ch).length} blocking)</Button></div>
+        <div className="flex flex-wrap gap-2 lg:shrink-0 lg:justify-end"><Button variant="outline" leftIcon="eye" onClick={() => go({ page: 'em', view: 'preview', id: exam.id })}>Preview exam</Button><Button variant="outline" leftIcon="shield" onClick={() => nav('validate')}>Validate ({blocking(ch).length} blocking)</Button></div>
       </div>
       {blk && <div className="mb-4"><Alert tone={exam.status === 'In Review' ? 'info' : 'warning'} title="Read-only" action={['Published', 'Scheduled', 'Approved', 'Rejected'].includes(exam.status) && can.create ? <Button size="sm" variant="outline" onClick={() => go({ page: 'em', view: 'new-version', id: exam.id })}>Create new version</Button> : undefined}>{blk}</Alert></div>}
       <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">

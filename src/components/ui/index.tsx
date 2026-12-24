@@ -1,7 +1,8 @@
 /* VCS shared UI library — every portal composes these primitives.
    Rules: semantic tokens only (brand/ink/line/surface/status), logical
    properties (ms/me/ps/pe/start/end) for RTL, visible focus rings. */
-import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon, type IconName } from '@/components/icons';
 
 export const cx = (...c: unknown[]) => c.filter((x) => typeof x === 'string' && x).join(' ');
@@ -61,11 +62,36 @@ export function IconButton({ icon, label, variant = 'ghost', size = 'md', badge,
 
 /* ---------------- Tooltip (hover + keyboard focus) ---------------- */
 export function Tooltip({ label, side = 'bottom', children }: { label: ReactNode; side?: 'top' | 'bottom' | 'start' | 'end'; children: ReactNode }) {
-  const pos = { top: 'bottom-full mb-2 left-1/2 -translate-x-1/2', bottom: 'top-full mt-2 left-1/2 -translate-x-1/2', start: 'end-full me-2 top-1/2 -translate-y-1/2', end: 'start-full ms-2 top-1/2 -translate-y-1/2' }[side];
+  const anchor = useRef<HTMLSpanElement>(null);
+  const tip = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  /* Drawn at the end of the page and placed by measurement, so a scrolling table or card can't cut it off. */
+  useLayoutEffect(() => {
+    if (!open || !anchor.current || !tip.current) return;
+    const a = anchor.current.getBoundingClientRect(), t = tip.current.getBoundingClientRect(), gap = 8, edge = 8;
+    const rtl = getComputedStyle(anchor.current).direction === 'rtl';
+    const midX = a.left + a.width / 2 - t.width / 2, midY = a.top + a.height / 2 - t.height / 2;
+    const above = a.top - gap - t.height, below = a.bottom + gap, before = a.left - gap - t.width, after = a.right + gap;
+    const fits = { above: above >= edge, below: below + t.height <= innerHeight - edge, before: before >= edge, after: after + t.width <= innerWidth - edge };
+    let x = midX, y = midY;
+    if (side === 'top') y = fits.above || !fits.below ? above : below;
+    else if (side === 'bottom') y = fits.below || !fits.above ? below : above;
+    else if ((side === 'start') !== rtl) x = fits.before || !fits.after ? before : after;
+    else x = fits.after || !fits.before ? after : before;
+    tip.current.style.left = `${Math.max(edge, Math.min(x, innerWidth - t.width - edge))}px`;
+    tip.current.style.top = `${Math.max(edge, Math.min(y, innerHeight - t.height - edge))}px`;
+  }, [open, side, label]);
+  useEffect(() => {
+    if (!open) return;
+    const hide = () => setOpen(false);
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
+    window.addEventListener('scroll', hide, true); window.addEventListener('resize', hide); window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('scroll', hide, true); window.removeEventListener('resize', hide); window.removeEventListener('keydown', key); };
+  }, [open]);
   return (
-    <span className="relative inline-flex group/tt">
+    <span ref={anchor} className="relative inline-flex" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}>
       {children}
-      <span role="tooltip" className={cx('pointer-events-none absolute z-50 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[12px] font-medium text-white shadow-pop hidden group-hover/tt:block group-focus-within/tt:block', pos)}>{label}</span>
+      {open && createPortal(<span ref={tip} role="tooltip" className="pointer-events-none fixed left-0 top-0 z-[200] w-max max-w-[280px] rounded-md bg-ink px-2 py-1 text-start text-[12px] font-medium text-white shadow-pop">{label}</span>, document.body)}
     </span>
   );
 }
@@ -651,7 +677,7 @@ export function PageHeader({ title, description, actions, meta }: { title: React
         <div className="flex flex-wrap items-center gap-2"><h1 className="text-h1 font-semibold tracking-tight text-ink">{title}</h1>{meta}</div>
         {description && <p className="mt-1 text-[14px] text-ink-2 max-w-2xl">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 md:max-w-[70%] md:shrink-0 md:justify-end">{actions}</div>}
     </div>
   );
 }

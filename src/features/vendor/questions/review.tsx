@@ -60,7 +60,7 @@ export function ReviewDashboard() {
 
 /* ---------------- 30 · review queue ---------------- */
 export function ReviewQueue() {
-  const { questions, go, route, meId, reviewBlock, dataMode } = useQm();
+  const { questions, go, route, meId, reviewBlock, dataMode, roleOfUser, withRole } = useQm();
   const busy = useLoading('qm-rq');
   const f0 = route.filter ?? {};
   const [f, setF] = useState<Record<string, string>>({ who: f0.who ?? '', type: '', subject: '', difficulty: '', author: '', reviewer: '', date: '', status: f0.status ?? 'In Review' });
@@ -79,23 +79,22 @@ export function ReviewQueue() {
         {S('status', 'Status', [{ value: 'In Review', label: 'In review' }, { value: 'Changes Requested', label: 'Changes requested' }], 'Any status')}
         {S('type', 'Type', QTYPES.map((t) => ({ value: t.id, label: t.short })))}{S('subject', 'Subject', [...new Set(pool.map((q) => cur(q).meta.subject))].map((s) => ({ value: s, label: s })))}
         {S('difficulty', 'Difficulty', ['Easy', 'Medium', 'Hard'].map((d) => ({ value: d, label: d })))}{S('author', 'Author', [...new Set(pool.map((q) => q.authorId))].map((a) => ({ value: a, label: personName(a) })))}
-        {S('reviewer', 'Reviewer', [...new Set(pool.map((q) => q.assignment?.reviewerId).filter(Boolean) as string[])].map((a) => ({ value: a, label: personName(a) })))}{S('date', 'Submitted', [{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }])}
+        {S('reviewer', 'Reviewer', [...new Set(pool.map((q) => q.assignment?.reviewerId).filter(Boolean) as string[])].map((a) => ({ value: a, label: withRole(personName(a), a) })))}{S('date', 'Submitted', [{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }])}
       </div>
       <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
-        {busy ? <TableSkeleton rows={6} cols={9} /> : !pool.length ? <EmptyState icon="check-circle" title="The review queue is empty" body="Nothing is waiting for review." /> : !rows.length ? <NoResults filtered={nF > 0 || !!f.who} onClear={() => setF({ who: '', type: '', subject: '', difficulty: '', author: '', reviewer: '', date: '', status: '' })} /> :
-        <div className="overflow-x-auto"><table className="w-full min-w-[1080px] text-[14px]"><thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['ID', 'Question', 'Type', 'Subject', 'Difficulty', 'Author', 'Submitted', 'Reviewer', 'Status', ''].map((h, i) => <th key={i} className={cx('px-3 py-2.5 text-start font-semibold', i === 9 && 'sticky end-0 bg-surface-2 text-end')}>{h || 'Actions'}</th>)}</tr></thead>
+        {busy ? <TableSkeleton rows={6} cols={8} /> : !pool.length ? <EmptyState icon="check-circle" title="The review queue is empty" body="Nothing is waiting for review." /> : !rows.length ? <NoResults filtered={nF > 0 || !!f.who} onClear={() => setF({ who: '', type: '', subject: '', difficulty: '', author: '', reviewer: '', date: '', status: '' })} /> :
+        <div className="overflow-x-auto"><table className="w-full min-w-[1080px] text-[14px]"><thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['ID', 'Question', 'Type and difficulty', 'Subject', 'Author and date', 'Reviewer', 'Status', ''].map((h, i) => <th key={i} className={cx('whitespace-nowrap px-3 py-2.5 text-start font-semibold', i === 7 && 'sticky end-0 bg-surface-2 text-end')}>{h || 'Actions'}</th>)}</tr></thead>
           <tbody>{rows.map((q) => { const c = cur(q); const blk = reviewBlock(q); return (
             <tr key={q.id} className="group border-b border-line/70 last:border-0 hover:bg-surface-2/60">
               <td className="px-3 py-3 font-mono text-[12px] whitespace-nowrap">{q.id}{c.v > 1 && <span className="block font-sans text-[11px] text-ink-3">v{c.v}</span>}</td>
-              <td className="max-w-[280px] px-3 py-3"><span className="line-clamp-2">{excerpt(q, 110)}</span></td>
-              <td className="px-3 py-3"><TypeTag t={q.type} /></td><td className="px-3 py-3 text-[13px]">{c.meta.subject}</td><td className="px-3 py-3"><DiffTag d={c.meta.difficulty} /></td>
-              <td className="px-3 py-3 text-[13px] whitespace-nowrap">{personName(q.authorId)}{q.authorId === meId && <Badge tone="brand" className="ms-1">You</Badge>}</td>
-              <td className="px-3 py-3 text-[13px] whitespace-nowrap">{fmtD(submittedAt(q))}</td>
-              <td className="px-3 py-3 text-[13px] whitespace-nowrap">{q.assignment ? <span>{personName(q.assignment.reviewerId)}<span className="mt-0.5 flex items-center gap-1"><Badge tone={PRI_TONE[q.assignment.priority]}>{q.assignment.priority}</Badge><span className="text-[11px] text-ink-3">due {fmtD(q.assignment.due)}</span></span></span> : <Badge tone="warning" dot>Unassigned</Badge>}</td>
+              <td className="min-w-[220px] px-3 py-3"><span className="line-clamp-2">{excerpt(q, 110)}</span></td>
+              <td className="px-3 py-3"><span className="flex flex-col items-start gap-1"><TypeTag t={q.type} /><DiffTag d={c.meta.difficulty} /></span></td><td className="px-3 py-3 text-[13px]">{c.meta.subject}</td>
+              <td className="px-3 py-3 text-[13px] whitespace-nowrap">{personName(q.authorId)}{q.authorId === meId && <Badge tone="brand" className="ms-1">You</Badge>}<span className="mt-0.5 block text-[12px] text-ink-3">{fmtD(submittedAt(q))}</span></td>
+              <td className="px-3 py-3 text-[13px] whitespace-nowrap">{q.assignment ? <span>{personName(q.assignment.reviewerId)}<span className="block text-[12px] text-ink-3">{roleOfUser(q.assignment.reviewerId)}</span><span className="mt-0.5 flex items-center gap-1"><Badge tone={PRI_TONE[q.assignment.priority]}>{q.assignment.priority}</Badge><span className="text-[11px] text-ink-3">due {fmtD(q.assignment.due)}</span></span></span> : <Badge tone="warning" dot>Unassigned</Badge>}</td>
               <td className="px-3 py-3"><QBadge s={q.status} /></td>
               <td className="sticky end-0 bg-surface px-3 py-3 text-end group-hover:bg-surface-2"><div className="flex justify-end gap-1">
                 {q.status === 'In Review' && (blk ? <Tooltip label={blk}><span tabIndex={0}><Button size="sm" disabled>Review</Button></span></Tooltip> : <Button size="sm" onClick={() => go({ page: 'qm', view: 'review-ws', id: q.id })}>Review</Button>)}
-                {q.status === 'In Review' && <Button size="sm" variant="ghost" onClick={() => setAssign(q)}>{q.assignment ? 'Reassign' : 'Assign'}</Button>}
+                {q.status === 'In Review' && <Button size="sm" variant="ghost" className="min-w-[84px]" onClick={() => setAssign(q)}>{q.assignment ? 'Reassign' : 'Assign'}</Button>}
                 <Button size="sm" variant="ghost" onClick={() => go({ page: 'qm', view: 'question', id: q.id })}>View</Button></div></td>
             </tr>); })}</tbody></table></div>}
       </div>
@@ -106,7 +105,7 @@ export function ReviewQueue() {
 
 /* ---------------- 32 · review assignment ---------------- */
 export function AssignDialog({ q, onClose }: { q: Question; onClose: () => void }) {
-  const { setQuestions, toast, meId, logQ, event } = useQm();
+  const { setQuestions, toast, meId, logQ, event, withRole } = useQm();
   const reviewers = useReviewers().filter((m) => m.userId !== q.authorId);
   const [a, setA] = useState<Omit<Assignment, 'by' | 'at'>>({ reviewerId: q.assignment?.reviewerId ?? '', priority: q.assignment?.priority ?? 'Normal', due: q.assignment?.due ?? addDays(TODAY, 3), note: q.assignment?.note ?? '' });
   const [tried, setTried] = useState(false);
@@ -119,7 +118,7 @@ export function AssignDialog({ q, onClose }: { q: Question; onClose: () => void 
     <Modal open onClose={onClose} title={q.assignment ? `Reassign review · ${q.id}` : `Assign review · ${q.id}`} icon="user" description={excerpt(q, 100)}
       footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save}>{q.assignment ? 'Reassign' : 'Assign reviewer'}</Button></>}>
       <div className="space-y-4">
-        <Field label="Reviewer" htmlFor="as-rev" required error={tried ? err.reviewer || undefined : undefined} hint={`Only members whose role includes “Approve questions”. The author (${personName(q.authorId)}) is excluded.`}><Select id="as-rev" value={a.reviewerId} invalid={tried && !!err.reviewer} onChange={(v) => setA({ ...a, reviewerId: v })} options={reviewers.map((m) => ({ value: m.userId, label: personName(m.userId), hint: m.title }))} /></Field>
+        <Field label="Reviewer" htmlFor="as-rev" required error={tried ? err.reviewer || undefined : undefined} hint={`Only members whose role includes “Approve questions”. The author (${personName(q.authorId)}) is excluded.`}><Select id="as-rev" value={a.reviewerId} invalid={tried && !!err.reviewer} onChange={(v) => setA({ ...a, reviewerId: v })} options={reviewers.map((m) => ({ value: m.userId, label: withRole(personName(m.userId), m.userId) }))} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Priority" htmlFor="as-pri"><Select id="as-pri" value={a.priority} onChange={(v) => setA({ ...a, priority: v as Assignment['priority'] })} options={['Normal', 'High', 'Urgent'].map((p) => ({ value: p, label: p }))} /></Field>
           <Field label="Due date" htmlFor="as-due" required error={tried ? err.due || undefined : undefined}><TextInput id="as-due" type="date" min={TODAY} value={a.due} onChange={(e) => setA({ ...a, due: e.target.value })} /></Field>
@@ -133,7 +132,7 @@ export function AssignDialog({ q, onClose }: { q: Question; onClose: () => void 
 /* ---------------- 31 · review workspace ---------------- */
 const CHECKS = ['The question is clear and unambiguous', 'Grammar and spelling are correct', 'The correct answer is valid', 'Distractors are plausible and appropriate', 'The explanation is accurate', 'The difficulty level is appropriate', 'It matches the subject and certification domain', 'It isn’t an obvious duplicate of another question', 'No inappropriate or misleading content'];
 export function ReviewWorkspace({ id }: { id?: string }) {
-  const { questions, go, reviewBlock, setQuestions, toast, logQ, event, meId, bankById, route } = useQm();
+  const { questions, go, reviewBlock, setQuestions, toast, logQ, event, meId, bankById, route, withRole } = useQm();
   const x = questions.find((q) => q.id === id);
   const [checks, setChecks] = useState<boolean[]>(CHECKS.map(() => false));
   const [dlg, setDlg] = useState<'approve' | 'reject' | 'changes' | 'note' | 'assign' | null>((route.dialog as 'reject') ?? null);
@@ -156,12 +155,12 @@ export function ReviewWorkspace({ id }: { id?: string }) {
         const diffs = live && live.v !== c.v ? diffVersions(x.type, live, c).filter((d) => d.change !== 'Unchanged') : [];
         return (<>
           <PageHead title={<span className="flex flex-wrap items-center gap-2">Review <span className="font-mono">{x.id}</span><span className="text-ink-3">v{c.v}</span></span>} back={{ label: 'Review queue', onClick: () => go({ page: 'qm', view: 'review-queue' }) }}
-            meta={<div className="flex flex-wrap items-center gap-3 text-[13px]"><QBadge s={x.status} /><TypeTag t={x.type} /><span className="inline-flex items-center gap-1.5"><Avatar name={personName(x.authorId)} size={20} />Author: <b>{personName(x.authorId)}</b></span><span className="inline-flex items-center gap-1.5"><Avatar name={personName(x.assignment?.reviewerId ?? meId)} size={20} tone="light" />Reviewer: <b>{x.assignment ? personName(x.assignment.reviewerId) : 'Not assigned'}</b></span><span className="text-ink-3">in {bankById(x.bankId)?.name}</span></div>} />
+            meta={<div className="flex flex-wrap items-center gap-3 text-[13px]"><QBadge s={x.status} /><TypeTag t={x.type} /><span className="inline-flex items-center gap-1.5"><Avatar name={personName(x.authorId)} size={20} />Author: <b>{personName(x.authorId)}</b></span><span className="inline-flex items-center gap-1.5"><Avatar name={personName(x.assignment?.reviewerId ?? meId)} size={20} tone="light" />Reviewer: <b>{x.assignment ? withRole(personName(x.assignment.reviewerId), x.assignment.reviewerId) : 'Not assigned'}</b></span><span className="text-ink-3">in {bankById(x.bankId)?.name}</span></div>} />
           <div className="mb-4 space-y-3">
             {blk && <Alert tone="error" title="You can’t review this question">{blk}</Alert>}
             {!open && <Alert tone="info" title={`This version is ${x.status.toLowerCase()}`}>Only questions in review can be decided. Its history is shown below.</Alert>}
             {open && !x.assignment && <Alert tone="warning" title="Review assignment pending" action={<Button size="sm" variant="outline" onClick={() => setDlg('assign')}>Assign</Button>}>No reviewer is assigned yet. You can still review it because your role allows approving questions.</Alert>}
-            {open && x.assignment && x.assignment.reviewerId !== meId && <Alert tone="info" title={`Assigned to ${personName(x.assignment.reviewerId)}`}>You can review it too; the decision is recorded under your name.</Alert>}
+            {open && x.assignment && x.assignment.reviewerId !== meId && <Alert tone="info" title={`Assigned to ${withRole(personName(x.assignment.reviewerId), x.assignment.reviewerId)}`}>You can review it too; the decision is recorded under your name.</Alert>}
             {live && live.v !== c.v && <Alert tone="info" title={`Revision of ${live.status.toLowerCase()} v${live.v}`} action={<Button size="sm" variant="outline" onClick={() => go({ page: 'qm', view: 'compare', id: x.id, filter: { a: String(live.v), b: String(c.v) } })}>Full comparison</Button>}>Approving v{c.v} adds a new approved version; v{live.v} stays in history and in any exam that uses it.</Alert>}
             <UsageWarning q={x} compact />
           </div>
@@ -224,7 +223,7 @@ export function ReviewHistory() {
       <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
         {busy ? <TableSkeleton rows={8} cols={6} /> : !ev.length ? <NoResults filtered onClear={() => { setKind(''); setWho(''); }} /> :
         <div className="overflow-x-auto"><table className="w-full min-w-[880px] text-[14px]"><thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Date and time', 'Event', 'Question', 'Version', 'By', 'Note'].map((h) => <th key={h} className="px-3 py-2.5 text-start font-semibold">{h}</th>)}</tr></thead>
-          <tbody>{ev.slice(0, 60).map(({ q, r }) => <tr key={`${q.id}-${r.id}`} className="border-b border-line/70 last:border-0 align-top">
+          <tbody>{ev.slice(0, 60).map(({ q, r }) => <tr key={`${q.id}-${r.id}`} className="border-b border-line/70 last:border-0 align-middle">
             <td className="px-3 py-2.5 text-[13px] whitespace-nowrap">{fmtDT(r.at)}</td>
             <td className="px-3 py-2.5"><span className="inline-flex items-center gap-1.5 text-[13px] font-medium"><Icon name={RV_ICON[r.kind]} size={14} className="text-ink-3" />{r.kind}</span></td>
             <td className="px-3 py-2.5"><button onClick={() => go({ page: 'qm', view: 'question', id: q.id, filter: { tab: 'review' } })} className={cx('font-mono text-[13px] text-brand-dark hover:underline cursor-pointer', focusRing)}>{q.id}</button></td>

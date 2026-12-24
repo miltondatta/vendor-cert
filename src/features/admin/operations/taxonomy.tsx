@@ -530,7 +530,7 @@ export function TaxHistoryPage() {
             <table className="w-full min-w-[860px]">
               <thead className="border-b border-line bg-surface-2"><tr>{['When', 'Administrator', 'Action', 'Level', 'Item', 'Previous value', 'Updated value'].map((h) => <th key={h} scope="col" className="whitespace-nowrap px-3 py-2.5 text-start text-[12px] font-semibold text-ink-3">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-line">{rows.slice((page - 1) * 10, page * 10).map((h) => (
-                <tr key={h.id} className="align-top hover:bg-surface-2">
+                <tr key={h.id} className="align-middle hover:bg-surface-2">
                   <td className="whitespace-nowrap px-3 py-2.5 text-[13px] tabular text-ink-2">{fmtD(h.at)}<br /><span className="text-ink-3">{h.at.slice(11, 16)}</span></td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-[13px]">{h.admin}</td>
                   <td className="px-3 py-2.5"><Badge tone={ACTION_TONE[h.action]}>{h.action}</Badge>{h.field && <p className="mt-1 text-[12px] text-ink-3">{h.field}</p>}</td>

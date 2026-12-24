@@ -22,6 +22,8 @@ export type Item = {
   order?: { id: string; text: string }[];
   marks: number; manual?: boolean; placeholder?: boolean;
   key?: number | number[] | boolean | string[] | Record<string, string>;
+  /** Shown only in the answer review after submission: the Academy's justification, sources and model answers. */
+  explanation?: string; references?: string[]; keyText?: string[]; expected?: string;
 };
 export type Profile = { id: 'cma' | 'idp' | 'aml' | (string & {}); productId: string; /** Academy examination version delivered. */ version?: number; entId: string; label: string; scoring: Pick<Scoring, 'negative' | 'penalty' | 'partial' | 'msq'>; policy: Policy; authored: Item[]; sectionNotes: string[]; prior?: { upTo: number; credit: number[] } };
 export type Q = Item & { section: number };

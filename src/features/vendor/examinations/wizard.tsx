@@ -11,8 +11,9 @@ import { EXAM_TYPES, ecur, examType, sec, type Config, type Exam, type ExamType,
 import { EditorFrame, PROTO_E, STEPS, TAX_SUBJ, eligible, fmtMin, poolByDiff, poolCandidates, subjectHit, totals, useEm, verOf, versionOk, vtext } from '@/features/vendor/examinations/kit';
 import { useCreateExam } from '@/features/vendor/examinations/home';
 import { CreationPathChoice, type CreationPath } from '@/features/vendor/examinations/standard';
+import { RandomSelect } from '@/features/vendor/examinations/randomSelect';
 import { FormatNote, PoolVersions, QuestionFilters } from '@/features/vendor/examinations/questionIntegration';
-import { attachProblems, attachQuestion, domainLabel, filterQuestions, isEligibleFor, questionProblems, reassignItem, type QuestionFilter, domainPoolCandidates, domainRows, emptyPool, formatAllowed, includedDomains, isBlueprintExam, itemDomain, methodOf, templateLocks, planOf, questionDomain, setMethod, setPool } from '@/services/examCreation';
+import { attachMapped, attachProblems, attachQuestion, attachTarget, domainLabel, filterQuestions, isEligibleFor, questionProblems, reassignItem, type QuestionFilter, domainPoolCandidates, domainRows, emptyPool, formatAllowed, includedDomains, isBlueprintExam, itemDomain, methodOf, templateLocks, planOf, questionDomain, setMethod, setPool } from '@/services/examCreation';
 
 const DIFFS: Difficulty[] = ['Easy', 'Medium', 'Hard'];
 const LANGS = ['English', 'French', 'Spanish', 'German', 'Arabic', 'Hindi', 'Japanese'].map((l) => ({ value: l, label: l }));
@@ -191,21 +192,21 @@ export function RulesStep({ e }: { e: Exam }) {
     <EditorFrame exam={e} sub="rules" title="Exam rules and candidate instructions" description="These settings describe how the examination should behave for candidates. Settings the examination environment doesn’t apply are listed as warnings.">
       <Panel title="Timing">
         <Opt title="Total exam duration" desc={officialTime ? 'Official duration from the central examination standard. A full-length mock always uses it.' : 'Time allowed for the whole examination, including all sections.'}><NumIn disabled={officialTime} label="Total exam duration in minutes" value={r.duration} onChange={(v) => R('duration', v)} suffix="min" invalid={r.timer && !r.duration} /></Opt>
-        <Opt title="Display timer" desc="Show the remaining time to candidates at all times."><Toggle checked={r.timer} onChange={(v) => R('timer', v)} label={<span className="sr-only">Display timer</span>} /></Opt>
-        <Opt title="Auto-submit on timeout" desc="When time runs out, answers so far are submitted automatically. Without it, candidates see a prompt to submit."><Toggle checked={r.autoSubmit} disabled={!r.timer} onChange={(v) => R('autoSubmit', v)} label={<span className="sr-only">Auto-submit on timeout</span>} /></Opt>
+        <Opt title="Display timer" desc="Show the remaining time to candidates at all times."><Toggle checked={r.timer} onChange={(v) => R('timer', v)} ariaLabel={`Display timer`} /></Opt>
+        <Opt title="Auto-submit on timeout" desc="When time runs out, answers so far are submitted automatically. Without it, candidates see a prompt to submit."><Toggle checked={r.autoSubmit} disabled={!r.timer} onChange={(v) => R('autoSubmit', v)} ariaLabel={`Auto-submit on timeout`} /></Opt>
       </Panel>
       <Panel title="Navigation" className="mt-4">
         <Opt title="Question navigation" desc="Free lets candidates jump to any question. Forward only locks each answer once they move on. Within section keeps candidates inside the current section.">
           <Select value={r.navigation} onChange={(v) => R('navigation', v)} options={[{ value: 'free', label: 'Free navigation' }, { value: 'linear', label: 'Forward only' }, { value: 'section', label: 'Free within a section' }]} /></Opt>
-        <Opt title="Previous / next buttons" desc="Show buttons to move between questions in order."><Toggle checked={r.prevNext} onChange={(v) => R('prevNext', v)} label={<span className="sr-only">Previous and next</span>} /></Opt>
-        <Opt title="Allow marking questions for review" desc="Candidates can flag questions to revisit before submitting."><Toggle checked={r.markReview} onChange={(v) => R('markReview', v)} label={<span className="sr-only">Mark for review</span>} /></Opt>
-        <Opt title="Allow changing previous answers" desc={r.navigation === 'linear' ? 'Not available with forward-only navigation.' : 'Candidates can change an answer until they submit.'}><Toggle checked={r.changeAnswers && r.navigation !== 'linear'} disabled={r.navigation === 'linear'} onChange={(v) => R('changeAnswers', v)} label={<span className="sr-only">Change answers</span>} /></Opt>
+        <Opt title="Previous / next buttons" desc="Show buttons to move between questions in order."><Toggle checked={r.prevNext} onChange={(v) => R('prevNext', v)} ariaLabel={`Previous and next`} /></Opt>
+        <Opt title="Allow marking questions for review" desc="Candidates can flag questions to revisit before submitting."><Toggle checked={r.markReview} onChange={(v) => R('markReview', v)} ariaLabel={`Mark for review`} /></Opt>
+        <Opt title="Allow changing previous answers" desc={r.navigation === 'linear' ? 'Not available with forward-only navigation.' : 'Candidates can change an answer until they submit.'}><Toggle checked={r.changeAnswers && r.navigation !== 'linear'} disabled={r.navigation === 'linear'} onChange={(v) => R('changeAnswers', v)} ariaLabel={`Change answers`} /></Opt>
       </Panel>
       <Panel title="Presentation" className="mt-4">
-        <Opt title="Randomize question order" desc="Each candidate sees questions in a different order (within each section)."><Toggle checked={r.randQ} onChange={(v) => R('randQ', v)} label={<span className="sr-only">Randomize questions</span>} /></Opt>
-        <Opt title="Randomize answer options" desc="Shuffle options for multiple-choice questions. Options marked “keep order” in the question bank stay fixed."><Toggle checked={r.randOpts} onChange={(v) => R('randOpts', v)} label={<span className="sr-only">Randomize options</span>} /></Opt>
-        <Opt title="Show section instructions" desc="Display each section’s instructions when candidates enter it."><Toggle checked={r.sectionInstr} onChange={(v) => R('sectionInstr', v)} label={<span className="sr-only">Section instructions</span>} /></Opt>
-        <Opt title="Show question marks" desc="Display how many marks each question is worth."><Toggle checked={r.showMarks} onChange={(v) => R('showMarks', v)} label={<span className="sr-only">Show marks</span>} /></Opt>
+        <Opt title="Randomize question order" desc="Each candidate sees questions in a different order (within each section)."><Toggle checked={r.randQ} onChange={(v) => R('randQ', v)} ariaLabel={`Randomize questions`} /></Opt>
+        <Opt title="Randomize answer options" desc="Shuffle options for multiple-choice questions. Options marked “keep order” in the question bank stay fixed."><Toggle checked={r.randOpts} onChange={(v) => R('randOpts', v)} ariaLabel={`Randomize options`} /></Opt>
+        <Opt title="Show section instructions" desc="Display each section’s instructions when candidates enter it."><Toggle checked={r.sectionInstr} onChange={(v) => R('sectionInstr', v)} ariaLabel={`Section instructions`} /></Opt>
+        <Opt title="Show question marks" desc="Display how many marks each question is worth."><Toggle checked={r.showMarks} onChange={(v) => R('showMarks', v)} ariaLabel={`Show marks`} /></Opt>
       </Panel>
       <Panel title="Candidate instructions" className="mt-4">
         <Textarea aria-label="Candidate instructions" rows={5} value={c.basic.instructions} invalid={!c.basic.instructions.trim()} onChange={(x) => set((y) => ({ ...y, basic: { ...y.basic, instructions: x.target.value } }))} />
@@ -291,7 +292,9 @@ export function SelectStep({ e }: { e: Exam }) {
   /* Standard Certification (Blueprint M3): questions are attached to a blueprint domain chosen here. */
   const std = isBlueprintExam(c);
   const manualDoms = std ? includedDomains(c).filter((d) => methodOf(c, d.id) === 'manual') : [];
-  const [dom, setDom] = useState(route.filter?.domain && manualDoms.some((d) => d.id === route.filter!.domain) ? route.filter.domain : manualDoms[0]?.id ?? '');
+  const [dom, setDom] = useState(route.filter?.domain && manualDoms.some((d) => d.id === route.filter!.domain) ? route.filter.domain
+    // Open on a domain that has questions ready to attach, so that a chosen bank doesn't look empty.
+    : (std && manualDoms.find((d) => filterQuestions(c, questions, e.orgId, { banks: c.pool.banks }).some((x) => questionDomain(c, x).domainId === d.id && !attachProblems(c, x, d.id, e.orgId).length)) || manualDoms[0])?.id ?? '');
   const [onlyDom, setOnlyDom] = useState(() => Object.values(planOf(c).mapping).some((r) => r.length));
   const [f, setF] = useState<QuestionFilter>({});
   const domName = (id: string | null | undefined) => { const d = includedDomains(c).find((x) => x.id === id); return d ? domainLabel(d) : '—'; };
@@ -303,11 +306,14 @@ export function SelectStep({ e }: { e: Exam }) {
   const inDom = (x: Question) => !onlyDom || !dom || questionDomain(c, x).domainId === dom;
   const stdList = std ? filterQuestions(c, questions, e.orgId, { ...f, banks: c.pool.banks }) : [];
   const list = std ? stdList.filter(inDom) : mine.filter((x) => x.status !== 'Archived' && (!bank || x.bankId === bank) && (!type || x.type === type) && (!diff || lv(x).meta.difficulty === diff) && (!subj || lv(x).meta.subject === subj) && (!tag || lv(x).meta.tags.includes(tag)) && (!q || `${x.id} ${vtext(x, lv(x).v, 400)}`.toLowerCase().includes(q.toLowerCase())));
+  const ready = std ? attachMapped(c, list, e.orgId).items.length - c.items.length : 0;
+  const addReady = () => { set((y) => attachMapped(y, list, e.orgId)); toast({ tone: 'success', title: `${ready} question${ready === 1 ? '' : 's'} attached`, body: 'Each one was added to the template domain it is mapped to.' }); };
   const inExam = (id: string) => c.items.some((i) => i.qid === id);
   const add = (x: Question) => {
     if (std) {
-      try { attachQuestion(c, x, dom, e.orgId); } catch (err) { toast({ tone: 'error', title: 'Not attached', body: err instanceof Error ? err.message : String(err) }); return; }
-      set((y) => { try { return attachQuestion(y, x, dom, e.orgId); } catch { return y; } }); return;
+      const to = attachTarget(c, x, dom);
+      try { attachQuestion(c, x, to, e.orgId); } catch (err) { toast({ tone: 'error', title: 'Not attached', body: err instanceof Error ? err.message : String(err) }); return; }
+      set((y) => { try { return attachQuestion(y, x, to, e.orgId); } catch { return y; } }); return;
     }
     const v = liveVersion(x); if (!v) return; set((y) => ({ ...y, items: [...y.items, { qid: x.id, v: v.v, sectionId: target, marks: v.meta.marks }] })); };
   const rm = (id: string) => set((y) => ({ ...y, items: y.items.filter((i) => i.qid !== id) }));
@@ -319,24 +325,26 @@ export function SelectStep({ e }: { e: Exam }) {
   return (
     <EditorFrame exam={e} sub="select" title="Question selection workspace" description="Add approved questions, assign them to sections and set their order. The version shown is pinned to this examination version.">
       {std && <div className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-brand-200 bg-brand-50/40 p-3">
-        {manualDoms.length ? <><label className="text-[13px] font-medium">Attach to template domain<select aria-label="Template domain" value={dom} onChange={(x) => setDom(x.target.value)} className={cx('mt-1 block h-9 min-w-[280px] rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing)}>{manualDoms.map((d) => { const r = domainRows(c, questions, e.orgId).find((y) => y.domain.id === d.id); return <option key={d.id} value={d.id}>{domainLabel(d)} — {r?.attached ?? 0}/{r?.required ?? 0}</option>; })}</select></label>
+        {manualDoms.length ? <><label className="text-[13px] font-medium">Template domain<select aria-label="Template domain" value={dom} onChange={(x) => setDom(x.target.value)} className={cx('mt-1 block h-9 min-w-[280px] rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing)}>{manualDoms.map((d) => { const r = domainRows(c, questions, e.orgId).find((y) => y.domain.id === d.id); return <option key={d.id} value={d.id}>{domainLabel(d)} — {r?.attached ?? 0}/{r?.required ?? 0}</option>; })}</select></label>
           <Checkbox checked={onlyDom} onChange={setOnlyDom} label="Only questions mapped to this domain" /></>
           : <p className="text-[13px] text-ink-2">Every domain uses a randomized pool. Switch a domain to manual selection in Template domains to attach questions here.</p>}
-        <span className="text-[12px] text-ink-3 md:ms-auto">Only approved questions of your organization can be attached. Mapping rules are set in Template domains.</span>
+        <span className="text-[12px] text-ink-3 md:ms-auto">Mapped questions are attached to their own domain; others to the domain chosen here. Mapping rules are set in Template domains.</span>
       </div>}
       {std && <div className="mb-4"><FormatNote c={c} /></div>}
+      {(!std || manualDoms.length > 0) && <div className="mb-4"><RandomSelect e={e} /></div>}
       <div className="grid gap-4 xl:grid-cols-2">
         <section aria-label="Available questions" className="flex min-w-0 flex-col rounded-card border border-line bg-surface shadow-card">
           <header className="border-b border-line p-4"><h3 className="text-h3 font-semibold">Available questions <span className="text-[13px] font-normal text-ink-3">{list.length}</span></h3>
+            {ready > 0 && <Button size="sm" className="mt-3" leftIcon="plus" onClick={addReady}>{`Attach ${ready} mapped question${ready === 1 ? '' : 's'}`}</Button>}
             {std ? <div className="mt-3"><QuestionFilters c={c} orgId={e.orgId} value={{ ...f, banks: c.pool.banks }} onChange={setF} /></div> : <div className="mt-3 grid gap-2 sm:grid-cols-2"><SearchField value={q} onChange={setQ} placeholder="Search text or ID" className="sm:col-span-2" />
               {([['Question bank', bank, setBank, banks.filter((b) => b.orgId === e.orgId).map((b) => [b.id, b.name]), 'All banks'], ['Question type', type, setType, QTYPES.map((x) => [x.id, x.label]), 'All types'], ['Difficulty', diff, setDiff, DIFFS.map((d) => [d, d]), 'Any difficulty'], ['Subject', subj, setSubj, subjects.map((s) => [s, s]), 'All subjects'], ['Tag', tag, setTag, tags.map((s) => [s, `#${s}`]), 'All tags']] as [string, string, (v: string) => void, [string, string][], string][]).map(([l, v, f, o, all]) => <select key={l} aria-label={l} value={v} onChange={(x) => f(x.target.value)} className={cx('h-9 rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing)}><option value="">{all}</option>{o.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>)}</div>}</header>
-          <ul className="max-h-[560px] flex-1 overflow-y-auto p-3">{list.length ? list.map((x) => { const v = lv(x); const ok = std ? isEligibleFor(c, x, e.orgId) : !!liveVersion(x); const added = inExam(x.id); const why = std && !added ? attachProblems(c, x, dom, e.orgId) : []; return (
+          <ul className="max-h-[560px] flex-1 overflow-y-auto p-3">{list.length ? list.map((x) => { const v = lv(x); const ok = std ? isEligibleFor(c, x, e.orgId) : !!liveVersion(x); const added = inExam(x.id); const why = std && !added ? attachProblems(c, x, attachTarget(c, x, dom), e.orgId) : []; return (
             <li key={x.id} className={cx('mb-2 rounded-control border p-3', added ? 'border-brand-200 bg-brand-50/40' : 'border-line')}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]"><span className="font-mono text-ink-3">{x.id}</span><TypeTag t={x.type} /><DiffTag d={v.meta.difficulty} /><span className="tabular text-ink-2">{v.meta.marks} mark{v.meta.marks === 1 ? '' : 's'}</span><span className="font-mono">v{v.v}</span>{ok ? <Badge tone="success">{std ? 'Eligible' : 'Approved'}</Badge> : <QBadge s={x.status} />}</div>
               <p className="mt-1.5 line-clamp-2 text-[13px]">{vtext(x, v.v, 200)}</p>
               <div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="ghost" leftIcon="eye" onClick={() => setPreview({ q: x, v: v.v })}>Preview</Button>
                 {std && !added && <span className="self-center text-[12px] text-ink-3">{(() => { const qd = questionDomain(c, x); return qd.domainId ? `Mapped: ${domName(qd.domainId)}` : qd.via === 'ambiguous' ? 'Matches several domains' : 'Not mapped'; })()}</span>}
-                {added ? <Button size="sm" variant="outline" leftIcon="minus" onClick={() => rm(x.id)}>Remove</Button> : why.length ? <Button size="sm" disabled leftIcon="lock" aria-describedby={`why-${x.id}`}>Can’t attach here</Button> : ok ? <Button size="sm" leftIcon="plus" onClick={() => add(x)}>{std ? `Attach to ${includedDomains(c).find((d) => d.id === dom)?.code ?? 'domain'}` : `Add${c.multi ? ` to ${c.sections.find((s) => s.id === target)?.name}` : ''}`}</Button> : <Tooltip label="Only approved question versions can be added."><span tabIndex={0}><Button size="sm" disabled leftIcon="lock">Not approved</Button></span></Tooltip>}</div>
+                {added ? <Button size="sm" variant="outline" leftIcon="minus" onClick={() => rm(x.id)}>Remove</Button> : why.length ? <Button size="sm" disabled leftIcon="lock" aria-describedby={`why-${x.id}`}>Can’t attach here</Button> : ok ? <Button size="sm" leftIcon="plus" onClick={() => add(x)}>{std ? `Attach to ${domName(attachTarget(c, x, dom))}` : `Add${c.multi ? ` to ${c.sections.find((s) => s.id === target)?.name}` : ''}`}</Button> : <Tooltip label="Only approved question versions can be added."><span tabIndex={0}><Button size="sm" disabled leftIcon="lock">Not approved</Button></span></Tooltip>}</div>
               {why.length > 0 && <p id={`why-${x.id}`} className="mt-1.5 text-[12px] text-error-700">{why.map((w) => w.text).join(' ')}</p>}
             </li>); }) : std && onlyDom && stdList.length > 0 ? <EmptyState compact icon="search" title="No questions are mapped to this domain" body={`${stdList.length} other questions match your filters. Show them to pick one yourself, or add a mapping rule in Template domains.`} action={<Button size="sm" variant="outline" onClick={() => setOnlyDom(false)}>Show all questions</Button>} /> : <EmptyState compact icon="search" title="No questions match" body="Try another bank or clear a filter." />}</ul>
         </section>
@@ -358,7 +366,7 @@ export function SelectStep({ e }: { e: Exam }) {
                     {qq && <button type="button" aria-label={`Preview ${it.qid}`} onClick={() => setPreview({ q: qq, v: it.v })} className={cx('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-3 hover:bg-surface-2 cursor-pointer', focusRing)}><Icon name="eye" size={14} /></button>}
                     <button type="button" aria-label={`Remove ${it.qid}`} onClick={() => rm(it.qid)} className={cx('inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-3 hover:bg-error-50 hover:text-error cursor-pointer', focusRing)}><Icon name="trash" size={14} /></button></div>
                 </li>); })}</ol> : <p className="rounded-control border border-dashed border-line p-3 text-center text-[13px] text-ink-3">No questions in this section yet.</p>}</li>); })}</ol>
-            : <div className="p-6"><EmptyState compact icon="list" title="No questions selected" body="Add approved questions from the list." /></div>}
+            : <div className="p-6"><EmptyState compact icon="list" title="No questions selected" body={std ? 'Choosing a question bank only makes its questions available. Attach the ones you want from the list.' : 'Add approved questions from the list.'} /></div>}
         </section>
       </div>
       <Modal size="lg" open={!!preview} onClose={() => setPreview(null)} title={preview ? `${preview.q.id} · v${preview.v}` : ''} description={preview ? `${qtype(preview.q.type).label} · as candidates will see it` : undefined} footer={<Button variant="outline" onClick={() => setPreview(null)}>Close</Button>}>

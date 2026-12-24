@@ -8,10 +8,10 @@ import { BANKS0, QUESTIONS0, liveVersion } from '@/data/domain/vendorQuestions';
 import { EXAMS0, newConfig } from '@/data/domain/vendorExaminations';
 import { snapshotBlueprint } from '@/services/examCreation/createExamFromBlueprint';
 import {
-  AttachmentError, attachProblems, attachQuestion, bankOverview, createExamFromBlueprint, domainIssues, domainPoolCandidates, domainRows, emptyPool, filterQuestions, findSelectableVersion, includedDomains,
-  keepTemplateSnapshot, pinPools, planOf, poolChanges, poolCandidates, questionDomain, reassignItem, refreshPool, selectionSummary, setMapping, setMethod, setOverride, setPool, simulatePlatformPublication, templateFormats, typesOfFormat,
+  AttachmentError, attachMapped, attachProblems, attachQuestion, attachTarget, setQuestionDomain, bankOverview, createExamFromBlueprint, domainIssues, domainPoolCandidates, domainRows, emptyPool, filterQuestions, findSelectableVersion, includedDomains,
+  keepTemplateSnapshot, pickRandom, questionsNeeded, pinPools, planOf, poolChanges, poolCandidates, questionDomain, reassignItem, refreshPool, selectionSummary, setMapping, setMethod, setOverride, setPool, simulatePlatformPublication, templateFormats, typesOfFormat,
 } from '@/services/examCreation';
-import { buildRuntimeExam } from '@/services/examRuntime';
+import { buildRuntimeExam, rng } from '@/services/examRuntime';
 import { readBlueprintStore } from '@/services/examCreation/catalogue';
 import { demo } from '@/services/demoStore';
 
@@ -55,6 +55,35 @@ export async function runQuestionIntegrationAcceptance(attempt: Attempter, fail:
     const one = attachQuestion(c, Q('Q-NW-1100'), d, ORG);
     refused(() => attachQuestion(one, Q('Q-NW-1100'), d, ORG), /Already in this examination/, 'a duplicate');
     refused(() => attachQuestion(setMethod(c, d, 'random'), Q('Q-NW-1100'), d, ORG), /randomized pool/, 'a manual question in a randomized domain');
+  });
+
+  await attempt(AREA, 'a mapped question is attached to its own domain whichever domain is open; bulk adding respects targets', () => {
+    const c0 = short('BP-PMP'); const [d1, d2] = includedDomains(c0).map((d) => d.id);
+    const c = setQuestionDomain(c0, 'Q-NW-1100', d2);
+    if (attachTarget(c, Q('Q-NW-1100'), d1) !== d2 || attachTarget(c, Q('Q-NW-1107'), d1) !== d1) fail('wrong target domain');
+    const mine = qs.filter((q) => q.orgId === ORG); const one = attachMapped(c, mine, ORG);
+    if (one.items.length !== 1 || one.items[0].qid !== 'Q-NW-1100' || one.items[0].domainId !== d2) fail('only the mapped question should be added, to its domain');
+    if (attachMapped(one, mine, ORG).items.length !== 1) fail('a question was added twice');
+    const all = mine.reduce((x, q) => setQuestionDomain(x, q.id, d2), c0); const target = domainRows(all, mine, ORG).find((r) => r.domain.id === d2)!.required;
+    const n = attachMapped(all, mine, ORG).items.length; if (n !== target) fail(`${n} added for a target of ${target}`);
+    if (attachMapped(setMethod(c, d2, 'random'), mine, ORG).items.length) fail('a randomized domain received manual questions');
+  });
+
+  await attempt(AREA, 'random selection reaches the required number, mixes levels and keeps every eligibility rule', () => {
+    const diff = (x: Config) => { const n = { Easy: 0, Medium: 0, Hard: 0 }; x.items.forEach((i) => { n[liveVersion(Q(i.qid))!.meta.difficulty]++; }); return n; };
+    const c = short('BP-PMP', 6); const need = questionsNeeded(c, qs, ORG); if (need !== 6) fail(`${need} needed, not 6`);
+    const full = pickRandom(c, qs, ORG, { count: need, unmapped: true, random: rng('a') });
+    if (full.items.length !== 6 || new Set(full.items.map((i) => i.qid)).size !== 6) fail(`${full.items.length} selected`);
+    if (domainRows(full, qs, ORG).some((r) => r.attached !== r.required)) fail('domain targets are not met');
+    if (full.items.some((i) => Q(i.qid).orgId !== ORG || attachProblems(c, Q(i.qid), i.domainId!, ORG).length)) fail('an ineligible question was picked');
+    if (pickRandom(full, qs, ORG, { count: 5, unmapped: true }).items.length !== 6) fail('more than the target was picked');
+    if (pickRandom(c, qs, ORG, { count: 6 }).items.length) fail('unmapped questions were used without consent');
+    const seeds = ['a', 'b', 'c', 'd'].map((s) => text(pickRandom(c, qs, ORG, { count: 6, unmapped: true, random: rng(s) }).items.map((i) => i.qid).sort())); if (new Set(seeds).size < 2) fail('the selection is not random');
+    const custom = pickRandom(newConfig('timed'), qs, ORG, { count: 9, random: rng('x') }); const n = diff(custom);
+    if (custom.items.length !== 9 || Math.max(n.Easy, n.Medium, n.Hard) - Math.min(n.Easy, n.Medium, n.Hard) > 1) fail(`levels are not mixed: ${text(n)}`);
+    const planned = { ...custom, sections: custom.sections.map((s) => ({ ...s, count: 9 })) }; if (pickRandom(planned, qs, ORG, { count: 3 }).items.length !== 12) fail('a planned section number limits a Custom examination');
+    const one = pickRandom(newConfig('timed'), qs, ORG, { count: 500, bank: 'QB-102' }); if (!one.items.length || one.items.some((i) => Q(i.qid).bankId !== 'QB-102')) fail('another bank was used');
+    return `custom mix ${text(n)}`;
   });
 
   await attempt(AREA, 'D · another Academy’s questions and banks are never shown, selectable or drawn', () => {

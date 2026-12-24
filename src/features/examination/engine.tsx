@@ -47,6 +47,13 @@ export function newSession(pr: Profile, ent: Entitlement, att: Attempt): Session
   };
 }
 
+/** Attempt references are unique across the candidate's exams, so a result link always opens the right one. */
+export function newAttemptId(ents: Entitlement[], n: number): string {
+  const used = new Set(ents.flatMap((e) => e.history.map((a) => a.id))); let k = 73100 + n;
+  while (used.has(`ATT-${k}`)) k++;
+  return `ATT-${k}`;
+}
+
 /** Whether the candidate may open a question, and why not. */
 export function canGo(s: Session, q: Q): { ok: boolean; why: string } {
   const pol = profileOf(s).policy;
@@ -76,6 +83,6 @@ export function toAttempt(s: Session, base: Attempt): Attempt {
     else credit[q.section] += c;
   }
   const review: Attempt['review'] = s.stage === 'failed' ? 'failed' : pendingManual ? 'pending' : undefined;
-  return { ...base, status: 'Submitted', submitted: (s.submittedAt ?? clockOf(s)).slice(0, 16), minutes: Math.round((s.total - Math.max(0, s.remaining)) / 60), answered: answeredN, correct: credit.map((c) => Math.round(c * 10) / 10), review };
+  return { ...base, status: 'Submitted', submitted: (s.submittedAt ?? clockOf(s)).slice(0, 16), minutes: Math.round((s.total - Math.max(0, s.remaining)) / 60), answered: answeredN, correct: credit.map((c) => Math.round(c * 10) / 10), review, responses: s.answers, marked: s.manualScores };
 }
 export const hasManual = (s: Session) => qsOf(s).some((q) => q.manual && isAnswered(q, s.answers[q.n]));

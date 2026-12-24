@@ -24,7 +24,7 @@ type StepId = (typeof STEPS)[number][0];
 /** The unfinished examination of one Academy. */
 type Pending = { selection: TemplateSelection; reviewedKey: string; mock: MockSettings; info: MockExamInfo };
 const ELIGIBILITY: { value: Eligibility['mode']; label: string }[] = [
-  { value: 'purchase', label: 'Purchase required' }, { value: 'all', label: 'All eligible candidates' }, { value: 'invite', label: 'Invitation only' }, { value: 'restricted', label: 'Restricted to an allow list' },
+  { value: 'purchase', label: 'Purchase required' }, { value: 'free', label: 'Free' }, { value: 'all', label: 'All eligible candidates' }, { value: 'invite', label: 'Invitation only' }, { value: 'restricted', label: 'Restricted to an allow list' },
 ];
 
 export function StandardCreate() {

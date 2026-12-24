@@ -187,7 +187,7 @@ export function PortalFeatures() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel title="Features"><ul className="divide-y divide-line">{WL_FEATURES.map((x) => (
           <li key={x.id} className="flex items-start gap-3 py-3"><Icon name={x.icon} size={18} className={cx('mt-0.5 shrink-0', x.available ? 'text-brand-dark' : 'text-ink-3')} /><div className="min-w-0 flex-1"><p className={cx('text-[14px] font-medium', !x.available && 'text-ink-3')}>{x.label}{x.required && <Badge tone="neutral" className="ms-2">Always on</Badge>}{!x.available && <Badge tone="neutral" className="ms-2">Coming later</Badge>}</p><p className="text-[12px] text-ink-3">{x.available ? x.desc : x.needs}</p></div>
-            <Toggle checked={x.available && d.features[x.id]} disabled={!x.available || x.required} onChange={(v) => f(x.id, v)} label={<span className="sr-only">{x.label}</span>} /></li>))}</ul>
+            <Toggle checked={x.available && d.features[x.id]} disabled={!x.available || x.required} onChange={(v) => f(x.id, v)} ariaLabel={`${x.label}`} /></li>))}</ul>
           <p className="mt-2 text-[12px] text-ink-3">Registration and sign-in open the VCS candidate flows with your branding. White-label settings don’t add candidate portal functionality.</p></Panel>
         <Panel title="Navigation menu"><NavEditor nav={d.nav} set={(n) => set({ nav: n })} /><p className="mt-2 text-[12px] text-ink-3">Links to features that are switched off are hidden automatically.</p></Panel>
       </div>
@@ -228,7 +228,7 @@ export function LegalSupport() {
         </div></Panel>
         <Panel title="Platform disclosures"><ul className="space-y-3">{DISCLOSURES.map((x) => (
           <li key={x.id} className="rounded-control border border-line p-3"><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-2 text-[14px] font-medium">{x.label}{x.mandatory && <Badge tone="neutral"><Icon name="lock" size={11} className="me-1" />Required by VCS</Badge>}</p><p className="mt-1 text-[12px] text-ink-3">{x.text}</p></div>
-            <Toggle checked={x.mandatory || !!L.disclosures[x.id]} disabled={x.mandatory} onChange={(v) => setL({ disclosures: { ...L.disclosures, [x.id]: v } })} label={<span className="sr-only">Show {x.label}</span>} /></div></li>))}</ul>
+            <Toggle checked={x.mandatory || !!L.disclosures[x.id]} disabled={x.mandatory} onChange={(v) => setL({ disclosures: { ...L.disclosures, [x.id]: v } })} ariaLabel={`Show ${x.label}`} /></div></li>))}</ul>
           <p className="mt-3 text-[12px] text-ink-3">VCS sets which disclosures are required under platform policy. Your legal text can add to them but never replace them.</p></Panel>
       </div>
     </SetupFrame>

@@ -2,6 +2,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Menu, Modal, Pagination, SearchField, Select, Skeleton, Tooltip, cx, focusRing } from '@/components/ui';
+import { FormattedText } from '@/components/ui/formattedText';
 import { ConfirmDialog, DL, NoResults, TableSkeleton, TabStrip } from '@/features/admin/core/kit';
 import { SortTh, cmp, Timeline, type Sort } from '@/features/admin/operations/kit';
 import { PageHead, Panel, VLoadError, fmtD, useLoading } from '@/features/vendor/organization/kit';
@@ -229,9 +230,9 @@ export function QuestionDetails({ id }: { id?: string }) {
           <div className="mb-4"><TabStrip label="Question sections" value={tab} onChange={setTab} tabs={[{ value: 'preview', label: 'Question preview', icon: 'eye' }, { value: 'explanation', label: 'Explanation & references', icon: 'book' }, { value: 'review', label: 'Review history', icon: 'shield', count: x.review.length }, { value: 'versions', label: 'Version history', icon: 'clock', count: x.versions.length }, { value: 'usage', label: 'Usage in exams', icon: 'clipboard', count: x.usage.length }]} /></div>
           {busy ? <Skeleton className="h-72 w-full" /> : <>
             {tab === 'preview' && <PreviewPanel type={x.type} content={c.content} meta={c.meta} title={`Preview · v${c.v}`} />}
-            {tab === 'explanation' && <Panel title="Explanation & references"><p className="text-[14px] leading-6">{c.content.explanation || <span className="italic text-ink-3">No explanation provided — this is flagged in Quality indicators.</span>}</p>
-              <h3 className="mt-5 text-[13px] font-semibold text-ink-3">References</h3>{c.content.references.length ? <ul className="mt-1 list-disc space-y-1 ps-5 text-[14px]">{c.content.references.map((r) => <li key={r}>{r}</li>)}</ul> : <p className="mt-1 text-[14px] italic text-ink-3">No references.</p>}
-              {x.notes && <><h3 className="mt-5 text-[13px] font-semibold text-ink-3">Internal notes (not shown to candidates)</h3><p className="mt-1 rounded-control bg-warning-50 p-3 text-[14px]">{x.notes}</p></>}</Panel>}
+            {tab === 'explanation' && <Panel title="Explanation & references">{c.content.explanation.trim() ? <FormattedText text={c.content.explanation} className="text-[14px] leading-6" /> : <p className="text-[14px] italic leading-6 text-ink-3">No explanation provided — this is flagged in Quality indicators.</p>}
+              <h3 className="mt-5 text-[13px] font-semibold text-ink-3">References</h3>{c.content.references.length ? <ul className="mt-1 list-disc space-y-1 break-words ps-5 text-[14px]">{c.content.references.map((r) => <li key={r}>{r}</li>)}</ul> : <p className="mt-1 text-[14px] italic text-ink-3">No references.</p>}
+              {x.notes && <><h3 className="mt-5 text-[13px] font-semibold text-ink-3">Internal notes (not shown to candidates)</h3><FormattedText text={x.notes} className="mt-1 rounded-control bg-warning-50 p-3 text-[14px]" /></>}</Panel>}
             {tab === 'review' && <ReviewTrail q={x} />}
             {tab === 'versions' && <VersionTable q={x} />}
             {tab === 'usage' && <UsageTab q={x} />}
@@ -275,18 +276,18 @@ export function VersionTable({ q, standalone }: { q: Question; standalone?: bool
   return (
     <Panel title="Version history" actions={<Button size="sm" variant="outline" leftIcon="layers" disabled={pick.length !== 2} onClick={() => go({ page: 'qm', view: 'compare', id: q.id, filter: { a: String(Math.min(...pick)), b: String(Math.max(...pick)) } })}>Compare selected{pick.length ? ` (${pick.length}/2)` : ''}</Button>} pad={false}>
       <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-[14px]">
-        <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3"><th className="w-10 px-3 py-2.5"><span className="sr-only">Compare</span></th><th className="px-3 py-2.5 text-start font-semibold">Version</th><th className="px-3 py-2.5 text-start font-semibold">Status</th><th className="px-3 py-2.5 text-start font-semibold">Author</th><th className="px-3 py-2.5 text-start font-semibold">Reviewer</th><th className="px-3 py-2.5 text-start font-semibold">Created</th><th className="px-3 py-2.5 text-start font-semibold">Approved</th><th className="px-3 py-2.5 text-start font-semibold">Change summary</th><th className="px-3 py-2.5 text-end font-semibold">Actions</th></tr></thead>
+        <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3"><th className="w-10 px-3 py-2.5"><span className="sr-only">Compare</span></th><th className="px-3 py-2.5 text-start font-semibold">Version</th><th className="px-3 py-2.5 text-start font-semibold">Status</th><th className="px-3 py-2.5 text-start font-semibold">Author and reviewer</th><th className="px-3 py-2.5 text-start font-semibold">Created and approved</th><th className="px-3 py-2.5 text-start font-semibold">Change summary</th><th className="px-3 py-2.5 text-end font-semibold">Actions</th></tr></thead>
         <tbody>{[...q.versions].reverse().map((v) => (
-          <tr key={v.v} className="border-b border-line/70 last:border-0 align-top">
+          <tr key={v.v} className="border-b border-line/70 last:border-0 align-middle">
             <td className="px-3 py-3"><Checkbox checked={pick.includes(v.v)} disabled={!pick.includes(v.v) && pick.length >= 2} onChange={(on) => setPick(on ? [...pick, v.v] : pick.filter((x) => x !== v.v))} label={<span className="sr-only">Select v{v.v} to compare</span>} /></td>
             <td className="px-3 py-3 font-mono text-[13px] font-semibold">v{v.v}{v.v === c.v && <Badge tone="brand" className="ms-2 font-sans">Latest</Badge>}</td>
             <td className="px-3 py-3"><QBadge s={v.status} />{used(v.v).length > 0 && <span className="mt-1 block text-[11px] text-brand-dark">Used in {used(v.v).length} exam{used(v.v).length > 1 ? 's' : ''}</span>}</td>
-            <td className="px-3 py-3 text-[13px]">{personName(v.authorId)}</td><td className="px-3 py-3 text-[13px]">{v.reviewerId ? personName(v.reviewerId) : '—'}</td>
-            <td className="px-3 py-3 text-[13px] whitespace-nowrap">{fmtD(v.created)}</td><td className="px-3 py-3 text-[13px] whitespace-nowrap">{v.approved ? fmtD(v.approved) : '—'}</td>
+            <td className="px-3 py-3 text-[13px]">{personName(v.authorId)}<span className="block text-[12px] text-ink-3">{v.reviewerId ? `Reviewer: ${personName(v.reviewerId)}` : 'No reviewer'}</span></td>
+            <td className="px-3 py-3 text-[13px] whitespace-nowrap">{fmtD(v.created)}<span className="block text-[12px] text-ink-3">{v.approved ? `Approved ${fmtD(v.approved)}` : 'Not approved'}</span></td>
             <td className="max-w-[260px] px-3 py-3 text-[13px] text-ink-2">{v.summary}</td>
             <td className="px-3 py-3 text-end"><div className="flex justify-end gap-1"><Button size="sm" variant="ghost" onClick={() => setView(v)}>View</Button>
               {v.v !== c.v && <Button size="sm" variant="ghost" onClick={() => go({ page: 'qm', view: 'compare', id: q.id, filter: { a: String(v.v), b: String(c.v) } })}>Compare</Button>}
-              {v.v !== c.v && (can.edit && q.status !== 'Archived' ? <Button size="sm" variant="ghost" onClick={() => go({ page: 'qm', view: 'restore', id: q.id, filter: { v: String(v.v) } })}>Restore as draft</Button> : <Tooltip label={q.status === 'Archived' ? 'Archived questions are read-only.' : 'Your role doesn’t include “Edit questions”.'}><span tabIndex={0}><Button size="sm" variant="ghost" disabled>Restore as draft</Button></span></Tooltip>)}</div></td>
+              {v.v !== c.v && (can.edit && q.status !== 'Archived' ? <Button size="sm" variant="ghost" onClick={() => go({ page: 'qm', view: 'restore', id: q.id, filter: { v: String(v.v) } })} aria-label={`Restore v${v.v} as a draft`}>Restore</Button> : <Tooltip label={q.status === 'Archived' ? 'Archived questions are read-only.' : 'Your role doesn’t include “Edit questions”.'}><span tabIndex={0}><Button size="sm" variant="ghost" disabled>Restore</Button></span></Tooltip>)}</div></td>
           </tr>))}</tbody></table></div>
       <p className="border-t border-line px-5 py-3 text-[12px] text-ink-3"><Icon name="lock" size={12} className="me-1 inline" />Versions are never overwritten or deleted. Editing an approved or published version, or restoring an older one, always adds a new draft version.</p>
       {view && <Modal open onClose={() => setView(null)} size="lg" title={`${q.id} · version ${view.v}`} description={`${view.status} · created ${fmtD(view.created)} by ${personName(view.authorId)}`} footer={<Button variant="outline" onClick={() => setView(null)}>Close</Button>}><PreviewPanel type={q.type} content={view.content} meta={view.meta} title={`v${view.v} preview`} defaultShow /></Modal>}

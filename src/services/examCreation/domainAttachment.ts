@@ -261,6 +261,18 @@ export function attachQuestion(c: Config, q: Question, domainId: string, orgId: 
   const v = liveVersion(q)!;
   return { ...c, items: [...c.items, { qid: q.id, v: v.v, sectionId: sectionForDomain(c, domainId)!, marks: v.meta.marks, domainId }] };
 }
+/** Where a question goes when it is attached: the domain it is mapped to, else the domain chosen on the page. */
+export const attachTarget = (c: Config, q: Question, chosen: string) => questionDomain(c, q).domainId ?? chosen;
+/** Attaches every given question that can be attached to the domain it is mapped to, up to each domain's remaining target.
+    Questions without exactly one domain are left for the Academy to place. */
+export function attachMapped(c: Config, qs: Question[], orgId: string): Config {
+  const room = new Map(domainRows(c, qs, orgId).map((r) => [r.domain.id, r.remaining]));
+  return qs.reduce((x, q) => {
+    const d = questionDomain(x, q).domainId; const left = d ? room.get(d) ?? 0 : 0;
+    if (!d || left <= 0 || attachProblems(x, q, d, orgId).length) return x;
+    room.set(d, left - 1); return attachQuestion(x, q, d, orgId);
+  }, c);
+}
 /** Moves a selected question to another template domain of this examination. When its metadata points elsewhere, the choice is
     recorded as this examination's own mapping; the question record keeps its taxonomy. */
 export function reassignItem(c: Config, q: Question, domainId: string): Config {

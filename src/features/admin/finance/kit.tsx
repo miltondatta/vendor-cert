@@ -140,8 +140,8 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDoc; onClose: () =>
         </header>
         <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">{doc.summary.map((s) => <div key={s.k} className="bg-surface p-3"><p className="text-[12px] text-ink-3">{s.k}</p><p className="text-[15px] font-semibold tabular">{s.v}</p></div>)}</div>
         <div className="relative max-h-[300px] overflow-auto border-t border-line">
-          <table className="w-full min-w-[560px] text-[13px]"><thead className="sticky top-0 bg-surface-2"><tr>{doc.head.map((h, i) => <th key={h} scope="col" className={cx('whitespace-nowrap px-3 py-2 font-semibold text-ink-3', i ? 'text-end' : 'text-start')}>{h}</th>)}</tr></thead>
-            <tbody className="divide-y divide-line">{doc.rows.slice(0, 12).map((r, ri) => <tr key={ri}>{r.map((c, i) => <td key={i} className={cx('whitespace-nowrap px-3 py-1.5 tabular', i ? 'text-end' : 'text-start')}>{c}</td>)}</tr>)}</tbody></table>
+          <table className="w-full min-w-[560px] text-[12px]"><thead className="sticky top-0 bg-surface-2"><tr>{doc.head.map((h, i) => <th key={h} scope="col" className={cx('whitespace-nowrap px-2 py-2 font-semibold text-ink-3', i ? 'text-end' : 'text-start')}>{h}</th>)}</tr></thead>
+            <tbody className="divide-y divide-line">{doc.rows.slice(0, 12).map((r, ri) => <tr key={ri}>{r.map((c, i) => <td key={i} className={cx('whitespace-nowrap px-2 py-1.5 tabular', i ? 'text-end' : 'text-start')}>{c}</td>)}</tr>)}</tbody></table>
         </div>
         <p className="border-t border-line px-4 py-2 text-[12px] text-ink-3">Showing {Math.min(12, doc.rows.length)} of {doc.rows.length} rows in the preview. {doc.note ?? RATE_NOTE}</p>
       </article>
@@ -191,7 +191,7 @@ export function ChangeReview({ area, module, changes, critical, onClose, onConfi
 export function Section({ title, desc, children, actions }: { title: string; desc?: string; children: ReactNode; actions?: ReactNode }) {
   return (
     <section className="rounded-card border border-line bg-surface shadow-card">
-      <header className="flex flex-wrap items-start justify-between gap-2 border-b border-line px-5 py-4"><div><h2 className="text-h3 font-semibold">{title}</h2>{desc && <p className="text-[13px] text-ink-3">{desc}</p>}</div>{actions}</header>
+      <header className="flex flex-wrap items-start justify-between gap-2 border-b border-line px-5 py-4"><div><h2 className="text-h3 font-semibold">{title}</h2>{desc && <p className="text-[13px] text-ink-3">{desc}</p>}</div>{actions && <div className="flex flex-wrap items-center gap-2 sm:ms-auto sm:justify-end">{actions}</div>}</header>
       <div className="p-5">{children}</div>
     </section>
   );

@@ -10,7 +10,8 @@ import { NoPermission, PageHead, Panel, fmtDT, useLoading } from '@/features/ven
 import { taxName } from '@/data/domain/vendorIdentity';
 import { liveVersion } from '@/data/domain/vendorQuestions';
 import { NOW, TODAY, ecur, elive, evalMethod, examType, type Config, type EReviewKind, type EVersion, type Exam } from '@/data/domain/vendorExaminations';
-import { EBadge, ER_TABS, EmTabs, GuardBtn, PROTO_E, blocking, fmtD, fmtMin, pname, totals, useEm, validate, warnings } from '@/features/vendor/examinations/kit';
+import { isDirectAccess } from '@/services/examAccess';
+import { EBadge, ER_TABS, EmTabs, GuardBtn, PROTO_E, blocking, fmtD, fmtMin, isForced, pname, totals, useEm, validate, warnings } from '@/features/vendor/examinations/kit';
 import { EvalSummary, FSel, ReviewTrail, SnapshotTable, StructureTable, VersionList } from '@/features/vendor/examinations/home';
 
 const PRIO_TONE = { Normal: 'neutral', High: 'warning', Urgent: 'error' } as const;
@@ -54,7 +55,7 @@ export function ExamReviewDashboard() {
 /* ======================= 31 · Review queue + 33 assignment ======================= */
 type QK = 'id' | 'name' | 'q' | 'sub' | 'status';
 export function ExamReviewQueue() {
-  const { exams, meId, route, go, can, org, reviewBlock } = useEm();
+  const { exams, meId, route, go, can, org, reviewBlock, roleOfUser, withRole } = useEm();
   const loading = useLoading('er-q');
   const f = route.filter ?? {};
   const [q, setQ] = useState(''); const [who, setWho] = useState(f.who ?? ''); const [status, setStatus] = useState(f.status ?? 'In Review'); const [ind, setInd] = useState('');
@@ -69,22 +70,22 @@ export function ExamReviewQueue() {
       <PageHead title="Exam review queue" description="Examinations waiting for review, with their assigned reviewer." />
       <EmTabs tabs={ER_TABS.map((t) => (t.value === 'review-queue' ? { ...t, count: exams.filter((x) => x.status === 'In Review').length } : t))} value="review-queue" />
       <div className="mb-3 flex flex-wrap gap-2">
-        <SearchField value={q} onChange={setQ} placeholder="Search exam name or ID" className="w-full sm:w-64" />
+        <SearchField value={q} onChange={setQ} placeholder="Search exam name or ID" className="w-full sm:w-72" />
         <FSel label="Status" value={status} onChange={setStatus} all="All review statuses" options={['In Review', 'Changes Requested', 'Approved', 'Rejected'].map((s) => ({ value: s, label: s }))} />
-        <FSel label="Reviewer" value={who} onChange={setWho} all="Any reviewer" options={[{ value: 'me', label: 'Assigned to me' }, { value: 'none', label: 'Unassigned' }, ...reviewers.map((m) => ({ value: m.userId, label: pname(m.userId) }))]} />
+        <FSel label="Reviewer" value={who} onChange={setWho} all="Any reviewer" options={[{ value: 'me', label: 'Assigned to me' }, { value: 'none', label: 'Unassigned' }, ...reviewers.map((m) => ({ value: m.userId, label: withRole(pname(m.userId), m.userId) }))]} />
         <FSel label="Industry" value={ind} onChange={setInd} all="All industries" options={[...new Set(exams.map((x) => ecur(x).cfg.basic.industry))].map((i) => ({ value: i, label: taxName(i) }))} />
       </div>
       <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
         {loading ? <TableSkeleton rows={5} cols={8} /> : !rows.length ? (q || who || ind ? <NoResults q={q} filtered onClear={() => { setQ(''); setWho(''); setInd(''); }} /> : <EmptyState icon="inbox" title="Nothing waiting for review" body="Submitted examinations appear here." />) : (
           <div className="overflow-x-auto"><table className="w-full min-w-[1040px] text-[14px]">
-            <thead className="bg-surface-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3"><tr><SortTh k="id" label="Exam ID" sort={sort} setSort={setSort} /><SortTh k="name" label="Exam name" sort={sort} setSort={setSort} /><th className="px-3 py-2.5 text-start">Academy</th><th className="px-3 py-2.5 text-start">Industry</th><SortTh k="q" label="Questions" sort={sort} setSort={setSort} className="text-end" /><th className="px-3 py-2.5 text-start">Submitted by</th><SortTh k="sub" label="Submitted" sort={sort} setSort={setSort} /><th className="px-3 py-2.5 text-start">Reviewer</th><SortTh k="status" label="Status" sort={sort} setSort={setSort} /><th className="sticky end-0 bg-surface-2 px-3 py-2.5 text-end">Actions</th></tr></thead>
+            <thead className="bg-surface-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3"><tr><SortTh k="id" label="Exam ID" sort={sort} setSort={setSort} /><SortTh k="name" label="Exam name" sort={sort} setSort={setSort} /><th className="px-3 py-2.5 text-start">Academy</th><th className="px-3 py-2.5 text-start">Industry</th><SortTh k="q" label="Questions" sort={sort} setSort={setSort} className="text-end" /><SortTh k="sub" label="Submitted" sort={sort} setSort={setSort} /><th className="px-3 py-2.5 text-start">Reviewer</th><SortTh k="status" label="Status" sort={sort} setSort={setSort} /><th className="sticky end-0 bg-surface-2 px-3 py-2.5 text-end">Actions</th></tr></thead>
             <tbody>{rows.map((x) => { const c = ecur(x).cfg; const blk = reviewBlock(x); return (
               <tr key={x.id} className="border-t border-line hover:bg-surface-2/60">
                 <td className="px-3 py-3 font-mono text-[12px] text-ink-3">{x.id}</td>
                 <td className="max-w-[260px] px-3 py-3"><span className="font-medium">{c.basic.name}</span><span className="block text-[12px] text-ink-3">{examType(c.basic.type).label} · v{ecur(x).v}</span></td>
                 <td className="px-3 py-3 text-[13px]">{org.name}</td><td className="px-3 py-3 text-[13px] text-ink-2">{taxName(c.basic.industry)}</td>
-                <td className="px-3 py-3 text-end tabular">{totals(c).questions}</td><td className="px-3 py-3 text-[13px]">{pname(x.authorId)}</td><td className="whitespace-nowrap px-3 py-3 text-[13px]">{fmtD(submittedAt(x))}</td>
-                <td className="px-3 py-3 text-[13px]">{x.assignment ? <><span>{pname(x.assignment.reviewerId)}</span><span className="block"><Badge tone={PRIO_TONE[x.assignment.priority]}>{x.assignment.priority}</Badge> <span className="text-[12px] text-ink-3">due {fmtD(x.assignment.due)}</span></span></> : <Badge tone="warning">Assignment pending</Badge>}</td>
+                <td className="px-3 py-3 text-end tabular">{totals(c).questions}</td><td className="whitespace-nowrap px-3 py-3 text-[13px]">{fmtD(submittedAt(x))}<span className="block text-[12px] text-ink-3">by {pname(x.authorId)}</span></td>
+                <td className="px-3 py-3 text-[13px]">{x.assignment ? <><span className="block whitespace-nowrap">{pname(x.assignment.reviewerId)}</span><span className="block whitespace-nowrap text-[12px] text-ink-3">{roleOfUser(x.assignment.reviewerId)}</span><span className="mt-1 flex items-center gap-1.5 whitespace-nowrap"><Badge tone={PRIO_TONE[x.assignment.priority]}>{x.assignment.priority}</Badge><span className="text-[12px] text-ink-3">due {fmtD(x.assignment.due)}</span></span></> : <Badge tone="warning">Assignment pending</Badge>}</td>
                 <td className="px-3 py-3"><EBadge s={x.status} /></td>
                 <td className="sticky end-0 bg-surface px-3 py-3 text-end"><div className="flex justify-end gap-1">
                   {x.status === 'In Review' && <GuardBtn size="sm" reason={blk} onClick={() => go({ page: 'em', view: 'review-ws', id: x.id })}>Review</GuardBtn>}
@@ -97,7 +98,7 @@ export function ExamReviewQueue() {
   );
 }
 export function AssignDialog({ id, onClose }: { id: string; onClose: () => void }) {
-  const { examById, setExams, toast, meId, can } = useEm();
+  const { examById, setExams, toast, meId, can, withRole } = useEm();
   const e = examById(id)!;
   const rev = useExamReviewers(e);
   const [f, setF] = useState({ reviewerId: e.assignment?.reviewerId ?? '', priority: e.assignment?.priority ?? 'Normal', due: e.assignment?.due ?? '2026-12-23', note: e.assignment?.note ?? '' });
@@ -107,9 +108,9 @@ export function AssignDialog({ id, onClose }: { id: string; onClose: () => void 
   if (!can.publish) return <Modal open onClose={onClose} title="Can’t assign reviewers" icon="lock"><p className="text-[14px]">Assigning reviewers needs the “Publish exams” permission.</p></Modal>;
   return (
     <Modal open onClose={onClose} title={`Assign reviewer · ${e.id}`} icon="user" description={`${ecur(e).cfg.basic.name} · authored by ${pname(e.authorId)}, who can’t review it.`}
-      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={() => { setTried(true); if (!ok) return; setExams((xs) => xs.map((x) => (x.id === id ? { ...x, assignment: { reviewerId: f.reviewerId, priority: f.priority as 'Normal', due: f.due, note: f.note || undefined, by: meId, at: NOW }, review: [{ id: `ER-${Date.now() % 100000}`, at: NOW, kind: 'Assigned' as EReviewKind, by: meId, v: ecur(x).v, note: `Assigned to ${pname(f.reviewerId)}` }, ...x.review] } : x))); toast({ tone: 'success', title: `Assigned to ${pname(f.reviewerId)} (simulated)`, body: 'No notification was sent.' }); onClose(); }}>{e.assignment ? 'Reassign' : 'Assign'}</Button></>}>
+      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={() => { setTried(true); if (!ok) return; setExams((xs) => xs.map((x) => (x.id === id ? { ...x, assignment: { reviewerId: f.reviewerId, priority: f.priority as 'Normal', due: f.due, note: f.note || undefined, by: meId, at: NOW }, review: [{ id: `ER-${Date.now() % 100000}`, at: NOW, kind: 'Assigned' as EReviewKind, by: meId, v: ecur(x).v, note: `Assigned to ${withRole(pname(f.reviewerId), f.reviewerId)}` }, ...x.review] } : x))); toast({ tone: 'success', title: `Assigned to ${pname(f.reviewerId)} (simulated)`, body: 'No notification was sent.' }); onClose(); }}>{e.assignment ? 'Reassign' : 'Assign'}</Button></>}>
       <div className="space-y-3">
-        <Field label="Reviewer" htmlFor="as-r" required error={tried ? errs.reviewerId || undefined : undefined}><Select id="as-r" invalid={tried && !!errs.reviewerId} value={f.reviewerId} onChange={(v) => setF({ ...f, reviewerId: v })} options={rev.map((m) => ({ value: m.userId, label: `${pname(m.userId)}${m.userId === meId ? ' (you)' : ''}` }))} placeholder={rev.length ? 'Select a reviewer…' : 'No eligible reviewers'} /></Field>
+        <Field label="Reviewer" htmlFor="as-r" required error={tried ? errs.reviewerId || undefined : undefined}><Select id="as-r" invalid={tried && !!errs.reviewerId} value={f.reviewerId} onChange={(v) => setF({ ...f, reviewerId: v })} options={rev.map((m) => ({ value: m.userId, label: withRole(`${pname(m.userId)}${m.userId === meId ? ' (you)' : ''}`, m.userId) }))} placeholder={rev.length ? 'Select a reviewer…' : 'No eligible reviewers'} /></Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Priority" htmlFor="as-p"><Select id="as-p" value={f.priority} onChange={(v) => setF({ ...f, priority: v as 'Normal' })} options={['Normal', 'High', 'Urgent'].map((p) => ({ value: p, label: p }))} /></Field>
           <Field label="Review deadline" htmlFor="as-d" required error={tried || f.due < TODAY ? errs.due || undefined : undefined}><input id="as-d" type="date" value={f.due} min={TODAY} onChange={(x) => setF({ ...f, due: x.target.value })} className={cx('h-10 w-full rounded-control border bg-surface px-3 text-[14px]', errs.due && (tried || f.due < TODAY) ? 'border-error' : 'border-line', focusRing)} /></Field>
@@ -123,7 +124,7 @@ export function AssignDialog({ id, onClose }: { id: string; onClose: () => void 
 /* ======================= 32 · Review workspace ======================= */
 const CHECKS = ['Examination description is clear', 'Taxonomy is appropriate', 'Question selection is valid', 'Questions are approved', 'Question versions are fixed', 'Total marks are correct', 'Evaluation configuration is valid', 'Passing criteria are clear', 'Instructions are complete', 'No obvious configuration conflicts'];
 export function ExamReviewWorkspace({ id }: { id?: string }) {
-  const { examById, go, reviewBlock, setStatus, toast, logE, questions, route, org, can } = useEm();
+  const { examById, go, reviewBlock, setStatus, toast, logE, questions, route, org, can, withRole } = useEm();
   const e = examById(id);
   const [checks, setChecks] = useState<string[]>([]);
   const [dialog, setDialog] = useState(route.dialog ?? '');
@@ -133,7 +134,7 @@ export function ExamReviewWorkspace({ id }: { id?: string }) {
   const blk = reviewBlock(e);
   if (!can.publish) return <><PageHead title="Exam review" /><NoPermission perm="exam.publish" what="review examinations" /></>;
   const v = ecur(e); const c = v.cfg; const t = totals(c);
-  const ch = validate(c, questions, e.orgId); const errs = blocking(ch);
+  const ch = validate(c, questions, e.orgId); const errs = blocking(ch); const stop = isForced(v) ? 0 : errs.length;
   const all = checks.length === CHECKS.length;
   const done = (kind: 'Approved' | 'Rejected' | 'Changes Requested', why?: string) => {
     const status = kind; setStatus(e.id, status, { kind: kind === 'Changes Requested' ? 'Changes requested' : kind, note: why }, kind === 'Approved' ? { approved: TODAY } : {});
@@ -156,7 +157,7 @@ export function ExamReviewWorkspace({ id }: { id?: string }) {
         actions={<Button variant="outline" leftIcon="eye" onClick={() => go({ page: 'em', view: 'preview', id: e.id })}>Preview as candidate</Button>} />
       {blk && <div className="mb-4"><Alert tone="warning" title="You can’t review this examination">{blk}</Alert></div>}
       {e.status !== 'In Review' && <div className="mb-4"><Alert tone="info" title={`This examination is ${e.status.toLowerCase()}`}>Only examinations in review can be approved, rejected or returned.</Alert></div>}
-      {e.assignment && <p className="mb-3 text-[13px] text-ink-2">Assigned to <b>{pname(e.assignment.reviewerId)}</b> · {e.assignment.priority} priority · due {fmtD(e.assignment.due)}{e.assignment.note ? ` · “${e.assignment.note}”` : ''}</p>}
+      {e.assignment && <p className="mb-3 text-[13px] text-ink-2">Assigned to <b>{withRole(pname(e.assignment.reviewerId), e.assignment.reviewerId)}</b> · {e.assignment.priority} priority · due {fmtD(e.assignment.due)}{e.assignment.note ? ` · “${e.assignment.note}”` : ''}</p>}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-3">
           <div className="flex gap-1 overflow-x-auto rounded-control border border-line bg-surface p-1 xl:hidden">{SECS.map(([k, l]) => <button key={k} onClick={() => setSec(k)} className={cx('whitespace-nowrap rounded px-2.5 py-1 text-[13px] cursor-pointer', focusRing, sec === k ? 'bg-brand-dark text-white' : 'text-ink-2')}>{l}</button>)}</div>
@@ -165,9 +166,10 @@ export function ExamReviewWorkspace({ id }: { id?: string }) {
         <aside className="min-w-0 xl:sticky xl:top-4 xl:self-start">
           <Panel title="Review checklist" actions={<span className="text-[13px] tabular text-ink-3">{checks.length}/{CHECKS.length}</span>}>
             <fieldset disabled={!!blk || e.status !== 'In Review'} className="flex flex-col items-start gap-2">{CHECKS.map((k) => <Checkbox key={k} checked={checks.includes(k)} onChange={(on) => setChecks((x) => (on ? [...x, k] : x.filter((y) => y !== k)))} label={k} />)}</fieldset>
-            {errs.length > 0 && <p className="mt-3 text-[12px] text-error">Approval is disabled: {errs.length} blocking validation error{errs.length === 1 ? '' : 's'}.</p>}
+            {stop > 0 && <p className="mt-3 text-[12px] text-error">Approval is disabled: {errs.length} blocking validation error{errs.length === 1 ? '' : 's'}.</p>}
+            {!stop && errs.length > 0 && <p className="mt-3 text-[12px] text-warning-700">Force-submitted for prototype review: {errs.length} blocking validation error{errs.length === 1 ? ' doesn’t' : 's don’t'} stop approval.</p>}
             <div className="mt-4 grid gap-2">
-              <GuardBtn reason={blk ?? (e.status !== 'In Review' ? 'Not in review.' : errs.length ? 'Blocking validation errors remain.' : !all ? 'Complete every checklist item to approve.' : null)} leftIcon="check-circle" onClick={() => setDialog('approve')}>Approve</GuardBtn>
+              <GuardBtn reason={blk ?? (e.status !== 'In Review' ? 'Not in review.' : stop ? 'Blocking validation errors remain.' : !all ? 'Complete every checklist item to approve.' : null)} leftIcon="check-circle" onClick={() => setDialog('approve')}>Approve</GuardBtn>
               <GuardBtn reason={blk ?? (e.status !== 'In Review' ? 'Not in review.' : null)} variant="outline" leftIcon="refresh" onClick={() => setDialog('changes')}>Request changes</GuardBtn>
               <GuardBtn reason={blk ?? (e.status !== 'In Review' ? 'Not in review.' : null)} variant="outline" leftIcon="x-circle" onClick={() => setDialog('reject')}>Reject</GuardBtn>
               <Button variant="ghost" leftIcon="message" disabled={!!blk} onClick={() => setNoteOpen(true)}>Add internal note</Button>
@@ -226,14 +228,16 @@ export function PublishPage({ id }: { id?: string }) {
     ['Candidate instructions', !!c.basic.instructions.trim(), c.basic.instructions ? 'Provided' : 'Missing'],
     ['Review completion', e.review.some((r) => r.kind === 'Approved' && r.v === v.v), 'Reviewed by someone other than the author'],
   ];
-  const ready = items.every((x) => x[1]);
-  /** Open or invited access: no marketplace product is needed. */
-  const direct = c.eligibility.mode === 'all' || c.eligibility.mode === 'invite';
+  // A force-submitted version skips the validation items (temporary prototype control), never the approval itself.
+  const forced = isForced(v); const ready = items.every((x, i) => x[1] || (forced && i > 0 && i < items.length - 1));
+  /** Free, open or invited access: no marketplace product is needed. */
+  const direct = isDirectAccess(c.eligibility.mode);
   return (
     <div>
       <PageHead back={{ label: e.id, onClick: () => go({ page: 'em', view: 'exam', id: e.id }) }} title="Publish examination" meta={<><EBadge s={e.status} /><span className="font-mono text-[12px] text-ink-3">{e.id} · v{v.v}</span></>} description={c.basic.name} />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Panel title="Final publishing checklist">
+          {forced && items.some((x) => !x[1]) && <div className="mb-3"><Alert tone="warning" title="Force-submitted for prototype review">Failed validation items don’t stop publishing. Approval by another member is still required.</Alert></div>}
           <ul className="divide-y divide-line">{items.map(([l, ok, d]) => <li key={l} className="flex items-start gap-3 py-3"><Icon name={ok ? 'check-circle' : 'x-circle'} size={18} className={cx('mt-0.5', ok ? 'text-success' : 'text-error')} /><div><p className="text-[14px] font-medium">{l}</p><p className="text-[13px] text-ink-3">{d}</p></div></li>)}</ul>
         </Panel>
         <Panel title="What publishing does">

@@ -144,7 +144,7 @@ export function StorefrontBuilder() {
               <li key={s.id} className={cx('flex items-center gap-2 px-3 py-2', sel === s.id && 'bg-brand-50')}>
                 <button type="button" onClick={() => setSel(s.id)} className={cx('flex min-w-0 flex-1 items-center gap-2 rounded text-start cursor-pointer', focusRing)}><Icon name={k.icon} size={16} className={s.on ? 'text-brand-dark' : 'text-ink-3'} /><span className={cx('min-w-0 truncate text-[14px]', !s.on && 'text-ink-3 line-through')}>{k.label}</span>{fixed && <Badge tone="neutral">Required</Badge>}</button>
                 {!fixed && <><Button type="button" size="sm" variant="ghost" aria-label={`Move ${k.label} up`} disabled={i <= 1} onClick={() => move(i, -1)}><Icon name="arrow-up" size={14} /></Button><Button type="button" size="sm" variant="ghost" aria-label={`Move ${k.label} down`} disabled={i >= S.length - 2} onClick={() => move(i, 1)}><Icon name="arrow-down" size={14} /></Button>
-                  <Toggle size="sm" checked={s.on} onChange={(v) => patch(s.id, { on: v })} label={<span className="sr-only">Show {k.label}</span>} /><Button type="button" size="sm" variant="ghost" aria-label={`Remove ${k.label}`} onClick={() => setRm(s)}><Icon name="trash" size={14} /></Button></>}
+                  <Toggle size="sm" checked={s.on} onChange={(v) => patch(s.id, { on: v })} ariaLabel={`Show ${k.label}`} /><Button type="button" size="sm" variant="ghost" aria-label={`Remove ${k.label}`} onClick={() => setRm(s)}><Icon name="trash" size={14} /></Button></>}
               </li>); })}</ol>
           </Panel>
           {cur && <Panel title={`Edit · ${SF_KINDS.find((x) => x.kind === cur.kind)!.label}`}>

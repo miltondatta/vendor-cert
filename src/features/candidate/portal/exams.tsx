@@ -1,4 +1,6 @@
 /* VCS · M12 · My Exams (tabs), exam details and pre-exam instructions. The exam interface itself is Milestone 13. */
+import { newAttemptId } from '@/features/examination/engine';
+import { reviewAccess } from '@/features/candidate/portal/results';
 import { useState, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, Skeleton, Tooltip, cx, focusRing } from '@/components/ui';
@@ -64,9 +66,10 @@ function MyExamCard({ e }: { e: Entitlement }) {
       <div className="mt-auto flex flex-wrap gap-2 pt-3">
         {open && <Button size="sm" onClick={() => go({ page: 'instructions', id: e.id })}>Continue</Button>}
         {!open && s !== 'Expired' && <Guard reason={block}><Button size="sm" disabled={!!block} onClick={() => go({ page: 'instructions', id: e.id })}>{e.history.length ? 'Retake' : 'Start'}</Button></Guard>}
-        {s !== 'Expired' && <Button size="sm" variant="outline" onClick={() => go({ page: 'instructions', id: e.id })}>View instructions</Button>}
-        {submitted.length > 0 && <Button size="sm" variant="outline" onClick={() => go({ page: 'result', id: submitted[submitted.length - 1].id })}>View results</Button>}
-        <Button size="sm" variant="ghost" onClick={() => go({ page: 'exam', id: e.id })}>Exam details</Button>
+        {s !== 'Expired' && <Button size="sm" variant="outline" onClick={() => go({ page: 'instructions', id: e.id })}>Instructions</Button>}
+        {submitted.length > 0 && <Button size="sm" variant="outline" onClick={() => go({ page: 'result', id: submitted[submitted.length - 1].id, filter: { ent: e.id } })}>View results</Button>}
+        {submitted.length > 0 && !submitted[submitted.length - 1].review && reviewAccess(e).ok && <Button size="sm" variant="outline" leftIcon="eye" onClick={() => go({ page: 'result', id: submitted[submitted.length - 1].id, tab: 'review', filter: { ent: e.id } })}>Review answers</Button>}
+        <Button size="sm" variant="ghost" onClick={() => go({ page: 'exam', id: e.id })}>Details</Button>
         {s === 'Expired' && <Button size="sm" variant="ghost" onClick={() => go({ page: 'product', id: p.id })}>Buy again</Button>}
       </div>
       {block && !open && s !== 'Expired' && <p className="mt-2 text-[12px] text-ink-3">{block}</p>}
@@ -102,7 +105,7 @@ export function ExamDetails({ id }: { id?: string }) {
           ]} /></Panel>
           <Panel title="Attempt history" pad={false}>
             {e.history.length ? <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-[14px]"><thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3"><th scope="col" className="px-4 py-2 text-start font-semibold">Attempt</th><th scope="col" className="px-4 py-2 text-start font-semibold">Started</th><th scope="col" className="px-4 py-2 text-start font-semibold">Time used</th><th scope="col" className="px-4 py-2 text-end font-semibold">Score</th><th scope="col" className="px-4 py-2 text-start font-semibold">Result</th><th scope="col" className="px-4 py-2 text-end font-semibold"><span className="sr-only">Action</span></th></tr></thead>
-              <tbody>{[...e.history].reverse().map((a) => { const sc = scoreOf(p, a); return <tr key={a.id} className="border-b border-line/70 last:border-0"><td className="px-4 py-2.5 font-medium">#{a.n} <span className="text-[12px] text-ink-3">{a.id}</span></td><td className="px-4 py-2.5">{fmtDT(a.started)}</td><td className="px-4 py-2.5">{a.status === 'In progress' ? `${a.minutes} min so far` : `${a.minutes} min`}</td><td className="px-4 py-2.5 text-end tabular font-semibold">{sc ? `${sc.pct}%` : '—'}</td><td className="px-4 py-2.5">{sc ? <ResultBadge pass={sc.pass} /> : a.status === 'Submitted' ? <Badge tone="warning" dot>{a.review === 'failed' ? 'Held for review' : 'Awaiting manual review'}</Badge> : <Badge tone="info" dot>In progress · {a.answered}/{p.questions}</Badge>}</td><td className="px-4 py-2.5 text-end">{sc ? <Button size="sm" variant="ghost" onClick={() => go({ page: 'result', id: a.id })}>View result</Button> : a.status === 'In progress' && s !== 'Expired' && <Button size="sm" variant="ghost" onClick={() => go({ page: 'instructions', id: e.id })}>Continue</Button>}</td></tr>; })}</tbody></table></div>
+              <tbody>{[...e.history].reverse().map((a) => { const sc = scoreOf(p, a); return <tr key={a.id} className="border-b border-line/70 last:border-0"><td className="px-4 py-2.5 font-medium">#{a.n} <span className="text-[12px] text-ink-3">{a.id}</span></td><td className="px-4 py-2.5">{fmtDT(a.started)}</td><td className="px-4 py-2.5">{a.status === 'In progress' ? `${a.minutes} min so far` : `${a.minutes} min`}</td><td className="px-4 py-2.5 text-end tabular font-semibold">{sc ? `${sc.pct}%` : '—'}</td><td className="px-4 py-2.5">{sc ? <ResultBadge pass={sc.pass} /> : a.status === 'Submitted' ? <Badge tone="warning" dot>{a.review === 'failed' ? 'Held for review' : 'Awaiting manual review'}</Badge> : <Badge tone="info" dot>In progress · {a.answered}/{p.questions}</Badge>}</td><td className="px-4 py-2.5 text-end">{sc ? <Button size="sm" variant="ghost" onClick={() => go({ page: 'result', id: a.id, filter: { ent: e.id } })}>View result</Button> : a.status === 'In progress' && s !== 'Expired' && <Button size="sm" variant="ghost" onClick={() => go({ page: 'instructions', id: e.id })}>Continue</Button>}</td></tr>; })}</tbody></table></div>
               : <EmptyState compact icon="clipboard" title="No attempts yet" body={`You have ${e.attempts} attempts until ${fmtD(e.expires)}.`} />}
           </Panel>
         </div>
@@ -172,7 +175,7 @@ export function PreExam({ id }: { id?: string }) {
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title={`Start attempt ${next}?`} icon="clipboard" tone="brand" confirmLabel="Start attempt"
         body={<>You’re about to start <b>{p.title}</b>.</>}
         consequences={[`This uses attempt ${next} of ${e.attempts}. ${e.attempts - next} will remain.`, p.duration ? `The ${mins(p.duration)} timer starts straight away.` : 'The set is untimed.', 'You can leave and continue later while time remains.']}
-        onConfirm={() => { setEnts((xs) => xs.map((x) => (x.id === e.id ? { ...x, lastAccess: NOW, history: [...x.history, { id: `ATT-73${100 + next}`, n: next, started: NOW, minutes: 0, answered: 0, correct: [], status: 'In progress' }] } : x))); setConfirm(false); setHandoff({ kind: 'start', n: next, at: 1 }); }} />
+        onConfirm={() => { setEnts((xs) => xs.map((x) => (x.id === e.id ? { ...x, lastAccess: NOW, history: [...x.history, { id: newAttemptId(ents, next), n: next, started: NOW, minutes: 0, answered: 0, correct: [], status: 'In progress' }] } : x))); setConfirm(false); setHandoff({ kind: 'start', n: next, at: 1 }); }} />
       <Modal open={!!handoff} onClose={() => setHandoff(null)} icon="external" title={handoff?.kind === 'start' ? 'Attempt started' : 'Opening your attempt'} footer={<><Button variant="outline" onClick={() => { setHandoff(null); go({ page: 'exam', id: e.id }); }}>Back to exam details</Button><Button onClick={() => setHandoff(null)}>Close</Button></>}>
         <div className="space-y-3 text-[14px]"><p>{handoff?.kind === 'start' ? `Attempt ${handoff.n} is recorded as in progress on your entitlement.` : `Attempt ${handoff?.n} would reopen at question ${handoff?.at} with your saved answers.`}</p>
           <Alert tone="info" title="Exam environment">The examination interface opens from “My exams”. This preview stops at the hand-over.</Alert></div>

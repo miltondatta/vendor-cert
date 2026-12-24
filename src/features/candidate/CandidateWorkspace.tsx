@@ -17,7 +17,7 @@ import { Performance, ReadinessReport, ResultDetails, ResultsList, findAttempt }
 import { InvoicePreview, PurchaseDetails, PurchaseHistory, SubscriptionBilling } from '@/features/candidate/portal/billing';
 import { BecomeAcademy, CertGoals, HelpSupport, MyProfile, NotificationSettings, Preferences, Security, WorkspaceDone, WorkspaceSwitch } from '@/features/candidate/portal/account';
 import { PROFILES, creditOf, profileByEnt, type Resp } from '@/data/domain/examProfiles';
-import { ExCtx, newSession, qsOf, type Session } from '@/features/examination/engine';
+import { ExCtx, newAttemptId, newSession, qsOf, type Session } from '@/features/examination/engine';
 import { ExamStart, ResumeScreen, type ResumeReason } from '@/features/examination/start';
 import { ExamRoom } from '@/features/examination/room';
 import { ExamDone } from '@/features/examination/finish';
@@ -142,7 +142,7 @@ export const CandidateHost = ({ embed }: { embed?: Embed<CRoute, CandidateId> } 
       let att: Attempt;
       const e = es.find((x) => x.id === pr.entId)!;
       const open = e.history.find((a) => a.status === 'In progress');
-      if (open) att = open; else { att = { id: `ATT-73${100 + e.history.length + 1}`, n: e.history.length + 1, started: NOW, minutes: 0, answered: 0, correct: [], status: 'In progress' }; es = es.map((x) => (x.id === e.id ? { ...x, history: [...x.history, att] } : x)); }
+      if (open) att = open; else { att = { id: newAttemptId(es, e.history.length + 1), n: e.history.length + 1, started: NOW, minutes: 0, answered: 0, correct: [], status: 'In progress' }; es = es.map((x) => (x.id === e.id ? { ...x, history: [...x.history, att] } : x)); }
       let s = { ...newSession(pr, e, att), ...(fx.s ?? {}) } as Session;
       if (fx.s?.visited) s.visited = [...new Set(fx.s.visited)];
       if (fx.fill) s = { ...fillSample(s), ...(fx.s ?? {}), answers: fillSample(s).answers, visited: fillSample(s).visited } as Session;
@@ -178,7 +178,7 @@ export const CandidateHost = ({ embed }: { embed?: Embed<CRoute, CandidateId> } 
     if (P === 'dashboard') return [root, { label: 'Dashboard' }];
     const parent = PARENT[P];
     const ent = ents.find((e) => e.id === r.id);
-    const detail = P === 'product' ? productOf(r.id ?? '')?.title : (P === 'exam' || P === 'instructions' || P === 'exam-resume') && ent ? productOfEnt(ent).title : P === 'result' ? (findAttempt(ents, r.id) ? `Attempt ${findAttempt(ents, r.id)!.a.n}` : r.id) : P === 'purchase' || P === 'invoice' ? r.id : undefined;
+    const detail = P === 'product' ? productOf(r.id ?? '')?.title : (P === 'exam' || P === 'instructions' || P === 'exam-resume') && ent ? productOfEnt(ent).title : P === 'result' ? (findAttempt(ents, r.id, r.filter?.ent) ? `Attempt ${findAttempt(ents, r.id, r.filter?.ent)!.a.n}` : r.id) : P === 'purchase' || P === 'invoice' ? r.id : undefined;
     return [root, ...(parent ? [{ label: LABEL[parent], onClick: () => go({ page: parent }) }] : []), { label: detail ? (P === 'instructions' ? `${detail} · Exam start` : detail) : LABEL[P] ?? P }];
   }, [r, ents]); // eslint-disable-line react-hooks/exhaustive-deps
   const sel = 'h-7 rounded-md border border-white/20 bg-white/10 px-2 text-[12px] text-white cursor-pointer [&_option]:text-ink [&_optgroup]:text-ink ' + focusRing;

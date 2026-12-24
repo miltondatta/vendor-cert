@@ -7,7 +7,7 @@ import { PageHead, Panel, SampleTag, fmtDT } from '@/features/vendor/organizatio
 import { QuestionView } from '@/features/vendor/questions/kit';
 import { qtype } from '@/data/domain/vendorQuestions';
 import { READINESS_DISCLAIMER, TODAY, ecur, evalMethod, examType, type Config, type Exam } from '@/data/domain/vendorExaminations';
-import { Disclaimer, EditorFrame, GuardBtn, PROTO_E, blocking, fmtMin, poolCandidates, totals, useEm, validate, verOf, warnings } from '@/features/vendor/examinations/kit';
+import { Disclaimer, EditorFrame, FORCE_SUBMIT, GuardBtn, PROTO_E, blocking, fmtMin, poolCandidates, totals, useEm, validate, verOf, warnings } from '@/features/vendor/examinations/kit';
 import { inviteUrl } from '@/services/examAccess';
 import { NumIn, Opt, useSet } from '@/features/vendor/examinations/wizard';
 import { BlueprintCoverage } from '@/features/vendor/examinations/domains';
@@ -59,9 +59,9 @@ export function AttemptsStep({ e }: { e: Exam }) {
     <EditorFrame exam={e} sub="attempts" title="Attempt policy" description="How many times candidates can take the exam and which result counts.">
       <Panel>
         <Opt title="Maximum attempts" desc={p.unlimited ? 'Unlimited attempts.' : `Each candidate can take the exam up to ${p.max} time${p.max === 1 ? '' : 's'}.`}><div className="flex items-center gap-3"><NumIn label="Maximum attempts" value={p.max} onChange={(v) => P({ max: v })} invalid={!p.unlimited && p.max < 1} w="w-24" /><Checkbox checked={p.unlimited} onChange={(v) => P({ unlimited: v })} label="Unlimited" /></div></Opt>
-        <Opt title="Retake eligibility" desc="Allow candidates to retake after an attempt."><Toggle checked={p.retake} onChange={(v) => P({ retake: v })} label={<span className="sr-only">Allow retakes</span>} /></Opt>
+        <Opt title="Retake eligibility" desc="Allow candidates to retake after an attempt."><Toggle checked={p.retake} onChange={(v) => P({ retake: v })} ariaLabel={`Allow retakes`} /></Opt>
         <Opt title="Retake waiting period" desc="Days a candidate must wait before the next attempt."><NumIn label="Retake waiting period in days" value={p.wait} onChange={(v) => P({ wait: v })} suffix="days" w="w-28" /></Opt>
-        <Opt title="Previous attempt visibility" desc="Candidates can review their earlier attempts and answers."><Toggle checked={p.showPrevious} onChange={(v) => P({ showPrevious: v })} label={<span className="sr-only">Show previous attempts</span>} /></Opt>
+        <Opt title="Previous attempt visibility" desc="Candidates can review their earlier attempts and answers."><Toggle checked={p.showPrevious} onChange={(v) => P({ showPrevious: v })} ariaLabel={`Show previous attempts`} /></Opt>
         <Opt title="Score that counts" desc="Which attempt is shown as the candidate’s result."><Select value={p.policy} onChange={(v) => P({ policy: v as typeof p.policy })} options={[{ value: 'best', label: 'Best score' }, { value: 'latest', label: 'Latest score' }]} /></Opt>
         <Opt title="Result release timing" desc="When candidates see their results."><div className="flex flex-col items-end gap-2"><Select value={p.release} onChange={(v) => P({ release: v as typeof p.release })} options={[{ value: 'immediate', label: 'Immediately after submitting' }, { value: 'after-review', label: 'After manual evaluation' }, { value: 'date', label: 'On a set date' }]} />{p.release === 'date' && <input type="date" aria-label="Release date" value={p.releaseDate} onChange={(x) => P({ releaseDate: x.target.value })} className={cx('h-10 rounded-control border border-line bg-surface px-3 text-[14px]', focusRing)} />}</div></Opt>
       </Panel>
@@ -79,13 +79,13 @@ export function AccessStep({ e }: { e: Exam }) {
     <EditorFrame exam={e} sub="access" title="Access and security settings" description="Settings that support a fair practice experience.">
       <Alert tone="info" title="These settings encourage good practice; they can’t prevent cheating">Browser warnings and timeouts help candidates follow the rules, but VCS can’t guarantee that a candidate didn’t use other resources.</Alert>
       <Panel className="mt-4">
-        <Opt title="Login required" desc="Candidates must be signed in to a VCS account. Always on for marketplace exams."><Toggle checked disabled onChange={() => undefined} label={<span className="sr-only">Login required</span>} /></Opt>
-        <Opt title="Candidate identity confirmation" desc="Ask candidates to confirm their name before starting."><Toggle checked={a.identity} onChange={(v) => A({ identity: v })} label={<span className="sr-only">Identity confirmation</span>} /></Opt>
-        <Opt title="Access code requirement" desc="Candidates enter a code you share with them, e.g. for a class or cohort."><div className="flex flex-col items-end gap-2"><Toggle checked={a.accessCode} onChange={(v) => A({ accessCode: v, code: v && !a.code ? 'NW-COHORT-24' : a.code })} label={<span className="sr-only">Access code</span>} />{a.accessCode && <TextInput aria-label="Access code" value={a.code} onChange={(x) => A({ code: x.target.value.toUpperCase() })} className="w-44 font-mono" />}</div></Opt>
+        <Opt title="Login required" desc="Candidates must be signed in to a VCS account. Always on for marketplace exams."><Toggle checked disabled onChange={() => undefined} ariaLabel={`Login required`} /></Opt>
+        <Opt title="Candidate identity confirmation" desc="Ask candidates to confirm their name before starting."><Toggle checked={a.identity} onChange={(v) => A({ identity: v })} ariaLabel={`Identity confirmation`} /></Opt>
+        <Opt title="Access code requirement" desc="Candidates enter a code you share with them, e.g. for a class or cohort."><div className="flex flex-col items-end gap-2"><Toggle checked={a.accessCode} onChange={(v) => A({ accessCode: v, code: v && !a.code ? 'NW-COHORT-24' : a.code })} ariaLabel={`Access code`} />{a.accessCode && <TextInput aria-label="Access code" value={a.code} onChange={(x) => A({ code: x.target.value.toUpperCase() })} className="w-44 font-mono" />}</div></Opt>
         <Opt title="Session timeout" desc="Sign candidates out after this many idle minutes; their answers so far are kept."><NumIn label="Session timeout in minutes" value={a.timeout} onChange={(v) => A({ timeout: v })} suffix="min" /></Opt>
-        <Opt title="Browser warning" desc="Show a warning when candidates switch tabs or leave full screen. It’s a reminder, not a lock."><Toggle checked={a.browserWarning} onChange={(v) => A({ browserWarning: v })} label={<span className="sr-only">Browser warning</span>} /></Opt>
+        <Opt title="Browser warning" desc="Show a warning when candidates switch tabs or leave full screen. It’s a reminder, not a lock."><Toggle checked={a.browserWarning} onChange={(v) => A({ browserWarning: v })} ariaLabel={`Browser warning`} /></Opt>
         <Opt title="Allowed access period" desc="Days a candidate keeps access after enrolling (0 = for the whole availability window)."><NumIn label="Allowed access period in days" value={a.period} onChange={(v) => A({ period: v })} suffix="days" w="w-28" /></Opt>
-        <Opt title="Candidate instruction acknowledgement" desc="Candidates must confirm they read the instructions before starting."><Toggle checked={a.acknowledge} onChange={(v) => A({ acknowledge: v })} label={<span className="sr-only">Acknowledge instructions</span>} /></Opt>
+        <Opt title="Candidate instruction acknowledgement" desc="Candidates must confirm they read the instructions before starting."><Toggle checked={a.acknowledge} onChange={(v) => A({ acknowledge: v })} ariaLabel={`Acknowledge instructions`} /></Opt>
       </Panel>
     </EditorFrame>
   );
@@ -96,6 +96,7 @@ export function EligibilityStep({ e }: { e: Exam }) {
   const set = useSet(e);
   const c = ecur(e).cfg; const el = c.eligibility;
   const opts: { id: typeof el.mode | 'org'; title: string; desc: string; icon: IconName; future?: boolean }[] = [
+    { id: 'free', title: 'Free', desc: 'Any signed-in candidate can take it at no cost. No purchase or marketplace product is needed.', icon: 'tags' },
     { id: 'all', title: 'Available to all eligible candidates', desc: 'Any signed-in candidate who meets the access conditions.', icon: 'users' },
     { id: 'restricted', title: 'Restricted access', desc: 'Only candidates you add to an allow list.', icon: 'lock' },
     { id: 'purchase', title: 'Purchase required', desc: 'Candidates get access by buying a marketplace product that includes this exam.', icon: 'cart' },
@@ -158,18 +159,27 @@ function RuntimePanel({ c }: { c: Config }) {
 export function SubmitStep({ e }: { e: Exam }) {
   const { questions, go, setStatus, toast, logE, can, editBlock } = useEm();
   const c = ecur(e).cfg; const errs = blocking(validate(c, questions, e.orgId));
-  const [open, setOpen] = useState(false); const [note, setNote] = useState('');
+  const [open, setOpen] = useState(false); const [note, setNote] = useState(''); const [force, setForce] = useState(false);
+  const submit = () => {
+    const extra = force ? `Force-submitted with ${errs.length} blocking validation error${errs.length === 1 ? '' : 's'} (prototype)` : '';
+    setStatus(e.id, 'In Review', { kind: e.status === 'Changes Requested' ? 'Resubmitted' : 'Submitted', note: [extra, note].filter(Boolean).join('. ') || undefined }, { forced: force });
+    logE({ kind: 'submitted', text: `submitted ${e.id} for review`, ref: e.id }); setOpen(false);
+    toast({ tone: 'success', title: `${e.id} submitted for review (simulated)`, body: PROTO_E }); go({ page: 'em', view: 'exam', id: e.id });
+  };
   return (
     <EditorFrame exam={e} sub="submit" title="Review and publish" description="Examinations are reviewed by someone other than the author before they can be published.">
       <ol className="grid gap-3 md:grid-cols-3">{([['eye', 'Submit for review', 'A member with “Publish exams” checks the configuration.'], ['check-circle', 'Approval', 'The reviewer approves, rejects or requests changes.'], ['badge-check', 'Publish', 'An approved version is published or scheduled. It becomes eligible for marketplace products.']] as [IconName, string, string][]).map(([i, t, d], n) => <li key={t} className="rounded-card border border-line bg-surface p-4 shadow-card"><span className="flex items-center gap-2 text-[14px] font-medium"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50 text-[12px] font-semibold text-brand-dark">{n + 1}</span>{t}</span><p className="mt-1 text-[13px] text-ink-2">{d}</p></li>)}</ol>
       <Panel className="mt-4">
         {errs.length ? <Alert tone="error" title={`${errs.length} blocking validation error${errs.length === 1 ? '' : 's'}`} action={<Button size="sm" variant="outline" onClick={() => go({ page: 'em', view: 'edit', id: e.id, filter: { step: 'validate' } })}>View checklist</Button>}>Submission is disabled until they’re fixed.</Alert>
           : <Alert tone="success" title="Ready to submit">No blocking validation errors.</Alert>}
-        <div className="mt-4 flex flex-wrap gap-2"><GuardBtn reason={editBlock(e) ?? (errs.length ? 'Fix the blocking validation errors first.' : null)} leftIcon="eye" onClick={() => setOpen(true)}>Submit for review</GuardBtn>
+        <div className="mt-4 flex flex-wrap gap-2"><GuardBtn reason={editBlock(e) ?? (errs.length ? 'Fix the blocking validation errors first.' : null)} leftIcon="eye" onClick={() => { setForce(false); setOpen(true); }}>Submit for review</GuardBtn>
+          {FORCE_SUBMIT && errs.length > 0 && <GuardBtn variant="destructive" leftIcon="alert" reason={editBlock(e) ?? (totals(c).questions ? null : 'Add at least one question first.')} onClick={() => { setForce(true); setOpen(true); }}>Force Submit</GuardBtn>}
           {e.status === 'Approved' && <GuardBtn reason={can.publish ? null : 'Your role doesn’t include “Publish exams”.'} variant="outline" leftIcon="badge-check" onClick={() => go({ page: 'em', view: 'publish', id: e.id })}>Publish…</GuardBtn>}</div>
+        {FORCE_SUBMIT && errs.length > 0 && <p className="mt-2 text-[12px] text-ink-3">Force Submit is a temporary control for reviewing the prototype. It skips the validation errors, not the review.</p>}
       </Panel>
-      <Modal open={open} onClose={() => setOpen(false)} title={`Submit ${e.id} v${ecur(e).v} for review`} icon="eye" description="The examination will be locked while it’s reviewed."
-        footer={<><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={() => { setStatus(e.id, 'In Review', { kind: e.status === 'Changes Requested' ? 'Resubmitted' : 'Submitted', note: note || undefined }); logE({ kind: 'submitted', text: `submitted ${e.id} for review`, ref: e.id }); setOpen(false); toast({ tone: 'success', title: `${e.id} submitted for review (simulated)`, body: PROTO_E }); go({ page: 'em', view: 'exam', id: e.id }); }}>Submit</Button></>}>
+      <Modal open={open} onClose={() => setOpen(false)} title={`${force ? 'Force submit' : 'Submit'} ${e.id} v${ecur(e).v} for review`} icon="eye" description="The examination will be locked while it’s reviewed."
+        footer={<><Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button><Button variant={force ? 'destructive' : 'primary'} onClick={submit}>{force ? 'Force Submit' : 'Submit'}</Button></>}>
+        {force && <div className="mb-4"><Alert tone="warning" title="These problems are skipped"><ul className="list-disc ps-4">{errs.flatMap((k) => k.msgs).slice(0, 8).map((m) => <li key={m}>{m}</li>)}</ul></Alert></div>}
         <Field label="Note for the reviewer" htmlFor="sb-n" optional><TextInput id="sb-n" value={note} onChange={(x) => setNote(x.target.value)} placeholder="What changed, or anything to check" /></Field>
       </Modal>
     </EditorFrame>

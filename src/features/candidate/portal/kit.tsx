@@ -48,16 +48,16 @@ export function PageHead({ title, description, actions, meta, back }: { title: R
   return (
     <div className="mb-5">
       {back && <button onClick={back.onClick} className={cx('mb-2 inline-flex items-center gap-1 text-[13px] font-medium text-ink-2 hover:text-brand-dark cursor-pointer', focusRing)}><Icon name="arrow-left" size={14} />{back.label}</button>}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="text-h1 font-semibold tracking-tight text-ink">{title}</h1>{meta}</div>{description && <p className="mt-1 max-w-3xl text-[14px] text-ink-2">{description}</p>}</div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2 md:max-w-[70%] md:shrink-0 md:justify-end">{actions}</div>}
       </div>
     </div>
   );
 }
 export const Panel = ({ title, actions, children, className, pad = true }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) => (
   <section className={cx('min-w-0 rounded-card border border-line bg-surface shadow-card', className)}>
-    {(title || actions) && <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">{title && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}</header>}
+    {(title || actions) && <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">{title && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}{actions && <div className="flex flex-wrap items-center gap-2 sm:ms-auto sm:justify-end">{actions}</div>}</header>}
     <div className={pad ? 'p-5' : ''}>{children}</div>
   </section>
 );

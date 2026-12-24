@@ -60,16 +60,16 @@ export function PageHead({ title, description, actions, meta, back }: { title: R
   return (
     <div className="mb-5">
       {back && <button onClick={back.onClick} className={cx('mb-2 inline-flex items-center gap-1 text-[13px] font-medium text-ink-2 hover:text-brand-dark cursor-pointer', focusRing)}><Icon name="arrow-left" size={14} />{back.label}</button>}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="text-h1 font-semibold tracking-tight text-ink">{title}</h1>{meta}</div>{description && <p className="mt-1 max-w-3xl text-[14px] text-ink-2">{description}</p>}</div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2 md:max-w-[70%] md:shrink-0 md:justify-end">{actions}</div>}
       </div>
     </div>
   );
 }
 export const Panel = ({ title, actions, children, className, pad = true }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) => (
   <section className={cx('min-w-0 rounded-card border border-line bg-surface shadow-card', className)}>
-    {(title || actions) && <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">{title && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}{actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}</header>}
+    {(title || actions) && <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">{title && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}{actions && <div className="flex flex-wrap items-center gap-2 sm:ms-auto sm:justify-end">{actions}</div>}</header>}
     <div className={pad ? 'p-5' : ''}>{children}</div>
   </section>
 );
@@ -113,7 +113,7 @@ export function Can({ perm, children, ...b }: Parameters<typeof Button>[0] & { p
 }
 export const PrivacyNote = ({ className }: { className?: string }) => <p className={cx('flex items-start gap-1.5 text-[12px] text-ink-3', className)}><Icon name="shield" size={13} className="mt-0.5 shrink-0" />Harbor sees only exams it assigned: status, score and domain summary. Employees’ own purchases, other practice and question-level answers stay private.</p>;
 export const TableWrap = ({ children, label }: { children: ReactNode; label: string }) => <div className="overflow-x-auto" role="region" aria-label={label} tabIndex={0}><table className="w-full min-w-[720px] text-[14px]">{children}</table></div>;
-export const Th = ({ children, className }: { children?: ReactNode; className?: string }) => <th scope="col" className={cx('whitespace-nowrap border-b border-line bg-surface-2 px-4 py-2.5 text-start text-[12px] font-semibold uppercase tracking-wide text-ink-3', className)}>{children}</th>;
+export const Th = ({ children, className }: { children?: ReactNode; className?: string }) => <th scope="col" className={cx('whitespace-nowrap border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-ink-3', className)}>{children}</th>;
 export const Td = ({ children, className, colSpan }: { children?: ReactNode; className?: string; colSpan?: number }) => <td colSpan={colSpan} className={cx('border-b border-line/70 px-4 py-3 align-middle', className)}>{children}</td>;
 export const ago = (iso: string | null) => { if (!iso) return 'Never'; const d = Math.round((Date.parse('2026-12-18') - Date.parse(iso.slice(0, 10))) / 864e5); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 30 ? `${d} days ago` : fmtD(iso); };
 export function Field2({ label, children, hint, error, htmlFor, required }: { label: string; children: ReactNode; hint?: string; error?: string; htmlFor?: string; required?: boolean }) {

@@ -104,7 +104,7 @@ const o = (...xs: [string, boolean?][]): Opt[] => xs.map(([text, correct], i) =>
 type Seed = { id: string; orgId?: string; bankId: string; type: QType; title?: string; status: QStatus; author: string; reviewer?: string; created: string; updated?: string; content: Content; meta: Partial<Meta> & { subject: string; topic: string };
   history?: { summary: string; content?: Partial<Content>; meta?: Partial<Meta>; status?: VStatus; created: string; approved?: string }[]; usage?: Usage[]; assignment?: Omit<Assignment, 'by' | 'at'>; notes?: string; rejectNote?: string; changesNote?: string; curSummary?: string };
 const bankOf = (id: string) => BANKS0.find((b) => b.id === id)!;
-const NAMES: Record<string, string> = { 'USR-10012': 'Priya Nair', 'USR-10102': 'Kwame Asante', 'USR-10109': 'Fatima Zahra', 'USR-10105': 'Lucía Romero', 'USR-10013': 'Daniel Mensah', 'USR-10107': 'Aiko Tanaka', 'USR-10019': 'Marcus Bell', 'USR-10113': 'Rafiq Islam', 'USR-10031': 'Nusrat Jahan', 'USR-10004': 'Amara Okafor', 'USR-10110': 'Ben Carter', 'USR-10111': 'Lena Brooks', 'USR-10011': 'Oliver Whitfield' };
+const NAMES: Record<string, string> = { 'USR-10012': 'Priya Nair', 'USR-10102': 'Kwame Asante', 'USR-10109': 'Fatima Zahra', 'USR-10105': 'Lucía Romero', 'USR-10013': 'Daniel Mensah', 'USR-10107': 'Aiko Tanaka', 'USR-10019': 'Marcus Bell', 'USR-10113': 'Rafiq Islam', 'USR-10031': 'Nusrat Jahan', 'USR-10004': 'Amara Okafor', 'USR-10110': 'Ben Carter', 'USR-10111': 'Lena Brooks', 'USR-10011': 'Oliver Whitfield', 'USR-10101': 'Sophie Laurent' };
 export const personName = (id?: string) => (id ? NAMES[id] ?? id : '—');
 let ev = 0;
 function build(s: Seed): Question {

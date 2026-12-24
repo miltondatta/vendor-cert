@@ -96,7 +96,7 @@ export function UsersPage({ filter, select, bulk }: { filter?: Partial<UserFilte
   const toggleStatus = (s: AccountStatus) => setF({ ...f, status: f.status.length === 1 && f.status[0] === s ? [] : [s] });
   const orgOpts = [{ value: '', label: 'Any organization' }, { value: 'none', label: 'No organization (candidates)' }, ...orgs.map((o) => ({ value: o.id, label: o.name }))];
   const Th = ({ k, label, className }: { k?: SortK; label: string; className?: string }) => (
-    <th scope="col" aria-sort={k && sort.k === k ? (sort.d === 1 ? 'ascending' : 'descending') : undefined} className={cx('whitespace-nowrap px-3 py-2.5 text-start text-[12px] font-semibold text-ink-3', className)}>
+    <th scope="col" aria-sort={k && sort.k === k ? (sort.d === 1 ? 'ascending' : 'descending') : undefined} className={cx('whitespace-nowrap px-3 py-2.5 text-[12px] font-semibold text-ink-3', className)}>
       {k ? <button onClick={() => setSort({ k, d: sort.k === k ? (-sort.d as 1 | -1) : 1 })} className={cx('inline-flex items-center gap-1 hover:text-ink cursor-pointer', focusRing)}>{label}<Icon name={sort.k === k ? (sort.d === 1 ? 'arrow-up' : 'arrow-down') : 'chevrons-up-down'} size={12} className={sort.k === k ? 'text-brand-dark' : 'opacity-50'} /></button> : label}
     </th>
   );
@@ -170,21 +170,21 @@ export function UsersPage({ filter, select, bulk }: { filter?: Partial<UserFilte
               <table className="w-full min-w-[960px]">
                 <thead className="border-b border-line bg-surface-2"><tr>
                   <th className="w-10 px-3 py-2.5"><Checkbox checked={allOn} indeterminate={!allOn && someOn} onChange={() => setSel(allOn ? sel.filter((id) => !visible.some((u) => u.id === id)) : [...new Set([...sel, ...visible.map((u) => u.id)])])} label={<span className="sr-only">Select all on this page</span>} /></th>
-                  <Th k="name" label="User" />{cols.includes('email') && <Th label="Email" />}{cols.includes('type') && <Th label="User type" />}{cols.includes('org') && <Th label="Organization" />}{cols.includes('status') && <Th k="status" label="Account status" />}{cols.includes('verified') && <Th label="Email" />}{cols.includes('registered') && <Th k="registered" label="Registered" />}{cols.includes('login') && <Th k="login" label="Last login" />}<th className="w-12"><span className="sr-only">Actions</span></th>
+                  <Th k="name" label="User" />{cols.includes('email') && <Th label="Email" />}{cols.includes('type') && <Th label="User type" />}{cols.includes('org') && <Th label="Organization" />}{cols.includes('status') && <Th k="status" label="Account status" />}{cols.includes('verified') && <Th label="Email status" />}{cols.includes('registered') && <Th k="registered" label="Registered" />}{cols.includes('login') && <Th k="login" label="Last login" />}<th className="w-12"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody className="divide-y divide-line">
                   {visible.map((u) => { const on = sel.includes(u.id); return (
                     <tr key={u.id} className={cx('transition-colors', on ? 'bg-brand-50/60' : 'hover:bg-surface-2')}>
                       <td className="px-3 py-2.5"><Checkbox checked={on} onChange={() => setSel(on ? sel.filter((x) => x !== u.id) : [...sel, u.id])} label={<span className="sr-only">Select {fullName(u)}</span>} /></td>
                       <td className="px-3 py-2.5"><button onClick={() => go({ name: 'user', id: u.id })} className={cx('flex items-center gap-2.5 text-start cursor-pointer group', focusRing)}><Avatar name={fullName(u)} size={32} /><span className="min-w-0"><span className="block whitespace-nowrap text-[14px] font-medium text-ink group-hover:text-brand-dark group-hover:underline">{fullName(u)}</span><IdText>{u.id}</IdText></span></button></td>
-                      {cols.includes('email') && <td className="max-w-[220px] truncate px-3 text-[13px] text-ink-2">{u.email}</td>}
+                      {cols.includes('email') && <td title={u.email} className="max-w-[150px] truncate px-3 text-[13px] text-ink-2">{u.email}</td>}
                       {cols.includes('type') && <td className="px-3"><TypeLabel t={u.type} /></td>}
                       {cols.includes('org') && <td className="px-3">{orgCell(u)}</td>}
                       {cols.includes('status') && <td className="px-3"><AccountBadge s={u.status} /></td>}
                       {cols.includes('verified') && <td className="px-3"><VerifiedBadge v={u.verified} /></td>}
                       {cols.includes('registered') && <td className="whitespace-nowrap px-3 text-[13px] tabular text-ink-2">{fmtD(u.registered)}</td>}
                       {cols.includes('login') && <td className="whitespace-nowrap px-3 text-[13px] tabular text-ink-3">{relD(u.lastLogin)}</td>}
-                      <td className="px-2"><Menu items={rowMenu(u)} trigger={({ toggle, open }) => <button onClick={toggle} aria-expanded={open} aria-label={`Actions for ${fullName(u)}`} className={cx('flex h-8 w-8 items-center justify-center rounded-control text-ink-3 hover:bg-surface-2 hover:text-ink cursor-pointer', focusRing)}><Icon name="more" size={18} /></button>} /></td>
+                      <td className="px-2 text-end"><Menu items={rowMenu(u)} trigger={({ toggle, open }) => <button onClick={toggle} aria-expanded={open} aria-label={`Actions for ${fullName(u)}`} className={cx('flex h-8 w-8 items-center justify-center rounded-control text-ink-3 hover:bg-surface-2 hover:text-ink cursor-pointer', focusRing)}><Icon name="more" size={18} /></button>} /></td>
                     </tr>); })}
                 </tbody>
               </table>

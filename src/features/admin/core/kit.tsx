@@ -201,14 +201,19 @@ export const DL = ({ rows, cols = 2 }: { rows: [string, ReactNode][]; cols?: 1 |
 );
 export const Panel = ({ title, actions, children, className, pad = true }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) => (
   <section className={cx('min-w-0 rounded-card border border-line bg-surface shadow-card', className)}>
-    {title && <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3"><h2 className="text-h3 font-semibold">{title}</h2>{actions}</header>}
+    {title && <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3"><h2 className="text-h3 font-semibold">{title}</h2>{actions && <div className="flex flex-wrap items-center gap-2 sm:ms-auto sm:justify-end">{actions}</div>}</header>}
     <div className={pad ? 'p-5' : ''}>{children}</div>
   </section>
 );
 /** Scrollable tab strip that keeps the M1 Tabs look but never overflows on mobile. */
 export function TabStrip<T extends string>({ tabs, value, onChange, label }: { tabs: { value: T; label: string; count?: number; icon: IconName }[]; value: T; onChange: (v: T) => void; label: string }) {
+  const strip = useRef<HTMLDivElement>(null);
+  // The strip has no visible scrollbar, so bring the selected tab into view when some are cut off.
+  useEffect(() => { const el = strip.current, on = el?.querySelector<HTMLElement>('[aria-selected="true"]'); if (!el || !on) return;
+    const a = el.getBoundingClientRect(), b = on.getBoundingClientRect();
+    if (b.left < a.left) el.scrollLeft -= a.left - b.left + 48; else if (b.right > a.right) el.scrollLeft += b.right - a.right + 48; }, [value]);
   return (
-    <div role="tablist" aria-label={label} className="-mx-1 flex gap-1 overflow-x-auto border-b border-line px-1 [scrollbar-width:none]">
+    <div ref={strip} role="tablist" aria-label={label} className="-mx-1 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line px-1 [scrollbar-width:none]">
       {tabs.map((t) => { const on = t.value === value; return (
         <button key={t.value} role="tab" aria-selected={on} id={`tab-${t.value}`} onClick={() => onChange(t.value)}
           className={cx('relative flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-[14px] font-medium cursor-pointer transition-colors', focusRing, on ? 'text-brand-dark' : 'text-ink-3 hover:text-ink')}>
@@ -312,7 +317,7 @@ export function AdminHeader({ title, description, actions, meta, back }: { title
       {back && <button onClick={back.onClick} className={cx('mb-2 inline-flex items-center gap-1 text-[13px] font-medium text-ink-3 hover:text-ink cursor-pointer', focusRing)}><Icon name="arrow-left" size={14} className="rtl:-scale-x-100" />{back.label}</button>}
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="text-h1 font-semibold tracking-tight">{title}</h1>{meta}</div>{description && <p className="mt-1 max-w-3xl text-[14px] text-ink-2">{description}</p>}</div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2 md:max-w-[70%] md:shrink-0 md:justify-end">{actions}</div>}
       </div>
     </div>
   );

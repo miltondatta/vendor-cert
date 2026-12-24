@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { cx, focusRing } from '@/components/ui';
+import { FormattedText } from '@/components/ui/formattedText';
 import type { Q, Resp } from '@/data/domain/examProfiles';
 
 type P = { q: Q; value: Resp | undefined; onChange: (r: Resp) => void; disabled: boolean };
@@ -37,8 +38,8 @@ function Multi({ q, value, onChange, disabled }: P) {
 function TrueFalse({ q, value, onChange, disabled }: P) {
   return (
     <fieldset disabled={disabled}><legend className="sr-only">True or false</legend>
-      <div className="grid gap-3 sm:grid-cols-2">{[true, false].map((v) => { const on = value === v; return (
-        <label key={String(v)} className={cx(optCls(on, disabled), 'items-center justify-center py-4 text-[16px] font-semibold focus-within:ring-2 focus-within:ring-brand/40')}>
+      <div className="space-y-2">{[true, false].map((v) => { const on = value === v; return (
+        <label key={String(v)} className={cx(optCls(on, disabled), 'items-center font-medium focus-within:ring-2 focus-within:ring-brand/40')}>
           <input type="radio" name={`q${q.n}`} className="sr-only" checked={on} onChange={() => onChange(v)} />
           <Icon name={v ? 'check-circle' : 'x-circle'} size={18} className={on ? 'text-brand-dark' : 'text-ink-3'} />{v ? 'True' : 'False'}
         </label>); })}</div>
@@ -104,6 +105,18 @@ function Ordering({ q, value, onChange, disabled }: P) {
       <p className="sr-only" aria-live="polite">{live}</p>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-ink-3"><span>Drag items or use the arrow buttons. {Array.isArray(value) ? 'Your order is recorded.' : 'Not answered yet.'}</span>{!Array.isArray(value) && !disabled && <button type="button" onClick={() => onChange(ids)} className={cx('rounded-control border border-line px-2.5 py-1 text-[12px] font-medium text-ink-2 hover:bg-surface-2 cursor-pointer', focusRing)}>Keep this order as my answer</button>}</div>
     </div>
+  );
+}
+
+/** Scenario text above its question, in the exam room and in the answer review. */
+export function ScenarioBlock({ s, linked = [] }: { s: NonNullable<Q['scenario']>; linked?: number[] }) {
+  return (
+    <section aria-label="Scenario" className="mt-4 rounded-control border border-line bg-surface-2 p-4">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">Scenario</p><h2 className="mt-1 text-[15px] font-semibold">{s.title}</h2>
+      <FormattedText text={s.body} className="mt-2 text-[15px] leading-6 text-ink-2" />
+      {s.info && <div className="mt-3 flex min-h-24 items-center justify-center rounded-control border border-dashed border-line bg-surface p-3 text-[12px] text-ink-3"><Icon name="file" size={15} className="me-1.5 shrink-0" />{s.info}</div>}
+      {linked.length > 1 && <p className="mt-2 text-[12px] text-ink-3">Linked questions: {linked.join(', ')}</p>}
+    </section>
   );
 }
 

@@ -7,7 +7,7 @@ import { EVAL, NOW, categoryOf, fmtD, fmtDT, leftOf, mins, productOfEnt, product
 import { DList, MockLabel, PageHead, Panel, useCp } from '@/features/candidate/portal/kit';
 import { NoEntitlement, startBlock, windowState } from '@/features/candidate/portal/exams';
 import { NAV_TEXT, PROD_NOTE, profileByEnt, timeWords, type Profile } from '@/data/domain/examProfiles';
-import { addSec, clockOf, hms, newSession, useEx, type Session } from '@/features/examination/engine';
+import { addSec, clockOf, hms, newAttemptId, newSession, useEx, type Session } from '@/features/examination/engine';
 
 export const OfficialNote = ({ className }: { className?: string }) => <p className={cx('flex items-start gap-1.5 text-[12px] text-ink-3', className)}><Icon name="info" size={13} className="mt-0.5 shrink-0" />This is a VCS mock examination for practice. It isn’t an official certification exam and doesn’t award a certification.</p>;
 function Rule({ ok, label, detail }: { ok: boolean | null; label: string; detail: ReactNode }) {
@@ -51,13 +51,13 @@ export function ExamStart({ id }: { id?: string }) {
   const readiness: [string, string, 'ok' | 'warn' | 'fail'][] = [
     ['Browser compatibility', 'Supported browser detected (simulated).', 'ok'],
     ['Internet connection', 'Connection looks stable (simulated).', 'ok'],
-    ['Screen size', narrow ? 'Small screen — rotate to landscape for scenario questions.' : 'Screen is large enough for this exam.', narrow ? 'warn' : 'ok'],
+    ['Screen size', narrow ? 'Small screen — some questions need more scrolling.' : 'Screen is large enough for this exam.', narrow ? 'warn' : 'ok'],
     ...(pol.fullscreen ? [['Full-screen support', 'The Academy recommends full screen. Your browser supports it (simulated).', 'ok'] as [string, string, 'ok']] : []),
     ['Exam access eligibility', block ? block : winBlock ? `Scheduled: ${winBlock}.` : `Valid access until ${fmtD(e.expires)} · attempt ${next} of ${e.attempts} available.`, block || winBlock ? 'fail' : 'ok'],
   ];
   const allChecked = chk.every(Boolean); const ready = checks >= readiness.length; const can = !block && !winBlock && ready && allChecked;
   const startNow = () => {
-    const att = { id: `ATT-73${100 + next}`, n: next, started: NOW, minutes: 0, answered: 0, correct: [], status: 'In progress' as const };
+    const att = { id: newAttemptId(ents, next), n: next, started: NOW, minutes: 0, answered: 0, correct: [], status: 'In progress' as const };
     setEnts((xs) => xs.map((x) => (x.id === e.id ? { ...x, lastAccess: NOW, history: [...x.history, att] } : x)));
     putS(newSession(pr, e, att)); setConfirm(false); go({ page: 'take', id: e.id });
   };

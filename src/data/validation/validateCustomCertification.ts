@@ -12,6 +12,7 @@ import { PRODUCTS } from '@/data/domain/marketplace';
 import { syncPublishedExams } from '@/services/bridge';
 import { demo } from '@/services/demoStore';
 import { examProductId } from '@/services/examAccess';
+import { parseText } from '@/components/ui/formattedText';
 
 type Attempter = (area: string, name: string, fn: () => Promise<string | void> | string | void) => Promise<void>;
 const AREA = 'M7 Custom'; const ORG = 'ORG-2001';
@@ -85,6 +86,25 @@ export async function runCustomCertificationAcceptance(attempt: Attempter, fail:
     if (!has({ ...c, evaluation: { ...c.evaluation, method: 'domain' } })) fail('domain thresholds are not reported');
     if (!has({ ...c, evaluation: { ...c.evaluation, method: 'passfail', sectionPass: { s1: 60 } } })) fail('section pass marks are not reported');
     if (!has({ ...c, evaluation: { ...c.evaluation, method: 'readiness', domainReq: 60 } })) fail('the domain requirement is not reported');
+  });
+
+  await attempt(AREA, 'a Free examination is listed for candidates at no cost; Purchase required is not', () => {
+    const base = EXAMS0.find((x) => x.id === 'EX-NW-01')!; const live = base.versions.find((v) => v.status === 'Published')!;
+    const listed = (mode: Config['eligibility']['mode']) => { demo.set('ven:exams', [{ ...base, status: 'Published', versions: [{ ...live, cfg: { ...live.cfg, eligibility: { ...live.cfg.eligibility, mode } } }] }]); syncPublishedExams(); return PRODUCTS.find((p) => p.id === examProductId(base.id)); };
+    try {
+      const free = listed('free'); if (!free || free.price !== 0 || free.availability !== 'Available') fail('a Free examination is not offered at no cost');
+      if (listed('purchase')) fail('a Purchase required examination is offered for free');
+    } finally { demo.delete('ven:exams'); syncPublishedExams(); }
+  });
+
+  await attempt(AREA, 'explanations keep their paragraphs, steps and answer options', () => {
+    const kinds = (t: string) => parseText(t).map((b) => (b.kind === 'ol' || b.kind === 'ul' ? `${b.kind}${b.items.length}` : b.kind)).join();
+    const tail = 'Why are the other options incorrect? A Executive authority does not bypass it. B A change should be evaluated. C Correct. Follows the process. D The manager cannot decide alone.';
+    if (kinds(`Follow the process. The manager should: 1. Analyze: Evaluate it. 2. Document: Prepare it. 3. Communicate: Tell the team. ${tail}`) !== 'p,p,ol3,lead,ol4') fail('text pasted as one paragraph is not split');
+    if (kinds('Steps:\n1. One\n2. Two\n\nAfter the list.\n- a\n- b') !== 'p,ol2,p,ul2') fail('line breaks are not kept');
+    if (kinds('A change needs approval. A plan does too. Version 1.5 applies. Vitamin B is fine.') !== 'p') fail('ordinary text became a list');
+    if (kinds('The team estimates it will require: - An additional 6 weeks. - A 15% increase. - Additional testing. The sponsor supports it.') !== 'p,ul3,p') fail('bullets pasted into one line are not split');
+    if (kinds('The plan failed. - It was late, as expected - and costly.') !== 'p') fail('a single dash became a list');
   });
 
   await attempt(AREA, 'the published version stays available to candidates while a new version is prepared', () => {

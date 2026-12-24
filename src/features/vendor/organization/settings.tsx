@@ -182,8 +182,8 @@ export function NotificationPrefs() {
           <tbody className="divide-y divide-line">{NOTIF_ROWS.map((r) => { const na = r.admin && !o.can('team.view'); return (
             <tr key={r.k} className={cx(r.future && 'bg-surface-2/40')}>
               <td className="px-5 py-3"><span className="flex items-start gap-3"><Icon name={r.icon} size={17} className="mt-0.5 text-ink-3" /><span><span className="flex flex-wrap items-center gap-1.5 font-medium">{r.label}{r.future && <Badge tone="neutral">Module coming later</Badge>}</span><span className="block text-[12px] text-ink-3">{r.desc}{r.future ? ' Saved now; starts when the module arrives.' : ''}{na ? ' Not available for your role.' : ''}</span></span></span></td>
-              <td className="px-3 text-center"><span className="inline-flex"><Toggle size="sm" disabled={na} checked={!na && d[r.k].email} onChange={(v) => set(r.k, 'email', v)} label={<span className="sr-only">{r.label} by email</span>} /></span></td>
-              <td className="px-3 text-center"><span className="inline-flex"><Toggle size="sm" disabled={na} checked={!na && d[r.k].app} onChange={(v) => set(r.k, 'app', v)} label={<span className="sr-only">{r.label} in the app</span>} /></span></td>
+              <td className="px-3 text-center"><span className="inline-flex"><Toggle size="sm" disabled={na} checked={!na && d[r.k].email} onChange={(v) => set(r.k, 'email', v)} ariaLabel={`${r.label} by email`} /></span></td>
+              <td className="px-3 text-center"><span className="inline-flex"><Toggle size="sm" disabled={na} checked={!na && d[r.k].app} onChange={(v) => set(r.k, 'app', v)} ariaLabel={`${r.label} in the app`} /></span></td>
             </tr>); })}</tbody></table></div>
         <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3"><Button size="sm" variant="ghost" onClick={() => setD(NOTIF_DEFAULT)}>Restore defaults</Button><Button size="sm" variant="ghost" onClick={() => setD(Object.fromEntries(Object.keys(d).map((k) => [k, { email: false, app: false }])))}>Turn all off</Button></div>
       </Panel>

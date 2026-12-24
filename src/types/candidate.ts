@@ -1,4 +1,5 @@
 /* Types for the candidate demo data. Moved from the module's original data file in Milestone 3; generated seed shapes at the end. */
+import type { Resp } from '@/types/examProfiles';
 import type { Product } from '@/types/marketplace';
 import type { GUser } from '@/types/vendorIdentity';
 
@@ -10,7 +11,7 @@ export type CandidateId = 'amara' | 'farah';
 export type PlanId = 'free' | 'plus' | 'pro';
 /* ---------------- entitlements, attempts, orders ---------------- */
 export type Source = 'Purchase' | 'Subscription' | 'Academy access code' | 'Organization';
-export type Attempt = { id: string; n: number; started: string; submitted?: string; minutes: number; answered: number; correct: number[]; status: 'Submitted' | 'In progress'; /** Set by the exam environment (M13) while a submitted attempt awaits manual review or is held. */ review?: 'pending' | 'failed' };
+export type Attempt = { id: string; n: number; started: string; submitted?: string; minutes: number; answered: number; correct: number[]; status: 'Submitted' | 'In progress'; /** Set by the exam environment (M13) while a submitted attempt awaits manual review or is held. */ review?: 'pending' | 'failed'; /** The candidate's answers by question number, and reviewer marks for written answers (kept for the answer review). */ responses?: Record<number, Resp>; marked?: Record<number, number> };
 export type Entitlement = { id: string; productId: string; orderId?: string; source: Source; /** Set when an organization assigned this entitlement (Milestone 14): the employer's name, assignment and deadline. */ org?: { name: string; assignment: string; deadline: string; instructions?: string }; purchased: string; expires: string; version: { id: string; v: number }; attempts: number; history: Attempt[]; lastAccess: string; scheduled?: { date: string; from: string; to: string } };
 export type OrderLine = { productId: string; qty: number; price: number };
 export type Order = { id: string; at: string; lines: OrderLine[]; subtotal: number; discount: number; discountNote?: string; tax: number; taxNote: string; total: number; status: 'Paid' | 'Free' | 'Refunded' | 'Pending' | 'Failed'; method: string; ref: string; invoice?: string };

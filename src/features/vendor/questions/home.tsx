@@ -56,21 +56,21 @@ export function QmDashboard() {
   const hour = 11;
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5 shadow-card lg:flex-row lg:items-center lg:justify-between">
+      <section className="rounded-card border border-line bg-surface p-5 shadow-card">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-[13px] text-ink-3">{hour < 12 ? 'Good morning' : 'Good afternoon'}, {me.first} · {new Date(`${TODAY}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
           <h1 className="mt-0.5 text-h1 font-semibold tracking-tight">Question Bank</h1>
           <p className="mt-1 text-[14px] text-ink-2">Questions written by <b>{org.name}</b> for its certification practice exams.</p>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="sm:w-56"><OrgSwitcherV /></div>
-          <div className="flex flex-wrap gap-2">
+          <div className="sm:w-72 sm:shrink-0"><OrgSwitcherV /></div>
+        </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
             {can.create && <Button leftIcon="plus" onClick={() => go({ page: 'qm', view: 'new' })}>Create question</Button>}
             {can.io && <Button variant="outline" leftIcon="upload" onClick={() => go({ page: 'qm', view: 'import' })}>Import</Button>}
             {can.approve && <Button variant="outline" leftIcon="inbox" onClick={() => go({ page: 'qm', view: 'review-queue' })}>Review queue</Button>}
             <Button variant="ghost" leftIcon="search" onClick={() => go({ page: 'qm', view: 'questions' })}>Browse questions</Button>
           </div>
-        </div>
       </section>
       <QmTabs tabs={BANK_TABS.map((t) => ({ ...t, count: t.value === 'banks' ? banks.length : undefined }))} value="home" />
       {empty && !busy ? (

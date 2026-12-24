@@ -2,10 +2,12 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, Checkbox, EmptyState, Modal, RadioGroup, SearchField, Select, cx } from '@/components/ui';
+import { FormattedText } from '@/components/ui/formattedText';
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { TabStrip } from '@/features/admin/core/kit';
+import { AnswerReviewCard, useReviewItems } from '@/features/examination/answerReview';
 import { MockIdentityPanel, isBlueprintMock, mockResultText } from '@/features/examination/mock';
-import { QUESTIONS, READINESS_DISCLAIMER, TODAY, band, daysBetween, fmtD, fmtDT, leftOf, mins, productOf, productOfEnt, r1, readinessOf, reviewOf, scoreOf, statusOf, academyOf, type Entitlement } from '@/data/domain/candidate';
+import { QUESTIONS, READINESS_DISCLAIMER, TODAY, band, daysBetween, fmtD, fmtDT, leftOf, mins, productOf, productOfEnt, r1, readinessOf, reviewOf, scoreOf, statusOf, academyOf, type Attempt, type Entitlement } from '@/data/domain/candidate';
 import { BandBadge, DList, Kpi, LoadError, PageHead, Panel, ReadinessDisclaimer, ResultBadge, SampleTag, entTitle, useCp, useLoading } from '@/features/candidate/portal/kit';
 import { avg, scoredRows, submittedRows, type Row } from '@/features/candidate/portal/home';
 
@@ -107,7 +109,7 @@ export function ResultsList() {
       {!all.length ? <EmptyState icon="file" title="No results yet" body="Results appear here after you submit an attempt." action={<Button onClick={() => go({ page: ents.length ? 'my-exams' : 'explore' })}>{ents.length ? 'Go to My Exams' : 'Explore Exams'}</Button>} /> : <>
         <div className="mb-3 flex flex-wrap gap-2"><SearchField value={q} onChange={setQ} placeholder="Search exam, Academy or attempt ID" className="w-full sm:w-72" /><div className="w-full sm:w-64"><label htmlFor="rs-exam" className="sr-only">Exam</label><Select id="rs-exam" value={exam} onChange={setExam} options={[{ value: '', label: 'All exams' }, ...[...new Set(all.map((r) => r.p.id))].map((id) => ({ value: id, label: productOf(id).title }))]} /></div><div className="w-full sm:w-48"><label htmlFor="rs-res" className="sr-only">Result</label><Select id="rs-res" value={res} onChange={setRes} options={[{ value: '', label: 'All results' }, { value: 'pass', label: 'Pass' }, { value: 'fail', label: 'Below pass mark' }, { value: 'practice', label: 'Practice (no pass mark)' }]} /></div></div>
         <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card"><table className="w-full min-w-[860px] text-[14px]"><caption className="sr-only">Submitted attempts</caption><thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Exam', 'Academy', 'Attempt', 'Date', 'Score', 'Result', 'Duration'].map((h) => <th key={h} scope="col" className={cx('px-4 py-2.5 font-semibold', h === 'Score' ? 'text-end' : 'text-start')}>{h}</th>)}<th scope="col" className="px-4 py-2.5 text-end font-semibold">Action</th></tr></thead>
-          <tbody>{loading ? <tr><td colSpan={8} className="px-4 py-6 text-center text-ink-3">Loading results…</td></tr> : list.length ? list.map((r) => <tr key={r.a.id} className="border-b border-line/70 last:border-0 hover:bg-surface-2/60"><td className="px-4 py-2.5 font-medium">{r.p.title}</td><td className="px-4 py-2.5 text-ink-2">{academyOf(r.p.academyId).name}</td><td className="px-4 py-2.5">#{r.a.n} of {r.e.attempts}</td><td className="px-4 py-2.5">{fmtD(r.a.submitted)}</td><td className="px-4 py-2.5 text-end tabular font-semibold">{r.s.pct}%</td><td className="px-4 py-2.5"><ResultBadge pass={r.s.pass} /></td><td className="px-4 py-2.5">{taken(r.a.minutes)}</td><td className="px-4 py-2.5 text-end"><Button size="sm" variant="ghost" onClick={() => go({ page: 'result', id: r.a.id })}>View</Button></td></tr>)
+          <tbody>{loading ? <tr><td colSpan={8} className="px-4 py-6 text-center text-ink-3">Loading results…</td></tr> : list.length ? list.map((r) => <tr key={r.a.id} className="border-b border-line/70 last:border-0 hover:bg-surface-2/60"><td className="px-4 py-2.5 font-medium">{r.p.title}</td><td className="px-4 py-2.5 text-ink-2">{academyOf(r.p.academyId).name}</td><td className="px-4 py-2.5">#{r.a.n} of {r.e.attempts}</td><td className="px-4 py-2.5">{fmtD(r.a.submitted)}</td><td className="px-4 py-2.5 text-end tabular font-semibold">{r.s.pct}%</td><td className="px-4 py-2.5"><ResultBadge pass={r.s.pass} /></td><td className="px-4 py-2.5">{taken(r.a.minutes)}</td><td className="px-4 py-2.5 text-end"><span className="flex justify-end gap-1">{reviewAccess(r.e).ok && <Button size="sm" variant="ghost" onClick={() => go({ page: 'result', id: r.a.id, tab: 'review', filter: { ent: r.e.id } })}>Review answers</Button>}<Button size="sm" variant="ghost" onClick={() => go({ page: 'result', id: r.a.id, filter: { ent: r.e.id } })}>View</Button></span></td></tr>)
             : <tr><td colSpan={8}><EmptyState compact icon="search" title="No results match" action={<Button size="sm" variant="outline" onClick={() => { setQ(''); setExam(''); setRes(''); }}>Clear filters</Button>} /></td></tr>}</tbody></table></div>
         <p className="mt-2 text-[12px] text-ink-3">Attempts in progress appear here once submitted. Results stay in your history after access ends.</p>
       </>}
@@ -116,7 +118,7 @@ export function ResultsList() {
 }
 
 /* ======================= 27–29 · Result details, domain results, question review ======================= */
-export function findAttempt(ents: Entitlement[], aid?: string) { for (const e of ents) { const a = e.history.find((x) => x.id === aid); if (a) return { e, a, p: productOfEnt(e) }; } return null; }
+export function findAttempt(ents: Entitlement[], aid?: string, entId?: string) { for (const e of entId ? ents.filter((x) => x.id === entId) : ents) { const a = e.history.find((x) => x.id === aid); if (a) return { e, a, p: productOfEnt(e) }; } return null; }
 export function reviewAccess(e: Entitlement) {
   const pol = reviewOf(e.productId);
   if (pol.mode === 'none') return { ok: false, why: 'The Academy doesn’t show answers for this exam.' };
@@ -127,7 +129,7 @@ export function reviewAccess(e: Entitlement) {
 export function ResultDetails({ id }: { id?: string }) {
   const { ents, route, go } = useCp();
   const [tab, setTab] = useState<'summary' | 'domains' | 'review'>((route.tab as 'summary') ?? 'summary');
-  const f = findAttempt(ents, id);
+  const f = findAttempt(ents, id, route.filter?.ent);
   const s = f ? scoreOf(f.p, f.a) : null;
   if (!f || !s) return <><PageHead title="Result not found" back={{ label: 'Results & Reports', onClick: () => go({ page: 'results' }) }} /><EmptyState icon="file" title={f ? (f.a.status === 'Submitted' ? 'This attempt is still being evaluated' : 'This attempt hasn’t been submitted yet') : 'This result isn’t in your account'} body={f ? (f.a.status === 'Submitted' ? 'Results appear once evaluation, including any manual review, is complete.' : 'Results appear once the attempt is submitted.') : 'You can only see results for your own attempts.'} action={<Button onClick={() => go({ page: 'results' })}>Back to results</Button>} /></>;
   const { e, a, p } = f; const access = reviewAccess(e); const isQs = p.type === 'Question set';
@@ -135,7 +137,7 @@ export function ResultDetails({ id }: { id?: string }) {
   return (
     <div>
       <PageHead back={{ label: 'Results & Reports', onClick: () => go({ page: 'results' }) }} title={`${p.title}`} meta={<>{mock && <Badge tone="info">Mock result</Badge>}<ResultBadge pass={s.pass} /></>} description={`${academyOf(p.academyId).name} · Attempt ${a.n} of ${e.attempts} · ${fmtDT(a.submitted)}`}
-        actions={<>{!isQs && <Button variant="outline" leftIcon="target" onClick={() => go({ page: 'readiness', id: e.id })}>Readiness report</Button>}<Button variant="ghost" onClick={() => go({ page: 'exam', id: e.id })}>Exam details</Button></>} />
+        actions={<>{access.ok && tab !== 'review' && <Button leftIcon="eye" onClick={() => setTab('review')}>Review answers</Button>}{!isQs && <Button variant="outline" leftIcon="target" onClick={() => go({ page: 'readiness', id: e.id })}>Readiness report</Button>}<Button variant="ghost" onClick={() => go({ page: 'exam', id: e.id })}>Exam details</Button></>} />
       <div className="mb-4"><TabStrip label="Result views" value={tab} onChange={setTab} tabs={[{ value: 'summary', label: 'Summary', icon: 'file' }, { value: 'domains', label: 'Domain results', icon: 'target' }, { value: 'review', label: 'Question review', icon: access.ok ? 'eye' : 'lock' }]} /></div>
       {mock && <MockIdentityPanel productId={p.id} v={e.version.v} stage="result" className="mb-4" />}
       {tab === 'summary' && <div className="grid gap-4 [&>*]:min-w-0 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -154,15 +156,26 @@ export function ResultDetails({ id }: { id?: string }) {
           <tbody>{s.domains.map((d) => <tr key={d.name} className="border-b border-line/70"><td className="px-4 py-2.5 font-medium">{d.name}</td><td className="px-4 py-2.5 text-end tabular">{d.weight}%</td><td className="px-4 py-2.5 text-end tabular">{d.correct}/{d.total} · {d.pct}%</td><td className="px-4 py-2.5 text-end tabular">{r1((d.pct * d.weight) / 100)} pts</td><td className="px-4 py-2.5"><BandBadge pct={d.pct} /></td><td className="px-4 py-2.5 text-[13px] text-ink-2">{band(d.pct) === 'Strong' ? 'Maintain with light review.' : band(d.pct) === 'Moderate' ? 'Revise weaker topics and practise timed questions.' : 'Prioritise this domain before your next attempt.'}</td></tr>)}
             <tr className="bg-surface-2 font-semibold"><td className="px-4 py-2.5">Total</td><td className="px-4 py-2.5 text-end tabular">100%</td><td className="px-4 py-2.5 text-end tabular">{s.correct}/{p.questions}</td><td className="px-4 py-2.5 text-end tabular">{s.pct} pts</td><td colSpan={2} className="px-4 py-2.5 text-[12px] font-normal text-ink-3">Contributions add up to the total score (rounded to 0.1).</td></tr></tbody></table></div>
       </Panel>}
-      {tab === 'review' && <QuestionReview e={e} aid={a.id} ok={access.ok} why={access.why} />}
+      {tab === 'review' && <QuestionReview e={e} a={a} ok={access.ok} why={access.why} />}
     </div>
   );
 }
-function QuestionReview({ e, ok, why }: { e: Entitlement; aid: string; ok: boolean; why: string }) {
+function QuestionReview({ e, a, ok, why }: { e: Entitlement; a: Attempt; ok: boolean; why: string }) {
   const { go } = useCp();
   const p = productOfEnt(e); const pol = reviewOf(e.productId); const items = QUESTIONS[p.id] ?? [];
-  const [only, setOnly] = useState<'all' | 'wrong'>('all');
-  if (!ok) return <Panel title="Question review"><EmptyState icon="lock" title="Question review isn’t available" body={why} action={<Button variant="outline" onClick={() => go({ page: 'result', id: e.history.filter((a) => a.status === 'Submitted').slice(-1)[0]?.id, tab: 'domains' })}>See domain results</Button>} /><p className="mt-2 text-center text-[12px] text-ink-3">Academy setting: {pol.label}</p></Panel>;
+  const [only, setOnly] = useState<'all' | 'wrong'>('all'); const own = useReviewItems(e, a);
+  if (!ok) return <Panel title="Question review"><EmptyState icon="lock" title="Question review isn’t available" body={why} action={<Button variant="outline" onClick={() => go({ page: 'result', id: a.id, tab: 'domains', filter: { ent: e.id } })}>See domain results</Button>} /><p className="mt-2 text-center text-[12px] text-ink-3">Academy setting: {pol.label}</p></Panel>;
+  if (own) {
+    const n = (...st: string[]) => own.filter((x) => st.includes(x.state)).length;
+    const list = own.filter((x) => only === 'all' || !['correct', 'earlier'].includes(x.state));
+    return (
+      <Panel title="Question review" actions={<div className="w-52"><label htmlFor="qr-f" className="sr-only">Show</label><Select id="qr-f" value={only} onChange={(v) => setOnly(v as 'all')} options={[{ value: 'all', label: `All questions (${own.length})` }, { value: 'wrong', label: 'Incorrect & unanswered' }]} /></div>}>
+        <div className="flex flex-wrap items-center gap-2"><Badge tone="success" dot>{n('correct')} correct</Badge>{n('partial') > 0 && <Badge tone="warning" dot>{n('partial')} partly correct</Badge>}<Badge tone="error" dot>{n('incorrect')} incorrect</Badge><Badge tone="neutral" dot>{n('unanswered')} unanswered</Badge><span className="text-[13px] text-ink-3">{pol.label}</span></div>
+        {list.length ? <ol className="mt-4 space-y-4">{list.map((x) => { const sample = items.find((y) => y.n === x.q.n); return <AnswerReviewCard key={x.q.n} item={x} restricted={sample?.restricted} justification={sample && sample.text === x.q.text ? sample.explanation : undefined} />; })}</ol> : <EmptyState compact icon="check-circle" title="Nothing to correct" body="You answered every question correctly." />}
+      </Panel>
+    );
+  }
+  if (!items.length) return <Panel title="Question review"><EmptyState icon="file" title="No answers recorded for this attempt" body="The prototype keeps answers for attempts taken in the exam room. Take the exam again to review your answers." /></Panel>;
   const shown = items.filter((q) => only === 'all' || q.restricted || q.response !== q.answer);
   return (
     <Panel title="Question review" actions={<div className="w-44"><label htmlFor="qr-f" className="sr-only">Show</label><Select id="qr-f" value={only} onChange={(v) => setOnly(v as 'all')} options={[{ value: 'all', label: 'All sample items' }, { value: 'wrong', label: 'Incorrect & unanswered' }]} /></div>}>
@@ -174,7 +187,7 @@ function QuestionReview({ e, ok, why }: { e: Entitlement; aid: string; ok: boole
           <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[12px] font-semibold text-ink-3">Question {q.n}</p>{q.response == null ? <Badge tone="neutral">Unanswered · 0 marks</Badge> : q.response === q.answer ? <Badge tone="success" dot>Correct · 1 mark</Badge> : <Badge tone="error" dot>Incorrect · 0 marks</Badge>}</div>
           <p className="mt-1 text-[15px] font-medium">{q.text}</p>
           <ul className="mt-2 space-y-1">{q.options.map((o, i) => <li key={o} className={cx('flex items-center gap-2 rounded-control border px-3 py-1.5 text-[14px]', i === q.answer ? 'border-success/40 bg-success-50' : i === q.response ? 'border-error/40 bg-error-50' : 'border-line')}><span className="w-5 font-semibold text-ink-3">{String.fromCharCode(65 + i)}</span><span className="flex-1">{o}</span>{i === q.answer && <span className="text-[12px] font-medium text-success-700">Correct answer</span>}{i === q.response && i !== q.answer && <span className="text-[12px] font-medium text-error-700">Your answer</span>}{i === q.response && i === q.answer && <span className="text-[12px] font-medium text-success-700">· Your answer</span>}</li>)}</ul>
-          <p className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-[13px] text-ink-2"><b>Explanation:</b> {q.explanation}</p>
+          <div className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-[13px] text-ink-2"><b>Explanation</b><FormattedText text={q.explanation} className="mt-1" /></div>
         </li>))}</ol>
     </Panel>
   );

@@ -187,26 +187,23 @@ export function TransactionsPage() {
             <div className="relative hidden overflow-x-auto md:block">
               <table className="w-full min-w-[1500px]">
                 <thead className="border-b border-line bg-surface-2"><tr>
-                  <SortTh k="id" label="Transaction ID" sort={sort} setSort={setSort} /><SortTh label="Order ID" sort={sort} setSort={setSort} /><SortTh label="Customer" sort={sort} setSort={setSort} /><SortTh label="Academy" sort={sort} setSort={setSort} /><SortTh label="Product" sort={sort} setSort={setSort} />
+                  <SortTh k="id" label="Transaction / order" sort={sort} setSort={setSort} /><SortTh label="Customer" sort={sort} setSort={setSort} /><SortTh label="Academy" sort={sort} setSort={setSort} /><SortTh label="Product" sort={sort} setSort={setSort} />
                   <SortTh k="gross" label="Gross amount" sort={sort} setSort={setSort} className="text-end" /><SortTh label="Discount" sort={sort} setSort={setSort} className="text-end" /><SortTh k="commission" label="Platform commission" sort={sort} setSort={setSort} className="text-end" /><SortTh k="academyEarn" label="Academy earnings" sort={sort} setSort={setSort} className="text-end" />
-                  <SortTh label="Currency" sort={sort} setSort={setSort} /><SortTh label="Payment method" sort={sort} setSort={setSort} /><SortTh label="Payment status" sort={sort} setSort={setSort} /><SortTh k="at" label="Transaction date" sort={sort} setSort={setSort} /><th className="w-20"><span className="sr-only">Actions</span></th>
+                  <SortTh label="Payment" sort={sort} setSort={setSort} /><SortTh k="at" label="Transaction date" sort={sort} setSort={setSort} /><th className="w-20"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody className="divide-y divide-line">{visible.map((t) => (
                   <tr key={t.id} className="hover:bg-surface-2">
-                    <td className="px-3 py-2.5"><TxLink id={t.id} /></td>
-                    <td className="whitespace-nowrap px-3 font-mono text-[12px] text-ink-3">{t.order}</td>
+                    <td className="px-3 py-2.5"><TxLink id={t.id} /><span className="block font-mono text-[11px] text-ink-3">{t.order}</span></td>
                     <td className="px-3"><span className="block whitespace-nowrap text-[13px] font-medium">{t.customer.name}</span><span className="text-[11px] text-ink-3">{t.customer.type}{t.qty > 1 ? ` · ${t.qty} seats` : ''}</span></td>
                     <td className="whitespace-nowrap px-3 text-[13px] text-ink-2">{vName(orgs, t.academyId)}</td>
-                    <td className="max-w-[220px] px-3 text-[13px]"><span className="line-clamp-1" title={productById(t.productId).title}>{productById(t.productId).title}</span></td>
-                    <td className="px-3 text-end text-[13px]"><Money v={t.gross} cur={t.currency} /></td>
+                    <td className="max-w-[140px] px-3 text-[13px]"><span className="line-clamp-2" title={productById(t.productId).title}>{productById(t.productId).title}</span></td>
+                    <td className="px-3 text-end text-[13px]"><Money v={t.gross} cur={t.currency} /><span className="block text-[11px] text-ink-3">{t.currency}</span></td>
                     <td className="px-3 text-end text-[13px]">{t.discount ? <Money v={-t.discount} cur={t.currency} /> : <span className="text-ink-3">—</span>}</td>
                     <td className="px-3 text-end text-[13px]">{t.commission ? <Money v={t.commission} cur={t.currency} /> : <span className="text-ink-3">—</span>}</td>
                     <td className="px-3 text-end text-[13px]">{t.academyEarn ? <Money v={t.academyEarn} cur={t.currency} /> : <span className="text-ink-3">—</span>}</td>
-                    <td className="px-3 text-[13px]">{t.currency}</td>
-                    <td className="whitespace-nowrap px-3 text-[13px] text-ink-2">{t.method}</td>
-                    <td className="px-3"><TxBadge s={t.status} /></td>
+                    <td className="px-3"><TxBadge s={t.status} /><span className="block text-[11px] text-ink-3">{t.method}</span></td>
                     <td className="whitespace-nowrap px-3 text-[13px] tabular text-ink-3">{dt(t.at)}</td>
-                    <td className="px-2"><Button size="sm" variant="ghost" onClick={() => goFin('fin-tx', 'tx', { id: t.id })}>View</Button></td>
+                    <td className="px-2 text-end"><Button size="sm" variant="ghost" onClick={() => goFin('fin-tx', 'tx', { id: t.id })}>View</Button></td>
                   </tr>))}</tbody>
               </table>
             </div>

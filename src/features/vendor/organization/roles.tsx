@@ -332,7 +332,7 @@ export function AssignPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <Panel title="Assign a role">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Member" htmlFor="a-m" required error={touched ? err.m : undefined}><Select id="a-m" value={mid} invalid={touched && !!err.m} onChange={(v) => { setMid(v); setTouched(false); }} options={o.members.map((x) => ({ value: x.id, label: `${nameOf(x.userId)}${x.userId === o.me.id ? ' (you)' : ''}`, hint: `${o.roleById(x.roleId).name} · ${x.status}` }))} /></Field>
+            <Field label="Member" htmlFor="a-m" required error={touched ? err.m : undefined}><Select id="a-m" value={mid} invalid={touched && !!err.m} onChange={(v) => { setMid(v); setTouched(false); }} options={o.members.map((x) => ({ value: x.id, label: `${nameOf(x.userId)}${x.userId === o.me.id ? ' (you)' : ''} · ${o.roleById(x.roleId).name}`, hint: x.status }))} /></Field>
             <Field label="New role" htmlFor="a-r" required error={touched ? err.r : undefined}><Select id="a-r" value={rid} invalid={touched && !!err.r} onChange={(v) => { setRid(v); setTouched(false); }} options={o.roles.filter((r) => r.status === 'Active' && !(r.id === 'owner' && o.myRole?.id !== 'owner')).map((r) => ({ value: r.id, label: r.name, hint: r.type === 'Custom' ? 'Custom' : undefined }))} /></Field>
           </div>
           {m && <div className="mt-4 grid gap-3 sm:grid-cols-2">

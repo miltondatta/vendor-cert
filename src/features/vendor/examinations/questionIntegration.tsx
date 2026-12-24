@@ -11,8 +11,9 @@ import { ecur, type Config, type Exam } from '@/data/domain/vendorExaminations';
 import { DiffTag, QBadge, TypeTag } from '@/features/vendor/questions/kit';
 import { EditorFrame, useEm, vtext } from '@/features/vendor/examinations/kit';
 import { useSet } from '@/features/vendor/examinations/wizard';
+import { RandomSelect } from '@/features/vendor/examinations/randomSelect';
 import {
-  bankOverview, bankSources, domainLabel, filterQuestions, isEligibleFor, questionProblems, refreshPool, selectionSummary, shownVersion, templateFormats, type QuestionFilter, type SelectionSummary,
+  attachMapped, bankOverview, questionDomain, bankSources, domainLabel, filterQuestions, isEligibleFor, questionProblems, refreshPool, selectionSummary, shownVersion, templateFormats, type QuestionFilter, type SelectionSummary,
 } from '@/services/examCreation';
 
 /* ---------------- shared filters (bank view and selection workspace) ---------------- */
@@ -47,23 +48,32 @@ export function FormatNote({ c }: { c: Config }) {
 
 /* ======================= Question banks (wizard step 3, Standard Certification only) ======================= */
 export function BankStep({ e }: { e: Exam }) {
-  const { questions, banks, go, can } = useEm();
+  const { questions, banks, go, can, toast } = useEm();
   const set = useSet(e);
   const c = ecur(e).cfg; const chosen = c.pool.banks;
   const rows = bankOverview(c, banks, questions, e.orgId);
   const [f, setF] = useState<QuestionFilter>({});
   const [all, setAll] = useState(false);
   const list = filterQuestions(c, questions, e.orgId, { ...f, banks: chosen });
+  // Choosing a bank adds nothing by itself; its mapped questions can be added here in one step.
+  const pool = chosen.length ? filterQuestions(c, questions, e.orgId, { banks: chosen }).filter((q) => isEligibleFor(c, q, e.orgId) && !c.items.some((i) => i.qid === q.id)) : [];
+  const ready = attachMapped(c, pool, e.orgId).items.length - c.items.length;
+  const unplaced = pool.filter((q) => !questionDomain(c, q).domainId).length;
+  const openSelect = () => go({ page: 'em', view: 'edit', id: e.id, filter: { step: 'select' } });
+  const addReady = () => { set((x) => attachMapped(x, pool, e.orgId)); toast({ tone: 'success', title: `${ready} question${ready === 1 ? '' : 's'} added to the examination`, body: 'Each one was added to the template domain it is mapped to.' }); };
   const toggle = (id: string, on: boolean) => set((x) => ({ ...x, pool: { ...x.pool, banks: on ? [...x.pool.banks, id] : x.pool.banks.filter((b) => b !== id) } }));
   return (
     <EditorFrame exam={e} sub="pool" title="Question banks" description="Choose which of your question banks to work from. Questions stay in Question Management; this examination only refers to them.">
       <div className="space-y-4">
         <FormatNote c={c} />
+        {rows.length > 0 && <Alert tone="info" title={c.items.length ? `${c.items.length} question${c.items.length === 1 ? '' : 's'} in this examination` : 'No questions are in this examination yet'}
+          action={ready > 0 ? <Button size="sm" leftIcon="plus" onClick={addReady}>{`Add ${ready} mapped question${ready === 1 ? '' : 's'}`}</Button> : unplaced > 0 ? <Button size="sm" variant="outline" onClick={openSelect}>Open selection workspace</Button> : undefined}>
+          {!chosen.length ? 'Choose a bank below, then add its questions to the examination.' : !ready && !unplaced ? 'There is nothing more to add from the chosen banks.' : <>Choosing a bank only makes its questions available.{ready > 0 && ` ${ready} can be added to ${ready === 1 ? 'its template domain' : 'their template domains'} now.`}{unplaced > 0 && ` ${unplaced} eligible question${unplaced === 1 ? ' has' : 's have'} no template domain; place ${unplaced === 1 ? 'it' : 'them'} in the selection workspace.`}</>}</Alert>}
         <Panel title="Your question banks" pad={false} actions={<span className="text-[13px] text-ink-2">{chosen.length ? `${chosen.length} chosen` : 'None chosen: every bank is shown'}</span>}>
           {!rows.length ? <div className="p-5"><EmptyState compact icon="folder" title="No question banks yet" body="Create a bank and approve questions in Question Management first." action={can.view ? <Button size="sm" onClick={() => go({ page: 'qm', view: 'banks' })}>Open Question Management</Button> : undefined} /></div> : (
             <div className="overflow-x-auto"><table className="w-full min-w-[780px] text-[14px]">
               <thead className="bg-surface-2 text-[11px] font-semibold uppercase tracking-wide text-ink-3"><tr><th className="px-4 py-2 text-start">Bank</th><th className="px-2 py-2 text-end">Questions</th><th className="px-2 py-2 text-end">Approved</th><th className="px-2 py-2 text-end">Eligible here</th><th className="px-2 py-2 text-end">Mapped</th><th className="px-3 py-2 text-start">Formats</th><th className="px-2 py-2 text-start">Certification category</th><th className="px-3 py-2 text-start">Updated</th></tr></thead>
-              <tbody>{rows.map((r) => <tr key={r.bank.id} className="border-t border-line align-top">
+              <tbody>{rows.map((r) => <tr key={r.bank.id} className="border-t border-line align-middle">
                 <td className="px-4 py-2.5"><Checkbox checked={chosen.includes(r.bank.id)} onChange={(v) => toggle(r.bank.id, v)} label={r.bank.name} description={`${r.bank.id}${r.bank.status === 'Archived' ? ' · archived' : ''}${r.selected ? ` · ${r.selected} in this examination` : ''}`} /></td>
                 <td className="px-2 py-2.5 text-end tabular">{r.total}</td><td className="px-2 py-2.5 text-end tabular">{r.approved}</td><td className={cx('px-2 py-2.5 text-end font-medium tabular', !r.eligible && 'text-ink-3')}>{r.eligible}</td><td className="px-2 py-2.5 text-end tabular">{r.mapped}</td>
                 <td className="px-3 py-2.5 text-[12px] text-ink-2">{r.types.length ? r.types.map((t) => `${qtype(t.type).short} ${t.n}`).join(' · ') : '—'}</td>
@@ -71,7 +81,8 @@ export function BankStep({ e }: { e: Exam }) {
                 <td className="whitespace-nowrap px-3 py-2.5 text-[12px] text-ink-2">{fmtD(r.bank.updated)}</td></tr>)}</tbody></table></div>)}
           <p className="border-t border-line px-4 py-2.5 text-[12px] text-ink-3">“Eligible here” are approved questions in a format the template accepts. “Mapped” already belong to one template domain.</p>
         </Panel>
-        <Panel title={<>Questions in these banks <span className="text-[13px] font-normal text-ink-3">{list.length}</span></>} pad={false} actions={<Button size="sm" onClick={() => go({ page: 'em', view: 'edit', id: e.id, filter: { step: 'select' } })}>Open selection workspace</Button>}>
+        {rows.length > 0 && <RandomSelect e={e} />}
+        <Panel title={<>Questions in these banks <span className="text-[13px] font-normal text-ink-3">{list.length}</span></>} pad={false} actions={<Button size="sm" variant="outline" onClick={openSelect}>Open selection workspace</Button>}>
           <div className="border-b border-line p-4"><QuestionFilters c={c} orgId={e.orgId} value={{ ...f, banks: chosen }} onChange={setF} /></div>
           {list.length ? <ul>{(all ? list : list.slice(0, 8)).map((q) => <QuestionLine key={q.id} c={c} q={q} orgId={e.orgId} />)}</ul> : <div className="p-5"><EmptyState compact icon="search" title="No questions match" body="Clear a filter or choose another bank." /></div>}
           {list.length > 8 && <div className="border-t border-line px-5 py-2"><Button size="sm" variant="ghost" onClick={() => setAll((v) => !v)}>{all ? 'Show fewer' : `Show all ${list.length}`}</Button></div>}

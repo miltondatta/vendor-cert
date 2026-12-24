@@ -186,9 +186,9 @@ export function ProductList() {
             <table className="w-full min-w-[1180px] text-[14px]">
               <thead><tr className="border-b border-line bg-surface-2 text-start text-[12px] text-ink-3">
                 <th scope="col" className="w-10 px-3 py-2"><Checkbox checked={shown.length > 0 && shown.every((p) => sel.includes(p.id))} indeterminate={shown.some((p) => sel.includes(p.id)) && !shown.every((p) => sel.includes(p.id))} onChange={(v) => setSel((s) => (v ? uniq([...s, ...shown.map((p) => p.id)]) : s.filter((x) => !shown.some((p) => p.id === x))))} label={<span className="sr-only">Select page</span>} /></th>
-                <SortTh k="name" label="Product" sort={sort} setSort={setSort} /><SortTh k="id" label="Product ID" sort={sort} setSort={setSort} />
+                <SortTh k="name" label="Product" sort={sort} setSort={setSort} />
                 <th scope="col" className="px-3 py-2 font-semibold">Examination</th><th scope="col" className="px-3 py-2 font-semibold">Industry</th><th scope="col" className="px-3 py-2 font-semibold">Product type</th>
-                <SortTh k="price" label="Price" sort={sort} setSort={setSort} className="text-end" /><th scope="col" className="px-3 py-2 font-semibold">Currency</th>
+                <SortTh k="price" label="Price" sort={sort} setSort={setSort} className="text-end" />
                 <SortTh k="status" label="Status" sort={sort} setSort={setSort} /><th scope="col" className="px-3 py-2 font-semibold">Marketplace</th>
                 <SortTh k="updated" label="Updated" sort={sort} setSort={setSort} /><th scope="col" className="px-3 py-2"><span className="sr-only">Actions</span></th>
               </tr></thead>
@@ -196,13 +196,11 @@ export function ProductList() {
                 {shown.map((p) => { const ex = p.exams.map((r) => examInfo(allExams, r)); const bad = ex.find((x) => x.state !== 'ok' && x.state !== 'scheduled'); const lp = listPrice(p, promos); const perr = pricingErrors(p.pricing).length > 0; return (
                   <tr key={p.id} className={cx('border-b border-line last:border-0 hover:bg-surface-2/60', sel.includes(p.id) && 'bg-brand-50/50')}>
                     <td className="px-3 py-2.5"><Checkbox checked={sel.includes(p.id)} onChange={(v) => setSel((s) => (v ? [...s, p.id] : s.filter((x) => x !== p.id)))} label={<span className="sr-only">Select {p.name}</span>} /></td>
-                    <td className="px-3 py-2.5"><div className="flex items-center gap-3"><Cover id={p.image} className="h-10 w-10 shrink-0" compact /><button onClick={() => go({ page: 'mk', view: 'product', id: p.id })} className={cx('max-w-[280px] text-start font-medium hover:text-brand-dark hover:underline cursor-pointer rounded', focusRing)}>{p.name}</button></div></td>
-                    <td className="px-3 py-2.5 font-mono text-[12px] text-ink-3">{p.id}</td>
+                    <td className="px-3 py-2.5"><div className="flex items-center gap-3"><Cover id={p.image} className="h-10 w-10 shrink-0" compact /><div className="min-w-0"><button onClick={() => go({ page: 'mk', view: 'product', id: p.id })} className={cx('max-w-[280px] text-start font-medium hover:text-brand-dark hover:underline cursor-pointer rounded', focusRing)}>{p.name}</button><span className="block font-mono text-[11px] text-ink-3">{p.id}</span></div></div></td>
                     <td className="px-3 py-2.5"><div className="flex flex-col gap-1">{p.exams.map((r) => <span key={r.examId} className="whitespace-nowrap text-[13px]">{r.examId} <span className="text-ink-3">v{r.v}</span></span>)}{bad && <ExamStateBadge s={bad.state} note={bad.state === 'outdated' ? 'Version outdated' : bad.state === 'not-published' ? 'Exam not published' : 'Exam unavailable'} />}</div></td>
                     <td className="px-3 py-2.5 text-ink-2">{taxName(p.industry)}</td>
                     <td className="px-3 py-2.5"><TypeTag t={p.type} /></td>
-                    <td className="px-3 py-2.5 text-end tabular">{perr ? <Badge tone="error" dot>Invalid</Badge> : <><span className="font-medium">{fmtM(lp.now, p.pricing.currency)}</span>{lp.was != null && <span className="block text-[12px] text-ink-3 line-through">{money(lp.was, p.pricing.currency)}</span>}</>}</td>
-                    <td className="px-3 py-2.5 text-ink-2">{p.pricing.currency}</td>
+                    <td className="px-3 py-2.5 text-end tabular">{perr ? <Badge tone="error" dot>Invalid</Badge> : <><span className="font-medium">{fmtM(lp.now, p.pricing.currency)}</span>{lp.was != null && <span className="block text-[12px] text-ink-3 line-through">{money(lp.was, p.pricing.currency)}</span>}</>}<span className="block text-[11px] text-ink-3">{p.pricing.currency}</span></td>
                     <td className="px-3 py-2.5"><PBadge s={pstatus(p)} /></td>
                     <td className="px-3 py-2.5"><LBadge s={p.listing.status} /></td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-ink-2">{fmtD(p.updated)}</td>

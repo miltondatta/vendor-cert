@@ -79,15 +79,15 @@ function convert(q: Question, v: number, r: () => number, randOpts: boolean): RI
       const blanks = (c.blanks ?? []) as { id: string; answers: string[] }[];
       const parts = text.split(/\[(blank\d+|[a-z0-9_-]+)\]/i);
       // parts: text, id, text, id, text … → one blank per id with the text before it; the tail goes after the last blank
-      const out: { before: string; after?: string }[] = []; const key: string[] = [];
-      for (let i = 1; i < parts.length; i += 2) { const b = blanks.find((x) => x.id === parts[i]); if (!b) continue; out.push({ before: parts[i - 1].trim() }); key.push(String(b.answers[0] ?? '').trim().toLowerCase()); }
+      const out: { before: string; after?: string }[] = []; const key: string[] = [], keyText: string[] = [];
+      for (let i = 1; i < parts.length; i += 2) { const b = blanks.find((x) => x.id === parts[i]); if (!b) continue; out.push({ before: parts[i - 1].trim() }); key.push(String(b.answers[0] ?? '').trim().toLowerCase()); keyText.push(String(b.answers[0] ?? '').trim()); }
       if (!out.length) return [];
       out[out.length - 1].after = parts[parts.length - 1].trim() || undefined;
-      return [{ n: 0, type: 'fib', text: 'Complete the statement.', instructions: 'Type one answer in each blank.', blanks: out, key, marks }];
+      return [{ n: 0, type: 'fib', text: 'Complete the statement.', instructions: 'Type one answer in each blank.', blanks: out, key, keyText, marks }];
     }
     case 'match': { const pairs = (c.pairs ?? []) as { id: string; left: string; right: string }[]; return [{ n: 0, type: 'match', text, instructions: 'Choose one answer for every item. Each answer is used once.', pairs: pairs.map((p) => ({ id: p.id, left: p.left })), rights: shuffle(pairs.map((p) => ({ id: `r-${p.id}`, text: p.right })), r), key: Object.fromEntries(pairs.map((p) => [p.id, `r-${p.id}`])), marks }]; }
     case 'order': { const items = (c.order ?? []) as { id: string; text: string }[]; return [{ n: 0, type: 'order', text, instructions: 'Put the items in the correct order. The first item is the first step.', order: shuffle(items, r), key: items.map((x) => x.id), marks }]; }
-    case 'short': return [{ n: 0, type: 'short', text, chars: 300, marks, manual: true }];
+    case 'short': return [{ n: 0, type: 'short', text, chars: 300, marks, manual: true, expected: String(c.expected ?? '') || undefined }];
     case 'essay': return [{ n: 0, type: 'essay', text, instructions: String(c.guidelines ?? '') || undefined, words: 400, marks, manual: true }];
     case 'scenario': {
       const sc = (c.scenario ?? {}) as { title?: string; body?: string; info?: string };
@@ -143,7 +143,8 @@ export function buildRuntimeExam(c: Config, qs: Question[], orgId: string, seed:
     let count = 0;
     for (const p of g.picks) {
       if (!RUNTIME_TYPES.includes(p.q.type)) continue;
-      for (const it of convert(p.q, p.v, r, c.rules.randOpts)) { items.push({ ...it, n: items.length + 1 }); sources.push({ qid: p.q.id, v: p.v, section: kept.length }); count++; }
+      const why = verOf(p.q, p.v)?.content;
+      for (const it of convert(p.q, p.v, r, c.rules.randOpts)) { items.push({ ...it, n: items.length + 1, explanation: why?.explanation || undefined, references: why?.references?.length ? why.references : undefined }); sources.push({ qid: p.q.id, v: p.v, section: kept.length }); count++; }
     }
     if (count) kept.push({ ...g, count });
   }

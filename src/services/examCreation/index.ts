@@ -5,5 +5,6 @@ export * from './demoPublication';
 export * from './standardCreation';
 export * from './questionEligibility';
 export * from './domainAttachment';
+export * from './randomSelection';
 export * from './templateFormats';
 export * from './questionSummary';

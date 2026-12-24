@@ -9,7 +9,7 @@
    - Academy applications and product listings go to Platform Admin review and the decisions come back (workflows/reviews.ts). */
 import type { CartLine } from '@/features/marketplace/market/components';
 import { CERTS, PRODUCTS, TAXONOMY, findPath, holdProduct, type Product as MProduct, type TaxNode } from '@/data/domain/marketplace';
-import { examProductId } from '@/services/examAccess';
+import { examProductId, isDirectAccess } from '@/services/examAccess';
 import type { CandidateId, Entitlement } from '@/data/domain/candidate';
 import { PRODUCTS6, type ProductType } from '@/data/domain/platformFinance';
 import { FARAH_ENT, ORG0, buildInventory, type Assignment, type Unit } from '@/data/domain/corporate';
@@ -166,8 +166,8 @@ function blueprintCert(c: Exam['versions'][number]['cfg']): string | null {
   }
   return id;
 }
-/** A published examination whose eligibility is "Available to all eligible candidates" or "Invitation-based access" gives
-    candidates free access without a marketplace listing. Both are listed in Explore Exams; invitation exams can also be
+/** A published examination whose eligibility is "Free", "Available to all eligible candidates" or "Invitation-based access" gives
+    candidates free access without a marketplace listing. All are listed in Explore Exams; invitation exams can also be
     shared with the invitation link shown to the Academy. Scheduled exams show as "Coming soon" until they are published. "Purchase required" exams still reach candidates
     through a product in Products & Marketplace. Unpublishing removes the product; candidates keep access they already have. */
 export function syncPublishedExams() {
@@ -181,7 +181,7 @@ export function syncPublishedExams() {
     // every version candidates may hold; only the live one is listed
     for (const live of ex.versions.filter((x) => x === listedV || wasPublished(x))) {
       const c = live.cfg; const mode = c.eligibility.mode;
-      if (mode !== 'all' && mode !== 'invite') continue;
+      if (!isDirectAccess(mode)) continue;
       const academyId = ACADEMY_OF[ex.orgId]; if (!academyId) continue;
       const id = examProductId(ex.id); if (live === listedV && PRODUCTS.some((p) => p.id === id)) continue;
       // Blueprint initiative · M4: the product describes exactly what the candidate engine will run (runtime adapter)
@@ -198,7 +198,7 @@ export function syncPublishedExams() {
         includes: [
           `${rt.items.length} questions · ${rt.sections.length} ${mock ? 'certification domain' : 'section'}${rt.sections.length === 1 ? '' : 's'}`,
           ...(mock ? [`Independent mock based on the ${mock.provider} ${mock.code} examination template ${mock.versionLabel.split(' · ')[0]} — not an official exam`, `Pass mark ${c.evaluation.passPct}% set by the Academy, not the official passing score`] : []),
-          mode === 'invite' ? 'Invitation-based access' : 'Free access for eligible candidates', 'Published by the Academy in this prototype',
+          mode === 'invite' ? 'Invitation-based access' : mode === 'free' ? 'Free for every signed-in candidate' : 'Free access for eligible candidates', 'Published by the Academy in this prototype',
         ],
         couponEligible: false, examId: ex.id,
       };

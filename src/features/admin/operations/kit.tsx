@@ -74,8 +74,8 @@ export function ModuleTabs<T extends string>({ tabs, value, onChange, label }: {
 export type Sort<K extends string> = { k: K; d: 1 | -1 };
 export function SortTh<K extends string>({ k, label, sort, setSort, className }: { k?: K; label: string; sort: Sort<K>; setSort: (s: Sort<K>) => void; className?: string }) {
   return (
-    <th scope="col" aria-sort={k && sort.k === k ? (sort.d === 1 ? 'ascending' : 'descending') : undefined} className={cx('whitespace-nowrap px-3 py-2.5 text-start text-[12px] font-semibold text-ink-3', className)}>
-      {k ? <button onClick={() => setSort({ k, d: sort.k === k ? (-sort.d as 1 | -1) : 1 })} className={cx('inline-flex items-center gap-1 hover:text-ink cursor-pointer', focusRing)}>{label}<Icon name={sort.k === k ? (sort.d === 1 ? 'arrow-up' : 'arrow-down') : 'chevrons-up-down'} size={12} className={sort.k === k ? 'text-brand-dark' : 'opacity-50'} /></button> : label}
+    <th scope="col" aria-sort={k && sort.k === k ? (sort.d === 1 ? 'ascending' : 'descending') : undefined} className={cx('whitespace-nowrap px-3 py-2.5 text-[12px] font-semibold text-ink-3', className)}>
+      {k ? <button onClick={() => setSort({ k, d: sort.k === k ? (-sort.d as 1 | -1) : 1 })} className={cx('inline-flex items-center gap-1 [letter-spacing:inherit] [text-transform:inherit] hover:text-ink cursor-pointer', focusRing)}>{label}<Icon name={sort.k === k ? (sort.d === 1 ? 'arrow-up' : 'arrow-down') : 'chevrons-up-down'} size={12} className={sort.k === k ? 'text-brand-dark' : 'opacity-50'} /></button> : label}
     </th>
   );
 }

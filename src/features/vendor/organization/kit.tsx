@@ -51,6 +51,9 @@ export function useOrg() {
   const roles: Role[] = [...SYSTEM_ROLES, ...(c.custom[c.orgId] ?? [])];
   const roleById = (id: string) => roles.find((r) => r.id === id) ?? SYSTEM_ROLES[7];
   const members = c.dataMode === 'empty' ? c.members.filter((m) => m.orgId === c.orgId && m.userId === c.me.id) : c.members.filter((m) => m.orgId === c.orgId);
+  /** The member's role in this Academy, and “Name · Role” for anywhere work is assigned to someone. */
+  const roleOfUser = (userId?: string) => { const m = c.members.find((x) => x.orgId === c.orgId && x.userId === userId); return m ? roleById(m.roleId).name : ''; };
+  const withRole = (name: string, userId?: string) => [name, roleOfUser(userId)].filter(Boolean).join(' · ');
   const invites = c.dataMode === 'empty' ? [] : c.invites.filter((i) => i.orgId === c.orgId);
   const mine = c.members.find((m) => m.orgId === c.orgId && m.userId === c.me.id && m.status === 'Active');
   const myRole = mine ? roleById(mine.roleId) : null;
@@ -59,7 +62,7 @@ export function useOrg() {
   const activeOwners = members.filter((m) => m.roleId === 'owner' && m.status === 'Active');
   const isLastOwner = (m: Member) => m.roleId === 'owner' && m.status === 'Active' && activeOwners.length <= 1;
   const usage = (roleId: string) => members.filter((m) => m.roleId === roleId && m.status !== 'Suspended').length;
-  return { ...c, org, roles, roleById, members, invites, mine, myRole, can, frozen, activeOwners, isLastOwner, usage };
+  return { ...c, org, roles, roleById, roleOfUser, withRole, members, invites, mine, myRole, can, frozen, activeOwners, isLastOwner, usage };
 }
 /** Academy memberships of the signed-in user (Milestone 3 identity → organization membership model). */
 export function useMyOrgs() {
@@ -111,7 +114,7 @@ export function PageHead({ title, description, actions, meta, back }: { title: R
       {back && <button onClick={back.onClick} className={cx('mb-2 inline-flex items-center gap-1 text-[13px] font-medium text-ink-3 hover:text-ink cursor-pointer', focusRing)}><Icon name="arrow-left" size={14} className="rtl:-scale-x-100" />{back.label}</button>}
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="text-h1 font-semibold tracking-tight">{title}</h1>{meta}</div>{description && <p className="mt-1 max-w-3xl text-[14px] text-ink-2">{description}</p>}</div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2 md:max-w-[70%] md:shrink-0 md:justify-end">{actions}</div>}
       </div>
     </div>
   );
@@ -143,7 +146,7 @@ export function NoPermission({ perm, what }: { perm: string; what: string }) {
 }
 export const Panel = ({ title, actions, children, className, pad = true }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) => (
   <section className={cx('min-w-0 rounded-card border border-line bg-surface shadow-card', className)}>
-    {(title || actions) && <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">{title && <h2 className="text-h3 font-semibold">{title}</h2>}{actions}</header>}
+    {(title || actions) && <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">{title && <h2 className="text-h3 font-semibold">{title}</h2>}{actions && <div className="flex flex-wrap items-center gap-2 sm:ms-auto sm:justify-end">{actions}</div>}</header>}
     <div className={cx(pad && 'p-5')}>{children}</div>
   </section>
 );

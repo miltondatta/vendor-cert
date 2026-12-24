@@ -71,7 +71,7 @@ export function OrgsPage({ filter }: { filter?: Partial<OrgFilters> }) {
   const toggleStatus = (s: OrgStatus) => setF({ ...f, status: f.status.length === 1 && f.status[0] === s ? [] : [s] });
   const allOn = visible.length > 0 && visible.every((o) => sel.includes(o.id));
   const Th = ({ k, label, className }: { k?: SortK; label: string; className?: string }) => (
-    <th scope="col" aria-sort={k && sort.k === k ? (sort.d === 1 ? 'ascending' : 'descending') : undefined} className={cx('whitespace-nowrap px-3 py-2.5 text-start text-[12px] font-semibold text-ink-3', className)}>
+    <th scope="col" aria-sort={k && sort.k === k ? (sort.d === 1 ? 'ascending' : 'descending') : undefined} className={cx('whitespace-nowrap px-3 py-2.5 text-[12px] font-semibold text-ink-3', className)}>
       {k ? <button onClick={() => setSort({ k, d: sort.k === k ? (-sort.d as 1 | -1) : 1 })} className={cx('inline-flex items-center gap-1 hover:text-ink cursor-pointer', focusRing)}>{label}<Icon name={sort.k === k ? (sort.d === 1 ? 'arrow-up' : 'arrow-down') : 'chevrons-up-down'} size={12} className={sort.k === k ? 'text-brand-dark' : 'opacity-50'} /></button> : label}
     </th>
   );
@@ -123,21 +123,20 @@ export function OrgsPage({ filter }: { filter?: Partial<OrgFilters> }) {
               <table className="w-full min-w-[1080px]">
                 <thead className="border-b border-line bg-surface-2"><tr>
                   <th className="w-10 px-3 py-2.5"><Checkbox checked={allOn} indeterminate={!allOn && visible.some((o) => sel.includes(o.id))} onChange={() => setSel(allOn ? [] : visible.map((o) => o.id))} label={<span className="sr-only">Select all on this page</span>} /></th>
-                  <Th k="name" label="Organization" /><Th label="Type" /><Th label="Primary contact" /><Th label="Email" /><Th label="Industry" /><Th label="Country" /><Th k="members" label="Members" className="text-end" /><Th k="status" label="Status" /><Th k="registered" label="Registered" /><th className="w-12"><span className="sr-only">Actions</span></th>
+                  <Th k="name" label="Organization" /><Th label="Type" /><Th label="Primary contact" /><Th label="Industry and country" /><Th k="members" label="Members" className="text-end" /><Th k="status" label="Status" /><Th k="registered" label="Registered" /><th className="w-12"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody className="divide-y divide-line">
                   {visible.map((o) => { const on = sel.includes(o.id); const c = contact(o); return (
                     <tr key={o.id} className={cx(on ? 'bg-brand-50/60' : 'hover:bg-surface-2')}>
                       <td className="px-3 py-2.5"><Checkbox checked={on} onChange={() => setSel(on ? sel.filter((x) => x !== o.id) : [...sel, o.id])} label={<span className="sr-only">Select {o.name}</span>} /></td>
-                      <td className="px-3 py-2.5"><button onClick={() => go({ name: 'org', id: o.id })} className={cx('group flex items-center gap-2.5 text-start cursor-pointer', focusRing)}><OrgLogo o={o} size={32} /><span><span className="block max-w-[220px] truncate text-[14px] font-medium group-hover:text-brand-dark group-hover:underline">{o.name}</span><IdText>{o.id}</IdText></span></button></td>
+                      <td className="px-3 py-2.5"><button onClick={() => go({ name: 'org', id: o.id })} className={cx('group flex items-center gap-2.5 text-start cursor-pointer', focusRing)}><OrgLogo o={o} size={32} /><span><span title={o.name} className="block max-w-[190px] truncate text-[14px] font-medium group-hover:text-brand-dark group-hover:underline">{o.name}</span><IdText>{o.id}</IdText></span></button></td>
                       <td className="px-3"><TypeLabel t={o.type} /></td>
-                      <td className="px-3 text-[13px]">{c ? <button onClick={() => go({ name: 'user', id: c.id })} className={cx('whitespace-nowrap text-ink-2 hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{fullName(c)}</button> : '—'}</td>
-                      <td className="max-w-[200px] truncate px-3 text-[13px] text-ink-3">{c?.email}</td>
-                      <td className="px-3 text-[13px] text-ink-2">{o.industry}</td><td className="whitespace-nowrap px-3 text-[13px] text-ink-2">{o.country}</td>
+                      <td className="px-3 text-[13px]">{c ? <button onClick={() => go({ name: 'user', id: c.id })} className={cx('whitespace-nowrap text-ink-2 hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{fullName(c)}</button> : '—'}{c && <span title={c.email} className="block max-w-[160px] truncate text-[12px] text-ink-3">{c.email}</span>}</td>
+                      <td className="px-3 text-[13px] text-ink-2">{o.industry}<span className="block text-[12px] text-ink-3">{o.country}</span></td>
                       <td className="px-3 text-end text-[13px] tabular">{memberCount(o.id)}</td>
                       <td className="px-3"><OrgBadge s={o.status} /></td>
                       <td className="whitespace-nowrap px-3 text-[13px] tabular text-ink-3">{fmtD(o.registered)}</td>
-                      <td className="px-2"><Menu items={menu(o)} trigger={({ toggle, open }) => <button onClick={toggle} aria-expanded={open} aria-label={`Actions for ${o.name}`} className={cx('flex h-8 w-8 items-center justify-center rounded-control text-ink-3 hover:bg-surface-2 cursor-pointer', focusRing)}><Icon name="more" size={18} /></button>} /></td>
+                      <td className="px-2 text-end"><Menu items={menu(o)} trigger={({ toggle, open }) => <button onClick={toggle} aria-expanded={open} aria-label={`Actions for ${o.name}`} className={cx('flex h-8 w-8 items-center justify-center rounded-control text-ink-3 hover:bg-surface-2 cursor-pointer', focusRing)}><Icon name="more" size={18} /></button>} /></td>
                     </tr>); })}
                 </tbody>
               </table>
@@ -221,7 +220,7 @@ export function OrgDetailPage({ id, tab = 'overview', dialog: d0 }: { id: string
                       <td className="px-4 py-2.5"><button onClick={() => go({ name: 'user', id: u.id })} className={cx('group flex items-center gap-2.5 text-start cursor-pointer', focusRing)}><Avatar name={fullName(u)} size={30} /><span><span className="block text-[14px] font-medium group-hover:text-brand-dark group-hover:underline">{fullName(u)}</span>{u.status !== 'Active' && <span className="text-[11px] text-ink-3">Global account: {u.status}</span>}</span></button></td>
                       <td className="px-4 text-[13px] text-ink-2">{u.email}</td><td className="px-4 text-[13px]">{m.role}</td><td className="px-4"><MemberBadge s={m.status} /></td>
                       <td className="whitespace-nowrap px-4 text-[13px] text-ink-3">{fmtD(m.joined)}</td><td className="whitespace-nowrap px-4 text-[13px] text-ink-3">{relD(u.lastLogin)}</td>
-                      <td className="px-2"><Menu items={[{ label: 'View member', icon: 'user', onSelect: () => go({ name: 'user', id: u.id }) }, { label: 'Change membership status', icon: 'sliders', onSelect: () => { setNewMemberStatus(m.status === 'Suspended' ? 'Active' : 'Suspended'); setMemberAction({ uid: u.id, kind: 'status' }); } }, { label: '', divider: true }, { label: 'Remove from organization', icon: 'minus', danger: true, disabled: m.role.startsWith('Owner'), onSelect: () => setMemberAction({ uid: u.id, kind: 'remove' }) }]}
+                      <td className="px-2 text-end"><Menu items={[{ label: 'View member', icon: 'user', onSelect: () => go({ name: 'user', id: u.id }) }, { label: 'Change membership status', icon: 'sliders', onSelect: () => { setNewMemberStatus(m.status === 'Suspended' ? 'Active' : 'Suspended'); setMemberAction({ uid: u.id, kind: 'status' }); } }, { label: '', divider: true }, { label: 'Remove from organization', icon: 'minus', danger: true, disabled: m.role.startsWith('Owner'), onSelect: () => setMemberAction({ uid: u.id, kind: 'remove' }) }]}
                         trigger={({ toggle, open }) => <button onClick={toggle} aria-expanded={open} aria-label={`Actions for ${fullName(u)}`} className={cx('flex h-8 w-8 items-center justify-center rounded-control text-ink-3 hover:bg-surface cursor-pointer', focusRing)}><Icon name="more" size={18} /></button>} /></td>
                     </tr>))}</tbody>
                 </table></div>

@@ -23,10 +23,10 @@ function Shell({ view, children, actions }: { view: View; children: React.ReactN
 }
 function Table({ head, rows, foot, minW = 760, numFrom = 1 }: { head: string[]; rows: React.ReactNode[][]; foot?: React.ReactNode[]; minW?: number; numFrom?: number }) {
   return (
-    <div className="relative overflow-x-auto"><table className="w-full text-[13px]" style={{ minWidth: minW }}>
-      <thead className="border-b border-line bg-surface-2"><tr>{head.map((h, i) => <th key={h} scope="col" className={cx('whitespace-nowrap px-3 py-2.5 font-semibold text-ink-3', i >= numFrom ? 'text-end' : 'text-start')}>{h}</th>)}</tr></thead>
-      <tbody className="divide-y divide-line">{rows.map((r, ri) => <tr key={ri} className="hover:bg-surface-2">{r.map((c, i) => <td key={i} className={cx('whitespace-nowrap px-3 py-2 tabular', i >= numFrom ? 'text-end' : 'text-start')}>{c}</td>)}</tr>)}</tbody>
-      {foot && <tfoot className="border-t-2 border-line-strong bg-surface-2 font-semibold"><tr>{foot.map((c, i) => <td key={i} className={cx('whitespace-nowrap px-3 py-2 tabular', i >= numFrom ? 'text-end' : 'text-start')}>{c}</td>)}</tr></tfoot>}
+    <div className="relative overflow-x-auto"><table className="w-full min-w-[var(--table-min)] text-[13px]" style={{ '--table-min': `${minW}px` } as React.CSSProperties}>
+      <thead className="border-b border-line bg-surface-2"><tr>{head.map((h, i) => <th key={h} scope="col" className={cx('whitespace-nowrap px-2 py-2.5 font-semibold text-ink-3', i >= numFrom ? 'text-end' : 'text-start')}>{h}</th>)}</tr></thead>
+      <tbody className="divide-y divide-line">{rows.map((r, ri) => <tr key={ri} className="hover:bg-surface-2">{r.map((c, i) => <td key={i} className={cx('whitespace-nowrap px-2 py-2 tabular', i >= numFrom ? 'text-end' : 'text-start')}>{c}</td>)}</tr>)}</tbody>
+      {foot && <tfoot className="border-t-2 border-line-strong bg-surface-2 font-semibold"><tr>{foot.map((c, i) => <td key={i} className={cx('whitespace-nowrap px-2 py-2 tabular', i >= numFrom ? 'text-end' : 'text-start')}>{c}</td>)}</tr></tfoot>}
     </table></div>
   );
 }

@@ -150,6 +150,11 @@ body {
   table {
     position: relative;
   }
+  /* Column headings line up with their values: browsers centre <th>, so start is the default here.
+     Number columns add text-end on both the heading and the cell. */
+  th {
+    text-align: start;
+  }
   /* M15: browsers give <fieldset> min-width: min-content, so wide content inside a
      form section pushed it past a phone's width. */
   fieldset {
@@ -298,9 +303,12 @@ img.broken-image-fallback {
    Scrollbars — thin, theme-matched, replaces the OS default (wide,
    grey, with arrow buttons) that clashes with the app chrome.
    ================================================================ */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-line-strong, #CBD5E1) transparent;
+/* In the base layer so that utilities such as [scrollbar-width:none] can still hide a scrollbar. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong, #CBD5E1) transparent;
+  }
 }
 *::-webkit-scrollbar {
   width: 8px;
@@ -337,6 +345,40 @@ img.broken-image-fallback {
 
 html[dir='rtl'] body, [dir='rtl'] { font-family: 'Noto Sans Arabic', 'Inter', ui-sans-serif, system-ui, sans-serif; }
 .tabular { font-variant-numeric: tabular-nums; }
+
+/* ================================================================
+   Data tables — on laptop and desktop widths a table fits its card
+   instead of scrolling sideways: fixed minimum widths are dropped,
+   headings and text cells may wrap, IDs, badges and buttons stay on
+   one line. Phones and tablets keep the minimum width and scroll.
+   Add .vcs-table-wide to a table that must keep its full width.
+   ================================================================ */
+td.font-mono, td .font-mono { white-space: nowrap; }
+:is(th, td) svg { flex-shrink: 0; }
+tbody td:is(.px-2, .px-3, .px-4):not([class*='py-']) { padding-block: 8px; }
+td > .inline-flex[class*='rounded-full'] { vertical-align: middle; }
+/* In number columns the sort arrow goes before the label, so the label ends where the numbers end. */
+th.text-end > button { flex-direction: row-reverse; }
+@media (min-width: 1024px) {
+  table:not(.vcs-table-wide) { min-width: 0; }
+  table:not(.vcs-table-wide) thead :is(th, th button) { white-space: normal; text-align: inherit; }
+  table:not(.vcs-table-wide) thead th { text-align: start; vertical-align: middle; }
+  table:not(.vcs-table-wide) thead th.text-end { text-align: end; }
+  table:not(.vcs-table-wide) thead th.text-center { text-align: center; }
+  table:not(.vcs-table-wide) tbody :is(td, td p, td span, td div).whitespace-nowrap:not(.font-mono, [class*='rounded-full']) { white-space: normal; }
+  table:not(.vcs-table-wide) :is(th, td):is(.px-3, .px-4):not(:first-child, :last-child) { padding-inline: 10px; }
+}
+@media (min-width: 1024px) and (max-width: 1535px) {
+  table:not(.vcs-table-wide) :is(th, td):is(.px-3, .px-4):not(:first-child, :last-child) { padding-inline: 8px; }
+}
 @keyframes vcs-shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
 .vcs-skeleton { background: linear-gradient(90deg, #EEF2F6 0px, #F8FAFC 120px, #EEF2F6 240px); background-size: 800px 100%; animation: vcs-shimmer 1.4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .vcs-skeleton { animation: none; } }
+
+/* ================================================================
+   Title rows — a title or text block with buttons (or a value) at the
+   end of the row. The text takes the free space and wraps, so the
+   buttons stay at the end of the same line instead of dropping below.
+   On narrow phones, where both don't fit, the row still wraps.
+   ================================================================ */
+.flex-wrap.justify-between > :is(div, p, span, h2, h3):first-child:nth-last-child(2):not(:has(button, input, select)) { flex: 1 1 7rem; min-width: min(100%, 7rem); }

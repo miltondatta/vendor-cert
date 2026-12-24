@@ -27,13 +27,13 @@ function itemsFromAcademyQuestions(only?: string[]): Item[] {
       return [...ok].sort((a, b) => (b.updated > a.updated ? 1 : b.updated < a.updated ? -1 : 0)).slice(0, 12);
     })();
   return sorted.map((q, i): Item | null => {
-    const c = latest(q).content; const opts = (c.options ?? []) as Opt[];
-    if (q.type === 'tf') return { n: i + 1, type: 'tf', text: c.text, key: !!c.tf, marks: 1 };
+    const c = latest(q).content; const opts = (c.options ?? []) as Opt[]; const why = { explanation: c.explanation || undefined, references: c.references?.length ? c.references : undefined };
+    if (q.type === 'tf') return { ...why, n: i + 1, type: 'tf', text: c.text, key: !!c.tf, marks: 1 };
     if (!opts.length) return null;
     const keys = opts.map((o, k) => (o.correct ? k : -1)).filter((k) => k >= 0);
     return q.type === 'msq'
-      ? { n: i + 1, type: 'msq', text: c.text, instructions: `Select ${keys.length} answers.`, select: keys.length, options: opts.map((o) => o.text), key: keys, marks: 1 }
-      : { n: i + 1, type: 'mcq', text: c.text, options: opts.map((o) => o.text), key: keys[0] ?? 0, marks: 1 };
+      ? { ...why, n: i + 1, type: 'msq', text: c.text, instructions: `Select ${keys.length} answers.`, select: keys.length, options: opts.map((o) => o.text), key: keys, marks: 1 }
+      : { ...why, n: i + 1, type: 'mcq', text: c.text, options: opts.map((o) => o.text), key: keys[0] ?? 0, marks: 1 };
   }).filter((x): x is Item => !!x).map((x, i) => ({ ...x, n: i + 1 }));
 }
 

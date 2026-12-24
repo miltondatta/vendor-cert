@@ -246,7 +246,7 @@ export function ExportPage() {
         </div>
         <div className="min-w-0 space-y-4">
           <Panel title={`Preview · ${rows.length} question${rows.length === 1 ? '' : 's'}`} actions={<Badge>{fmt === 'csv' ? '.csv' : '.xlsx'} · {fields.length} columns</Badge>} pad={false}>
-            {rows.length ? <div className="overflow-x-auto"><table className="w-full text-[13px]"><thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{EXPORT_FIELDS.filter(([k]) => fields.includes(k)).map(([k, l]) => <th key={k} className="whitespace-nowrap px-3 py-2 text-start font-semibold">{l}</th>)}</tr></thead>
+            {rows.length ? <div className="overflow-x-auto"><table className="vcs-table-wide w-full text-[13px]"><thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{EXPORT_FIELDS.filter(([k]) => fields.includes(k)).map(([k, l]) => <th key={k} className="whitespace-nowrap px-3 py-2 text-start font-semibold">{l}</th>)}</tr></thead>
               <tbody>{rows.slice(0, 5).map((q) => <tr key={q.id} className="border-b border-line/70 last:border-0">{EXPORT_FIELDS.filter(([k]) => fields.includes(k)).map(([k]) => <td key={k} className="max-w-[220px] truncate px-3 py-2">{val(q, k)}</td>)}</tr>)}</tbody></table>
               {rows.length > 5 && <p className="border-t border-line px-3 py-2 text-[12px] text-ink-3">…and {rows.length - 5} more rows</p>}</div> : <EmptyState compact icon="download" title="Nothing to export" body="The chosen scope has no questions." />}
           </Panel>

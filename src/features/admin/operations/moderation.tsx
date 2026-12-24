@@ -9,7 +9,7 @@ import { AdminHeader, DL, IdText, LoadError, NoResults, OrgLogo, Panel, TableSke
 import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/features/admin/core/charts';
 import { ADMIN, fmtD } from '@/data/domain/admin';
 import { CASE_TONE, CaseBadge, KpiTile, ModuleTabs, OUTCOME_TONE, PROTO_NOTE, PriorityTag, REPORT_TONE, SortTh, Timeline, cmp, useOps, useOpsNav, type Sort } from '@/features/admin/operations/kit';
-import { MOD_SERIES, REPORT_CATS, REVIEWERS, type CaseStatus, type ContentType, type ModCase, type ModEvent, type Priority, type Report } from '@/data/domain/adminOperations';
+import { MOD_SERIES, REPORT_CATS, REVIEWERS, adminRole, adminWithRole, type CaseStatus, type ContentType, type ModCase, type ModEvent, type Priority, type Report } from '@/data/domain/adminOperations';
 
 type View = 'home' | 'queue' | 'reports' | 'history';
 const TYPES: ContentType[] = ['Academy Profile', 'Product Listing', 'Public Description'];
@@ -91,7 +91,7 @@ function AssignModerator({ targets, onClose, onDone }: { targets: ModCase[]; onC
     <Modal open onClose={onClose} title={targets.length > 1 ? `Assign ${targets.length} cases` : 'Assign moderator'} icon="user" tone="brand" description={targets.map((t) => t.id).join(', ')}
       footer={<><Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button><Button loading={busy} onClick={save}>Assign</Button></>}>
       <div className="space-y-4">
-        <Field label="Moderator" htmlFor="am-m" required error={err ? 'Choose a moderator' : undefined}><Select id="am-m" value={m} onChange={(v) => { setM(v); setErr(false); }} invalid={err} placeholder="Choose a moderator" options={REVIEWERS.map((r) => ({ value: r, label: r, hint: `${cases.filter((c) => OPEN(c) && c.moderator === r).length} open` }))} /></Field>
+        <Field label="Moderator" htmlFor="am-m" required error={err ? 'Choose a moderator' : undefined}><Select id="am-m" value={m} onChange={(v) => { setM(v); setErr(false); }} invalid={err} placeholder="Choose a moderator" options={REVIEWERS.map((r) => ({ value: r, label: adminWithRole(r), hint: `${cases.filter((c) => OPEN(c) && c.moderator === r).length} open` }))} /></Field>
         <Field label="Note" htmlFor="am-n" optional><Textarea id="am-n" rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
       </div>
     </Modal>
@@ -149,7 +149,7 @@ export function QueuePage() {
             <Field label="Priority" htmlFor="mq-p"><Select id="mq-p" value={f.priority} onChange={(priority) => setF({ ...f, priority })} options={[{ value: '', label: 'Any priority' }, ...['Urgent', 'High', 'Normal'].map((p) => ({ value: p, label: p }))]} /></Field>
             <Field label="Submission date" htmlFor="mq-d"><Select id="mq-d" value={f.submitted} onChange={(submitted) => setF({ ...f, submitted })} options={[{ value: 'any', label: 'Any time' }, { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }]} /></Field>
             <Field label="Academy" htmlFor="mq-v"><Select id="mq-v" value={f.academy} onChange={(academy) => setF({ ...f, academy })} options={[{ value: '', label: 'All Academies' }, ...academies.map((o) => ({ value: o.id, label: o.name }))]} /></Field>
-            <Field label="Assigned moderator" htmlFor="mq-m"><Select id="mq-m" value={f.moderator} onChange={(moderator) => setF({ ...f, moderator })} options={[{ value: '', label: 'Anyone' }, { value: 'none', label: 'Unassigned' }, ...REVIEWERS.map((r) => ({ value: r, label: r }))]} /></Field>
+            <Field label="Assigned moderator" htmlFor="mq-m"><Select id="mq-m" value={f.moderator} onChange={(moderator) => setF({ ...f, moderator })} options={[{ value: '', label: 'Anyone' }, { value: 'none', label: 'Unassigned' }, ...REVIEWERS.map((r) => ({ value: r, label: adminWithRole(r) }))]} /></Field>
             <Field label="Source" htmlFor="mq-src"><Select id="mq-src" value={f.source} onChange={(source) => setF({ ...f, source })} options={[{ value: '', label: 'Any source' }, ...['New submission', 'User reports', 'Automated flag'].map((s) => ({ value: s, label: s }))]} /></Field>
             <div className="flex items-end"><Button variant="ghost" size="sm" disabled={!fc} onClick={() => setF({ ...EMPTY_F, q: f.q })}>Clear filters</Button></div>
           </div>
@@ -177,7 +177,7 @@ export function QueuePage() {
                     <td className="whitespace-nowrap px-3 text-[13px] tabular text-ink-3">{fmtD(c.submitted)}</td>
                     <td className="px-3 text-end text-[13px] tabular">{rc(c) ? <span className="font-semibold text-error-700">{rc(c)}</span> : <span className="text-ink-3">0</span>}</td>
                     <td className="px-3"><PriorityTag p={c.priority} /></td><td className="px-3"><CaseBadge c={c} /></td>
-                    <td className="whitespace-nowrap px-3 text-[13px]">{c.moderator ?? <span className="text-warning-700">Unassigned</span>}</td>
+                    <td className="whitespace-nowrap px-3 text-[13px]">{c.moderator ? <>{c.moderator}<span className="block text-[12px] text-ink-3">{adminRole(c.moderator)}</span></> : <span className="text-warning-700">Unassigned</span>}</td>
                     <td className="px-2"><div className="flex items-center justify-end gap-1"><Button size="sm" variant="ghost" onClick={() => goOps('moderation', 'case', { id: c.id })}>{OPEN(c) ? 'Review' : 'View'}</Button>
                       <Menu items={[{ label: 'Review case', icon: 'eye', onSelect: () => goOps('moderation', 'case', { id: c.id }) }, { label: c.moderator ? 'Reassign' : 'Assign moderator', icon: 'user', disabled: !OPEN(c), onSelect: () => setAssign([c]) }, { label: '', divider: true }, { label: 'Open Academy', icon: 'building', onSelect: () => go({ name: 'org', id: c.orgId }) }]}
                         trigger={({ toggle, open }) => <button onClick={toggle} aria-expanded={open} aria-label={`Actions for ${c.id}`} className={cx('flex h-8 w-8 items-center justify-center rounded-control text-ink-3 hover:bg-surface-2 cursor-pointer', focusRing)}><Icon name="more" size={18} /></button>} /></div></td>
@@ -312,7 +312,7 @@ export function CasePage() {
         </div>
         <aside className="space-y-5 xl:sticky xl:top-20 xl:self-start">
           <Panel title="Moderator">
-            <div className="flex items-center gap-3">{c.moderator ? <><Avatar name={c.moderator} size={34} /><span className="text-[14px] font-medium">{c.moderator}</span></> : <span className="text-[14px] text-warning-700">Unassigned</span>}<Button size="sm" variant="outline" className="ms-auto" disabled={!open} onClick={() => setAssign(true)}>{c.moderator ? 'Reassign' : 'Assign'}</Button></div>
+            <div className="flex items-center gap-3">{c.moderator ? <><Avatar name={c.moderator} size={34} /><span className="min-w-0"><span className="block text-[14px] font-medium">{c.moderator}</span><span className="block text-[12px] text-ink-3">{adminRole(c.moderator)}</span></span></> : <span className="text-[14px] text-warning-700">Unassigned</span>}<Button size="sm" variant="outline" className="ms-auto" disabled={!open} onClick={() => setAssign(true)}>{c.moderator ? 'Reassign' : 'Assign'}</Button></div>
           </Panel>
           <Panel title="Moderation actions">
             <div className="space-y-2">
@@ -376,7 +376,7 @@ export function ReportsPage() {
               <table className="w-full min-w-[1080px]">
                 <thead className="border-b border-line bg-surface-2"><tr>{['Report', 'Reporter', 'Category', 'Description', 'Reported', 'Related content', 'Status', 'Moderator'].map((h) => <th key={h} scope="col" className="whitespace-nowrap px-3 py-2.5 text-start text-[12px] font-semibold text-ink-3">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-line">{rows.slice((page - 1) * 10, page * 10).map((r) => { const c = caseOf(r); return (
-                  <tr key={r.id} className="align-top hover:bg-surface-2">
+                  <tr key={r.id} className="align-middle hover:bg-surface-2">
                     <td className="px-3 py-2.5"><button onClick={() => setOpen(r)} className={cx('font-mono text-[12px] font-medium text-brand-dark hover:underline cursor-pointer', focusRing)}>{r.id}</button></td>
                     <td className="px-3 py-2.5 text-[13px]"><span className="block font-medium">{r.reporter.name}</span><span className="text-[12px] text-ink-3">{r.reporter.role}</span></td>
                     <td className="max-w-[180px] px-3 py-2.5 text-[13px]">{r.category}</td>
@@ -384,7 +384,7 @@ export function ReportsPage() {
                     <td className="whitespace-nowrap px-3 py-2.5 text-[13px] tabular text-ink-3">{fmtD(r.at)}</td>
                     <td className="max-w-[220px] px-3 py-2.5"><button onClick={() => goOps('moderation', 'case', { id: c.id })} className={cx('text-start text-[13px] font-medium hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{c.title}</button><span className="block text-[11px] text-ink-3">{c.id}</span></td>
                     <td className="px-3 py-2.5"><Badge tone={REPORT_TONE[r.status]}>{r.status}</Badge></td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-[13px]">{c.moderator ?? <span className="text-warning-700">Unassigned</span>}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-[13px]">{c.moderator ? <>{c.moderator}<span className="block text-[12px] text-ink-3">{adminRole(c.moderator)}</span></> : <span className="text-warning-700">Unassigned</span>}</td>
                   </tr>); })}</tbody>
               </table>
             </div>
@@ -428,7 +428,7 @@ export function ModHistoryPage() {
         <div className="flex flex-col gap-3 border-b border-line p-3 lg:flex-row lg:flex-wrap lg:items-end">
           <SearchField value={q} onChange={setQ} placeholder="Search case, content or reason" className="lg:max-w-xs lg:flex-1" />
           <Field label="Decision" htmlFor="mh-a" className="lg:w-52"><Select id="mh-a" value={action} onChange={setAction} options={[{ value: '', label: 'All decisions' }, ...(['Approved', 'Rejected', 'Hidden temporarily', 'Changes requested', 'Report resolved', 'Escalated', 'Assigned', 'Restored'] as const).map((a) => ({ value: a, label: a }))]} /></Field>
-          <Field label="Moderator" htmlFor="mh-m" className="lg:w-48"><Select id="mh-m" value={mod} onChange={setMod} options={[{ value: '', label: 'Anyone' }, ...REVIEWERS.map((r) => ({ value: r, label: r }))]} /></Field>
+          <Field label="Moderator" htmlFor="mh-m" className="lg:w-48"><Select id="mh-m" value={mod} onChange={setMod} options={[{ value: '', label: 'Anyone' }, ...REVIEWERS.map((r) => ({ value: r, label: adminWithRole(r) }))]} /></Field>
           <Field label="Date" htmlFor="mh-d" className="lg:w-44"><Select id="mh-d" value={range} onChange={setRange} options={[{ value: 'any', label: 'Any time' }, { value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }]} /></Field>
         </div>
         {dataMode === 'error' ? <LoadError what="moderation history" onRetry={() => goOps('moderation', 'history')} /> : loading ? <TableSkeleton />
@@ -439,7 +439,7 @@ export function ModHistoryPage() {
               <table className="w-full min-w-[860px]">
                 <thead className="border-b border-line bg-surface-2"><tr>{['When', 'Moderator', 'Decision', 'Case', 'Content', 'Reason'].map((h) => <th key={h} scope="col" className="whitespace-nowrap px-3 py-2.5 text-start text-[12px] font-semibold text-ink-3">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-line">{rows.slice((page - 1) * 10, page * 10).map((h) => { const known = cases.some((c) => c.id === h.caseId); return (
-                  <tr key={h.id} className="align-top hover:bg-surface-2">
+                  <tr key={h.id} className="align-middle hover:bg-surface-2">
                     <td className="whitespace-nowrap px-3 py-2.5 text-[13px] tabular text-ink-2">{fmtD(h.at)}<br /><span className="text-ink-3">{h.at.slice(11, 16)}</span></td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-[13px]">{h.moderator}</td>
                     <td className="px-3 py-2.5"><Badge tone={h.action in OUTCOME_TONE ? OUTCOME_TONE[h.action as keyof typeof OUTCOME_TONE] : h.action === 'Escalated' ? 'error' : 'neutral'}>{h.action}</Badge></td>

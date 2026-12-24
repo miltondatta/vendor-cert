@@ -143,7 +143,7 @@ export function ExamList() {
   const [sort, setSort] = useState<Sort<K>>({ k: 'updated', d: -1 });
   const [page, setPage] = useState(1); const [size, setSize] = useState(10);
   const [sel, setSel] = useState<string[]>(route.select ?? []);
-  const [hidden, setHidden] = useState<string[]>([]);
+  const [hidden, setHidden] = useState<string[]>(['format', 'industry', 'category', 'domain', 'version']);
   const [dialog, setDialog] = useState(route.dialog ?? '');
   const C = (e: Exam) => ecur(e).cfg;
   const rows = useMemo(() => exams.filter((e) => { const b = C(e).basic; const st = fl.status === 'Draft' ? ['Draft', 'Changes Requested'].includes(e.status) : !fl.status || e.status === fl.status;
@@ -193,7 +193,7 @@ export function ExamList() {
             <table className="w-full min-w-[1320px] text-start text-[14px]">
               <thead className="bg-surface-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3"><tr>
                 <th className="w-10 px-3 py-2.5"><Checkbox checked={shown.length > 0 && shown.every((e) => sel.includes(e.id))} indeterminate={shown.some((e) => sel.includes(e.id)) && !shown.every((e) => sel.includes(e.id))} onChange={(v) => setSel(v ? uniq([...sel, ...shown.map((e) => e.id)]) : sel.filter((x) => !shown.some((e) => e.id === x)))} label={<span className="sr-only">Select all on page</span>} /></th>
-                <SortTh k="id" label="Exam ID" sort={sort} setSort={setSort} /><SortTh k="name" label="Examination name" sort={sort} setSort={setSort} />
+                <SortTh k="name" label="Examination" sort={sort} setSort={setSort} />
                 {vis('cert') && <SortTh label="Certification" sort={sort} setSort={setSort} />}{vis('format') && <SortTh label="Mock format" sort={sort} setSort={setSort} />}
                 {vis('industry') && <SortTh label="Industry" sort={sort} setSort={setSort} />}{vis('category') && <SortTh label="Category" sort={sort} setSort={setSort} />}{vis('domain') && <SortTh label="Domain" sort={sort} setSort={setSort} />}
                 {vis('type') && <SortTh k="type" label="Type" sort={sort} setSort={setSort} />}{vis('questions') && <SortTh k="q" label="Questions" sort={sort} setSort={setSort} className="text-end" />}{vis('duration') && <SortTh k="dur" label="Duration" sort={sort} setSort={setSort} />}
@@ -202,8 +202,7 @@ export function ExamList() {
               <tbody>{shown.map((e) => { const c = C(e); const t = totals(c); return (
                 <tr key={e.id} className={cx('border-t border-line hover:bg-surface-2/60', sel.includes(e.id) && 'bg-brand-50/50')}>
                   <td className="px-3 py-3"><Checkbox checked={sel.includes(e.id)} onChange={(v) => setSel((s) => (v ? [...s, e.id] : s.filter((x) => x !== e.id)))} label={<span className="sr-only">Select {c.basic.name}</span>} /></td>
-                  <td className="whitespace-nowrap px-3 py-3 font-mono text-[12px] text-ink-3">{e.id}</td>
-                  <td className="max-w-[300px] px-3 py-3"><button onClick={() => go({ page: 'em', view: 'exam', id: e.id })} className={cx('text-start font-medium hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{c.basic.name || 'Untitled examination'}</button><span className="block font-mono text-[11px] text-ink-3">{c.basic.code || 'No code'}</span></td>
+                  <td className="max-w-[300px] px-3 py-3"><button onClick={() => go({ page: 'em', view: 'exam', id: e.id })} className={cx('text-start font-medium hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{c.basic.name || 'Untitled examination'}</button><span className="block font-mono text-[11px] text-ink-3">{e.id}</span><span className="block font-mono text-[11px] text-ink-3">{c.basic.code || 'No code'}</span></td>
                   {vis('cert') && <td className="px-3 py-3"><CertCell c={c} /></td>}
                   {vis('format') && <td className="px-3 py-3 text-[13px] text-ink-2">{mockFormatOf(c) ?? <span className="text-ink-3">—</span>}</td>}
                   {vis('industry') && <td className="px-3 py-3 text-[13px] text-ink-2">{taxName(c.basic.industry || null)}</td>}
@@ -242,9 +241,9 @@ export function ExamList() {
   );
 }
 
-/* How candidates reach a published examination: the invitation link (invitation-based access), Explore Exams (all eligible
+/* How candidates reach a published examination: the invitation link (invitation-based access), Explore Exams (free or all eligible
    candidates) or a marketplace product (purchase required). */
-function CandidateAccess({ examId, mode }: { examId: string; mode: 'all' | 'restricted' | 'purchase' | 'invite' }) {
+function CandidateAccess({ examId, mode }: { examId: string; mode: Config['eligibility']['mode'] }) {
   const { toast, go } = useEm();
   const copy = (text: string) => { try { void navigator.clipboard?.writeText(text); } catch { /* ignore */ } toast({ tone: 'success', title: 'Invitation link copied', body: 'Share it with the candidates you want to invite.' }); };
   if (mode === 'invite') { const url = inviteUrl(examId); return (
@@ -253,7 +252,7 @@ function CandidateAccess({ examId, mode }: { examId: string; mode: 'all' | 'rest
       <span className="mt-2 flex flex-wrap items-center gap-2"><input readOnly aria-label="Invitation link" value={url} onFocus={(x) => x.currentTarget.select()} className={cx('h-9 min-w-0 flex-1 rounded-control border border-line bg-surface px-2 font-mono text-[12px] text-ink', focusRing)} />
         <Button size="sm" leftIcon="link" onClick={() => copy(url)}>Copy link</Button><Button size="sm" variant="outline" onClick={() => window.open(invitePath(examId), '_blank', 'noopener')}>Open as candidate</Button></span>
     </Alert>); }
-  if (mode === 'all') return <Alert tone="success" title="Available to candidates">Listed for free in the Candidate workspace under Explore Exams. <button type="button" className={cx('font-medium text-brand-dark hover:underline cursor-pointer', focusRing)} onClick={() => window.open(`/candidate/explore/${examProductId(examId)}`, '_blank', 'noopener')}>Open the candidate page</button></Alert>;
+  if (mode === 'all' || mode === 'free') return <Alert tone="success" title="Available to candidates">Listed for free in the Candidate workspace under Explore Exams. <button type="button" className={cx('font-medium text-brand-dark hover:underline cursor-pointer', focusRing)} onClick={() => window.open(`/candidate/explore/${examProductId(examId)}`, '_blank', 'noopener')}>Open the candidate page</button></Alert>;
   if (mode === 'purchase') return <Alert tone="info" title="Purchase required" action={<Button size="sm" variant="outline" onClick={() => go({ page: 'mk', view: 'list' })}>Products & Marketplace</Button>}>Candidates get access by buying a marketplace product that includes this examination. Create a product in Products & Marketplace and publish its listing; it appears to candidates once Platform Admin approves it.</Alert>;
   return <Alert tone="info" title="Restricted access">Only candidates on the allow list can take this examination. Allow lists aren’t managed in this prototype.</Alert>;
 }
@@ -261,7 +260,7 @@ function CandidateAccess({ examId, mode }: { examId: string; mode: 'all' | 'rest
 /* ======================= 3 · Examination details ======================= */
 const DTABS = [['overview', 'Overview', 'dashboard'], ['structure', 'Exam structure', 'layers'], ['pool', 'Question pool', 'book'], ['evaluation', 'Evaluation', 'sliders'], ['availability', 'Availability', 'calendar'], ['review', 'Review history', 'eye'], ['versions', 'Version history', 'clock'], ['usage', 'Usage & performance', 'chart']] as const;
 export function ExamDetails({ id }: { id?: string }) {
-  const { examById, go, route, can, questions, org, editBlock, reviewBlock } = useEm();
+  const { examById, go, route, can, questions, org, editBlock, reviewBlock, withRole } = useEm();
   const e = examById(id);
   const [tab, setTab] = useState(route.filter?.tab ?? 'overview');
   const loading = useLoading(`ex-${id}`);
@@ -286,7 +285,7 @@ export function ExamDetails({ id }: { id?: string }) {
         {live && live.v !== v.v && <Alert tone="info" title={`Version ${live.v} is live; version ${v.v} is ${v.status === 'Draft' ? 'an unpublished draft' : v.status === 'Approved' ? 'approved, not yet published' : v.status.toLowerCase()}`} action={<Button size="sm" variant="outline" onClick={() => go({ page: 'em', view: 'compare', id: e.id, filter: { a: String(live.v), b: String(v.v) } })}>Compare</Button>}>Candidates keep taking v{live.v} — with its pinned question versions — until v{v.v} is reviewed and published.</Alert>}
         {e.status === 'Changes Requested' && <Alert tone="warning" title="Changes requested">{e.review.find((r) => r.kind === 'Changes requested')?.note}</Alert>}
         {e.status === 'Rejected' && <Alert tone="error" title="Rejected">{e.review.find((r) => r.kind === 'Rejected')?.note}</Alert>}
-        {e.status === 'In Review' && e.assignment && <Alert tone="info" title={`Assigned to ${pname(e.assignment.reviewerId)} · ${e.assignment.priority} priority · due ${fmtD(e.assignment.due)}`}>{e.assignment.note ?? 'Locked while in review.'}</Alert>}
+        {e.status === 'In Review' && e.assignment && <Alert tone="info" title={`Assigned to ${withRole(pname(e.assignment.reviewerId), e.assignment.reviewerId)} · ${e.assignment.priority} priority · due ${fmtD(e.assignment.due)}`}>{e.assignment.note ?? 'Locked while in review.'}</Alert>}
         {e.status === 'In Review' && !e.assignment && <Alert tone="warning" title="Assignment pending" action={can.publish ? <Button size="sm" variant="outline" onClick={() => go({ page: 'em', view: 'review-queue', id: e.id, dialog: 'assign' })}>Assign reviewer</Button> : undefined}>No reviewer has been assigned yet.</Alert>}
         {e.status === 'Scheduled' && <Alert tone="info" title={`Scheduled — becomes available ${fmtDT(c.availability.start)}`}>{`Window ends ${c.availability.end ? fmtDT(c.availability.end) : 'never'} (${c.availability.tz}).`}</Alert>}
         {outdated.length > 0 && <Alert tone="warning" title={`Newer approved versions exist for ${outdated.length} question${outdated.length === 1 ? '' : 's'}`} action={<Button size="sm" variant="outline" onClick={() => go(editable ? { page: 'em', view: 'edit', id: e.id, filter: { step: 'snapshot' } } : { page: 'em', view: 'exam', id: e.id, filter: { tab: 'pool' } })}>Review versions</Button>}>This version keeps its pinned question versions. {editable ? 'Decide for each question whether this draft should use the newer version.' : 'Updating them needs a new examination version.'}</Alert>}
@@ -311,7 +310,7 @@ export function ExamDetails({ id }: { id?: string }) {
         {tab === 'structure' && <Panel title={`${c.sections.length} section${c.sections.length === 1 ? '' : 's'} · ${fmtMin(c.rules.duration)}`}><StructureTable e={e} /></Panel>}
         {tab === 'pool' && <Panel title={t.random ? 'Randomized pool' : `Selected questions (${c.items.length})`} pad={false}><SnapshotTable e={e} /></Panel>}
         {tab === 'evaluation' && <Panel title={evalMethod(c.evaluation.method).label}><EvalSummary e={e} /></Panel>}
-        {tab === 'availability' && <Panel title="Availability, attempts and access"><DL rows={[['Availability', c.availability.mode === 'immediate' ? 'Immediately after publishing' : `Scheduled · ${fmtDT(c.availability.start)} → ${c.availability.end ? fmtDT(c.availability.end) : 'no end'}`], ['Timezone', c.availability.tz], ['Enrollment window', c.availability.enrollStart ? `${fmtDT(c.availability.enrollStart)} → ${fmtDT(c.availability.enrollEnd)}` : 'Same as availability'], ['Access conditions', c.availability.conditions.join(', ') || 'None'], ['Attempts', c.attempts.unlimited ? 'Unlimited' : `${c.attempts.max} maximum`], ['Retakes', c.attempts.retake ? `Allowed after ${c.attempts.wait} day${c.attempts.wait === 1 ? '' : 's'}` : 'Not allowed'], ['Score kept', c.attempts.policy === 'best' ? 'Best score' : 'Latest score'], ['Results released', { immediate: 'Immediately', 'after-review': 'After manual evaluation', date: `On ${fmtD(c.attempts.releaseDate)}` }[c.attempts.release]], ['Candidate eligibility', { all: 'All eligible candidates', restricted: 'Restricted', purchase: 'Purchase required (pricing in Products & Marketplace)', invite: 'Invitation only' }[c.eligibility.mode]], ['Access code', c.access.accessCode ? 'Required' : 'Not required'], ['Session timeout', `${c.access.timeout} min idle`]]} /></Panel>}
+        {tab === 'availability' && <Panel title="Availability, attempts and access"><DL rows={[['Availability', c.availability.mode === 'immediate' ? 'Immediately after publishing' : `Scheduled · ${fmtDT(c.availability.start)} → ${c.availability.end ? fmtDT(c.availability.end) : 'no end'}`], ['Timezone', c.availability.tz], ['Enrollment window', c.availability.enrollStart ? `${fmtDT(c.availability.enrollStart)} → ${fmtDT(c.availability.enrollEnd)}` : 'Same as availability'], ['Access conditions', c.availability.conditions.join(', ') || 'None'], ['Attempts', c.attempts.unlimited ? 'Unlimited' : `${c.attempts.max} maximum`], ['Retakes', c.attempts.retake ? `Allowed after ${c.attempts.wait} day${c.attempts.wait === 1 ? '' : 's'}` : 'Not allowed'], ['Score kept', c.attempts.policy === 'best' ? 'Best score' : 'Latest score'], ['Results released', { immediate: 'Immediately', 'after-review': 'After manual evaluation', date: `On ${fmtD(c.attempts.releaseDate)}` }[c.attempts.release]], ['Candidate eligibility', { free: 'Free', all: 'All eligible candidates', restricted: 'Restricted', purchase: 'Purchase required (pricing in Products & Marketplace)', invite: 'Invitation only' }[c.eligibility.mode]], ['Access code', c.access.accessCode ? 'Required' : 'Not required'], ['Session timeout', `${c.access.timeout} min idle`]]} /></Panel>}
         {tab === 'review' && <Panel title="Review history"><ReviewTrail e={e} /></Panel>}
         {tab === 'versions' && <Panel title="Versions" pad={false}><VersionList e={e} /></Panel>}
         {tab === 'usage' && <Panel title="Usage and performance" actions={<SampleTag label="Sample data · not real candidate results" />}>
@@ -342,7 +341,7 @@ export function SnapshotTable({ e, cfg }: { e: Exam; cfg?: ReturnType<typeof ecu
   return (
     <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-[14px]"><thead className="bg-surface-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3"><tr><th className="px-4 py-2 text-start">Question</th><th className="px-3 py-2 text-start">Section</th><th className="px-3 py-2 text-start">Type</th><th className="px-3 py-2 text-end">Marks</th><th className="px-3 py-2 text-start">Pinned version</th><th className="px-3 py-2 text-start">Latest version</th></tr></thead>
       <tbody>{c.items.map((i) => { const q = questions.find((x) => x.id === i.qid); const pv = verOf(q, i.v); const lv = q && [...q.versions].reverse().find((x) => x.status === 'Published' || x.status === 'Approved');
-        return <tr key={i.qid} className="border-t border-line"><td className="px-4 py-2.5"><span className="font-mono text-[12px] text-ink-3">{i.qid}</span><span className="block max-w-[340px] truncate text-[13px]">{vtext(q, i.v)}</span></td><td className="px-3 py-2.5 text-[13px] text-ink-2">{c.sections.find((s) => s.id === i.sectionId)?.name}</td><td className="px-3 py-2.5 text-[13px]">{q ? qtype(q.type).label : '—'}</td><td className="px-3 py-2.5 text-end tabular">{i.marks}</td>
+        return <tr key={i.qid} className="border-t border-line"><td className="px-4 py-2.5"><span className="font-mono text-[12px] text-ink-3">{i.qid}</span><span className="block max-w-[260px] truncate text-[13px]">{vtext(q, i.v)}</span></td><td className="px-3 py-2.5 text-[13px] text-ink-2">{c.sections.find((s) => s.id === i.sectionId)?.name}</td><td className="px-3 py-2.5 text-[13px]">{q ? qtype(q.type).label : '—'}</td><td className="px-3 py-2.5 text-end tabular">{i.marks}</td>
           <td className="px-3 py-2.5"><span className="font-mono text-[12px]">v{i.v}</span> <span className="text-[12px] text-ink-3">{pv?.status}</span></td><td className="px-3 py-2.5 text-[12px]">{lv && lv.v > i.v ? <Badge tone="warning">v{lv.v} available</Badge> : <span className="text-ink-3">Up to date</span>}</td></tr>; })}</tbody></table></div>
   );
 }

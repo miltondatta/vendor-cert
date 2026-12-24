@@ -143,7 +143,7 @@ export function RulesPage() {
                   <SortTh label="Commission type" sort={sort} setSort={setSort} /><SortTh label="Rate or amount" sort={sort} setSort={setSort} /><SortTh k="from" label="Effective date" sort={sort} setSort={setSort} /><SortTh label="Expiry date" sort={sort} setSort={setSort} /><SortTh label="Status" sort={sort} setSort={setSort} /><th className="w-28"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody className="divide-y divide-line">{rows.slice((page - 1) * 12, page * 12).map((r) => { const ov = overlapsOf(r, rules); const orr = overridesOf(r, rules); const st = effStatus(r); return (
-                  <tr key={r.id} className={cx('align-top hover:bg-surface-2', st === 'Inactive' && 'text-ink-3')}>
+                  <tr key={r.id} className={cx('align-middle hover:bg-surface-2', st === 'Inactive' && 'text-ink-3')}>
                     <td className="px-3 py-2.5"><span className="inline-flex min-w-[44px] items-center justify-center rounded-control border border-line bg-surface-2 px-2 py-0.5 font-mono text-[12px] font-semibold">{r.priority}</span></td>
                     <td className="max-w-[260px] px-3 py-2.5"><button onClick={() => goFin('fin-commission', 'rule', { id: r.id })} className={cx('text-start text-[14px] font-medium hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{r.name}</button><span className="block font-mono text-[11px] text-ink-3">{r.id}</span>
                       {ov.length > 0 && <span className="mt-1 flex items-center gap-1 text-[12px] font-medium text-warning-700"><Icon name="alert" size={13} />Overlaps {ov.map((o) => o.id).join(', ')}</span>}
@@ -250,7 +250,7 @@ export function RuleWizard({ rule, onClose }: { rule?: CommissionRule; onClose: 
             <tbody className="divide-y divide-line">{x.tiers.map((t, i) => (
               <tr key={i}><td className="px-3 py-2 font-medium">{i + 1}</td>
                 {(['from', 'to', 'rate'] as const).map((k) => <td key={k} className="px-2 py-1.5"><TextInput aria-label={`Tier ${i + 1} ${k}`} type="number" value={t[k]} placeholder={k === 'to' && i === x.tiers.length - 1 ? 'No maximum' : ''} onChange={(e) => set({ tiers: x.tiers.map((y, j) => (j === i ? { ...y, [k]: e.target.value } : y)) })} /></td>)}
-                <td className="px-2"><Button size="sm" variant="ghost" disabled={x.tiers.length < 2} onClick={() => set({ tiers: x.tiers.filter((_, j) => j !== i) })} aria-label={`Remove tier ${i + 1}`}>Remove</Button></td></tr>))}</tbody></table></div>
+                <td className="px-2 text-end"><Button size="sm" variant="ghost" disabled={x.tiers.length < 2} onClick={() => set({ tiers: x.tiers.filter((_, j) => j !== i) })} aria-label={`Remove tier ${i + 1}`}>Remove</Button></td></tr>))}</tbody></table></div>
           <Button size="sm" variant="outline" leftIcon="plus" className="mt-2" onClick={() => { const last = x.tiers[x.tiers.length - 1]; const start = Number(last.from) + 100; set({ tiers: [...x.tiers.slice(0, -1), { ...last, to: String(start) }, { from: String(start), to: '', rate: String(Math.max(1, Number(last.rate) - 2)) }] }); }}>Add tier</Button>
           {E('tiers') && <p className="mt-2 text-[13px] text-error-700" role="alert">{E('tiers')}</p>}
         </div>}

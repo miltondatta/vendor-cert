@@ -347,7 +347,7 @@ export function NotificationPrefs({ value, onChange }: { value: NotifState; onCh
           <li key={r.key} className="grid grid-cols-2 items-center gap-x-2 gap-y-2 px-4 py-3 sm:grid-cols-[1fr_88px_88px]">
             <div className="col-span-2 sm:col-span-1"><p className="flex items-center gap-1.5 text-[14px] font-medium">{r.label}{r.locked && <Badge tone="neutral"><Icon name="lock" size={11} />Required</Badge>}</p><p className="text-[12px] text-ink-3">{r.desc}</p></div>
             {(['email', 'app'] as const).map((ch) => (
-              <div key={ch} className="flex items-center gap-2 sm:justify-center"><Toggle size="sm" checked={value[r.key][ch]} disabled={r.locked} onChange={(v) => set(r.key, ch, v)} label={<span className="sr-only">{r.label} by {ch === 'email' ? 'email' : 'in-app'}</span>} /><span className="text-[12px] text-ink-3 sm:hidden">{ch === 'email' ? 'Email' : 'In-app'}</span></div>
+              <div key={ch} className="flex items-center gap-2 sm:justify-center"><Toggle size="sm" checked={value[r.key][ch]} disabled={r.locked} onChange={(v) => set(r.key, ch, v)} ariaLabel={`${r.label} by ${ch === 'email' ? 'email' : 'in-app'}`} /><span className="text-[12px] text-ink-3 sm:hidden">{ch === 'email' ? 'Email' : 'In-app'}</span></div>
             ))}
           </li>
         ))}

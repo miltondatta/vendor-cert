@@ -119,18 +119,17 @@ export function PayoutListPage() {
           : <>
             <div className="relative hidden overflow-x-auto md:block">
               <table className="w-full min-w-[1080px]">
-                <thead className="border-b border-line bg-surface-2"><tr><SortTh k="id" label="Payout ID" sort={sort} setSort={setSort} /><SortTh label="Academy" sort={sort} setSort={setSort} /><SortTh k="payable" label="Payable amount" sort={sort} setSort={setSort} className="text-end" /><SortTh label="Currency" sort={sort} setSort={setSort} /><SortTh label="Payout method" sort={sort} setSort={setSort} /><SortTh k="requestDate" label="Request date" sort={sort} setSort={setSort} /><SortTh k="due" label="Due date" sort={sort} setSort={setSort} /><SortTh label="Status" sort={sort} setSort={setSort} /><th className="w-28"><span className="sr-only">Actions</span></th></tr></thead>
+                <thead className="border-b border-line bg-surface-2"><tr><SortTh k="id" label="Payout ID" sort={sort} setSort={setSort} /><SortTh label="Academy" sort={sort} setSort={setSort} /><SortTh k="payable" label="Payable amount" sort={sort} setSort={setSort} className="text-end" /><SortTh label="Payout method" sort={sort} setSort={setSort} /><SortTh k="requestDate" label="Request date" sort={sort} setSort={setSort} /><SortTh k="due" label="Due date" sort={sort} setSort={setSort} /><SortTh label="Status" sort={sort} setSort={setSort} /><th className="w-28"><span className="sr-only">Actions</span></th></tr></thead>
                 <tbody className="divide-y divide-line">{rows.slice((page - 1) * 12, page * 12).map((p) => (
                   <tr key={p.id} className="hover:bg-surface-2">
                     <td className="px-3 py-2.5"><button onClick={() => goFin('fin-payouts', 'payout', { id: p.id })} className={cx('font-mono text-[12px] font-medium text-brand-dark hover:underline cursor-pointer', focusRing)}>{p.id}</button><span className="block text-[11px] text-ink-3">{monthLabel(p.period)} {p.period.slice(0, 4)} earnings</span></td>
                     <td className="whitespace-nowrap px-3 text-[13px]">{name(p.academyId)}</td>
-                    <td className="px-3 text-end text-[13px]"><Money v={p.payable} cur={p.currency} strong /></td>
-                    <td className="px-3 text-[13px]">{p.currency}</td>
+                    <td className="px-3 text-end text-[13px]"><Money v={p.payable} cur={p.currency} strong /><span className="block text-[11px] text-ink-3">{p.currency}</span></td>
                     <td className="whitespace-nowrap px-3 text-[13px] text-ink-2">{p.method.type} · <span className="font-mono text-[12px]">{p.method.masked}</span></td>
                     <td className="whitespace-nowrap px-3 text-[13px] tabular">{dd(p.requestDate)}</td>
                     <td className={cx('whitespace-nowrap px-3 text-[13px] tabular', IN_FLIGHT.includes(p.status) && p.due < TODAY ? 'font-medium text-error-700' : 'text-ink-3')}>{dd(p.due)}{IN_FLIGHT.includes(p.status) && p.due < TODAY && ' · overdue'}</td>
                     <td className="px-3"><PayoutBadge s={p.status} /></td>
-                    <td className="px-2"><Button size="sm" variant="ghost" onClick={() => goFin('fin-payouts', 'payout', { id: p.id, dialog: ['Requested', 'Under review'].includes(p.status) ? 'approve' : undefined })}>{['Requested', 'Under review'].includes(p.status) ? 'Review' : 'View'}</Button></td>
+                    <td className="px-2 text-end"><Button size="sm" variant="ghost" onClick={() => goFin('fin-payouts', 'payout', { id: p.id, dialog: ['Requested', 'Under review'].includes(p.status) ? 'approve' : undefined })}>{['Requested', 'Under review'].includes(p.status) ? 'Review' : 'View'}</Button></td>
                   </tr>))}</tbody>
               </table>
             </div>
@@ -316,7 +315,7 @@ export function AccountsPage() {
                 <td className="px-3 text-end text-[13px]"><Money v={l.paid} cur={l.currency} /></td>
                 <td className="px-3 text-end text-[13px]"><Money v={l.inFlight} cur={l.currency} /></td>
                 <td className="px-3 text-end text-[13px]"><Money v={l.available} cur={l.currency} strong /></td>
-                <td className="px-2"><Button size="sm" variant="ghost" onClick={() => goFin('fin-payouts', 'account', { id: v.orgId })}>Statement</Button></td>
+                <td className="px-2 text-end"><Button size="sm" variant="ghost" onClick={() => goFin('fin-payouts', 'account', { id: v.orgId })}>Statement</Button></td>
               </tr>))}</tbody></table></div>)}
       </section>
       <p className="mt-2 text-[12px] text-ink-3">Each Academy is paid in its own settlement currency. Balances are not combined across currencies.</p>

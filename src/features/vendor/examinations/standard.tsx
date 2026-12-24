@@ -72,7 +72,7 @@ export function OfficialBlueprint({ s }: { s: OfficialBlueprintSnapshot }) {
     <Panel title="Domains and weights" pad={false}>
       <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-[14px]">
         <thead className="bg-surface-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3"><tr><th className="px-5 py-2 text-start">Domain</th><th className="px-3 py-2 text-end">Official weight</th><th className="px-3 py-2 text-start">Topics</th><th className="px-5 py-2 text-end">Recommended mock questions<span className="block text-[10px] font-normal normal-case tracking-normal">platform suggestion · not official</span></th></tr></thead>
-        <tbody>{s.domains.map((d) => <tr key={d.id} className="border-t border-line align-top">
+        <tbody>{s.domains.map((d) => <tr key={d.id} className="border-t border-line align-middle">
           <td className="px-5 py-2.5"><span className="font-mono text-[12px] text-ink-3">{d.code}</span> <span className="font-medium">{d.name}</span></td>
           <td className="px-3 py-2.5 text-end tabular">{d.weight.state === 'known' ? `${d.weight.value}%` : d.weightRange?.state === 'known' ? formatValue(d.weightRange.value) : <span className="italic text-ink-3">{fieldText(d.weight)}</span>}<Refs ids={d.weight.evidenceIds} s={s} /></td>
           <td className="px-3 py-2.5 text-[12px] text-ink-2">{d.topics.length ? <details><summary className="cursor-pointer">{d.topics.length} topics</summary><ul className="mt-1 space-y-0.5">{d.topics.map((t) => <li key={t}>{t}</li>)}</ul></details> : '—'}</td>

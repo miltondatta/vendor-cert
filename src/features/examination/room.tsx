@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Drawer, EmptyState, Modal, cx, focusRing } from '@/components/ui';
+import { FormattedText } from '@/components/ui/formattedText';
 import { fmtD, productAt, sectionsOf } from '@/data/domain/candidate';
 import { useCp } from '@/features/candidate/portal/kit';
 import { NAV_TEXT, PROD_NOTE, fmtClock, sectionRanges, timeState, timeWords, type Q, type Resp } from '@/data/domain/examProfiles';
 import { answered, canEdit, canGo, clockOf, hms, profileOf, qsOf, useEx, type Session } from '@/features/examination/engine';
-import { ResponseArea, TYPE_LABEL } from '@/features/examination/questions';
+import { ResponseArea, ScenarioBlock, TYPE_LABEL } from '@/features/examination/questions';
 import { ResumeScreen } from '@/features/examination/start';
 
 type Dlg = null | 'nav' | 'review' | 'flagged' | 'help' | 'exit' | 'summary' | 'submit' | 'section-end' | 'netloss';
@@ -182,7 +183,7 @@ export function ExamRoom({ id }: { id?: string }) {
 
       <div className="flex min-h-0 flex-1">
         <div ref={mainRef} className="min-w-0 flex-1 overflow-y-auto">
-          <main className="mx-auto w-full max-w-[920px] px-3 py-4 md:px-6 md:py-6">
+          <main className="mx-auto w-full max-w-[1600px] px-3 py-4 md:px-6 md:py-6">
             {awayNote && s.awaySec ? <div className="mb-3"><Alert tone="warning" title="Welcome back" onClose={() => setAwayNote(false)}>The timer kept running while you were away ({timeWords(s.awaySec)}, simulated).</Alert></div> : null}
             {s.onBreak != null ? (
               <section className="rounded-card border border-info/30 bg-surface p-6 text-center shadow-card"><Icon name="clock" size={28} className="mx-auto text-info-700" /><h1 className="mt-2 text-[20px] font-semibold">Break between sections</h1><p className="mt-1 text-[14px] text-ink-2">The exam timer is paused. Your break ends in <b className="font-mono tabular">{fmtClock(s.onBreak)}</b>, then Section {s.section + 1} starts automatically.</p><p className="mt-1 text-[13px] text-ink-3">Exam time left: {timeWords(s.remaining)}</p><Button className="mt-4" onClick={() => S((x) => ({ ...x, onBreak: null }))}>Start Section {s.section + 1} now</Button></section>
@@ -196,12 +197,9 @@ export function ExamRoom({ id }: { id?: string }) {
                   {q.manual && <Badge tone="info">Marked by a reviewer</Badge>}
                   {pol.showMarks && <span className="ms-auto text-[12px] text-ink-3">{q.marks} mark</span>}
                 </div>
-                {q.scenario ? (
-                  <div className="mt-4 grid gap-4 [&>*]:min-w-0 lg:grid-cols-2">
-                    <section aria-label="Scenario" className="rounded-control border border-line bg-surface-2 p-4 lg:max-h-[60vh] lg:overflow-y-auto"><p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">Scenario</p><h2 className="mt-1 text-[15px] font-semibold">{q.scenario.title}</h2><p className="mt-2 text-[14px] leading-6 text-ink-2">{q.scenario.body}</p>{q.scenario.info && <div className="mt-3 flex h-24 items-center justify-center rounded-control border border-dashed border-line bg-surface text-[12px] text-ink-3"><Icon name="file" size={15} className="me-1.5" />{q.scenario.info}</div>}<p className="mt-2 text-[12px] text-ink-3">Linked questions: {qs.filter((x) => x.scenario?.id === q.scenario!.id).map((x) => x.n).join(', ')}</p></section>
-                    <div><QBody q={q} /><div className="mt-4"><ResponseArea q={q} value={val} onChange={respond} disabled={!editable} /></div></div>
-                  </div>
-                ) : (<><QBody q={q} /><div className="mt-4">{prior ? <p className="rounded-control border border-line bg-surface-2 p-4 text-[14px] text-ink-2"><Icon name="lock" size={14} className="me-1.5 inline" />You answered this question in an earlier session. It’s locked because this exam doesn’t allow returning to questions.</p> : <ResponseArea q={q} value={val} onChange={respond} disabled={!editable} />}</div></>)}
+                {/* One layout for every question type: scenario, then the question, then the answers below at full width. */}
+                {q.scenario && <ScenarioBlock s={q.scenario} linked={qs.filter((x) => x.scenario?.id === q.scenario!.id).map((x) => x.n)} />}
+                <QBody q={q} /><div className="mt-5">{prior ? <p className="rounded-control border border-line bg-surface-2 p-4 text-[14px] text-ink-2"><Icon name="lock" size={14} className="me-1.5 inline" />You answered this question in an earlier session. It’s locked because this exam doesn’t allow returning to questions.</p> : <ResponseArea q={q} value={val} onChange={respond} disabled={!editable} />}</div>
                 {!editable && !prior && s.status === 'active' && <p className="mt-3 text-[12px] text-ink-3">{st.locked ? 'This question is locked by the exam’s navigation rules.' : 'Editing is closed.'}</p>}
                 {(q.type === 'short' || q.type === 'essay') && editable && <p className="mt-2 text-[12px] text-ink-3">Drafts save automatically as you type ({s.save === 'saving' ? 'saving…' : s.lastSaved ? `last saved ${hms(s.lastSaved)}` : 'not saved yet'}).</p>}
               </article>
@@ -318,8 +316,8 @@ export function ExamRoom({ id }: { id?: string }) {
   );
 }
 function QBody({ q }: { q: Q }) {
-  return <div className="mt-3">
-    <p className="text-[16px] leading-7 text-ink">{q.text}</p>
+  return <div className="mt-4">
+    <FormattedText text={q.text} className="text-[16px] leading-7 text-ink" />
     {q.instructions && <p className="mt-1.5 text-[13px] text-ink-2"><Icon name="info" size={13} className="me-1 inline text-ink-3" />{q.instructions}</p>}
     {q.image && <div className="mt-3 flex h-36 items-center justify-center rounded-control border border-dashed border-line bg-surface-2 text-[12px] text-ink-3" role="img" aria-label={q.image}><Icon name="file" size={16} className="me-1.5" />{q.image}</div>}
   </div>;

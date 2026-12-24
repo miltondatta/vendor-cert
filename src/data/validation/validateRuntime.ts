@@ -9,6 +9,7 @@ import { productOf, scoreOf, type Attempt, type Entitlement } from '@/data/domai
 import { EXAMS0, newConfig } from '@/data/domain/vendorExaminations';
 import { QUESTIONS0, liveVersion } from '@/data/domain/vendorQuestions';
 import type { Config, Exam } from '@/types/vendorExaminations';
+import type { Question } from '@/types/vendorQuestions';
 import type { CertificationBlueprint } from '@/types/certifications';
 import { syncPublishedExams } from '@/services/bridge';
 import { ensureProfile } from '@/services/workflows/examProfiles';
@@ -16,7 +17,8 @@ import { readKeep, writeKeep } from '@/services/workflows/keepRepository';
 import { createVersion, resolveConflict } from '@/services/blueprints';
 import { BP_STORE, applyMockSettings, attachQuestion, createExamFromBlueprint, domainIssues, findSelectableVersion, includedDomains, isEligibleFor, questionDomain, readBlueprintCatalogue, setMapping, setMethod, setPool, emptyPool, simulatePlatformPublication } from '@/services/examCreation';
 import { buildRuntimeExam, mockIdentity, runtimeIssues } from '@/services/examRuntime';
-import { newSession, qsOf, toAttempt } from '@/features/examination/engine';
+import { newAttemptId, newSession, qsOf, toAttempt } from '@/features/examination/engine';
+import { reviewItems } from '@/features/examination/answerReview';
 
 type Attempter = (area: string, name: string, fn: () => Promise<string | void> | string | void) => Promise<void>;
 const AT = '2026-12-23T12:00';
@@ -195,6 +197,17 @@ export async function runRuntimeAcceptance(attempt: Attempter, fail: (m: string)
     const { done, items } = sit(ccnaId, 'ENT-QA-SUBMIT', (q) => (q.n % 2 ? (q.manual ? 'Written answer' : q.key) : null));
     if (done.status !== 'Submitted' || done.answered !== Math.ceil(items.length / 2) || done.correct.length !== 2) fail(JSON.stringify(done));
     return `${done.answered} of ${items.length} answered; credit ${done.correct.join(' / ')}`;
+  });
+  await attempt('M4 Runtime', '9b · Answer review: every question comes back with the answer given, its outcome and the Academy’s justification', () => {
+    const { done, items, ent, score } = sit(ccnaId, 'ENT-QA-REVIEW', (q) => (q.n % 2 ? (q.manual ? 'Written answer' : q.key) : null));
+    const rows = reviewItems(ent, done.responses, done.marked) ?? fail('no answers were kept with the attempt');
+    if (rows.length !== items.length) fail(`${rows.length} of ${items.length} questions`);
+    if (rows.some((r) => (r.q.n % 2 ? r.state !== 'correct' || r.resp == null : r.state !== 'unanswered'))) fail('an outcome doesn’t match the answer given');
+    if (score && rows.filter((r) => r.state === 'correct').length !== score.correct) fail('the review and the score disagree');
+    const qs = readKeep<Question[]>('ven:questions', () => QUESTIONS0); const written = new Set(qs.flatMap((q) => q.versions.map((v) => v.content.explanation)).filter(Boolean));
+    const why = rows.filter((r) => r.q.explanation && written.has(r.q.explanation)).length; if (!why) fail('justifications from the question bank are missing');
+    if (newAttemptId([{ ...ent, history: [{ ...done, id: 'ATT-73101' }] }], 1) === 'ATT-73101') fail('two attempts share a reference');
+    return `${rows.length} questions, ${why} with a justification`;
   });
   await attempt('M4 Runtime', '10 · Result generation: mock result names blueprint, Academy exam and Academy pass mark, never official', () => {
     const ex = readKeep<Exam[]>('ven:exams', () => EXAMS0).find((x) => x.id === shortId)!;

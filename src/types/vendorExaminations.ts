@@ -31,7 +31,7 @@ export type Scoring = { negative: boolean; penalty: number; partial: boolean; ms
 export type Availability = { mode: 'immediate' | 'scheduled'; start: string; end: string; tz: string; enrollStart: string; enrollEnd: string; conditions: string[] };
 export type Attempts = { max: number; unlimited: boolean; retake: boolean; wait: number; showPrevious: boolean; policy: 'best' | 'latest'; release: 'immediate' | 'after-review' | 'date'; releaseDate: string };
 export type Access = { identity: boolean; accessCode: boolean; code: string; timeout: number; browserWarning: boolean; period: number; acknowledge: boolean };
-export type Eligibility = { mode: 'all' | 'restricted' | 'purchase' | 'invite'; note: string };
+export type Eligibility = { mode: 'free' | 'all' | 'restricted' | 'purchase' | 'invite'; note: string };
 export type Basic = { name: string; code: string; short: string; desc: string; industry: string; category: string; subcategory: string; domain: string; lang: string; type: ExamType; difficulty: Difficulty | 'Mixed'; instructions: string; tags: string[] };
 /* ---------------- certification metadata (Blueprint initiative · Milestone 2) ----------------
    Optional and backward compatible: a Config without `certification` is a Custom Certification examination. */
@@ -108,7 +108,9 @@ export type CertificationMeta = {
 export type Config = { basic: Basic; multi: boolean; sections: Section[]; rules: Rules; items: Item[]; pool: Pool; evaluation: Evaluation; scoring: Scoring; availability: Availability; attempts: Attempts; access: Access; eligibility: Eligibility; previewed: boolean; certification?: CertificationMeta;
   /** Custom randomized examinations: the question versions of the pool, recorded when the version is published. Absent on drafts and on examinations published earlier. */
   publishedPool?: PoolPin['members'] };
-export type EVersion = { v: number; status: EVStatus; authorId: string; reviewerId?: string; created: string; approved?: string; published?: string; summary: string; cfg: Config };
+export type EVersion = { v: number; status: EVStatus; authorId: string; reviewerId?: string; created: string; approved?: string; published?: string; summary: string; cfg: Config;
+  /** Temporary prototype control: submitted with blocking validation errors (see FORCE_SUBMIT). */
+  forced?: boolean };
 export type EReviewKind = 'Submitted' | 'Assigned' | 'Review started' | 'Changes requested' | 'Resubmitted' | 'Approved' | 'Rejected' | 'Published' | 'Note' | 'New version';
 export type EReview = { id: string; at: string; kind: EReviewKind; by: string; v: number; note?: string };
 export type EAssignment = { reviewerId: string; priority: 'Normal' | 'High' | 'Urgent'; due: string; note?: string; by: string; at: string };

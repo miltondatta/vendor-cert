@@ -10,6 +10,9 @@ import { PRODUCTS, certOf, type TaxNode } from '@/data/domain/marketplace';
 
 /* ================= people ================= */
 export const REVIEWERS = dataset('platform/operations/reviewers');
+/** Platform role of a VCS reviewer or moderator, and “Name · Role” for anywhere work is assigned to them. */
+export const adminRole = (name: string): string => dataset('platform/finance/admin-sessions').find((s) => s.admin === name)?.role ?? 'Platform Admin';
+export const adminWithRole = (name: string) => `${name} · ${adminRole(name)}`;
 const EXTRA_USERS: AdminUser[] = dataset('platform/operations/extra-users');
 export const USERS_M5: AdminUser[] = [...USERS0, ...EXTRA_USERS];
 
