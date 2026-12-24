@@ -1,7 +1,7 @@
 /* VCS shared UI library — every portal composes these primitives.
    Rules: semantic tokens only (brand/ink/line/surface/status), logical
    properties (ms/me/ps/pe/start/end) for RTL, visible focus rings. */
-import { cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactElement, type ReactNode, type RefObject, type ButtonHTMLAttributes, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon, type IconName } from '@/components/icons';
 
@@ -19,6 +19,71 @@ export function useClickOutside<T extends HTMLElement>(open: boolean, onClose: (
     return () => { document.removeEventListener('mousedown', h); document.removeEventListener('keydown', k); };
   }, [open, onClose]);
   return ref;
+}
+
+/* ---------------- Pop-ups ---------------- */
+const focusables = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])')];
+/** Panel for menus, dropdowns and date pickers. It is drawn above the page and placed next to its anchor, so a table, card
+    or dialog that scrolls can't cut it off. It opens upward when there is no room below, follows the anchor while the
+    page scrolls, and closes on an outside click, Escape, or when the anchor scrolls out of view. */
+export function Popover({ anchor, onClose, align = 'start', match, autoFocus, gap = 4, className, children, ...rest }: { anchor: RefObject<HTMLElement>; onClose: () => void; align?: 'start' | 'end'; /** Same width as the anchor. */ match?: boolean; /** Move focus into the panel when it opens. */ autoFocus?: boolean; gap?: number; className?: string; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'autoFocus'>) {
+  const pop = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useLayoutEffect(() => {
+    const a = anchor.current, el = pop.current;
+    if (!a || !el) return;
+    const edge = 8;
+    const place = () => {
+      const r = a.getBoundingClientRect(), rtl = getComputedStyle(a).direction === 'rtl';
+      el.dir = rtl ? 'rtl' : 'ltr';
+      if (match) el.style.width = `${r.width}px`;
+      const scrolled = el.scrollTop;
+      el.style.maxHeight = '';
+      const h = el.offsetHeight, w = el.offsetWidth;
+      const below = innerHeight - r.bottom - gap - edge, above = r.top - gap - edge;
+      const up = h > below && above > below, room = Math.max(up ? above : below, 80);
+      el.style.maxHeight = `${room}px`;
+      el.scrollTop = scrolled;
+      const x = (align === 'end') !== rtl ? r.right - w : r.left;
+      el.style.left = `${Math.max(edge, Math.min(x, innerWidth - w - edge))}px`;
+      el.style.top = `${up ? r.top - gap - Math.min(h, room) : r.bottom + gap}px`;
+    };
+    const outOfView = () => {
+      const r = a.getBoundingClientRect(), y = r.top + r.height / 2, x = r.left + r.width / 2;
+      if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) return true;
+      for (let n = a.parentElement; n && n !== document.body; n = n.parentElement) {
+        if (getComputedStyle(n).overflow === 'visible') continue;
+        const c = n.getBoundingClientRect();
+        if (y < c.top || y > c.bottom || x < c.left || x > c.right) return true;
+      }
+      return false;
+    };
+    place();
+    const onScroll = (e: Event) => { if (el.contains(e.target as Node)) return; if (outOfView()) close.current(); else place(); };
+    const size = new ResizeObserver(place);
+    size.observe(a); size.observe(el);
+    window.addEventListener('scroll', onScroll, true); window.addEventListener('resize', place);
+    return () => { size.disconnect(); window.removeEventListener('scroll', onScroll, true); window.removeEventListener('resize', place); };
+  }, [anchor, align, match, gap]);
+  useEffect(() => {
+    const a = anchor.current, el = pop.current;
+    if (!a || !el) return;
+    if (autoFocus) focusables(el)[0]?.focus({ preventScroll: true });
+    const back = () => { close.current(); focusables(a)[0]?.focus({ preventScroll: true }); };
+    const down = (e: MouseEvent) => { const t = e.target as Node; if (!a.contains(t) && !el.contains(t)) close.current(); };
+    const key = (e: KeyboardEvent) => {
+      // Escape closes only the pop-up, not the dialog behind it.
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); back(); return; }
+      if (e.key !== 'Tab') return;
+      const at = document.activeElement as HTMLElement, items = focusables(el);
+      if (!el.contains(at)) { if (a.contains(at)) close.current(); return; }
+      if (at === items[e.shiftKey ? 0 : items.length - 1]) { e.preventDefault(); back(); }
+    };
+    document.addEventListener('mousedown', down); window.addEventListener('keydown', key, true);
+    return () => { document.removeEventListener('mousedown', down); window.removeEventListener('keydown', key, true); };
+  }, [anchor, autoFocus]);
+  return createPortal(<div {...rest} ref={pop} className={cx('fixed left-0 top-0 z-[150] max-w-[calc(100vw-16px)] overflow-y-auto border border-line bg-surface text-ink shadow-pop', className)}>{children}</div>, document.fullscreenElement ?? document.body);
 }
 
 /* ---------------- Buttons ---------------- */
@@ -195,7 +260,7 @@ export type Option = { value: string; label: string; hint?: string };
 export function Select({ id, options, value, onChange, placeholder = 'Select…', invalid, disabled }: { id?: string; options: Option[]; value: string | null; onChange: (v: string) => void; placeholder?: string; invalid?: boolean; disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const ref = useClickOutside<HTMLDivElement>(open, () => setOpen(false));
+  const ref = useRef<HTMLDivElement>(null);
   const lid = useId();
   const cur = options.find((o) => o.value === value);
   const onKey = (e: React.KeyboardEvent) => {
@@ -213,7 +278,7 @@ export function Select({ id, options, value, onChange, placeholder = 'Select…'
         <Icon name="chevron-down" size={16} className={cx('shrink-0 text-ink-3 transition-transform', open && 'rotate-180')} />
       </button>
       {open && (
-        <ul id={lid} role="listbox" className="absolute z-40 mt-1 max-h-60 w-full overflow-auto rounded-control border border-line bg-surface p-1 shadow-pop">
+        <Popover anchor={ref} onClose={() => setOpen(false)} match className="rounded-control"><ul id={lid} role="listbox" className="max-h-60 overflow-auto p-1">
           {options.map((o, i) => (
             <li key={o.value} role="option" aria-selected={o.value === value} onMouseEnter={() => setActive(i)} onClick={() => { onChange(o.value); setOpen(false); }}
               className={cx('flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[14px]', i === active ? 'bg-brand-50 text-ink' : 'text-ink-2')}>
@@ -221,7 +286,7 @@ export function Select({ id, options, value, onChange, placeholder = 'Select…'
               {o.value === value && <Icon name="check" size={15} className="text-brand-dark" />}
             </li>
           ))}
-        </ul>
+        </ul></Popover>
       )}
     </div>
   );
@@ -230,7 +295,7 @@ export function Select({ id, options, value, onChange, placeholder = 'Select…'
 export function MultiSelect({ id, options, value, onChange, placeholder = 'Select…', invalid, max }: { id?: string; options: Option[]; value: string[]; onChange: (v: string[]) => void; placeholder?: string; invalid?: boolean; max?: number }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
-  const ref = useClickOutside<HTMLDivElement>(open, () => setOpen(false));
+  const ref = useRef<HTMLDivElement>(null);
   const toggle = (v: string) => onChange(value.includes(v) ? value.filter((x) => x !== v) : max && value.length >= max ? value : [...value, v]);
   const filtered = options.filter((o) => o.label.toLowerCase().includes(q.toLowerCase()));
   return (
@@ -247,7 +312,7 @@ export function MultiSelect({ id, options, value, onChange, placeholder = 'Selec
         <Icon name="chevron-down" size={16} className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-3" />
       </div>
       {open && (
-        <div className="absolute z-40 mt-1 w-full rounded-control border border-line bg-surface p-1 shadow-pop">
+        <Popover anchor={ref} onClose={() => setOpen(false)} match className="rounded-control p-1">
           <div className="p-1"><TextInput autoFocus leftIcon="search" placeholder="Filter options" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <ul role="listbox" aria-multiselectable="true" className="max-h-52 overflow-auto">
             {filtered.length === 0 && <li className="px-3 py-3 text-[13px] text-ink-3">No matches for “{q}”</li>}
@@ -262,7 +327,7 @@ export function MultiSelect({ id, options, value, onChange, placeholder = 'Selec
             })}
           </ul>
           {max && <p className="border-t border-line px-3 py-1.5 text-[12px] text-ink-3">{value.length} of {max} selected</p>}
-        </div>
+        </Popover>
       )}
     </div>
   );
@@ -274,7 +339,7 @@ export function DatePicker({ id, value, onChange, invalid, minDate, placeholder 
   const [open, setOpen] = useState(false);
   const base = value ?? new Date(2026, 11, 18);
   const [view, setView] = useState({ y: base.getFullYear(), m: base.getMonth() });
-  const ref = useClickOutside<HTMLDivElement>(open, () => setOpen(false));
+  const ref = useRef<HTMLDivElement>(null);
   const first = new Date(view.y, view.m, 1).getDay();
   const days = new Date(view.y, view.m + 1, 0).getDate();
   const cells = [...Array(first).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
@@ -287,7 +352,7 @@ export function DatePicker({ id, value, onChange, invalid, minDate, placeholder 
         <Icon name="calendar" size={16} className="text-ink-3" /><span className="flex-1">{value ? fmtDate(value) : placeholder}</span>
       </button>
       {open && (
-        <div role="dialog" aria-label="Choose date" className="absolute z-40 mt-1 w-72 rounded-card border border-line bg-surface p-3 shadow-pop">
+        <Popover anchor={ref} onClose={() => setOpen(false)} autoFocus role="dialog" aria-label="Choose date" className="w-72 rounded-card p-3">
           <div className="mb-2 flex items-center justify-between">
             <IconButton icon="chevron-left" label="Previous month" size="sm" tooltip={false} onClick={() => shift(-1)} className="rtl:-scale-x-100" />
             <span className="text-[14px] font-semibold text-ink">{MONTHS[view.m]} {view.y}</span>
@@ -309,7 +374,7 @@ export function DatePicker({ id, value, onChange, invalid, minDate, placeholder 
             <Button variant="ghost" size="sm" onClick={() => { onChange(today); setOpen(false); }}>Today</Button>
             <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>Close</Button>
           </div>
-        </div>
+        </Popover>
       )}
     </div>
   );
@@ -413,12 +478,18 @@ export function FileUpload({ accept = '.pdf,.png,.jpg,.csv', maxMb = 10, disable
 export type MenuItem = { label: string; icon?: IconName; onSelect?: () => void; danger?: boolean; shortcut?: string; divider?: boolean; disabled?: boolean; checked?: boolean };
 export function Menu({ trigger, items, align = 'end', header, width = 'w-56', block }: { trigger: (p: { open: boolean; toggle: () => void }) => ReactNode; items: MenuItem[]; align?: 'start' | 'end'; header?: ReactNode; width?: string; block?: boolean }) {
   const [open, setOpen] = useState(false);
-  const ref = useClickOutside<HTMLDivElement>(open, () => setOpen(false));
+  const ref = useRef<HTMLDivElement>(null);
+  const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const list = [...e.currentTarget.querySelectorAll<HTMLElement>('[role=menuitem]:not(:disabled)')], at = list.indexOf(document.activeElement as HTMLElement);
+    list[e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus();
+  };
   return (
     <div className={cx('relative', block ? 'flex w-full min-w-0' : 'inline-flex')} ref={ref}>
       {trigger({ open, toggle: () => setOpen((o) => !o) })}
       {open && (
-        <div role="menu" className={cx('absolute top-full z-50 mt-1.5 rounded-card border border-line bg-surface p-1 shadow-pop', width, align === 'end' ? 'end-0' : 'start-0')}>
+        <Popover anchor={ref} onClose={() => setOpen(false)} align={align} gap={6} autoFocus role="menu" onKeyDown={onKey} className={cx('rounded-card p-1', width)}>
           {header}
           {items.map((it, i) => it.divider ? <div key={i} role="separator" className="my-1 h-px bg-line" /> : (
             <button key={i} role="menuitem" type="button" disabled={it.disabled} onClick={() => { it.onSelect?.(); setOpen(false); }}
@@ -429,7 +500,7 @@ export function Menu({ trigger, items, align = 'end', header, width = 'w-56', bl
               {it.shortcut && <kbd className="text-[11px] text-ink-3">{it.shortcut}</kbd>}
             </button>
           ))}
-        </div>
+        </Popover>
       )}
     </div>
   );
