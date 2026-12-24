@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, IconButton, Menu, Skeleton, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
-import { HelpMenu, NotificationsButton, Sidebar, type NavGroup, type Notif } from '@/layouts/AppShell';
+import { HelpMenu, NotificationsButton, Sidebar, pageContainer, type NavGroup, type Notif } from '@/layouts/AppShell';
 import { CANDIDATES, PLANS, READINESS_DISCLAIMER, categoryOf, fmtD, leftOf, mins, productOfEnt, statusOf, usd, academyOf, academyWorkspacesOf, type CandidateId, type Entitlement, type EStatus, type Goal, type Order, type PlanId, type Product, type Session, type Ticket } from '@/data/domain/candidate';
 
 export type CRoute = { page: string; id?: string; tab?: string; q?: string; filter?: Record<string, string>; dialog?: string; /** invitation token from an Academy's exam invitation link */ invite?: string };
@@ -189,7 +189,7 @@ export function CandidateShell({ crumbs, notifs, children }: { crumbs: { label: 
             </div>
           </div>
         </header>
-        <main className="min-w-0 flex-1"><div className="mx-auto w-full max-w-[1320px] px-4 py-5 md:px-6 lg:px-8 lg:py-6">{children}</div></main>
+        <main className="min-w-0 flex-1"><div className={pageContainer}>{children}</div></main>
       </div>
     </div>
   );

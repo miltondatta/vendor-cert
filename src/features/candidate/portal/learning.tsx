@@ -154,7 +154,7 @@ export function SessionForm({ id }: { id?: string }) {
   const save = () => { setTouched(true); if (Object.values(errs).some(Boolean)) return; const nid = editing ? editing.id : `SS-${600 + sessions.length}`; setSessions((xs) => (editing ? xs.map((x) => (x.id === editing.id ? f : x)) : [...xs, { ...f, id: nid }])); toast({ tone: 'success', title: editing ? 'Session updated' : 'Session created', body: 'Saved in this prototype only.' }); go({ page: 'session', id: nid }); };
   const e = (k: keyof typeof errs) => (touched ? errs[k] || undefined : undefined);
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead back={{ label: editing ? 'Session details' : 'Study Planner', onClick: () => go(editing ? { page: 'session', id: editing.id } : { page: 'planner' }) }} title={editing ? 'Edit study session' : 'Create study session'} description="Plan time for a topic or exam. Reminders are simulated in this prototype." />
       <Panel>
         <div className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
@@ -183,7 +183,7 @@ export function SessionDetails({ id }: { id?: string }) {
   if (!s) return <><PageHead title="Session not found" back={{ label: 'Study Planner', onClick: () => go({ page: 'planner' }) }} /><EmptyState icon="calendar" title="This session no longer exists" body="It may have been deleted." action={<Button onClick={() => go({ page: 'planner' })}>Back to planner</Button>} /></>;
   const p = s.productId ? productOf(s.productId) : null;
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead back={{ label: 'Study Planner', onClick: () => go({ page: 'planner' }) }} title={s.title} meta={s.done ? <Badge tone="success">Completed</Badge> : s.date < TODAY ? <Badge tone="warning">Missed</Badge> : <Badge tone="brand">Planned</Badge>}
         actions={<><Button variant="outline" leftIcon="edit" onClick={() => go({ page: 'session-edit', id: s.id })}>Edit</Button><Button variant="destructive" leftIcon="trash" onClick={() => setDel(true)}>Delete</Button></>} />
       <Panel><DList rows={[['Date', fmtD(s.date)], ['Start time', `${s.start} (Africa/Lagos)`], ['Planned duration', mins(s.minutes)], ['Actual time', s.done ? mins(s.actual ?? s.minutes) : '—'], ['Related exam', p ? <button className="text-brand-dark hover:underline cursor-pointer" onClick={() => go({ page: 'product', id: p.id })}>{p.title}</button> : 'None'], ['Domain or topic', s.domain || '—'], ['Reminder', s.reminder === 'None' ? 'None' : `${s.reminder} (simulated)`], ['Session ID', s.id]]} />

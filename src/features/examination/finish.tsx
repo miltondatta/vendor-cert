@@ -41,7 +41,7 @@ export function ExamDone({ id }: { id?: string }) {
   const st = (k: Stage) => (stage === 'failed' ? (k === 'auto' ? 'fail' : ORDER.indexOf(k) < 2 ? 'done' : 'todo') : ORDER.indexOf(k) < idx ? 'done' : k === stage ? (k === 'manual' ? 'wait' : k === 'completed' ? 'done' : 'active') : 'todo');
   const att = e.history.find((a) => a.id === s.attemptId);
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 md:py-10">
+    <main className="w-full px-4 py-6 md:px-6 lg:px-8">
       {stage === 'processing' ? (
         <Panel>
           <h1 className="text-[22px] font-semibold">{s.auto ? 'Time expired — submitting your exam' : 'Submitting your exam'}</h1>

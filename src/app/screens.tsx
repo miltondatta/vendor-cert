@@ -3,7 +3,7 @@
 import { Component, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { Badge, Button, cx, focusRing } from '@/components/ui';
-import { BrandMark } from '@/layouts/AppShell';
+import { BrandMark, pageGutter } from '@/layouts/AppShell';
 import { ROLES, WS_ICON, WS_LABEL, personOf, type RoleEntry, type WsId } from '@/data/domain/personas';
 import { JOURNEYS } from '@/app/journeys';
 import type { StorageIssue } from '@/services/demoStore';
@@ -13,7 +13,7 @@ export function Landing({ onRole, onJourney, onMarket }: { onRole: (key: string)
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-app">
       <div className="bg-nav text-white">
-        <div className="mx-auto max-w-[1200px] px-4 py-10 md:px-8 md:py-14">
+        <div className={cx(pageGutter, 'py-10 md:py-14')}>
           <BrandMark />
           <h1 className="mt-6 max-w-3xl text-[28px] font-semibold leading-tight md:text-[36px]">VCS Interactive Prototype</h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85">
@@ -27,7 +27,7 @@ export function Landing({ onRole, onJourney, onMarket }: { onRole: (key: string)
           </div>
         </div>
       </div>
-      <main className="mx-auto max-w-[1200px] px-4 py-8 md:px-8">
+      <main className={cx(pageGutter, 'py-8')}>
         <section id="personas" aria-labelledby="h-personas" className="scroll-mt-4">
           <h2 id="h-personas" className="text-[20px] font-semibold">Select a demo persona</h2>
           <p className="mt-1 text-[14px] text-ink-2">Prototype Persona – Simulated User. One account per person; people with several memberships can switch workspace from the account menu.</p>

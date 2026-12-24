@@ -358,7 +358,7 @@ export function RestorePage({ id }: { id?: string }) {
           toast({ tone: 'success', title: `Draft v${c.v + 1} created from v${sv.v}`, body: `Earlier versions are unchanged. ${PROTO_Q}` }); go({ page: 'qm', view: 'question', id: x.id, filter: { tab: 'versions' } });
         };
         return (
-          <div className="mx-auto max-w-4xl">
+          <div>
             <PageHead title={`Restore v${sv.v} as a new draft`} description={`${x.id} · ${excerpt(x, 100)}`} back={{ label: 'Version history', onClick: () => go({ page: 'qm', view: 'versions', id: x.id }) }} />
             <div className="mb-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-card border border-line bg-surface p-4 shadow-card"><p className="text-[12px] font-semibold uppercase tracking-wide text-ink-3">Selected version</p><p className="mt-1 font-mono text-[18px] font-semibold">v{sv.v}</p><div className="mt-1 flex items-center gap-2 text-[13px]"><QBadge s={sv.status} />{fmtD(sv.created)} · {personName(sv.authorId)}</div><p className="mt-2 text-[13px] text-ink-2">{sv.summary}</p></div>

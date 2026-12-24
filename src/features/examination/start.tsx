@@ -131,7 +131,7 @@ export function ResumeScreen({ entId, reason }: { entId: string; reason: ResumeR
   const [t, b] = TITLE[reason];
   const resume = () => { putS({ ...sess, remaining, elapsed: sess.elapsed + away, awaySec: away, net: 'online', save: sess.pending.length ? 'pending' : sess.save }); setEnts((xs) => xs.map((x) => (x.id === e.id ? { ...x, lastAccess: NOW } : x))); go({ page: 'take', id: e.id }); if (sess.pending.length) setTimeout(() => setS(e.id, (x) => ({ ...x, save: 'saving', saveSeq: x.saveSeq + 1 })), 50); };
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <PageHead back={{ label: 'My Exams', onClick: () => go({ page: 'my-exams' }) }} title={late ? TITLE.late[0] : t} meta={<MockLabel />} />
       <Panel>
         <div className="flex items-start gap-3"><span className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', late ? 'bg-error-50 text-error-700' : reason === 'reopen' ? 'bg-brand-50 text-brand-dark' : 'bg-warning-50 text-warning-700')}><Icon name={late ? 'lock' : reason === 'reopen' ? 'refresh' : 'alert'} size={18} /></span><p className="text-[14px] text-ink-2">{late ? (pol.resume === 'within-hours' ? `The Academy allows resuming within ${pol.resumeHours} hours of starting. That window ended on ${fmtDT(deadline)}, so the attempt was closed and its saved answers were submitted for evaluation.` : 'The time for this attempt ran out while you were away, so it was submitted automatically with the answers saved before the interruption.') : b}</p></div>

@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Breadcrumb, Button, Checkbox, IconButton, Menu, RadioGroup, TextInput, cx, focusRing, useClickOutside, type MenuItem } from '@/components/ui';
-import { BrandMark, LANGS, type Lang } from '@/layouts/AppShell';
+import { BrandMark, LANGS, pageGutter, type Lang } from '@/layouts/AppShell';
 import { CERTS, PRODUCTS, listedProducts, TAXONOMY, ACADEMIES, ALL_LANGS, certOf, academyOf, categoryOfCert, industryOfCert, fmtPrice, fmtDuration, productCountUnder, certCountUnder, countNodes, type Cert, type Product, type TaxNode, type Academy } from '@/data/domain/marketplace';
 import { quoteFor, type Coupon, type Quote } from './pricing';
 export { quoteFor };
@@ -56,7 +56,7 @@ export function SampleBadge({ className }: { className?: string }) {
   return <span title="Illustrative sample data — not connected to the marketplace API" className={cx('inline-flex items-center gap-1 rounded-full border border-dashed border-warning/50 bg-warning-50 px-2 py-0.5 text-[11px] font-medium text-warning-700', className)}><Icon name="info" size={11} />Sample data</span>;
 }
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('mx-auto w-full max-w-[1280px] px-4 md:px-6 lg:px-8 [&>*]:min-w-0', className)}>{children}</div>;
+  return <div className={cx(pageGutter, '[&>*]:min-w-0', className)}>{children}</div>;
 }
 export function SectionHead({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
   return (

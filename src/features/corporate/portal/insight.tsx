@@ -94,7 +94,7 @@ export function ReportConfig({ id }: { id?: string }) {
   const exams = [...new Set(c.assignments.map((a) => a.productId))];
   const err = v.to < v.from ? 'The end date must be after the start date.' : '';
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead back={{ label: 'Reports', onClick: () => c.go({ page: 'reports' }) }} title={`Configure: ${r.name}`} description={r.desc} />
       <Panel><div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2">
         <Field2 label="Report type" htmlFor="r-t"><Select id="r-t" value={v.id} onChange={(x) => c.go({ page: 'report-config', id: x })} options={REPORTS.filter((x) => x.perm.some((p) => can(p))).map((x) => ({ value: x.id, label: x.name }))} /></Field2>

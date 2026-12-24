@@ -207,7 +207,7 @@ export function ExamPreview({ id }: { id?: string }) {
   return (
     <div>
       <PageHead back={{ label: e.id, onClick: () => go({ page: 'em', view: 'exam', id: e.id }) }} title="Exam preview" meta={<SampleTag label="Preview · not the live exam environment" />} description="A candidate-facing preview of the configured examination. Candidates take the published version in the examination environment." />
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
         <div className="flex flex-wrap items-center gap-3 border-b border-line bg-brand-dark px-4 py-3 text-white"><Icon name="grad-cap" size={18} /><span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{c.basic.name || 'Untitled examination'}</span>
           {stage === 'exam' && c.rules.timer && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-mono text-[13px]" aria-label="Timer preview"><Icon name="clock" size={14} />{String(Math.floor(c.rules.duration * 0.62)).padStart(2, '0')}:24 left <span className="font-sans text-[11px] text-white/70">(preview, not counting)</span></span>}</div>
         {stage === 'intro' && <div className="p-6 md:p-8">

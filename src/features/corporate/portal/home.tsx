@@ -37,7 +37,7 @@ export function Register() {
   const submit = () => { setBusy(true); setTimeout(() => { const org: OrgInfo = { id: 'ORG-2031', name: o.name.trim(), legal: o.name.trim(), type: o.type, industry: o.industry, country: o.country, website: o.website, email: o.email, phone: o.phone, size: o.size, address: o.address, regNo: 'Not provided', taxId: 'Not provided', contact: who, designation: o.designation, status: verifiedDomain ? 'New' : 'Pending verification', created: TODAY, initials: o.name.trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(), logo: false, brandOnCertificates: false, brandInEmails: false }; createOrg(org, verifiedDomain); setBusy(false); toast({ tone: 'success', title: verifiedDomain ? 'Organization created' : 'Registration submitted', body: 'Prototype — no organization record was created on a server.' }); }, 900); };
   const set = (k: keyof typeof o) => (v: string) => setO({ ...o, [k]: v });
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead title="Register your organization" description="Set up a corporate workspace to buy mock exams for your employees, assign them and follow progress. You keep one VCS account for everything." back={me ? { label: 'Dashboard', onClick: () => go({ page: 'dashboard' }) } : undefined} />
       <Steps steps={STEPS} at={step} />
       <Panel>
@@ -102,7 +102,7 @@ export function PendingVerification() {
   const sahel = ORGS0.find((x) => x.id === 'ORG-2013')!;
   const steps: [string, string, 'done' | 'active' | 'todo'][] = [['Registration submitted', fmtD(org.created), 'done'], ['Document and domain check by VCS', 'Usually 2–3 business days (target, not a guarantee)', 'active'], ['Purchasing enabled', 'After approval', 'todo']];
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead title="Organization pending verification" meta={<Badge tone="warning" dot>Pending verification</Badge>} description={`${org.name} is registered. VCS is checking the details before purchasing is turned on.`} />
       <div className="grid gap-4 [&>*]:min-w-0 md:grid-cols-[minmax(0,1fr)_260px]">
         <Panel title="Verification progress"><ol className="space-y-4">{steps.map(([t, d, s]) => <li key={t} className="flex gap-3"><span className={cx('flex h-7 w-7 shrink-0 items-center justify-center rounded-full', s === 'done' ? 'bg-success-700 text-white' : s === 'active' ? 'bg-warning-50 text-warning-700' : 'bg-surface-2 text-ink-3')}><Icon name={s === 'done' ? 'check' : s === 'active' ? 'clock' : 'minus'} size={14} /></span><div><p className="font-medium">{t}<span className="sr-only"> — {s === 'done' ? 'complete' : s === 'active' ? 'in progress' : 'not started'}</span></p><p className="text-[13px] text-ink-3">{d}</p></div></li>)}</ol>

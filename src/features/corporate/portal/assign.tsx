@@ -81,7 +81,7 @@ export function AssignWizard() {
   const confirm = () => { const made = assign(pid, target, { ...s, end, campaignId: s.campaignId || undefined }); if (!made) { setErr(`Only ${inv!.available} entitlements are available for ${target.length} employees.`); return; } setDone(made); go(4); c.toast({ tone: 'success', title: `${made.length} assignment${made.length === 1 ? '' : 's'} created`, body: 'Prototype — no notifications were sent.' }); };
   const over = inv ? target.length > inv.available : false;
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <PageHead back={{ label: 'Assignments', onClick: () => c.go({ page: 'assignments' }) }} title="Assign exam" description="Each assignment uses one available entitlement and is pinned to the exam version you bought." />
       <Steps steps={['Select product', 'Select employees', 'Settings', 'Review', 'Confirm']} at={step} />
       <Panel>
@@ -136,7 +136,7 @@ export function BulkAssign() {
   const ok = checks.every((x) => x.ok) && pairs.some((x) => !x.dup);
   const confirm = () => { let n = 0; checks.forEach(({ pid }) => { const ids = pairs.filter((x) => x.pid === pid && !x.dup).map((x) => x.mid); const p = productOf(pid); const made = assign(pid, ids, { deadline: addDays(TODAY, 45), start: TODAY, end: addDays(TODAY, p.accessDays), attempts: Math.min(2, p.attempts), notify: 'email-app', instructions: '' }); n += made?.length ?? 0; }); setDone(n); };
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <PageHead back={{ label: 'Assignments', onClick: () => c.go({ page: 'assignments' }) }} title="Bulk assignment" description="Assign one or more exams to many employees at once. Defaults: 45-day deadline, product access period, up to 2 attempts." />
       {done ? <Panel><div className="flex items-center gap-3"><Icon name="check-circle" size={22} className="text-success-700" /><h2 className="text-[18px] font-semibold">{done} assignments created</h2></div><div className="mt-4 flex gap-2"><Button onClick={() => c.go({ page: 'assignments', tab: 'history' })}>View history</Button><Button variant="outline" onClick={() => { setDone(0); setEmps([]); setProds([]); setPreview(false); }}>New bulk assignment</Button></div></Panel> : <>
         <div className="grid gap-4 [&>*]:min-w-0 lg:grid-cols-2">
@@ -227,7 +227,7 @@ export function CampaignForm({ id }: { id?: string }) {
     c.setCampaigns((cs) => x ? cs.map((y) => (y.id === x.id ? { ...y, ...v } : y)) : [{ id: nid, ...v, status, created: TODAY, participants: [] }, ...cs]);
     c.log({ text: `${x ? 'updated' : 'created'} campaign “${v.name}”`, icon: 'flag', tone: 'brand', kind: 'other' }, { action: x ? 'Edited campaign' : 'Created campaign', target: v.name }); c.go({ page: 'campaign', id: nid }); };
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead back={{ label: 'Campaigns', onClick: () => c.go({ page: 'campaigns' }) }} title={x ? 'Edit campaign' : 'Create campaign'} />
       <Panel><div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2">
         <div className="sm:col-span-2"><Field2 label="Campaign name" htmlFor="c-n" required error={err.name}><TextInput id="c-n" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} invalid={!!err.name} placeholder="e.g. Trade Compliance Readiness 2027" /></Field2></div>

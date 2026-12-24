@@ -215,7 +215,7 @@ export function BankForm({ mode, id }: { mode: 'new' | 'edit'; id?: string }) {
   };
   const E = (k: keyof typeof errs) => (tried ? errs[k] || undefined : undefined);
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead title={mode === 'new' ? 'Create question bank' : `Edit ${ex!.name}`} description="Classification uses the VCS platform taxonomy (managed by VCS administrators)." back={{ label: mode === 'new' ? 'Question banks' : ex!.name, onClick: () => go(mode === 'new' ? { page: 'qm', view: 'banks' } : { page: 'qm', view: 'bank', id }) }} />
       {tried && bad && <div className="mb-4"><Alert tone="error" title="Check the highlighted fields">{Object.values(errs).filter(Boolean).length} fields need attention.</Alert></div>}
       <div className="space-y-5">

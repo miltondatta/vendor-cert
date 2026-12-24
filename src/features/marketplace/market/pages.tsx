@@ -493,7 +493,7 @@ export function ProductPage({ id }: { id: string }) {
 
       {/* Mobile/tablet sticky purchase bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 shadow-modal backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-[1280px] items-center gap-3 px-1">
+        <div className="flex items-center gap-3 px-1">
           <div className="min-w-0 flex-1"><p className="text-h2 font-semibold tabular">{fmtPrice(p.price)}</p><p className="truncate text-[12px] text-ink-3">{p.attempts} attempts · {p.accessDays}-day access</p></div>
           {soon ? <Button disabled>Coming soon</Button> : inCart ? <Button leftIcon="cart" onClick={() => go({ name: 'cart' })}>Go to cart</Button> : <Button leftIcon="cart" onClick={() => add(p.id)}>Add to cart</Button>}
         </div>
@@ -593,7 +593,7 @@ export function CartPage() {
       </div>
 
       {/* mobile sticky total */}
-      {step === 'cart' && <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 shadow-modal backdrop-blur lg:hidden"><div className="mx-auto flex max-w-[1280px] items-center gap-3"><div className="flex-1"><p className="text-[12px] text-ink-3">Estimated total</p><p className="text-h2 font-semibold tabular">{fmtPrice(q.total)}</p></div><Button size="lg" rightIcon="arrow-right" onClick={proceed}>Checkout</Button></div></div>}
+      {step === 'cart' && <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 shadow-modal backdrop-blur lg:hidden"><div className="flex items-center gap-3"><div className="flex-1"><p className="text-[12px] text-ink-3">Estimated total</p><p className="text-h2 font-semibold tabular">{fmtPrice(q.total)}</p></div><Button size="lg" rightIcon="arrow-right" onClick={proceed}>Checkout</Button></div></div>}
 
       {/* Hosted payment page placeholder (provider-neutral) */}
       <Modal open={phase === 'provider'} onClose={() => outcome('cancelled')} title="External payment provider" description="Placeholder for the provider’s hosted payment page. VCS never renders card fields." icon="credit-card">

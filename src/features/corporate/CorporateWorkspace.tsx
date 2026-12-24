@@ -297,7 +297,7 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
               <CorpShell crumbs={crumbs} notifs={P === 'register' ? [] : NOTIFS}><div key={keyOf}>{page}</div></CorpShell>
             ) : focused ? (
               <div key={ckey} className={cx('flex min-h-0 flex-1 flex-col', cP === 'exam-done' && 'overflow-y-auto')}>
-                {cP === 'exam-done' && <header className="border-b border-line bg-surface"><div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3"><span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-dark text-white"><Icon name="badge-check" size={16} /></span><span className="text-[14px] font-semibold">VCS · Exam submission</span><button onClick={() => cgo({ page: 'my-exams' })} className={cx('ms-auto text-[13px] font-medium text-brand-dark hover:underline cursor-pointer', focusRing)}>My Exams</button></div></header>}
+                {cP === 'exam-done' && <header className="border-b border-line bg-surface"><div className="flex items-center gap-3 px-4 py-3 md:px-6 lg:px-8"><span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-dark text-white"><Icon name="badge-check" size={16} /></span><span className="text-[14px] font-semibold">VCS · Exam submission</span><button onClick={() => cgo({ page: 'my-exams' })} className={cx('ms-auto text-[13px] font-medium text-brand-dark hover:underline cursor-pointer', focusRing)}>My Exams</button></div></header>}
                 {cP === 'take' ? <ExamRoom id={croute.id} /> : <ExamDone id={croute.id} />}
               </div>
             ) : (

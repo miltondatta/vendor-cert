@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Breadcrumb, Button, ErrorState, IconButton, Menu, SearchField, Tooltip, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
-import { HelpMenu, NotificationsButton, type Notif } from '@/layouts/AppShell';
+import { HelpMenu, NotificationsButton, Sidebar, pageContainer, type NavGroup, type Notif } from '@/layouts/AppShell';
 import { CATS, CUSTOM_ROLES0, PERMS, SYSTEM_ROLES, TODAY, userById, fullName, type Activity, type GUser, type Invite, type Member, type MStatus, type OrgProfile, type Persona, type PERSONAS, type Role, type RoleEvent, type VStatus, type WsSettings, type InvStatus } from '@/data/domain/vendorIdentity';
 
 /* ---------------- routing ---------------- */
@@ -165,19 +165,20 @@ const WORKSPACE: { id: Page; label: string; icon: IconName }[] = [
 ];
 const SETTINGS: { id: Page; label: string; icon: IconName }[] = [{ id: 'ws-settings', label: 'Workspace Settings', icon: 'settings' }, { id: 'account', label: 'Account Settings', icon: 'user' }];
 
-export function OrgSwitcherV({ compact }: { compact?: boolean }) {
+export function OrgSwitcherV({ compact, onDark }: { compact?: boolean; /** On the dark sidebar. */ onDark?: boolean }) {
   const c = useV();
   const { org, myRole } = useOrg();
   const list = useMyOrgs();
   const pendingInv = c.invites.filter((i) => i.existingUserId === c.me.id && i.status === 'Pending');
   const multi = list.length + pendingInv.length > 1;
+  const frame = !compact && cx('border p-2', onDark ? 'border-white/15 bg-white/10' : 'border-line bg-surface');
   const card = (
     <span className="flex min-w-0 items-center gap-2.5">
       <OrgMark o={org} size={compact ? 30 : 36} />
-      <span className="min-w-0 text-start leading-tight"><span className="block truncate text-[14px] font-semibold text-ink">{org.name}</span><span className="block truncate text-[12px] text-ink-3">{myRole?.name ?? 'No active role'}</span></span>
+      <span className="min-w-0 text-start leading-tight"><span className={cx('block truncate text-[14px] font-semibold', onDark ? 'text-nav-text' : 'text-ink')}>{org.name}</span><span className={cx('block truncate text-[12px]', onDark ? 'text-nav-muted' : 'text-ink-3')}>{myRole?.name ?? 'No active role'}</span></span>
     </span>
   );
-  if (!multi) return <div className={cx('flex items-center gap-2 rounded-control', !compact && 'border border-line bg-surface p-2')} aria-label={`Active organization: ${org.name}`}>{card}</div>;
+  if (!multi) return <div className={cx('flex items-center gap-2 rounded-control', frame)} aria-label={`Active organization: ${org.name}`}>{card}</div>;
   return (
     <Menu width="w-80" align="start" block={!compact}
       header={<p className="px-2.5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-3">Your Academies</p>}
@@ -189,50 +190,34 @@ export function OrgSwitcherV({ compact }: { compact?: boolean }) {
         { label: 'All workspaces (candidate, corporate…)', icon: 'grid', onSelect: () => c.toast({ tone: 'info', title: 'Workspace selection', body: 'Opens your list of workspaces.' }) },
       ]}
       trigger={({ toggle, open }) => (
-        <button onClick={toggle} aria-expanded={open} aria-haspopup="menu" aria-label={`Switch organization. Active: ${org.name}`} className={cx('flex w-full items-center gap-2 rounded-control text-start cursor-pointer hover:bg-surface-2', !compact && 'border border-line bg-surface p-2', focusRing)}>
-          <span className="min-w-0 flex-1">{card}</span><Icon name="chevrons-up-down" size={15} className="shrink-0 text-ink-3" />
+        <button onClick={toggle} aria-expanded={open} aria-haspopup="menu" aria-label={`Switch organization. Active: ${org.name}`} className={cx('flex w-full items-center gap-2 rounded-control text-start cursor-pointer', onDark ? 'hover:bg-nav-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent' : cx('hover:bg-surface-2', focusRing), frame)}>
+          <span className="min-w-0 flex-1">{card}</span><Icon name="chevrons-up-down" size={15} className={cx('shrink-0', onDark ? 'text-nav-muted' : 'text-ink-3')} />
         </button>)} />
   );
 }
 
+/** The shared portal sidebar with the Academy's groups. Module links are prefixed so they can't clash with workspace pages. */
+const MODULE = 'module:';
 function AcademySidebar({ active, onNav, className, ext }: { active: string; onNav: (p: Page) => void; className?: string; ext?: NavExt }) {
   const { route, go } = useV();
   const extOn = ext?.activeKey(route) ?? null;
   const { org, can, invites, members } = useOrg();
   const pendingCount = invites.filter((i) => i.status === 'Pending').length + members.filter((m) => m.status === 'Pending').length;
-  const item = (it: { id: Page; label: string; icon: IconName }, badge?: number) => {
-    const on = !extOn && active === it.id;
-    return (
-      <li key={it.id}><button onClick={() => onNav(it.id)} aria-current={on ? 'page' : undefined} className={cx('relative flex h-11 w-full items-center gap-3 rounded-control px-3 text-[14px] font-medium cursor-pointer lg:h-9', focusRing, on ? 'bg-brand-50 text-brand-dark' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
-        {on && <span className="absolute -start-3 top-1.5 bottom-1.5 w-1 rounded-e bg-brand" aria-hidden="true" />}<Icon name={it.icon} size={18} className="shrink-0" /><span className="flex-1 truncate text-start">{it.label}</span>
-        {badge ? <span className="rounded-full bg-brand-dark px-1.5 text-[11px] font-semibold leading-[18px] text-white tabular">{badge}</span> : null}
-      </button></li>
-    );
+  const modules = ext?.groups ?? [];
+  const groups: NavGroup[] = [
+    { id: 'workspace', label: 'Workspace', items: WORKSPACE.map((w) => ({ ...w, badge: (w.id === 'team' && can('team.view') && pendingCount) || undefined })) },
+    ...modules.map((g) => ({ id: g.title, label: g.title, items: g.items.filter((i) => !i.hidden).map((i) => ({ id: MODULE + i.key, label: i.label, icon: i.icon, badge: i.badge || undefined })) })),
+    ...(ext?.future ?? [{ title: 'Other modules', items: FUTURE }]).map((g) => ({ id: `future-${g.title}`, label: g.title, items: g.items.map((f) => ({ id: `future-${f.id}`, label: f.label, icon: f.icon, disabled: true, hint: 'Soon' })) })),
+    { id: 'settings', label: 'Settings', items: SETTINGS },
+  ];
+  const navigate = (id: string) => {
+    if (!id.startsWith(MODULE)) { onNav(id as Page); return; }
+    const target = modules.flatMap((g) => g.items).find((i) => MODULE + i.key === id);
+    if (target) go(target.route);
   };
   return (
-    <aside aria-label="Academy Portal navigation" className={cx('flex h-full w-64 flex-col border-e border-line bg-surface', className)}>
-      <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-line px-4">
-        <span className="flex h-8 w-8 items-center justify-center rounded-control bg-brand-dark text-white"><Icon name="award" size={18} /></span>
-        <span className="leading-tight"><span className="block text-[15px] font-bold tracking-tight">VCS</span><span className="block text-[11px] font-semibold uppercase tracking-wider text-brand-dark">Academy Portal</span></span>
-      </div>
-      <div className="border-b border-line p-3"><OrgSwitcherV /><p className="mt-2 flex items-center gap-1.5 px-1 text-[12px] text-ink-3"><Icon name={V_ICON[org.vstatus]} size={13} />{org.vstatus === 'Approved' ? 'Verified Academy' : org.vstatus}</p></div>
-      <nav className="flex-1 overflow-y-auto px-3 py-3">
-        <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">Workspace</p>
-        <ul className="flex flex-col gap-0.5">{WORKSPACE.map((w) => item(w, w.id === 'team' && can('team.view') ? pendingCount : undefined))}</ul>
-        {ext?.groups.map((g) => (<div key={g.title}>
-          <p className="mb-1 mt-5 px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">{g.title}</p>
-          <ul className="flex flex-col gap-0.5">{g.items.filter((i) => !i.hidden).map((i) => { const on = extOn === i.key; return (
-            <li key={i.key}><button onClick={() => go(i.route)} aria-current={on ? 'page' : undefined} className={cx('relative flex h-11 w-full items-center gap-3 rounded-control px-3 text-[14px] font-medium cursor-pointer lg:h-9', focusRing, on ? 'bg-brand-50 text-brand-dark' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
-              {on && <span className="absolute -start-3 top-1.5 bottom-1.5 w-1 rounded-e bg-brand" aria-hidden="true" />}<Icon name={i.icon} size={18} className="shrink-0" /><span className="flex-1 truncate text-start">{i.label}</span>
-              {i.badge ? <span className="rounded-full bg-brand-dark px-1.5 text-[11px] font-semibold leading-[18px] text-white tabular">{i.badge}</span> : null}</button></li>); })}</ul></div>))}
-        {(ext?.future ?? [{ title: 'Other modules', items: FUTURE }]).map((g) => (<div key={g.title}>
-          <p className="mb-1 mt-5 px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">{g.title}</p>
-          <ul className="flex flex-col gap-0.5">{g.items.map((f) => (
-            <li key={f.id}><span aria-disabled="true" title={`${f.label} — ${f.milestone}`} className="flex h-11 items-center gap-3 rounded-control px-3 text-[14px] font-medium text-ink-3/70 cursor-not-allowed lg:h-9"><Icon name={f.icon} size={18} /><span className="flex-1 truncate">{f.label}</span><span className="rounded-full border border-line px-1.5 text-[11px] leading-[16px]">Soon</span></span></li>))}</ul></div>))}
-        <p className="mb-1 mt-5 px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-3">Settings</p>
-        <ul className="flex flex-col gap-0.5">{SETTINGS.map((s) => item(s))}</ul>
-      </nav>
-    </aside>
+    <Sidebar portal="academy" active={extOn ? MODULE + extOn : active} onNavigate={navigate} collapsed={false} showToggle={false} groups={groups} className={className}
+      header={<div className="border-b border-white/10 px-3 pb-3 pt-2"><OrgSwitcherV onDark /><p className="mt-2 flex items-center gap-1.5 px-1 text-[12px] text-nav-muted"><Icon name={V_ICON[org.vstatus]} size={13} />{org.vstatus === 'Approved' ? 'Verified Academy' : org.vstatus}</p></div>} />
   );
 }
 export const sectionOf = (r: VRoute): string => (r.page === 'notify' ? 'account' : r.page === 'activity' ? 'ws-settings' : r.page);
@@ -256,7 +241,7 @@ export function AcademyShell({ crumbs, children, notifs, blocked, ext }: { crumb
           <div className="absolute inset-0 bg-ink/50" onClick={() => setDrawer(false)} aria-hidden="true" />
           <div role="dialog" aria-modal="true" aria-label="Navigation" className="relative h-full w-72 max-w-[85vw] shadow-pop">
             <AcademySidebar active={sectionOf(c.route)} onNav={nav} className="w-full" ext={ext} />
-            <IconButton icon="x" label="Close navigation" onClick={() => setDrawer(false)} className="absolute top-3.5 end-3" tooltip={false} />
+            <IconButton icon="x" label="Close navigation" variant="nav" onClick={() => setDrawer(false)} className="absolute top-3.5 end-3" tooltip={false} />
           </div>
         </div>
       )}
@@ -285,7 +270,7 @@ export function AcademyShell({ crumbs, children, notifs, blocked, ext }: { crumb
           </div>
         </header>
         {org.vstatus !== 'Approved' && !blocked && <VerificationBanner />}
-        <main className="min-w-0 flex-1"><div className="mx-auto w-full max-w-[1320px] px-4 py-5 md:px-6 lg:px-8 lg:py-6">{blocked ?? children}</div></main>
+        <main className="min-w-0 flex-1"><div className={pageContainer}>{blocked ?? children}</div></main>
       </div>
     </div>
   );
@@ -294,8 +279,8 @@ function VerificationBanner() {
   const { org, go } = useOrg();
   const msg: Record<VStatus, string> = { 'Pending Verification': 'VCS is reviewing your organization. You can set up your profile and team now; publishing opens after approval.', 'More Information Required': 'VCS needs more information before it can approve your organization.', Suspended: 'This organization is suspended by VCS. Team members can sign in, but changes and publishing are paused.', Approved: '' };
   return (
-    <div className={cx('border-b px-4 py-2.5 text-[13px] md:px-8', org.vstatus === 'Suspended' ? 'border-error/20 bg-error-50 text-error-700' : org.vstatus === 'More Information Required' ? 'border-info/20 bg-info-50 text-info-700' : 'border-warning/20 bg-warning-50 text-warning-700')} role="status">
-      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-2"><Icon name={V_ICON[org.vstatus]} size={15} /><b className="font-semibold">{org.vstatus}.</b><span>{msg[org.vstatus]}</span>
+    <div className={cx('border-b px-4 py-2.5 text-[13px] md:px-6 lg:px-8', org.vstatus === 'Suspended' ? 'border-error/20 bg-error-50 text-error-700' : org.vstatus === 'More Information Required' ? 'border-info/20 bg-info-50 text-info-700' : 'border-warning/20 bg-warning-50 text-warning-700')} role="status">
+      <div className="flex flex-wrap items-center gap-2"><Icon name={V_ICON[org.vstatus]} size={15} /><b className="font-semibold">{org.vstatus}.</b><span>{msg[org.vstatus]}</span>
         <button onClick={() => go({ page: 'org', view: 'verification' })} className={cx('ms-auto font-semibold underline underline-offset-2 cursor-pointer', focusRing)}>View verification status</button></div>
     </div>
   );

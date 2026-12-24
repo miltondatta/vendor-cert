@@ -328,7 +328,7 @@ export function CreateOrgPage({ step: s0 = 0 }: { step?: number }) {
   return (
     <>
       <AdminHeader back={{ label: 'All organizations', onClick: () => go({ name: 'orgs' }) }} title="Create organization" description="Registers an Academy or corporate organization. People are linked to it as members — no user account is duplicated." />
-      <div className="mx-auto max-w-3xl">
+      <div>
         <div className="hidden sm:block"><Stepper steps={[{ label: 'Type' }, { label: 'Information' }, { label: 'Primary contact' }, { label: 'Review' }]} current={step} onStep={(i) => i <= max && to(i)} /></div>
         <p className="text-[13px] font-medium text-ink-2 sm:hidden">Step {step + 1} of 4</p>
         <section className="mt-5 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">

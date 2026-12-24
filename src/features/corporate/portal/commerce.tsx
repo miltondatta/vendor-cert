@@ -124,7 +124,7 @@ export function Cart() {
     c.setOrders((o) => [...os, ...o]); c.setCart(() => []); os.forEach((o) => c.log({ text: `purchased ${o.qty} × ${short(o.productId)} (${o.id}${o.status === 'Pending' ? ', payment pending' : ''})`, icon: 'cart', tone: o.status === 'Paid' ? 'brand' : 'warning', kind: 'purchase' }, { action: 'Placed order', target: o.id }));
     setBusy(false); setDone(os); }, 900); };
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <PageHead back={{ label: 'Exam marketplace', onClick: () => c.go({ page: 'market' }) }} title="Cart & checkout" description="Simulated checkout — no payment is processed." />
       {!lines.length ? <EmptyState icon="cart" title="Your cart is empty" action={<Button onClick={() => c.go({ page: 'market' })}>Browse exams</Button>} /> :
         <div className="grid gap-4 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -221,7 +221,7 @@ export function EntitlementDetails({ id }: { id?: string }) {
   if (!u) return <EmptyState icon="layers" title="Entitlement not found" action={<Button onClick={() => c.go({ page: 'entitlements' })}>Inventory</Button>} />;
   const a = c.assignments.find((x) => x.id === u.assignmentId); const m = a && c.members.find((x) => x.id === a.memberId); const o = c.orders.find((x) => x.id === u.orderId)!;
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead back={{ label: 'Entitlement inventory', onClick: () => c.go({ page: 'entitlements' }) }} title={u.id} meta={<UnitBadge s={u.status} />} description={productOf(u.productId).title} />
       <Panel><DList rows={[['Entitlement reference', u.id], ['Related purchase', <button key="o" className="text-brand-dark hover:underline cursor-pointer" onClick={() => c.go({ page: 'purchase', id: o.id })}>{o.id} · {fmtD(o.at)}</button>], ['Product', productOf(u.productId).title], ['Included published exam version', `${u.version.id} v${u.version.v}`], ['Assigned employee', m ? nameOf(m) : 'Not assigned'], ['Assignment', a ? <button key="a" className="text-brand-dark hover:underline cursor-pointer" onClick={() => c.go({ page: 'assignment', id: a.id })}>{a.id}</button> : '—'], ['Assignment date', a ? fmtD(a.assigned) : '—'], ['Expiration date', a ? `Access until ${fmtD(a.accessEnd)}` : `Assign by ${fmtD(u.expires)}`], ['Usage status', a ? <AssignBadge key="s" s={a.status} /> : u.status], ['Candidate entitlement', a?.entId ? `${a.entId} (in the employee’s Candidate Portal)` : '—']]} />
         <p className="mt-4 text-[12px] text-ink-3">{u.status === 'Awaiting payment' ? 'This unit becomes assignable when the invoice is paid.' : u.status === 'Expired' ? 'Expired units can’t be assigned again.' : u.status === 'Used' || u.status === 'In use' ? 'The attempt is linked to the employee and this unit; it can’t be transferred to someone else.' : 'An assigned unit that hasn’t been started can be revoked, which returns it to the pool.'}</p></Panel>
@@ -261,7 +261,7 @@ export function InvoicePreview({ id }: { id?: string }) {
   if (!o) return <EmptyState icon="file" title="Invoice not found" action={<Button onClick={() => c.go({ page: 'finance', tab: 'invoices' })}>Invoices</Button>} />;
   const p = productOf(o.productId);
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead back={{ label: 'Invoices', onClick: () => c.go({ page: 'finance', tab: 'invoices' }) }} title={`Invoice ${o.invoice}`} meta={<Badge tone={o.status === 'Paid' ? 'success' : 'warning'} dot>{o.status === 'Paid' ? 'Paid' : 'Due'}</Badge>} actions={<Button leftIcon="download" onClick={() => c.toast({ tone: 'info', title: 'PDF download simulated', body: 'Prototype — no file was created.' })}>Download PDF</Button>} />
       <article className="rounded-card border border-line bg-surface p-6 shadow-card md:p-8">
         <div className="flex flex-wrap justify-between gap-4"><div><p className="text-[18px] font-bold text-brand-dark">VCS</p><p className="text-[12px] text-ink-3">Vendor Certification Simulator · marketplace operator (sample)</p></div><div className="text-end text-[13px]"><p className="font-semibold">{o.invoice}</p><p>Issued {fmtD(o.at)}</p>{o.due && <p>Due {fmtD(o.due)}</p>}</div></div>

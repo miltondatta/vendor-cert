@@ -80,6 +80,12 @@ const NOTIFS = [
   { id: 4, icon: 'message' as IconName, tone: 'text-ink-3', title: 'Reviewer left 3 comments on item Q-1182', time: '2 days ago', unread: false },
 ];
 
+/* ---------- Page width ---------- */
+/** Side padding shared by every page container. Pages use the full width next to the sidebar; don't add a max-width per page. */
+export const pageGutter = 'w-full px-4 md:px-6 lg:px-8';
+/** Content area of every workspace shell. */
+export const pageContainer = `${pageGutter} py-5 lg:py-6`;
+
 /* ---------- Brand mark ---------- */
 export function BrandMark({ collapsed, name = 'VCS', sub = 'Certification Simulator', onDark = true }: { collapsed?: boolean; name?: string; sub?: string; onDark?: boolean }) {
   return (
@@ -98,7 +104,7 @@ export function BrandMark({ collapsed, name = 'VCS', sub = 'Certification Simula
 }
 
 /* ---------- Sidebar ---------- */
-export function Sidebar({ portal, active, onNavigate, collapsed, onToggle, lang = 'en', className, showToggle = true, groups, footer }: { portal: PortalKey; active: string; onNavigate: (id: string) => void; collapsed: boolean; onToggle?: () => void; lang?: Lang; className?: string; showToggle?: boolean; /** Optional override of the portal's nav groups. */ groups?: NavGroup[]; /** Optional area above the collapse toggle (e.g. profile + sign out). */ footer?: ReactNode }) {
+export function Sidebar({ portal, active, onNavigate, collapsed, onToggle, lang = 'en', className, showToggle = true, groups, header, footer }: { portal: PortalKey; active: string; onNavigate: (id: string) => void; collapsed: boolean; onToggle?: () => void; lang?: Lang; className?: string; showToggle?: boolean; /** Optional override of the portal's nav groups. */ groups?: NavGroup[]; /** Optional area above the navigation (e.g. organization switcher). */ header?: ReactNode; /** Optional area above the collapse toggle (e.g. profile + sign out). */ footer?: ReactNode }) {
   const cfg = { ...PORTALS[portal], groups: groups ?? PORTALS[portal].groups };
   return (
     <aside aria-label={`${cfg.name} navigation`} className={cx('flex h-full flex-col bg-nav text-nav-text transition-[width] duration-200', collapsed ? 'w-[72px]' : 'w-64', className)}>
@@ -106,6 +112,7 @@ export function Sidebar({ portal, active, onNavigate, collapsed, onToggle, lang 
         <BrandMark collapsed={collapsed} />
       </div>
       {!collapsed && <p className="px-4 pt-4 text-[11px] font-semibold uppercase tracking-wider text-nav-muted">{cfg.name}</p>}
+      {header}
       <nav className={cx('flex-1 overflow-y-auto py-3', collapsed ? 'px-3' : 'px-3')}>
         {cfg.groups.map((g, gi) => (
           <div key={g.id} className={cx(gi > 0 && 'mt-4')}>
@@ -339,7 +346,7 @@ export function AppShell({ s, children, crumbs }: { s: ReturnType<typeof useShel
         <TopBar lang={s.lang} onLang={s.setLang} org={s.org} onOrg={s.setOrg} portal={s.portal} onPortal={s.setPortal}
           leading={<IconButton icon="menu" label="Open navigation" onClick={() => setMobileOpen(true)} className="lg:hidden" tooltip={false} />} />
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1280px] px-4 py-5 md:px-6 lg:px-8 lg:py-6">
+          <div className={pageContainer}>
             <div className="mb-4"><Breadcrumb items={items} /></div>
             {children}
           </div>

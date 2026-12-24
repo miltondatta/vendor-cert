@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, IconButton, Menu, Skeleton, Tooltip, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
-import { HelpMenu, NotificationsButton, Sidebar, type NavGroup, type Notif } from '@/layouts/AppShell';
+import { HelpMenu, NotificationsButton, Sidebar, pageContainer, type NavGroup, type Notif } from '@/layouts/AppShell';
 import { CROLES, fmtD, nameOf, roleOf, type Act, type Assignment, type Audit, type COrder, type Campaign, type Dept, type Member, type OrgInfo, type Perm, type RoleId, type Unit, type UStatus, type AStatus, type CStatus, type MStatus } from '@/data/domain/corporate';
 
 export type KRoute = { page: string; id?: string; tab?: string; step?: number; dialog?: string; filter?: Record<string, string> };
@@ -176,7 +176,7 @@ export function CorpShell({ crumbs, notifs, children }: { crumbs: { label: strin
             </div>
           </div>
         </header>
-        <main className="min-w-0 flex-1"><div className="mx-auto w-full max-w-[1320px] px-4 py-5 md:px-6 lg:px-8 lg:py-6">{children}</div></main>
+        <main className="min-w-0 flex-1"><div className={pageContainer}>{children}</div></main>
       </div>
     </div>
   );

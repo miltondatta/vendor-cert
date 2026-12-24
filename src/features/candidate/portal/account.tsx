@@ -197,7 +197,7 @@ export function WorkspaceSwitch({ id }: { id?: string }) {
   const ws = academyWorkspacesOf(cand.user.id).find((w) => w.orgId === id);
   if (!ws) return <><PageHead title="Workspace not available" back={{ label: 'Dashboard', onClick: () => go({ page: 'dashboard' }) }} /><EmptyState icon="lock" title="You don’t have access to this workspace" body="Academy workspaces appear only for organizations you’re an active member of." action={<Button onClick={() => go({ page: 'dashboard' })}>Back to dashboard</Button>} /></>;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <PageHead back={{ label: 'Candidate workspace', onClick: () => go({ page: 'dashboard' }) }} title="Switch to Academy workspace" />
       <Panel>
         <div className="flex items-center gap-4"><Avatar name={`${profile.first} ${profile.last}`} size={48} /><div><p className="text-[15px] font-semibold">{profile.first} {profile.last}</p><p className="text-[13px] text-ink-3">{profile.email} · {cand.user.id}</p></div></div>
@@ -219,7 +219,7 @@ export function BecomeAcademy() {
   const [ok, setOk] = useState(false);
   const has = academyWorkspacesOf(cand.user.id).length > 0;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <PageHead back={{ label: 'Dashboard', onClick: () => go({ page: 'dashboard' }) }} title="Register your Academy" description="Publish your own mock exams on the VCS marketplace using the account you already have." />
       {has ? <Alert tone="info" title="You already belong to an Academy">Use the account menu to switch to your Academy workspace.</Alert> : <Panel>
         <ol className="space-y-3 text-[14px]">{[['Organization details', 'Name, country, website and what you’ll publish.'], ['Verification', 'VCS reviews your organization before you can publish.'], ['Set up your workspace', 'Invite your team and create your first exam.']].map(([t, b], i) => <li key={t} className="flex gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[13px] font-semibold text-brand-dark">{i + 1}</span><span><b>{t}</b><br /><span className="text-ink-2">{b}</span></span></li>)}</ol>

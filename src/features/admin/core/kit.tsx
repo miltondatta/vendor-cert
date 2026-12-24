@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, Field, IconButton, Menu, Modal, SearchField, Skeleton, Textarea, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
-import { HelpMenu, NotificationsButton, Sidebar, type NavGroup, type Notif } from '@/layouts/AppShell';
+import { HelpMenu, NotificationsButton, Sidebar, pageContainer, type NavGroup, type Notif } from '@/layouts/AppShell';
 import { ADMIN, type AccountStatus, type Activity, type AdminUser, type MemberStatus, type Note, type Org, type OrgStatus } from '@/data/domain/admin';
 
 /* ---------------- routing & context ---------------- */
@@ -303,7 +303,7 @@ export function AdminShell({ title, crumbs, children, nav: navGroups = NAV, noti
           </div>
         </header>
         <main className="min-w-0 flex-1">
-          <div className="mx-auto w-full max-w-[1320px] px-4 py-5 md:px-6 lg:px-8 lg:py-6">{denied ? <Unauthorized /> : children}</div>
+          <div className={pageContainer}>{denied ? <Unauthorized /> : children}</div>
         </main>
       </div>
     </div>

@@ -239,8 +239,8 @@ export function QuestionEditor({ mode, id }: { mode: 'create' | 'edit'; id?: str
   const nErr = Object.keys(e).length;
   return (
     <QGate need={need} what={mode === 'create' ? 'create questions' : 'edit questions'}>
-      <div className="mx-auto max-w-5xl">
-        <div className="sticky top-0 z-20 -mx-4 mb-5 border-b border-line bg-app/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
+      <div>
+        <div className="sticky top-0 z-20 -mx-4 mb-5 border-b border-line bg-app/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <button onClick={() => go(ex ? { page: 'qm', view: 'question', id: ex.id } : { page: 'qm', view: 'new', filter: route.filter?.bank ? { bank: route.filter.bank } : undefined })} className={cx('inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink cursor-pointer', focusRing)}><Icon name="arrow-left" size={13} />{ex ? ex.id : 'Change type'}</button>
@@ -316,7 +316,7 @@ export function PreviewPage({ id }: { id?: string }) {
   const q = x ?? samples.find((s) => s.type === t)!;
   const v = (x && x.versions.find((y) => y.v === vi)) || cur(q);
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <PageHead title="Question preview" description="Candidate-facing view of a question. Preview only — this is not the examination interface." back={x ? { label: x.id, onClick: () => go({ page: 'qm', view: 'question', id: x.id }) } : { label: 'All questions', onClick: () => go({ page: 'qm', view: 'questions' }) }} />
       <div className="mb-4 flex flex-col gap-3 rounded-card border border-line bg-surface p-3 shadow-card md:flex-row md:items-center md:justify-between">
         {x ? <div className="flex flex-wrap items-center gap-2 text-[13px]"><span className="font-mono">{x.id}</span><TypeTag t={x.type} /><label className="flex items-center gap-1.5">Version<select aria-label="Version" value={v.v} onChange={(e) => setVi(Number(e.target.value))} className={cx('h-8 rounded-control border border-line bg-surface px-2 text-[13px] cursor-pointer', focusRing)}>{x.versions.map((y) => <option key={y.v} value={y.v}>v{y.v} · {y.status}</option>)}</select></label></div>

@@ -83,7 +83,7 @@ export function EmployeeForm({ id }: { id?: string }) {
   const set = (k: keyof typeof v) => (x: string) => setV({ ...v, [k]: x });
   const depts = c.depts.filter((d) => d.status === 'Active' && (!scope || scope.includes(d.id)));
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHead back={{ label: editing ? nameOf(editing) : 'Employees', onClick: () => c.go(editing ? { page: 'employee', id } : { page: 'employees' }) }} title={editing ? 'Edit employee' : 'Add employee'} description={editing ? 'Changes apply to this person’s Harbor membership only — not to their VCS account or personal profile.' : 'We match the email to an existing VCS account. If there isn’t one, the person creates an account through the standard VCS sign-up when they accept.'} />
       <Panel>
         <div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2">
@@ -130,7 +130,7 @@ export function BulkImport() {
   }, 700); };
   const STEPS_ = ['Template & upload', 'Map columns', 'Validate', 'Preview', 'Confirm', 'Summary'];
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <PageHead back={{ label: 'Employees', onClick: () => c.go({ page: 'employees' }) }} title="Bulk employee import" description="Invite many employees from a CSV file. Emails are matched to existing VCS accounts, so nobody gets a second account. The prototype uses a sample file; no file is read." />
       <Steps steps={STEPS_} at={step} />
       <Panel>
@@ -253,7 +253,7 @@ export function DeptForm({ id }: { id?: string }) {
     else c.setDepts((ds) => [...ds, { id: `D-${v.code}`, code: v.code, name: v.name.trim(), desc: v.desc, managerId: v.managerId || null, status: 'Active', created: TODAY }]);
     c.log({ text: `${d ? 'updated' : 'created'} the ${v.name} department`, icon: 'building', tone: 'neutral', kind: 'other' }, { action: d ? 'Edited department' : 'Created department', target: `${v.name} (${v.code})` }); c.toast({ tone: 'success', title: d ? 'Department updated' : 'Department created' }); c.go({ page: 'department', id: d ? id : `D-${v.code}` }); };
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <PageHead back={{ label: 'Departments', onClick: () => c.go({ page: 'departments' }) }} title={d ? `Edit ${d.name}` : 'Create department'} />
       <Panel><div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2">
         <Field2 label="Department name" htmlFor="d-n" required error={err.name}><TextInput id="d-n" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} invalid={!!err.name} placeholder="e.g. Customer Service" /></Field2>
