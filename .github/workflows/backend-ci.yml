@@ -26,6 +26,14 @@ env:
   DATABASE_URL: postgresql://postgres:postgres@localhost:5432/vendor_cert_ci?schema=public
   REDIS_HOST: localhost
   REDIS_PORT: 6379
+  # Not a reachable Keycloak — the auth e2e suite overrides JWKS_RESOLVER
+  # with a locally generated key pair (test/support/test-jwt.ts) and only
+  # needs these to compute the same issuer/audience strings
+  # TokenVerifierService itself derives from them, never to reach the URL.
+  KEYCLOAK_URL: http://ci-placeholder-keycloak:8080
+  KEYCLOAK_REALM: vendor-cert-ci
+  KEYCLOAK_CLIENT_ID: vendor-cert-api-ci
+  KEYCLOAK_CLIENT_SECRET: ci-placeholder-secret
 
 jobs:
   build-and-test:
@@ -81,6 +89,22 @@ jobs:
 
       - name: Prisma migrate deploy (against the ephemeral CI database)
         run: npm run prisma:migrate:deploy
+
+      - name: Bootstrap app_user / app_admin roles (Milestone 03 RLS)
+        run: |
+          OUTPUT=$(npm run db:bootstrap-roles --silent)
+          APP_DATABASE_URL=$(echo "$OUTPUT" | grep '^APP_DATABASE_URL=' | cut -d= -f2-)
+          APP_ADMIN_DATABASE_URL=$(echo "$OUTPUT" | grep '^APP_ADMIN_DATABASE_URL=' | cut -d= -f2-)
+          if [ -z "$APP_DATABASE_URL" ] || [ -z "$APP_ADMIN_DATABASE_URL" ]; then
+            echo "Failed to parse bootstrap output:"
+            echo "$OUTPUT"
+            exit 1
+          fi
+          echo "APP_DATABASE_URL=$APP_DATABASE_URL" >> "$GITHUB_ENV"
+          echo "APP_ADMIN_DATABASE_URL=$APP_ADMIN_DATABASE_URL" >> "$GITHUB_ENV"
+
+      - name: Seed roles/permissions catalogue (Milestone 03)
+        run: npm run db:seed
 
       - name: Unit + integration tests
         run: npm run test

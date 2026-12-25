@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AuthModule } from './auth/auth.module';
 import configuration from './common/config/configuration';
 import { validateEnvironment } from './common/config/env.validation';
 import { HealthModule } from './common/health/health.module';
 import { LoggerModule } from './common/logger/logger.module';
+import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { AcademiesModule } from './modules/academies/academies.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { CandidatesModule } from './modules/candidates/candidates.module';
@@ -13,6 +15,7 @@ import { ExaminationsModule } from './modules/examinations/examinations.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { PlatformAdministrationModule } from './modules/platform-administration/platform-administration.module';
 import { PlatformGovernanceModule } from './modules/platform-governance/platform-governance.module';
 import { QuestionsModule } from './modules/questions/questions.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
@@ -31,10 +34,17 @@ import { QueueModule } from './queue/queue.module';
     PrismaModule,
     QueueModule,
     HealthModule,
-    // Domain module placeholders (Milestone 02) — structure only, no routes
-    // or providers yet. Each is implemented in its owning milestone per
-    // docs/backend/BACKEND_MILESTONE_PLAN.md.
+    RateLimitModule,
+    AuditModule,
+    AuthModule,
+    // Milestone 03: real identity/RBAC module. Milestone 04: real Platform
+    // Administration module (not the originally-planned "Platform
+    // Governance" scope — see MILESTONE_04_REPORT.md for the renumbering).
+    // The rest below remain Milestone 02 structural placeholders —
+    // structure only, no routes or providers yet. Each is implemented in
+    // its owning milestone per docs/backend/BACKEND_MILESTONE_PLAN.md.
     IdentityModule,
+    PlatformAdministrationModule,
     PlatformGovernanceModule,
     AcademiesModule,
     QuestionsModule,
@@ -45,7 +55,6 @@ import { QueueModule } from './queue/queue.module';
     SubscriptionsModule,
     CorporateModule,
     NotificationsModule,
-    AuditModule,
   ],
 })
 export class AppModule {}

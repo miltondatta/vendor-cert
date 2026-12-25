@@ -35,7 +35,10 @@ async function bootstrap(): Promise<void> {
 
   app.enableShutdownHooks();
 
-  logger.log('Worker process started — listening on queue: demo', 'WorkerBootstrap');
+  logger.log(
+    'Worker process started — listening on queues: demo, bulk-user-import',
+    'WorkerBootstrap',
+  );
 }
 
 bootstrap().catch((error) => {

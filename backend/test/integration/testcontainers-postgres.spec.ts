@@ -52,12 +52,16 @@ describe.skipIf(!dockerAvailable())(
     });
 
     it('applies the baseline schema and accepts a row', async () => {
-      const row = await prisma.backendFoundationCheck.create({
-        data: { note: 'testcontainers-check' },
+      // `prisma db push` applies schema.prisma directly (no migration.sql),
+      // so this only proves the table shape, not the hand-written RLS/role
+      // additions — those are proven for real against the shared dev
+      // database in test/integration/tenant-isolation.spec.ts.
+      const row = await prisma.academy.create({
+        data: { name: 'testcontainers-check' },
       });
       expect(row.id).toBeTruthy();
 
-      const count = await prisma.backendFoundationCheck.count();
+      const count = await prisma.academy.count();
       expect(count).toBe(1);
     });
   },

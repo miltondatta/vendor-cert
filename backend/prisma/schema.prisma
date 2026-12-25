@@ -1,14 +1,23 @@
-// Milestone 02 — Backend Foundation.
+// Milestone 03 — Authentication, Authorization, RBAC and Tenant Isolation.
 //
-// This schema is intentionally minimal: a connectivity/tooling baseline only.
-// Domain tables (users, roles, academies, questions, examinations, candidates,
-// orders, payments, subscriptions, entitlements, etc.) are explicitly out of
-// scope for this milestone — see docs/backend/DATABASE_DESIGN.md for the full
-// design that later milestones (starting at M03) will implement here.
+// Implements docs/backend/DATABASE_DESIGN.md §1 (Identity and Access
+// Management) and §11 (Multi-Tenant Context Enforcement), scoped to
+// identity/RBAC/tenant-isolation only — no business-domain tables.
 //
-// `_backend_foundation_check` exists only to prove the Prisma migration and
-// client-generation toolchain works end-to-end; it carries no business data
-// and is dropped in the first migration of Milestone 03.
+// `Academy` and `CorporateAccount` here are deliberately minimal: they exist
+// only as the tenant-root tables identity/RBAC needs to reference (an
+// academy_id/corporate_id must point at something real to test RLS and
+// cross-tenant integrity against). Their full business columns
+// (DATABASE_DESIGN.md §3, §10) are added by later ALTER-TABLE migrations in
+// M05 (Academy) and M14 (Corporate) — this is additive, not a redesign.
+//
+// RLS policies, the `app_user`/`app_admin` Postgres roles, CHECK constraints
+// and the audit-log append-only grant are not expressible in Prisma's schema
+// language and are hand-written into this milestone's migration.sql — see
+// prisma/migrations/*_identity_rbac_tenant_isolation/migration.sql.
+//
+// `_backend_foundation_check` (M02's throwaway table) is dropped here, as
+// documented when it was created.
 
 generator client {
   provider = "prisma-client-js"
@@ -19,11 +28,629 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// Throwaway baseline table — proves migrate/generate works. Dropped in M03.
-model BackendFoundationCheck {
-  id        String   @id @default(uuid()) @db.Uuid
-  note      String
-  createdAt DateTime @default(now()) @map("created_at")
+enum UserStatus {
+  active
+  pending
+  suspended
+  inactive
 
-  @@map("_backend_foundation_check")
+  @@map("user_status")
+}
+
+enum RoleScope {
+  platform
+  academy
+  corporate
+  candidate
+
+  @@map("role_scope")
+}
+
+enum RoleType {
+  system
+  custom
+
+  @@map("role_type")
+}
+
+enum UserRoleStatus {
+  active
+  invited
+  pending_approval
+  suspended
+
+  @@map("user_role_status")
+}
+
+/// Milestone 04 §9. DATABASE_DESIGN.md §3 defines `academies.status` as
+/// `active`/`pending`/`suspended`/`rejected`; `terminated` is a necessary,
+/// documented extension — the design doc predates this milestone's explicit
+/// termination requirement (brief §9) and has no value for it.
+enum AcademyStatus {
+  pending
+  active
+  suspended
+  rejected
+  terminated
+
+  @@map("academy_status")
+}
+
+/// DATABASE_DESIGN.md §3, `academy_applications.status` column, verbatim.
+enum AcademyApplicationStatus {
+  pending_review
+  under_review
+  more_info_required
+  approved
+  rejected
+
+  @@map("academy_application_status")
+}
+
+/// DATABASE_DESIGN.md §3, `academy_application_documents.status` column,
+/// verbatim. `storageKey` is a reference only (brief §8: "do not implement
+/// document storage infrastructure ... use references to the existing or
+/// planned document-storage interface") — no upload/download code exists.
+enum AcademyDocumentStatus {
+  verified
+  pending_check
+  missing
+  needs_replacement
+
+  @@map("academy_document_status")
+}
+
+enum BulkImportJobStatus {
+  pending
+  validating
+  awaiting_confirmation
+  processing
+  completed
+  completed_with_errors
+  failed
+  cancelled
+
+  @@map("bulk_import_job_status")
+}
+
+enum BulkImportRowStatus {
+  pending
+  valid
+  invalid
+  created
+  linked_existing
+  failed
+  skipped
+
+  @@map("bulk_import_row_status")
+}
+
+/// Milestone 05 §8. Independent of the global `User.status` (brief:
+/// "Membership status is separate from global user status") — `removed` is
+/// terminal (re-adding creates a fresh `active` state on the same row
+/// rather than a new row, since `@@unique([userId, academyId])` forbids a
+/// second one); `inactive` is a recoverable deactivation.
+enum MembershipStatus {
+  active
+  inactive
+  removed
+
+  @@map("membership_status")
+}
+
+/// Milestone 05 §8. `not_applicable` is used when an existing global user
+/// is added directly (no invitation was ever sent); the other four track
+/// the invite-a-new-identity path. `accepted` is set by
+/// `UsersService.syncFromVerifiedIdentity` the same way a `pending` user's
+/// own status flips to `active` on first real sign-in (Milestone 04 §1.7)
+/// — one real event, two related but independent pieces of state.
+enum InvitationStatus {
+  not_applicable
+  invited
+  accepted
+  expired
+  revoked
+
+  @@map("invitation_status")
+}
+
+/// One global identity per person (DATABASE_DESIGN.md §1). The
+/// authentication provider (Keycloak) owns credentials; this table never
+/// stores a password hash. `authProviderId` is the provider's `sub` claim —
+/// a stable but *replaceable* external reference, never used as the primary
+/// key anywhere else in the schema (BACKEND_MILESTONE... brief §4.1).
+model User {
+  id              String     @id @default(cuid())
+  authProviderId  String?    @unique @map("auth_provider_id")
+  email           String     @unique
+  emailVerifiedAt DateTime?  @map("email_verified_at")
+  firstName       String?    @map("first_name")
+  lastName        String?    @map("last_name")
+  displayName     String?    @map("display_name")
+  profileImageUrl String?    @map("profile_image_url")
+  status          UserStatus @default(active)
+  lastLoginAt     DateTime?  @map("last_login_at")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+  deletedAt       DateTime?  @map("deleted_at")
+
+  userRoles          UserRole[]
+  academyMembers      AcademyMember[]
+  corporateEmployees  CorporateEmployee[]
+  managedDepartments  CorporateDepartment[] @relation("DepartmentManager")
+  sessions            UserSession[]
+  auditLogsAsActor    AuditLog[]            @relation("AuditActor")
+  academyApplicationsSubmitted AcademyApplication[] @relation("ApplicationApplicant")
+  academyApplicationsReviewed  AcademyApplication[] @relation("ApplicationReviewer")
+  academyApplicationEvents     AcademyApplicationEvent[]
+  bulkImportJobs               BulkImportJob[]
+  academyMembershipsInvited    AcademyMember[]           @relation("MembershipInviter")
+
+  @@map("users")
+}
+
+/// Tenant-root stand-in through Milestone 04 — Milestone 05 §6 adds the
+/// real profile columns here (DATABASE_DESIGN.md §3's `academies` row,
+/// trimmed to the fields the brief's §6 field list actually asks for; it
+/// does not introduce the design doc's separate `legal_name`/
+/// `display_name`/`slug` split, since the brief asks for one "Academy
+/// name" field and `name` already serves that). All new columns are
+/// optional, per the brief's own "do not make optional business
+/// information mandatory" instruction — "profile completion" is computed
+/// on read from which of these are populated (`ProfileService`), not
+/// stored, so it can never drift out of sync with the row itself.
+/// `status` is narrowed from M03's plain `String` to the real
+/// `AcademyStatus` enum here (Milestone 04 §9) — the default stays
+/// `active` (not `pending`) to avoid breaking every existing test/tool
+/// that creates an Academy directly via `academy.create({ data: { id,
+/// name } })` and expects an immediately-usable tenant (Milestone 02/03
+/// integration and e2e specs). The real registration flow
+/// (`AcademiesAdminService.register`) always sets `pending` explicitly —
+/// it never relies on this column default.
+model Academy {
+  id                      String        @id @default(cuid())
+  name                    String
+  academyType             String?       @map("academy_type")
+  description             String?
+  logoUrl                 String?       @map("logo_url")
+  website                 String?
+  contactEmail            String?       @map("contact_email")
+  contactPhone            String?       @map("contact_phone")
+  addressLine             String?       @map("address_line")
+  city                    String?
+  region                  String?
+  country                 String?
+  postalCode              String?       @map("postal_code")
+  businessRegistrationRef String?       @map("business_registration_ref")
+  taxIdRef                String?       @map("tax_id_ref")
+  primaryContactName      String?       @map("primary_contact_name")
+  status                  AcademyStatus @default(active)
+  createdAt               DateTime      @default(now()) @map("created_at")
+  updatedAt               DateTime      @updatedAt @map("updated_at")
+  deletedAt               DateTime?     @map("deleted_at")
+
+  legacyIdentities AcademyLegacyIdentity[]
+  members          AcademyMember[]
+  roles            Role[]
+  userRoles        UserRole[]
+  applications     AcademyApplication[]
+  settings         AcademySettings?
+
+  @@map("academies")
+}
+
+/// Milestone 05 §11/§16. DATABASE_DESIGN.md §3's `academy_settings` (1:1 on
+/// `academy_id`) gives the four concrete columns below; the brief's much
+/// longer settings wish-list (operational/security/branding preferences
+/// with no fixed column shape of their own) goes into `preferences` —
+/// the same "structured-but-flexible `Json` column" pattern already used
+/// for `AcademyApplication.checklist` and `ExaminationVersion.config`
+/// elsewhere in this schema, not a new convention. RLS-protected (a
+/// genuinely tenant-owned table, unlike `academies` itself — see the RLS
+/// migration for this model).
+model AcademySettings {
+  academyId     String   @id @map("academy_id")
+  language      String   @default("en")
+  timezone      String   @default("UTC")
+  dateFormat    String   @default("YYYY-MM-DD") @map("date_format")
+  landingPage   String?  @map("landing_page")
+  notifyAdmins  Boolean  @default(true) @map("notify_admins")
+  preferences   Json?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  academy Academy @relation(fields: [academyId], references: [id])
+
+  @@map("academy_settings")
+}
+
+/// DATABASE_DESIGN.md §3 — registration → approval workflow (Workflow A),
+/// separate from `academies` itself (an academy's stable identity) so a
+/// future re-application does not overwrite the academy's own row. All
+/// contact/registration-specific fields the brief's §8 CSV/registration
+/// payload asks for live here, not on `Academy`, matching the design doc's
+/// column split. `applicantUserId` is nullable, unlike the design doc's
+/// required FK: Milestone 04 is an admin-initiated registration flow (no
+/// self-service applicant portal yet — that is Academy Management's own
+/// future milestone), so the contact person does not necessarily have a
+/// platform `User` row yet.
+model AcademyApplication {
+  id                String                   @id @default(cuid())
+  academyId         String                   @map("academy_id")
+  applicantUserId   String?                  @map("applicant_user_id")
+  reviewerUserId    String?                  @map("reviewer_user_id")
+  status            AcademyApplicationStatus @default(pending_review)
+  academyType       String?                  @map("academy_type")
+  contactName       String?                  @map("contact_name")
+  contactEmail      String?                  @map("contact_email")
+  contactPhone      String?                  @map("contact_phone")
+  addressLine       String?                  @map("address_line")
+  country           String?
+  website           String?
+  registrationNotes String?                  @map("registration_notes")
+  priority          String?
+  checklist         Json?
+  deadline          DateTime?
+  decisionReason    String?                  @map("decision_reason")
+  submittedAt       DateTime                 @default(now()) @map("submitted_at")
+  decidedAt         DateTime?                @map("decided_at")
+  createdAt         DateTime                 @default(now()) @map("created_at")
+  updatedAt         DateTime                 @updatedAt @map("updated_at")
+
+  academy   Academy   @relation(fields: [academyId], references: [id])
+  applicant User?     @relation("ApplicationApplicant", fields: [applicantUserId], references: [id])
+  reviewer  User?     @relation("ApplicationReviewer", fields: [reviewerUserId], references: [id])
+  documents AcademyApplicationDocument[]
+  events    AcademyApplicationEvent[]
+
+  @@index([academyId])
+  @@index([status])
+  @@map("academy_applications")
+}
+
+/// DATABASE_DESIGN.md §3 — supporting document *references* only (brief
+/// §8: no document-storage infrastructure is implemented here; `storageKey`
+/// is a placeholder for whatever key the future storage interface issues).
+model AcademyApplicationDocument {
+  id            String                @id @default(cuid())
+  applicationId String                @map("application_id")
+  name          String
+  category      String?
+  storageKey    String?               @map("storage_key")
+  status        AcademyDocumentStatus @default(pending_check)
+  pages         Int?
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  application AcademyApplication @relation(fields: [applicationId], references: [id])
+
+  @@index([applicationId])
+  @@map("academy_application_documents")
+}
+
+/// DATABASE_DESIGN.md §3 — the application's own review timeline ("is the
+/// audit record" per that table's own Audit column). Narrower in purpose
+/// than Milestone 03's platform-wide `AuditLog`: this is the business
+/// workflow history shown in one application's own detail view;
+/// `AuditLog` (unchanged, reused per brief §11) remains the single
+/// platform-wide security/administrative audit trail. Writing both for a
+/// decision is not "a second competing audit system" — they answer
+/// different questions for different callers (see MILESTONE_04_REPORT.md).
+model AcademyApplicationEvent {
+  id            String   @id @default(cuid())
+  applicationId String   @map("application_id")
+  actorUserId   String?  @map("actor_user_id")
+  kind          String
+  text          String?
+  at            DateTime @default(now())
+
+  application AcademyApplication @relation(fields: [applicationId], references: [id])
+  actor       User?               @relation(fields: [actorUserId], references: [id])
+
+  @@index([applicationId])
+  @@map("academy_application_events")
+}
+
+/// Platform Admin bulk user import (brief §7). Not tenant-owned — a single
+/// job's rows may each target a different academy/corporate, or none — so
+/// unlike the Milestone 03 tenant tables this has no RLS policy; it is
+/// reachable only through `AdminPrismaService` and gated by the
+/// `user.bulk_import` permission (same pattern as `users`/`audit_logs`).
+model BulkImportJob {
+  id             String               @id @default(cuid())
+  actorUserId    String               @map("actor_user_id")
+  status         BulkImportJobStatus  @default(pending)
+  filename       String
+  totalRows      Int                  @default(0) @map("total_rows")
+  validRows      Int                  @default(0) @map("valid_rows")
+  invalidRows    Int                  @default(0) @map("invalid_rows")
+  processedRows  Int                  @default(0) @map("processed_rows")
+  succeededRows  Int                  @default(0) @map("succeeded_rows")
+  failedRows     Int                  @default(0) @map("failed_rows")
+  correlationId  String?              @map("correlation_id")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+  completedAt    DateTime?            @map("completed_at")
+
+  actor User            @relation(fields: [actorUserId], references: [id])
+  rows  BulkImportRow[]
+
+  @@index([actorUserId])
+  @@map("bulk_import_jobs")
+}
+
+model BulkImportRow {
+  id           String               @id @default(cuid())
+  jobId        String               @map("job_id")
+  rowNumber    Int                  @map("row_number")
+  email        String
+  firstName    String?              @map("first_name")
+  lastName     String?              @map("last_name")
+  userContext  String?              @map("user_context")
+  academyId    String?              @map("academy_id")
+  corporateId  String?              @map("corporate_id")
+  roleId       String?              @map("role_id")
+  status       BulkImportRowStatus  @default(pending)
+  errorMessage String?              @map("error_message")
+  resultUserId String?              @map("result_user_id")
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+
+  job  BulkImportJob @relation(fields: [jobId], references: [id])
+
+  @@unique([jobId, rowNumber])
+  @@index([jobId])
+  @@index([jobId, status])
+  @@map("bulk_import_rows")
+}
+
+/// Preserves every legacy frontend identifier an Academy carries today
+/// (DATABASE_DESIGN.md §1, Decision 2) — append-only, nothing discarded.
+model AcademyLegacyIdentity {
+  id           String   @id @default(cuid())
+  academyId    String   @map("academy_id")
+  legacyId     String   @map("legacy_id")
+  sourceScheme String   @map("source_scheme")
+  note         String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  academy Academy @relation(fields: [academyId], references: [id])
+
+  @@unique([legacyId, sourceScheme])
+  @@index([academyId])
+  @@map("academy_legacy_identities")
+}
+
+/// Academy-scoped membership record; the role itself is carried via
+/// `UserRole`, not a column here (DATABASE_DESIGN.md §1).
+/// Milestone 05 §8 extends this M03 row (which only had `title`/`note`)
+/// with real membership-lifecycle state: `status` (separate from
+/// `User.status` — a member can be `inactive` here while their global
+/// account stays `active`, and vice versa), `invitationStatus`/
+/// `invitedByUserId` (the invite-vs-add-existing-user distinction), and
+/// `joinedAt` (when the membership actually became active — for an
+/// invited identity this is later than `createdAt`, which is when the
+/// invitation/row was first written; for a directly-added existing user
+/// they are the same instant). `removed` is terminal on this exact row:
+/// `MembershipService.add` revives a `removed` row instead of inserting a
+/// second one, since `@@unique([userId, academyId])` forbids that anyway.
+model AcademyMember {
+  id               String            @id @default(cuid())
+  userId           String            @map("user_id")
+  academyId        String            @map("academy_id")
+  title            String?
+  note             String?
+  status           MembershipStatus  @default(active)
+  invitationStatus InvitationStatus  @default(not_applicable) @map("invitation_status")
+  invitedByUserId  String?           @map("invited_by_user_id")
+  joinedAt         DateTime?         @map("joined_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  deletedAt        DateTime?         @map("deleted_at")
+
+  user      User    @relation(fields: [userId], references: [id])
+  academy   Academy @relation(fields: [academyId], references: [id])
+  invitedBy User?   @relation("MembershipInviter", fields: [invitedByUserId], references: [id])
+
+  @@unique([userId, academyId])
+  @@index([academyId])
+  @@map("academy_members")
+}
+
+/// Tenant-root stand-in — see file header. Full shape lands in M14.
+model CorporateAccount {
+  id          String    @id @default(cuid())
+  legalName   String    @map("legal_name")
+  displayName String?   @map("display_name")
+  status      String    @default("active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  departments CorporateDepartment[]
+  employees   CorporateEmployee[]
+  roles       Role[]
+  userRoles   UserRole[]
+
+  @@map("corporate_accounts")
+}
+
+/// Minimal department stand-in — enough for department-scoped RBAC
+/// (brief §8: "Department managers must not automatically access other
+/// departments"). Department CRUD/business features are out of scope here.
+model CorporateDepartment {
+  id          String    @id @default(cuid())
+  corporateId String    @map("corporate_id")
+  name        String
+  managerId   String?   @map("manager_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  corporate CorporateAccount    @relation(fields: [corporateId], references: [id])
+  manager   User?               @relation("DepartmentManager", fields: [managerId], references: [id])
+  employees CorporateEmployee[]
+
+  @@index([corporateId])
+  @@map("corporate_departments")
+}
+
+/// Membership. `userId` is required and unique per `(corporateId, userId)` —
+/// there is no path that creates a corporate-only identity (Decision 1).
+model CorporateEmployee {
+  id           String    @id @default(cuid())
+  corporateId  String    @map("corporate_id")
+  userId       String    @map("user_id")
+  departmentId String?   @map("department_id")
+  title        String?
+  status       String    @default("active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  corporate  CorporateAccount     @relation(fields: [corporateId], references: [id])
+  user       User                 @relation(fields: [userId], references: [id])
+  department CorporateDepartment? @relation(fields: [departmentId], references: [id])
+
+  @@unique([corporateId, userId])
+  @@index([corporateId])
+  @@index([departmentId])
+  @@map("corporate_employees")
+}
+
+/// Named role, scoped to a level (DATABASE_DESIGN.md §1). System roles
+/// (Platform's five, Academy's and Corporate's seeded templates, Candidate)
+/// always have academyId/corporateId null — a *template*, not a
+/// tenant-specific grant; only a `custom` role is tied to one tenant here.
+/// The tenant an assignment actually applies to is carried on `UserRole`.
+model Role {
+  id          String    @id @default(cuid())
+  scope       RoleScope
+  name        String
+  type        RoleType  @default(system)
+  academyId   String?   @map("academy_id")
+  corporateId String?   @map("corporate_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  academy         Academy?          @relation(fields: [academyId], references: [id])
+  corporate       CorporateAccount? @relation(fields: [corporateId], references: [id])
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+
+  @@unique([scope, name, academyId, corporateId])
+  @@map("roles")
+}
+
+/// One row per functional-operation permission (`RBAC_DESIGN.md` §2), e.g.
+/// `academy.members.manage`. The id *is* the permission string.
+model Permission {
+  id          String    @id
+  category    String
+  label       String
+  description String?
+  scope       RoleScope
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String   @map("role_id")
+  permissionId String   @map("permission_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+/// A user's role assignment, scoped to one tenant context (or none, for
+/// platform/candidate roles). One `users` row can hold several `UserRole`
+/// rows across different tenants at once (DATABASE_DESIGN.md §1, Decision 1).
+///
+/// Duplicate-assignment prevention (see the `@@unique` below and
+/// Milestone 04's follow-up migration `user_roles_unique_indexes_fix`):
+/// the compound `@@unique([userId, roleId, academyId, corporateId])` never
+/// actually fires in Postgres for any row this schema inserts — a standard
+/// unique constraint treats NULL as distinct from NULL, and every row here
+/// has at least one of academyId/corporateId NULL by design. Milestone 03
+/// added a partial index for the platform/candidate (both NULL) case
+/// (`uq_user_roles_global`, in the identity/RBAC migration);
+/// Milestone 04's bulk-import idempotency test surfaced that
+/// academy-scope and corporate-scope duplicates were not actually
+/// prevented either, so two more partial indexes close that gap
+/// (`uq_user_roles_academy`, `uq_user_roles_corporate`). The `@@unique`
+/// below is kept for Prisma Client's own type-level convenience; the real
+/// enforcement is the three partial indexes.
+model UserRole {
+  id          String         @id @default(cuid())
+  userId      String         @map("user_id")
+  roleId      String         @map("role_id")
+  academyId   String?        @map("academy_id")
+  corporateId String?        @map("corporate_id")
+  status      UserRoleStatus @default(active)
+  joinedAt    DateTime       @default(now()) @map("joined_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  deletedAt   DateTime?      @map("deleted_at")
+
+  user      User              @relation(fields: [userId], references: [id])
+  role      Role              @relation(fields: [roleId], references: [id])
+  academy   Academy?          @relation(fields: [academyId], references: [id])
+  corporate CorporateAccount? @relation(fields: [corporateId], references: [id])
+
+  @@unique([userId, roleId, academyId, corporateId])
+  @@index([userId])
+  @@index([academyId])
+  @@index([corporateId])
+  @@map("user_roles")
+}
+
+/// Real session/device record (replaces a display-only seed). Used for
+/// "sign out everywhere" and login/logout audit — Keycloak remains the
+/// system of record for the token/refresh-token lifecycle itself.
+model UserSession {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  device     String?
+  ip         String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at")
+  revokedAt  DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+/// Append-only security/audit trail (brief §14; DATABASE_DESIGN.md §9,
+/// SECURITY_REQUIREMENTS.md §14). UPDATE/DELETE are revoked from every
+/// application database role in migration.sql — this table is enforced
+/// append-only at the database level, not only by convention.
+model AuditLog {
+  id            String   @id @default(cuid())
+  actorUserId   String?  @map("actor_user_id")
+  action        String
+  targetType    String?  @map("target_type")
+  targetId      String?  @map("target_id")
+  academyId     String?  @map("academy_id")
+  corporateId   String?  @map("corporate_id")
+  correlationId String?  @map("correlation_id")
+  metadata      Json?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  actor User? @relation("AuditActor", fields: [actorUserId], references: [id])
+
+  @@index([actorUserId])
+  @@index([action])
+  @@index([academyId])
+  @@index([corporateId])
+  @@map("audit_logs")
 }

@@ -41,10 +41,12 @@ async function bootstrap(): Promise<void> {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Vendor Certification Platform API')
     .setDescription(
-      'Backend foundation (Milestone 02). Business-domain endpoints are added in later milestones; ' +
-        'see docs/backend/API_SPECIFICATION.md for the full planned surface.',
+      'Backend foundation (Milestone 02) plus authentication, RBAC and tenant isolation ' +
+        '(Milestone 03): Keycloak-issued Bearer tokens, Platform/Academy/Corporate/Candidate ' +
+        'roles, and PostgreSQL Row-Level Security. Business-domain endpoints are added in later ' +
+        'milestones; see docs/backend/API_SPECIFICATION.md for the full planned surface.',
     )
-    .setVersion('0.1.0')
+    .setVersion('0.2.0')
     .addBearerAuth()
     .build();
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);

@@ -1,0 +1,345 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { AcademyMember, MembershipStatus, Prisma } from '@prisma/client';
+import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
+import { TenantContextService } from '../../prisma/tenant-context.service';
+import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
+import { AuditService } from '../audit/audit.service';
+import { RoleAssignmentService } from '../identity/role-assignment.service';
+import { UsersService } from '../identity/users.service';
+import type { PaginationQueryDto } from '../../common/pagination/pagination-query.dto';
+import type { AddMemberDto } from './dto/add-member.dto';
+import type { InviteMemberDto } from './dto/invite-member.dto';
+import type { UpdateMemberDto } from './dto/update-member.dto';
+
+export interface ListMembersQuery extends PaginationQueryDto {
+  status?: MembershipStatus;
+}
+
+/**
+ * Brief §8. `academy_members` is RLS-protected (unlike `academies`
+ * itself), so every read/write on it goes through
+ * `TenantContextService.withTenantContext` — never `AdminPrismaService`
+ * (that would bypass the exact RLS this module's own tests (§18) must
+ * prove holds). A plain `TenantPrismaService` call is used only for the
+ * one lookup against `users`, which carries no RLS of its own.
+ */
+@Injectable()
+export class MembershipService {
+  constructor(
+    private readonly tenantContext: TenantContextService,
+    private readonly tenantPrisma: TenantPrismaService,
+    private readonly users: UsersService,
+    private readonly roleAssignment: RoleAssignmentService,
+    private readonly audit: AuditService,
+  ) {}
+
+  async list(actorUserId: string, academyId: string, query: ListMembersQuery) {
+    const { skip, take } = paginationArgs(query);
+    return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
+      const where = { academyId, ...(query.status ? { status: query.status } : {}) };
+      const [data, total] = await Promise.all([
+        tx.academyMember.findMany({
+          where,
+          skip,
+          take,
+          orderBy: { createdAt: 'desc' },
+          include: {
+            user: {
+              select: { id: true, email: true, firstName: true, lastName: true, status: true },
+            },
+          },
+        }),
+        tx.academyMember.count({ where }),
+      ]);
+      return paginate(data, total, query);
+    });
+  }
+
+  async getById(actorUserId: string, academyId: string, userId: string) {
+    return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
+      const member = await tx.academyMember.findUnique({
+        where: { userId_academyId: { userId, academyId } },
+        include: {
+          user: {
+            select: { id: true, email: true, firstName: true, lastName: true, status: true },
+          },
+        },
+      });
+      if (!member) throw new NotFoundException('Academy member not found.');
+      const roles = await tx.userRole.findMany({
+        where: { userId, academyId, status: 'active' },
+        include: { role: true },
+      });
+      return {
+        ...member,
+        roles: roles.map((r) => ({ id: r.id, roleId: r.roleId, roleName: r.role.name })),
+      };
+    });
+  }
+
+  /** Brief §8: "Add an existing global user to an Academy" — never creates a new global identity. */
+  async add(actorUserId: string, academyId: string, dto: AddMemberDto): Promise<AcademyMember> {
+    const targetUserId = await this.resolveExistingUserId(dto.userId, dto.email);
+    const member = await this.upsertMembership(actorUserId, academyId, targetUserId, {
+      title: dto.title,
+      note: dto.note,
+      invitationStatus: 'not_applicable',
+      invitedByUserId: null,
+      joinedAt: new Date(),
+    });
+
+    if (dto.roleId) {
+      await this.roleAssignment.assignTenantRole({
+        actorUserId,
+        targetUserId,
+        roleId: dto.roleId,
+        academyId,
+      });
+    }
+
+    await this.audit.record({
+      actorUserId,
+      action: 'academy.member.add',
+      targetType: 'user',
+      targetId: targetUserId,
+      academyId,
+      metadata: { roleId: dto.roleId },
+    });
+
+    return member;
+  }
+
+  /** Brief §8: "Invite a new user through the configured identity provider" — see InviteMemberDto's doc comment for the documented gap (no real Keycloak admin call). */
+  async invite(
+    actorUserId: string,
+    academyId: string,
+    dto: InviteMemberDto,
+  ): Promise<AcademyMember> {
+    const { user } = await this.users.createPendingUser(actorUserId, {
+      email: dto.email,
+      firstName: dto.firstName,
+      lastName: dto.lastName,
+    });
+
+    const member = await this.upsertMembership(actorUserId, academyId, user.id, {
+      title: dto.title,
+      note: undefined,
+      invitationStatus: 'invited',
+      invitedByUserId: actorUserId,
+      joinedAt: null,
+    });
+
+    if (dto.roleId) {
+      await this.roleAssignment.assignTenantRole({
+        actorUserId,
+        targetUserId: user.id,
+        roleId: dto.roleId,
+        academyId,
+      });
+    }
+
+    await this.audit.record({
+      actorUserId,
+      action: 'academy.member.invite',
+      targetType: 'user',
+      targetId: user.id,
+      academyId,
+      metadata: { email: dto.email, roleId: dto.roleId },
+    });
+
+    return member;
+  }
+
+  async update(
+    actorUserId: string,
+    academyId: string,
+    userId: string,
+    dto: UpdateMemberDto,
+  ): Promise<AcademyMember> {
+    const updated = await this.tenantContext.withTenantContext(
+      { userId: actorUserId, academyId },
+      async (tx) => {
+        await this.requireMember(tx, academyId, userId);
+        return tx.academyMember.update({
+          where: { userId_academyId: { userId, academyId } },
+          data: { ...dto },
+        });
+      },
+    );
+
+    await this.audit.record({
+      actorUserId,
+      action: 'academy.member.update',
+      targetType: 'user',
+      targetId: userId,
+      academyId,
+      metadata: { fields: Object.keys(dto) },
+    });
+
+    return updated;
+  }
+
+  async setStatus(
+    actorUserId: string,
+    academyId: string,
+    userId: string,
+    action: 'deactivate' | 'reactivate',
+    reason?: string,
+  ): Promise<AcademyMember> {
+    const transitions: Record<typeof action, { from: MembershipStatus; to: MembershipStatus }> = {
+      deactivate: { from: 'active', to: 'inactive' },
+      reactivate: { from: 'inactive', to: 'active' },
+    };
+    const transition = transitions[action];
+
+    const updated = await this.tenantContext.withTenantContext(
+      { userId: actorUserId, academyId },
+      async (tx) => {
+        const member = await this.requireMember(tx, academyId, userId);
+        if (member.status !== transition.from) {
+          throw new BadRequestException(
+            `Cannot ${action} a membership whose current status is "${member.status}".`,
+          );
+        }
+        return tx.academyMember.update({
+          where: { userId_academyId: { userId, academyId } },
+          data: { status: transition.to },
+        });
+      },
+    );
+
+    await this.audit.record({
+      actorUserId,
+      action: `academy.member.${action}`,
+      targetType: 'user',
+      targetId: userId,
+      academyId,
+      metadata: { reason },
+    });
+
+    return updated;
+  }
+
+  /**
+   * Brief §8: "Removing a membership must not delete the global user" —
+   * only this row's `status`/`deletedAt` change, never `users`. Also
+   * revokes every active academy-scope role this user holds in this
+   * academy (reusing `RoleAssignmentService.revokeTenantRole`, which
+   * itself enforces the Owner-transfer control — removing a member who
+   * happens to hold Academy Owner still requires the actor to already be
+   * an Owner, same as revoking that role directly would).
+   */
+  async remove(
+    actorUserId: string,
+    academyId: string,
+    userId: string,
+    reason?: string,
+  ): Promise<void> {
+    const roleIds = await this.tenantContext.withTenantContext(
+      { userId: actorUserId, academyId },
+      async (tx) => {
+        const member = await this.requireMember(tx, academyId, userId);
+        if (member.status === 'removed') {
+          throw new BadRequestException('This membership has already been removed.');
+        }
+        await tx.academyMember.update({
+          where: { userId_academyId: { userId, academyId } },
+          data: { status: 'removed', deletedAt: new Date() },
+        });
+        const roles = await tx.userRole.findMany({
+          where: { userId, academyId, status: 'active' },
+        });
+        return roles.map((r) => r.id);
+      },
+    );
+
+    for (const userRoleId of roleIds) {
+      await this.roleAssignment.revokeTenantRole(actorUserId, userId, userRoleId, { academyId });
+    }
+
+    await this.audit.record({
+      actorUserId,
+      action: 'academy.member.remove',
+      targetType: 'user',
+      targetId: userId,
+      academyId,
+      metadata: { reason, revokedRoleCount: roleIds.length },
+    });
+  }
+
+  async history(actorUserId: string, academyId: string, userId: string) {
+    return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, (tx) =>
+      tx.auditLog.findMany({
+        where: {
+          academyId,
+          OR: [{ targetId: userId }, { actorUserId: userId }],
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+    );
+  }
+
+  /** `users` carries no RLS (Milestone 03's schema header comment) — a direct `TenantPrismaService` lookup, no tenant context needed. */
+  private async resolveExistingUserId(
+    userId: string | undefined,
+    email: string | undefined,
+  ): Promise<string> {
+    const user = userId
+      ? await this.tenantPrisma.user.findUnique({ where: { id: userId } })
+      : await this.tenantPrisma.user.findUnique({ where: { email: email?.trim().toLowerCase() } });
+    if (!user) {
+      throw new NotFoundException(
+        'No existing user matches that userId/email — use the invitations endpoint to invite a new user.',
+      );
+    }
+    return user.id;
+  }
+
+  private async upsertMembership(
+    actorUserId: string,
+    academyId: string,
+    userId: string,
+    data: {
+      title?: string;
+      note?: string;
+      invitationStatus: 'invited' | 'not_applicable';
+      invitedByUserId: string | null;
+      joinedAt: Date | null;
+    },
+  ): Promise<AcademyMember> {
+    return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
+      const existing = await tx.academyMember.findUnique({
+        where: { userId_academyId: { userId, academyId } },
+      });
+      if (existing && existing.status !== 'removed') {
+        throw new ConflictException('This user is already a member of this academy.');
+      }
+      if (existing) {
+        return tx.academyMember.update({
+          where: { userId_academyId: { userId, academyId } },
+          data: { ...data, status: 'active', deletedAt: null },
+        });
+      }
+      return tx.academyMember.create({
+        data: { userId, academyId, status: 'active', ...data },
+      });
+    });
+  }
+
+  private async requireMember(
+    tx: Prisma.TransactionClient,
+    academyId: string,
+    userId: string,
+  ): Promise<AcademyMember> {
+    const member = await tx.academyMember.findUnique({
+      where: { userId_academyId: { userId, academyId } },
+    });
+    if (!member) throw new NotFoundException('Academy member not found.');
+    return member;
+  }
+}

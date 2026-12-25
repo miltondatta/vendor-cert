@@ -1,0 +1,236 @@
+import { RoleScope } from '@prisma/client';
+
+export interface SystemRoleDefinition {
+  name: string;
+  scope: RoleScope;
+  permissions: readonly string[];
+  /** A short note on how this role's permission set was derived, for the seed script's own documentation and the milestone report — not stored in the database. */
+  note?: string;
+}
+
+const ACADEMY_ALL = [
+  'team.view',
+  'team.manage',
+  'org.view',
+  'org.settings',
+  'qb.view',
+  'qb.manage',
+  'question.view',
+  'question.create',
+  'question.update',
+  'question.review',
+  'examination.view',
+  'examination.create',
+  'exam.manage',
+  'examination.publish',
+  'exam.grade',
+  'fin.view',
+  'fin.manage',
+  'an.view',
+  'reports.view',
+  'mkt.view',
+  'mkt.manage',
+  'certification.view',
+  'certification.create',
+  'candidate.manage',
+];
+
+const CORPORATE_ALL = [
+  'corp.org.settings',
+  'corp.admins',
+  'corp.emp.view',
+  'corp.emp.manage',
+  'corp.dept.manage',
+  'corp.buy',
+  'corp.assign',
+  'corp.campaign',
+  'corp.monitor',
+  'corp.analytics',
+  'corp.reports',
+  'corp.fin.view',
+  'corp.fin.manage',
+  'corp.audit',
+];
+
+/**
+ * Starter system roles seeded by prisma/seed.ts, matching
+ * docs/backend/RBAC_DESIGN.md §1. All are `type: 'system'` (academyId /
+ * corporateId null — they are templates; a concrete tenant assignment lives
+ * on the `user_roles` row, never on the role itself). See that file's §1.1
+ * table for the exclusions each platform role note cites.
+ */
+export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
+  {
+    name: 'Super Admin',
+    scope: RoleScope.platform,
+    permissions: [
+      'user.view',
+      'user.create',
+      'user.update',
+      'user.delete',
+      'role.manage',
+      'academy.view',
+      'academy.manage',
+      'academy.approve',
+      'academy.suspend',
+      'academy.activate',
+      'academy.terminate',
+      'user.bulk_import',
+      'audit.view',
+      'taxonomy.manage',
+      'authority.manage',
+      'certification.manage',
+      'certification.template.create',
+      'certification.template.verify',
+      'certification.template.publish',
+      'financial.view',
+      'financial.manage',
+      'plan.manage',
+      'moderation.manage',
+    ],
+    note: 'The ceiling role — every platform permission. The only role that may assign/revoke another platform role (enforced in RolesService, not by a distinct permission string).',
+  },
+  {
+    name: 'Platform Admin',
+    scope: RoleScope.platform,
+    permissions: [
+      'user.view',
+      'user.create',
+      'user.update',
+      'user.delete',
+      'role.manage',
+      'academy.view',
+      'academy.manage',
+      'academy.approve',
+      'academy.suspend',
+      'academy.activate',
+      'academy.terminate',
+      'user.bulk_import',
+      'audit.view',
+      'taxonomy.manage',
+      'authority.manage',
+      'certification.manage',
+      'moderation.manage',
+    ],
+    note: 'Excludes certification.template.verify/.publish (Template Reviewer) and financial.manage/plan.manage (Finance Administrator). Holds role.manage but RolesService rejects it assigning/reassigning Super Admin. Holds the full Milestone 04 Platform Administration toolset (academy lifecycle, bulk import, audit query) — nothing in that brief excludes Platform Admin from it.',
+  },
+  {
+    name: 'Template Reviewer',
+    scope: RoleScope.platform,
+    permissions: ['certification.template.verify', 'certification.template.publish'],
+    note: 'Deliberately excludes certification.template.create — never the drafter and approver of the same template family.',
+  },
+  {
+    name: 'Platform Support',
+    scope: RoleScope.platform,
+    permissions: ['user.view', 'academy.view', 'audit.view'],
+    note: "Read-only. The catalogue has no read-only moderation-queue permission yet (only the write moderation.manage) — deferred to whichever milestone implements the moderation queue. audit.view added in Milestone 04 as a natural extension of this role's read-only administrative-support purpose — no activate/terminate/bulk_import (those are write/creation actions outside its remit).",
+  },
+  {
+    name: 'Finance Administrator',
+    scope: RoleScope.platform,
+    permissions: ['financial.view', 'financial.manage', 'plan.manage'],
+    note: 'No governance permissions outside finance.',
+  },
+];
+
+export const ACADEMY_ROLES: readonly SystemRoleDefinition[] = [
+  { name: 'Academy Owner', scope: RoleScope.academy, permissions: ACADEMY_ALL },
+  {
+    name: 'Academy Administrator',
+    scope: RoleScope.academy,
+    permissions: ACADEMY_ALL.filter((p) => p !== 'fin.manage'),
+    note: 'Excludes fin.manage (billing/payout destination changes) — keeps fin.view.',
+  },
+  {
+    name: 'Academy Manager',
+    scope: RoleScope.academy,
+    permissions: [
+      'team.view',
+      'team.manage',
+      'org.view',
+      'qb.view',
+      'qb.manage',
+      'question.view',
+      'question.create',
+      'question.update',
+      'question.review',
+      'examination.view',
+      'examination.create',
+      'exam.manage',
+      'an.view',
+      'reports.view',
+      'candidate.manage',
+    ],
+    note: 'Team + content + org.view (Milestone 05), no org.settings and no finance.',
+  },
+  { name: 'Question Manager', scope: RoleScope.academy, permissions: ['qb.view', 'qb.manage'] },
+  {
+    name: 'Examination Manager',
+    scope: RoleScope.academy,
+    permissions: ['examination.view', 'exam.manage', 'examination.publish'],
+  },
+  {
+    name: 'Instructor / Question Author',
+    scope: RoleScope.academy,
+    permissions: ['qb.view', 'question.view', 'question.create'],
+    note: 'No publish/approve permissions.',
+  },
+  {
+    name: 'Reviewer',
+    scope: RoleScope.academy,
+    permissions: ['question.review', 'exam.grade'],
+    note: 'RBAC_DESIGN.md §1.2 names "exam.review", which does not exist as a distinct §2 catalogue entry — exam.grade is the nearest real permission. The "cannot review own submissions" rule is a data-level check deferred to the Questions/Examinations milestones (no such tables exist yet).',
+  },
+  { name: 'Finance Manager', scope: RoleScope.academy, permissions: ['fin.view', 'fin.manage'] },
+];
+
+export const CORPORATE_ROLES: readonly SystemRoleDefinition[] = [
+  { name: 'Owner', scope: RoleScope.corporate, permissions: CORPORATE_ALL },
+  {
+    name: 'Admin',
+    scope: RoleScope.corporate,
+    permissions: CORPORATE_ALL.filter((p) => p !== 'corp.fin.manage'),
+    note: 'Excludes corp.fin.manage (billing destination changes) — keeps corp.fin.view.',
+  },
+  {
+    name: 'HR',
+    scope: RoleScope.corporate,
+    permissions: ['corp.emp.view', 'corp.emp.manage', 'corp.dept.manage'],
+  },
+  {
+    name: 'Training Manager',
+    scope: RoleScope.corporate,
+    permissions: ['corp.assign', 'corp.campaign', 'corp.monitor'],
+  },
+  {
+    name: 'Finance',
+    scope: RoleScope.corporate,
+    permissions: ['corp.fin.view', 'corp.fin.manage'],
+  },
+  {
+    name: 'Department Manager',
+    scope: RoleScope.corporate,
+    permissions: ['corp.emp.view', 'corp.dept.manage'],
+    note: 'RBAC_DESIGN.md marks this "scoped: true" (own department only) — enforced at the tenant (academy/corporate) level by RLS in M03; per-department scoping within a corporate account is deferred to the Corporate module milestone.',
+  },
+  { name: 'Analyst', scope: RoleScope.corporate, permissions: ['corp.analytics', 'corp.reports'] },
+  {
+    name: 'Employee',
+    scope: RoleScope.corporate,
+    permissions: [],
+    note: "Self only — no org-wide corporate permissions; a corporate_employees row plus the identity itself is what grants visibility into one's own assignments.",
+  },
+  {
+    name: 'Read-only',
+    scope: RoleScope.corporate,
+    permissions: ['corp.emp.view', 'corp.fin.view', 'corp.analytics', 'corp.reports'],
+  },
+];
+
+export const CANDIDATE_ROLE: SystemRoleDefinition = {
+  name: 'Candidate',
+  scope: RoleScope.candidate,
+  permissions: [],
+  note: 'RBAC_DESIGN.md §1.3 scopes all Candidate permissions to "self", but no such permission strings exist yet in the §2 catalogue (exam-taking / own-results permissions belong to the Examinations/Candidates business-logic milestones). Auto-granted to every user on JIT provisioning (Milestone 03 §9) so the identity is globally unique without waiting for a purchase/entitlement event.',
+};

@@ -49,6 +49,22 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   DATABASE_URL!: string;
 
+  /**
+   * Milestone 03: the ordinary, RLS-bound runtime connection (Postgres role
+   * `app_user`). Optional here (not `!`) only so Milestone 02's own tests —
+   * which never exercise tenant-scoped tables — still pass without having
+   * run the bootstrap script; TenantPrismaModule fails fast at its own
+   * startup if this is actually missing when needed.
+   */
+  @IsString()
+  @IsOptional()
+  APP_DATABASE_URL?: string;
+
+  /** Milestone 03: the BYPASSRLS runtime connection (Postgres role `app_admin`), used only by narrowly-gated privileged service methods. */
+  @IsString()
+  @IsOptional()
+  APP_ADMIN_DATABASE_URL?: string;
+
   @IsString()
   @IsOptional()
   KEYCLOAK_URL?: string;
