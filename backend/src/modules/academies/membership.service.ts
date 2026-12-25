@@ -41,7 +41,11 @@ export class MembershipService {
   async list(actorUserId: string, academyId: string, query: ListMembersQuery) {
     const { skip, take } = paginationArgs(query);
     return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
-      const where = { academyId, ...(query.status ? { status: query.status } : {}) };
+      const where = {
+        academyId,
+        memberKind: 'staff' as const,
+        ...(query.status ? { status: query.status } : {}),
+      };
       const [data, total] = await Promise.all([
         tx.academyMember.findMany({
           where,
@@ -70,7 +74,9 @@ export class MembershipService {
           },
         },
       });
-      if (!member) throw new NotFoundException('Academy member not found.');
+      if (!member || member.memberKind !== 'staff') {
+        throw new NotFoundException('Academy member not found.');
+      }
       const roles = await tx.userRole.findMany({
         where: { userId, academyId, status: 'active' },
         include: { role: true },
@@ -322,11 +328,11 @@ export class MembershipService {
       if (existing) {
         return tx.academyMember.update({
           where: { userId_academyId: { userId, academyId } },
-          data: { ...data, status: 'active', deletedAt: null },
+          data: { ...data, status: 'active', memberKind: 'staff', deletedAt: null },
         });
       }
       return tx.academyMember.create({
-        data: { userId, academyId, status: 'active', ...data },
+        data: { userId, academyId, status: 'active', memberKind: 'staff', ...data },
       });
     });
   }
@@ -339,7 +345,9 @@ export class MembershipService {
     const member = await tx.academyMember.findUnique({
       where: { userId_academyId: { userId, academyId } },
     });
-    if (!member) throw new NotFoundException('Academy member not found.');
+    if (!member || member.memberKind !== 'staff') {
+      throw new NotFoundException('Academy member not found.');
+    }
     return member;
   }
 }

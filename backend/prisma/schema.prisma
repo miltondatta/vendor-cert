@@ -242,6 +242,9 @@ model User {
   academyApplicationEvents         AcademyApplicationEvent[]
   bulkImportJobs                   BulkImportJob[]
   academyMembershipsInvited        AcademyMember[]                   @relation("MembershipInviter")
+  candidateProfile                 CandidateProfile?
+  enrollments                      Enrollment[]                      @relation("CandidateEnrollments")
+  examinationAttempts              ExaminationAttempt[]              @relation("CandidateAttempts")
   certificationsCreated            Certification[]                   @relation("CertificationCreatedBy")
   certificationAssociationsCreated AcademyCertificationAssociation[] @relation("AssociationCreatedBy")
   questionBanksCreated             QuestionBank[]                    @relation("QuestionBankCreatedBy")
@@ -312,6 +315,8 @@ model Academy {
   questions                 Question[]
   questionImportJobs        QuestionImportJob[]
   examinations              Examination[]
+  enrollments               Enrollment[]
+  examinationAttempts       ExaminationAttempt[]
 
   @@map("academies")
 }
@@ -693,6 +698,7 @@ model AcademyMember {
   title            String?
   note             String?
   status           MembershipStatus @default(active)
+  memberKind       AcademyMemberKind @default(staff) @map("member_kind")
   invitationStatus InvitationStatus @default(not_applicable) @map("invitation_status")
   invitedByUserId  String?          @map("invited_by_user_id")
   joinedAt         DateTime?        @map("joined_at")
@@ -1100,6 +1106,7 @@ model Question {
   versions             QuestionVersion[]     @relation("QuestionVersions")
   reviews              QuestionReview[]
   examinationQuestions ExaminationQuestion[]
+  candidateResponses   CandidateResponse[]
 
   @@index([bankId])
   @@index([academyId])
@@ -1150,6 +1157,7 @@ model QuestionVersion {
   reviewer             User?                 @relation("QuestionVersionReviewer", fields: [reviewerId], references: [id])
   options              QuestionOption[]
   examinationQuestions ExaminationQuestion[]
+  candidateResponses   CandidateResponse[]
 
   @@unique([questionId, versionNumber])
   @@index([questionId])
@@ -1387,6 +1395,8 @@ model Examination {
   currentVersion ExaminationVersion?  @relation("ExaminationCurrentVersion", fields: [currentVersionId], references: [id])
   versions       ExaminationVersion[] @relation("ExaminationVersions")
   reviews        ExaminationReview[]
+  enrollments    Enrollment[]
+  attempts       ExaminationAttempt[]
 
   @@index([academyId])
   @@index([certificationId])
@@ -1437,6 +1447,14 @@ model ExaminationVersion {
   officialBlueprintSnapshot Json?                    @map("official_blueprint_snapshot")
   revisionReason            String?                  @map("revision_reason")
   publishedAt               DateTime?                @map("published_at")
+  /// Milestone 09 §10 — availability window the Delivery/Eligibility
+  /// services enforce; nullable because "immediate availability" (no
+  /// window at all) is a valid, simpler policy the brief explicitly
+  /// permits. Always UTC; no timezone column (brief §10: "store
+  /// timestamps consistently in UTC").
+  availabilityStart         DateTime?                @map("availability_start")
+  availabilityEnd           DateTime?                @map("availability_end")
+  enrollmentDeadline        DateTime?                @map("enrollment_deadline")
   createdAt                 DateTime                 @default(now()) @map("created_at")
   updatedAt                 DateTime                 @updatedAt @map("updated_at")
 
@@ -1450,6 +1468,8 @@ model ExaminationVersion {
   examQuestions        ExaminationQuestion[]
   pools                ExaminationQuestionPool[]
   evaluationRule       ExaminationEvaluationRule?
+  enrollments          Enrollment[]
+  attempts             ExaminationAttempt[]
 
   @@unique([examinationId, versionNumber])
   @@index([examinationId])
@@ -1611,4 +1631,212 @@ model ExaminationReview {
 
   @@index([examinationId])
   @@map("examination_reviews")
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 09 — Candidate Management and Examination Delivery.
+//
+// Naming note (MILESTONE_09_REPORT.md §2): DATABASE_DESIGN.md §7 already
+// names this execution chain `entitlements` → `examination_attempts` →
+// `candidate_responses` → `examination_results`. The brief's own §11/§17
+// vocabulary splits "Session" (the live, timed, recoverable delivery
+// entity) from "Attempt" (the counting/history view of the same thing),
+// but also states plainly that "a session recovery is not a new attempt"
+// — i.e. one concrete row serves both roles. `ExaminationAttempt` below
+// *is* "the session": its own `status` enum already carries the session
+// states the brief lists (created/ready/in_progress/paused/...), and
+// recovery only ever transitions this same row, never creates a second
+// one. Controllers/routes freely say "session" (matching the brief's
+// §18 API shape); the Prisma model keeps the design doc's more
+// authoritative table name. `examination_results` is NOT created this
+// milestone — scoring/evaluation is Milestone 10's, per the brief's
+// explicit exclusion (§24). `entitlements` (the real purchase/
+// subscription-driven access grant) is also deferred to the commerce
+// milestone; `EntitlementService` (src/modules/candidates) stands in its
+// place as the documented interface boundary (§8).
+// ---------------------------------------------------------------------------
+
+enum AcademyMemberKind {
+  staff
+  candidate
+
+  @@map("academy_member_kind")
+}
+
+/// A Candidate's own kill-switch, independent of both the global
+/// `users.status` (identity-wide) and any `academy_members.status`
+/// (per-academy). Brief §6: "Candidate account deactivation must not
+/// automatically remove Academy memberships" — this is the field that
+/// deactivation actually flips.
+enum CandidateProfileStatus {
+  active
+  deactivated
+
+  @@map("candidate_profile_status")
+}
+
+enum EnrollmentSource {
+  self
+  academy
+
+  @@map("enrollment_source")
+}
+
+enum EnrollmentStatus {
+  active
+  cancelled
+  expired
+
+  @@map("enrollment_status")
+}
+
+/// Brief §11's session states. `created`/`ready` precede the candidate's
+/// first `start`; `in_progress`↔`paused`↔`interrupted` are all live,
+/// resumable states (§16); `submitted`/`timed_out`/`cancelled` are
+/// terminal — a trigger (see migration) blocks further writes to this
+/// row and to its `candidate_responses` once terminal.
+enum ExaminationAttemptStatus {
+  created
+  ready
+  in_progress
+  paused
+  submitted
+  timed_out
+  cancelled
+  interrupted
+
+  @@map("examination_attempt_status")
+}
+
+/// DATABASE_DESIGN.md §1's "Candidate" profile — one-to-one with `users`,
+/// holding only fields not already global on `users` (name/email/status
+/// stay on `users`; never duplicated here per brief §6).
+model CandidateProfile {
+  id                     String                 @id @default(cuid())
+  userId                 String                 @unique @map("user_id")
+  displayName            String?                @map("display_name")
+  profileImageUrl        String?                @map("profile_image_url")
+  phone                  String?
+  country                String?
+  preferredLanguage      String                 @default("en") @map("preferred_language")
+  timeZone               String?                @map("time_zone")
+  professionalBackground String?                @map("professional_background")
+  status                 CandidateProfileStatus @default(active)
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("candidate_profiles")
+}
+
+/// Brief §9 — a Candidate's registration to participate in one
+/// examination. Not in DATABASE_DESIGN.md (which only has the
+/// payment-driven `entitlements`); this is the free-standing,
+/// non-payment-gated registration record the brief asks for, deliberately
+/// separate from the deferred entitlement/payment concept (§8).
+/// `examinationVersionId` is pinned at creation and never silently moved
+/// forward (brief §9: "Do not allow an enrollment to silently change to
+/// a newer examination version"). A partial unique index (migration SQL
+/// — Prisma cannot express a `WHERE` clause on `@@unique`) allows at most
+/// one `active` enrollment per candidate per examination.
+model Enrollment {
+  id                   String           @id @default(cuid())
+  candidateId          String           @map("candidate_id")
+  examinationId        String           @map("examination_id")
+  examinationVersionId String           @map("examination_version_id")
+  academyId            String           @map("academy_id")
+  source               EnrollmentSource @default(self)
+  status               EnrollmentStatus @default(active)
+  enrolledAt           DateTime         @default(now()) @map("enrolled_at")
+  expiresAt            DateTime?        @map("expires_at")
+  cancelledAt          DateTime?        @map("cancelled_at")
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+
+  candidate          User                 @relation("CandidateEnrollments", fields: [candidateId], references: [id])
+  examination        Examination          @relation(fields: [examinationId], references: [id])
+  examinationVersion ExaminationVersion   @relation(fields: [examinationVersionId], references: [id])
+  academy            Academy              @relation(fields: [academyId], references: [id])
+  attempts           ExaminationAttempt[]
+
+  @@index([candidateId])
+  @@index([examinationId])
+  @@index([academyId])
+  @@map("enrollments")
+}
+
+/// "The session" — see the file-section header above for the
+/// session/attempt naming reconciliation. References the exact pinned
+/// `examinationVersionId` (never re-resolved against a later version,
+/// same immutability guarantee Milestone 08 built for
+/// `examination_questions` → `question_versions`). `questionOrder`/
+/// `optionOrder` are generated exactly once (brief §12: "Randomization
+/// must happen once per session") and persisted here, never
+/// regenerated. A partial unique index (migration SQL) blocks a second
+/// *active* (created/ready/in_progress/paused/interrupted) attempt for
+/// the same candidate+examination — brief §11's "conflicting active
+/// sessions" check.
+model ExaminationAttempt {
+  id                   String                   @id @default(cuid())
+  enrollmentId         String?                  @map("enrollment_id")
+  candidateId          String                   @map("candidate_id")
+  examinationId        String                   @map("examination_id")
+  examinationVersionId String                   @map("examination_version_id")
+  academyId            String                   @map("academy_id")
+  attemptNumber        Int                      @map("attempt_number")
+  status               ExaminationAttemptStatus @default(created)
+  questionOrder        Json                     @map("question_order")
+  optionOrder          Json                     @map("option_order")
+  startedAt            DateTime?                @map("started_at")
+  deadlineAt           DateTime?                @map("deadline_at")
+  submittedAt          DateTime?                @map("submitted_at")
+  lastActivityAt       DateTime                 @default(now()) @map("last_activity_at")
+  /// Brief §11/§16 — "Navigation state, where justified." Just the
+  /// candidate's current position (section/question), not a full
+  /// client-UI state dump; recovery restores it, it is never used to
+  /// gate anything security-relevant.
+  navigationState      Json?                    @map("navigation_state")
+  idempotencyKey       String?                  @unique @map("idempotency_key")
+  createdAt            DateTime                 @default(now()) @map("created_at")
+  updatedAt            DateTime                 @updatedAt @map("updated_at")
+
+  enrollment         Enrollment?         @relation(fields: [enrollmentId], references: [id])
+  candidate          User                @relation("CandidateAttempts", fields: [candidateId], references: [id])
+  examination        Examination         @relation(fields: [examinationId], references: [id])
+  examinationVersion ExaminationVersion  @relation(fields: [examinationVersionId], references: [id])
+  academy            Academy             @relation(fields: [academyId], references: [id])
+  responses          CandidateResponse[]
+
+  @@index([candidateId])
+  @@index([examinationId])
+  @@index([academyId])
+  @@map("examination_attempts")
+}
+
+/// DATABASE_DESIGN.md §7's `candidate_responses` — one row per question
+/// per attempt, referencing the exact `question_version_id` the
+/// candidate was actually shown (never re-resolved). `markedScore` is
+/// reserved for Milestone 10's evaluator and is never written this
+/// milestone (brief §24: "Do not implement... automated answer
+/// evaluation"). `@@unique([attemptId, questionVersionId])` is what
+/// makes "save answer" an idempotent upsert (brief §13: "repeated
+/// requests must not create duplicate answers").
+model CandidateResponse {
+  id                String    @id @default(cuid())
+  attemptId         String    @map("attempt_id")
+  questionId        String    @map("question_id")
+  questionVersionId String    @map("question_version_id")
+  response          Json
+  markedScore       Decimal?  @map("marked_score") @db.Decimal(6, 2)
+  answeredAt        DateTime  @default(now()) @map("answered_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  attempt         ExaminationAttempt @relation(fields: [attemptId], references: [id])
+  question        Question           @relation(fields: [questionId], references: [id])
+  questionVersion QuestionVersion    @relation(fields: [questionVersionId], references: [id])
+
+  @@unique([attemptId, questionVersionId])
+  @@index([attemptId])
+  @@map("candidate_responses")
 }
