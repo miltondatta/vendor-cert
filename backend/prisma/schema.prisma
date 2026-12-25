@@ -270,6 +270,15 @@ model User {
   subscriptionHistoryActions       SubscriptionHistory[]             @relation("SubscriptionHistoryActor")
   entitlementOverridesCreated      SubscriberEntitlementOverride[]   @relation("EntitlementOverrideCreatedBy")
   entitlementOverridesRevoked      SubscriberEntitlementOverride[]   @relation("EntitlementOverrideRevokedBy")
+  productsCreated                  Product[]                         @relation("ProductCreatedBy")
+  ordersPlaced                     Order[]                           @relation("OrderPlacedBy")
+  couponsCreated                   Coupon[]                          @relation("CouponCreatedBy")
+  commissionRulesCreated           CommissionRule[]                  @relation("CommissionRuleCreatedBy")
+  refundsRequested                 Refund[]                          @relation("RefundRequestedBy")
+  refundsApproved                  Refund[]                          @relation("RefundApprovedBy")
+  payoutsRequested                 Payout[]                          @relation("PayoutRequestedBy")
+  payoutsApproved                  Payout[]                          @relation("PayoutApprovedBy")
+  reconciliationRecordsResolved    ReconciliationRecord[]            @relation("ReconciliationRecordResolvedBy")
 
   @@map("users")
 }
@@ -329,6 +338,11 @@ model Academy {
   enrollments               Enrollment[]
   examinationAttempts       ExaminationAttempt[]
   examinationResults        ExaminationResult[]
+  productsSold              Product[]
+  commissionRules           CommissionRule[]
+  commissionsEarned         Commission[]
+  payouts                   Payout[]
+  ledgerEntries             LedgerEntry[]
 
   @@map("academies")
 }
@@ -403,7 +417,8 @@ model Industry {
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
 
-  categories Category[]
+  categories      Category[]
+  commissionRules CommissionRule[]
 
   @@map("industries")
 }
@@ -1413,6 +1428,7 @@ model Examination {
   enrollments    Enrollment[]
   attempts       ExaminationAttempt[]
   results        ExaminationResult[]
+  products       Product[]
 
   @@index([academyId])
   @@index([certificationId])
@@ -1712,6 +1728,10 @@ enum CandidateProfileStatus {
 enum EnrollmentSource {
   self
   academy
+  /// Milestone 12 §10 — created by commerce fulfillment after a verified
+  /// `examination_package`/`exam_attempt_credit` purchase, distinct from an
+  /// unpaid self-enrollment so the two are always traceable apart.
+  purchase
 
   @@map("enrollment_source")
 }
@@ -2385,6 +2405,7 @@ model SubscriptionPlan {
   versions      SubscriptionPlanVersion[]
   subscriptions Subscription[]
   createdBy     User?                     @relation("SubscriptionPlanCreatedBy", fields: [createdById], references: [id])
+  products      Product[]
 
   @@map("subscription_plans")
 }
@@ -2618,4 +2639,695 @@ model UsageEvent {
 
   @@index([counterId])
   @@map("usage_events")
+}
+
+// ============================================================================
+// Milestone 12 — Commerce, Payments and Financial Management
+//
+// DATABASE_DESIGN.md §8's own conceptual schema (`products`, `orders`,
+// `order_lines`, `payment_transactions`, `commission_rules`,
+// `academy_payouts`, `invoices`, `processed_webhook_events`) is the
+// authoritative starting point; table/column names below adapt that sketch
+// to what M09/M11 actually built (no `entitlements`/`corporate_entitlement_
+// units` table exists — M09 built `Enrollment` instead, and M11's
+// subscriber-scoped quota engine covers Academy/Corporate feature limits,
+// not a per-candidate purchased-attempt ledger; see MILESTONE_12_REPORT.md
+// §1 for the full reconciliation). `buyerType`/`buyerId` on `Order` and
+// `sellerType`/`sellerAcademyId` on `Product` reuse the exact polymorphic-
+// reference-with-trigger pattern M11's `Subscription.subscriberType`/
+// `subscriberId` already established (Postgres has no native polymorphic
+// FK) — see the migration for the `check_order_buyer_reference` trigger.
+// ============================================================================
+
+enum OrderBuyerType {
+  candidate
+  academy
+  corporate
+
+  @@map("order_buyer_type")
+}
+
+enum ProductSellerType {
+  platform
+  academy
+
+  @@map("product_seller_type")
+}
+
+/// Brief §4/§5 — what a `Product` row represents. `subscription_plan`
+/// deliberately does not duplicate M11's own `SubscriptionPlan` catalog —
+/// a `Product` of this type is the commerce layer's "this plan is
+/// self-service-purchasable" flag, never a second source of plan identity.
+enum ProductType {
+  subscription_plan
+  examination_package
+  exam_attempt_credit
+  certification_prep_package
+  digital_service
+
+  @@map("product_type")
+}
+
+enum ProductStatus {
+  draft
+  active
+  inactive
+  archived
+
+  @@map("product_status")
+}
+
+/// Brief §6 — adapted to this codebase's actual terminal/transitional
+/// states; `OrderLifecycleService` is the single place every transition is
+/// validated (brief §6's own "define valid transitions... adapt to the
+/// existing model").
+enum OrderStatus {
+  draft
+  pending_payment
+  payment_processing
+  paid
+  partially_refunded
+  refunded
+  cancelled
+  expired
+  failed
+
+  @@map("order_status")
+}
+
+enum OrderLineFulfillmentStatus {
+  pending
+  fulfilled
+  failed
+  reversed
+
+  @@map("order_line_fulfillment_status")
+}
+
+/// Brief §7 — provider-agnostic; `provider` on `PaymentTransaction` is a
+/// plain string (not this enum), so a new real gateway never needs a
+/// migration to be added. This enum only names the states every provider's
+/// transaction can be in, regardless of which provider it is.
+enum PaymentTransactionStatus {
+  pending
+  requires_action
+  successful
+  failed
+  cancelled
+  refunded
+  partially_refunded
+  chargeback
+
+  @@map("payment_transaction_status")
+}
+
+enum WebhookProcessingStatus {
+  received
+  verified
+  processed
+  failed
+  ignored
+
+  @@map("webhook_processing_status")
+}
+
+enum DiscountType {
+  fixed
+  percentage
+
+  @@map("discount_type")
+}
+
+enum DiscountStatus {
+  active
+  inactive
+
+  @@map("discount_status")
+}
+
+/// Brief §13 / DATABASE_DESIGN.md §8 `commission_rules.scope` — resolution
+/// order is academy > industry > global (BUSINESS_LOGIC.md §10), enforced
+/// by `CommissionService`, not by this enum's declaration order.
+enum CommissionScope {
+  global
+  industry
+  academy
+
+  @@map("commission_scope")
+}
+
+enum CommissionBasis {
+  percentage
+  fixed
+  tiered
+
+  @@map("commission_basis")
+}
+
+enum CommissionStatus {
+  pending
+  finalized
+  reversed
+
+  @@map("commission_status")
+}
+
+enum RefundStatus {
+  requested
+  approved
+  processing
+  completed
+  failed
+  rejected
+
+  @@map("refund_status")
+}
+
+enum PayoutStatus {
+  pending
+  approved
+  processing
+  paid
+  failed
+  cancelled
+
+  @@map("payout_status")
+}
+
+enum InvoiceStatus {
+  issued
+  paid
+  void
+  refunded
+
+  @@map("invoice_status")
+}
+
+/// Brief §17 — the ledger is the single authoritative balance source for
+/// payout eligibility (never `Commission.sellerNetAmount` summed directly,
+/// which is a business record of *why* a credit happened, not the balance
+/// itself): a finalized commission posts one `commission` entry, a refund
+/// that reverses it posts one `commission_reversal` entry, a paid payout
+/// posts one `payout` (debit) entry — reversal entries, never edits or
+/// deletes, per brief §17's "support reversal entries instead of deleting
+/// historical financial records."
+enum LedgerEntryType {
+  order_payment
+  refund
+  commission
+  commission_reversal
+  payout
+  adjustment
+
+  @@map("ledger_entry_type")
+}
+
+enum ReconciliationStatus {
+  pending
+  reconciled
+  discrepancy
+
+  @@map("reconciliation_status")
+}
+
+/// Brief §5 — the unified product catalog. One row per sellable thing,
+/// regardless of type, so "browse the catalog" and "search/filter products"
+/// are always one query. `priceAmount`/`priceCurrency` are the source of
+/// truth for every type except `subscription_plan`, where they stay null —
+/// that type's authoritative price is always
+/// `SubscriptionPlanVersion.priceAmount` (M11), read fresh at order-creation
+/// time (brief §5 "Product Versioning and Price Integrity": the *order*
+/// snapshots the price, never the product).
+model Product {
+  id                 String            @id @default(cuid())
+  code               String            @unique
+  name               String
+  description        String?
+  productType        ProductType       @map("product_type")
+  sellerType         ProductSellerType @map("seller_type")
+  sellerAcademyId    String?           @map("seller_academy_id")
+  allowedBuyerTypes  OrderBuyerType[]  @map("allowed_buyer_types")
+  subscriptionPlanId String?           @map("subscription_plan_id")
+  examinationId      String?           @map("examination_id")
+  attemptCredits     Int?              @map("attempt_credits")
+  priceAmount        Decimal?          @map("price_amount") @db.Decimal(10, 2)
+  priceCurrency      String?           @default("USD") @map("price_currency")
+  taxConfigRef       String?           @map("tax_config_ref")
+  status             ProductStatus     @default(draft)
+  validFrom          DateTime?         @map("valid_from")
+  validTo            DateTime?         @map("valid_to")
+  metadata           Json?
+  createdById        String            @map("created_by_id")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+  archivedAt         DateTime?         @map("archived_at")
+
+  sellerAcademy    Academy?          @relation(fields: [sellerAcademyId], references: [id])
+  subscriptionPlan SubscriptionPlan? @relation(fields: [subscriptionPlanId], references: [id])
+  examination      Examination?      @relation(fields: [examinationId], references: [id])
+  createdBy        User              @relation("ProductCreatedBy", fields: [createdById], references: [id])
+  orderLines       OrderLine[]
+
+  @@index([sellerAcademyId])
+  @@index([productType, status])
+  @@map("products")
+}
+
+/// Brief §6 — `buyerType`/`buyerId` is the polymorphic buyer reference
+/// (candidate → `users.id`, academy → `academies.id`, corporate →
+/// `corporate_accounts.id`), trigger-enforced like M11's `Subscription`.
+/// Every total (`subtotalAmount`/`discountAmount`/`taxAmount`/
+/// `totalAmount`) is server-calculated and re-verified before any status
+/// transition (brief §6 "prevent client-submitted totals from being
+/// trusted") — never accepted from the request body directly.
+model Order {
+  id                 String         @id @default(cuid())
+  orderNumber        String         @unique @map("order_number")
+  buyerType          OrderBuyerType @map("buyer_type")
+  buyerId            String         @map("buyer_id")
+  placedById         String?        @map("placed_by_id")
+  currency           String
+  subtotalAmount     Decimal        @default(0) @map("subtotal_amount") @db.Decimal(12, 2)
+  discountAmount     Decimal        @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  taxAmount          Decimal        @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  totalAmount        Decimal        @default(0) @map("total_amount") @db.Decimal(12, 2)
+  status             OrderStatus    @default(draft)
+  couponId           String?        @map("coupon_id")
+  expiresAt          DateTime?      @map("expires_at")
+  cancelledAt        DateTime?      @map("cancelled_at")
+  cancellationReason String?        @map("cancellation_reason")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  placedBy         User?                @relation("OrderPlacedBy", fields: [placedById], references: [id])
+  coupon           Coupon?              @relation(fields: [couponId], references: [id])
+  lines            OrderLine[]
+  payments         PaymentTransaction[]
+  couponRedemption CouponRedemption?
+  invoice          Invoice?
+  commissions      Commission[]
+  refunds          Refund[]
+
+  @@index([buyerType, buyerId])
+  @@index([status])
+  @@map("orders")
+}
+
+/// Brief §5 — the order-time snapshot of a `Product`'s commercial terms
+/// (name/code/type/unit price/currency/discount/tax/quantity/total), so a
+/// later product price change never alters a placed order (brief §5
+/// "Product Versioning and Price Integrity"). `configSnapshot` carries
+/// whatever product-type-specific configuration fulfillment needs (e.g. the
+/// `subscriptionPlanVersionId`/`billingInterval` resolved at order time for
+/// a subscription-plan line, or the `attemptCredits` granted for an
+/// exam-credit line) — resolved once, at order-creation time, never
+/// re-resolved against the product's *current* configuration later.
+model OrderLine {
+  id                   String                     @id @default(cuid())
+  orderId              String                     @map("order_id")
+  productId            String                     @map("product_id")
+  productNameSnapshot  String                     @map("product_name_snapshot")
+  productCodeSnapshot  String                     @map("product_code_snapshot")
+  productTypeSnapshot  ProductType                @map("product_type_snapshot")
+  sellerAcademyId      String?                    @map("seller_academy_id")
+  unitPriceAmount      Decimal                    @map("unit_price_amount") @db.Decimal(12, 2)
+  unitPriceCurrency    String                     @map("unit_price_currency")
+  quantity             Int                        @default(1)
+  discountAmount       Decimal                    @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  taxAmount            Decimal                    @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  taxBasis             String?                    @map("tax_basis")
+  lineTotalAmount      Decimal                    @map("line_total_amount") @db.Decimal(12, 2)
+  fulfillmentStatus    OrderLineFulfillmentStatus @default(pending) @map("fulfillment_status")
+  fulfilledAt          DateTime?                  @map("fulfilled_at")
+  fulfillmentReference String?                    @map("fulfillment_reference")
+  configSnapshot       Json?                      @map("config_snapshot")
+  createdAt            DateTime                   @default(now()) @map("created_at")
+  updatedAt            DateTime                   @updatedAt @map("updated_at")
+
+  order       Order               @relation(fields: [orderId], references: [id])
+  product     Product             @relation(fields: [productId], references: [id])
+  allocations PaymentAllocation[]
+  commission  Commission?
+  refunds     Refund[]
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_lines")
+}
+
+/// Brief §7/§8 — one row per attempt to pay (not one per order — a failed
+/// attempt followed by a retry is two rows, preserving the full payment
+/// history). `provider` is a plain string, never this schema's enum, so a
+/// new gateway integration never needs a migration (brief §7 "do not
+/// hardcode a payment provider"). `idempotencyKey` is generated by this
+/// platform (not the gateway) before the first provider call, so a
+/// retried client request for the same attempt can never create two
+/// transactions.
+model PaymentTransaction {
+  id                    String                   @id @default(cuid())
+  orderId               String                   @map("order_id")
+  provider              String
+  providerTransactionId String?                  @unique @map("provider_transaction_id")
+  idempotencyKey        String                   @unique @map("idempotency_key")
+  amount                Decimal                  @db.Decimal(12, 2)
+  currency              String
+  status                PaymentTransactionStatus @default(pending)
+  failureReason         String?                  @map("failure_reason")
+  rawProviderStatus     String?                  @map("raw_provider_status")
+  createdAt             DateTime                 @default(now()) @map("created_at")
+  updatedAt             DateTime                 @updatedAt @map("updated_at")
+  confirmedAt           DateTime?                @map("confirmed_at")
+
+  order         Order               @relation(fields: [orderId], references: [id])
+  allocations   PaymentAllocation[]
+  refunds       Refund[]
+  webhookEvents WebhookEvent[]
+
+  @@index([orderId])
+  @@index([status])
+  @@map("payment_transactions")
+}
+
+/// Brief §6 "Order Line Integrity" — the explicit, required
+/// `payment_transactions`-to-`order_line_id` relationship the brief calls
+/// out by name, modeled as its own table (not a single FK column on
+/// `PaymentTransaction`) specifically so one gateway transaction can pay
+/// for several order lines in one checkout without an ambiguous one-to-many
+/// guess about which line got how much.
+model PaymentAllocation {
+  id                   String   @id @default(cuid())
+  paymentTransactionId String   @map("payment_transaction_id")
+  orderLineId          String   @map("order_line_id")
+  amount               Decimal  @db.Decimal(12, 2)
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  paymentTransaction PaymentTransaction @relation(fields: [paymentTransactionId], references: [id])
+  orderLine          OrderLine          @relation(fields: [orderLineId], references: [id])
+
+  @@unique([paymentTransactionId, orderLineId])
+  @@map("payment_allocations")
+}
+
+/// Brief §8 — `processed_webhook_events` (DATABASE_DESIGN.md §2.C), built
+/// here since it did not exist before this milestone (the purchase chain
+/// that was meant to build it, per BACKEND_MILESTONE_PLAN.md's original M09
+/// slot, was retasked — see MILESTONE_12_REPORT.md §0). The
+/// `(provider, provider_event_id)` unique index IS the idempotency
+/// mechanism (DATABASE_DESIGN.md §2.C's own described mechanism): a
+/// duplicate delivery's `INSERT` fails, the handler's transaction rolls
+/// back, and no side effect is reapplied.
+model WebhookEvent {
+  id                   String                  @id @default(cuid())
+  provider             String
+  providerEventId      String                  @map("provider_event_id")
+  eventType            String                  @map("event_type")
+  receivedAt           DateTime                @default(now()) @map("received_at")
+  signatureVerified    Boolean                 @map("signature_verified")
+  processingStatus     WebhookProcessingStatus @default(received) @map("processing_status")
+  payloadSanitized     Json?                   @map("payload_sanitized")
+  processingResult     String?                 @map("processing_result")
+  errorMessage         String?                 @map("error_message")
+  paymentTransactionId String?                 @map("payment_transaction_id")
+  createdAt            DateTime                @default(now()) @map("created_at")
+
+  paymentTransaction PaymentTransaction? @relation(fields: [paymentTransactionId], references: [id])
+
+  @@unique([provider, providerEventId])
+  @@map("webhook_events")
+}
+
+/// Brief §11 — fixed or percentage discount, optionally restricted to
+/// specific buyer types/products (native Postgres arrays, no join table —
+/// an empty array means "every buyer type"/"every product"). Concurrency
+/// ("prevent concurrent overuse") is enforced the same way M11's
+/// `UsageCounter` enforces a quota: `CouponService.redeem` does a single
+/// atomic `UPDATE coupons SET usage_count = usage_count + 1 WHERE id = $1
+/// AND (usage_limit IS NULL OR usage_count < usage_limit)`, never a
+/// read-then-write check.
+model Coupon {
+  id                 String           @id @default(cuid())
+  code               String           @unique
+  discountType       DiscountType     @map("discount_type")
+  value              Decimal          @db.Decimal(12, 2)
+  validFrom          DateTime?        @map("valid_from")
+  validTo            DateTime?        @map("valid_to")
+  usageLimit         Int?             @map("usage_limit")
+  usageCount         Int              @default(0) @map("usage_count")
+  minPurchaseAmount  Decimal?         @map("min_purchase_amount") @db.Decimal(12, 2)
+  maxDiscountAmount  Decimal?         @map("max_discount_amount") @db.Decimal(12, 2)
+  eligibleBuyerTypes OrderBuyerType[] @map("eligible_buyer_types")
+  eligibleProductIds String[]         @map("eligible_product_ids")
+  status             DiscountStatus   @default(active)
+  createdById        String           @map("created_by_id")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+
+  createdBy   User               @relation("CouponCreatedBy", fields: [createdById], references: [id])
+  orders      Order[]
+  redemptions CouponRedemption[]
+
+  @@map("coupons")
+}
+
+/// Brief §11 — one row per order the coupon was actually applied to (the
+/// "record discount usage" requirement); `orderId` unique so a coupon is
+/// never double-redeemed against the same order even under a retried
+/// request.
+model CouponRedemption {
+  id             String         @id @default(cuid())
+  couponId       String         @map("coupon_id")
+  orderId        String         @unique @map("order_id")
+  buyerType      OrderBuyerType @map("buyer_type")
+  buyerId        String         @map("buyer_id")
+  discountAmount Decimal        @map("discount_amount") @db.Decimal(12, 2)
+  redeemedAt     DateTime       @default(now()) @map("redeemed_at")
+
+  coupon Coupon @relation(fields: [couponId], references: [id])
+  order  Order  @relation(fields: [orderId], references: [id])
+
+  @@map("coupon_redemptions")
+}
+
+/// Brief §13 / DATABASE_DESIGN.md §8 `commission_rules`. `productTypes`
+/// restricts which product types the rule applies to (an empty array means
+/// every type). Resolution order (BUSINESS_LOGIC.md §10): academy-scope
+/// beats industry-scope beats global-scope; within one scope, highest
+/// `priority` wins; `status != active` rules are never matched.
+model CommissionRule {
+  id            String          @id @default(cuid())
+  scope         CommissionScope
+  academyId     String?         @map("academy_id")
+  industryId    String?         @map("industry_id")
+  basis         CommissionBasis
+  rate          Decimal?        @db.Decimal(6, 4)
+  fixedAmount   Decimal?        @map("fixed_amount") @db.Decimal(12, 2)
+  tiers         Json?
+  productTypes  ProductType[]   @map("product_types")
+  priority      Int             @default(0)
+  status        DiscountStatus  @default(active)
+  effectiveFrom DateTime        @default(now()) @map("effective_from")
+  effectiveTo   DateTime?       @map("effective_to")
+  createdById   String          @map("created_by_id")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  academy     Academy?     @relation(fields: [academyId], references: [id])
+  industry    Industry?    @relation(fields: [industryId], references: [id])
+  createdBy   User         @relation("CommissionRuleCreatedBy", fields: [createdById], references: [id])
+  commissions Commission[]
+
+  @@index([scope, status, priority])
+  @@map("commission_rules")
+}
+
+/// Brief §13 — one row per order line (unique), capturing the exact rule
+/// state used (`basisSnapshot`) so a later `CommissionRule` edit never
+/// recalculates a historical commission (brief §13 "do not recalculate
+/// historical commissions after policy changes"). `payoutId` is set once
+/// (settlement is a one-time event per commission) when a payout includes
+/// it; `status` moves `pending` → `finalized` once the originating payment
+/// is confirmed successful, or → `reversed` if a refund reverses it (brief
+/// §14 "reverse applicable commissions").
+model Commission {
+  id               String           @id @default(cuid())
+  orderId          String           @map("order_id")
+  orderLineId      String           @unique @map("order_line_id")
+  sellerAcademyId  String           @map("seller_academy_id")
+  commissionRuleId String?          @map("commission_rule_id")
+  basisSnapshot    Json             @map("basis_snapshot")
+  currency         String
+  grossAmount      Decimal          @map("gross_amount") @db.Decimal(12, 2)
+  commissionAmount Decimal          @map("commission_amount") @db.Decimal(12, 2)
+  sellerNetAmount  Decimal          @map("seller_net_amount") @db.Decimal(12, 2)
+  status           CommissionStatus @default(pending)
+  calculatedAt     DateTime         @default(now()) @map("calculated_at")
+  reversedAt       DateTime?        @map("reversed_at")
+  reversalReason   String?          @map("reversal_reason")
+  payoutId         String?          @map("payout_id")
+
+  order          Order           @relation(fields: [orderId], references: [id])
+  orderLine      OrderLine       @relation(fields: [orderLineId], references: [id])
+  sellerAcademy  Academy         @relation(fields: [sellerAcademyId], references: [id])
+  commissionRule CommissionRule? @relation(fields: [commissionRuleId], references: [id])
+  payout         Payout?         @relation(fields: [payoutId], references: [id])
+
+  @@index([sellerAcademyId, status])
+  @@map("commissions")
+}
+
+/// Brief §14. `orderLineId` nullable: a refund may target one specific
+/// line's allocation or the payment transaction as a whole. Every refund
+/// traces back to its exact original `PaymentTransaction` (brief §14.5
+/// "preserve original payment transaction"), never a bare amount against
+/// the order. `entitlementActionTaken` records the §14 "Refund and
+/// Entitlement Policy" decision made (or explicitly deferred) for this
+/// refund — see `RefundsService` for why this is recorded, never inferred
+/// automatically.
+model Refund {
+  id                     String       @id @default(cuid())
+  paymentTransactionId   String       @map("payment_transaction_id")
+  orderId                String       @map("order_id")
+  orderLineId            String?      @map("order_line_id")
+  amount                 Decimal      @db.Decimal(12, 2)
+  currency               String
+  reason                 String
+  status                 RefundStatus @default(requested)
+  requestedById          String       @map("requested_by_id")
+  approvedById           String?      @map("approved_by_id")
+  providerRefundId       String?      @unique @map("provider_refund_id")
+  failureReason          String?      @map("failure_reason")
+  entitlementActionTaken String?      @map("entitlement_action_taken")
+  createdAt              DateTime     @default(now()) @map("created_at")
+  updatedAt              DateTime     @updatedAt @map("updated_at")
+  completedAt            DateTime?    @map("completed_at")
+
+  paymentTransaction PaymentTransaction @relation(fields: [paymentTransactionId], references: [id])
+  order              Order              @relation(fields: [orderId], references: [id])
+  orderLine          OrderLine?         @relation(fields: [orderLineId], references: [id])
+  requestedBy        User               @relation("RefundRequestedBy", fields: [requestedById], references: [id])
+  approvedBy         User?              @relation("RefundApprovedBy", fields: [approvedById], references: [id])
+
+  @@index([paymentTransactionId])
+  @@index([orderId])
+  @@map("refunds")
+}
+
+/// Brief §15. `requestedAmount` is what the Academy asked for;
+/// `payableAmount` is what was actually approved (may differ after
+/// reconciliation review) net of `feeAmount`. Eligibility/available
+/// balance is never stored on this row — it is always computed fresh from
+/// `LedgerEntry` at request time (brief §15 "payout must not exceed
+/// available eligible balance"), so a balance figure is never allowed to
+/// drift from the ledger that is its actual source of truth.
+model Payout {
+  id                      String       @id @default(cuid())
+  academyId               String       @map("academy_id")
+  periodStart             DateTime     @map("period_start")
+  periodEnd               DateTime     @map("period_end")
+  requestedAmount         Decimal      @map("requested_amount") @db.Decimal(12, 2)
+  payableAmount           Decimal?     @map("payable_amount") @db.Decimal(12, 2)
+  feeAmount               Decimal      @default(0) @map("fee_amount") @db.Decimal(12, 2)
+  currency                String
+  status                  PayoutStatus @default(pending)
+  requestedById           String?      @map("requested_by_id")
+  approvedById            String?      @map("approved_by_id")
+  providerPayoutReference String?      @map("provider_payout_reference")
+  failureReason           String?      @map("failure_reason")
+  createdAt               DateTime     @default(now()) @map("created_at")
+  updatedAt               DateTime     @updatedAt @map("updated_at")
+  approvedAt              DateTime?    @map("approved_at")
+  paidAt                  DateTime?    @map("paid_at")
+
+  academy       Academy       @relation(fields: [academyId], references: [id])
+  requestedBy   User?         @relation("PayoutRequestedBy", fields: [requestedById], references: [id])
+  approvedBy    User?         @relation("PayoutApprovedBy", fields: [approvedById], references: [id])
+  commissions   Commission[]
+  ledgerEntries LedgerEntry[]
+
+  @@index([academyId, status])
+  @@map("payouts")
+}
+
+/// Brief §16. `sellerSnapshot`/`buyerSnapshot` freeze the counterparty
+/// details as they stood at issue time (brief §16 "preserve invoice
+/// snapshots") — never a live join back to `Academy`/`User`/
+/// `CorporateAccount`, which could change after the invoice is issued.
+/// `orderId` XOR `payoutId` in practice (one invoice per order OR one per
+/// payout settlement), both nullable so the same table serves either side
+/// without two near-identical tables.
+model Invoice {
+  id             String        @id @default(cuid())
+  invoiceNumber  String        @unique @map("invoice_number")
+  orderId        String?       @unique @map("order_id")
+  payoutId       String?       @unique @map("payout_id")
+  sellerSnapshot Json          @map("seller_snapshot")
+  buyerSnapshot  Json          @map("buyer_snapshot")
+  currency       String
+  subtotalAmount Decimal       @map("subtotal_amount") @db.Decimal(12, 2)
+  discountAmount Decimal       @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  taxAmount      Decimal       @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  totalAmount    Decimal       @map("total_amount") @db.Decimal(12, 2)
+  paymentStatus  String        @map("payment_status")
+  status         InvoiceStatus @default(issued)
+  refundId       String?       @map("refund_id")
+  issuedAt       DateTime      @default(now()) @map("issued_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  order Order? @relation(fields: [orderId], references: [id])
+
+  @@map("invoices")
+}
+
+/// Brief §17 — the authoritative, append-only balance ledger. Never
+/// updated or deleted once written (brief "do not silently modify
+/// completed financial entries"); a correction is always a new row with
+/// `reversalOfEntryId` pointing at the entry being reversed (brief "support
+/// reversal entries instead of deleting historical financial records").
+/// `amount` is signed: positive credits the named `academyId` (or the
+/// platform, when `academyId` is null), negative debits it (e.g. a paid
+/// payout).
+model LedgerEntry {
+  id                String          @id @default(cuid())
+  entryType         LedgerEntryType @map("entry_type")
+  referenceType     String          @map("reference_type")
+  referenceId       String          @map("reference_id")
+  academyId         String?         @map("academy_id")
+  amount            Decimal         @db.Decimal(12, 2)
+  currency          String
+  description       String?
+  reversalOfEntryId String?         @map("reversal_of_entry_id")
+  payoutId          String?         @map("payout_id")
+  createdAt         DateTime        @default(now()) @map("created_at")
+
+  academy         Academy?      @relation(fields: [academyId], references: [id])
+  payout          Payout?       @relation(fields: [payoutId], references: [id])
+  reversalOfEntry LedgerEntry?  @relation("LedgerEntryReversal", fields: [reversalOfEntryId], references: [id])
+  reversals       LedgerEntry[] @relation("LedgerEntryReversal")
+
+  @@index([academyId])
+  @@index([referenceType, referenceId])
+  @@map("ledger_entries")
+}
+
+/// Brief §17 — a generic, reference-polymorphic reconciliation record
+/// (`referenceType`/`referenceId` point at whatever is being reconciled:
+/// an order, a payment transaction, a payout). Deliberately minimal: this
+/// milestone's reconciliation is "can every financial record be traced and
+/// a discrepancy flagged," not a full accounting-close workflow.
+model ReconciliationRecord {
+  id               String               @id @default(cuid())
+  referenceType    String               @map("reference_type")
+  referenceId      String               @map("reference_id")
+  status           ReconciliationStatus @default(pending)
+  discrepancyNotes String?              @map("discrepancy_notes")
+  reconciledAt     DateTime?            @map("reconciled_at")
+  reconciledById   String?              @map("reconciled_by_id")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  reconciledBy User? @relation("ReconciliationRecordResolvedBy", fields: [reconciledById], references: [id])
+
+  @@unique([referenceType, referenceId])
+  @@map("reconciliation_records")
 }

@@ -24,6 +24,11 @@ import { SubscriptionsAdminService } from './subscriptions-admin.service';
  * `QueueWorkerModule`. `EntitlementsService` is exported — it is the one
  * piece every other feature module (candidates' eligibility checks,
  * academy staff-membership quota) needs to import this module for.
+ * `SubscriptionsAdminService` is also exported as of Milestone 12 — its
+ * own `OrderFulfillmentService` creates/activates/changes a subscription
+ * through this exact service (never duplicating its lifecycle logic),
+ * per brief §9 "do not duplicate subscription lifecycle logic inside
+ * commerce."
  */
 @Module({
   imports: [QueueModule],
@@ -43,6 +48,6 @@ import { SubscriptionsAdminService } from './subscriptions-admin.service';
     SubscriptionLifecycleTriggerService,
     SubscriptionSelfServiceService,
   ],
-  exports: [EntitlementsService, SubscriptionLifecycleTriggerService],
+  exports: [EntitlementsService, SubscriptionLifecycleTriggerService, SubscriptionsAdminService],
 })
 export class SubscriptionsModule {}

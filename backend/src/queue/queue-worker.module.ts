@@ -4,10 +4,21 @@ import { ConfigService } from '@nestjs/config';
 import { AuditModule } from '../modules/audit/audit.module';
 import { ExaminationTimeoutProcessor } from '../modules/candidates/examination-timeout.processor';
 import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-timeout.constants';
+import { EligibilityService } from '../modules/candidates/eligibility.service';
+import { EnrollmentsService } from '../modules/candidates/enrollments.service';
+import { EntitlementService } from '../modules/candidates/entitlement.service';
+import { CommerceQueueProcessor } from '../modules/commerce/commerce-queue.processor';
+import { COMMERCE_QUEUE } from '../modules/commerce/commerce-queue.constants';
+import { OrderExpirationTriggerService } from '../modules/commerce/order-expiration-trigger.service';
+import { OrderFulfillmentService } from '../modules/commerce/order-fulfillment.service';
+import { OrdersService } from '../modules/commerce/orders.service';
 import { EvaluationEngineService } from '../modules/evaluation/evaluation-engine.service';
 import { EvaluationTriggerService } from '../modules/evaluation/evaluation-trigger.service';
 import { EvaluationProcessor } from '../modules/evaluation/evaluation.processor';
 import { EVALUATION_QUEUE } from '../modules/evaluation/evaluation.constants';
+import { CommissionRulesService } from '../modules/finance/commission-rules.service';
+import { CommissionService } from '../modules/finance/commission.service';
+import { LedgerService } from '../modules/finance/ledger.service';
 import { IdentityCoreModule } from '../modules/identity/identity-core.module';
 import { BulkImportProcessor } from '../modules/platform-administration/bulk-import.processor';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
@@ -20,6 +31,7 @@ import { SubscriptionLifecycleProcessor } from '../modules/subscriptions/subscri
 import { SubscriptionLifecycleTriggerService } from '../modules/subscriptions/subscription-lifecycle-trigger.service';
 import { SubscriptionsAdminService } from '../modules/subscriptions/subscriptions-admin.service';
 import { SUBSCRIPTION_LIFECYCLE_QUEUE } from '../modules/subscriptions/subscription-lifecycle.constants';
+import { EntitlementsService } from '../modules/subscriptions/entitlements.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { DemoProcessor } from './demo.processor';
 import { DEMO_QUEUE } from './queue.constants';
@@ -69,6 +81,15 @@ import { DEMO_QUEUE } from './queue.constants';
           removeOnFail: 500,
         },
       },
+      {
+        name: COMMERCE_QUEUE,
+        defaultJobOptions: {
+          attempts: 5,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
     ),
     PrismaModule,
     AuditModule,
@@ -88,6 +109,17 @@ import { DEMO_QUEUE } from './queue.constants';
     SubscriptionLifecycleProcessor,
     SubscriptionLifecycleTriggerService,
     SubscriptionsAdminService,
+    EntitlementsService,
+    EligibilityService,
+    EntitlementService,
+    EnrollmentsService,
+    CommissionRulesService,
+    CommissionService,
+    LedgerService,
+    OrderExpirationTriggerService,
+    OrdersService,
+    OrderFulfillmentService,
+    CommerceQueueProcessor,
   ],
 })
 export class QueueWorkerModule {}

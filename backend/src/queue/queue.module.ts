@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-timeout.constants';
+import { COMMERCE_QUEUE } from '../modules/commerce/commerce-queue.constants';
 import { EVALUATION_QUEUE } from '../modules/evaluation/evaluation.constants';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
 import { QUESTION_IMPORT_QUEUE } from '../modules/questions/question-import.constants';
@@ -49,6 +50,15 @@ import { DEMO_QUEUE } from './queue.constants';
         name: SUBSCRIPTION_LIFECYCLE_QUEUE,
         defaultJobOptions: {
           attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: COMMERCE_QUEUE,
+        defaultJobOptions: {
+          attempts: 5,
           backoff: { type: 'exponential', delay: 5000 },
           removeOnComplete: 100,
           removeOnFail: 500,
