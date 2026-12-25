@@ -1,0 +1,143 @@
+import { plainToInstance } from 'class-transformer';
+import {
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+  validateSync,
+} from 'class-validator';
+
+export enum NodeEnv {
+  Development = 'development',
+  Test = 'test',
+  Staging = 'staging',
+  Production = 'production',
+}
+
+/**
+ * The full set of environment variables the backend foundation depends on.
+ * Business-domain modules (identity, commerce, etc.) are not implemented yet,
+ * so only infrastructure connectivity variables are validated in this milestone.
+ */
+export class EnvironmentVariables {
+  @IsIn(Object.values(NodeEnv))
+  @IsOptional()
+  NODE_ENV: NodeEnv = NodeEnv.Development;
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  @IsOptional()
+  PORT: number = 3001;
+
+  @IsString()
+  @IsOptional()
+  API_PREFIX: string = 'api/v1';
+
+  @IsString()
+  @IsOptional()
+  CORS_ORIGIN: string = 'http://localhost:5173';
+
+  @IsString()
+  @IsOptional()
+  LOG_LEVEL: string = 'info';
+
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_URL!: string;
+
+  @IsString()
+  @IsOptional()
+  KEYCLOAK_URL?: string;
+
+  @IsString()
+  @IsOptional()
+  KEYCLOAK_REALM?: string;
+
+  @IsString()
+  @IsOptional()
+  KEYCLOAK_CLIENT_ID?: string;
+
+  @IsString()
+  @IsOptional()
+  KEYCLOAK_CLIENT_SECRET?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  REDIS_HOST!: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  REDIS_PORT!: number;
+
+  @IsString()
+  @IsOptional()
+  REDIS_PASSWORD?: string;
+
+  @IsString()
+  @IsOptional()
+  S3_ENDPOINT?: string;
+
+  @IsString()
+  @IsOptional()
+  S3_ACCESS_KEY?: string;
+
+  @IsString()
+  @IsOptional()
+  S3_SECRET_KEY?: string;
+
+  @IsString()
+  @IsOptional()
+  S3_BUCKET?: string;
+
+  @IsString()
+  @IsOptional()
+  S3_REGION?: string;
+
+  @IsString()
+  @IsOptional()
+  SMTP_HOST?: string;
+
+  @IsInt()
+  @IsOptional()
+  SMTP_PORT?: number;
+
+  @IsString()
+  @IsOptional()
+  SMTP_USER?: string;
+
+  @IsString()
+  @IsOptional()
+  SMTP_PASSWORD?: string;
+
+  @IsString()
+  @IsOptional()
+  SMTP_FROM?: string;
+}
+
+/**
+ * Fails application bootstrap fast (and loudly) rather than letting a module
+ * discover a missing/malformed variable later at first use.
+ */
+export function validateEnvironment(config: Record<string, unknown>): EnvironmentVariables {
+  const validatedConfig = plainToInstance(EnvironmentVariables, config, {
+    enableImplicitConversion: true,
+  });
+
+  const errors = validateSync(validatedConfig, {
+    skipMissingProperties: false,
+  });
+
+  if (errors.length > 0) {
+    const messages = errors
+      .map((error) => Object.values(error.constraints ?? {}).join(', '))
+      .join('; ');
+    throw new Error(`Environment configuration validation failed: ${messages}`);
+  }
+
+  return validatedConfig;
+}

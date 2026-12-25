@@ -1,0 +1,35 @@
+import { BullModule } from '@nestjs/bullmq';
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { QueueHealthService } from './queue-health.service';
+import { QueueController } from './queue.controller';
+import { DEMO_QUEUE } from './queue.constants';
+
+/**
+ * BullMQ/Redis background-processing foundation for the API process:
+ * registers the shared Redis connection and the demonstration queue so the
+ * API can enqueue jobs and report queue health. Job *consumption* happens
+ * only in the separate worker process (see QueueWorkerModule / worker.ts) —
+ * the API process must never also run a Worker loop, or a traffic spike in
+ * job processing would starve request handling (BACKEND_ARCHITECTURE.md §12).
+ */
+@Module({
+  imports: [
+    BullModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          host: config.get<string>('redis.host'),
+          port: config.get<number>('redis.port'),
+          password: config.get<string>('redis.password'),
+          maxRetriesPerRequest: null,
+        },
+      }),
+    }),
+    BullModule.registerQueue({ name: DEMO_QUEUE }),
+  ],
+  controllers: [QueueController],
+  providers: [QueueHealthService],
+  exports: [BullModule, QueueHealthService],
+})
+export class QueueModule {}

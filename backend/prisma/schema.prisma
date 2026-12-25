@@ -1,0 +1,29 @@
+// Milestone 02 — Backend Foundation.
+//
+// This schema is intentionally minimal: a connectivity/tooling baseline only.
+// Domain tables (users, roles, academies, questions, examinations, candidates,
+// orders, payments, subscriptions, entitlements, etc.) are explicitly out of
+// scope for this milestone — see docs/backend/DATABASE_DESIGN.md for the full
+// design that later milestones (starting at M03) will implement here.
+//
+// `_backend_foundation_check` exists only to prove the Prisma migration and
+// client-generation toolchain works end-to-end; it carries no business data
+// and is dropped in the first migration of Milestone 03.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Throwaway baseline table — proves migrate/generate works. Dropped in M03.
+model BackendFoundationCheck {
+  id        String   @id @default(uuid()) @db.Uuid
+  note      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("_backend_foundation_check")
+}
