@@ -154,6 +154,63 @@ enum InvitationStatus {
   @@map("invitation_status")
 }
 
+/// Milestone 06 §5. `active`/`inactive` only — the brief's own authority
+/// lifecycle is just "activate or deactivate", unlike `Certification`'s
+/// richer draft/active/inactive/archived cycle below.
+enum CertificationAuthorityStatus {
+  active
+  inactive
+
+  @@map("certification_authority_status")
+}
+
+/// Milestone 06 §5, from DATABASE_DESIGN.md §2's `certification_authorities`
+/// row (carried forward from the Milestone 01 design even though the
+/// brief's own field list doesn't name it, since it is a useful, harmless
+/// discriminator and not an invented official requirement).
+enum CertificationAuthorityType {
+  professional_body
+  technology_vendor
+  certification_body
+  standards_org
+
+  @@map("certification_authority_type")
+}
+
+/// Milestone 06 §6. Discriminates the one unified `Certification` table
+/// (DATABASE_DESIGN.md §2.A) — never a second, parallel table for
+/// Academy-owned certifications.
+enum CertificationOwnerType {
+  platform
+  academy
+
+  @@map("certification_owner_type")
+}
+
+/// Milestone 06 §8. `draft` is a certification not yet published to the
+/// catalog/search; `archived` is terminal and non-destructive — a
+/// certification referenced by history is never physically deleted (§8).
+enum CertificationStatus {
+  draft
+  active
+  inactive
+  archived
+
+  @@map("certification_status")
+}
+
+/// Milestone 06 §10. Deliberately simpler than `CertificationStatus` — an
+/// association is either currently offered (`active`) or paused
+/// (`inactive`); "remove" (§10: "Remove an association where permitted")
+/// is a real delete of this row, not a third status, since nothing else
+/// in the schema references an association row by id.
+enum AcademyCertificationAssociationStatus {
+  active
+  inactive
+
+  @@map("academy_certification_association_status")
+}
+
 /// One global identity per person (DATABASE_DESIGN.md §1). The
 /// authentication provider (Keycloak) owns credentials; this table never
 /// stores a password hash. `authProviderId` is the provider's `sub` claim —
@@ -185,6 +242,8 @@ model User {
   academyApplicationEvents     AcademyApplicationEvent[]
   bulkImportJobs               BulkImportJob[]
   academyMembershipsInvited    AcademyMember[]           @relation("MembershipInviter")
+  certificationsCreated        Certification[]           @relation("CertificationCreatedBy")
+  certificationAssociationsCreated AcademyCertificationAssociation[] @relation("AssociationCreatedBy")
 
   @@map("users")
 }
@@ -235,6 +294,8 @@ model Academy {
   userRoles        UserRole[]
   applications     AcademyApplication[]
   settings         AcademySettings?
+  certifications   Certification[]
+  certificationAssociations AcademyCertificationAssociation[]
 
   @@map("academies")
 }
@@ -262,6 +323,178 @@ model AcademySettings {
   academy Academy @relation(fields: [academyId], references: [id])
 
   @@map("academy_settings")
+}
+
+/// Milestone 06 §5. A global, platform-level entity (PMI, Cisco, AWS, …) —
+/// never Academy-owned; only `authority.manage` (platform scope, already
+/// seeded in Milestone 03's catalogue) may write these rows. Read access
+/// has no `@RequirePermission` at all (any authenticated user may browse
+/// the public catalog, per the brief's own §5 "Academy users may retrieve
+/// permitted public catalog information").
+model CertificationAuthority {
+  id              String                       @id @default(cuid())
+  code            String                       @unique
+  name            String
+  shortName       String?                      @map("short_name")
+  type            CertificationAuthorityType?
+  description     String?
+  officialWebsite String?                      @map("official_website")
+  logoUrl         String?                      @map("logo_url")
+  country         String?
+  contactEmail    String?                      @map("contact_email")
+  contactPhone    String?                      @map("contact_phone")
+  status          CertificationAuthorityStatus @default(active)
+  createdAt       DateTime                     @default(now()) @map("created_at")
+  updatedAt       DateTime                     @updatedAt @map("updated_at")
+  deletedAt       DateTime?                    @map("deleted_at")
+
+  certifications Certification[]
+
+  @@map("certification_authorities")
+}
+
+/// Milestone 06 §7/§14: the minimum slice of DATABASE_DESIGN.md §2's
+/// `industries`/`categories` taxonomy that `certifications.category_id`
+/// actually needs — reused, not duplicated into a parallel
+/// certification-only table. `subcategories` (§5, question-bank scope) is
+/// out of this milestone's scope and not implemented here. No write API
+/// exists for either table in this milestone (the brief's own §13 endpoint
+/// list only asks for `GET /certification-categories`); seeded with the
+/// brief's §7 illustrative category names under one umbrella Industry row.
+model Industry {
+  id        String    @id @default(cuid())
+  name      String
+  code      String    @unique
+  status    String    @default("active")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  categories Category[]
+
+  @@map("industries")
+}
+
+model Category {
+  id         String    @id @default(cuid())
+  industryId String    @map("industry_id")
+  name       String
+  code       String    @unique
+  order      Int       @default(0)
+  status     String    @default("active")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
+
+  industry       Industry        @relation(fields: [industryId], references: [id])
+  certifications Certification[]
+
+  @@map("categories")
+}
+
+/// Milestone 06 §7: a curated, seeded reference list for the
+/// `GET /certification-levels` filter dropdown only — `Certification.level`
+/// itself stays a free-text column with no FK to this table, per the
+/// brief's explicit "do not assume every Certification Authority uses
+/// these same levels." No write API in this milestone.
+model CertificationLevel {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  order     Int      @default(0)
+  status    String   @default("active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("certification_levels")
+}
+
+/// Milestone 06 §6/§8/§9 — DATABASE_DESIGN.md §2.A's unified certification
+/// model: one table for both platform-global certifications (PMP, CCNA, …)
+/// and an Academy's own custom certification/training offering, never two
+/// parallel tables. `ownerType` discriminates which half of the row's
+/// columns apply:
+///   - `platform`: `authorityId` required, `academyId` null. Only
+///     `certification.manage` (platform scope) may write these rows
+///     (via `AdminPrismaService` — see `CertificationsService`).
+///   - `academy`: `academyId` required, `authorityId` null. Only an
+///     academy-scope `certification.create` holder, for their own
+///     `academyId`, may write these rows (via `TenantContextService` —
+///     real Postgres RLS is the enforcement, see the migration).
+/// Both invariants are additionally enforced by a `CHECK` constraint
+/// (hand-added in the migration — Prisma's schema language has no way to
+/// express a cross-column conditional constraint). `code` has no
+/// `@@unique` here: a hand-added **partial** unique index constrains it
+/// only for `ownerType = 'platform'` rows (an Academy's own code is not
+/// forced into the same global namespace, and two Academies may each
+/// freely pick the same code for their own unrelated offering).
+model Certification {
+  id                String                 @id @default(cuid())
+  ownerType         CertificationOwnerType @map("owner_type")
+  name              String
+  code              String?
+  authorityId       String?                @map("authority_id")
+  academyId         String?                @map("academy_id")
+  categoryId        String?                @map("category_id")
+  level             String?
+  certificationType String?                @map("certification_type")
+  description       String?
+  officialUrl       String?                @map("official_url")
+  officialExamUrl   String?                @map("official_exam_url")
+  validityInfo      String?                @map("validity_info")
+  prerequisites     String?
+  skills            String[]               @default([])
+  status            CertificationStatus    @default(draft)
+  createdByUserId   String?                @map("created_by_user_id")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+
+  authority    CertificationAuthority?            @relation(fields: [authorityId], references: [id])
+  academy      Academy?                           @relation(fields: [academyId], references: [id])
+  category     Category?                          @relation(fields: [categoryId], references: [id])
+  createdBy    User?                              @relation("CertificationCreatedBy", fields: [createdByUserId], references: [id])
+  associations AcademyCertificationAssociation[]
+
+  @@index([ownerType])
+  @@index([academyId])
+  @@index([authorityId])
+  @@index([categoryId])
+  @@map("certifications")
+}
+
+/// Milestone 06 §10 — a new entity: no "Academy certification association"
+/// table exists anywhere in `DATABASE_DESIGN.md` for this brief's
+/// requirement to literally "reuse", despite its own §14 instruction to do
+/// so (documented deviation, same precedent as Milestone 05's `org.view`).
+/// Declares that an Academy offers preparation/training for an *existing
+/// platform-owned* certification — it never transfers ownership of, or
+/// grants write access to, the `Certification`/`CertificationAuthority`
+/// row itself (enforced by a trigger checking `certification_id` resolves
+/// to `owner_type = 'platform'`, hand-added in the migration, since a plain
+/// FK cannot express "one of two owner types only").
+model AcademyCertificationAssociation {
+  id                  String                                 @id @default(cuid())
+  academyId           String                                 @map("academy_id")
+  certificationId     String                                 @map("certification_id")
+  status              AcademyCertificationAssociationStatus   @default(active)
+  offeringDescription String?                                 @map("offering_description")
+  format              String?
+  language            String?
+  availability        String?
+  referenceUrl        String?                                 @map("reference_url")
+  internalNotes       String?                                 @map("internal_notes")
+  createdByUserId      String?                                @map("created_by_user_id")
+  createdAt           DateTime                                @default(now()) @map("created_at")
+  updatedAt           DateTime                                @updatedAt @map("updated_at")
+
+  academy       Academy       @relation(fields: [academyId], references: [id])
+  certification Certification @relation(fields: [certificationId], references: [id])
+  createdBy     User?         @relation("AssociationCreatedBy", fields: [createdByUserId], references: [id])
+
+  @@unique([academyId, certificationId])
+  @@index([academyId])
+  @@index([certificationId])
+  @@map("academy_certification_associations")
 }
 
 /// DATABASE_DESIGN.md §3 — registration → approval workflow (Workflow A),

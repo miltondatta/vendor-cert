@@ -161,8 +161,10 @@ export const ACADEMY_ROLES: readonly SystemRoleDefinition[] = [
       'an.view',
       'reports.view',
       'candidate.manage',
+      'certification.view',
+      'certification.create',
     ],
-    note: 'Team + content + org.view (Milestone 05), no org.settings and no finance.',
+    note: 'Team + content + org.view (Milestone 05) + certifications (Milestone 06), no org.settings and no finance.',
   },
   { name: 'Question Manager', scope: RoleScope.academy, permissions: ['qb.view', 'qb.manage'] },
   {

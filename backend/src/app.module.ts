@@ -40,6 +40,11 @@ import { QueueModule } from './queue/queue.module';
     // Milestone 03: real identity/RBAC module. Milestone 04: real Platform
     // Administration module (not the originally-planned "Platform
     // Governance" scope — see MILESTONE_04_REPORT.md for the renumbering).
+    // Milestone 06: real Platform Governance module (certification
+    // authorities, the unified certification catalog, academy-owned
+    // certifications/associations, taxonomy) — this is the scope
+    // BACKEND_MILESTONE_PLAN.md originally assigned to "M04", minus
+    // certification templates/AI discovery, which stay deferred.
     // The rest below remain Milestone 02 structural placeholders —
     // structure only, no routes or providers yet. Each is implemented in
     // its owning milestone per docs/backend/BACKEND_MILESTONE_PLAN.md.

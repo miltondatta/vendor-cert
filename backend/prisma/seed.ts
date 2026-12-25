@@ -1,7 +1,10 @@
 /**
- * Idempotent seed data for Milestone 03's identity/RBAC schema: the
+ * Idempotent seed data for Milestone 03's identity/RBAC schema (the
  * permission catalogue, the Platform/Academy/Corporate/Candidate system
- * role templates, and their role_permissions mappings.
+ * role templates, and their role_permissions mappings) and Milestone 06's
+ * certification taxonomy/authority reference data (one umbrella Industry +
+ * its Category children, illustrative CertificationLevel rows, and the
+ * brief's own named example Certification Authorities).
  *
  * Deliberately does NOT create a default Super Admin user/assignment — see
  * scripts/bootstrap-super-admin.ts for that controlled, separate step.
@@ -89,9 +92,144 @@ async function seedRoles(): Promise<void> {
   );
 }
 
+/**
+ * Milestone 06 §7/§5 — a reasonable, non-invented starting point: one
+ * umbrella Industry row (certifications only need `category_id`, not
+ * `industry_id`, but `categories.industry_id` is a required FK — see
+ * schema.prisma's doc comment on `Industry`/`Category`), the brief's own
+ * §7 illustrative category list as its children, and the brief's own §7
+ * illustrative level list. Seeding these names is not "inventing official
+ * requirements" — they are generic classification labels, not a specific
+ * Authority's actual certification policy.
+ */
+const DEFAULT_INDUSTRY = { code: 'certifications', name: 'Professional Certifications' };
+
+const CERTIFICATION_CATEGORIES = [
+  'IT and Technology',
+  'Project Management',
+  'Cybersecurity',
+  'Networking',
+  'Cloud Computing',
+  'Data and Analytics',
+  'Software Development',
+  'Business and Management',
+  'Quality and Process Improvement',
+];
+
+const CERTIFICATION_LEVELS = [
+  'Foundation',
+  'Associate',
+  'Professional',
+  'Expert',
+  'Specialist',
+  'Advanced',
+];
+
+/**
+ * Milestone 06 §5 — the brief's own named examples of "globally recognized
+ * Certification Authorities the platform must support". Only each
+ * Authority's own basic public identity (name/website/type) is seeded —
+ * never a specific certification or requirement under it, per the
+ * brief's "do not invent official requirements or certification policies."
+ */
+const CERTIFICATION_AUTHORITIES = [
+  {
+    code: 'PMI',
+    name: 'Project Management Institute',
+    shortName: 'PMI',
+    type: 'professional_body' as const,
+    officialWebsite: 'https://www.pmi.org',
+  },
+  {
+    code: 'CISCO',
+    name: 'Cisco Systems, Inc.',
+    shortName: 'Cisco',
+    type: 'technology_vendor' as const,
+    officialWebsite: 'https://www.cisco.com',
+  },
+  {
+    code: 'AWS',
+    name: 'Amazon Web Services, Inc.',
+    shortName: 'AWS',
+    type: 'technology_vendor' as const,
+    officialWebsite: 'https://aws.amazon.com',
+  },
+  {
+    code: 'MICROSOFT',
+    name: 'Microsoft Corporation',
+    shortName: 'Microsoft',
+    type: 'technology_vendor' as const,
+    officialWebsite: 'https://www.microsoft.com',
+  },
+  {
+    code: 'ISACA',
+    name: 'Information Systems Audit and Control Association',
+    shortName: 'ISACA',
+    type: 'professional_body' as const,
+    officialWebsite: 'https://www.isaca.org',
+  },
+  {
+    code: 'COMPTIA',
+    name: 'Computing Technology Industry Association',
+    shortName: 'CompTIA',
+    type: 'certification_body' as const,
+    officialWebsite: 'https://www.comptia.org',
+  },
+  {
+    code: 'PEOPLECERT',
+    name: 'PeopleCert International Ltd',
+    shortName: 'PeopleCert',
+    type: 'certification_body' as const,
+    officialWebsite: 'https://www.peoplecert.org',
+  },
+];
+
+async function seedCertificationTaxonomy(): Promise<void> {
+  const industry = await prisma.industry.upsert({
+    where: { code: DEFAULT_INDUSTRY.code },
+    update: { name: DEFAULT_INDUSTRY.name },
+    create: DEFAULT_INDUSTRY,
+  });
+
+  for (const [index, name] of CERTIFICATION_CATEGORIES.entries()) {
+    const code = `cert-category-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    await prisma.category.upsert({
+      where: { code },
+      update: { name, order: index, industryId: industry.id },
+      create: { code, name, order: index, industryId: industry.id },
+    });
+  }
+
+  for (const [index, name] of CERTIFICATION_LEVELS.entries()) {
+    const code = `cert-level-${name.toLowerCase()}`;
+    await prisma.certificationLevel.upsert({
+      where: { code },
+      update: { name, order: index },
+      create: { code, name, order: index },
+    });
+  }
+
+  console.log(
+    `Seeded 1 industry, ${CERTIFICATION_CATEGORIES.length} certification categories, ${CERTIFICATION_LEVELS.length} certification levels.`,
+  );
+}
+
+async function seedCertificationAuthorities(): Promise<void> {
+  for (const authority of CERTIFICATION_AUTHORITIES) {
+    await prisma.certificationAuthority.upsert({
+      where: { code: authority.code },
+      update: authority,
+      create: authority,
+    });
+  }
+  console.log(`Seeded ${CERTIFICATION_AUTHORITIES.length} certification authorities.`);
+}
+
 async function main(): Promise<void> {
   await seedPermissions();
   await seedRoles();
+  await seedCertificationTaxonomy();
+  await seedCertificationAuthorities();
 }
 
 main()
