@@ -185,8 +185,8 @@ export const ACADEMY_ROLES: readonly SystemRoleDefinition[] = [
   {
     name: 'Reviewer',
     scope: RoleScope.academy,
-    permissions: ['question.review', 'exam.grade'],
-    note: 'RBAC_DESIGN.md §1.2 names "exam.review", which does not exist as a distinct §2 catalogue entry — exam.grade is the nearest real permission. The "cannot review own submissions" rule (Milestone 07 §11) is enforced as a data-level check in QuestionsService — actorId !== question.authorId — not by a distinct permission string; exam.grade\'s equivalent remains deferred to the Examinations milestone.',
+    permissions: ['question.view', 'question.review', 'examination.view', 'exam.grade'],
+    note: 'RBAC_DESIGN.md §1.2 names "exam.review", which does not exist as a distinct §2 catalogue entry — exam.grade is the nearest real permission, now used exactly that way by ExaminationsService\'s review-decision routes (Milestone 08 §15). The "cannot review own submissions" rule is enforced as a data-level check — actorId !== authorId — in both QuestionsService (Milestone 07 §11) and ExaminationsService (Milestone 08 §15), not by a distinct permission string. question.view/examination.view were added in Milestone 08: without them this role could review.*/exam.grade a submission but never GET it first (every read route is gated by the .view permission, not .review/exam.grade) — a pre-existing gap carried from this role\'s original Milestone 03 seed, found and fixed here (MILESTONE_08_REPORT.md §3).',
   },
   { name: 'Finance Manager', scope: RoleScope.academy, permissions: ['fin.view', 'fin.manage'] },
 ];

@@ -251,6 +251,11 @@ model User {
   questionVersionsReviewed         QuestionVersion[]                 @relation("QuestionVersionReviewer")
   questionReviewActions            QuestionReview[]                  @relation("QuestionReviewActor")
   questionImportJobsCreated        QuestionImportJob[]               @relation("QuestionImportCreatedBy")
+  examinationsAuthored             Examination[]                     @relation("ExaminationAuthor")
+  examinationsReviewing            Examination[]                     @relation("ExaminationReviewer")
+  examinationVersionsAuthored      ExaminationVersion[]              @relation("ExaminationVersionAuthor")
+  examinationVersionsReviewed      ExaminationVersion[]              @relation("ExaminationVersionReviewer")
+  examinationReviewActions         ExaminationReview[]               @relation("ExaminationReviewActor")
 
   @@map("users")
 }
@@ -306,6 +311,7 @@ model Academy {
   questionBanks             QuestionBank[]
   questions                 Question[]
   questionImportJobs        QuestionImportJob[]
+  examinations              Examination[]
 
   @@map("academies")
 }
@@ -466,6 +472,7 @@ model Certification {
   createdBy     User?                             @relation("CertificationCreatedBy", fields: [createdByUserId], references: [id])
   associations  AcademyCertificationAssociation[]
   questionBanks QuestionBank[]
+  examinations  Examination[]
 
   @@index([ownerType])
   @@index([academyId])
@@ -1085,13 +1092,14 @@ model Question {
   updatedAt        DateTime       @updatedAt @map("updated_at")
   deletedAt        DateTime?      @map("deleted_at")
 
-  bank           QuestionBank      @relation(fields: [bankId], references: [id])
-  academy        Academy?          @relation(fields: [academyId], references: [id])
-  author         User              @relation("QuestionAuthor", fields: [authorId], references: [id])
-  reviewer       User?             @relation("QuestionReviewer", fields: [reviewerId], references: [id])
-  currentVersion QuestionVersion?  @relation("QuestionCurrentVersion", fields: [currentVersionId], references: [id])
-  versions       QuestionVersion[] @relation("QuestionVersions")
-  reviews        QuestionReview[]
+  bank                 QuestionBank          @relation(fields: [bankId], references: [id])
+  academy              Academy?              @relation(fields: [academyId], references: [id])
+  author               User                  @relation("QuestionAuthor", fields: [authorId], references: [id])
+  reviewer             User?                 @relation("QuestionReviewer", fields: [reviewerId], references: [id])
+  currentVersion       QuestionVersion?      @relation("QuestionCurrentVersion", fields: [currentVersionId], references: [id])
+  versions             QuestionVersion[]     @relation("QuestionVersions")
+  reviews              QuestionReview[]
+  examinationQuestions ExaminationQuestion[]
 
   @@index([bankId])
   @@index([academyId])
@@ -1134,13 +1142,14 @@ model QuestionVersion {
   createdAt            DateTime              @default(now()) @map("created_at")
   updatedAt            DateTime              @updatedAt @map("updated_at")
 
-  question          Question         @relation("QuestionVersions", fields: [questionId], references: [id])
-  questionAsCurrent Question?        @relation("QuestionCurrentVersion")
-  previousVersion   QuestionVersion? @relation("VersionLineage", fields: [previousVersionId], references: [id])
-  nextVersion       QuestionVersion? @relation("VersionLineage")
-  author            User             @relation("QuestionVersionAuthor", fields: [authorId], references: [id])
-  reviewer          User?            @relation("QuestionVersionReviewer", fields: [reviewerId], references: [id])
-  options           QuestionOption[]
+  question             Question              @relation("QuestionVersions", fields: [questionId], references: [id])
+  questionAsCurrent    Question?             @relation("QuestionCurrentVersion")
+  previousVersion      QuestionVersion?      @relation("VersionLineage", fields: [previousVersionId], references: [id])
+  nextVersion          QuestionVersion?      @relation("VersionLineage")
+  author               User                  @relation("QuestionVersionAuthor", fields: [authorId], references: [id])
+  reviewer             User?                 @relation("QuestionVersionReviewer", fields: [reviewerId], references: [id])
+  options              QuestionOption[]
+  examinationQuestions ExaminationQuestion[]
 
   @@unique([questionId, versionNumber])
   @@index([questionId])
@@ -1239,4 +1248,367 @@ model QuestionImportRow {
   @@index([jobId])
   @@index([jobId, status])
   @@map("question_import_rows")
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 08 — Examination Management and Examination Blueprint.
+//
+// See MILESTONE_08_REPORT.md §1 for the full design-decision writeup. The
+// short version: every `Examination` is always Academy-owned (`academyId`
+// required) — DATABASE_DESIGN.md §2.B calls this a "structural guarantee,"
+// stronger language than any other ownership note in this schema, and no
+// endpoint in this brief actually requires a platform-owned examination
+// entity to exist. The design's "Standard path" (a platform-authored
+// `certification_templates` blueprint a Standard exam would reference) stays
+// fully deferred along with `certification_templates`/AI Blueprint Discovery
+// (Milestone 06 §8's own deferral, unchanged) — every examination here
+// targets `certificationId` directly, whatever that row's own ownership.
+// ---------------------------------------------------------------------------
+
+enum ExaminationType {
+  mock
+  practice
+  topic_based
+  full_length_simulation
+  assessment_test
+
+  @@map("examination_type")
+}
+
+/// Milestone 08 §15/§18 — the examination's *operational* (service
+/// availability) lifecycle: `draft` until it has ever been published once;
+/// `active ⇄ inactive` while published and in/out of service; `archived`
+/// terminal. Deliberately a separate enum from `ExaminationVersionStatus`
+/// (the *content*/review lifecycle below) — the brief's own §18 route list
+/// asks for both an activate/deactivate/archive group and an independent
+/// submit-review/approve/publish group on the same `Examination` resource,
+/// so one status field moving in lockstep (Milestone 07's Question/
+/// QuestionVersion shape) would not fit; see MILESTONE_08_REPORT.md §1.
+enum ExaminationStatus {
+  draft
+  active
+  inactive
+  archived
+
+  @@map("examination_status")
+}
+
+/// Milestone 08 §15/§16 — a **version's** (blueprint's) own content/review
+/// lifecycle, matching `QuestionVersionStatus`'s exact 8-value shape.
+enum ExaminationVersionStatus {
+  draft
+  in_review
+  changes_requested
+  approved
+  published
+  superseded
+  rejected
+  archived
+
+  @@map("examination_version_status")
+}
+
+enum ExaminationDifficulty {
+  easy
+  medium
+  hard
+  mixed
+
+  @@map("examination_difficulty")
+}
+
+enum PassingThresholdType {
+  marks
+  percentage
+
+  @@map("passing_threshold_type")
+}
+
+/// Milestone 08 §15 — one row per review action, the append-only audit
+/// trail, mirrors `QuestionReviewKind` exactly.
+enum ExaminationReviewKind {
+  submitted
+  approved
+  rejected
+  changes_requested
+  published
+  unpublished
+  archived
+
+  @@map("examination_review_kind")
+}
+
+/// Milestone 08 §11 — records *how* a given `ExaminationQuestion` row was
+/// chosen: a human picked it directly, or a rule-based `ExaminationQuestionPool`
+/// resolved it at publish time. Provenance only; does not change validation.
+enum QuestionSelectionMethod {
+  manual
+  rule_based
+
+  @@map("question_selection_method")
+}
+
+/// Milestone 08 §14 — the scoring method an `ExaminationEvaluationRule`
+/// applies; a narrow, explicit, extensible-by-migration vocabulary rather
+/// than an unvalidated free-text method name.
+enum EvaluationMethod {
+  simple_pass_fail
+  weighted_domain
+
+  @@map("evaluation_method")
+}
+
+/// Milestone 08 §6/§7 — always Academy-owned (see the file-level note
+/// above). `status` is the *operational* lifecycle (`ExaminationStatus`);
+/// the current content/review state lives on `currentVersion.status`
+/// instead. `reviewerId` mirrors `Question.reviewerId` — the last actor to
+/// take a review decision, not a permission grant.
+model Examination {
+  id               String            @id @default(cuid())
+  academyId        String            @map("academy_id")
+  certificationId  String            @map("certification_id")
+  authorId         String            @map("author_id")
+  reviewerId       String?           @map("reviewer_id")
+  name             String
+  code             String?
+  description      String?
+  examinationType  ExaminationType   @map("examination_type")
+  language         String            @default("en")
+  status           ExaminationStatus @default(draft)
+  currentVersionId String?           @unique @map("current_version_id")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  deletedAt        DateTime?         @map("deleted_at")
+
+  academy        Academy              @relation(fields: [academyId], references: [id])
+  certification  Certification        @relation(fields: [certificationId], references: [id])
+  author         User                 @relation("ExaminationAuthor", fields: [authorId], references: [id])
+  reviewer       User?                @relation("ExaminationReviewer", fields: [reviewerId], references: [id])
+  currentVersion ExaminationVersion?  @relation("ExaminationCurrentVersion", fields: [currentVersionId], references: [id])
+  versions       ExaminationVersion[] @relation("ExaminationVersions")
+  reviews        ExaminationReview[]
+
+  @@index([academyId])
+  @@index([certificationId])
+  @@index([status])
+  @@map("examinations")
+}
+
+/// Milestone 08 §9/§16 — "the blueprint": one `ExaminationVersion` row *is*
+/// what the brief calls a blueprint — there is no separate Blueprint entity,
+/// since the brief's own §18 route list never gives a blueprint an
+/// independent submit-review/approve/publish lifecycle distinct from the
+/// examination it belongs to (MILESTONE_08_REPORT.md §1). Sections, question
+/// allocations, pools and the evaluation rule are its children. Once
+/// `status` reaches `published`/`superseded`/`archived`: a trigger rejects
+/// any further UPDATE to the content-bearing columns below, and a second
+/// trigger rejects any INSERT/UPDATE/DELETE against each child table —
+/// append-only from that point on, matching Milestone 07's
+/// `question_versions`/`question_options` precedent exactly.
+/// `totalQuestions`/`totalMarks`/`totalDurationMinutes`/`passingThreshold`
+/// are the author's configured *targets* (brief §9's blueprint attributes);
+/// blueprint validation computes the actual sums from the real child rows
+/// and flags any mismatch — never the other way around.
+/// `officialBlueprintSnapshot` is a denormalized, computed-at-publish-time
+/// full structure snapshot (sections + pinned questions + evaluation rule),
+/// for fast preview reads that never need to join every child table — never
+/// itself a source of truth.
+model ExaminationVersion {
+  id                        String                   @id @default(cuid())
+  examinationId             String                   @map("examination_id")
+  versionNumber             Int                      @map("version_number")
+  previousVersionId         String?                  @unique @map("previous_version_id")
+  authorId                  String                   @map("author_id")
+  reviewerId                String?                  @map("reviewer_id")
+  status                    ExaminationVersionStatus @default(draft)
+  totalQuestions            Int                      @map("total_questions")
+  totalMarks                Decimal                  @map("total_marks") @db.Decimal(8, 2)
+  totalDurationMinutes      Int                      @map("total_duration_minutes")
+  passingThreshold          Decimal                  @map("passing_threshold") @db.Decimal(6, 2)
+  passingThresholdType      PassingThresholdType     @map("passing_threshold_type")
+  difficulty                ExaminationDifficulty    @default(mixed)
+  randomizeQuestionOrder    Boolean                  @default(false) @map("randomize_question_order")
+  randomizeOptionOrder      Boolean                  @default(false) @map("randomize_option_order")
+  maxAttempts               Int?                     @map("max_attempts")
+  retakeEligible            Boolean                  @default(true) @map("retake_eligible")
+  attemptPolicyNote         String?                  @map("attempt_policy_note")
+  allowPartialCredit        Boolean                  @default(false) @map("allow_partial_credit")
+  instructions              String?
+  officialBlueprintSnapshot Json?                    @map("official_blueprint_snapshot")
+  revisionReason            String?                  @map("revision_reason")
+  publishedAt               DateTime?                @map("published_at")
+  createdAt                 DateTime                 @default(now()) @map("created_at")
+  updatedAt                 DateTime                 @updatedAt @map("updated_at")
+
+  examination          Examination                @relation("ExaminationVersions", fields: [examinationId], references: [id])
+  examinationAsCurrent Examination?               @relation("ExaminationCurrentVersion")
+  previousVersion      ExaminationVersion?        @relation("ExaminationVersionLineage", fields: [previousVersionId], references: [id])
+  nextVersion          ExaminationVersion?        @relation("ExaminationVersionLineage")
+  author               User                       @relation("ExaminationVersionAuthor", fields: [authorId], references: [id])
+  reviewer             User?                      @relation("ExaminationVersionReviewer", fields: [reviewerId], references: [id])
+  sections             ExaminationSection[]
+  examQuestions        ExaminationQuestion[]
+  pools                ExaminationQuestionPool[]
+  evaluationRule       ExaminationEvaluationRule?
+
+  @@unique([examinationId, versionNumber])
+  @@index([examinationId])
+  @@map("examination_versions")
+}
+
+/// Milestone 08 §10. Matches DATABASE_DESIGN.md §4's `examination_sections`
+/// shape, extended with fields that table's first-pass column list didn't
+/// name but §10 explicitly requires (marks, difficulty distribution,
+/// question-type restrictions) — the same kind of sanctioned extension
+/// Milestone 07 made to `question_banks`/`questions`. `domainTag` is free
+/// text (no normalized Domain lookup table), matching `Question.domainTag`'s
+/// own precedent — no endpoint this milestone needs a domain *management*
+/// API, only filtering/labeling.
+model ExaminationSection {
+  id                       String         @id @default(cuid())
+  examinationVersionId     String         @map("examination_version_id")
+  name                     String
+  description              String?
+  domainTag                String?        @map("domain_tag")
+  sequence                 Int
+  questionCount            Int            @map("question_count")
+  marks                    Decimal        @db.Decimal(7, 2)
+  difficultyDistribution   Json?          @map("difficulty_distribution")
+  questionTypeRestrictions QuestionType[] @default([]) @map("question_type_restrictions")
+  durationMinutes          Int?           @map("duration_minutes")
+  mandatory                Boolean        @default(true)
+  createdAt                DateTime       @default(now()) @map("created_at")
+  updatedAt                DateTime       @updatedAt @map("updated_at")
+
+  version       ExaminationVersion        @relation(fields: [examinationVersionId], references: [id])
+  examQuestions ExaminationQuestion[]
+  pools         ExaminationQuestionPool[]
+
+  @@unique([examinationVersionId, sequence])
+  @@index([examinationVersionId])
+  @@map("examination_sections")
+}
+
+/// Milestone 08 §11/§19 — the exact, immutable pin: `questionId` +
+/// `questionVersionId` together, never just the current question id, per
+/// the brief's explicit §11 instruction. A trigger (not just the unique
+/// constraint below) additionally rejects, at INSERT/UPDATE time: a
+/// `questionVersionId` that does not belong to `questionId`; a
+/// `questionVersionId` whose status is not `published` (eligibility,
+/// checked once at allocation time — never re-checked afterward, so an exam
+/// already published stays reproducible even if the question is later
+/// unpublished for unrelated reasons); a `questionId` whose academy does not
+/// match this exam's own academy (tenant isolation — a platform-owned/
+/// shared question with a null `academyId` is allowed); and a `sectionId`
+/// that does not belong to this same `examinationVersionId`.
+model ExaminationQuestion {
+  id                   String                  @id @default(cuid())
+  examinationVersionId String                  @map("examination_version_id")
+  sectionId            String                  @map("section_id")
+  questionId           String                  @map("question_id")
+  questionVersionId    String                  @map("question_version_id")
+  marks                Decimal                 @db.Decimal(6, 2)
+  domainTag            String?                 @map("domain_tag")
+  sequence             Int                     @default(0)
+  selectionMethod      QuestionSelectionMethod @default(manual) @map("selection_method")
+  createdAt            DateTime                @default(now()) @map("created_at")
+
+  version         ExaminationVersion @relation(fields: [examinationVersionId], references: [id])
+  section         ExaminationSection @relation(fields: [sectionId], references: [id])
+  question        Question           @relation(fields: [questionId], references: [id])
+  questionVersion QuestionVersion    @relation(fields: [questionVersionId], references: [id])
+
+  @@unique([examinationVersionId, questionId])
+  @@index([examinationVersionId])
+  @@index([sectionId])
+  @@index([questionId])
+  @@index([questionVersionId])
+  @@map("examination_questions")
+}
+
+/// Milestone 08 §11 — a rule-based allocation's *rule*, not yet a concrete
+/// selection: `drawCount` questions matching `bankIds`/`domainTags`/
+/// `difficulties`/`types`/`tags` are resolved into real `ExaminationQuestion`
+/// rows only at publish time (DATABASE_DESIGN.md §6's `examination_pools`/
+/// `examination_pool_pins` split — "recorded pool membership at publish
+/// time"), so a historical published version's actual question set is
+/// exactly as reproducible as a manually-built one.
+model ExaminationQuestionPool {
+  id                   String               @id @default(cuid())
+  examinationVersionId String               @map("examination_version_id")
+  sectionId            String               @map("section_id")
+  label                String?
+  bankIds              String[]             @map("bank_ids")
+  domainTags           String[]             @default([]) @map("domain_tags")
+  difficulties         QuestionDifficulty[] @default([])
+  types                QuestionType[]       @default([])
+  tags                 String[]             @default([])
+  drawCount            Int                  @map("draw_count")
+  marksPerQuestion     Decimal              @map("marks_per_question") @db.Decimal(6, 2)
+  method               String               @default("random")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+
+  version ExaminationVersion           @relation(fields: [examinationVersionId], references: [id])
+  section ExaminationSection           @relation(fields: [sectionId], references: [id])
+  pins    ExaminationQuestionPoolPin[]
+
+  @@index([examinationVersionId])
+  @@map("examination_question_pools")
+}
+
+/// Append-only — "recorded pool membership at publish time"
+/// (DATABASE_DESIGN.md §6), never updated or deleted once written.
+model ExaminationQuestionPoolPin {
+  id                 String   @id @default(cuid())
+  poolId             String   @map("pool_id")
+  pinKey             String?  @map("pin_key")
+  questionVersionIds String[] @map("question_version_ids")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  pool ExaminationQuestionPool @relation(fields: [poolId], references: [id])
+
+  @@index([poolId])
+  @@map("examination_question_pool_pins")
+}
+
+/// Milestone 08 §14 — 1:1 with its version (DATABASE_DESIGN.md §6's
+/// `evaluation_rules`). `passingThreshold`/`passingThresholdType` are not
+/// duplicated here — they live on `ExaminationVersion` itself (§9's own
+/// "Passing threshold" blueprint attribute); this table only adds the
+/// scoring *method* and its structured enrichment (domain weights, grade
+/// bands), never a second source of truth for pass/fail.
+model ExaminationEvaluationRule {
+  id                   String           @id @default(cuid())
+  examinationVersionId String           @unique @map("examination_version_id")
+  method               EvaluationMethod @default(simple_pass_fail)
+  domainWeights        Json?            @map("domain_weights")
+  grades               Json?
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+
+  version ExaminationVersion @relation(fields: [examinationVersionId], references: [id])
+
+  @@map("examination_evaluation_rules")
+}
+
+/// Milestone 08 §15 — append-only review timeline, mirrors
+/// `QuestionReview` exactly ("is the audit record" for this workflow,
+/// alongside the generic `AuditLog` still written for every mutation — see
+/// MILESTONE_07_REPORT.md §1 on why both exist).
+model ExaminationReview {
+  id                    String                @id @default(cuid())
+  examinationId         String                @map("examination_id")
+  examinationVersionId  String                @map("examination_version_id")
+  actorId               String                @map("actor_id")
+  kind                  ExaminationReviewKind
+  versionNumberAtAction Int                   @map("version_number_at_action")
+  note                  String?
+  createdAt             DateTime              @default(now()) @map("created_at")
+
+  examination Examination @relation(fields: [examinationId], references: [id])
+  actor       User        @relation("ExaminationReviewActor", fields: [actorId], references: [id])
+
+  @@index([examinationId])
+  @@map("examination_reviews")
 }
