@@ -1,0 +1,55 @@
+# Docker-based execution mode (BACKEND_ARCHITECTURE.md §12, Milestone 02 §10).
+#
+# This file intentionally runs ONLY the API and worker containers — no
+# PostgreSQL or Redis service is declared here. Both already exist outside
+# Docker (PostgreSQL on the host at localhost:5432; Redis and other
+# infrastructure at 192.168.1.143 per the repository-root .env), and the
+# milestone brief is explicit that existing infrastructure must not be
+# duplicated.
+#
+# Networking note: "localhost" means something different inside a container
+# than on the host. REDIS_HOST/S3_ENDPOINT/SMTP_HOST already point at the LAN
+# address 192.168.1.143, so they work unchanged from inside a container.
+# DATABASE_URL, however, points at "localhost:5432" (the host's own
+# PostgreSQL) — from inside a container "localhost" would mean the container
+# itself, not the host, so it must be rewritten to use host.docker.internal.
+#
+# Before running `docker compose up`, add one line to backend/.env
+# (untracked — see backend/.env.example) with the same DATABASE_URL already
+# in the repository-root .env, but "localhost" replaced by
+# "host.docker.internal":
+#
+#   DOCKER_DATABASE_URL=postgresql://<user>:<password>@host.docker.internal:5432/<db>?schema=public
+#
+# `extra_hosts` below makes host.docker.internal resolve on native Linux
+# Docker Engine, where (unlike Docker Desktop on Windows/macOS) it is not
+# provided automatically.
+
+services:
+  api:
+    build:
+      context: .
+      target: api
+    image: vendor-cert-backend-api:local
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: ${DOCKER_DATABASE_URL:?Set DOCKER_DATABASE_URL in backend/.env — see the comment at the top of this file}
+    ports:
+      - '3001:3001'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      target: worker
+    image: vendor-cert-backend-worker:local
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: ${DOCKER_DATABASE_URL:?Set DOCKER_DATABASE_URL in backend/.env — see the comment at the top of this file}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    restart: unless-stopped
