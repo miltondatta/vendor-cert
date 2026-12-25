@@ -1,6 +1,7 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
 import { QueueHealthService } from './queue-health.service';
 import { QueueController } from './queue.controller';
 import { DEMO_QUEUE } from './queue.constants';
@@ -26,7 +27,7 @@ import { DEMO_QUEUE } from './queue.constants';
         },
       }),
     }),
-    BullModule.registerQueue({ name: DEMO_QUEUE }),
+    BullModule.registerQueue({ name: DEMO_QUEUE }, { name: BULK_IMPORT_QUEUE }),
   ],
   controllers: [QueueController],
   providers: [QueueHealthService],

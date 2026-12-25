@@ -1,18 +1,33 @@
 # Vendor Certification Platform API — Backend
 
-NestJS backend foundation for the Vendor Certification Platform (Milestone 02). This is a
-**foundation** milestone: project structure, bootstrap, infrastructure connectivity, logging,
-testing and CI — no business domain logic. See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for
-what each later milestone (M03 onward) adds, and `../docs/backend/MILESTONE_02_REPORT.md` for
-what this milestone verified and how.
+NestJS backend for the Vendor Certification Platform: the Milestone 02 foundation (project
+structure, bootstrap, infrastructure connectivity, logging, testing, CI), Milestone 03
+(authentication, RBAC, and real PostgreSQL tenant isolation), Milestone 04 (Platform
+Administration and User Management — dashboard, global user management, bulk CSV user import, the
+Academy registration/approval/activation/suspension/termination lifecycle, and read-only platform
+role/permission and audit-log query), and Milestone 05 (Academy Management and Academy Workspace
+Backend — profile, workspace, membership, a read-only academy-scope role catalogue, settings,
+onboarding/self-activation, and an academy-scoped audit-log endpoint). See
+`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M06 onward) adds, and
+`../docs/backend/MILESTONE_05_REPORT.md` for what the latest milestone verified and how.
 
 ## Architecture
 
 Modular monolith (`../docs/backend/BACKEND_ARCHITECTURE.md`): one NestJS service, one deployable
 API process plus a separate worker process for BullMQ job consumption, organized into module
-folders that mirror the audited frontend's feature areas. The 12 domain modules under
-`src/modules/*` are structural placeholders in this milestone — no controllers, services or
-Prisma models yet.
+folders that mirror the audited frontend's feature areas. `src/modules/identity/`,
+`src/modules/audit/` (Milestone 03), `src/modules/platform-administration/` (Milestone 04) and
+`src/modules/academies/` (Milestone 05) are real; the other domain modules under `src/modules/*` —
+including `platform-governance/`, which holds the *original* plan's M04 scope
+(taxonomy/certifying authorities/certification templates), left untouched by Milestone 04's
+retasking, see `../docs/backend/MILESTONE_04_REPORT.md` §0 — remain structural placeholders.
+
+Every request is authenticated and authorized by a four-layer chain, applied globally
+(`src/auth/auth.module.ts`), not per-controller: **AuthGuard** (verifies the Keycloak-issued JWT) →
+**TenantGuard** (a path `:academyId`/`:corporateId` must match a real membership, or **404**) →
+**PermissionGuard** (`@RequirePermission('x.y')`, resolved for that exact tenant context) →
+**PostgreSQL Row-Level Security** (the real, enforced fourth layer — see "Tenant isolation and RLS"
+below). `@Public()` is the only way to skip authentication (used by `/health`, `/ready`, Swagger).
 
 ## Prerequisites
 
@@ -33,6 +48,19 @@ Validation (`src/common/config/env.validation.ts`) fails startup immediately, wi
 if a required variable (`DATABASE_URL`, `REDIS_HOST`, `REDIS_PORT`) is missing or malformed —
 on purpose, so a misconfiguration is caught at boot instead of at first use deep in a request.
 
+Milestone 03 adds two more connection strings, both produced by
+`npm run db:bootstrap-roles -- --write-env` (see "Tenant isolation and RLS" below) rather than
+written by hand:
+
+| Variable | Postgres role | Used by |
+|---|---|---|
+| `APP_DATABASE_URL` | `app_user` (ordinary, RLS-bound) | `TenantPrismaService` — every tenant-scoped read/write |
+| `APP_ADMIN_DATABASE_URL` | `app_admin` (`BYPASSRLS`, narrowly gated) | `AdminPrismaService` — platform-role assignment, audit-log writes, JIT user creation |
+
+`DATABASE_URL` (the pre-existing `vcp_user` superuser connection) continues to be used only for
+Prisma migrations — never for application traffic, since a Postgres superuser unconditionally
+bypasses Row-Level Security regardless of policy.
+
 ## Infrastructure connection details (host/port only — see `.env` for credentials)
 
 | Component | Host | Port |
@@ -43,10 +71,10 @@ on purpose, so a misconfiguration is caught at boot instead of at first use deep
 | Keycloak | `192.168.1.143` | `8080` |
 | SMTP (dev mail catcher) | `192.168.1.143` | `1025` |
 
-This milestone connects to PostgreSQL (via Prisma) and Redis (via `ioredis`/BullMQ) only.
-Keycloak, S3 and SMTP are documented here because they're already configured in `.env`, but no
-code in this milestone uses them yet (identity/auth is M03; file storage and notifications are
-later milestones).
+PostgreSQL (Prisma) and Redis (`ioredis`/BullMQ, and now also rate limiting — see "Testing" below)
+are in active use. Keycloak is now in active use too (Milestone 03 — see "Authentication and
+RBAC"). S3 and SMTP are documented here because they're already configured in `.env`, but no code
+uses them yet (file storage and notifications are later milestones).
 
 ## Direct local execution
 
@@ -54,8 +82,10 @@ later milestones).
 cd backend
 npm install
 npm run prisma:generate
-npm run prisma:migrate:deploy   # applies the one baseline migration (see "Database" below)
-npm run start:dev               # API, watch mode — http://localhost:3001
+npm run prisma:migrate:deploy          # applies all migrations (see "Database" below)
+npm run db:bootstrap-roles -- --write-env   # one-time: creates app_user/app_admin passwords, writes ../.env
+npm run db:seed                        # idempotent: permission catalogue + starter roles
+npm run start:dev                      # API, watch mode — http://localhost:3001
 ```
 
 In a second terminal, run the worker:
@@ -94,10 +124,23 @@ Windows/macOS — it isn't provided automatically.
 
 ## Database (Prisma)
 
-This milestone's schema (`prisma/schema.prisma`) has exactly one table,
-`_backend_foundation_check`, which exists only to prove the migration/generation toolchain works
-end to end. It is **not** a domain table and is dropped in Milestone 03's first migration, which
-introduces the real identity/RBAC schema.
+`prisma/schema.prisma` holds the identity/RBAC/tenant-isolation schema: `User`, `Role`,
+`Permission`, `RolePermission`, `UserRole`, `UserSession`, `AuditLog`, `AcademyMember`,
+`AcademyLegacyIdentity`, `CorporateEmployee`, `CorporateDepartment`, minimal `Academy`/
+`CorporateAccount` stand-ins (full business columns arrive via additive migrations in Milestones
+05/14), plus Milestone 04's `AcademyApplication`, `AcademyApplicationDocument`,
+`AcademyApplicationEvent`, `BulkImportJob`, `BulkImportRow` (administrative tables — `app_admin`
+only, no RLS, same pattern as `users`/`audit_logs`). The Milestone 02 throwaway table is dropped.
+
+Several things in the committed migration SQL aren't expressible in Prisma's schema language and
+are hand-written directly into the migration files: a scope/tenant `CHECK` constraint and two
+triggers enforcing role/tenant consistency (Milestone 03), three partial unique indexes closing
+`user_roles`' duplicate-assignment gap for the platform/candidate, academy-scope and
+corporate-scope cases respectively (the last two added in Milestone 04 after its own tests
+surfaced that the original compound `@@unique` never actually fires for any row this schema
+inserts — see `../docs/backend/MILESTONE_04_REPORT.md` §1.5), the `app_user`/`app_admin` role
+creation (`NOLOGIN` — no password is ever committed), and every `ENABLE ROW LEVEL SECURITY` /
+`CREATE POLICY` statement (see "Tenant isolation and RLS").
 
 ```bash
 npm run prisma:generate         # regenerate the Prisma Client after a schema change
@@ -105,14 +148,174 @@ npm run prisma:migrate:dev      # create + apply a migration in development
 npm run prisma:migrate:deploy   # apply pending migrations (CI/production — never `db push`)
 npm run prisma:migrate:diff     # render a migration's SQL without touching any database
 npm run prisma:studio           # browse the database
+npm run db:bootstrap-roles -- --write-env   # rotate app_user/app_admin passwords, write ../.env
+npm run db:seed                             # idempotent: permission catalogue + starter roles
+npm run db:bootstrap-super-admin -- <email> # grant Super Admin to an already-provisioned identity
 ```
+
+## Authentication and RBAC
+
+The API is a pure OAuth2/OIDC **resource server** — Keycloak (`KEYCLOAK_URL`/`KEYCLOAK_REALM` in
+`.env`) is the sole identity provider; this service never issues a token or stores a password. A
+valid Bearer JWT is verified against the realm's JWKS (`src/auth/token-verifier.service.ts`, via
+`jose`), then `UsersService.syncFromVerifiedIdentity` just-in-time-provisions (or updates) the
+matching local `User` row keyed by the token's `sub` claim — a brand-new identity is auto-granted
+the global `Candidate` role immediately.
+
+Five Platform roles (Super Admin, Platform Admin, Template Reviewer, Platform Support, Finance
+Administrator), eight Academy roles, nine Corporate roles and one Candidate role are seeded by
+`npm run db:seed`, each with a fixed permission set from `src/common/security/roles.catalogue.ts`
+(full catalogue: `src/common/security/permissions.catalogue.ts`, `module.action` naming,
+deny-by-default). A single global `User` can hold roles in several tenants at once —
+`GET /api/v1/me/contexts` lists every one the caller may switch into; selecting one never grants a
+permission by itself, since every tenant-scoped endpoint re-validates the path's tenant id against
+a real membership row on every request (the Tenant guard — see "Architecture" above).
+
+There is **no default Super Admin / hardcoded password**. The first Super Admin is granted via
+`npm run db:bootstrap-super-admin -- <email>`, which requires that person to already have a local
+`User` row (i.e. they've signed in through Keycloak / made at least one authenticated API call
+once) — a controlled, explicit administrative operation with direct database access, not seed data.
+
+Minimal role-assignment endpoints (assign/revoke/list only — no broader membership workflow):
+
+- `GET/POST /api/v1/platform/users/:userId/roles`, `DELETE .../roles/:userRoleId` — platform scope;
+  `RoleAssignmentService` additionally requires the actor to hold Super Admin specifically for any
+  write, since Platform Admin may never assign a platform role at all.
+- `GET/POST /api/v1/academies/:academyId/members/:userId/roles`, `DELETE .../roles/:userRoleId` —
+  academy scope, requires `team.manage` in that exact academy.
+- `GET/POST /api/v1/corporate/:corporateId/employees/:userId/roles`, `DELETE .../roles/:userRoleId`
+  — corporate scope, requires `corp.emp.manage` in that exact corporate account.
+- `POST /api/v1/auth/logout` — a thin, authenticated proxy to Keycloak's end-session endpoint.
+
+**Known gap:** the `vendor-cert` Keycloak realm does not exist yet on the configured server, and no
+admin credentials were available to provision it (see `../docs/backend/MILESTONE_03_REPORT.md`
+§1.2/§5). Real end-to-end login cannot be exercised until that realm exists; until then, use a
+locally generated JWKS for testing — see "Testing" below.
+
+## Platform Administration (Milestone 04)
+
+Every route below is under `/api/v1/platform-admin/*` and requires a platform-scope permission —
+Super Admin and Platform Admin hold all of them; Platform Support holds `audit.view` only, plus its
+existing `user.view`/`academy.view`. Four new permission strings this milestone adds to
+`src/common/security/permissions.catalogue.ts`: `academy.activate`, `academy.terminate`,
+`user.bulk_import`, `audit.view`.
+
+- `GET /dashboard/{overview,users,academies,recent-activities}` — cross-tenant counts/recent
+  activity (`academy.view` or `audit.view`).
+- `GET /users`, `GET /users/:userId`, `PATCH /users/:userId`, `GET /users/:userId/{memberships,
+  roles,activity}` — global user search/detail/update/history (`user.view`/`user.update`).
+- `POST /users/:userId/{activate,deactivate,suspend,reactivate,revoke-sessions}` — status
+  transitions, validated as a state machine and audited (`user.update` + rate-limited via
+  `@SensitiveWrite()`). `revoke-sessions` only revokes locally tracked sessions — see the known-gap
+  note in `../docs/backend/MILESTONE_04_REPORT.md` §1.7; suspending a user is what's actually
+  enforced on their very next request.
+- `POST /users/bulk-imports` (multipart `file`, `.csv` only, 5 MB / 5,000-row cap) — upload +
+  synchronous validation; `GET /users/bulk-imports`, `GET /users/bulk-imports/:importId`,
+  `GET /users/bulk-imports/:importId/errors`; `POST /users/bulk-imports/:importId/confirm` enqueues
+  background processing on the new `bulk-user-import` BullMQ queue (consumed only by the worker
+  process — see `BulkImportProcessor`); `POST /users/bulk-imports/:importId/retry` re-queues only
+  rows still `failed` (`user.bulk_import`). CSV columns (header names case/whitespace-insensitive):
+  `email` (required), `firstName`, `lastName`, `academyId`, `corporateId`, `roleId` — a row naming
+  `academyId`/`corporateId`+`roleId` is validated against the **actor's own** authorization to
+  assign that role in that tenant (never a Platform Admin blanket grant); a row naming the
+  Candidate role is rejected (granted automatically).
+- `POST /academies` (register — creates `Academy(pending)` + `AcademyApplication(pending_review)`
+  in one transaction), `GET /academies`, `GET /academies/pending`, `GET /academies/:academyId`,
+  `GET /academies/:academyId/history` (`academy.manage`/`academy.view`/`academy.approve`);
+  `POST /academies/:academyId/{mark-under-review,approve,reject,request-information}`
+  (`academy.approve` — reviewer self-review is rejected); `POST /academies/:academyId/activate`
+  (requires an approved application or a prior `suspended` state — approval alone does not
+  activate), `/suspend`, `/terminate` (`academy.activate`/`academy.suspend`/`academy.terminate`).
+  The whole controller is `@AllowCrossTenant()`, since Platform Admin must reach any academy
+  regardless of its own membership there.
+- `GET /roles`, `GET /roles/:roleId`, `GET /permissions` — read-only catalogue view
+  (`role.manage`).
+- `GET /audit-logs`, `GET /audit-logs/:auditId` — filterable, paginated read over the existing,
+  already-append-only `audit_logs` table (`audit.view`); deliberately not a second audit system.
+
+## Academy Management and Academy Workspace (Milestone 05)
+
+Every route below is under `/api/v1/academies/:academyId/*` — an ordinary tenant-member route, not
+`@AllowCrossTenant()`, so `TenantGuard` requires an active membership in that exact academy before
+any handler runs. New academy-scope permission: `org.view` (general read access to profile/
+workspace/settings/staff/roles/audit — the read half of the existing `org.settings` write
+permission, mirroring the `team.view`/`team.manage` split).
+
+- `GET /profile`, `GET /profile/completion` (`org.view`); `PATCH /profile` (`org.settings`) —
+  business-information fields only; completion is computed on read, never stored.
+- `GET /workspace/{summary,status,membership-summary,activities,stats}` (`org.view`) — `stats`
+  reports only what is actually implemented; unimplemented features (examinations, candidates,
+  certifications) come back as an explicit `{ available: false, reason }`, never a fabricated
+  number.
+- `GET /members`, `GET /members/:userId`, `GET /members/:userId/history` (`team.view`/`org.view`);
+  `POST /members` (add an existing user by `userId`/`email`), `POST /members/invitations` (invite a
+  new email — creates a local `pending` identity, reusing `UsersService.createPendingUser`; no real
+  Keycloak Admin API call, same documented gap as M03/M04), `PATCH /members/:userId`, `POST
+  /members/:userId/{deactivate,reactivate,remove}` (`team.manage`) — membership status is
+  independent of the global user's own status; `remove` never deletes the global user and also
+  revokes the member's active academy-scope roles; re-adding a previously removed member revives
+  the same row, never a duplicate.
+- `GET /staff`, `GET /staff/:userId` (`team.view`) — read-only, reuses membership data (no second
+  identity model).
+- `GET /roles`, `GET /roles/:roleId/permissions` (`org.view`) — the academy-scope role *catalogue*
+  only; assigning/revoking/listing a member's actual role assignments is still
+  `/members/:userId/roles` from Milestone 03 (`AcademyRolesController`), not duplicated here.
+- `GET /settings` (`org.view`), `PATCH /settings` (`org.settings`) — lazily created with column
+  defaults on first access; RLS-protected (see below).
+- `GET /onboarding/{status,missing-fields}` (`org.view`); `PATCH /onboarding`, `POST
+  /onboarding/submit`, `POST /onboarding/activate` (`org.settings`) — reuses Milestone 04's
+  application/approval workflow and `AcademiesAdminService.setAcademyStatus` for the actual
+  activation transition; self-service activation is narrower than that shared method (it refuses a
+  `suspended` academy, which `TenantGuard` already blocks anyway — lifting a suspension stays a
+  Platform Administration decision).
+- `GET /audit-logs` (`org.view`) — date/actor/action/target filters, paginated; reads through
+  `TenantContextService.withTenantContext`, so `audit_logs`' own RLS policy is the real enforcement
+  that one academy cannot read another's trail, not an application-level filter.
+
+Two pre-existing gaps in already-approved infrastructure were found and fixed while building this
+milestone's RBAC requirements — see `../docs/backend/MILESTONE_05_REPORT.md` §3 for both: no
+self-escalation guard / Academy-Owner-transfer control in `RoleAssignmentService`, and no bootstrap
+path to an approved academy's first Owner (which would otherwise have left it permanently
+unreachable by anyone).
+
+## Tenant isolation and RLS
+
+The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
+superuser unconditionally bypasses Row-Level Security no matter what policies exist. RLS is
+therefore enforced through two new, additive Postgres roles instead (created by the identity
+migration, `NOLOGIN` until bootstrapped — see "Environment configuration" above):
+
+- **`app_user`** (`src/prisma/tenant-prisma.service.ts`) — ordinary, RLS-bound. Every tenant-scoped
+  read/write in application code goes through this connection.
+- **`app_admin`** (`src/prisma/admin-prisma.service.ts`) — `BYPASSRLS`, but only granted the
+  specific privileged writes it actually performs (platform-scope role assignment, audit-log
+  inserts, JIT user creation) — never injected into ordinary tenant-scoped service code.
+
+Tenant context is set via `TenantContextService.withTenantContext`
+(`src/prisma/tenant-context.service.ts`): `SELECT set_config('app.current_user_id'/
+'app.current_academy_id'/'app.current_corporate_id', $1, true)` as the first statements inside a
+real `prisma.$transaction` — the `true` is `SET LOCAL` semantics, which Postgres guarantees reverts
+at `COMMIT`/`ROLLBACK`, so it cannot leak across a pooled connection being reused by a different
+request. **Never call a session-level `SET app.current_*`** (without `LOCAL`) anywhere.
+
+RLS is enabled *and forced* (so not even the table owner can bypass it) on `user_roles`,
+`academy_members`, `academy_settings` (Milestone 05), `academy_legacy_identities`,
+`corporate_employees`, `corporate_departments`, `roles` and `audit_logs`. `audit_logs` additionally
+has no `UPDATE`/`DELETE` grant for any role, including `app_admin` — true database-level
+append-only. `academy_applications` (Milestone 04) has **no** RLS and **no** `app_user` grant at
+all — it is reachable only through the already permission-gated `AdminPrismaService`, which
+explicitly filters by the request's own `academyId` itself instead.
 
 ## Redis / BullMQ
 
-`QueueModule` (API process) registers the shared Redis connection and one demonstration queue
-(`demo`). `QueueWorkerModule` (worker process only — see `src/worker.ts`) is the one place a
-BullMQ `Worker` (job consumer) is registered; the API process never also consumes jobs, so a
-processing spike can't starve request handling.
+`QueueModule` (API process) registers the shared Redis connection, the demonstration queue
+(`demo`), and Milestone 04's `bulk-user-import` queue. `QueueWorkerModule` (worker process only —
+see `src/worker.ts`) is the one place a BullMQ `Worker` (job consumer) is registered — now
+`DemoProcessor` and `BulkImportProcessor`; the API process never also consumes jobs, so a
+processing spike can't starve request handling. The worker imports a controller-free
+`IdentityCoreModule` (not the full `IdentityModule`, which declares HTTP controllers that depend on
+`AuthModule` — unavailable in a process with no HTTP layer) to reach `UsersService`/
+`RoleAssignmentService` for bulk-import processing.
 
 Diagnostics-only routes (not a business API — see `src/queue/queue.controller.ts`):
 
@@ -144,34 +347,75 @@ npm run build
 
 `test/integration/*.spec.ts` and `test/e2e/*.e2e-spec.ts` connect to the **real** infrastructure
 described above (via `test/setup.ts`, which loads the same `.env` precedence as the app) — nothing
-is mocked. `test/integration/testcontainers-postgres.spec.ts` additionally demonstrates spinning up
-a disposable PostgreSQL container via Testcontainers; it skips itself (not a failure) when no
-Docker daemon is reachable, which is expected in some local/sandboxed environments but not in CI
-(`.github/workflows/backend-ci.yml`), where Docker is always available.
+is mocked, including RLS: `test/integration/tenant-isolation.spec.ts`, `test/integration/rbac.spec.ts`,
+`test/integration/platform-admin-academies.spec.ts`, `test/integration/platform-admin-users.spec.ts`
+and `test/integration/bulk-import.spec.ts` run against the real `app_user`/`app_admin` connections
+and the real database (skip themselves if `APP_DATABASE_URL`/`APP_ADMIN_DATABASE_URL` aren't set).
+`test/e2e/platform-admin.e2e-spec.ts` covers the Milestone 04 HTTP surface the same way
+`test/e2e/auth-rbac.e2e-spec.ts` covers Milestone 03's — `bulk-import.spec.ts` invokes
+`BulkImportProcessor.process()` directly rather than running a live worker, since the raw BullMQ
+wiring is already proven separately by `test/integration/queue.spec.ts`. `test/integration/academy-
+membership.spec.ts` and `test/e2e/academies.e2e-spec.ts` cover Milestone 05 the same way — the
+latter includes the approve→bootstrap-Owner→self-activate path, the self-escalation/Academy-Owner-
+transfer-control RBAC checks, and cross-academy isolation (404 on every new endpoint for a
+non-member).
+`test/integration/testcontainers-postgres.spec.ts`
+additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
+skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
+local/sandboxed environments but not in CI (`.github/workflows/backend-ci.yml`), where Docker is
+always available.
+
+Auth tests never call the real Keycloak (which, per the known gap above, has no realm provisioned
+here anyway): `test/support/test-jwt.ts` generates a local RSA key pair and signs test tokens with
+it; `test/unit/token-verifier.spec.ts` and `test/e2e/auth-rbac.e2e-spec.ts` override the
+`JWKS_RESOLVER` provider with a `LocalJwksResolver` built from that key pair, so the exact same
+`jose` verification code and guard chain run against a local key instead of the network.
 
 ## Project structure
 
 ```
 src/
-  main.ts                 API entrypoint
-  worker.ts                Worker entrypoint (BullMQ consumer)
+  main.ts                   API entrypoint
+  worker.ts                 Worker entrypoint (BullMQ consumer)
   app.module.ts
   common/
-    config/                Configuration + env validation
-    filters/                Global exception filter (standard error envelope)
-    interceptors/           Global response envelope
-    health/                 Liveness/readiness + Terminus indicators
-    logger/                 Pino structured logging
-  prisma/                   PrismaService (Nest lifecycle wrapper)
+    config/                 Configuration + env validation
+    filters/                 Global exception filter (standard error envelope)
+    interceptors/            Global response envelope
+    health/                  Liveness/readiness + Terminus indicators
+    logger/                  Pino structured logging
+    pagination/              Shared PaginationQueryDto/paginate() (API_SPECIFICATION.md envelope)
+    rate-limit/              Redis-backed ThrottlerStorage, @SensitiveWrite()
+    security/                Permission catalogue, role catalogue
+  auth/                     AuthGuard/TenantGuard/PermissionGuard, TokenVerifierService,
+                            JwksResolver, PermissionsService, decorators
+  prisma/                   PrismaService (vcp_user, migrations only), TenantPrismaService
+                            (app_user), AdminPrismaService (app_admin), TenantContextService
   queue/                    BullMQ producer (API) / consumer (worker) modules
-  modules/                  12 domain module placeholders (identity, platform-governance,
-                            academies, questions, examinations, candidates, commerce, finance,
-                            subscriptions, corporate, notifications, audit)
+  modules/
+    identity/                Real (Milestone 03): UsersService, RoleAssignmentService,
+                             IdentityCoreModule (worker-safe), MeController, AuthController,
+                             {Platform,Academy,Corporate}RolesController
+    audit/                   Real (Milestone 03): AuditService
+    platform-administration/ Real (Milestone 04): Dashboard, UsersAdmin, BulkImport
+                             (+ BulkImportProcessor), AcademiesAdmin, RolesCatalogue,
+                             AuditQuery — controllers/services/DTOs
+    academies/                Real (Milestone 05): Profile, Workspace, Membership, Staff,
+                             AcademyRolesCatalogue, Settings, Onboarding, AcademyAudit —
+                             controllers/services/DTOs
+    platform-governance/     Placeholder — the plan's *original* M04 scope (taxonomy,
+                             certifying authorities, certification templates), untouched
+    (8 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies
-  integration/              Real PostgreSQL/Redis/BullMQ/Testcontainers
+  integration/              Real PostgreSQL/Redis/BullMQ/Testcontainers/RLS
   e2e/                      Full Nest app + Supertest
+  support/                  test-jwt.ts — local JWKS/JWT generation for auth tests
+scripts/
+  bootstrap-db-roles.ts     Rotates app_user/app_admin passwords, writes ../.env
+  bootstrap-super-admin.ts  Grants Super Admin to one already-provisioned identity
 prisma/
-  schema.prisma             Baseline-only schema (see "Database" above)
+  schema.prisma             Identity/RBAC/tenant-isolation schema (see "Database" above)
+  seed.ts                   Idempotent: permission catalogue + starter roles
   migrations/
 ```

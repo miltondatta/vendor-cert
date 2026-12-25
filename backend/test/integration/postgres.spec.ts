@@ -23,8 +23,11 @@ describe('PostgreSQL connectivity (integration — requires a live database)', (
     expect(result[0]?.one).toBe(1);
   });
 
-  it('can read from the Milestone 02 baseline table', async () => {
-    const count = await prisma.backendFoundationCheck.count();
+  it('can read from a Milestone 03 schema table', async () => {
+    // The Milestone 02 throwaway table (_backend_foundation_check) was
+    // dropped by Milestone 03's own first migration, as that milestone's
+    // report said it would be.
+    const count = await prisma.permission.count();
     expect(count).toBeGreaterThanOrEqual(0);
   });
 });

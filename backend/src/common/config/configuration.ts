@@ -8,6 +8,10 @@ export interface AppConfig {
 
 export interface DatabaseConfig {
   url: string;
+  /** Milestone 03: RLS-bound runtime connection (Postgres role `app_user`). */
+  appUrl?: string;
+  /** Milestone 03: BYPASSRLS runtime connection (Postgres role `app_admin`). */
+  appAdminUrl?: string;
 }
 
 export interface RedisConfig {
@@ -40,11 +44,21 @@ export interface SmtpConfig {
   from?: string;
 }
 
+export interface AuthConfig {
+  /** OIDC issuer — `${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}`. Tokens with any other `iss` are rejected. */
+  issuer?: string;
+  /** JWKS endpoint derived from the issuer, used to verify token signatures. */
+  jwksUri?: string;
+  /** Expected `aud` claim / `azp` fallback — defaults to KEYCLOAK_CLIENT_ID. */
+  audience?: string;
+}
+
 export interface Configuration {
   app: AppConfig;
   database: DatabaseConfig;
   redis: RedisConfig;
   keycloak: KeycloakConfig;
+  auth: AuthConfig;
   storage: StorageConfig;
   smtp: SmtpConfig;
 }
@@ -59,6 +73,8 @@ export default (): Configuration => ({
   },
   database: {
     url: process.env.DATABASE_URL ?? '',
+    appUrl: process.env.APP_DATABASE_URL,
+    appAdminUrl: process.env.APP_ADMIN_DATABASE_URL,
   },
   redis: {
     host: process.env.REDIS_HOST ?? 'localhost',
@@ -70,6 +86,17 @@ export default (): Configuration => ({
     realm: process.env.KEYCLOAK_REALM,
     clientId: process.env.KEYCLOAK_CLIENT_ID,
     clientSecret: process.env.KEYCLOAK_CLIENT_SECRET,
+  },
+  auth: {
+    issuer:
+      process.env.KEYCLOAK_URL && process.env.KEYCLOAK_REALM
+        ? `${process.env.KEYCLOAK_URL.replace(/\/+$/, '')}/realms/${process.env.KEYCLOAK_REALM}`
+        : undefined,
+    jwksUri:
+      process.env.KEYCLOAK_URL && process.env.KEYCLOAK_REALM
+        ? `${process.env.KEYCLOAK_URL.replace(/\/+$/, '')}/realms/${process.env.KEYCLOAK_REALM}/protocol/openid-connect/certs`
+        : undefined,
+    audience: process.env.KEYCLOAK_CLIENT_ID,
   },
   storage: {
     endpoint: process.env.S3_ENDPOINT,

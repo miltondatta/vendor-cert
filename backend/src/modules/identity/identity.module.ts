@@ -1,10 +1,35 @@
 import { Module } from '@nestjs/common';
+import { AcademyRolesController } from './academy-roles.controller';
+import { AuthController } from './auth.controller';
+import { CorporateRolesController } from './corporate-roles.controller';
+import { IdentityCoreModule } from './identity-core.module';
+import { MeController } from './me.controller';
+import { PlatformRolesController } from './platform-roles.controller';
 
 /**
- * Identity module — structural placeholder only (Milestone 02).
- * No business logic, controllers, services or domain Prisma models are
- * implemented here yet; see docs/backend/BACKEND_MILESTONE_PLAN.md for the
- * milestone that owns this module's real implementation.
+ * Identity module (Milestone 03 — replaces the Milestone 02 structural
+ * placeholder). Owns JIT identity sync, the caller's own profile/context
+ * endpoints, and minimal assign/revoke/list role-assignment endpoints for
+ * Platform, Academy and Corporate scope. `UsersService` is exported so
+ * `AuthModule` (which imports this module) can use it from `AuthGuard`;
+ * `RoleAssignmentService` is exported so Milestone 04's Platform
+ * Administration module can reuse its Super-Admin/tenant-role checks for
+ * bulk-import validation and processing, rather than re-implementing them;
+ * `AuthGuard`/`PermissionGuard`/`TenantGuard`/`PermissionsService` are
+ * available here without an explicit import because `AuthModule` is
+ * `@Global()`. The providers themselves live in `IdentityCoreModule` (see
+ * that file) so the separate worker process can use them without also
+ * needing every controller here resolvable.
  */
-@Module({})
+@Module({
+  imports: [IdentityCoreModule],
+  controllers: [
+    MeController,
+    AuthController,
+    PlatformRolesController,
+    AcademyRolesController,
+    CorporateRolesController,
+  ],
+  exports: [IdentityCoreModule],
+})
 export class IdentityModule {}
