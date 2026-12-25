@@ -34,6 +34,10 @@ describe.skipIf(!canRun)(
     const admin = new PrismaClient({
       datasources: { db: { url: process.env.APP_ADMIN_DATABASE_URL } },
     });
+    // notification_events has no DELETE grant for app_admin (append-only by
+    // design, Milestone 13) — fixture cleanup needs the schema-owner
+    // connection, same precedent as test/integration/platform-admin-academies.spec.ts.
+    const owner = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } });
     const prefix = 'e2e-pa';
 
     const issuer = `${(process.env.KEYCLOAK_URL as string).replace(/\/+$/, '')}/realms/${process.env.KEYCLOAK_REALM}`;
@@ -59,6 +63,9 @@ describe.skipIf(!canRun)(
       const keySet = await createTestKeySet();
       privateKey = keySet.privateKey;
 
+      await owner.$executeRawUnsafe(
+        `DELETE FROM notification_events WHERE recipient_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
       await admin.$executeRawUnsafe(
         `DELETE FROM bulk_import_rows WHERE job_id IN (SELECT id FROM bulk_import_jobs WHERE actor_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%'))`,
       );
@@ -70,6 +77,12 @@ describe.skipIf(!canRun)(
       );
       await admin.$executeRawUnsafe(
         `DELETE FROM academy_applications WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
+      );
+      await owner.$executeRawUnsafe(
+        `DELETE FROM webhook_deliveries WHERE subscription_id IN (SELECT id FROM webhook_subscriptions WHERE created_by_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%'))`,
+      );
+      await owner.$executeRawUnsafe(
+        `DELETE FROM webhook_subscriptions WHERE created_by_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
       );
       await admin.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%') OR academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
@@ -105,6 +118,9 @@ describe.skipIf(!canRun)(
     });
 
     afterAll(async () => {
+      await owner.$executeRawUnsafe(
+        `DELETE FROM notification_events WHERE recipient_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
       await admin.$executeRawUnsafe(
         `DELETE FROM bulk_import_rows WHERE job_id IN (SELECT id FROM bulk_import_jobs WHERE actor_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%'))`,
       );
@@ -117,12 +133,19 @@ describe.skipIf(!canRun)(
       await admin.$executeRawUnsafe(
         `DELETE FROM academy_applications WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
       );
+      await owner.$executeRawUnsafe(
+        `DELETE FROM webhook_deliveries WHERE subscription_id IN (SELECT id FROM webhook_subscriptions WHERE created_by_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%'))`,
+      );
+      await owner.$executeRawUnsafe(
+        `DELETE FROM webhook_subscriptions WHERE created_by_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
       await admin.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%') OR academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
       );
       await admin.$executeRawUnsafe(`DELETE FROM academies WHERE name LIKE '${prefix}-%'`);
       await admin.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
       await admin.$disconnect();
+      await owner.$disconnect();
       await app.close();
     });
 
@@ -137,6 +160,17 @@ describe.skipIf(!canRun)(
         .expect(403);
       await request(app.getHttpServer())
         .get('/api/v1/platform-admin/academies')
+        .set('Authorization', `Bearer ${candidateToken}`)
+        .expect(403);
+      // Milestone 15 Parts B/C: the same PermissionGuard enforcement,
+      // confirmed for the two newest platform-scope permissions
+      // (`analytics.view`, `integration.manage`) — previously untested.
+      await request(app.getHttpServer())
+        .get('/api/v1/platform-admin/analytics/overview')
+        .set('Authorization', `Bearer ${candidateToken}`)
+        .expect(403);
+      await request(app.getHttpServer())
+        .get('/api/v1/platform-admin/webhook-subscriptions')
         .set('Authorization', `Bearer ${candidateToken}`)
         .expect(403);
     });
@@ -198,6 +232,81 @@ describe.skipIf(!canRun)(
         .expect(200);
       expect(history.body.data.applicationEvents.length).toBeGreaterThan(0);
       expect(history.body.data.auditEntries.length).toBeGreaterThan(0);
+    });
+
+    /**
+     * Milestone 15 Part D — a cross-module "golden path" journey, entirely
+     * over real HTTP/RBAC: a platform integrator registers a webhook
+     * subscription (Part C), then the same academy suspend → terminate
+     * lifecycle already proven above (Milestone 04) is replayed — proving
+     * Part C's webhook dispatch pipeline really observes a pre-existing
+     * business event fired by completely different, pre-Milestone-15 code,
+     * not just in the unit/integration tests that construct
+     * `WebhooksDispatchService` directly. (`approve` is deliberately not
+     * exercised here: `decide()`'s own notification/webhook dispatch is
+     * gated on `application.applicantUserId`, and the per-owner notification
+     * loop in `setAcademyStatus` sends nothing when an academy has no
+     * owner — both correct, since there is no one to notify when a
+     * Platform Admin registers an academy directly rather than through a
+     * real self-service application or a bootstrapped owner, the same path
+     * this file's own academy-registration helper uses; the notification
+     * pipeline itself is already proven live in
+     * test/integration/notifications.spec.ts and this file's own earlier
+     * academy-lifecycle test.) No worker process runs in this e2e suite
+     * (same precedent as the bulk-import test above), so only enqueue-time
+     * state is asserted: a `webhook_deliveries` row per matched event,
+     * never whether delivery itself later succeeds.
+     */
+    it('a platform webhook subscription observes the academy suspend/terminate lifecycle end-to-end over real HTTP', async () => {
+      const subRes = await request(app.getHttpServer())
+        .post('/api/v1/platform-admin/webhook-subscriptions')
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({
+          url: 'http://127.0.0.1:9/journey-hook',
+          eventTypes: ['academy.suspended', 'academy.terminated'],
+        })
+        .expect(201);
+      expect(subRes.body.data.secret).toMatch(/^[0-9a-f]{64}$/);
+      const subscriptionId = subRes.body.data.id;
+
+      const registerRes = await request(app.getHttpServer())
+        .post('/api/v1/platform-admin/academies')
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({ name: `${prefix}-Academy Journey` })
+        .expect(201);
+      const academyId = registerRes.body.data.academy.id;
+
+      await request(app.getHttpServer())
+        .post(`/api/v1/platform-admin/academies/${academyId}/approve`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({})
+        .expect(201);
+      await request(app.getHttpServer())
+        .post(`/api/v1/platform-admin/academies/${academyId}/activate`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({})
+        .expect(201);
+      await request(app.getHttpServer())
+        .post(`/api/v1/platform-admin/academies/${academyId}/suspend`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({ reason: 'journey test' })
+        .expect(201);
+      await request(app.getHttpServer())
+        .post(`/api/v1/platform-admin/academies/${academyId}/terminate`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({ reason: 'journey test' })
+        .expect(201);
+
+      const deliveriesRes = await request(app.getHttpServer())
+        .get(`/api/v1/platform-admin/webhook-subscriptions/${subscriptionId}/deliveries`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .expect(200);
+      const eventTypes = deliveriesRes.body.data.map((d: { eventType: string }) => d.eventType);
+      expect(eventTypes).toContain('academy.suspended');
+      expect(eventTypes).toContain('academy.terminated');
+      for (const delivery of deliveriesRes.body.data as Array<{ status: string }>) {
+        expect(delivery.status).toBe('pending');
+      }
     });
 
     it('a suspended academy blocks its own member from ordinary academy routes (TenantGuard), but never blocks the platform-admin cross-tenant route', async () => {

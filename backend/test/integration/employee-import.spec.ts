@@ -3,7 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Job } from 'bullmq';
 import { AuditService } from '../../src/modules/audit/audit.service';
 import { CorporateEmployeesService } from '../../src/modules/corporate/corporate-employees.service';
-import { NotificationEventsService } from '../../src/modules/corporate/notification-events.service';
+import { NotificationsService } from '../../src/modules/notifications/notifications.service';
+import { NotificationPreferencesService } from '../../src/modules/notifications/notification-preferences.service';
 import type { EmployeeImportProcessJobData } from '../../src/modules/corporate/employee-import.constants';
 import { EmployeeImportProcessor } from '../../src/modules/corporate/employee-import.processor';
 import { EmployeeImportService } from '../../src/modules/corporate/employee-import.service';
@@ -57,7 +58,15 @@ describe.skipIf(!canRun)(
     const users = new UsersService(admin, audit);
     const roleAssignment = new RoleAssignmentService(admin, tenantContext, audit);
     const entitlements = new EntitlementsService(admin);
-    const notifications = new NotificationEventsService(admin, tenantContext);
+    const notificationPreferences = new NotificationPreferencesService(tenantContext);
+    const fakeNotificationQueue = { add: async () => undefined } as never;
+    const notifications = new NotificationsService(
+      admin,
+      tenantContext,
+      notificationPreferences,
+      fakeNotificationQueue,
+    );
+    const fakeWebhooks = { dispatch: async () => undefined } as never;
     const employees = new CorporateEmployeesService(
       tenantContext,
       tenantPrisma,
@@ -66,6 +75,7 @@ describe.skipIf(!canRun)(
       audit,
       entitlements,
       notifications,
+      fakeWebhooks,
     );
     const processor = new EmployeeImportProcessor(admin, employees, audit);
 

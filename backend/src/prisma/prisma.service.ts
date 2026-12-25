@@ -17,6 +17,13 @@ import { PrismaClient } from '@prisma/client';
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
 
+  constructor() {
+    // Milestone 15 Part D hardening — see TenantPrismaService's own
+    // comment: Prisma's 5000ms/2000ms interactive-transaction defaults are
+    // tight under real connection-pool contention.
+    super({ transactionOptions: { timeout: 10000, maxWait: 5000 } });
+  }
+
   async onModuleInit(): Promise<void> {
     await this.$connect();
     this.logger.log('Prisma connected to PostgreSQL.');

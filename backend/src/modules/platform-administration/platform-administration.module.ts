@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity/identity.module';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { IntegrationsModule } from '../integrations/integrations.module';
 import { QueueModule } from '../../queue/queue.module';
 import { AcademiesAdminController } from './academies-admin.controller';
 import { AcademiesAdminService } from './academies-admin.service';
@@ -24,7 +26,7 @@ import { UsersAdminService } from './users-admin.service';
  * without an explicit import here.
  */
 @Module({
-  imports: [IdentityModule, QueueModule],
+  imports: [IdentityModule, QueueModule, NotificationsModule, IntegrationsModule],
   controllers: [
     DashboardController,
     UsersAdminController,

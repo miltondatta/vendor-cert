@@ -17,6 +17,8 @@ import { EXAMINATION_TIMEOUT_QUEUE } from './modules/candidates/examination-time
 import { COMMERCE_QUEUE } from './modules/commerce/commerce-queue.constants';
 import { EMPLOYEE_IMPORT_QUEUE } from './modules/corporate/employee-import.constants';
 import { EVALUATION_QUEUE } from './modules/evaluation/evaluation.constants';
+import { NOTIFICATIONS_QUEUE } from './modules/notifications/notifications.constants';
+import { WEBHOOKS_QUEUE } from './modules/integrations/webhooks.constants';
 import { BULK_IMPORT_QUEUE } from './modules/platform-administration/bulk-import.constants';
 import { QUESTION_IMPORT_QUEUE } from './modules/questions/question-import.constants';
 import { SUBSCRIPTION_LIFECYCLE_QUEUE } from './modules/subscriptions/subscription-lifecycle.constants';
@@ -64,6 +66,8 @@ async function bootstrap(): Promise<void> {
     QUESTION_GENERATION_QUEUE,
     AI_QUALITY_REVIEW_QUEUE,
     AI_EVALUATION_SUGGESTION_QUEUE,
+    NOTIFICATIONS_QUEUE,
+    WEBHOOKS_QUEUE,
   ];
   logger.log(
     `Worker process started — listening on queues: ${queues.join(', ')}`,

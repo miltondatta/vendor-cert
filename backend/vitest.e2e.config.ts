@@ -10,6 +10,13 @@ export default defineConfig({
     setupFiles: ['test/setup.ts'],
     testTimeout: 20000,
     hookTimeout: 20000,
+    // Same reliability cap as vitest.config.ts — see the comment there.
+    poolOptions: {
+      forks: {
+        minForks: 1,
+        maxForks: 2,
+      },
+    },
   },
   plugins: [swc.vite()],
 });

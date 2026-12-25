@@ -40,7 +40,6 @@ import { CorporateEmployeesService } from '../modules/corporate/corporate-employ
 import { CorporateEntitlementAllocationService } from '../modules/corporate/corporate-entitlement-allocation.service';
 import { EmployeeImportProcessor } from '../modules/corporate/employee-import.processor';
 import { EMPLOYEE_IMPORT_QUEUE } from '../modules/corporate/employee-import.constants';
-import { NotificationEventsService } from '../modules/corporate/notification-events.service';
 import { IdentityCoreModule } from '../modules/identity/identity-core.module';
 import { BulkImportProcessor } from '../modules/platform-administration/bulk-import.processor';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
@@ -49,6 +48,20 @@ import { QuestionBanksService } from '../modules/questions/question-banks.servic
 import { QuestionImportProcessor } from '../modules/questions/question-import.processor';
 import { QUESTION_IMPORT_QUEUE } from '../modules/questions/question-import.constants';
 import { QuestionsService } from '../modules/questions/questions.service';
+import { NotificationPreferencesService } from '../modules/notifications/notification-preferences.service';
+import { NotificationProviderRegistry } from '../modules/notifications/notification-provider-registry.service';
+import { NotificationTemplatesService } from '../modules/notifications/notification-templates.service';
+import { NotificationsProcessor } from '../modules/notifications/notifications.processor';
+import { NotificationsService } from '../modules/notifications/notifications.service';
+import {
+  NOTIFICATIONS_QUEUE,
+  MAX_NOTIFICATION_ATTEMPTS,
+} from '../modules/notifications/notifications.constants';
+import { EmailNotificationProvider } from '../modules/notifications/providers/email-notification-provider.service';
+import { InAppNotificationProvider } from '../modules/notifications/providers/in-app-notification-provider.service';
+import { WebhooksProcessor } from '../modules/integrations/webhooks.processor';
+import { WebhooksDispatchService } from '../modules/integrations/webhooks-dispatch.service';
+import { MAX_WEBHOOK_ATTEMPTS, WEBHOOKS_QUEUE } from '../modules/integrations/webhooks.constants';
 import { SubscriptionLifecycleProcessor } from '../modules/subscriptions/subscription-lifecycle.processor';
 import { SubscriptionLifecycleTriggerService } from '../modules/subscriptions/subscription-lifecycle-trigger.service';
 import { SubscriptionsAdminService } from '../modules/subscriptions/subscriptions-admin.service';
@@ -158,6 +171,24 @@ import { DEMO_QUEUE } from './queue.constants';
           removeOnFail: 500,
         },
       },
+      {
+        name: NOTIFICATIONS_QUEUE,
+        defaultJobOptions: {
+          attempts: MAX_NOTIFICATION_ATTEMPTS,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: WEBHOOKS_QUEUE,
+        defaultJobOptions: {
+          attempts: MAX_WEBHOOK_ATTEMPTS,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
     ),
     PrismaModule,
     AuditModule,
@@ -179,7 +210,15 @@ import { DEMO_QUEUE } from './queue.constants';
     AiQualityReviewProcessor,
     AiEvaluationSuggestionsProcessor,
     CorporateEmployeesService,
-    NotificationEventsService,
+    InAppNotificationProvider,
+    EmailNotificationProvider,
+    NotificationProviderRegistry,
+    NotificationTemplatesService,
+    NotificationPreferencesService,
+    NotificationsService,
+    NotificationsProcessor,
+    WebhooksProcessor,
+    WebhooksDispatchService,
     QuestionsService,
     QuestionBanksService,
     DuplicateDetectionService,

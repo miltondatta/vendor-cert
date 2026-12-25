@@ -2,9 +2,13 @@ import { PrismaClient } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AcademiesAdminService } from '../../src/modules/platform-administration/academies-admin.service';
 import { AuditService } from '../../src/modules/audit/audit.service';
+import { NotificationPreferencesService } from '../../src/modules/notifications/notification-preferences.service';
+import { NotificationsService } from '../../src/modules/notifications/notifications.service';
 import { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
+import { TenantContextService } from '../../src/prisma/tenant-context.service';
+import { TenantPrismaService } from '../../src/prisma/tenant-prisma.service';
 
-const canRun = Boolean(process.env.APP_ADMIN_DATABASE_URL);
+const canRun = Boolean(process.env.APP_ADMIN_DATABASE_URL && process.env.APP_DATABASE_URL);
 
 function fakeConfig(url: string) {
   return { get: () => url } as never;
@@ -20,11 +24,24 @@ describe.skipIf(!canRun)(
   'Academy admin lifecycle (integration — requires a live, seeded database)',
   () => {
     const admin = new AdminPrismaService(fakeConfig(process.env.APP_ADMIN_DATABASE_URL as string));
+    const tenantPrisma = new TenantPrismaService(
+      fakeConfig(process.env.APP_DATABASE_URL as string),
+    );
+    const tenantContext = new TenantContextService(tenantPrisma);
     const raw = new PrismaClient({
       datasources: { db: { url: process.env.APP_ADMIN_DATABASE_URL } },
     });
+    // notification_events has no DELETE grant for app_admin (append-only by
+    // design, Milestone 13) — fixture cleanup needs the schema-owner
+    // connection, the same precedent question_versions already established.
+    const owner = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } });
     const audit = new AuditService(admin);
-    const service = new AcademiesAdminService(admin, audit);
+    const preferences = new NotificationPreferencesService(tenantContext);
+    const notifications = new NotificationsService(admin, tenantContext, preferences, {
+      add: async () => undefined,
+    } as never);
+    const fakeWebhooks = { dispatch: async () => undefined } as never;
+    const service = new AcademiesAdminService(admin, audit, notifications, fakeWebhooks);
 
     const prefix = 'academy-it';
     let reviewerUserId: string;
@@ -32,6 +49,9 @@ describe.skipIf(!canRun)(
 
     beforeAll(async () => {
       await admin.$connect();
+      await owner.$executeRawUnsafe(
+        `DELETE FROM notification_events WHERE recipient_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
       await raw.$executeRawUnsafe(
         `DELETE FROM academy_application_events WHERE application_id IN (SELECT id FROM academy_applications WHERE academy_id LIKE '${prefix}-%' OR academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%'))`,
       );
@@ -44,6 +64,9 @@ describe.skipIf(!canRun)(
       await raw.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
       );
+      await raw.$executeRawUnsafe(
+        `DELETE FROM academy_members WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
+      );
       await raw.$executeRawUnsafe(`DELETE FROM academies WHERE name LIKE '${prefix}-%'`);
       await raw.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
 
@@ -54,6 +77,9 @@ describe.skipIf(!canRun)(
     });
 
     afterAll(async () => {
+      await owner.$executeRawUnsafe(
+        `DELETE FROM notification_events WHERE recipient_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
       await raw.$executeRawUnsafe(
         `DELETE FROM academy_application_events WHERE application_id IN (SELECT id FROM academy_applications WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%'))`,
       );
@@ -63,10 +89,14 @@ describe.skipIf(!canRun)(
       await raw.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
       );
+      await raw.$executeRawUnsafe(
+        `DELETE FROM academy_members WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
+      );
       await raw.$executeRawUnsafe(`DELETE FROM academies WHERE name LIKE '${prefix}-%'`);
       await raw.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
       await admin.$disconnect();
       await raw.$disconnect();
+      await owner.$disconnect();
     });
 
     it('registers an academy with status pending and an application pending_review', async () => {
@@ -106,6 +136,7 @@ describe.skipIf(!canRun)(
     it('full happy path: approve then activate then suspend then terminate', async () => {
       const { academy } = await service.register(reviewerUserId, {
         name: `${prefix}-Academy Four`,
+        applicantUserId: memberUserId,
       });
 
       const approved = await service.decide(reviewerUserId, academy.id, 'approve', {});
@@ -137,6 +168,19 @@ describe.skipIf(!canRun)(
       await expect(
         service.setAcademyStatus(reviewerUserId, academy.id, 'activate'),
       ).rejects.toThrow();
+
+      // Milestone 15 Part A — real notifications, not just the write path: the
+      // applicant (bootstrapped Academy Owner) is notified of the approval,
+      // and again of the suspend/terminate transitions.
+      const notified = await raw.notificationEvent.findMany({
+        where: { recipientUserId: memberUserId },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(notified.map((n) => n.eventType)).toEqual([
+        'academy.approved',
+        'academy.suspended',
+        'academy.terminated',
+      ]);
     });
 
     it('reject requires a reason and also rejects the academy itself', async () => {

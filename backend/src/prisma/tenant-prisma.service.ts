@@ -25,7 +25,17 @@ export class TenantPrismaService extends PrismaClient implements OnModuleInit, O
         'APP_DATABASE_URL is not set. Run `npm run db:bootstrap-roles -- --write-env` after applying the identity/RBAC migration.',
       );
     }
-    super({ datasources: { db: { url } } });
+    super({
+      datasources: { db: { url } },
+      // Milestone 15 Part D hardening: Prisma's own defaults (5000ms
+      // transaction timeout, 2000ms maxWait to acquire a slot) are tight
+      // for a `withTenantContext` transaction under real-world latency
+      // spikes (connection-pool contention, a slow query sharing the same
+      // pool). This is every tenant-scoped read/write's own transaction,
+      // so a too-tight timeout here is a production availability risk,
+      // not just a test-flakiness nuisance.
+      transactionOptions: { timeout: 10000, maxWait: 5000 },
+    });
   }
 
   async onModuleInit(): Promise<void> {

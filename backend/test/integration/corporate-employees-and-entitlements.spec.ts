@@ -4,7 +4,8 @@ import { AuditService } from '../../src/modules/audit/audit.service';
 import { CorporateDepartmentsService } from '../../src/modules/corporate/corporate-departments.service';
 import { CorporateEmployeesService } from '../../src/modules/corporate/corporate-employees.service';
 import { CorporateEntitlementAllocationService } from '../../src/modules/corporate/corporate-entitlement-allocation.service';
-import { NotificationEventsService } from '../../src/modules/corporate/notification-events.service';
+import { NotificationsService } from '../../src/modules/notifications/notifications.service';
+import { NotificationPreferencesService } from '../../src/modules/notifications/notification-preferences.service';
 import { RoleAssignmentService } from '../../src/modules/identity/role-assignment.service';
 import { UsersService } from '../../src/modules/identity/users.service';
 import { EntitlementsService } from '../../src/modules/subscriptions/entitlements.service';
@@ -43,7 +44,15 @@ describe.skipIf(!canRun)(
     const users = new UsersService(admin, audit);
     const roleAssignment = new RoleAssignmentService(admin, tenantContext, audit);
     const entitlements = new EntitlementsService(admin);
-    const notifications = new NotificationEventsService(admin, tenantContext);
+    const notificationPreferences = new NotificationPreferencesService(tenantContext);
+    const fakeNotificationQueue = { add: async () => undefined } as never;
+    const notifications = new NotificationsService(
+      admin,
+      tenantContext,
+      notificationPreferences,
+      fakeNotificationQueue,
+    );
+    const fakeWebhooks = { dispatch: async () => undefined } as never;
     const employees = new CorporateEmployeesService(
       tenantContext,
       tenantPrisma,
@@ -52,6 +61,7 @@ describe.skipIf(!canRun)(
       audit,
       entitlements,
       notifications,
+      fakeWebhooks,
     );
     const departments = new CorporateDepartmentsService(tenantContext, audit, entitlements);
     const allocations = new CorporateEntitlementAllocationService(tenantContext, audit);

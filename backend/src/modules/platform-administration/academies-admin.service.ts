@@ -13,6 +13,8 @@ import type {
 } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { WebhooksDispatchService } from '../integrations/webhooks-dispatch.service';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
 import type { ApplicationDecisionDto } from './dto/application-decision.dto';
 import type { ListAcademiesQueryDto } from './dto/list-academies-query.dto';
@@ -52,6 +54,8 @@ export class AcademiesAdminService {
   constructor(
     private readonly admin: AdminPrismaService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
+    private readonly webhooks: WebhooksDispatchService,
   ) {}
 
   async register(actorUserId: string, dto: RegisterAcademyDto) {
@@ -239,6 +243,23 @@ export class AcademiesAdminService {
       },
     });
 
+    if (application.applicantUserId && (action === 'approve' || action === 'reject')) {
+      await this.notifications.send({
+        recipientUserId: application.applicantUserId,
+        academyId,
+        eventType: `academy.${decided}`,
+        eventCategory: 'academy',
+        payload: { academyId, reason: dto.reason },
+        referenceType: 'academy_application',
+        referenceId: application.id,
+      });
+      await this.webhooks.dispatch({
+        academyId,
+        eventType: `academy.${decided}`,
+        payload: { academyId, applicationId: application.id, reason: dto.reason ?? null },
+      });
+    }
+
     return this.getById(academyId);
   }
 
@@ -280,6 +301,27 @@ export class AcademiesAdminService {
       academyId,
       metadata: { previousStatus: academy.status, newStatus: transition.to, reason },
     });
+
+    if (action === 'suspend' || action === 'terminate') {
+      const owners = await this.admin.userRole.findMany({
+        where: { academyId, status: 'active', role: { name: ACADEMY_OWNER_ROLE_NAME } },
+        select: { userId: true },
+      });
+      for (const owner of owners) {
+        await this.notifications.send({
+          recipientUserId: owner.userId,
+          academyId,
+          eventType: `academy.${transition.to}`,
+          eventCategory: 'academy',
+          payload: { academyId, reason },
+        });
+      }
+      await this.webhooks.dispatch({
+        academyId,
+        eventType: `academy.${transition.to}`,
+        payload: { academyId, reason: reason ?? null },
+      });
+    }
 
     return this.getById(academyId);
   }
