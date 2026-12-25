@@ -279,6 +279,13 @@ model User {
   payoutsRequested                 Payout[]                          @relation("PayoutRequestedBy")
   payoutsApproved                  Payout[]                          @relation("PayoutApprovedBy")
   reconciliationRecordsResolved    ReconciliationRecord[]            @relation("ReconciliationRecordResolvedBy")
+  corporateAccountsAdministered    CorporateAccount[]                @relation("CorporatePrimaryAdmin")
+  corporateMembershipsInvited      CorporateEmployee[]               @relation("CorporateMembershipInviter")
+  corporateCampaignsOwned          CorporateCampaign[]               @relation("CorporateCampaignOwner")
+  trainingAssignmentsCreated       EmployeeTrainingAssignment[]      @relation("TrainingAssignmentAssignedBy")
+  employeeImportJobsCreated        EmployeeImportJob[]               @relation("EmployeeImportCreatedBy")
+  entitlementConsumptionActions    CorporateEntitlementConsumption[] @relation("EntitlementConsumptionActor")
+  notificationEventsReceived       NotificationEvent[]               @relation("NotificationRecipient")
 
   @@map("users")
 }
@@ -417,8 +424,9 @@ model Industry {
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
 
-  categories      Category[]
-  commissionRules CommissionRule[]
+  categories        Category[]
+  commissionRules   CommissionRule[]
+  corporateAccounts CorporateAccount[]
 
   @@map("industries")
 }
@@ -498,13 +506,15 @@ model Certification {
   createdAt         DateTime               @default(now()) @map("created_at")
   updatedAt         DateTime               @updatedAt @map("updated_at")
 
-  authority     CertificationAuthority?           @relation(fields: [authorityId], references: [id])
-  academy       Academy?                          @relation(fields: [academyId], references: [id])
-  category      Category?                         @relation(fields: [categoryId], references: [id])
-  createdBy     User?                             @relation("CertificationCreatedBy", fields: [createdByUserId], references: [id])
-  associations  AcademyCertificationAssociation[]
-  questionBanks QuestionBank[]
-  examinations  Examination[]
+  authority                   CertificationAuthority?           @relation(fields: [authorityId], references: [id])
+  academy                     Academy?                          @relation(fields: [academyId], references: [id])
+  category                    Category?                         @relation(fields: [categoryId], references: [id])
+  createdBy                   User?                             @relation("CertificationCreatedBy", fields: [createdByUserId], references: [id])
+  associations                AcademyCertificationAssociation[]
+  questionBanks               QuestionBank[]
+  examinations                Examination[]
+  corporateCampaigns          CorporateCampaign[]
+  employeeTrainingAssignments EmployeeTrainingAssignment[]
 
   @@index([ownerType])
   @@index([academyId])
@@ -742,65 +752,179 @@ model AcademyMember {
   @@map("academy_members")
 }
 
-/// Tenant-root stand-in — see file header. Full shape lands in M14.
+/// Tenant-root stand-in through Milestone 12 — Milestone 13 §4 adds the
+/// real workspace profile columns here, the same pattern Milestone 05 §6
+/// used to grow `Academy` out of its own M03 stand-in. `status` is
+/// narrowed from the free-form `String` to the real
+/// `CorporateAccountStatus` enum, defaulting to `active` (not
+/// `pending_approval`) for the same reason `Academy.status` keeps a
+/// non-pending default: every pre-existing test/fixture that creates a
+/// `CorporateAccount` directly expects an immediately-usable tenant; the
+/// real registration flow (`CorporateWorkspaceService.register`) always
+/// sets `pending_approval` explicitly. `code` is this tenant's own stable,
+/// unique business identifier (brief §4 "unique Corporate code"),
+/// independent of the database `id`. No RLS — `corporate_accounts` carries
+/// no tenant-scoping column of its own, the same shape as `academies`
+/// itself (Milestone 03's own schema header comment).
 model CorporateAccount {
-  id          String    @id @default(cuid())
-  legalName   String    @map("legal_name")
-  displayName String?   @map("display_name")
-  status      String    @default("active")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
-  deletedAt   DateTime? @map("deleted_at")
+  id                 String                 @id @default(cuid())
+  code               String                 @unique
+  legalName          String                 @map("legal_name")
+  displayName        String?                @map("display_name")
+  contactEmail       String?                @map("contact_email")
+  contactPhone       String?                @map("contact_phone")
+  addressLine        String?                @map("address_line")
+  city               String?
+  region             String?
+  country            String?
+  postalCode         String?                @map("postal_code")
+  industryId         String?                @map("industry_id")
+  organizationSize   String?                @map("organization_size")
+  primaryAdminUserId String?                @map("primary_admin_user_id")
+  status             CorporateAccountStatus @default(active)
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+  deletedAt          DateTime?              @map("deleted_at")
 
-  departments CorporateDepartment[]
-  employees   CorporateEmployee[]
-  roles       Role[]
-  userRoles   UserRole[]
+  industry               Industry?                        @relation(fields: [industryId], references: [id])
+  primaryAdmin           User?                            @relation("CorporatePrimaryAdmin", fields: [primaryAdminUserId], references: [id])
+  departments            CorporateDepartment[]
+  employees              CorporateEmployee[]
+  roles                  Role[]
+  userRoles              UserRole[]
+  settings               CorporateSettings?
+  employeeImportJobs     EmployeeImportJob[]
+  campaigns              CorporateCampaign[]
+  trainingAssignments    EmployeeTrainingAssignment[]
+  entitlementAllocations CorporateEntitlementAllocation[]
 
   @@map("corporate_accounts")
 }
 
-/// Minimal department stand-in — enough for department-scoped RBAC
-/// (brief §8: "Department managers must not automatically access other
-/// departments"). Department CRUD/business features are out of scope here.
+/// Milestone 13 §4. 1:1 on `corporateId`, the same shape and purpose as
+/// `AcademySettings` (Milestone 05 §11/§16) — four concrete columns plus a
+/// `preferences` Json catch-all for anything with no fixed column shape of
+/// its own. RLS-protected (a genuinely tenant-owned table, unlike
+/// `corporate_accounts` itself).
+model CorporateSettings {
+  corporateId  String   @id @map("corporate_id")
+  language     String   @default("en")
+  timezone     String   @default("UTC")
+  dateFormat   String   @default("YYYY-MM-DD") @map("date_format")
+  notifyAdmins Boolean  @default(true) @map("notify_admins")
+  preferences  Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  corporate CorporateAccount @relation(fields: [corporateId], references: [id])
+
+  @@map("corporate_settings")
+}
+
+/// Department, now with real hierarchy (brief §5) — `parentDepartmentId`
+/// is self-referencing; `check_corporate_department_hierarchy()` (see the
+/// Milestone 13 migration) rejects a cycle and any parent belonging to a
+/// different `corporateId` at the database level, the same
+/// defense-in-depth role every polymorphic/hierarchical reference trigger
+/// in this schema already plays (`check_order_buyer_reference`, etc.) —
+/// never relying on application code alone.
 model CorporateDepartment {
-  id          String    @id @default(cuid())
-  corporateId String    @map("corporate_id")
-  name        String
-  managerId   String?   @map("manager_id")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
-  deletedAt   DateTime? @map("deleted_at")
+  id                 String    @id @default(cuid())
+  corporateId        String    @map("corporate_id")
+  code               String
+  name               String
+  description        String?
+  parentDepartmentId String?   @map("parent_department_id")
+  managerId          String?   @map("manager_id")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  deletedAt          DateTime? @map("deleted_at")
 
-  corporate CorporateAccount    @relation(fields: [corporateId], references: [id])
-  manager   User?               @relation("DepartmentManager", fields: [managerId], references: [id])
-  employees CorporateEmployee[]
+  corporate        CorporateAccount      @relation(fields: [corporateId], references: [id])
+  manager          User?                 @relation("DepartmentManager", fields: [managerId], references: [id])
+  parentDepartment CorporateDepartment?  @relation("DepartmentHierarchy", fields: [parentDepartmentId], references: [id])
+  childDepartments CorporateDepartment[] @relation("DepartmentHierarchy")
+  employees        CorporateEmployee[]
+  campaignTargets  CampaignDepartment[]
 
+  @@unique([corporateId, code])
   @@index([corporateId])
+  @@index([parentDepartmentId])
   @@map("corporate_departments")
 }
 
 /// Membership. `userId` is required and unique per `(corporateId, userId)` —
 /// there is no path that creates a corporate-only identity (Decision 1).
+/// Milestone 13 §6 adds a real employment lifecycle (`status`, reusing the
+/// exact `InvitationStatus` enum and invite-tracking shape
+/// `AcademyMember` already established in Milestone 05, never a parallel
+/// invitation concept), an optional employee code, and a self-referencing
+/// `reportsToEmployeeId` for the reporting-manager relationship (brief §6
+/// — deliberately an employee-to-employee reference, not `managerId` on
+/// `User`, since "reporting manager" is itself a corporate employment
+/// fact, not a global identity fact).
 model CorporateEmployee {
-  id           String    @id @default(cuid())
-  corporateId  String    @map("corporate_id")
-  userId       String    @map("user_id")
-  departmentId String?   @map("department_id")
-  title        String?
-  status       String    @default("active")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-  deletedAt    DateTime? @map("deleted_at")
+  id                  String           @id @default(cuid())
+  corporateId         String           @map("corporate_id")
+  userId              String           @map("user_id")
+  departmentId        String?          @map("department_id")
+  employeeCode        String?          @map("employee_code")
+  title               String?
+  status              EmployeeStatus   @default(active)
+  invitationStatus    InvitationStatus @default(not_applicable) @map("invitation_status")
+  invitedByUserId     String?          @map("invited_by_user_id")
+  reportsToEmployeeId String?          @map("reports_to_employee_id")
+  joinedAt            DateTime?        @map("joined_at")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+  deletedAt           DateTime?        @map("deleted_at")
 
-  corporate  CorporateAccount     @relation(fields: [corporateId], references: [id])
-  user       User                 @relation(fields: [userId], references: [id])
-  department CorporateDepartment? @relation(fields: [departmentId], references: [id])
+  corporate               CorporateAccount                  @relation(fields: [corporateId], references: [id])
+  user                    User                              @relation(fields: [userId], references: [id])
+  department              CorporateDepartment?              @relation(fields: [departmentId], references: [id])
+  invitedBy               User?                             @relation("CorporateMembershipInviter", fields: [invitedByUserId], references: [id])
+  reportsTo               CorporateEmployee?                @relation("EmployeeReportsTo", fields: [reportsToEmployeeId], references: [id])
+  directReports           CorporateEmployee[]               @relation("EmployeeReportsTo")
+  campaignMemberships     CampaignEmployee[]
+  trainingAssignments     EmployeeTrainingAssignment[]
+  entitlementConsumptions CorporateEntitlementConsumption[]
 
   @@unique([corporateId, userId])
+  @@unique([corporateId, employeeCode])
   @@index([corporateId])
   @@index([departmentId])
+  @@index([reportsToEmployeeId])
   @@map("corporate_employees")
+}
+
+/// Milestone 13 §4.
+enum CorporateAccountStatus {
+  pending_approval
+  active
+  suspended
+  inactive
+  terminated
+
+  @@map("corporate_account_status")
+}
+
+/// Milestone 13 §6. Distinct from the plain `MembershipStatus`
+/// (active/inactive/removed) Academy staff membership uses — the brief's
+/// own employment lifecycle (§6) is richer: `invited` is a real waiting
+/// state (not folded into `invitationStatus` alone, since an invited
+/// employee has no department/role assignment yet either), `suspended` is
+/// a distinct, recoverable disciplinary/administrative hold separate from
+/// an ordinary `inactive` deactivation, and `terminated` is terminal —
+/// never deleted, the same non-destructive precedent every status
+/// lifecycle in this schema already follows.
+enum EmployeeStatus {
+  invited
+  active
+  inactive
+  suspended
+  terminated
+
+  @@map("employee_status")
 }
 
 /// Named role, scoped to a level (DATABASE_DESIGN.md §1). System roles
@@ -1418,17 +1542,19 @@ model Examination {
   updatedAt        DateTime          @updatedAt @map("updated_at")
   deletedAt        DateTime?         @map("deleted_at")
 
-  academy        Academy              @relation(fields: [academyId], references: [id])
-  certification  Certification        @relation(fields: [certificationId], references: [id])
-  author         User                 @relation("ExaminationAuthor", fields: [authorId], references: [id])
-  reviewer       User?                @relation("ExaminationReviewer", fields: [reviewerId], references: [id])
-  currentVersion ExaminationVersion?  @relation("ExaminationCurrentVersion", fields: [currentVersionId], references: [id])
-  versions       ExaminationVersion[] @relation("ExaminationVersions")
-  reviews        ExaminationReview[]
-  enrollments    Enrollment[]
-  attempts       ExaminationAttempt[]
-  results        ExaminationResult[]
-  products       Product[]
+  academy                         Academy                          @relation(fields: [academyId], references: [id])
+  certification                   Certification                    @relation(fields: [certificationId], references: [id])
+  author                          User                             @relation("ExaminationAuthor", fields: [authorId], references: [id])
+  reviewer                        User?                            @relation("ExaminationReviewer", fields: [reviewerId], references: [id])
+  currentVersion                  ExaminationVersion?              @relation("ExaminationCurrentVersion", fields: [currentVersionId], references: [id])
+  versions                        ExaminationVersion[]             @relation("ExaminationVersions")
+  reviews                         ExaminationReview[]
+  enrollments                     Enrollment[]
+  attempts                        ExaminationAttempt[]
+  results                         ExaminationResult[]
+  products                        Product[]
+  corporateEntitlementAllocations CorporateEntitlementAllocation[]
+  employeeTrainingAssignments     EmployeeTrainingAssignment[]
 
   @@index([academyId])
   @@index([certificationId])
@@ -1808,11 +1934,12 @@ model Enrollment {
   createdAt            DateTime         @default(now()) @map("created_at")
   updatedAt            DateTime         @updatedAt @map("updated_at")
 
-  candidate          User                 @relation("CandidateEnrollments", fields: [candidateId], references: [id])
-  examination        Examination          @relation(fields: [examinationId], references: [id])
-  examinationVersion ExaminationVersion   @relation(fields: [examinationVersionId], references: [id])
-  academy            Academy              @relation(fields: [academyId], references: [id])
-  attempts           ExaminationAttempt[]
+  candidate           User                         @relation("CandidateEnrollments", fields: [candidateId], references: [id])
+  examination         Examination                  @relation(fields: [examinationId], references: [id])
+  examinationVersion  ExaminationVersion           @relation(fields: [examinationVersionId], references: [id])
+  academy             Academy                      @relation(fields: [academyId], references: [id])
+  attempts            ExaminationAttempt[]
+  trainingAssignments EmployeeTrainingAssignment[]
 
   @@index([candidateId])
   @@index([examinationId])
@@ -2964,11 +3091,12 @@ model OrderLine {
   createdAt            DateTime                   @default(now()) @map("created_at")
   updatedAt            DateTime                   @updatedAt @map("updated_at")
 
-  order       Order               @relation(fields: [orderId], references: [id])
-  product     Product             @relation(fields: [productId], references: [id])
-  allocations PaymentAllocation[]
-  commission  Commission?
-  refunds     Refund[]
+  order                           Order                            @relation(fields: [orderId], references: [id])
+  product                         Product                          @relation(fields: [productId], references: [id])
+  allocations                     PaymentAllocation[]
+  commission                      Commission?
+  refunds                         Refund[]
+  corporateEntitlementAllocations CorporateEntitlementAllocation[]
 
   @@index([orderId])
   @@index([productId])
@@ -3330,4 +3458,356 @@ model ReconciliationRecord {
 
   @@unique([referenceType, referenceId])
   @@map("reconciliation_records")
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 13 — Corporate Management and Employee Training.
+//
+// See MILESTONE_13_REPORT.md §1 for the full design-decision writeup. Short
+// version: `CorporateAccount`/`CorporateDepartment`/`CorporateEmployee`
+// (Milestone 03 stand-ins, whose own header comments said "full shape lands
+// in M14") are extended in place above, never replaced or duplicated — the
+// identity rule (brief's own "never create a duplicate employee identity")
+// holds throughout: every new model below references `CorporateEmployee`
+// (which itself always references a real global `User`), never a second
+// identity. Bulk employee import mirrors Milestone 07's
+// `QuestionImportJob`/`Row` shape (tenant-scoped job, raw-JSON rows,
+// reusing the existing `BulkImportJobStatus`/`BulkImportRowStatus` enums
+// rather than near-duplicating them). Training progress is deliberately
+// NOT a stored model here — it is computed live from Milestone 09's
+// `Enrollment`/`ExaminationAttempt` and Milestone 10's `ExaminationResult`,
+// per the brief's own "do not duplicate Candidate answers or examination
+// results" instruction. `CorporateEntitlementAllocation` is a purchased
+// per-examination credit pool (sourced from a Milestone 12 `OrderLine`),
+// a distinct concept from Milestone 11's subscription feature-key quotas —
+// the Academy's own `exam_attempts` subscription quota still gates the
+// actual attempt regardless of how the candidate/employee got enrolled.
+// ---------------------------------------------------------------------------
+
+enum CampaignStatus {
+  draft
+  scheduled
+  active
+  paused
+  completed
+  cancelled
+
+  @@map("campaign_status")
+}
+
+enum CampaignEmployeeStatus {
+  assigned
+  in_progress
+  completed
+  cancelled
+
+  @@map("campaign_employee_status")
+}
+
+/// Brief §12. What is actually being assigned — an examination directly,
+/// or a certification (prep), independent of any specific exam version.
+enum TrainingAssignmentType {
+  examination
+  certification_prep
+
+  @@map("training_assignment_type")
+}
+
+enum TrainingAssignmentStatus {
+  assigned
+  in_progress
+  completed
+  overdue
+  cancelled
+
+  @@map("training_assignment_status")
+}
+
+enum CorporateAllocationStatus {
+  active
+  exhausted
+  revoked
+
+  @@map("corporate_allocation_status")
+}
+
+/// `consume` happens at assignment time (brief §10 "concurrent allocations
+/// must be safe" — a single conditional `UPDATE ... WHERE total_quantity -
+/// consumed_quantity - revoked_quantity >= :amount` is the actual atomicity
+/// guarantee, the same pattern `CouponsService`'s atomic redemption and
+/// `EntitlementsService.consumeQuota` already established; this table is
+/// the append-only audit trail of every such change, never the lock
+/// itself). `release` reverses an unfinished assignment's consumption
+/// (e.g. cancellation before the employee ever enrolled); `revoke` is an
+/// administrative reduction of the pool itself, independent of any one
+/// assignment.
+enum CorporateEntitlementAction {
+  consume
+  release
+  revoke
+
+  @@map("corporate_entitlement_action")
+}
+
+enum NotificationEventStatus {
+  pending
+  sent
+  failed
+  unavailable
+
+  @@map("notification_event_status")
+}
+
+/// Brief §7. Reuses `BulkImportJobStatus`/`BulkImportRowStatus`
+/// (Milestone 04) rather than near-duplicating them — every status those
+/// enums already carry (`awaiting_confirmation`, `linked_existing`, …)
+/// applies to an employee import exactly as it does to a user import.
+/// Tenant-scoped on the job itself (`corporateId` required), the same
+/// shape `QuestionImportJob` (Milestone 07) uses for academy-scoped
+/// imports, not the flat/global `BulkImportJob` shape.
+model EmployeeImportJob {
+  id            String              @id @default(cuid())
+  corporateId   String              @map("corporate_id")
+  actorUserId   String              @map("actor_user_id")
+  filename      String
+  mode          String              @default("create_or_link")
+  status        BulkImportJobStatus @default(validating)
+  totalRows     Int                 @default(0) @map("total_rows")
+  validRows     Int                 @default(0) @map("valid_rows")
+  invalidRows   Int                 @default(0) @map("invalid_rows")
+  processedRows Int                 @default(0) @map("processed_rows")
+  succeededRows Int                 @default(0) @map("succeeded_rows")
+  failedRows    Int                 @default(0) @map("failed_rows")
+  correlationId String?             @map("correlation_id")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+  completedAt   DateTime?           @map("completed_at")
+
+  corporate CorporateAccount    @relation(fields: [corporateId], references: [id])
+  actor     User                @relation("EmployeeImportCreatedBy", fields: [actorUserId], references: [id])
+  rows      EmployeeImportRow[]
+
+  @@index([corporateId])
+  @@map("employee_import_jobs")
+}
+
+model EmployeeImportRow {
+  id             String              @id @default(cuid())
+  jobId          String              @map("job_id")
+  rowNumber      Int                 @map("row_number")
+  email          String
+  firstName      String?             @map("first_name")
+  lastName       String?             @map("last_name")
+  employeeCode   String?             @map("employee_code")
+  departmentCode String?             @map("department_code")
+  title          String?
+  roleId         String?             @map("role_id")
+  status         BulkImportRowStatus @default(pending)
+  errorMessage   String?             @map("error_message")
+  resultUserId   String?             @map("result_user_id")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  job EmployeeImportJob @relation(fields: [jobId], references: [id])
+
+  @@unique([jobId, rowNumber])
+  @@index([jobId])
+  @@index([jobId, status])
+  @@map("employee_import_rows")
+}
+
+/// Brief §11. Deliberately not a full LMS — a named initiative grouping
+/// target departments/employees around one certification/examination
+/// objective, with its own status lifecycle independent of any one
+/// assignment's own status.
+model CorporateCampaign {
+  id                    String         @id @default(cuid())
+  corporateId           String         @map("corporate_id")
+  code                  String
+  name                  String
+  description           String?
+  objective             String?
+  targetCertificationId String?        @map("target_certification_id")
+  ownerUserId           String         @map("owner_user_id")
+  status                CampaignStatus @default(draft)
+  startDate             DateTime?      @map("start_date")
+  endDate               DateTime?      @map("end_date")
+  createdAt             DateTime       @default(now()) @map("created_at")
+  updatedAt             DateTime       @updatedAt @map("updated_at")
+  deletedAt             DateTime?      @map("deleted_at")
+
+  corporate           CorporateAccount             @relation(fields: [corporateId], references: [id])
+  targetCertification Certification?               @relation(fields: [targetCertificationId], references: [id])
+  owner               User                         @relation("CorporateCampaignOwner", fields: [ownerUserId], references: [id])
+  departments         CampaignDepartment[]
+  employees           CampaignEmployee[]
+  assignments         EmployeeTrainingAssignment[]
+
+  @@unique([corporateId, code])
+  @@index([corporateId])
+  @@map("corporate_campaigns")
+}
+
+/// Join table — which departments a campaign targets (brief §11 "Target
+/// departments"). Targeting a department is a convenience for bulk-adding
+/// its current employees to the campaign (`CampaignEmployee`), not itself
+/// a live/dynamic membership — adding an employee to the department later
+/// does not retroactively enroll them in the campaign.
+model CampaignDepartment {
+  campaignId   String   @map("campaign_id")
+  departmentId String   @map("department_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  campaign   CorporateCampaign   @relation(fields: [campaignId], references: [id])
+  department CorporateDepartment @relation(fields: [departmentId], references: [id])
+
+  @@id([campaignId, departmentId])
+  @@map("campaign_departments")
+}
+
+model CampaignEmployee {
+  id         String                 @id @default(cuid())
+  campaignId String                 @map("campaign_id")
+  employeeId String                 @map("employee_id")
+  status     CampaignEmployeeStatus @default(assigned)
+  addedAt    DateTime               @default(now()) @map("added_at")
+  createdAt  DateTime               @default(now()) @map("created_at")
+  updatedAt  DateTime               @updatedAt @map("updated_at")
+
+  campaign CorporateCampaign @relation(fields: [campaignId], references: [id])
+  employee CorporateEmployee @relation(fields: [employeeId], references: [id])
+
+  @@unique([campaignId, employeeId])
+  @@index([campaignId])
+  @@index([employeeId])
+  @@map("campaign_employees")
+}
+
+/// Brief §12/§13 — the actual unit of assigned work. `departmentIdSnapshot`
+/// preserves the employee's department *at assignment time* (brief §5
+/// "preserve historical department references for past assignments and
+/// reports" — an employee transferred later must not rewrite this row).
+/// `enrollmentId` is set only once the employee actually enrolls (brief
+/// §12 "integrate with existing Candidate and Examination services" —
+/// this never creates the `Enrollment` itself; `EmployeeAssignmentsService`
+/// calls the real `EnrollmentsService.enroll(...)` and records the
+/// resulting id here). Progress/results are always read live through
+/// `enrollmentId` → `Enrollment`/`ExaminationAttempt`/`ExaminationResult`,
+/// never duplicated onto this row.
+model EmployeeTrainingAssignment {
+  id                      String                   @id @default(cuid())
+  corporateId             String                   @map("corporate_id")
+  employeeId              String                   @map("employee_id")
+  departmentIdSnapshot    String?                  @map("department_id_snapshot")
+  campaignId              String?                  @map("campaign_id")
+  assignmentType          TrainingAssignmentType   @map("assignment_type")
+  examinationId           String?                  @map("examination_id")
+  certificationId         String?                  @map("certification_id")
+  entitlementAllocationId String?                  @map("entitlement_allocation_id")
+  assignedByUserId        String                   @map("assigned_by_user_id")
+  assignedAt              DateTime                 @default(now()) @map("assigned_at")
+  dueDate                 DateTime?                @map("due_date")
+  status                  TrainingAssignmentStatus @default(assigned)
+  enrollmentId            String?                  @map("enrollment_id")
+  cancelledAt             DateTime?                @map("cancelled_at")
+  cancelReason            String?                  @map("cancel_reason")
+  createdAt               DateTime                 @default(now()) @map("created_at")
+  updatedAt               DateTime                 @updatedAt @map("updated_at")
+
+  corporate             CorporateAccount                @relation(fields: [corporateId], references: [id])
+  employee              CorporateEmployee               @relation(fields: [employeeId], references: [id])
+  campaign              CorporateCampaign?              @relation(fields: [campaignId], references: [id])
+  examination           Examination?                    @relation(fields: [examinationId], references: [id])
+  certification         Certification?                  @relation(fields: [certificationId], references: [id])
+  entitlementAllocation CorporateEntitlementAllocation? @relation(fields: [entitlementAllocationId], references: [id])
+  assignedBy            User                            @relation("TrainingAssignmentAssignedBy", fields: [assignedByUserId], references: [id])
+  enrollment            Enrollment?                     @relation(fields: [enrollmentId], references: [id])
+
+  @@index([corporateId])
+  @@index([employeeId])
+  @@index([campaignId])
+  @@index([examinationId])
+  @@map("employee_training_assignments")
+}
+
+/// Brief §10 — a purchased credit pool for one specific examination,
+/// sourced from a Milestone 12 `OrderLine` (`examination_package`/
+/// `exam_attempt_credit`, corporate buyer — see `OrderFulfillmentService`'s
+/// corporate branch). `totalQuantity - consumedQuantity - revokedQuantity`
+/// is the live available balance — never stored directly, always
+/// recomputed, so a concurrent consume/revoke can never read a stale
+/// balance.
+model CorporateEntitlementAllocation {
+  id                String                    @id @default(cuid())
+  corporateId       String                    @map("corporate_id")
+  examinationId     String                    @map("examination_id")
+  sourceOrderLineId String?                   @map("source_order_line_id")
+  totalQuantity     Int                       @map("total_quantity")
+  consumedQuantity  Int                       @default(0) @map("consumed_quantity")
+  revokedQuantity   Int                       @default(0) @map("revoked_quantity")
+  status            CorporateAllocationStatus @default(active)
+  expiresAt         DateTime?                 @map("expires_at")
+  createdAt         DateTime                  @default(now()) @map("created_at")
+  updatedAt         DateTime                  @updatedAt @map("updated_at")
+
+  corporate       CorporateAccount                  @relation(fields: [corporateId], references: [id])
+  examination     Examination                       @relation(fields: [examinationId], references: [id])
+  sourceOrderLine OrderLine?                        @relation(fields: [sourceOrderLineId], references: [id])
+  assignments     EmployeeTrainingAssignment[]
+  consumptions    CorporateEntitlementConsumption[]
+
+  @@index([corporateId])
+  @@index([examinationId])
+  @@map("corporate_entitlement_allocations")
+}
+
+/// Append-only audit trail of every allocation balance change (brief §10
+/// "Allocation history") — mirrors `LedgerEntry`'s own append-only role in
+/// the finance module. The allocation row's own counters are the live
+/// balance; this table is never read to compute it, only to show history.
+model CorporateEntitlementConsumption {
+  id           String                     @id @default(cuid())
+  allocationId String                     @map("allocation_id")
+  action       CorporateEntitlementAction
+  amount       Int
+  employeeId   String?                    @map("employee_id")
+  assignmentId String?                    @map("assignment_id")
+  actorUserId  String                     @map("actor_user_id")
+  note         String?
+  createdAt    DateTime                   @default(now()) @map("created_at")
+
+  allocation CorporateEntitlementAllocation @relation(fields: [allocationId], references: [id])
+  employee   CorporateEmployee?             @relation(fields: [employeeId], references: [id])
+  actor      User                           @relation("EntitlementConsumptionActor", fields: [actorUserId], references: [id])
+
+  @@index([allocationId])
+  @@map("corporate_entitlement_consumptions")
+}
+
+/// Brief §15. The minimal real piece behind "integrate with the existing
+/// notification framework" — there is no pre-existing notification
+/// framework in this codebase (`NotificationsModule` was an unimplemented
+/// Milestone 02 placeholder; confirmed by inspection before writing this
+/// model) — so this milestone builds the smallest real one: a persisted
+/// event record, never a second ad hoc mechanism per feature. No actual
+/// email/SMS provider is configured in `.env`, so `status` resolves to
+/// `unavailable` rather than silently claiming `sent` — the same honesty
+/// standard Milestone 12 applied to its own non-live payment providers.
+model NotificationEvent {
+  id              String                  @id @default(cuid())
+  recipientUserId String                  @map("recipient_user_id")
+  corporateId     String?                 @map("corporate_id")
+  eventType       String                  @map("event_type")
+  payload         Json?
+  status          NotificationEventStatus @default(pending)
+  referenceType   String?                 @map("reference_type")
+  referenceId     String?                 @map("reference_id")
+  createdAt       DateTime                @default(now()) @map("created_at")
+  sentAt          DateTime?               @map("sent_at")
+
+  recipient User @relation("NotificationRecipient", fields: [recipientUserId], references: [id])
+
+  @@index([recipientUserId])
+  @@index([corporateId])
+  @@map("notification_events")
 }

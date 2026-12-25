@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-timeout.constants';
 import { COMMERCE_QUEUE } from '../modules/commerce/commerce-queue.constants';
 import { EVALUATION_QUEUE } from '../modules/evaluation/evaluation.constants';
+import { EMPLOYEE_IMPORT_QUEUE } from '../modules/corporate/employee-import.constants';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
 import { QUESTION_IMPORT_QUEUE } from '../modules/questions/question-import.constants';
 import { SUBSCRIPTION_LIFECYCLE_QUEUE } from '../modules/subscriptions/subscription-lifecycle.constants';
@@ -36,6 +37,7 @@ import { DEMO_QUEUE } from './queue.constants';
       { name: DEMO_QUEUE },
       { name: BULK_IMPORT_QUEUE },
       { name: QUESTION_IMPORT_QUEUE },
+      { name: EMPLOYEE_IMPORT_QUEUE },
       { name: EXAMINATION_TIMEOUT_QUEUE },
       {
         name: EVALUATION_QUEUE,

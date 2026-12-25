@@ -52,7 +52,7 @@ export class TenantGuard implements CanActivate {
     }
 
     const userId = request.user.id;
-    const { isMember, academyStatus } = await this.tenantContext.withTenantContext(
+    const { isMember, academyStatus, corporateStatus } = await this.tenantContext.withTenantContext(
       { userId, academyId, corporateId },
       async (tx) => {
         const count = await tx.userRole.count({
@@ -63,13 +63,22 @@ export class TenantGuard implements CanActivate {
             ...(corporateId ? { corporateId } : {}),
           },
         });
-        // `academies` carries no RLS (Milestone 03 §1.10) — reading its
-        // status through the same tenant-scoped connection is fine either
-        // way, but is only done once membership itself is confirmed, to
-        // avoid leaking "this academy exists" to a genuine non-member.
+        // `academies`/`corporate_accounts` carry no RLS of their own
+        // (Milestone 03 §1.10) — reading status through the same
+        // tenant-scoped connection is fine either way, but is only done
+        // once membership itself is confirmed, to avoid leaking "this
+        // tenant exists" to a genuine non-member.
         const academy =
           academyId && count > 0 ? await tx.academy.findUnique({ where: { id: academyId } }) : null;
-        return { isMember: count > 0, academyStatus: academy?.status };
+        const corporate =
+          corporateId && count > 0
+            ? await tx.corporateAccount.findUnique({ where: { id: corporateId } })
+            : null;
+        return {
+          isMember: count > 0,
+          academyStatus: academy?.status,
+          corporateStatus: corporate?.status,
+        };
       },
     );
 
@@ -99,6 +108,18 @@ export class TenantGuard implements CanActivate {
         metadata: { status: academyStatus },
       });
       throw new ForbiddenException(`This academy is currently ${academyStatus}.`);
+    }
+
+    // Milestone 13 §4 — same reasoning as the academy-status check above,
+    // mirrored for the Corporate tenant kind.
+    if (corporateStatus === 'suspended' || corporateStatus === 'terminated') {
+      await this.audit.record({
+        actorUserId: userId,
+        action: 'access.denied.corporate_status',
+        corporateId,
+        metadata: { status: corporateStatus },
+      });
+      throw new ForbiddenException(`This corporate workspace is currently ${corporateStatus}.`);
     }
 
     return true;

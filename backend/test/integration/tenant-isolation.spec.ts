@@ -66,10 +66,10 @@ describe.skipIf(!canRun)(
         data: { id: `${prefix}-academy-b`, name: 'RLS IT Academy B' },
       });
       const x = await admin.corporateAccount.create({
-        data: { id: `${prefix}-corp-x`, legalName: 'RLS IT Corp X' },
+        data: { id: `${prefix}-corp-x`, code: `${prefix}-corp-x`, legalName: 'RLS IT Corp X' },
       });
       const y = await admin.corporateAccount.create({
-        data: { id: `${prefix}-corp-y`, legalName: 'RLS IT Corp Y' },
+        data: { id: `${prefix}-corp-y`, code: `${prefix}-corp-y`, legalName: 'RLS IT Corp Y' },
       });
       academyA = a.id;
       academyB = b.id;

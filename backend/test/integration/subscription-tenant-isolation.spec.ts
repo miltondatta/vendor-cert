@@ -102,10 +102,10 @@ describe.skipIf(!canRun)(
       academyBId = academyB.id;
 
       const corporateA = await admin.corporateAccount.create({
-        data: { legalName: `${prefix}-corpA`, status: 'active' },
+        data: { code: `${prefix}-corpa`, legalName: `${prefix}-corpA`, status: 'active' },
       });
       const corporateB = await admin.corporateAccount.create({
-        data: { legalName: `${prefix}-corpB`, status: 'active' },
+        data: { code: `${prefix}-corpb`, legalName: `${prefix}-corpB`, status: 'active' },
       });
       corporateAId = corporateA.id;
       corporateBId = corporateB.id;

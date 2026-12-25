@@ -135,6 +135,49 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     scope: RoleScope.platform,
   },
 
+  // Corporate workspaces (platform governance over Corporate accounts) —
+  // Milestone 13 §4/§17. No platform-scope permission for Corporate
+  // workspace administration existed before this milestone (confirmed by
+  // inspection) — mirrors the academy.* set exactly, since Corporate
+  // workspace registration/approval/activation/suspension/termination is
+  // the same kind of platform-governance action Academy already has.
+  {
+    id: 'corporate.view',
+    category: 'Corporate',
+    label: 'View corporate workspaces',
+    scope: RoleScope.platform,
+  },
+  {
+    id: 'corporate.manage',
+    category: 'Corporate',
+    label: 'Register and manage corporate workspaces',
+    scope: RoleScope.platform,
+  },
+  {
+    id: 'corporate.approve',
+    category: 'Corporate',
+    label: 'Approve corporate workspace registrations',
+    scope: RoleScope.platform,
+  },
+  {
+    id: 'corporate.suspend',
+    category: 'Corporate',
+    label: 'Suspend corporate workspaces',
+    scope: RoleScope.platform,
+  },
+  {
+    id: 'corporate.activate',
+    category: 'Corporate',
+    label: 'Activate approved or suspended corporate workspaces',
+    scope: RoleScope.platform,
+  },
+  {
+    id: 'corporate.terminate',
+    category: 'Corporate',
+    label: 'Terminate corporate workspaces',
+    scope: RoleScope.platform,
+  },
+
   // Taxonomy / authorities (platform)
   {
     id: 'taxonomy.manage',
