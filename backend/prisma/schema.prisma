@@ -259,6 +259,11 @@ model User {
   examinationVersionsAuthored      ExaminationVersion[]              @relation("ExaminationVersionAuthor")
   examinationVersionsReviewed      ExaminationVersion[]              @relation("ExaminationVersionReviewer")
   examinationReviewActions         ExaminationReview[]               @relation("ExaminationReviewActor")
+  examinationResults               ExaminationResult[]               @relation("ResultCandidate")
+  reEvaluationRequestsMade         ReEvaluationRequest[]              @relation("ReEvaluationRequestedBy")
+  resultReleaseActions             ResultReleaseEvent[]               @relation("ResultReleaseActor")
+  criterionMarksAwarded            CriterionMark[]                    @relation("CriterionMarkEvaluator")
+  resultQuestionsEvaluated         ResultQuestion[]                   @relation("ResultQuestionEvaluator")
 
   @@map("users")
 }
@@ -317,6 +322,7 @@ model Academy {
   examinations              Examination[]
   enrollments               Enrollment[]
   examinationAttempts       ExaminationAttempt[]
+  examinationResults        ExaminationResult[]
 
   @@map("academies")
 }
@@ -1107,6 +1113,7 @@ model Question {
   reviews              QuestionReview[]
   examinationQuestions ExaminationQuestion[]
   candidateResponses   CandidateResponse[]
+  resultQuestions      ResultQuestion[]
 
   @@index([bankId])
   @@index([academyId])
@@ -1158,6 +1165,8 @@ model QuestionVersion {
   options              QuestionOption[]
   examinationQuestions ExaminationQuestion[]
   candidateResponses   CandidateResponse[]
+  evaluationCriteria   EvaluationCriterion[]
+  resultQuestions      ResultQuestion[]
 
   @@unique([questionId, versionNumber])
   @@index([questionId])
@@ -1397,6 +1406,7 @@ model Examination {
   reviews        ExaminationReview[]
   enrollments    Enrollment[]
   attempts       ExaminationAttempt[]
+  results        ExaminationResult[]
 
   @@index([academyId])
   @@index([certificationId])
@@ -1455,6 +1465,15 @@ model ExaminationVersion {
   availabilityStart         DateTime?                @map("availability_start")
   availabilityEnd           DateTime?                @map("availability_end")
   enrollmentDeadline        DateTime?                @map("enrollment_deadline")
+  /// Milestone 10 §4.2 — "negative marking, only if explicitly configured
+  /// and supported by the examination version." No such field existed
+  /// before M10; brief §4.4 forbids applying negative marking unless it is
+  /// explicitly configured, so the scoring engine reads these two columns
+  /// rather than assuming a global policy. `negativeMarkingFraction` is the
+  /// fraction of a question's own marks deducted for a wrong objective
+  /// answer (e.g. 0.25), meaningless while enabled=false.
+  negativeMarkingEnabled    Boolean                  @default(false) @map("negative_marking_enabled")
+  negativeMarkingFraction   Decimal?                 @map("negative_marking_fraction") @db.Decimal(4, 3)
   createdAt                 DateTime                 @default(now()) @map("created_at")
   updatedAt                 DateTime                 @updatedAt @map("updated_at")
 
@@ -1470,6 +1489,7 @@ model ExaminationVersion {
   evaluationRule       ExaminationEvaluationRule?
   enrollments          Enrollment[]
   attempts             ExaminationAttempt[]
+  results              ExaminationResult[]
 
   @@unique([examinationId, versionNumber])
   @@index([examinationId])
@@ -1497,12 +1517,20 @@ model ExaminationSection {
   questionTypeRestrictions QuestionType[] @default([]) @map("question_type_restrictions")
   durationMinutes          Int?           @map("duration_minutes")
   mandatory                Boolean        @default(true)
+  /// Milestone 10 §4.5 — "section-level passing thresholds, if configured."
+  /// Nullable: a section with no threshold is scored/reported but never
+  /// fails a candidate on its own. Interpreted in the same unit as the
+  /// parent version's `passingThresholdType` (marks or percentage) — no
+  /// separate per-section type column, to avoid a section silently using a
+  /// different unit than the version it belongs to.
+  passingThreshold         Decimal?       @map("passing_threshold") @db.Decimal(6, 2)
   createdAt                DateTime       @default(now()) @map("created_at")
   updatedAt                DateTime       @updatedAt @map("updated_at")
 
   version       ExaminationVersion        @relation(fields: [examinationVersionId], references: [id])
   examQuestions ExaminationQuestion[]
   pools         ExaminationQuestionPool[]
+  resultSections ResultSection[]
 
   @@unique([examinationVersionId, sequence])
   @@index([examinationVersionId])
@@ -1807,6 +1835,9 @@ model ExaminationAttempt {
   examinationVersion ExaminationVersion  @relation(fields: [examinationVersionId], references: [id])
   academy            Academy             @relation(fields: [academyId], references: [id])
   responses          CandidateResponse[]
+  evaluations        Evaluation[]
+  results            ExaminationResult[]
+  reEvaluationRequests ReEvaluationRequest[]
 
   @@index([candidateId])
   @@index([examinationId])
@@ -1816,12 +1847,16 @@ model ExaminationAttempt {
 
 /// DATABASE_DESIGN.md §7's `candidate_responses` — one row per question
 /// per attempt, referencing the exact `question_version_id` the
-/// candidate was actually shown (never re-resolved). `markedScore` is
-/// reserved for Milestone 10's evaluator and is never written this
-/// milestone (brief §24: "Do not implement... automated answer
-/// evaluation"). `@@unique([attemptId, questionVersionId])` is what
-/// makes "save answer" an idempotent upsert (brief §13: "repeated
-/// requests must not create duplicate answers").
+/// candidate was actually shown (never re-resolved). `@@unique([attemptId,
+/// questionVersionId])` is what makes "save answer" an idempotent upsert
+/// (brief §13: "repeated requests must not create duplicate answers").
+/// Milestone 10 §1 — `markedScore`, reserved by Milestone 09, is now
+/// written by the evaluation engine as a denormalized mirror of the
+/// *current* `ExaminationResult` version's score for this question; it is
+/// never the system of record (`ResultQuestion.marksAwarded` is, since it
+/// is versioned and `markedScore` is a single mutable column that cannot
+/// hold re-evaluation history) — see MILESTONE_10_REPORT.md §1/§3 for the
+/// pre-existing M09 trigger gap this required fixing.
 model CandidateResponse {
   id                String    @id @default(cuid())
   attemptId         String    @map("attempt_id")
@@ -1839,4 +1874,333 @@ model CandidateResponse {
   @@unique([attemptId, questionVersionId])
   @@index([attemptId])
   @@map("candidate_responses")
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 10 — Examination Evaluation, Scoring and Results.
+//
+// §0 renumbering note (matching the precedent set by Milestones 04/06/07/08/
+// 09): `docs/backend/BACKEND_MILESTONE_PLAN.md`'s own M10 ("Examination
+// Execution and Evaluation Engine" — issuing an attempt, scoring, producing
+// a result) had its "issuing/collecting answers" half already built by this
+// project's own M09 brief ("Candidate Management and Examination Delivery").
+// This M10 brief covers exactly the scoring/results half of the plan's
+// original M10 scope. The plan's own M09 ("Candidate Management and
+// Purchases" — entitlements/orders/commerce) remains entirely unaddressed,
+// deferred to whichever future milestone brief picks it up, same as every
+// prior renumbering note in this schema.
+//
+// Implements brief §4-§7: Evaluation (job-processing state per evaluation
+// run), ExaminationResult (the versioned, immutable scored snapshot — one
+// *current* row per attempt, a full new row per re-evaluation, never
+// overwritten), ResultSection/ResultQuestion (the section/question-level
+// breakdown of one result version), EvaluationCriterion/CriterionMark (the
+// non-AI subjective rubric foundation — brief §4.3 explicitly excludes AI
+// evaluation this milestone), ReEvaluationRequest (brief §4.7's audited
+// re-evaluation workflow) and ResultReleaseEvent (brief §4.8's release
+// state machine, distinct from the generic AuditLog the same way
+// ExaminationReview is distinct from it for blueprint review — see
+// MILESTONE_10_REPORT.md §1).
+// ---------------------------------------------------------------------------
+
+enum EvaluationStatus {
+  pending
+  processing
+  completed
+  failed
+  requires_manual_review
+  cancelled
+
+  @@map("evaluation_status")
+}
+
+enum ResultClassification {
+  pass
+  fail
+  pending_manual_evaluation
+  incomplete
+
+  @@map("result_classification")
+}
+
+enum ResultReleaseStatus {
+  pending_review
+  approved
+  released
+  withheld
+
+  @@map("result_release_status")
+}
+
+enum EvaluatorType {
+  auto
+  manual
+
+  @@map("evaluator_type")
+}
+
+enum ManualEvaluationStatus {
+  pending
+  completed
+
+  @@map("manual_evaluation_status")
+}
+
+enum ReEvaluationRequestStatus {
+  pending
+  completed
+  rejected
+
+  @@map("re_evaluation_request_status")
+}
+
+enum ResultReleaseAction {
+  approved
+  released
+  withheld
+
+  @@map("result_release_action")
+}
+
+/// Brief §4.1 — one row per evaluation *run* (not per attempt: the first
+/// automatic run and every later approved re-evaluation each get their own
+/// row, so retry/failure history never collapses into the same record a
+/// re-evaluation would otherwise have to overwrite). `trigger` is
+/// deliberately a plain string ('auto' | 're_evaluation') rather than a
+/// new enum — exactly two values, neither likely to grow this milestone.
+/// A partial unique index (migration SQL) blocks a second concurrently
+/// active (pending/processing) run for the same attempt — brief §4.1
+/// "prevent duplicate evaluation of the same submission" — while still
+/// allowing many *historical* rows per attempt.
+model Evaluation {
+  id            String           @id @default(cuid())
+  attemptId     String           @map("attempt_id")
+  status        EvaluationStatus @default(pending)
+  trigger       String           @default("auto")
+  attemptCount  Int              @default(0) @map("attempt_count")
+  correlationId String?          @map("correlation_id")
+  startedAt     DateTime?        @map("started_at")
+  completedAt   DateTime?        @map("completed_at")
+  failureReason String?          @map("failure_reason")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  attempt ExaminationAttempt @relation(fields: [attemptId], references: [id])
+  result  ExaminationResult?
+
+  @@index([attemptId])
+  @@index([status])
+  @@map("evaluations")
+}
+
+/// Brief §4.6 — "every result must be reproducible," "must not be
+/// silently overwritten," "store result versions or immutable snapshots."
+/// `resultVersion`/`isCurrent` implement that: a re-evaluation never
+/// updates an existing row, it inserts a new one with `resultVersion + 1`
+/// and flips the previous row's `isCurrent` to false (`supersededAt` set) —
+/// a partial unique index (migration SQL) enforces exactly one
+/// `isCurrent = true` row per `attemptId`. `scoringConfigSnapshot` freezes
+/// the exact passing/negative-marking/partial-credit/evaluation-method
+/// configuration this result was computed under, independent of whatever
+/// the examination version's own columns say later (they cannot change
+/// post-publish anyway, but the snapshot also carries the resolved
+/// `ExaminationEvaluationRule`, which is 1:1 and mutable-in-principle until
+/// this milestone gives it a real consumer).
+model ExaminationResult {
+  id                      String                @id @default(cuid())
+  evaluationId            String                @unique @map("evaluation_id")
+  attemptId               String                @map("attempt_id")
+  candidateId             String                @map("candidate_id")
+  examinationId           String                @map("examination_id")
+  examinationVersionId    String                @map("examination_version_id")
+  academyId               String                @map("academy_id")
+  resultVersion           Int                   @map("result_version")
+  isCurrent               Boolean               @default(true) @map("is_current")
+  totalMarksAwarded       Decimal               @map("total_marks_awarded") @db.Decimal(8, 2)
+  totalMaxMarks           Decimal               @map("total_max_marks") @db.Decimal(8, 2)
+  percentage              Decimal               @db.Decimal(6, 2)
+  classification          ResultClassification
+  grade                   String?
+  domainScores            Json?                 @map("domain_scores")
+  scoringConfigSnapshot   Json                  @map("scoring_config_snapshot")
+  evaluatorType           EvaluatorType         @default(auto) @map("evaluator_type")
+  evaluatedAt             DateTime              @map("evaluated_at")
+  releaseStatus           ResultReleaseStatus   @default(pending_review) @map("release_status")
+  releasedAt              DateTime?             @map("released_at")
+  supersededAt            DateTime?             @map("superseded_at")
+  reEvaluationReason      String?               @map("re_evaluation_reason")
+  reEvaluationRequestedBy String?               @map("re_evaluation_requested_by")
+  createdAt               DateTime              @default(now()) @map("created_at")
+  updatedAt               DateTime              @updatedAt @map("updated_at")
+
+  evaluation               Evaluation            @relation(fields: [evaluationId], references: [id])
+  attempt                  ExaminationAttempt    @relation(fields: [attemptId], references: [id])
+  candidate                User                  @relation("ResultCandidate", fields: [candidateId], references: [id])
+  examination              Examination           @relation(fields: [examinationId], references: [id])
+  examinationVersion       ExaminationVersion    @relation(fields: [examinationVersionId], references: [id])
+  academy                  Academy               @relation(fields: [academyId], references: [id])
+  sections                 ResultSection[]
+  questions                ResultQuestion[]
+  releaseEvents            ResultReleaseEvent[]
+  reEvaluationRequestsFrom ReEvaluationRequest[] @relation("ReEvalPreviousResult")
+  reEvaluationRequestsTo   ReEvaluationRequest[] @relation("ReEvalNewResult")
+
+  @@index([attemptId])
+  @@index([candidateId])
+  @@index([examinationId])
+  @@index([academyId])
+  @@map("examination_results")
+}
+
+/// Brief §4.4/§4.6 — section-level marks for one result version.
+/// `classification` is nullable: null means the section has no configured
+/// `ExaminationSection.passingThreshold` (brief §4.5: "do not assume that
+/// all examinations use the same passing percentage" extends to sections).
+model ResultSection {
+  id             String                @id @default(cuid())
+  resultId       String                @map("result_id")
+  sectionId      String                @map("section_id")
+  marksAwarded   Decimal               @map("marks_awarded") @db.Decimal(7, 2)
+  maxMarks       Decimal               @map("max_marks") @db.Decimal(7, 2)
+  percentage     Decimal               @db.Decimal(6, 2)
+  classification ResultClassification?
+  createdAt      DateTime              @default(now()) @map("created_at")
+
+  result  ExaminationResult @relation(fields: [resultId], references: [id])
+  section ExaminationSection @relation(fields: [sectionId], references: [id])
+
+  @@unique([resultId, sectionId])
+  @@index([resultId])
+  @@map("result_sections")
+}
+
+/// Brief §4.2/§4.3/§4.6 — one row per question in the attempt's pinned
+/// question order, for one result version. `marksAwarded` is nullable only
+/// while `requiresManualReview` is true and no evaluator has entered marks
+/// yet (brief §4.3: "preserve any objective scores already calculated" —
+/// an objective question's row never has a null score; only a subjective
+/// one pending its first `CriterionMark` does). `isCorrect` is null for a
+/// subjective question (correctness is not binary there) and for one
+/// awaiting manual review.
+model ResultQuestion {
+  id                     String                  @id @default(cuid())
+  resultId               String                  @map("result_id")
+  questionId             String                  @map("question_id")
+  questionVersionId      String                  @map("question_version_id")
+  sequence               Int
+  marksAwarded           Decimal?                @map("marks_awarded") @db.Decimal(6, 2)
+  maxMarks               Decimal                 @map("max_marks") @db.Decimal(6, 2)
+  isCorrect              Boolean?                @map("is_correct")
+  requiresManualReview   Boolean                 @default(false) @map("requires_manual_review")
+  manualEvaluationStatus ManualEvaluationStatus? @map("manual_evaluation_status")
+  evaluatorFeedback      String?                 @map("evaluator_feedback")
+  evaluatedById          String?                 @map("evaluated_by_id")
+  evaluatedAt            DateTime?               @map("evaluated_at")
+  createdAt              DateTime                @default(now()) @map("created_at")
+  updatedAt              DateTime                @updatedAt @map("updated_at")
+
+  result          ExaminationResult @relation(fields: [resultId], references: [id])
+  question        Question          @relation(fields: [questionId], references: [id])
+  questionVersion QuestionVersion   @relation(fields: [questionVersionId], references: [id])
+  evaluatedBy     User?             @relation("ResultQuestionEvaluator", fields: [evaluatedById], references: [id])
+  criterionMarks  CriterionMark[]
+
+  @@unique([resultId, questionVersionId])
+  @@index([resultId])
+  @@map("result_questions")
+}
+
+/// Brief §4.3 — "evaluation rubric, criteria and criterion descriptions,
+/// maximum marks per criterion," scoped to the immutable `QuestionVersion`
+/// that owns the subjective question (reusable across every candidate who
+/// answers that exact version, authored once by Academy staff). Not
+/// subject to M07's content-immutability trigger (a distinct table it
+/// never references) — a rubric may still be authored/refined up until a
+/// candidate's answer to it is actually evaluated against it; this
+/// milestone does not add a lock, since no brief requirement calls for one.
+model EvaluationCriterion {
+  id                String   @id @default(cuid())
+  questionVersionId String   @map("question_version_id")
+  label             String
+  description       String?
+  maxMarks          Decimal  @map("max_marks") @db.Decimal(6, 2)
+  sequence          Int      @default(0)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  questionVersion QuestionVersion @relation(fields: [questionVersionId], references: [id])
+  marks           CriterionMark[]
+
+  @@unique([questionVersionId, sequence])
+  @@index([questionVersionId])
+  @@map("evaluation_criteria")
+}
+
+/// Brief §4.3 — "criterion-level awarded marks, evaluator comments and
+/// feedback, evaluator identity and timestamps." One row per criterion per
+/// manually-evaluated `ResultQuestion`; `ManualEvaluationService` validates
+/// `awardedMarks <= criterion.maxMarks` at the application level (brief
+/// §4.3 item 5), not by a database CHECK (the cap is on the related
+/// `EvaluationCriterion` row, not a literal on this one).
+model CriterionMark {
+  id               String   @id @default(cuid())
+  resultQuestionId String   @map("result_question_id")
+  criterionId      String   @map("criterion_id")
+  awardedMarks     Decimal  @map("awarded_marks") @db.Decimal(6, 2)
+  comment          String?
+  evaluatorId      String   @map("evaluator_id")
+  evaluatedAt      DateTime @default(now()) @map("evaluated_at")
+
+  resultQuestion ResultQuestion      @relation(fields: [resultQuestionId], references: [id])
+  criterion      EvaluationCriterion @relation(fields: [criterionId], references: [id])
+  evaluator      User                @relation("CriterionMarkEvaluator", fields: [evaluatorId], references: [id])
+
+  @@unique([resultQuestionId, criterionId])
+  @@index([resultQuestionId])
+  @@map("criterion_marks")
+}
+
+/// Brief §4.7 — "record who initiated any re-evaluation and why,"
+/// "re-evaluation must never erase the original result or its history."
+/// `newResultId` is null until the re-run completes; `previousResultId`
+/// always points at the result version that was current at request time
+/// (never deleted or mutated by the request itself).
+model ReEvaluationRequest {
+  id               String                    @id @default(cuid())
+  attemptId        String                    @map("attempt_id")
+  previousResultId String                    @map("previous_result_id")
+  newResultId      String?                   @unique @map("new_result_id")
+  requestedById    String                    @map("requested_by_id")
+  reason           String
+  status           ReEvaluationRequestStatus @default(pending)
+  requestedAt      DateTime                  @default(now()) @map("requested_at")
+  completedAt      DateTime?                 @map("completed_at")
+
+  attempt        ExaminationAttempt @relation(fields: [attemptId], references: [id])
+  previousResult ExaminationResult  @relation("ReEvalPreviousResult", fields: [previousResultId], references: [id])
+  newResult      ExaminationResult? @relation("ReEvalNewResult", fields: [newResultId], references: [id])
+  requestedBy    User               @relation("ReEvaluationRequestedBy", fields: [requestedById], references: [id])
+
+  @@index([attemptId])
+  @@map("re_evaluation_requests")
+}
+
+/// Brief §4.8 — the release state machine's append-only audit trail,
+/// distinct from the generic `AuditLog` (same split as `ExaminationReview`
+/// vs `AuditLog` for blueprint review, Milestone 08 §15): this is the
+/// queryable "why/when was this released/withheld" record a result-detail
+/// screen reads directly, not something reconstructed from the generic log.
+model ResultReleaseEvent {
+  id        String              @id @default(cuid())
+  resultId  String              @map("result_id")
+  action    ResultReleaseAction
+  actorId   String              @map("actor_id")
+  reason    String?
+  createdAt DateTime            @default(now()) @map("created_at")
+
+  result ExaminationResult @relation(fields: [resultId], references: [id])
+  actor  User              @relation("ResultReleaseActor", fields: [actorId], references: [id])
+
+  @@index([resultId])
+  @@map("result_release_events")
 }

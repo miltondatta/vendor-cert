@@ -24,10 +24,14 @@ management reusing the existing global `User` identity, academy-candidate relati
 `academy_members`, examination eligibility/enrollment, timed delivery with randomization computed
 once per session and persisted, exhaustive per-question-type answer-key redaction, dual
 server-authoritative timer enforcement, idempotent session creation/answer save/submission, and
-full interruption/recovery without ever creating a second attempt; scoring/evaluation/results are
-deferred to Milestone 10). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later
-milestone (M10 onward) adds, and `../docs/backend/MILESTONE_09_REPORT.md` for what the latest
-milestone verified and how.
+full interruption/recovery without ever creating a second attempt), and Milestone 10 (Examination
+Evaluation, Scoring and Results — asynchronous BullMQ-backed auto-evaluation of submitted/timed-out
+attempts, objective auto-scoring for all six objective question types, a non-AI subjective-evaluation
+rubric/manual-marking foundation, a centralized pure scoring engine, versioned/immutable
+database-trigger-enforced result snapshots, a pending_review/approved/released/withheld release
+workflow, candidate- and Academy-facing result APIs, and a DB-aggregated reporting foundation). See
+`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M11 onward) adds, and
+`../docs/backend/MILESTONE_10_REPORT.md` for what the latest milestone verified and how.
 
 ## Architecture
 
@@ -43,9 +47,11 @@ third of that original scope, stays deferred), `src/modules/questions/` (Milesto
 *original* plan's M06 scope, renumbered the same way; see
 `../docs/backend/MILESTONE_07_REPORT.md` §0), `src/modules/examinations/` (Milestone 08 — the
 *original* plan's M07 scope, renumbered the same way again; see
-`../docs/backend/MILESTONE_08_REPORT.md` §0), and `src/modules/candidates/` (Milestone 09 —
+`../docs/backend/MILESTONE_08_REPORT.md` §0), `src/modules/candidates/` (Milestone 09 —
 candidate profile/enrollment/eligibility/delivery; see `../docs/backend/MILESTONE_09_REPORT.md`
-§1) are real; the other domain modules under `src/modules/*` remain structural placeholders.
+§1), and `src/modules/evaluation/` (Milestone 10 — no M02 placeholder existed for this scope; see
+`../docs/backend/MILESTONE_10_REPORT.md` §0/§3) are real; the other domain modules under
+`src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
 (`src/auth/auth.module.ts`), not per-controller: **AuthGuard** (verifies the Keycloak-issued JWT) →
@@ -471,6 +477,49 @@ initially caused `42P17: infinite recursion detected in policy` against `questio
 pre-existing staff policy (fixed by rejoining through `examination_questions` instead) — see
 `../docs/backend/MILESTONE_09_REPORT.md` §1.6/§3.
 
+## Examination Evaluation, Scoring and Results (Milestone 10)
+
+Fills in a new `evaluation` module (no M02 placeholder existed for this scope — see
+`../docs/backend/MILESTONE_10_REPORT.md` §0/§3). Evaluation runs asynchronously via BullMQ,
+API-process/worker-process split exactly like every prior background job in this codebase:
+`EvaluationTriggerService` (API process) enqueues; `EvaluationEngineService`/`EvaluationProcessor`
+(worker process only) do the actual scoring, idempotently.
+
+- `GET /candidates/me/results`, `GET /sessions/:sessionId/result{,/summary,/sections,/questions,
+  /history}` (`exam.attempt`) — candidate-facing, own-attempt-only, never exposes a result before
+  its `releaseStatus` reaches `released`.
+- `GET /academies/:academyId/results{,/:resultId}`, `GET .../attempts/:attemptId/result-history`,
+  `GET .../evaluations/pending` (`result.view`/`result.evaluate`) — Academy-scoped search/filter,
+  full detail including criterion marks, and the manual-evaluation queue.
+- `POST /academies/:academyId/results/:resultId/{approve,release,withhold}` (`result.release` —
+  Owner/Administrator only, never the Reviewer role), `POST .../attempts/:attemptId/re-evaluate`
+  (`result.evaluate`) — the release state machine and re-evaluation initiation; a re-evaluation
+  always supersedes the current result forward, never mutates history.
+- `GET/POST /academies/:academyId/question-versions/:questionVersionId/criteria`,
+  `PATCH/DELETE .../criteria/:criterionId`, `POST .../result-questions/:resultQuestionId/marks`
+  (`result.evaluate`) — the non-AI subjective-evaluation rubric and marks-entry/finalize workflow;
+  submitting the last pending criterion mark for a question automatically recomputes and finalizes
+  the parent result.
+- `GET /academies/:academyId/examinations/:examinationId/reports/{performance,attempts,sections,
+  questions}`, `GET .../evaluations/status` (`reports.view`) — a DB-aggregated reporting foundation
+  (`groupBy`/`aggregate`, never loading full row sets into memory), not a dashboard.
+
+Objective scoring (all six auto-scored types) and the section/domain/overall aggregation are pure,
+DB-free functions (`src/modules/evaluation/scoring/`), pinned to the exact published version's own
+`allowPartialCredit`/`negativeMarkingEnabled`/`negativeMarkingFraction` configuration — never the
+current, possibly-mutated settings. Subjective types (`short_answer`/`scenario`/`case_study`) are
+never auto-scored; AI-assisted evaluation is explicitly out of scope for this milestone. Every
+`ExaminationResult`/`ResultQuestion`/`ResultSection`/`CriterionMark` is database-trigger-enforced
+immutable once finalized, the same defense-in-depth pattern every prior milestone's own
+content-locking triggers already use — never relying on application code alone.
+
+One pre-existing Milestone 09 gap and one same-milestone bug were found and fixed while building
+this: M09's `check_candidate_response_writable` trigger blocked the `markedScore` column M09 itself
+reserved for this milestone; and this milestone's own second migration granted `app_user` an
+`UPDATE` privilege on `result_sections` without the matching RLS policy to let it find any rows —
+caught by this milestone's own integration test suite before anything else depended on it, fixed by
+a third migration. See `../docs/backend/MILESTONE_10_REPORT.md` §1.8/§2.
+
 ## Tenant isolation and RLS
 
 The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
@@ -631,6 +680,22 @@ before/after enrollment, duplicate-enrollment and duplicate-session conflicts, d
 answer-key-free, idempotent answer autosave, cross-candidate 404, a forced-expiry timeout proving
 the lazy `finalizeIfExpired` path, and a full interruption/recovery cycle proving the timer,
 randomization, and attempt count are never reset by recovery.
+`test/unit/objective-scoring.spec.ts` and `test/unit/scoring-engine.spec.ts` cover Milestone 10's
+pure, DB-free scoring logic directly — all six objective scorers across all-or-nothing/
+negative-marking/partial-credit/unanswered/clamping cases, and the section/domain/overall
+aggregator's pass/fail/grade resolution. `test/integration/evaluation-tenant-isolation.spec.ts`
+covers Milestone 10's real-RLS and trigger side — self-match/academy-match/cross-academy-denial/
+`app_admin`-bypass on all eight new tables, the `examination_results`/`result_questions`/
+`result_sections`/`criterion_marks` immutability triggers (including the fix this suite itself
+caught — see "Examination Evaluation, Scoring and Results" above), and the Milestone 09
+`candidate_responses` score-only-update fix. `test/e2e/evaluation-and-results.e2e-spec.ts` covers
+Milestone 10's HTTP surface the same way — a mixed seven-question attempt submitted and evaluated
+(the engine invoked directly, the processor-invocation convention `bulk-import.spec.ts` already
+uses — the real asynchronous BullMQ path was separately verified by a one-off manual smoke test
+against the live worker, documented in `../docs/backend/MILESTONE_10_REPORT.md` §6), result hidden
+pre-release, rubric authoring, RBAC-denied manual-eval/release, marks submission finalizing the
+result, approve→release, candidate seeing the full result with no answer-key/rubric leak, Academy
+list/filter/detail, and a full re-evaluation producing a new, traceable result version.
 `test/integration/testcontainers-postgres.spec.ts`
 additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
 skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
@@ -697,6 +762,13 @@ src/
                              ExaminationTimeout (processor), Entitlement (interface
                              placeholder), ExaminationDelivery (pure redaction) —
                              controllers/services/DTOs.
+    evaluation/               Real (Milestone 10): EvaluationEngine (+Processor,
+                             +TriggerService, worker-process only), objective-scoring/
+                             scoring-engine (pure), Results (+Controller, candidate-
+                             facing), AcademyResults (+Controller), ManualEvaluation
+                             (+Controller, rubric/marks), Reporting (+Controller) —
+                             controllers/services/DTOs. No M02 placeholder existed for
+                             this scope.
     (5 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies
