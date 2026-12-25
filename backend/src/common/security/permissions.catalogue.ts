@@ -569,4 +569,40 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     label: "View the corporate account's own subscription, entitlements and usage",
     scope: RoleScope.corporate,
   },
+
+  // Milestone 14 — AI Blueprint Discovery and AI Integration. `ai.use`
+  // gates every AI-feature-initiating action (create a blueprint
+  // discovery request, upload a source document, request blueprint
+  // analysis, request question generation, request quality review,
+  // request evaluation assist, accept/modify/reject one's own evaluation
+  // suggestion) — the same broad-verb convention as `academy.manage`/
+  // `question.manage`. `ai.review` is the separate "authorized reviewer"
+  // permission brief §5.4 requires for blueprint draft approve/reject and
+  // analysis/quality-review finding decisions — kept distinct from
+  // `ai.use` so an author/requester is not automatically an approver.
+  {
+    id: 'ai.use',
+    category: 'AI',
+    label:
+      'Use AI-assisted blueprint discovery, question generation, quality review and evaluation assist',
+    scope: RoleScope.academy,
+  },
+  {
+    id: 'ai.review',
+    category: 'AI',
+    label: 'Approve/reject AI-generated blueprint drafts and review findings',
+    scope: RoleScope.academy,
+  },
+  {
+    id: 'ai.prompt_template.manage',
+    category: 'AI',
+    label: 'Manage AI prompt templates',
+    scope: RoleScope.platform,
+  },
+  {
+    id: 'ai.usage.view',
+    category: 'AI',
+    label: 'View AI usage, job and cost records across the platform',
+    scope: RoleScope.platform,
+  },
 ] as const;

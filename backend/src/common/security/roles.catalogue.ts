@@ -37,6 +37,8 @@ const ACADEMY_ALL = [
   'certification.view',
   'certification.create',
   'candidate.manage',
+  'ai.use',
+  'ai.review',
 ];
 
 const CORPORATE_ALL = [
@@ -100,6 +102,8 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
       'financial.manage',
       'plan.manage',
       'moderation.manage',
+      'ai.prompt_template.manage',
+      'ai.usage.view',
     ],
     note: 'The ceiling role — every platform permission. The only role that may assign/revoke another platform role (enforced in RolesService, not by a distinct permission string).',
   },
@@ -132,8 +136,10 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
       'question_bank.manage',
       'question.manage',
       'moderation.manage',
+      'ai.prompt_template.manage',
+      'ai.usage.view',
     ],
-    note: 'Excludes certification.template.verify/.publish (Template Reviewer) and financial.manage/plan.manage (Finance Administrator). Holds role.manage but RolesService rejects it assigning/reassigning Super Admin. Holds the full Milestone 04 Platform Administration toolset (academy lifecycle, bulk import, audit query) — nothing in that brief excludes Platform Admin from it. Milestone 13 adds the identical corporate.* set, mirroring academy.* exactly (the first platform-scope Corporate workspace-governance permissions — no such permission existed before this milestone).',
+    note: 'Excludes certification.template.verify/.publish (Template Reviewer) and financial.manage/plan.manage (Finance Administrator). Holds role.manage but RolesService rejects it assigning/reassigning Super Admin. Holds the full Milestone 04 Platform Administration toolset (academy lifecycle, bulk import, audit query) — nothing in that brief excludes Platform Admin from it. Milestone 13 adds the identical corporate.* set, mirroring academy.* exactly (the first platform-scope Corporate workspace-governance permissions — no such permission existed before this milestone). Milestone 14 adds ai.prompt_template.manage/ai.usage.view — the same full-toolset rationale.',
   },
   {
     name: 'Template Reviewer',
@@ -144,8 +150,8 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
   {
     name: 'Platform Support',
     scope: RoleScope.platform,
-    permissions: ['user.view', 'academy.view', 'corporate.view', 'audit.view'],
-    note: "Read-only. The catalogue has no read-only moderation-queue permission yet (only the write moderation.manage) — deferred to whichever milestone implements the moderation queue. audit.view added in Milestone 04 as a natural extension of this role's read-only administrative-support purpose — no activate/terminate/bulk_import (those are write/creation actions outside its remit). corporate.view added in Milestone 13, mirroring academy.view.",
+    permissions: ['user.view', 'academy.view', 'corporate.view', 'audit.view', 'ai.usage.view'],
+    note: "Read-only. The catalogue has no read-only moderation-queue permission yet (only the write moderation.manage) — deferred to whichever milestone implements the moderation queue. audit.view added in Milestone 04 as a natural extension of this role's read-only administrative-support purpose — no activate/terminate/bulk_import (those are write/creation actions outside its remit). corporate.view added in Milestone 13, mirroring academy.view. ai.usage.view added in Milestone 14 — read-only AI job/usage visibility fits this role's existing administrative-support remit exactly; it does not hold ai.prompt_template.manage (a write permission).",
   },
   {
     name: 'Finance Administrator',
@@ -185,8 +191,9 @@ export const ACADEMY_ROLES: readonly SystemRoleDefinition[] = [
       'candidate.manage',
       'certification.view',
       'certification.create',
+      'ai.use',
     ],
-    note: "Team + content + org.view (Milestone 05) + certifications (Milestone 06) + result.view (Milestone 10, fits this role's existing reporting/candidate-support remit) — no org.settings and no finance.",
+    note: "Team + content + org.view (Milestone 05) + certifications (Milestone 06) + result.view (Milestone 10, fits this role's existing reporting/candidate-support remit) + ai.use (Milestone 14 — this role already authors content, so it may also initiate AI-assisted discovery/generation/review/evaluation-assist; it does not hold ai.review, matching the existing Reviewer/Owner-only approval split) — no org.settings and no finance.",
   },
   { name: 'Question Manager', scope: RoleScope.academy, permissions: ['qb.view', 'qb.manage'] },
   {
@@ -211,8 +218,9 @@ export const ACADEMY_ROLES: readonly SystemRoleDefinition[] = [
       'exam.grade',
       'result.view',
       'result.evaluate',
+      'ai.review',
     ],
-    note: 'RBAC_DESIGN.md §1.2 names "exam.review", which does not exist as a distinct §2 catalogue entry — exam.grade is the nearest real permission, now used exactly that way by ExaminationsService\'s review-decision routes (Milestone 08 §15). The "cannot review own submissions" rule is enforced as a data-level check — actorId !== authorId — in both QuestionsService (Milestone 07 §11) and ExaminationsService (Milestone 08 §15), not by a distinct permission string. question.view/examination.view were added in Milestone 08: without them this role could review.*/exam.grade a submission but never GET it first (every read route is gated by the .view permission, not .review/exam.grade) — a pre-existing gap carried from this role\'s original Milestone 03 seed, found and fixed here (MILESTONE_08_REPORT.md §3). Milestone 10 adds result.view/result.evaluate — the same designated-human-grader persona now also grades candidates\' subjective exam answers and may initiate re-evaluation; result.release (publishing a result to the candidate) deliberately stays Owner/Administrator-only, the same split examination.publish already has relative to exam.grade.',
+    note: 'RBAC_DESIGN.md §1.2 names "exam.review", which does not exist as a distinct §2 catalogue entry — exam.grade is the nearest real permission, now used exactly that way by ExaminationsService\'s review-decision routes (Milestone 08 §15). The "cannot review own submissions" rule is enforced as a data-level check — actorId !== authorId — in both QuestionsService (Milestone 07 §11) and ExaminationsService (Milestone 08 §15), not by a distinct permission string. question.view/examination.view were added in Milestone 08: without them this role could review.*/exam.grade a submission but never GET it first (every read route is gated by the .view permission, not .review/exam.grade) — a pre-existing gap carried from this role\'s original Milestone 03 seed, found and fixed here (MILESTONE_08_REPORT.md §3). Milestone 10 adds result.view/result.evaluate — the same designated-human-grader persona now also grades candidates\' subjective exam answers and may initiate re-evaluation; result.release (publishing a result to the candidate) deliberately stays Owner/Administrator-only, the same split examination.publish already has relative to exam.grade. Milestone 14 adds ai.review — the same designated-reviewer persona is the natural approver of AI-generated blueprint drafts and AI analysis/quality-review findings; it does not hold ai.use, matching the existing split with content-authoring roles.',
   },
   { name: 'Finance Manager', scope: RoleScope.academy, permissions: ['fin.view', 'fin.manage'] },
 ];

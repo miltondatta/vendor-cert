@@ -2,6 +2,23 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuditModule } from '../modules/audit/audit.module';
+import { AiEvaluationSuggestionsProcessor } from '../modules/ai/ai-evaluation-suggestions.processor';
+import { AiQualityReviewProcessor } from '../modules/ai/ai-quality-review.processor';
+import { AiUsageService } from '../modules/ai/ai-usage.service';
+import {
+  AI_EVALUATION_SUGGESTION_QUEUE,
+  AI_QUALITY_REVIEW_QUEUE,
+  BLUEPRINT_ANALYSIS_QUEUE,
+  BLUEPRINT_DISCOVERY_QUEUE,
+  QUESTION_GENERATION_QUEUE,
+} from '../modules/ai/ai.constants';
+import { BlueprintAnalysisProcessor } from '../modules/ai/blueprint-analysis.processor';
+import { BlueprintDiscoveryProcessor } from '../modules/ai/blueprint-discovery.processor';
+import { DocumentExtractionService } from '../modules/ai/document-extraction.service';
+import { ObjectStorageService } from '../modules/ai/object-storage.service';
+import { AiProviderRegistry } from '../modules/ai/provider/ai-provider-registry.service';
+import { SimulatedAiProvider } from '../modules/ai/provider/simulated-ai-provider.service';
+import { QuestionGenerationProcessor } from '../modules/ai/question-generation.processor';
 import { ExaminationTimeoutProcessor } from '../modules/candidates/examination-timeout.processor';
 import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-timeout.constants';
 import { EligibilityService } from '../modules/candidates/eligibility.service';
@@ -96,6 +113,51 @@ import { DEMO_QUEUE } from './queue.constants';
           removeOnFail: 500,
         },
       },
+      {
+        name: BLUEPRINT_DISCOVERY_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: BLUEPRINT_ANALYSIS_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: QUESTION_GENERATION_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: AI_QUALITY_REVIEW_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: AI_EVALUATION_SUGGESTION_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
     ),
     PrismaModule,
     AuditModule,
@@ -106,6 +168,16 @@ import { DEMO_QUEUE } from './queue.constants';
     BulkImportProcessor,
     QuestionImportProcessor,
     EmployeeImportProcessor,
+    SimulatedAiProvider,
+    AiProviderRegistry,
+    ObjectStorageService,
+    DocumentExtractionService,
+    AiUsageService,
+    BlueprintDiscoveryProcessor,
+    BlueprintAnalysisProcessor,
+    QuestionGenerationProcessor,
+    AiQualityReviewProcessor,
+    AiEvaluationSuggestionsProcessor,
     CorporateEmployeesService,
     NotificationEventsService,
     QuestionsService,
