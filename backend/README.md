@@ -5,22 +5,27 @@ structure, bootstrap, infrastructure connectivity, logging, testing, CI), Milest
 (authentication, RBAC, and real PostgreSQL tenant isolation), Milestone 04 (Platform
 Administration and User Management — dashboard, global user management, bulk CSV user import, the
 Academy registration/approval/activation/suspension/termination lifecycle, and read-only platform
-role/permission and audit-log query), and Milestone 05 (Academy Management and Academy Workspace
+role/permission and audit-log query), Milestone 05 (Academy Management and Academy Workspace
 Backend — profile, workspace, membership, a read-only academy-scope role catalogue, settings,
-onboarding/self-activation, and an academy-scoped audit-log endpoint). See
-`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M06 onward) adds, and
-`../docs/backend/MILESTONE_05_REPORT.md` for what the latest milestone verified and how.
+onboarding/self-activation, and an academy-scoped audit-log endpoint), and Milestone 06
+(Certification Authority and Certification Catalog Management — a global Certification Authority
+registry, the unified platform/Academy-owned certification catalog, a status lifecycle, a new
+Academy Certification Association entity, taxonomy, search, and full audit coverage). See
+`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M07 onward) adds, and
+`../docs/backend/MILESTONE_06_REPORT.md` for what the latest milestone verified and how.
 
 ## Architecture
 
 Modular monolith (`../docs/backend/BACKEND_ARCHITECTURE.md`): one NestJS service, one deployable
 API process plus a separate worker process for BullMQ job consumption, organized into module
 folders that mirror the audited frontend's feature areas. `src/modules/identity/`,
-`src/modules/audit/` (Milestone 03), `src/modules/platform-administration/` (Milestone 04) and
-`src/modules/academies/` (Milestone 05) are real; the other domain modules under `src/modules/*` —
-including `platform-governance/`, which holds the *original* plan's M04 scope
-(taxonomy/certifying authorities/certification templates), left untouched by Milestone 04's
-retasking, see `../docs/backend/MILESTONE_04_REPORT.md` §0 — remain structural placeholders.
+`src/modules/audit/` (Milestone 03), `src/modules/platform-administration/` (Milestone 04),
+`src/modules/academies/` (Milestone 05) and `src/modules/platform-governance/` (Milestone 06 — the
+*original* plan's M04 scope, taxonomy/certifying authorities/the unified certification catalog,
+left untouched by Milestone 04's retasking and filled in here instead; see
+`../docs/backend/MILESTONE_06_REPORT.md` §0 — `certification_templates`/AI Discovery, the remaining
+third of that original scope, stays deferred) are real; the other domain modules under
+`src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
 (`src/auth/auth.module.ts`), not per-controller: **AuthGuard** (verifies the Keycloak-issued JWT) →
@@ -278,6 +283,46 @@ self-escalation guard / Academy-Owner-transfer control in `RoleAssignmentService
 path to an approved academy's first Owner (which would otherwise have left it permanently
 unreachable by anyone).
 
+## Certification Authority and Certification Catalog Management (Milestone 06)
+
+The unified, `ownerType`-discriminated certification catalog (`DATABASE_DESIGN.md` §2.A): one
+`certifications` table for both platform-owned rows (PMP, CCNA, ...) and an Academy's own custom
+certification/training offering, never two parallel tables. `certification.manage` (platform scope)
+was broadened to also gate platform-owned catalog writes (previously labeled only for the separate,
+still-deferred `certification_templates` family); `certification.view`/`.create` (academy scope,
+already seeded in Milestone 03) gate the Academy-owned half of this domain.
+
+- `GET /certification-authorities[/:id][/:id/certifications]`, `GET /certifications[/:id]`, `GET
+  /certification-categories`, `GET /certification-levels` — **authenticated, no specific
+  permission** (the same "no `@RequirePermission` → no-op pass-through" shape as `/me`); any
+  signed-in user may browse the public catalog. The public `/certifications` list/detail always
+  restricts to `status: active` rows.
+- `POST /certification-authorities`, `PATCH /:id`, `POST /:id/{activate,deactivate}`
+  (`authority.manage`) — global, platform-only reference data (no RLS, no tenant column).
+- `GET/POST /platform-admin/certifications`, `GET/PATCH /:id`, `GET /:id/history`, `POST
+  /:id/{activate,deactivate,archive}` (`certification.manage`) — Platform Admin's own management
+  surface, draft rows included; writes go through `AdminPrismaService`, never the RLS-bound
+  connection. Status lifecycle: `draft → active ⇄ inactive → archived`, `archived` terminal —
+  nothing is ever physically deleted.
+- `GET /academies/:academyId/certifications[/:certificationId][/history]` (`certification.view`);
+  `POST /certifications`, `PATCH /:certificationId`, `POST
+  /:certificationId/{activate,deactivate,archive}` (`certification.create`) — an Academy's own
+  custom certification, never an official credential; always RLS-scoped to that Academy, via
+  `TenantContextService.withTenantContext`.
+- `GET /academies/:academyId/certification-associations[/:certificationId][/history]`
+  (`certification.view`); `POST .../:certificationId` (associate with an existing platform-owned
+  certification), `PATCH .../:certificationId` (update offering metadata), `POST
+  .../:certificationId/{deactivate,reactivate}`, `DELETE .../:certificationId` (remove — a real
+  delete, distinct from deactivate) (`certification.create`) — a new entity (no "Academy
+  certification association" exists in the approved design docs to literally reuse; see
+  `../docs/backend/MILESTONE_06_REPORT.md` §1). Associating never grants write access to the
+  underlying `Certification`/`CertificationAuthority` row (enforced by a database trigger rejecting
+  any association whose target is not platform-owned); audit history for an association is keyed by
+  the certification id, not the association row's own id, so it still resolves after a removal.
+
+No pre-existing gap in already-approved infrastructure was found while building this milestone —
+see `../docs/backend/MILESTONE_06_REPORT.md` §3.
+
 ## Tenant isolation and RLS
 
 The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
@@ -300,11 +345,17 @@ request. **Never call a session-level `SET app.current_*`** (without `LOCAL`) an
 
 RLS is enabled *and forced* (so not even the table owner can bypass it) on `user_roles`,
 `academy_members`, `academy_settings` (Milestone 05), `academy_legacy_identities`,
-`corporate_employees`, `corporate_departments`, `roles` and `audit_logs`. `audit_logs` additionally
-has no `UPDATE`/`DELETE` grant for any role, including `app_admin` — true database-level
-append-only. `academy_applications` (Milestone 04) has **no** RLS and **no** `app_user` grant at
-all — it is reachable only through the already permission-gated `AdminPrismaService`, which
-explicitly filters by the request's own `academyId` itself instead.
+`corporate_employees`, `corporate_departments`, `roles`, `audit_logs`, `certifications` (Milestone
+06 — both ownership halves in one table; the policy's `owner_type = 'platform'` branch is
+unconditional, so platform rows are visible regardless of tenant context, while an `owner_type =
+'academy'` row is scoped like any other tenant table) and `academy_certification_associations`
+(Milestone 06). `audit_logs` additionally has no `UPDATE`/`DELETE` grant for any role, including
+`app_admin` — true database-level append-only. `academy_applications` (Milestone 04) has **no** RLS
+and **no** `app_user` grant at all — it is reachable only through the already permission-gated
+`AdminPrismaService`, which explicitly filters by the request's own `academyId` itself instead.
+`certification_authorities`, `industries`, `categories` and `certification_levels` (Milestone 06)
+are global reference data with no tenant-scoping column at all, the same shape as `academies`
+itself — no RLS, a plain read grant for `app_user`.
 
 ## Redis / BullMQ
 
@@ -358,7 +409,14 @@ wiring is already proven separately by `test/integration/queue.spec.ts`. `test/i
 membership.spec.ts` and `test/e2e/academies.e2e-spec.ts` cover Milestone 05 the same way — the
 latter includes the approve→bootstrap-Owner→self-activate path, the self-escalation/Academy-Owner-
 transfer-control RBAC checks, and cross-academy isolation (404 on every new endpoint for a
-non-member).
+non-member). `test/integration/certification-tenant-isolation.spec.ts` and `test/e2e/certification-
+management.e2e-spec.ts` cover Milestone 06 the same way — the former proves the `certifications`/
+`academy_certification_associations` RLS policies, the ownership `CHECK` constraint and the
+association-target trigger directly against a real second Postgres connection; the latter covers
+the public catalog browse (authenticated, no specific permission), the full platform certification
+lifecycle (including draft-invisible-until-activated and archived-is-terminal), Academy-owned
+certification CRUD with cross-Academy 404s, and the full association cycle with history surviving
+a removal.
 `test/integration/testcontainers-postgres.spec.ts`
 additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
 skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
@@ -403,8 +461,11 @@ src/
     academies/                Real (Milestone 05): Profile, Workspace, Membership, Staff,
                              AcademyRolesCatalogue, Settings, Onboarding, AcademyAudit —
                              controllers/services/DTOs
-    platform-governance/     Placeholder — the plan's *original* M04 scope (taxonomy,
-                             certifying authorities, certification templates), untouched
+    platform-governance/     Real (Milestone 06): CertificationAuthorities, Taxonomy,
+                             Certifications (public + platform-admin), AcademyCertifications,
+                             AcademyCertificationAssociations — controllers/services/DTOs.
+                             The plan's *original* M04 scope minus certification_templates/
+                             AI Discovery, which stay deferred
     (8 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies

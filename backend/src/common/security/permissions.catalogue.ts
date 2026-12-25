@@ -15,6 +15,25 @@ import { RoleScope } from '@prisma/client';
  * only. This is a known, documented limitation (see MILESTONE_03_REPORT.md)
  * for whichever later milestone first needs a genuinely dual-scope
  * permission; it is not a defect in Milestone 03's own role set.
+ *
+ * Milestone 06 resolution of the above: rather than introduce a redundant
+ * new platform-scope permission, `certification.manage` — already platform
+ * scope, originally labeled for the separate `certification_templates`
+ * family only — is broadened (label/category only, id and existing grants
+ * unchanged) to also gate platform-owned `certifications` catalog writes,
+ * matching DATABASE_DESIGN.md §2.A's own design note ("Only
+ * certification.manage (platform-level) can write these rows"). General
+ * catalog *browsing* (`GET /certifications`, `/certification-authorities`,
+ * `/certification-categories`, `/certification-levels`) needs no permission
+ * at all beyond authentication — see MILESTONE_06_REPORT.md §1. The
+ * Academy-owned certification and association domain (Milestone 06 §9/§10)
+ * reuses `certification.view`/`certification.create` as-is (RBAC_DESIGN.md
+ * §2 already scopes exactly that domain to these two strings; `.create` is
+ * treated as this domain's one write permission — covering
+ * create/update/activate/deactivate/archive of an Academy's own
+ * certifications and every association write — not only the initial
+ * create action, the same broad-verb convention already used for
+ * `academy.manage`).
  */
 export interface PermissionDefinition {
   id: string;
@@ -91,11 +110,12 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     scope: RoleScope.platform,
   },
 
-  // Certification templates (platform)
+  // Certification templates (platform) + platform-owned certification
+  // catalog (Milestone 06 — see file header note above)
   {
     id: 'certification.manage',
-    category: 'Certification templates',
-    label: 'Manage certification templates',
+    category: 'Certifications',
+    label: 'Manage platform-owned certifications and certification templates',
     scope: RoleScope.platform,
   },
   {
