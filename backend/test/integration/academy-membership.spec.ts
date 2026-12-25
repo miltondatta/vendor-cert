@@ -4,6 +4,7 @@ import { AuditService } from '../../src/modules/audit/audit.service';
 import { MembershipService } from '../../src/modules/academies/membership.service';
 import { RoleAssignmentService } from '../../src/modules/identity/role-assignment.service';
 import { UsersService } from '../../src/modules/identity/users.service';
+import { EntitlementsService } from '../../src/modules/subscriptions/entitlements.service';
 import { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
 import { TenantContextService } from '../../src/prisma/tenant-context.service';
 import { TenantPrismaService } from '../../src/prisma/tenant-prisma.service';
@@ -33,7 +34,15 @@ describe.skipIf(!canRun)(
     const tenantContext = new TenantContextService(appUser);
     const users = new UsersService(admin, audit);
     const roleAssignment = new RoleAssignmentService(admin, tenantContext, audit);
-    const membership = new MembershipService(tenantContext, appUser, users, roleAssignment, audit);
+    const entitlements = new EntitlementsService(admin);
+    const membership = new MembershipService(
+      tenantContext,
+      appUser,
+      users,
+      roleAssignment,
+      audit,
+      entitlements,
+    );
 
     const prefix = 'mem-it';
     let academyId: string;

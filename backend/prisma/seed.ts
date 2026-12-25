@@ -1,10 +1,11 @@
 /**
  * Idempotent seed data for Milestone 03's identity/RBAC schema (the
  * permission catalogue, the Platform/Academy/Corporate/Candidate system
- * role templates, and their role_permissions mappings) and Milestone 06's
+ * role templates, and their role_permissions mappings), Milestone 06's
  * certification taxonomy/authority reference data (one umbrella Industry +
  * its Category children, illustrative CertificationLevel rows, and the
- * brief's own named example Certification Authorities).
+ * brief's own named example Certification Authorities), and Milestone 11's
+ * starter subscription plan catalogue.
  *
  * Deliberately does NOT create a default Super Admin user/assignment — see
  * scripts/bootstrap-super-admin.ts for that controlled, separate step.
@@ -22,6 +23,7 @@ import {
   PLATFORM_ROLES,
   type SystemRoleDefinition,
 } from '../src/common/security/roles.catalogue';
+import { FEATURE_KEYS } from '../src/modules/subscriptions/feature-keys.catalogue';
 
 const prisma = new PrismaClient();
 
@@ -225,11 +227,399 @@ async function seedCertificationAuthorities(): Promise<void> {
   console.log(`Seeded ${CERTIFICATION_AUTHORITIES.length} certification authorities.`);
 }
 
+/**
+ * Milestone 11 §5 — a few concrete starter plans so the catalogue is not
+ * empty the day this milestone lands, drawn from the brief's own
+ * illustrative "Starter/Professional/Enterprise"-style tiering and
+ * `feature-keys.catalogue.ts`'s feature list. Not an invented pricing
+ * policy — `priceAmount` here is a placeholder magnitude, not a real
+ * commercial decision (brief §17 explicitly defers real
+ * billing/payment to "M12"). Idempotent at the *plan* level (upsert by
+ * `code`); a plan's first version is only ever created once — re-running
+ * this seed never bumps an existing plan to a new version, since that
+ * would collide with `PlansAdminService.createVersion`'s own "always a
+ * brand-new version, never edited in place" invariant.
+ */
+interface SeedPlanEntitlement {
+  featureKey: string;
+  featureName: string;
+  limitType: 'boolean' | 'numeric' | 'usage';
+  limitValue?: number;
+  unlimited?: boolean;
+  enabled?: boolean;
+}
+
+interface SeedPlan {
+  code: string;
+  name: string;
+  description: string;
+  audience: 'academy' | 'corporate';
+  billingInterval: 'monthly' | 'annual';
+  trialDurationDays?: number;
+  priceAmount: number;
+  entitlements: SeedPlanEntitlement[];
+}
+
+const SEED_PLANS: SeedPlan[] = [
+  {
+    code: 'academy-starter',
+    name: 'Academy Starter',
+    description: 'Entry-level plan for a single Academy getting started on the platform.',
+    audience: 'academy',
+    billingInterval: 'monthly',
+    trialDurationDays: 14,
+    priceAmount: 49,
+    entitlements: [
+      {
+        featureKey: FEATURE_KEYS.ACADEMY_STAFF_ACCOUNTS,
+        featureName: 'Staff accounts',
+        limitType: 'numeric',
+        limitValue: 3,
+      },
+      {
+        featureKey: FEATURE_KEYS.CANDIDATE_ACCOUNTS,
+        featureName: 'Candidate accounts',
+        limitType: 'numeric',
+        limitValue: 50,
+      },
+      {
+        featureKey: FEATURE_KEYS.EXAM_ATTEMPTS,
+        featureName: 'Exam attempts per period',
+        limitType: 'numeric',
+        limitValue: 200,
+      },
+      {
+        featureKey: FEATURE_KEYS.PUBLISHED_EXAMINATIONS,
+        featureName: 'Published examinations',
+        limitType: 'numeric',
+        limitValue: 5,
+      },
+      {
+        featureKey: FEATURE_KEYS.QUESTION_BANK_CAPACITY,
+        featureName: 'Question bank capacity',
+        limitType: 'numeric',
+        limitValue: 500,
+      },
+      {
+        featureKey: FEATURE_KEYS.ACTIVE_CERTIFICATIONS,
+        featureName: 'Active certifications',
+        limitType: 'numeric',
+        limitValue: 2,
+      },
+      {
+        featureKey: FEATURE_KEYS.ADVANCED_ANALYTICS,
+        featureName: 'Advanced analytics',
+        limitType: 'boolean',
+        enabled: false,
+      },
+      {
+        featureKey: FEATURE_KEYS.CUSTOM_EXAMINATION_CREATION,
+        featureName: 'Custom examination creation',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.EXAMINATION_SCHEDULING,
+        featureName: 'Examination scheduling',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.BRANDING_CUSTOMIZATION,
+        featureName: 'Branding customization',
+        limitType: 'boolean',
+        enabled: false,
+      },
+      {
+        featureKey: FEATURE_KEYS.API_ACCESS,
+        featureName: 'API access',
+        limitType: 'boolean',
+        enabled: false,
+      },
+      {
+        featureKey: FEATURE_KEYS.EXPORT_FUNCTIONALITY,
+        featureName: 'Export functionality',
+        limitType: 'boolean',
+        enabled: false,
+      },
+    ],
+  },
+  {
+    code: 'academy-professional',
+    name: 'Academy Professional',
+    description:
+      'Growth-tier plan for an established Academy with multiple staff and higher volume.',
+    audience: 'academy',
+    billingInterval: 'monthly',
+    priceAmount: 199,
+    entitlements: [
+      {
+        featureKey: FEATURE_KEYS.ACADEMY_STAFF_ACCOUNTS,
+        featureName: 'Staff accounts',
+        limitType: 'numeric',
+        limitValue: 15,
+      },
+      {
+        featureKey: FEATURE_KEYS.CANDIDATE_ACCOUNTS,
+        featureName: 'Candidate accounts',
+        limitType: 'numeric',
+        limitValue: 500,
+      },
+      {
+        featureKey: FEATURE_KEYS.EXAM_ATTEMPTS,
+        featureName: 'Exam attempts per period',
+        limitType: 'numeric',
+        limitValue: 2000,
+      },
+      {
+        featureKey: FEATURE_KEYS.PUBLISHED_EXAMINATIONS,
+        featureName: 'Published examinations',
+        limitType: 'numeric',
+        limitValue: 25,
+      },
+      {
+        featureKey: FEATURE_KEYS.QUESTION_BANK_CAPACITY,
+        featureName: 'Question bank capacity',
+        limitType: 'numeric',
+        limitValue: 5000,
+      },
+      {
+        featureKey: FEATURE_KEYS.ACTIVE_CERTIFICATIONS,
+        featureName: 'Active certifications',
+        limitType: 'numeric',
+        limitValue: 10,
+      },
+      {
+        featureKey: FEATURE_KEYS.ADVANCED_ANALYTICS,
+        featureName: 'Advanced analytics',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.CUSTOM_EXAMINATION_CREATION,
+        featureName: 'Custom examination creation',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.EXAMINATION_SCHEDULING,
+        featureName: 'Examination scheduling',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.BRANDING_CUSTOMIZATION,
+        featureName: 'Branding customization',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.API_ACCESS,
+        featureName: 'API access',
+        limitType: 'boolean',
+        enabled: false,
+      },
+      {
+        featureKey: FEATURE_KEYS.EXPORT_FUNCTIONALITY,
+        featureName: 'Export functionality',
+        limitType: 'boolean',
+      },
+    ],
+  },
+  {
+    code: 'academy-enterprise',
+    name: 'Academy Enterprise',
+    description: 'Unlimited-scale plan for large multi-program Academies.',
+    audience: 'academy',
+    billingInterval: 'annual',
+    priceAmount: 1999,
+    entitlements: [
+      {
+        featureKey: FEATURE_KEYS.ACADEMY_STAFF_ACCOUNTS,
+        featureName: 'Staff accounts',
+        limitType: 'numeric',
+        unlimited: true,
+      },
+      {
+        featureKey: FEATURE_KEYS.CANDIDATE_ACCOUNTS,
+        featureName: 'Candidate accounts',
+        limitType: 'numeric',
+        unlimited: true,
+      },
+      {
+        featureKey: FEATURE_KEYS.EXAM_ATTEMPTS,
+        featureName: 'Exam attempts per period',
+        limitType: 'numeric',
+        unlimited: true,
+      },
+      {
+        featureKey: FEATURE_KEYS.PUBLISHED_EXAMINATIONS,
+        featureName: 'Published examinations',
+        limitType: 'numeric',
+        unlimited: true,
+      },
+      {
+        featureKey: FEATURE_KEYS.QUESTION_BANK_CAPACITY,
+        featureName: 'Question bank capacity',
+        limitType: 'numeric',
+        unlimited: true,
+      },
+      {
+        featureKey: FEATURE_KEYS.ACTIVE_CERTIFICATIONS,
+        featureName: 'Active certifications',
+        limitType: 'numeric',
+        unlimited: true,
+      },
+      {
+        featureKey: FEATURE_KEYS.ADVANCED_ANALYTICS,
+        featureName: 'Advanced analytics',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.CUSTOM_EXAMINATION_CREATION,
+        featureName: 'Custom examination creation',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.EXAMINATION_SCHEDULING,
+        featureName: 'Examination scheduling',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.BRANDING_CUSTOMIZATION,
+        featureName: 'Branding customization',
+        limitType: 'boolean',
+      },
+      { featureKey: FEATURE_KEYS.API_ACCESS, featureName: 'API access', limitType: 'boolean' },
+      {
+        featureKey: FEATURE_KEYS.EXPORT_FUNCTIONALITY,
+        featureName: 'Export functionality',
+        limitType: 'boolean',
+      },
+    ],
+  },
+  {
+    code: 'corporate-team',
+    name: 'Corporate Team',
+    description:
+      'Entry-level plan for a Corporate account assigning certifications to a single team.',
+    audience: 'corporate',
+    billingInterval: 'monthly',
+    trialDurationDays: 14,
+    priceAmount: 99,
+    entitlements: [
+      {
+        featureKey: FEATURE_KEYS.CORPORATE_EMPLOYEES,
+        featureName: 'Employee accounts',
+        limitType: 'numeric',
+        limitValue: 50,
+      },
+      {
+        featureKey: FEATURE_KEYS.CORPORATE_DEPARTMENTS,
+        featureName: 'Departments',
+        limitType: 'numeric',
+        limitValue: 5,
+      },
+      {
+        featureKey: FEATURE_KEYS.BULK_EMPLOYEE_MANAGEMENT,
+        featureName: 'Bulk employee management',
+        limitType: 'boolean',
+        enabled: false,
+      },
+      {
+        featureKey: FEATURE_KEYS.CORPORATE_REPORTING,
+        featureName: 'Corporate reporting',
+        limitType: 'boolean',
+      },
+    ],
+  },
+  {
+    code: 'corporate-enterprise',
+    name: 'Corporate Enterprise',
+    description: 'Unlimited-scale plan for large Corporate accounts across many departments.',
+    audience: 'corporate',
+    billingInterval: 'annual',
+    priceAmount: 2999,
+    entitlements: [
+      {
+        featureKey: FEATURE_KEYS.CORPORATE_EMPLOYEES,
+        featureName: 'Employee accounts',
+        limitType: 'numeric',
+        unlimited: true,
+      },
+      {
+        featureKey: FEATURE_KEYS.CORPORATE_DEPARTMENTS,
+        featureName: 'Departments',
+        limitType: 'numeric',
+        unlimited: true,
+      },
+      {
+        featureKey: FEATURE_KEYS.BULK_EMPLOYEE_MANAGEMENT,
+        featureName: 'Bulk employee management',
+        limitType: 'boolean',
+      },
+      {
+        featureKey: FEATURE_KEYS.CORPORATE_REPORTING,
+        featureName: 'Corporate reporting',
+        limitType: 'boolean',
+      },
+    ],
+  },
+];
+
+async function seedSubscriptionPlans(): Promise<void> {
+  let versionsCreated = 0;
+  for (const seedPlan of SEED_PLANS) {
+    const plan = await prisma.subscriptionPlan.upsert({
+      where: { code: seedPlan.code },
+      update: {
+        name: seedPlan.name,
+        description: seedPlan.description,
+        audience: seedPlan.audience,
+      },
+      create: {
+        code: seedPlan.code,
+        name: seedPlan.name,
+        description: seedPlan.description,
+        audience: seedPlan.audience,
+      },
+    });
+
+    const existingVersion = await prisma.subscriptionPlanVersion.findFirst({
+      where: { planId: plan.id },
+    });
+    if (existingVersion) {
+      continue;
+    }
+    await prisma.subscriptionPlanVersion.create({
+      data: {
+        planId: plan.id,
+        versionNumber: 1,
+        billingInterval: seedPlan.billingInterval,
+        trialDurationDays: seedPlan.trialDurationDays,
+        priceAmount: seedPlan.priceAmount,
+        priceCurrency: 'USD',
+        status: 'active',
+        isCurrent: true,
+        entitlements: {
+          create: seedPlan.entitlements.map((e) => ({
+            featureKey: e.featureKey,
+            featureName: e.featureName,
+            limitType: e.limitType,
+            limitValue: e.unlimited ? null : (e.limitValue ?? null),
+            unlimited: e.unlimited ?? false,
+            enabled: e.enabled ?? true,
+          })),
+        },
+      },
+    });
+    versionsCreated += 1;
+  }
+  console.log(
+    `Seeded ${SEED_PLANS.length} subscription plans (${versionsCreated} new initial version(s)).`,
+  );
+}
+
 async function main(): Promise<void> {
   await seedPermissions();
   await seedRoles();
   await seedCertificationTaxonomy();
   await seedCertificationAuthorities();
+  await seedSubscriptionPlans();
 }
 
 main()

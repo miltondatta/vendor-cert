@@ -16,6 +16,10 @@ import { QuestionBanksService } from '../modules/questions/question-banks.servic
 import { QuestionImportProcessor } from '../modules/questions/question-import.processor';
 import { QUESTION_IMPORT_QUEUE } from '../modules/questions/question-import.constants';
 import { QuestionsService } from '../modules/questions/questions.service';
+import { SubscriptionLifecycleProcessor } from '../modules/subscriptions/subscription-lifecycle.processor';
+import { SubscriptionLifecycleTriggerService } from '../modules/subscriptions/subscription-lifecycle-trigger.service';
+import { SubscriptionsAdminService } from '../modules/subscriptions/subscriptions-admin.service';
+import { SUBSCRIPTION_LIFECYCLE_QUEUE } from '../modules/subscriptions/subscription-lifecycle.constants';
 import { PrismaModule } from '../prisma/prisma.module';
 import { DemoProcessor } from './demo.processor';
 import { DEMO_QUEUE } from './queue.constants';
@@ -56,6 +60,15 @@ import { DEMO_QUEUE } from './queue.constants';
           removeOnFail: 500,
         },
       },
+      {
+        name: SUBSCRIPTION_LIFECYCLE_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
     ),
     PrismaModule,
     AuditModule,
@@ -72,6 +85,9 @@ import { DEMO_QUEUE } from './queue.constants';
     EvaluationTriggerService,
     EvaluationEngineService,
     EvaluationProcessor,
+    SubscriptionLifecycleProcessor,
+    SubscriptionLifecycleTriggerService,
+    SubscriptionsAdminService,
   ],
 })
 export class QueueWorkerModule {}

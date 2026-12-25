@@ -5,6 +5,7 @@ import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-tim
 import { EVALUATION_QUEUE } from '../modules/evaluation/evaluation.constants';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
 import { QUESTION_IMPORT_QUEUE } from '../modules/questions/question-import.constants';
+import { SUBSCRIPTION_LIFECYCLE_QUEUE } from '../modules/subscriptions/subscription-lifecycle.constants';
 import { QueueHealthService } from './queue-health.service';
 import { QueueController } from './queue.controller';
 import { DEMO_QUEUE } from './queue.constants';
@@ -37,6 +38,15 @@ import { DEMO_QUEUE } from './queue.constants';
       { name: EXAMINATION_TIMEOUT_QUEUE },
       {
         name: EVALUATION_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: SUBSCRIPTION_LIFECYCLE_QUEUE,
         defaultJobOptions: {
           attempts: 3,
           backoff: { type: 'exponential', delay: 5000 },

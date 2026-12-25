@@ -11,6 +11,8 @@ import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { RoleAssignmentService } from '../identity/role-assignment.service';
 import { UsersService } from '../identity/users.service';
+import { EntitlementsService } from '../subscriptions/entitlements.service';
+import { FEATURE_KEYS } from '../subscriptions/feature-keys.catalogue';
 import type { PaginationQueryDto } from '../../common/pagination/pagination-query.dto';
 import type { AddMemberDto } from './dto/add-member.dto';
 import type { InviteMemberDto } from './dto/invite-member.dto';
@@ -36,6 +38,7 @@ export class MembershipService {
     private readonly users: UsersService,
     private readonly roleAssignment: RoleAssignmentService,
     private readonly audit: AuditService,
+    private readonly entitlements: EntitlementsService,
   ) {}
 
   async list(actorUserId: string, academyId: string, query: ListMembersQuery) {
@@ -91,13 +94,15 @@ export class MembershipService {
   /** Brief §8: "Add an existing global user to an Academy" — never creates a new global identity. */
   async add(actorUserId: string, academyId: string, dto: AddMemberDto): Promise<AcademyMember> {
     const targetUserId = await this.resolveExistingUserId(dto.userId, dto.email);
-    const member = await this.upsertMembership(actorUserId, academyId, targetUserId, {
-      title: dto.title,
-      note: dto.note,
-      invitationStatus: 'not_applicable',
-      invitedByUserId: null,
-      joinedAt: new Date(),
-    });
+    const member = await this.withStaffSeat(academyId, () =>
+      this.upsertMembership(actorUserId, academyId, targetUserId, {
+        title: dto.title,
+        note: dto.note,
+        invitationStatus: 'not_applicable',
+        invitedByUserId: null,
+        joinedAt: new Date(),
+      }),
+    );
 
     if (dto.roleId) {
       await this.roleAssignment.assignTenantRole({
@@ -132,13 +137,15 @@ export class MembershipService {
       lastName: dto.lastName,
     });
 
-    const member = await this.upsertMembership(actorUserId, academyId, user.id, {
-      title: dto.title,
-      note: undefined,
-      invitationStatus: 'invited',
-      invitedByUserId: actorUserId,
-      joinedAt: null,
-    });
+    const member = await this.withStaffSeat(academyId, () =>
+      this.upsertMembership(actorUserId, academyId, user.id, {
+        title: dto.title,
+        note: undefined,
+        invitationStatus: 'invited',
+        invitedByUserId: actorUserId,
+        joinedAt: null,
+      }),
+    );
 
     if (dto.roleId) {
       await this.roleAssignment.assignTenantRole({
@@ -268,6 +275,8 @@ export class MembershipService {
       await this.roleAssignment.revokeTenantRole(actorUserId, userId, userRoleId, { academyId });
     }
 
+    await this.releaseStaffSeat(academyId);
+
     await this.audit.record({
       actorUserId,
       action: 'academy.member.remove',
@@ -304,6 +313,41 @@ export class MembershipService {
       );
     }
     return user.id;
+  }
+
+  /**
+   * Brief §9 example — "Academy staff accounts" quota. Checked/consumed
+   * for every genuinely new OR reactivated active membership (both
+   * represent one occupied seat); released 1:1 in `remove()`. Fails open
+   * (same `unrestricted_dev_access`-style precedent as
+   * `candidates/entitlement.service.ts`) for an Academy with no
+   * subscription record at all. `consumeQuota` runs *before* the
+   * membership write so a quota-exhausted Academy never gets a partially
+   * created row; if the write itself then fails (e.g. "already a
+   * member"), the seat is released back immediately.
+   */
+  private async withStaffSeat<T>(academyId: string, fn: () => Promise<T>): Promise<T> {
+    const subscriber = { subscriberType: 'academy' as const, subscriberId: academyId };
+    const subscription = await this.entitlements.resolveActiveSubscription(subscriber);
+    if (!subscription) {
+      return fn();
+    }
+    await this.entitlements.consumeQuota(subscriber, FEATURE_KEYS.ACADEMY_STAFF_ACCOUNTS);
+    try {
+      return await fn();
+    } catch (err) {
+      await this.entitlements.releaseQuota(subscriber, FEATURE_KEYS.ACADEMY_STAFF_ACCOUNTS);
+      throw err;
+    }
+  }
+
+  private async releaseStaffSeat(academyId: string): Promise<void> {
+    const subscriber = { subscriberType: 'academy' as const, subscriberId: academyId };
+    const subscription = await this.entitlements.resolveActiveSubscription(subscriber);
+    if (!subscription) {
+      return;
+    }
+    await this.entitlements.releaseQuota(subscriber, FEATURE_KEYS.ACADEMY_STAFF_ACCOUNTS);
   }
 
   private async upsertMembership(

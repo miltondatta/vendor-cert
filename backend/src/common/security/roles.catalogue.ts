@@ -13,6 +13,7 @@ const ACADEMY_ALL = [
   'team.manage',
   'org.view',
   'org.settings',
+  'subscription.view',
   'qb.view',
   'qb.manage',
   'question.view',
@@ -53,6 +54,7 @@ const CORPORATE_ALL = [
   'corp.fin.view',
   'corp.fin.manage',
   'corp.audit',
+  'corp.subscription.view',
 ];
 
 /**

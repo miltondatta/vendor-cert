@@ -1,10 +1,48 @@
 import { Module } from '@nestjs/common';
+import { QueueModule } from '../../queue/queue.module';
+import { AcademySubscriptionController } from './academy-subscription.controller';
+import { CorporateSubscriptionController } from './corporate-subscription.controller';
+import { EntitlementsService } from './entitlements.service';
+import { OverridesAdminController } from './subscriptions-admin.controller';
+import { OverridesAdminService } from './overrides-admin.service';
+import { PlansAdminController } from './plans-admin.controller';
+import { PlansAdminService } from './plans-admin.service';
+import { PlansCatalogController } from './plans-catalog.controller';
+import { SubscriptionLifecycleTriggerService } from './subscription-lifecycle-trigger.service';
+import { SubscriptionSelfServiceService } from './subscription-self-service.service';
+import { SubscriptionsAdminController } from './subscriptions-admin.controller';
+import { SubscriptionsAdminService } from './subscriptions-admin.service';
 
 /**
- * Subscriptions module — structural placeholder only (Milestone 02).
- * No business logic, controllers, services or domain Prisma models are
- * implemented here yet; see docs/backend/BACKEND_MILESTONE_PLAN.md for the
- * milestone that owns this module's real implementation.
+ * Milestone 11 — Subscription and Entitlement Management. API-process
+ * side only, mirroring `EvaluationModule`'s own split: the lifecycle
+ * *producer* (`SubscriptionLifecycleTriggerService`) lives here so
+ * ordinary API-process services (`SubscriptionsAdminService`,
+ * `OverridesAdminService`, and — once wired — `candidates`/`academies`
+ * modules) can enqueue delayed jobs; the *consumer*
+ * (`SubscriptionLifecycleProcessor`) is registered only in
+ * `QueueWorkerModule`. `EntitlementsService` is exported — it is the one
+ * piece every other feature module (candidates' eligibility checks,
+ * academy staff-membership quota) needs to import this module for.
  */
-@Module({})
+@Module({
+  imports: [QueueModule],
+  controllers: [
+    PlansCatalogController,
+    PlansAdminController,
+    SubscriptionsAdminController,
+    OverridesAdminController,
+    AcademySubscriptionController,
+    CorporateSubscriptionController,
+  ],
+  providers: [
+    EntitlementsService,
+    PlansAdminService,
+    SubscriptionsAdminService,
+    OverridesAdminService,
+    SubscriptionLifecycleTriggerService,
+    SubscriptionSelfServiceService,
+  ],
+  exports: [EntitlementsService, SubscriptionLifecycleTriggerService],
+})
 export class SubscriptionsModule {}
