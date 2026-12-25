@@ -1,10 +1,34 @@
 import { Module } from '@nestjs/common';
+import { ExaminationAllocationsController } from './examination-allocations.controller';
+import { ExaminationAllocationsService } from './examination-allocations.service';
+import { ExaminationBlueprintsController } from './examination-blueprints.controller';
+import { ExaminationBlueprintsService } from './examination-blueprints.service';
+import { ExaminationSectionsController } from './examination-sections.controller';
+import { ExaminationSectionsService } from './examination-sections.service';
+import { ExaminationsController } from './examinations.controller';
+import { ExaminationsService } from './examinations.service';
 
 /**
- * Examinations module — structural placeholder only (Milestone 02).
- * No business logic, controllers, services or domain Prisma models are
- * implemented here yet; see docs/backend/BACKEND_MILESTONE_PLAN.md for the
- * milestone that owns this module's real implementation.
+ * Milestone 08 — Examination Management and Examination Blueprint. Fills
+ * in this Milestone 02 structural placeholder (unchanged path/name, same
+ * precedent as Milestone 07's `QuestionsModule`). `TenantContextService`/
+ * `AuditService` come from the already-`@Global()` `PrismaModule`/
+ * `AuditModule`. No platform-owned Examination surface exists this
+ * milestone (`MILESTONE_08_REPORT.md §1`), so there is only one controller
+ * per resource, unlike Milestone 06/07's dual Academy/platform split.
  */
-@Module({})
+@Module({
+  controllers: [
+    ExaminationsController,
+    ExaminationBlueprintsController,
+    ExaminationSectionsController,
+    ExaminationAllocationsController,
+  ],
+  providers: [
+    ExaminationsService,
+    ExaminationBlueprintsService,
+    ExaminationSectionsService,
+    ExaminationAllocationsService,
+  ],
+})
 export class ExaminationsModule {}

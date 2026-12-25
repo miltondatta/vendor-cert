@@ -14,9 +14,14 @@ Academy Certification Association entity, taxonomy, search, and full audit cover
 Milestone 07 (Question Bank and Question Management — platform/Academy-owned question banks,
 nine question types behind one extensible validator, immutable append-only question versioning, a
 full author/reviewer review-and-publish workflow, deterministic duplicate detection, and
-BullMQ-backed CSV bulk import). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each
-later milestone (M08 onward) adds, and `../docs/backend/MILESTONE_07_REPORT.md` for what the
-latest milestone verified and how.
+BullMQ-backed CSV bulk import), and Milestone 08 (Examination Management and Examination Blueprint
+— always-Academy-owned examinations, a blueprint with sections and manual/rule-based question
+allocation, pool resolution deferred to publish time, a pure structural-validation function, a
+full author/reviewer review-and-publish workflow independent of the examination's own operational
+lifecycle, and database-trigger-enforced immutable, cross-tenant-consistent question-version
+pinning). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M09
+onward) adds, and `../docs/backend/MILESTONE_08_REPORT.md` for what the latest milestone verified
+and how.
 
 ## Architecture
 
@@ -28,9 +33,11 @@ folders that mirror the audited frontend's feature areas. `src/modules/identity/
 *original* plan's M04 scope, taxonomy/certifying authorities/the unified certification catalog,
 left untouched by Milestone 04's retasking and filled in here instead; see
 `../docs/backend/MILESTONE_06_REPORT.md` §0 — `certification_templates`/AI Discovery, the remaining
-third of that original scope, stays deferred) and `src/modules/questions/` (Milestone 07 — the
+third of that original scope, stays deferred), `src/modules/questions/` (Milestone 07 — the
 *original* plan's M06 scope, renumbered the same way; see
-`../docs/backend/MILESTONE_07_REPORT.md` §0) are real; the other domain modules under
+`../docs/backend/MILESTONE_07_REPORT.md` §0), and `src/modules/examinations/` (Milestone 08 — the
+*original* plan's M07 scope, renumbered the same way again; see
+`../docs/backend/MILESTONE_08_REPORT.md` §0) are real; the other domain modules under
 `src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
@@ -366,6 +373,46 @@ enforced as a data-level check (`actorId !== authorId`), not a separate permissi
 No pre-existing gap in already-approved infrastructure was found while building this milestone —
 see `../docs/backend/MILESTONE_07_REPORT.md` §3.
 
+## Examination Management and Examination Blueprint (Milestone 08)
+
+Fills in the `examinations` module (`BACKEND_MILESTONE_PLAN.md`'s original "M07" scope, renumbered
+the same way Milestone 04/06/07 were — see `../docs/backend/MILESTONE_08_REPORT.md` §0). Unlike
+Question/Certification, examinations are always Academy-owned this milestone — no platform path
+(`DATABASE_DESIGN.md`'s own "structural guarantee" language for `examinations.academy_id`).
+"Blueprint" is the user-facing name for an `ExaminationVersion`; sections, question allocations,
+pools, and the evaluation rule are its children.
+
+- `GET/POST /academies/:academyId/examinations`, `GET /.../pending-reviews`, `GET/PATCH
+  /.../:examinationId`, `GET /.../:examinationId/{preview,history}`, `POST
+  /.../:examinationId/{activate,deactivate,archive,submit-review,approve,reject,request-revision,
+  publish,unpublish}` (`examination.view`/`.create`, `exam.manage`, `exam.grade`) — the examination
+  itself: metadata, the operational (`draft`/`active`⇄`inactive`/`archived`) lifecycle, and the
+  content/review workflow acting on its current blueprint.
+- `GET/POST /.../examinations/:examinationId/blueprints`, `GET/PATCH /.../:blueprintId`, `POST
+  /.../:blueprintId/{clone,validate}` — blueprint CRUD. `PATCH` only succeeds while the blueprint
+  is still editable (not yet `published`/`superseded`/`archived`); `clone` is the explicit way to
+  branch a new revision from any existing version, including an already-published one.
+- `GET/POST /.../blueprints/:blueprintId/sections`, `PATCH/DELETE /.../:sectionId` — sections
+  cannot be removed while they still have question allocations or pools.
+- `GET/POST /.../blueprints/:blueprintId/questions`, `POST /.../questions/validate`,
+  `PATCH/DELETE /.../questions/:allocationId` — one discriminated endpoint for both manual question
+  pins and rule-based draw rules (`selectionMethod: 'manual' | 'rule_based'`); no separate pools
+  resource exists. A rule-based pool stores only its rule until the blueprint publishes — at that
+  point it is resolved against real eligible questions and recorded append-only, making a published
+  blueprint's question set exactly as reproducible as a manually-built one.
+
+Immutable, cross-tenant-consistent question-version pinning is enforced at the database level: one
+combined trigger on `examination_questions` rejects any pin whose question-version does not belong
+to the pinned question, is not currently `published`, belongs to a different Academy, or targets a
+section outside the same blueprint version. A separate immutability-trigger chain (the version plus
+four child tables) rejects any content change once a blueprint version reaches
+`published`/`superseded`/`archived`. An author can never approve/reject/publish their own
+submission — the same data-level check (`actorId !== authorId`) Milestone 07 established.
+
+One pre-existing gap in already-approved infrastructure was found and fixed while building this
+milestone: the seeded "Reviewer" academy role could review/grade a submission but had no `.view`
+permission at all to read it first — see `../docs/backend/MILESTONE_08_REPORT.md` §3.
+
 ## Tenant isolation and RLS
 
 The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
@@ -396,9 +443,16 @@ unconditional, so platform rows are visible regardless of tenant context, while 
 `owner_type`-aware shape as `certifications`), and `question_versions`/`question_options`/
 `question_reviews`/`question_import_rows` (Milestone 07 — parent-derived, subquery-based policies,
 since none of these four tables carries its own tenant column; see
-`../docs/backend/MILESTONE_07_REPORT.md` §1.5). `audit_logs`, `question_versions` and
+`../docs/backend/MILESTONE_07_REPORT.md` §1.5), `examinations` (Milestone 08 — direct-column,
+always-Academy-owned, no `owner_type = 'platform'` branch at all this milestone), and
+`examination_versions`/`examination_sections`/`examination_questions`/`examination_question_pools`/
+`examination_question_pool_pins`/`examination_evaluation_rules`/`examination_reviews` (Milestone
+08 — parent-derived, subquery-based policies, 1-to-3 hops deep depending on the table; see
+`../docs/backend/MILESTONE_08_REPORT.md` §2). `audit_logs`, `question_versions` and
 `question_reviews` additionally have no `DELETE` grant for any role, including `app_admin` — true
-database-level append-only (`question_reviews` also has no `UPDATE` grant). `academy_applications`
+database-level append-only (`question_reviews` also has no `UPDATE` grant). `examination_versions`
+has no `DELETE` grant either (append-only, matching `question_versions`); `examination_question_pool_pins` and `examination_reviews` have neither `UPDATE` nor `DELETE` (matching `question_reviews`
+exactly). `academy_applications`
 (Milestone 04) has **no** RLS and **no** `app_user` grant at all — it is reachable only through the
 already permission-gated `AdminPrismaService`, which explicitly filters by the request's own
 `academyId` itself instead. `certification_authorities`, `industries`, `categories` and
@@ -480,6 +534,20 @@ invokes `QuestionImportProcessor.process()` directly, the same pattern `bulk-imp
 platform and Academy-owned bank/question lifecycles, the self-review 403, the published-version-
 never-changes proof, the full submit→request-revision→re-edit→re-submit→approve→publish cycle,
 duplicate-check, cross-Academy 404s, and the bulk-import upload/confirm HTTP flow.
+`test/unit/examination-blueprint-validation.spec.ts` covers Milestone 08's one pure, DB-free piece
+of logic directly (no database needed). `test/integration/examination-tenant-isolation.spec.ts`
+covers the rest of Milestone 08's real-RLS side the same way — the direct-column `examinations`
+policy, the parent-derived child-table policies, the combined cross-tenant/eligibility/structural
+consistency trigger on `examination_questions`, and the version/section immutability-trigger chain
+(the same `session_replication_role = replica` owner-connection cleanup pattern Milestone 07
+needed, since `examination_versions`/`examination_evaluation_rules`/`examination_reviews`/
+`examination_question_pool_pins` carry no `DELETE` grant either). `test/e2e/examination-
+management.e2e-spec.ts` covers Milestone 08's HTTP surface the same way — full blueprint build-out
+(section + manual allocation + rule-based pool), a real RBAC 403, a cross-Academy 404 on manual
+allocation, structural validation, the full submit→self-approve-rejected→different-reviewer-
+approves→publish cycle with pool resolution proven, the preview endpoint never containing
+`correctAnswer`, post-publish immutability, clone, cross-Academy examination 404, and reject/
+request-revision requiring a note.
 `test/integration/testcontainers-postgres.spec.ts`
 additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
 skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
@@ -534,7 +602,12 @@ src/
                              DuplicateDetectionService, QuestionImport
                              (+ QuestionImportProcessor) — controllers/services/DTOs.
                              The plan's *original* M06 scope
-    (7 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
+    examinations/            Real (Milestone 08): Examinations, ExaminationBlueprints
+                             (= ExaminationVersion), ExaminationSections,
+                             ExaminationAllocations (manual + rule-based pools),
+                             ExaminationAccess helpers, BlueprintValidation —
+                             controllers/services/DTOs. The plan's *original* M07 scope
+    (6 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies
   integration/              Real PostgreSQL/Redis/BullMQ/Testcontainers/RLS
