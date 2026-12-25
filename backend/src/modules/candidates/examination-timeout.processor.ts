@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { EvaluationTriggerService } from '../evaluation/evaluation-trigger.service';
 import { isLiveAttemptStatus } from './candidate-access';
 import {
   EXAMINATION_TIMEOUT_QUEUE,
@@ -22,6 +23,11 @@ import {
  * context, not a convenience bypass of a request-time check. Idempotent —
  * if the session is already terminal (finalized by the time this job
  * fires, or the candidate submitted first), this is a no-op.
+ *
+ * Milestone 10 §4.1/§6: every path that finalizes an attempt into
+ * `timed_out` must enqueue evaluation — this is one of the three (see
+ * `ExaminationSessionsService.submit`/`finalizeIfExpired` for the other
+ * two), so `EvaluationTriggerService` is injected here too.
  */
 @Processor(EXAMINATION_TIMEOUT_QUEUE)
 export class ExaminationTimeoutProcessor extends WorkerHost {
@@ -30,6 +36,7 @@ export class ExaminationTimeoutProcessor extends WorkerHost {
   constructor(
     private readonly admin: AdminPrismaService,
     private readonly audit: AuditService,
+    private readonly evaluationTrigger: EvaluationTriggerService,
   ) {
     super();
   }
@@ -63,5 +70,7 @@ export class ExaminationTimeoutProcessor extends WorkerHost {
       academyId: attempt.academyId,
       metadata: { source: 'background_job' },
     });
+
+    await this.evaluationTrigger.enqueueAutoEvaluation(attemptId);
   }
 }

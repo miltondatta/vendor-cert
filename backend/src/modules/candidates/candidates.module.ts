@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { EvaluationModule } from '../evaluation/evaluation.module';
 import { IdentityModule } from '../identity/identity.module';
 import { QueueModule } from '../../queue/queue.module';
 import { CandidateAcademiesController } from './candidate-academies.controller';
@@ -26,7 +27,7 @@ import { ExaminationSessionsService } from './examination-sessions.service';
  * precedent as `AcademiesModule`).
  */
 @Module({
-  imports: [QueueModule, IdentityModule],
+  imports: [QueueModule, IdentityModule, EvaluationModule],
   controllers: [
     CandidateProfileController,
     CandidateAcademiesController,

@@ -11,6 +11,7 @@ import { paginate, paginationArgs } from '../../common/pagination/pagination-que
 import type { PaginationQueryDto } from '../../common/pagination/pagination-query.dto';
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { AuditService } from '../audit/audit.service';
+import { EvaluationTriggerService } from '../evaluation/evaluation-trigger.service';
 import {
   type Db,
   assertAttemptLive,
@@ -52,6 +53,7 @@ export class ExaminationSessionsService {
     private readonly tenantContext: TenantContextService,
     private readonly eligibility: EligibilityService,
     private readonly audit: AuditService,
+    private readonly evaluationTrigger: EvaluationTriggerService,
     @InjectQueue(EXAMINATION_TIMEOUT_QUEUE)
     private readonly timeoutQueue: Queue<ExaminationTimeoutJobData>,
   ) {}
@@ -289,6 +291,8 @@ export class ExaminationSessionsService {
         targetId: attempt.id,
         academyId: attempt.academyId,
       });
+      // Milestone 10 §4.1 — a submitted session is immediately eligible for evaluation.
+      await this.evaluationTrigger.enqueueAutoEvaluation(attempt.id);
     }
 
     return attempt;
@@ -325,6 +329,11 @@ export class ExaminationSessionsService {
       targetId: attempt.id,
       academyId: attempt.academyId,
     });
+    // Milestone 10 §4.1 — a lazily-finalized (timed-out) session is just as
+    // eligible for evaluation as an explicit submit; this only fires once,
+    // the same moment the audit record above does (every later call sees
+    // an already-terminal status and returns early above).
+    await this.evaluationTrigger.enqueueAutoEvaluation(attempt.id);
     return updated;
   }
 

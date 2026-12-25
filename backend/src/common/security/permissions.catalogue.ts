@@ -240,6 +240,26 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     scope: RoleScope.academy,
   },
 
+  // Results (academy) — Milestone 10
+  {
+    id: 'result.view',
+    category: 'Results',
+    label: 'View candidate examination results',
+    scope: RoleScope.academy,
+  },
+  {
+    id: 'result.evaluate',
+    category: 'Results',
+    label: 'Enter manual evaluation marks and initiate re-evaluation',
+    scope: RoleScope.academy,
+  },
+  {
+    id: 'result.release',
+    category: 'Results',
+    label: 'Approve, release or withhold examination results',
+    scope: RoleScope.academy,
+  },
+
   // Team / org settings (academy)
   { id: 'team.view', category: 'Team', label: 'View academy team', scope: RoleScope.academy },
   { id: 'team.manage', category: 'Team', label: 'Manage academy team', scope: RoleScope.academy },

@@ -11,6 +11,7 @@ import { AuditModule } from './modules/audit/audit.module';
 import { CandidatesModule } from './modules/candidates/candidates.module';
 import { CommerceModule } from './modules/commerce/commerce.module';
 import { CorporateModule } from './modules/corporate/corporate.module';
+import { EvaluationModule } from './modules/evaluation/evaluation.module';
 import { ExaminationsModule } from './modules/examinations/examinations.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { IdentityModule } from './modules/identity/identity.module';
@@ -60,6 +61,7 @@ import { QueueModule } from './queue/queue.module';
     QuestionsModule,
     ExaminationsModule,
     CandidatesModule,
+    EvaluationModule,
     CommerceModule,
     FinanceModule,
     SubscriptionsModule,

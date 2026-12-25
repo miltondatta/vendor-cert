@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-timeout.constants';
+import { EVALUATION_QUEUE } from '../modules/evaluation/evaluation.constants';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
 import { QUESTION_IMPORT_QUEUE } from '../modules/questions/question-import.constants';
 import { QueueHealthService } from './queue-health.service';
@@ -34,6 +35,15 @@ import { DEMO_QUEUE } from './queue.constants';
       { name: BULK_IMPORT_QUEUE },
       { name: QUESTION_IMPORT_QUEUE },
       { name: EXAMINATION_TIMEOUT_QUEUE },
+      {
+        name: EVALUATION_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
     ),
   ],
   controllers: [QueueController],

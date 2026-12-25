@@ -4,6 +4,10 @@ import { ConfigService } from '@nestjs/config';
 import { AuditModule } from '../modules/audit/audit.module';
 import { ExaminationTimeoutProcessor } from '../modules/candidates/examination-timeout.processor';
 import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-timeout.constants';
+import { EvaluationEngineService } from '../modules/evaluation/evaluation-engine.service';
+import { EvaluationTriggerService } from '../modules/evaluation/evaluation-trigger.service';
+import { EvaluationProcessor } from '../modules/evaluation/evaluation.processor';
+import { EVALUATION_QUEUE } from '../modules/evaluation/evaluation.constants';
 import { IdentityCoreModule } from '../modules/identity/identity-core.module';
 import { BulkImportProcessor } from '../modules/platform-administration/bulk-import.processor';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
@@ -43,6 +47,15 @@ import { DEMO_QUEUE } from './queue.constants';
       { name: BULK_IMPORT_QUEUE },
       { name: QUESTION_IMPORT_QUEUE },
       { name: EXAMINATION_TIMEOUT_QUEUE },
+      {
+        name: EVALUATION_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
     ),
     PrismaModule,
     AuditModule,
@@ -56,6 +69,9 @@ import { DEMO_QUEUE } from './queue.constants';
     QuestionBanksService,
     DuplicateDetectionService,
     ExaminationTimeoutProcessor,
+    EvaluationTriggerService,
+    EvaluationEngineService,
+    EvaluationProcessor,
   ],
 })
 export class QueueWorkerModule {}
