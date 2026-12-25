@@ -3,6 +3,7 @@ import { OrderLineFulfillmentStatus, OrderStatus, ProductType } from '@prisma/cl
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { EnrollmentsService } from '../candidates/enrollments.service';
+import { CorporateEntitlementAllocationService } from '../corporate/corporate-entitlement-allocation.service';
 import { EntitlementsService } from '../subscriptions/entitlements.service';
 import { SubscriptionsAdminService } from '../subscriptions/subscriptions-admin.service';
 import { CommissionService } from '../finance/commission.service';
@@ -30,6 +31,7 @@ export class OrderFulfillmentService {
     private readonly subscriptionsAdmin: SubscriptionsAdminService,
     private readonly enrollments: EnrollmentsService,
     private readonly commission: CommissionService,
+    private readonly corporateAllocations: CorporateEntitlementAllocationService,
   ) {}
 
   async fulfillOrder(orderId: string): Promise<void> {
@@ -81,7 +83,13 @@ export class OrderFulfillmentService {
 
   private async fulfillLine(
     order: { buyerType: string; buyerId: string; placedById: string | null },
-    line: { id: string; productTypeSnapshot: ProductType; configSnapshot: unknown },
+    line: {
+      id: string;
+      productId: string;
+      productTypeSnapshot: ProductType;
+      configSnapshot: unknown;
+      quantity: number;
+    },
   ): Promise<string> {
     const config = (line.configSnapshot ?? {}) as Record<string, unknown>;
 
@@ -118,14 +126,36 @@ export class OrderFulfillmentService {
 
       case ProductType.examination_package:
       case ProductType.exam_attempt_credit: {
-        if (order.buyerType !== 'candidate') {
-          throw new Error(
-            `A ${line.productTypeSnapshot} product can only be fulfilled for a candidate buyer.`,
-          );
-        }
         const examinationId = config.examinationId as string | undefined;
         if (!examinationId) {
           throw new Error('Order line is missing its examinationId configuration snapshot.');
+        }
+
+        // Brief §9/§10 (Milestone 13) — a corporate buyer has no specific
+        // employee/candidate known at purchase time, so the purchase
+        // credits a `CorporateEntitlementAllocation` pool instead of
+        // enrolling anyone directly; an HR/Training Manager later
+        // allocates individual credits to specific employees
+        // (`EmployeeAssignmentsService`, the actual `enroll()` call site
+        // for that path).
+        if (order.buyerType === 'corporate') {
+          const product = await this.admin.product.findUnique({ where: { id: line.productId } });
+          const totalQuantity = line.quantity * (product?.attemptCredits ?? 1);
+          const allocation = await this.admin.$transaction((tx) =>
+            this.corporateAllocations.allocateFromOrder(tx, {
+              corporateId: order.buyerId,
+              examinationId,
+              sourceOrderLineId: line.id,
+              totalQuantity,
+            }),
+          );
+          return allocation.id;
+        }
+
+        if (order.buyerType !== 'candidate') {
+          throw new Error(
+            `A ${line.productTypeSnapshot} product can only be fulfilled for a candidate or corporate buyer.`,
+          );
         }
         try {
           const enrollment = await this.enrollments.enroll(

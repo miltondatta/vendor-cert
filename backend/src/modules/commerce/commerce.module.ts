@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { QueueModule } from '../../queue/queue.module';
 import { CandidatesModule } from '../candidates/candidates.module';
+import { CorporateModule } from '../corporate/corporate.module';
 import { FinanceModule } from '../finance/finance.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { CouponsAdminController } from './coupons-admin.controller';
@@ -36,13 +37,18 @@ import { WebhooksService } from './webhooks.service';
  * commission posting) and `InvoicesService` (payment-confirmation-time
  * invoice generation) — this import runs one-directional
  * (`FinanceModule` never imports `CommerceModule` back), so there is no
- * cycle.
+ * cycle. `CorporateModule` (Milestone 13) supplies
+ * `CorporateEntitlementAllocationService` — a corporate buyer's
+ * exam-package/credit purchase credits that pool instead of enrolling a
+ * specific candidate (brief §9/§10); `CorporateModule` never imports
+ * `CommerceModule` back either.
  */
 @Module({
   imports: [
     QueueModule,
     SubscriptionsModule,
     CandidatesModule,
+    CorporateModule,
     FinanceModule,
     PaymentProvidersModule,
   ],

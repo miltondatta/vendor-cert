@@ -227,7 +227,7 @@ describe.skipIf(!canRun)(
       candidateToken = await authed(`${prefix}-candidate@example.com`, `${prefix}-candidate-sub`);
 
       const corporate = await admin.corporateAccount.create({
-        data: { legalName: `${prefix}-Corp`, status: 'active' },
+        data: { code: `${prefix}-corp`, legalName: `${prefix}-Corp`, status: 'active' },
       });
       corporateId = corporate.id;
       corpOwnerToken = await authed(`${prefix}-corpowner@example.com`, `${prefix}-corpowner-sub`);

@@ -19,6 +19,11 @@ import { EVALUATION_QUEUE } from '../modules/evaluation/evaluation.constants';
 import { CommissionRulesService } from '../modules/finance/commission-rules.service';
 import { CommissionService } from '../modules/finance/commission.service';
 import { LedgerService } from '../modules/finance/ledger.service';
+import { CorporateEmployeesService } from '../modules/corporate/corporate-employees.service';
+import { CorporateEntitlementAllocationService } from '../modules/corporate/corporate-entitlement-allocation.service';
+import { EmployeeImportProcessor } from '../modules/corporate/employee-import.processor';
+import { EMPLOYEE_IMPORT_QUEUE } from '../modules/corporate/employee-import.constants';
+import { NotificationEventsService } from '../modules/corporate/notification-events.service';
 import { IdentityCoreModule } from '../modules/identity/identity-core.module';
 import { BulkImportProcessor } from '../modules/platform-administration/bulk-import.processor';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
@@ -62,6 +67,7 @@ import { DEMO_QUEUE } from './queue.constants';
       { name: DEMO_QUEUE },
       { name: BULK_IMPORT_QUEUE },
       { name: QUESTION_IMPORT_QUEUE },
+      { name: EMPLOYEE_IMPORT_QUEUE },
       { name: EXAMINATION_TIMEOUT_QUEUE },
       {
         name: EVALUATION_QUEUE,
@@ -99,6 +105,9 @@ import { DEMO_QUEUE } from './queue.constants';
     DemoProcessor,
     BulkImportProcessor,
     QuestionImportProcessor,
+    EmployeeImportProcessor,
+    CorporateEmployeesService,
+    NotificationEventsService,
     QuestionsService,
     QuestionBanksService,
     DuplicateDetectionService,
@@ -119,6 +128,7 @@ import { DEMO_QUEUE } from './queue.constants';
     OrderExpirationTriggerService,
     OrdersService,
     OrderFulfillmentService,
+    CorporateEntitlementAllocationService,
     CommerceQueueProcessor,
   ],
 })

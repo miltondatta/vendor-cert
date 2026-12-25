@@ -45,9 +45,15 @@ subscription engine and Milestone 09's `Enrollment` model rather than a competin
 coupon framework, scope-prioritized commission calculation, an append-only ledger as the one
 authoritative balance source, academy payout request/approval/payment recording, a non-automatic
 refund-and-entitlement-review workflow, JSON-snapshot invoices, and role-scoped financial
-reporting). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M13
-onward) adds, and `../docs/backend/MILESTONE_12_REPORT.md` for what the latest milestone verified and
-how.
+reporting), and Milestone 13 (Corporate Management and Employee Training — Corporate workspace
+registration/lifecycle, a database-trigger-enforced department hierarchy, employee management that
+always reuses the single global `User` identity, BullMQ-backed bulk CSV employee import, a corporate
+entitlement-allocation credit pool funded by Milestone 12's own commerce fulfillment with the same
+atomic concurrency-proof consumption pattern, minimal training campaigns, employee training assignment
+that calls directly into Milestone 09's `EnrollmentsService.enroll`, a read-only training-progress view,
+DB-aggregated corporate reporting, and an honest notification-event record). See
+`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M14 onward) adds, and
+`../docs/backend/MILESTONE_13_REPORT.md` for what the latest milestone verified and how.
 
 ## Architecture
 
@@ -70,7 +76,9 @@ candidate profile/enrollment/eligibility/delivery; see `../docs/backend/MILESTON
 M02 placeholder already existed and was already wired into `app.module.ts`; see
 `../docs/backend/MILESTONE_11_REPORT.md` §0/§3), and `src/modules/commerce/`/`src/modules/finance/`
 (Milestone 12 — both M02 placeholders, already wired into `app.module.ts`; see
-`../docs/backend/MILESTONE_12_REPORT.md` §0/§3) are real; the other domain modules under
+`../docs/backend/MILESTONE_12_REPORT.md` §0/§3), and `src/modules/corporate/` (Milestone 13 — an M02
+placeholder already existed and was already wired into `app.module.ts`; see
+`../docs/backend/MILESTONE_13_REPORT.md` §0/§3) are real; the other domain modules under
 `src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
@@ -677,6 +685,63 @@ actually booting the compiled app against live infrastructure (not by `tsc`/lint
 `PaymentProviderRegistry` and both payment providers into a new, dependency-free leaf module,
 `PaymentProvidersModule`, imported by both. See `../docs/backend/MILESTONE_12_REPORT.md` §1.4/§3.
 
+## Corporate Management and Employee Training (Milestone 13)
+
+Fills in the `corporate` module — an M02 placeholder already existed and was already wired into
+`app.module.ts` (see `../docs/backend/MILESTONE_13_REPORT.md` §0/§3). `CorporateEmployee` is always a
+join row onto the single global `User` identity — `CorporateEmployeesService`/`EmployeeImportProcessor`
+resolve an existing user by email before ever creating a new one, never a duplicate account.
+
+- `GET/POST /platform-admin/corporate{,/:corporateId}`, `POST .../{approve,activate,suspend,
+  reactivate,terminate}` (`corporate.*`, six new platform-scope permissions — no equivalent existed
+  before this milestone) — Corporate workspace registration/lifecycle, mirroring Academy's own
+  platform-admin lifecycle pattern exactly.
+- `GET/PATCH /corporate/:corporateId/{profile,settings}` — tenant self-service.
+  `GET/POST/PATCH/DELETE /corporate/:corporateId/departments{,/:departmentId}` — department CRUD; a
+  PL/pgSQL trigger (`check_corporate_department_hierarchy`) rejects both a circular hierarchy and a
+  cross-corporate parent, database-enforced, not merely checked in application code.
+- `GET/POST/PATCH /corporate/:corporateId/employees{,/:employeeId}`, `POST .../invite`, `PATCH
+  .../:employeeId/department`, `POST .../:employeeId/{activate,suspend,terminate}` —
+  `CorporateEmployeesService` mirrors `MembershipService` (Milestone 05) 1:1, including a
+  quota-wrapped add/invite (reusing Milestone 11's `EntitlementsService`) and re-adding a previously
+  terminated employee without creating a duplicate row.
+- `POST /corporate/:corporateId/employee-imports` (CSV upload, `FileInterceptor`, mirrors Milestone
+  07's `QuestionImportController`), `.../confirm`, `.../retry`, `GET .../{,:importId,/errors}` —
+  upload validates synchronously (email format, department-code resolution, in-file duplicate-email
+  detection); nothing is queued until an explicit confirm; a new `corporate-bulk-import` BullMQ queue
+  (registered in both `queue.module.ts` and `queue-worker.module.ts`) carries the actual per-row
+  processing, which only ever calls `CorporateEmployeesService.add`/`.invite` — never a re-implemented
+  identity-resolution path.
+- `GET /corporate/:corporateId/entitlement-allocations{,/:allocationId,/:allocationId/history}`,
+  `POST .../:allocationId/revoke` — `CorporateEntitlementAllocationService` is funded by
+  `OrderFulfillmentService` (Milestone 12): a `corporate`-type buyer purchasing an
+  `examination_package`/`exam_attempt_credit` product credits an allocation pool instead of enrolling
+  anyone directly. Consuming a credit reuses the exact atomic `UPDATE ... WHERE ... RETURNING`
+  concurrency pattern Milestone 12's coupon redemption already proved race-proof — proven again
+  directly here under a real 10-simultaneous-caller race against a 5-credit pool.
+- `GET/POST/PATCH /corporate/:corporateId/campaigns{,/:campaignId}`, `.../departments`,
+  `.../employees`, `.../employees/:employeeId` (DELETE), `POST .../:campaignId/cancel` — intentionally
+  minimal training-campaign targeting/tracking, explicitly not a full LMS.
+- `POST /corporate/:corporateId/assignments`, `GET .../{,:assignmentId}`, `POST
+  .../:assignmentId/cancel`, `GET .../employees/:employeeId/progress` —
+  `EmployeeAssignmentsService.assign` validates employee/allocation/campaign all belong to the same
+  corporate, then calls Milestone 09's own `EnrollmentsService.enroll(userId, examinationId,
+  'purchase')` directly (the same `'purchase'` source value Milestone 12 introduced) — the Academy's
+  own subscription-quota eligibility check still applies regardless of the corporate path.
+  `CorporateTrainingProgressService` is a read-only view over that same real enrollment/attempt/result
+  data, via a documented two-step read that narrowly crosses the Academy/Corporate RLS boundary —
+  never a duplicated copy of M09/M10's data.
+- `GET /corporate/:corporateId/reports/{overview,departments,campaigns}` — DB-aggregated via Prisma
+  `groupBy`/`count`, the same pattern Milestone 12's `FinancialReportsService` established.
+- `GET /me/notifications` — `NotificationEventsService.record` writes an honest
+  `status: 'unavailable'` row always; `NotificationsModule` remains the unimplemented Milestone 02
+  placeholder it has always been, truthfully reflected rather than faked.
+
+One real authorization gap was found and fixed while extending `TenantGuard` for this milestone:
+it already resolved and checked `Academy.status` for suspension/termination, but had no equivalent
+check for `CorporateAccount.status` — a suspended/terminated corporate tenant could still make
+authenticated requests. Fixed proactively; see `../docs/backend/MILESTONE_13_REPORT.md` §1.10.
+
 ## Tenant isolation and RLS
 
 The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
@@ -756,23 +821,46 @@ all, the same shape as `academies` itself — no RLS, a plain read grant for `ap
 likewise global reference data with no RLS at all — a subscriber's own entitlement resolution reads
 through `AdminPrismaService`, while the public catalog is a plain read grant for `app_user`.
 
+Milestone 13 (see `../docs/backend/MILESTONE_13_REPORT.md` §1.4/§1.11/§6) extends `corporate_employees`/
+`corporate_departments`' existing RLS and adds: `corporate_settings`/`corporate_campaigns`/
+`corporate_entitlement_allocations` (direct `corporate_id` match, the same shape as every other
+single-owner tenant table); `campaign_employees`/`employee_training_assignments` — a **second**
+genuinely novel RLS shape this project has built, visible to **either** the owning corporate tenant's
+context **or** the specific employee the row is about, since an employee legitimately needs to see
+their own assigned training without holding any corporate-tenant context at all; `notification_events`
+— visible **only** to its addressed recipient, not even to the corporate tenant context that triggered
+it. `corporate_entitlement_consumptions` carries RLS but **no `app_user` INSERT/UPDATE grant at all** —
+an append-only audit trail reachable only through `CorporateEntitlementAllocationService`'s own
+admin-connection writes, the same "admin-only table, reachable only through the permission-gated
+service" pattern `academy_applications`/`coupons` already established. A PL/pgSQL trigger
+(`check_corporate_department_hierarchy`) walks the parent chain (depth-capped at 100) to reject a
+circular department hierarchy or a cross-corporate parent; `check_training_assignment_consistency`
+rejects a training assignment whose allocation/campaign/employee belongs to a different corporate
+account; a `CHECK` constraint makes `consumed_quantity + revoked_quantity > total_quantity` physically
+unwritable regardless of code path — all proven directly against the real database in
+`test/integration/corporate-management-tenant-isolation.spec.ts`, not merely asserted in application
+code.
+
 ## Redis / BullMQ
 
 `QueueModule` (API process) registers the shared Redis connection and every queue: the
 demonstration queue (`demo`), Milestone 04's `bulk-user-import` queue, Milestone 07's
 `question-import` queue, Milestone 09's `examination-timeout` queue, Milestone 10's
-`examination-evaluation` queue, Milestone 11's `subscription-lifecycle` queue, and Milestone 12's
-`commerce` queue (order expiration + fulfillment jobs).
+`examination-evaluation` queue, Milestone 11's `subscription-lifecycle` queue, Milestone 12's
+`commerce` queue (order expiration + fulfillment jobs), and Milestone 13's `corporate-bulk-import`
+queue (employee CSV import processing).
 `QueueWorkerModule` (worker process only — see `src/worker.ts`) is the one place a BullMQ `Worker`
 (job consumer) is registered for each of them — `DemoProcessor`, `BulkImportProcessor`,
 `QuestionImportProcessor`, `ExaminationTimeoutProcessor`, `EvaluationProcessor`,
-`SubscriptionLifecycleProcessor`, and `CommerceQueueProcessor`; the API process never also consumes
-jobs, so a processing spike can't starve request handling. `worker.ts`'s own startup log lists every queue by its own constant
+`SubscriptionLifecycleProcessor`, `CommerceQueueProcessor`, and `EmployeeImportProcessor`; the API
+process never also consumes jobs, so a processing spike can't starve request handling. `worker.ts`'s own startup log lists every queue by its own constant
 (fixed in Milestone 11 — it had been hardcoded and stale since Milestone 02/04). The worker imports a
 controller-free `IdentityCoreModule` (not the full `IdentityModule`, which declares HTTP controllers
 that depend on `AuthModule` — unavailable in a process with no HTTP layer) to reach
 `UsersService`/`RoleAssignmentService` for bulk-import processing, plus
-`QuestionsService`/`QuestionBanksService`/`DuplicateDetectionService` for question-import processing.
+`QuestionsService`/`QuestionBanksService`/`DuplicateDetectionService` for question-import processing,
+plus `CorporateEmployeesService`/`CorporateEntitlementAllocationService`/`NotificationEventsService`
+for employee-import processing (Milestone 13).
 
 Diagnostics-only routes (not a business API — see `src/queue/queue.controller.ts`):
 
@@ -917,6 +1005,22 @@ checkout→payment(manual provider)→confirm→fulfillment chain end to end for
 `subscription_plan` product — the price snapshotted from the plan's real current version, a real
 `Subscription` row created and activated via the real `SubscriptionsAdminService`, and a retried
 `fulfillOrder` call proven not to duplicate it.
+`test/integration/corporate-management-tenant-isolation.spec.ts` covers Milestone 13's real-RLS and
+trigger side — direct-match RLS for `corporate_settings`/`corporate_campaigns`/
+`corporate_entitlement_allocations`; the second novel employee-or-tenant RLS shape for
+`campaign_employees`/`employee_training_assignments`; the recipient-only RLS for `notification_events`;
+the no-`app_user`-grant proof for `corporate_entitlement_consumptions`; the department
+cross-corporate-parent and circular-hierarchy trigger rejections; the training-assignment
+cross-corporate-allocation trigger rejection; and the allocation bounds `CHECK` constraint.
+`test/integration/corporate-employees-and-entitlements.spec.ts` covers the identity-never-duplicated
+guarantee directly (`add()` links an existing global user, rejects a duplicate re-add), a department
+with an active employee refusing deactivation, and the entitlement-allocation concurrency proof (10
+simultaneous `consume()` callers racing a 5-credit pool — exactly 5 succeed, mirroring
+`entitlements-engine.spec.ts`'s own concurrency-proof pattern). `test/integration/employee-import.spec.ts`
+covers the bulk CSV import path — upload validation including in-file duplicate-email detection, and
+the full confirm→process path (via `EmployeeImportProcessor.process()` invoked directly, the same
+convention `bulk-import.spec.ts`/`question-import.spec.ts` use) proving the processor links an existing
+user and invites a new one with zero duplicate identity.
 `test/integration/testcontainers-postgres.spec.ts`
 additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
 skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
@@ -1013,7 +1117,18 @@ src/
                              FinancialReports — controllers/services/DTOs. An M02
                              placeholder existed and was already wired into
                              app.module.ts.
-    (2 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
+    corporate/                 Real (Milestone 13): CorporateWorkspace (lifecycle +
+                             self-service), CorporateDepartments (hierarchy),
+                             CorporateEmployees (+CorporateAdmin controller),
+                             EmployeeImport (+processor, corporate-bulk-import queue),
+                             CorporateEntitlementAllocation (+Controller, atomic
+                             consume/release/revoke), CorporateCampaigns,
+                             EmployeeAssignments (calls EnrollmentsService.enroll
+                             directly), CorporateTrainingProgress (read-only),
+                             CorporateReports, NotificationEvents — controllers/
+                             services/DTOs. An M02 placeholder existed and was already
+                             wired into app.module.ts.
+    (1 other)                 Structural placeholder — see BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies
   integration/              Real PostgreSQL/Redis/BullMQ/Testcontainers/RLS

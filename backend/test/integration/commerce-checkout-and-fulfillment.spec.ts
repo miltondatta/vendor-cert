@@ -2,6 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AuditService } from '../../src/modules/audit/audit.service';
 import type { EnrollmentsService } from '../../src/modules/candidates/enrollments.service';
+import type { CorporateEntitlementAllocationService } from '../../src/modules/corporate/corporate-entitlement-allocation.service';
 import { PaymentProviderRegistry } from '../../src/modules/commerce/payment-provider.registry';
 import { ManualPaymentProvider } from '../../src/modules/commerce/payment-providers/manual-payment.provider';
 import { MockPaymentProvider } from '../../src/modules/commerce/payment-providers/mock-payment.provider';
@@ -52,6 +53,15 @@ function unusedEnrollmentsService(): EnrollmentsService {
   } as unknown as EnrollmentsService;
 }
 
+/** Same reasoning as `unusedEnrollmentsService` — this test only exercises the subscription_plan branch, never the Milestone 13 corporate exam-credit branch. */
+function unusedCorporateAllocations(): CorporateEntitlementAllocationService {
+  return {
+    allocateFromOrder: async () => {
+      throw new Error('should not be called for a subscription_plan line');
+    },
+  } as unknown as CorporateEntitlementAllocationService;
+}
+
 /**
  * Milestone 12 §6/§7/§9 — the full checkout → payment → fulfillment chain
  * against a real database, for an Academy purchasing a `subscription_plan`
@@ -87,6 +97,7 @@ describe.skipIf(!canRun)(
       subscriptionsAdmin,
       unusedEnrollmentsService(),
       commission,
+      unusedCorporateAllocations(),
     );
 
     const prefix = 'checkout-it';

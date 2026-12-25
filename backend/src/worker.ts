@@ -8,6 +8,7 @@ import { validateEnvironment } from './common/config/env.validation';
 import { LoggerModule } from './common/logger/logger.module';
 import { EXAMINATION_TIMEOUT_QUEUE } from './modules/candidates/examination-timeout.constants';
 import { COMMERCE_QUEUE } from './modules/commerce/commerce-queue.constants';
+import { EMPLOYEE_IMPORT_QUEUE } from './modules/corporate/employee-import.constants';
 import { EVALUATION_QUEUE } from './modules/evaluation/evaluation.constants';
 import { BULK_IMPORT_QUEUE } from './modules/platform-administration/bulk-import.constants';
 import { QUESTION_IMPORT_QUEUE } from './modules/questions/question-import.constants';
@@ -46,6 +47,7 @@ async function bootstrap(): Promise<void> {
     DEMO_QUEUE,
     BULK_IMPORT_QUEUE,
     QUESTION_IMPORT_QUEUE,
+    EMPLOYEE_IMPORT_QUEUE,
     EXAMINATION_TIMEOUT_QUEUE,
     EVALUATION_QUEUE,
     SUBSCRIPTION_LIFECYCLE_QUEUE,

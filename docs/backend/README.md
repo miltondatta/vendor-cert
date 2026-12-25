@@ -24,8 +24,31 @@ Backend Milestone 11 — Subscription and Entitlement Management, **complete and
 
 Backend Milestone 12 — Commerce, Payments and Financial Management, **complete and approved**. Fills in the `commerce` and `finance` modules (both M02 placeholders, already wired into `app.module.ts` — see `MILESTONE_12_REPORT.md` §0/§3): a unified product catalog, polymorphic-buyer orders/order-lines with server-authoritative pricing (reading a subscription-plan line's price live from M11's own plan-version), a provider-agnostic `PaymentProvider` interface with two deliberately non-live implementations (`manual` and an HMAC-signed `mock` sandbox — no real gateway is configured anywhere in this project, and none is claimed), signature-verified and unique-constraint-enforced webhook idempotency, fulfillment that calls directly into M11's subscription engine and M09's `Enrollment` model rather than inventing a competing entitlement ledger, a minimal coupon framework, scope-prioritized (academy > industry > global) commission calculation with a frozen rate snapshot, an append-only ledger as the one authoritative balance source, academy payout request/approval/payment recording (never a real money transfer), a non-automatic refund-and-entitlement-review workflow, JSON-snapshot invoices (no PDF — no such infrastructure exists), and role-scoped financial reporting — with real-PostgreSQL RLS tests proving a genuinely new shape (one order split across two sellers, each seeing only its own line), a real signature-verified/idempotent webhook round trip, and a module-import cycle caught only by actually booting the app against live infrastructure and fixed by extracting a shared leaf module. Start with `MILESTONE_12_REPORT.md` for what was built and verified.
 
+Backend Milestone 13 — Corporate Management and Employee Training, **complete, pending user review and
+explicit approval**. Fills in the `corporate` module (an M02 placeholder already existed and was
+already wired into `app.module.ts`): Corporate workspace registration/lifecycle (mirroring Academy's own
+platform-admin lifecycle), a real department hierarchy with database-trigger-enforced cycle and
+cross-tenant-parent prevention, employee management that always reuses the single global `users`
+identity (never a duplicate account, proven directly by a dedicated test), BullMQ-backed bulk CSV
+employee import, a corporate entitlement-allocation credit pool funded by M12's own commerce fulfillment
+(not a second payment/subscription engine) with the same atomic conditional-`UPDATE...RETURNING`
+concurrency pattern M12's coupon redemption established (proven directly under a real 10-way
+concurrency race), minimal training campaigns (explicitly not a full LMS), employee training assignment
+that calls straight into M09's own `EnrollmentsService.enroll` (never a second exam engine) and a
+read-only training-progress view over that same real enrollment/attempt/result data, DB-aggregated
+corporate reporting, and an honest notification-event record (the notification framework itself remains
+an unimplemented placeholder, truthfully reflected rather than faked) — with real-PostgreSQL RLS tests
+covering a second genuinely novel visibility shape this project has built (several new tables visible to
+either the owning corporate tenant or the specific employee the row is about, and one visible only to
+its addressed recipient), real database-trigger/constraint proofs for the hierarchy and cross-reference
+guarantees, and one proactively-closed gap found and fixed along the way (`TenantGuard` checked Academy
+suspension/termination status but not Corporate's own). Start with `MILESTONE_13_REPORT.md` for what was
+built and verified.
+
 | Document | Purpose |
 |---|---|
+| [MILESTONE_13_REPORT.md](MILESTONE_13_REPORT.md) | Milestone 13 (Corporate Management and Employee Training): every design decision and deviation from the design docs (identity-never-duplicated, RBAC, schema/triggers, bulk import, entitlement-allocation concurrency, training assignment reusing M09's enrollment, the two novel RLS visibility shapes, the proactive `TenantGuard` fix), the schema/migration changes (one migration — nine new/extended tables, five trigger functions, a bounds CHECK constraint, full RLS), the full endpoint inventory, security/tenant-isolation notes, and test/build results. Read this first for the current state of the code. |
+| [MILESTONE_13_PROGRESS.md](MILESTONE_13_PROGRESS.md) | Milestone 13's task-by-task completion log, the two test-authoring bugs found and fixed during verification, the verification run's exact results, and the resume point (pending the user's explicit approval before Milestone 14). |
 | [MILESTONE_12_REPORT.md](MILESTONE_12_REPORT.md) | Milestone 12 (Commerce, Payments and Financial Management): the milestone-numbering note, every design decision and deviation from the design docs (payment-provider abstraction, fulfillment reuse of M11/M09, commission/ledger/payout design, webhook idempotency, invoice deferral, the novel multi-seller-order RLS shape), the schema/migration changes (two migrations — 15 new tables, a polymorphic buyer trigger, full RLS), the full endpoint inventory, security/tenant-isolation notes, and test/build results. Read this first for the current state of the code. |
 | [MILESTONE_12_PROGRESS.md](MILESTONE_12_PROGRESS.md) | Milestone 12's task-by-task completion log, the three real issues found and fixed during verification, the verification run's exact results, and the resume point (Milestone 13, approved and not yet started). |
 | [MILESTONE_11_REPORT.md](MILESTONE_11_REPORT.md) | Milestone 11 (Subscription and Entitlement Management): the milestone-numbering note, every design decision and deviation from the design docs, the schema/migration changes (one migration — nine new tables, a polymorphic-reference trigger, append-only grant asymmetry), the full endpoint inventory, security/tenant-isolation notes, and test/build results. Read this first for the current state of the code. |
@@ -65,7 +88,7 @@ Backend Milestone 12 — Commerce, Payments and Financial Management, **complete
 ## Relationship to the `backend/` code
 
 Starting with Milestone 02, this folder documents a real, running service: `../../backend/`. See
-`../../backend/README.md` for how to run it; see `MILESTONE_12_REPORT.md` above for what it does
+`../../backend/README.md` for how to run it; see `MILESTONE_13_REPORT.md` above for what it does
 and does not do yet.
 
 ## Relationship to existing `docs/`
