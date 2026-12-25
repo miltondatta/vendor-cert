@@ -46,6 +46,6 @@ import { ExaminationSessionsService } from './examination-sessions.service';
     ExaminationSessionsService,
     CandidateAnswersService,
   ],
-  exports: [ExaminationSessionsService],
+  exports: [ExaminationSessionsService, EnrollmentsService],
 })
 export class CandidatesModule {}

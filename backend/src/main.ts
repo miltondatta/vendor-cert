@@ -10,7 +10,12 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  // `rawBody: true` — Milestone 12 §7/§8's webhook signature verification
+  // must hash the exact bytes a payment gateway sent, not a re-serialized
+  // copy of the parsed JSON (re-serializing can reorder keys/whitespace
+  // and silently break an HMAC). Nest preserves the original buffer on
+  // `req.rawBody` only when this flag is set.
+  const app = await NestFactory.create(AppModule, { bufferLogs: true, rawBody: true });
 
   const config = app.get(ConfigService);
   const logger = app.get(Logger);

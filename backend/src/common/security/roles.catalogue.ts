@@ -251,6 +251,6 @@ export const CORPORATE_ROLES: readonly SystemRoleDefinition[] = [
 export const CANDIDATE_ROLE: SystemRoleDefinition = {
   name: 'Candidate',
   scope: RoleScope.candidate,
-  permissions: ['candidate.profile.manage', 'exam.attempt'],
-  note: 'Milestone 09 populates the permission set RBAC_DESIGN.md §1.3 reserved for "self" (previously empty — see Milestone 03\'s original note on this role). Auto-granted to every user on JIT provisioning (Milestone 03 §9) so the identity is globally unique without waiting for a purchase/entitlement event; in practice every authenticated user already holds this role, so these two permissions are declared for architectural consistency with RBAC_DESIGN.md §4 (every route states its required permission) rather than to exclude anyone today — a future milestone may revoke it from a deactivated Candidate profile.',
+  permissions: ['candidate.profile.manage', 'exam.attempt', 'candidate.purchase.manage'],
+  note: 'Milestone 09 populates the permission set RBAC_DESIGN.md §1.3 reserved for "self" (previously empty — see Milestone 03\'s original note on this role). Auto-granted to every user on JIT provisioning (Milestone 03 §9) so the identity is globally unique without waiting for a purchase/entitlement event; in practice every authenticated user already holds this role, so these permissions are declared for architectural consistency with RBAC_DESIGN.md §4 (every route states its required permission) rather than to exclude anyone today — a future milestone may revoke it from a deactivated Candidate profile. Milestone 12 adds candidate.purchase.manage (checkout, own orders/payments/invoices) — the one new permission that milestone needed.',
 };

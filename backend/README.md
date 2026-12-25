@@ -36,8 +36,17 @@ boolean/unlimited entitlements, a centralized `EntitlementsService` with overrid
 resolution and atomic, concurrency-proof quota consumption, a payment-gateway-free lifecycle state
 machine with BullMQ-backed background transitions, a public plan catalog, full Platform
 Administration CRUD, and the first real Academy *and* Corporate self-service read APIs in this
-codebase). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M12
-onward) adds, and `../docs/backend/MILESTONE_11_REPORT.md` for what the latest milestone verified and
+codebase), and Milestone 12 (Commerce, Payments and Financial Management — a unified product
+catalog, polymorphic-buyer orders/order-lines with server-authoritative pricing, a
+provider-agnostic payment-provider interface with two deliberately non-live implementations
+(`manual`/sandbox `mock` — no real gateway exists yet), signature-verified and
+unique-constraint-enforced webhook idempotency, fulfillment that calls directly into Milestone 11's
+subscription engine and Milestone 09's `Enrollment` model rather than a competing ledger, a minimal
+coupon framework, scope-prioritized commission calculation, an append-only ledger as the one
+authoritative balance source, academy payout request/approval/payment recording, a non-automatic
+refund-and-entitlement-review workflow, JSON-snapshot invoices, and role-scoped financial
+reporting). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M13
+onward) adds, and `../docs/backend/MILESTONE_12_REPORT.md` for what the latest milestone verified and
 how.
 
 ## Architecture
@@ -57,9 +66,11 @@ third of that original scope, stays deferred), `src/modules/questions/` (Milesto
 `../docs/backend/MILESTONE_08_REPORT.md` §0), `src/modules/candidates/` (Milestone 09 —
 candidate profile/enrollment/eligibility/delivery; see `../docs/backend/MILESTONE_09_REPORT.md`
 §1), `src/modules/evaluation/` (Milestone 10 — no M02 placeholder existed for this scope; see
-`../docs/backend/MILESTONE_10_REPORT.md` §0/§3), and `src/modules/subscriptions/` (Milestone 11 — an
+`../docs/backend/MILESTONE_10_REPORT.md` §0/§3), `src/modules/subscriptions/` (Milestone 11 — an
 M02 placeholder already existed and was already wired into `app.module.ts`; see
-`../docs/backend/MILESTONE_11_REPORT.md` §0/§3) are real; the other domain modules under
+`../docs/backend/MILESTONE_11_REPORT.md` §0/§3), and `src/modules/commerce/`/`src/modules/finance/`
+(Milestone 12 — both M02 placeholders, already wired into `app.module.ts`; see
+`../docs/backend/MILESTONE_12_REPORT.md` §0/§3) are real; the other domain modules under
 `src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
@@ -589,6 +600,83 @@ incorrectly revive an already-cancelled/expired subscription); and every BullMQ 
 `subscription-lifecycle-trigger.service.ts` originally used a colon separator, which BullMQ rejects
 outright (`Custom Id cannot contain :`). See `../docs/backend/MILESTONE_11_REPORT.md` §1.5/§1.6.
 
+## Commerce, Payments and Financial Management (Milestone 12)
+
+Fills in the `commerce` and `finance` modules — both M02 placeholders, already wired into
+`app.module.ts` (see `../docs/backend/MILESTONE_12_REPORT.md` §0/§3). No real payment gateway is
+configured anywhere in this project; a provider-agnostic `PaymentProvider` interface
+(`src/modules/commerce/payment-provider.interface.ts`) ships with two deliberately non-live
+implementations instead — `manual` (admin-recorded/off-platform, or free-subscription
+auto-success) and `mock` (an HMAC-signed, in-process sandbox) — never claimed as a live
+integration.
+
+- `GET /commerce/products{,/:productId}` — public catalog (authenticated, no specific permission).
+  `GET/POST /platform-admin/products{,/:productId}`, `POST .../{activate,deactivate,archive}`
+  (`financial.manage`) and the identical shape at `academies/:academyId/products`
+  (`mkt.view`/`mkt.manage`) — product administration, either seller type.
+- `POST /candidates/me/orders` (checkout), `GET /candidates/me/orders`, `GET/POST
+  /orders/:orderId{,/cancel,/pay}` (`@CandidateScope()`, `candidate.purchase.manage`); the identical
+  shape at `corporate/:corporateId/orders` (`corp.buy`/`corp.fin.view`); `GET
+  /platform-admin/orders{,/:orderId}` (`financial.view`) — `OrdersService.createOrder` resolves
+  every line's price itself (a `subscription_plan` line reads live from Milestone 11's own current
+  `SubscriptionPlanVersion`, never a client-supplied amount), computes totals server-side, and
+  atomically redeems a coupon (the same `UPDATE ... WHERE usage_count < usage_limit RETURNING`
+  pattern Milestone 11's quota consumption already proved race-proof).
+- `POST /platform-admin/payments/:id/{confirm-manual,mark-failed}` (`financial.manage`); `POST
+  /commerce/webhooks/:provider` (`@Public()` — the one unauthenticated route in this milestone,
+  trust established entirely by `WebhooksService.process` verifying the provider's signature before
+  anything else is parsed out of the payload). A verified event's insert into `webhook_events`
+  relies on a real database unique index on `(provider, provider_event_id)` as the actual idempotency
+  boundary — a duplicate delivery is caught by a `P2002` and ignored, never reprocessed;
+  `PaymentsService.confirmPayment` is independently idempotent as a second layer, so an
+  out-of-order "failed" event can never flip an already-successful payment back.
+- `OrderFulfillmentService.fulfillOrder` (run via the new `commerce` BullMQ queue, never inline in
+  the webhook/payment request itself) calls directly into Milestone 11's own
+  `SubscriptionsAdminService`/`EntitlementsService` for a `subscription_plan` line, and Milestone
+  09's `EnrollmentsService.enroll()` (extended with a new `source: 'purchase'` value) for an
+  `examination_package`/`exam_attempt_credit` line — never a duplicated lifecycle or a competing
+  entitlement ledger. A purchased enrollment still passes through the Academy's own subscription
+  quota check; a purchase grants the candidate's own access right, never a quota bypass.
+- `GET/POST /platform-admin/commission-rules` (`financial.manage`) — scope-prioritized
+  (academy > industry > global) commission rate rules; `CommissionService.calculateForLine` runs
+  once, right after a line's own fulfillment succeeds, freezing the resolved rate into a
+  `basisSnapshot` so a later policy change never retroactively alters a historical commission. A
+  `tiered` basis with no approved schema is recorded unresolved, never guessed.
+- `LedgerService` (`post`/`reverse`/`getAcademyBalance`) is the single authoritative, append-only
+  balance source — a refund posts a `commission_reversal`-type entry rather than editing the
+  original row. `GET /academies/:academyId/payouts{,/balance}`, `POST /payouts` (`fin.view`/
+  `fin.manage`); `GET/POST /platform-admin/payouts`, `POST .../{approve,reject,mark-paid,
+  mark-failed}` (`financial.view`/`financial.manage`) — `PayoutsService.getAvailableBalance`
+  subtracts every not-yet-paid payout's own requested amount from the raw ledger balance, so two
+  concurrent payout requests for the same academy can never both draw on the same funds. No real
+  money transfer is ever made — payout "payment" is an administrator's record of an already-
+  authorized, already-executed external action.
+- `GET/POST /platform-admin/refunds`, `POST .../{approve,entitlement-action}`
+  (`financial.view`/`financial.manage`) — `RefundsService.request` validates against the original
+  `PaymentTransaction`'s real refundable balance before creating a row; `.complete()` posts the
+  ledger reversal and recomputes the parent order's financial status. What (if anything) happens to
+  a related subscription/enrollment on refund is **never automatic** — always a separate, explicit,
+  authorized `recordEntitlementAction` call.
+- `GET /candidates/me/invoices{,/:invoiceId}`, the identical shape at `corporate/:corporateId/invoices`
+  (`corp.fin.view`) and `platform-admin/invoices` (`financial.view`) — `InvoicesService` produces an
+  immutable JSON-snapshot record (no PDF generation library exists in this codebase yet, so none was
+  added — a documented, conditional-per-brief deferral, not an oversight).
+- `GET /platform-admin/financial-reports/*` (`financial.view`), `GET
+  /academies/:academyId/financial-reports/*` (`fin.view`), `GET
+  /corporate/:corporateId/financial-reports/*` (`corp.fin.view`) — DB-aggregated summary/history
+  reports, role-scoped the same way Milestone 10's reporting foundation already is.
+
+Almost the entire permission surface this milestone needed (`mkt.*`/`fin.*`/`financial.*`/
+`corp.fin.*`/`corp.buy`) was already seeded in Milestone 03, anticipating exactly this milestone —
+exactly one genuinely new permission was added, `candidate.purchase.manage` (`RoleScope.candidate`).
+
+One real module-import cycle was found and fixed while wiring this milestone, caught only by
+actually booting the compiled app against live infrastructure (not by `tsc`/lint/build):
+`FinanceModule`'s `RefundsService` needs `CommerceModule`'s `PaymentProviderRegistry`, while
+`CommerceModule` needs `FinanceModule`'s `CommissionService`/`InvoicesService`. Fixed by extracting
+`PaymentProviderRegistry` and both payment providers into a new, dependency-free leaf module,
+`PaymentProvidersModule`, imported by both. See `../docs/backend/MILESTONE_12_REPORT.md` §1.4/§3.
+
 ## Tenant isolation and RLS
 
 The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
@@ -635,7 +723,18 @@ the candidate's own attempt); see `../docs/backend/MILESTONE_09_REPORT.md` §1.6
 `subscriptions`/`subscriber_entitlement_overrides`/`usage_counters`/`usage_events` (Milestone 11 —
 direct `subscriber_type`/`subscriber_id` match, covering both Academy and Corporate subscriber types)
 and `subscription_history`/`subscription_periods` (Milestone 11 — joined-through-subscription
-policies; see `../docs/backend/MILESTONE_11_REPORT.md` §2). `audit_logs`,
+policies; see `../docs/backend/MILESTONE_11_REPORT.md` §2), and (Milestone 12 — see
+`../docs/backend/MILESTONE_12_REPORT.md` §1.11/§2) `products` (owner-scoped for `app_user`; the
+"browse every active product" public-catalog effect is implemented at the service layer through the
+admin/bypass connection, never through a globally-permissive RLS policy — not an RLS gap),
+`orders` (buyer-only visible), `order_lines` (visible to the buyer **or** to that one line's own
+seller academy — never the whole order to a seller who sold only one line within a multi-seller
+order, the genuinely new RLS shape this milestone introduces), and `commissions`/`ledger_entries`/
+`payouts`/`refunds`/`invoices`/`payment_transactions`/`payment_allocations` (direct
+`academy_id`/buyer match, mirroring the existing patterns). `coupons`/`commission_rules`/
+`webhook_events`/`reconciliation_records` (Milestone 12) carry **no RLS and no `app_user` grant at
+all** — admin-only, reachable only through the already permission-gated service layer, the same
+pattern `academy_applications` established in Milestone 04. `audit_logs`,
 `question_versions` and `question_reviews` additionally have no `DELETE` grant for any role,
 including `app_admin` — true database-level append-only (`question_reviews` also has no `UPDATE`
 grant). `examination_versions` has no `DELETE` grant either (append-only, matching
@@ -662,12 +761,13 @@ through `AdminPrismaService`, while the public catalog is a plain read grant for
 `QueueModule` (API process) registers the shared Redis connection and every queue: the
 demonstration queue (`demo`), Milestone 04's `bulk-user-import` queue, Milestone 07's
 `question-import` queue, Milestone 09's `examination-timeout` queue, Milestone 10's
-`examination-evaluation` queue, and Milestone 11's `subscription-lifecycle` queue.
+`examination-evaluation` queue, Milestone 11's `subscription-lifecycle` queue, and Milestone 12's
+`commerce` queue (order expiration + fulfillment jobs).
 `QueueWorkerModule` (worker process only — see `src/worker.ts`) is the one place a BullMQ `Worker`
 (job consumer) is registered for each of them — `DemoProcessor`, `BulkImportProcessor`,
-`QuestionImportProcessor`, `ExaminationTimeoutProcessor`, `EvaluationProcessor`, and
-`SubscriptionLifecycleProcessor`; the API process never also consumes jobs, so a processing spike
-can't starve request handling. `worker.ts`'s own startup log lists every queue by its own constant
+`QuestionImportProcessor`, `ExaminationTimeoutProcessor`, `EvaluationProcessor`,
+`SubscriptionLifecycleProcessor`, and `CommerceQueueProcessor`; the API process never also consumes
+jobs, so a processing spike can't starve request handling. `worker.ts`'s own startup log lists every queue by its own constant
 (fixed in Milestone 11 — it had been hardcoded and stale since Milestone 02/04). The worker imports a
 controller-free `IdentityCoreModule` (not the full `IdentityModule`, which declares HTTP controllers
 that depend on `AuthModule` — unavailable in a process with no HTTP layer) to reach
@@ -797,6 +897,26 @@ public catalog browsing by any authenticated user, Academy and Corporate self-se
 403/404 isolation cases), an entitlement override taking precedence over the plan value and reverting
 cleanly on revoke, and the concrete proof the engine is wired into a real feature — a candidate's exam
 enrollment genuinely blocked once an Academy's `exam_attempts` quota is exhausted.
+`test/integration/commerce-commission-ledger-payout.spec.ts` covers Milestone 12's commission/ledger/
+payout chain directly against the real database — a global-scope commission calculation and its
+ledger posting, idempotent re-calculation (no duplicate on a repeated call), payout
+eligibility/request/concurrent-request-rejection/approve/mark-paid with the real available-balance
+subtraction, and commission reversal on the refund path posting a negative ledger entry.
+`test/integration/commerce-webhook-idempotency.spec.ts` covers the real signature-verification/
+idempotency round trip — an invalid signature rejected and recorded unverified, a correctly signed
+webhook delivered twice marking the payment successful exactly once (via the real unique-constraint
+collision), exactly one invoice generated despite the duplicate delivery, and an out-of-order
+"failed" event unable to flip an already-successful payment back.
+`test/integration/commerce-tenant-isolation.spec.ts` covers the genuinely new multi-seller-order RLS
+shape — `products` owner-scoped (not globally browsable through RLS itself — only through the
+admin-bypass service layer), `orders` buyer-only, `order_lines` per-line seller-vs-sibling isolation
+within one shared multi-seller order, `commissions`/`ledger_entries` direct academy-id isolation, and
+`coupons`/`commission_rules` carrying no `app_user` grant at all (a permission error, not an empty
+result). `test/integration/commerce-checkout-and-fulfillment.spec.ts` covers the full
+checkout→payment(manual provider)→confirm→fulfillment chain end to end for an Academy buying a
+`subscription_plan` product — the price snapshotted from the plan's real current version, a real
+`Subscription` row created and activated via the real `SubscriptionsAdminService`, and a retried
+`fulfillOrder` call proven not to duplicate it.
 `test/integration/testcontainers-postgres.spec.ts`
 additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
 skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
@@ -880,7 +1000,20 @@ src/
                              Subscription (+Controllers) — controllers/services/DTOs.
                              An M02 placeholder existed and was already wired into
                              app.module.ts.
-    (4 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
+    commerce/                 Real (Milestone 12): Products (catalog + admin), Orders
+                             (checkout/pricing/coupons), Payments (+PaymentProvider
+                             interface/registry, manual+mock providers, their own leaf
+                             module), Webhooks (signature-verified, idempotent),
+                             Coupons, OrderExpirationTrigger/OrderFulfillment
+                             (+commerce queue processor) — controllers/services/DTOs.
+                             An M02 placeholder existed and was already wired into
+                             app.module.ts.
+    finance/                  Real (Milestone 12): CommissionRules/Commission, Ledger,
+                             Refunds, Payouts, Invoices, Reconciliation,
+                             FinancialReports — controllers/services/DTOs. An M02
+                             placeholder existed and was already wired into
+                             app.module.ts.
+    (2 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies
   integration/              Real PostgreSQL/Redis/BullMQ/Testcontainers/RLS

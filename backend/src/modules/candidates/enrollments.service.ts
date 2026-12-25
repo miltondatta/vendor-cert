@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { EnrollmentSource, Prisma } from '@prisma/client';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
 import type { PaginationQueryDto } from '../../common/pagination/pagination-query.dto';
 import { TenantContextService } from '../../prisma/tenant-context.service';
@@ -28,7 +28,16 @@ export class EnrollmentsService {
     private readonly audit: AuditService,
   ) {}
 
-  async enroll(candidateId: string, examinationId: string) {
+  /**
+   * `source` defaults to `'self'` (the ordinary candidate-initiated path);
+   * Milestone 12's commerce fulfillment passes `'purchase'` after a
+   * verified order-line payment (`OrderFulfillmentService`) — the
+   * eligibility check and duplicate-active-enrollment guard are identical
+   * either way, so a paying candidate is still subject to the Academy's
+   * own subscription-level `exam_attempts` quota (Milestone 11), never a
+   * bypass of it.
+   */
+  async enroll(candidateId: string, examinationId: string, source: EnrollmentSource = 'self') {
     await this.eligibility.assertEligible(candidateId, examinationId);
 
     try {
@@ -42,7 +51,7 @@ export class EnrollmentsService {
               examinationId,
               examinationVersionId: version.id,
               academyId: examination.academyId,
-              source: 'self',
+              source,
               status: 'active',
             },
           });
@@ -55,7 +64,7 @@ export class EnrollmentsService {
         targetType: 'enrollment',
         targetId: enrollment.id,
         academyId: enrollment.academyId,
-        metadata: { examinationId, examinationVersionId: enrollment.examinationVersionId },
+        metadata: { examinationId, examinationVersionId: enrollment.examinationVersionId, source },
       });
 
       return enrollment;

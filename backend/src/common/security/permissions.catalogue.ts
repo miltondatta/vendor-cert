@@ -60,6 +60,19 @@ import { RoleScope } from '@prisma/client';
  * action (`plan.manage`), never a tenant-scope permission, per brief §12
  * ("Academy/Corporate APIs" are explicitly view-only). See
  * MILESTONE_11_REPORT.md §1.
+ *
+ * Milestone 12: `mkt.view`/`mkt.manage` (academy), `fin.view`/`fin.manage`
+ * (academy), `financial.view`/`financial.manage` (platform),
+ * `corp.fin.view`/`corp.fin.manage` (corporate) and `corp.buy` (corporate)
+ * were ALL already seeded in Milestone 03, anticipating exactly this
+ * milestone's commerce/payment/refund/payout/commission/invoice surface —
+ * the same "already seeded, anticipating this milestone" precedent
+ * `plan.manage` set for Milestone 11. Only one permission is genuinely new:
+ * `candidate.purchase.manage` (candidate scope) — no existing candidate-
+ * scope permission covers checkout/own-order/own-invoice access, and
+ * every route in this codebase states a required permission even for
+ * "self" access (see `CANDIDATE_ROLE`'s own note). See
+ * MILESTONE_12_REPORT.md §1.
  */
 export interface PermissionDefinition {
   id: string;
@@ -324,6 +337,12 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     id: 'exam.attempt',
     category: 'Candidates',
     label: 'Enroll in, take, and submit an examination as a Candidate',
+    scope: RoleScope.candidate,
+  },
+  {
+    id: 'candidate.purchase.manage',
+    category: 'Candidates',
+    label: "Check out and view one's own orders, payments and invoices",
     scope: RoleScope.candidate,
   },
 
