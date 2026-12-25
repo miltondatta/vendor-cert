@@ -44,6 +44,22 @@ import { RoleScope } from '@prisma/client';
  * broad verb — same convention as `certification.manage`). Distinct id
  * strings from the academy `qb.*`/`question.*` family, so no scope
  * collision; see MILESTONE_07_REPORT.md §1.
+ *
+ * Milestone 11: `plan.manage` (platform scope) was already seeded in
+ * Milestone 03, anticipating exactly this milestone — it gates every
+ * platform-admin write surface this brief adds (plan/plan-version/
+ * feature-entitlement CRUD, administrative subscription lifecycle
+ * actions, entitlement-override create/revoke), the same one-broad-verb-
+ * per-domain convention `certification.manage`/`question_bank.manage`
+ * already use; no new platform-scope permission is introduced. Two new
+ * tenant-scope permissions ARE added, since no existing one covers
+ * "view my own subscription/entitlements/usage" at either tenant level:
+ * `subscription.view` (academy) and `corp.subscription.view` (corporate,
+ * keeping the established `corp.` prefix convention) — both read-only;
+ * every subscription/entitlement *write* for a tenant is a platform-admin
+ * action (`plan.manage`), never a tenant-scope permission, per brief §12
+ * ("Academy/Corporate APIs" are explicitly view-only). See
+ * MILESTONE_11_REPORT.md §1.
  */
 export interface PermissionDefinition {
   id: string;
@@ -281,6 +297,12 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     label: 'Manage academy org settings',
     scope: RoleScope.academy,
   },
+  {
+    id: 'subscription.view',
+    category: 'Subscription',
+    label: "View the academy's own subscription, entitlements and usage",
+    scope: RoleScope.academy,
+  },
 
   // Candidates (academy-assisted view)
   {
@@ -477,6 +499,12 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     id: 'corp.audit',
     category: 'Corporate',
     label: 'View corporate audit trail',
+    scope: RoleScope.corporate,
+  },
+  {
+    id: 'corp.subscription.view',
+    category: 'Corporate',
+    label: "View the corporate account's own subscription, entitlements and usage",
     scope: RoleScope.corporate,
   },
 ] as const;

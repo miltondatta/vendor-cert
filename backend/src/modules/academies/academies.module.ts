@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { IdentityModule } from '../identity/identity.module';
 import { PlatformAdministrationModule } from '../platform-administration/platform-administration.module';
+import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { AcademyAuditController } from './academy-audit.controller';
 import { AcademyAuditService } from './academy-audit.service';
 import { AcademyRolesCatalogueController } from './academy-roles-catalogue.controller';
@@ -29,7 +30,7 @@ import { WorkspaceService } from './workspace.service';
  * `@Global()` and need no explicit import here.
  */
 @Module({
-  imports: [IdentityModule, PlatformAdministrationModule],
+  imports: [IdentityModule, PlatformAdministrationModule, SubscriptionsModule],
   controllers: [
     ProfileController,
     WorkspaceController,

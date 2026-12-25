@@ -29,6 +29,7 @@ import {
 import type { CreateSessionDto } from './dto/create-session.dto';
 import type { NavigationDto } from './dto/navigation.dto';
 import { EligibilityService } from './eligibility.service';
+import { EntitlementService } from './entitlement.service';
 import {
   EXAMINATION_TIMEOUT_QUEUE,
   type ExaminationTimeoutJobData,
@@ -52,6 +53,7 @@ export class ExaminationSessionsService {
   constructor(
     private readonly tenantContext: TenantContextService,
     private readonly eligibility: EligibilityService,
+    private readonly entitlement: EntitlementService,
     private readonly audit: AuditService,
     private readonly evaluationTrigger: EvaluationTriggerService,
     @InjectQueue(EXAMINATION_TIMEOUT_QUEUE)
@@ -170,6 +172,7 @@ export class ExaminationSessionsService {
       },
     );
 
+    await this.entitlement.consumeAttempt(examinationId, attempt.id);
     await this.scheduleTimeout(attempt);
     await this.audit.record({
       actorUserId: candidateId,

@@ -6,7 +6,13 @@ import { Logger } from 'nestjs-pino';
 import configuration from './common/config/configuration';
 import { validateEnvironment } from './common/config/env.validation';
 import { LoggerModule } from './common/logger/logger.module';
+import { EXAMINATION_TIMEOUT_QUEUE } from './modules/candidates/examination-timeout.constants';
+import { EVALUATION_QUEUE } from './modules/evaluation/evaluation.constants';
+import { BULK_IMPORT_QUEUE } from './modules/platform-administration/bulk-import.constants';
+import { QUESTION_IMPORT_QUEUE } from './modules/questions/question-import.constants';
+import { SUBSCRIPTION_LIFECYCLE_QUEUE } from './modules/subscriptions/subscription-lifecycle.constants';
 import { QueueWorkerModule } from './queue/queue-worker.module';
+import { DEMO_QUEUE } from './queue/queue.constants';
 
 /**
  * Separate worker-process entrypoint (BACKEND_ARCHITECTURE.md §12): same
@@ -35,8 +41,16 @@ async function bootstrap(): Promise<void> {
 
   app.enableShutdownHooks();
 
+  const queues = [
+    DEMO_QUEUE,
+    BULK_IMPORT_QUEUE,
+    QUESTION_IMPORT_QUEUE,
+    EXAMINATION_TIMEOUT_QUEUE,
+    EVALUATION_QUEUE,
+    SUBSCRIPTION_LIFECYCLE_QUEUE,
+  ];
   logger.log(
-    'Worker process started — listening on queues: demo, bulk-user-import',
+    `Worker process started — listening on queues: ${queues.join(', ')}`,
     'WorkerBootstrap',
   );
 }

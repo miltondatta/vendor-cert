@@ -260,10 +260,16 @@ model User {
   examinationVersionsReviewed      ExaminationVersion[]              @relation("ExaminationVersionReviewer")
   examinationReviewActions         ExaminationReview[]               @relation("ExaminationReviewActor")
   examinationResults               ExaminationResult[]               @relation("ResultCandidate")
-  reEvaluationRequestsMade         ReEvaluationRequest[]              @relation("ReEvaluationRequestedBy")
-  resultReleaseActions             ResultReleaseEvent[]               @relation("ResultReleaseActor")
-  criterionMarksAwarded            CriterionMark[]                    @relation("CriterionMarkEvaluator")
-  resultQuestionsEvaluated         ResultQuestion[]                   @relation("ResultQuestionEvaluator")
+  reEvaluationRequestsMade         ReEvaluationRequest[]             @relation("ReEvaluationRequestedBy")
+  resultReleaseActions             ResultReleaseEvent[]              @relation("ResultReleaseActor")
+  criterionMarksAwarded            CriterionMark[]                   @relation("CriterionMarkEvaluator")
+  resultQuestionsEvaluated         ResultQuestion[]                  @relation("ResultQuestionEvaluator")
+  subscriptionPlansCreated         SubscriptionPlan[]                @relation("SubscriptionPlanCreatedBy")
+  subscriptionPlanVersionsCreated  SubscriptionPlanVersion[]         @relation("SubscriptionPlanVersionCreatedBy")
+  subscriptionsCreated             Subscription[]                    @relation("SubscriptionCreatedBy")
+  subscriptionHistoryActions       SubscriptionHistory[]             @relation("SubscriptionHistoryActor")
+  entitlementOverridesCreated      SubscriberEntitlementOverride[]   @relation("EntitlementOverrideCreatedBy")
+  entitlementOverridesRevoked      SubscriberEntitlementOverride[]   @relation("EntitlementOverrideRevokedBy")
 
   @@map("users")
 }
@@ -698,19 +704,19 @@ model AcademyLegacyIdentity {
 /// `MembershipService.add` revives a `removed` row instead of inserting a
 /// second one, since `@@unique([userId, academyId])` forbids that anyway.
 model AcademyMember {
-  id               String           @id @default(cuid())
-  userId           String           @map("user_id")
-  academyId        String           @map("academy_id")
+  id               String            @id @default(cuid())
+  userId           String            @map("user_id")
+  academyId        String            @map("academy_id")
   title            String?
   note             String?
-  status           MembershipStatus @default(active)
+  status           MembershipStatus  @default(active)
   memberKind       AcademyMemberKind @default(staff) @map("member_kind")
-  invitationStatus InvitationStatus @default(not_applicable) @map("invitation_status")
-  invitedByUserId  String?          @map("invited_by_user_id")
-  joinedAt         DateTime?        @map("joined_at")
-  createdAt        DateTime         @default(now()) @map("created_at")
-  updatedAt        DateTime         @updatedAt @map("updated_at")
-  deletedAt        DateTime?        @map("deleted_at")
+  invitationStatus InvitationStatus  @default(not_applicable) @map("invitation_status")
+  invitedByUserId  String?           @map("invited_by_user_id")
+  joinedAt         DateTime?         @map("joined_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  deletedAt        DateTime?         @map("deleted_at")
 
   user      User    @relation(fields: [userId], references: [id])
   academy   Academy @relation(fields: [academyId], references: [id])
@@ -1527,9 +1533,9 @@ model ExaminationSection {
   createdAt                DateTime       @default(now()) @map("created_at")
   updatedAt                DateTime       @updatedAt @map("updated_at")
 
-  version       ExaminationVersion        @relation(fields: [examinationVersionId], references: [id])
-  examQuestions ExaminationQuestion[]
-  pools         ExaminationQuestionPool[]
+  version        ExaminationVersion        @relation(fields: [examinationVersionId], references: [id])
+  examQuestions  ExaminationQuestion[]
+  pools          ExaminationQuestionPool[]
   resultSections ResultSection[]
 
   @@unique([examinationVersionId, sequence])
@@ -1829,14 +1835,14 @@ model ExaminationAttempt {
   createdAt            DateTime                 @default(now()) @map("created_at")
   updatedAt            DateTime                 @updatedAt @map("updated_at")
 
-  enrollment         Enrollment?         @relation(fields: [enrollmentId], references: [id])
-  candidate          User                @relation("CandidateAttempts", fields: [candidateId], references: [id])
-  examination        Examination         @relation(fields: [examinationId], references: [id])
-  examinationVersion ExaminationVersion  @relation(fields: [examinationVersionId], references: [id])
-  academy            Academy             @relation(fields: [academyId], references: [id])
-  responses          CandidateResponse[]
-  evaluations        Evaluation[]
-  results            ExaminationResult[]
+  enrollment           Enrollment?           @relation(fields: [enrollmentId], references: [id])
+  candidate            User                  @relation("CandidateAttempts", fields: [candidateId], references: [id])
+  examination          Examination           @relation(fields: [examinationId], references: [id])
+  examinationVersion   ExaminationVersion    @relation(fields: [examinationVersionId], references: [id])
+  academy              Academy               @relation(fields: [academyId], references: [id])
+  responses            CandidateResponse[]
+  evaluations          Evaluation[]
+  results              ExaminationResult[]
   reEvaluationRequests ReEvaluationRequest[]
 
   @@index([candidateId])
@@ -1858,14 +1864,14 @@ model ExaminationAttempt {
 /// hold re-evaluation history) — see MILESTONE_10_REPORT.md §1/§3 for the
 /// pre-existing M09 trigger gap this required fixing.
 model CandidateResponse {
-  id                String    @id @default(cuid())
-  attemptId         String    @map("attempt_id")
-  questionId        String    @map("question_id")
-  questionVersionId String    @map("question_version_id")
+  id                String   @id @default(cuid())
+  attemptId         String   @map("attempt_id")
+  questionId        String   @map("question_id")
+  questionVersionId String   @map("question_version_id")
   response          Json
-  markedScore       Decimal?  @map("marked_score") @db.Decimal(6, 2)
-  answeredAt        DateTime  @default(now()) @map("answered_at")
-  updatedAt         DateTime  @updatedAt @map("updated_at")
+  markedScore       Decimal? @map("marked_score") @db.Decimal(6, 2)
+  answeredAt        DateTime @default(now()) @map("answered_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
   attempt         ExaminationAttempt @relation(fields: [attemptId], references: [id])
   question        Question           @relation(fields: [questionId], references: [id])
@@ -2007,31 +2013,31 @@ model Evaluation {
 /// `ExaminationEvaluationRule`, which is 1:1 and mutable-in-principle until
 /// this milestone gives it a real consumer).
 model ExaminationResult {
-  id                      String                @id @default(cuid())
-  evaluationId            String                @unique @map("evaluation_id")
-  attemptId               String                @map("attempt_id")
-  candidateId             String                @map("candidate_id")
-  examinationId           String                @map("examination_id")
-  examinationVersionId    String                @map("examination_version_id")
-  academyId               String                @map("academy_id")
-  resultVersion           Int                   @map("result_version")
-  isCurrent               Boolean               @default(true) @map("is_current")
-  totalMarksAwarded       Decimal               @map("total_marks_awarded") @db.Decimal(8, 2)
-  totalMaxMarks           Decimal               @map("total_max_marks") @db.Decimal(8, 2)
-  percentage              Decimal               @db.Decimal(6, 2)
+  id                      String               @id @default(cuid())
+  evaluationId            String               @unique @map("evaluation_id")
+  attemptId               String               @map("attempt_id")
+  candidateId             String               @map("candidate_id")
+  examinationId           String               @map("examination_id")
+  examinationVersionId    String               @map("examination_version_id")
+  academyId               String               @map("academy_id")
+  resultVersion           Int                  @map("result_version")
+  isCurrent               Boolean              @default(true) @map("is_current")
+  totalMarksAwarded       Decimal              @map("total_marks_awarded") @db.Decimal(8, 2)
+  totalMaxMarks           Decimal              @map("total_max_marks") @db.Decimal(8, 2)
+  percentage              Decimal              @db.Decimal(6, 2)
   classification          ResultClassification
   grade                   String?
-  domainScores            Json?                 @map("domain_scores")
-  scoringConfigSnapshot   Json                  @map("scoring_config_snapshot")
-  evaluatorType           EvaluatorType         @default(auto) @map("evaluator_type")
-  evaluatedAt             DateTime              @map("evaluated_at")
-  releaseStatus           ResultReleaseStatus   @default(pending_review) @map("release_status")
-  releasedAt              DateTime?             @map("released_at")
-  supersededAt            DateTime?             @map("superseded_at")
-  reEvaluationReason      String?               @map("re_evaluation_reason")
-  reEvaluationRequestedBy String?               @map("re_evaluation_requested_by")
-  createdAt               DateTime              @default(now()) @map("created_at")
-  updatedAt               DateTime              @updatedAt @map("updated_at")
+  domainScores            Json?                @map("domain_scores")
+  scoringConfigSnapshot   Json                 @map("scoring_config_snapshot")
+  evaluatorType           EvaluatorType        @default(auto) @map("evaluator_type")
+  evaluatedAt             DateTime             @map("evaluated_at")
+  releaseStatus           ResultReleaseStatus  @default(pending_review) @map("release_status")
+  releasedAt              DateTime?            @map("released_at")
+  supersededAt            DateTime?            @map("superseded_at")
+  reEvaluationReason      String?              @map("re_evaluation_reason")
+  reEvaluationRequestedBy String?              @map("re_evaluation_requested_by")
+  createdAt               DateTime             @default(now()) @map("created_at")
+  updatedAt               DateTime             @updatedAt @map("updated_at")
 
   evaluation               Evaluation            @relation(fields: [evaluationId], references: [id])
   attempt                  ExaminationAttempt    @relation(fields: [attemptId], references: [id])
@@ -2066,7 +2072,7 @@ model ResultSection {
   classification ResultClassification?
   createdAt      DateTime              @default(now()) @map("created_at")
 
-  result  ExaminationResult @relation(fields: [resultId], references: [id])
+  result  ExaminationResult  @relation(fields: [resultId], references: [id])
   section ExaminationSection @relation(fields: [sectionId], references: [id])
 
   @@unique([resultId, sectionId])
@@ -2203,4 +2209,413 @@ model ResultReleaseEvent {
 
   @@index([resultId])
   @@map("result_release_events")
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 11 — Subscription and Entitlement Management.
+//
+// DATABASE_DESIGN.md §8 "Commercial Management" (Decision 4 — shared
+// subscription architecture) names four tables for this exact engine:
+// `subscription_plans`, `subscriptions`, `subscription_history`,
+// `feature_entitlements` — one `subscriber_type`/`subscriber_id`
+// polymorphic pair serving both Academy and Corporate tenants, never a
+// duplicated engine. The rest of §8 (`products`, `promotions`, `orders`,
+// `order_lines`, `payment_transactions`, `refunds`, `commission_rules`,
+// `academy_payouts`) is this brief's own explicit exclusion (§17: "Payment
+// gateways... Orders... Invoices... Commissions... Payouts") — deferred to
+// the next milestone, per `MILESTONE_11_REPORT.md` §0's renumbering note
+// (`BACKEND_MILESTONE_PLAN.md`'s own "M11 — Financial Management" bundles
+// this subscription engine together with commission/payout/payment-gateway
+// work; this brief splits the two, covering only the former).
+//
+// Beyond the design doc's bare four-table sketch, this milestone's own
+// richer requirements (§5 plan versioning, §9 usage tracking, §11
+// overrides) add: `SubscriptionPlanVersion` (the versioned-terms pattern
+// already used everywhere else in this schema — certifications,
+// questions, examinations — extended here so a plan update never silently
+// changes an existing subscriber's terms), `PlanFeatureEntitlement` (a
+// plan version's feature/limit definitions, replacing `features jsonb`
+// with real queryable rows so entitlement resolution never parses JSON at
+// request time), `SubscriptionPeriod` (append-only record of each
+// completed billing/trial period, distinct from `SubscriptionHistory`'s
+// status-transition log), `SubscriberEntitlementOverride` (temporary
+// per-subscriber grants, §11), and `UsageCounter`/`UsageEvent` (the
+// concurrency-safe quota ledger, §9).
+//
+// Polymorphic subscriber reference (`subscriber_type` + `subscriber_id`,
+// also used by `SubscriberEntitlementOverride` and `UsageCounter`):
+// Postgres has no native FK that can point at "one of two tables" — the
+// design doc states this explicitly for `subscriptions.subscriber_*`
+// (§8's own text) and `orders.buyer_*`. Enforced here the same documented
+// way: a `BEFORE INSERT OR UPDATE` trigger function
+// (`check_subscriber_reference`, see the migration) that checks the
+// referenced row actually exists in `academies` or `corporate_accounts`
+// depending on `subscriber_type` — not a formal foreign key constraint on
+// these two columns.
+//
+// Write ownership: every write to `subscriptions`/
+// `subscriber_entitlement_overrides`/`usage_counters` (plan CRUD, admin
+// subscription lifecycle actions, quota consumption, override
+// create/revoke) goes through `AdminPrismaService` — never
+// `TenantPrismaService` — for two independent reasons, not one: (1) brief
+// §12 scopes every *write* surface for these tables to platform-admin
+// permission (`plan.manage`) or the centralized, already-authorized
+// `EntitlementsService` internals, never a direct tenant-scoped CRUD
+// route; (2) quota consumption is frequently triggered from a *candidate*
+// request attempting an Academy-owned examination — the candidate has no
+// `academyId` tenant context of their own to `SET LOCAL`, so the write
+// could not go through the ordinary RLS-bound connection even if it were
+// desired. Academy/Corporate **read** access (view own subscription/
+// entitlements/usage/history) is real, RLS-enforced, tenant-scoped SELECT
+// through `TenantContextService`/`app_user` — see the migration's SELECT
+// policies on each table, keyed on `subscriber_type`/`subscriber_id`
+// matching `current_setting('app.current_academy_id'|'app.current_corporate_id')`.
+// `subscription_plans`/`subscription_plan_versions`/
+// `plan_feature_entitlements` carry no RLS at all (global reference data,
+// browsable by any authenticated user before they subscribe — the same
+// pattern already used for `CertificationAuthority`/`Industry`/
+// `Category`); only `plan.manage` gates writes, checked at the service
+// layer.
+// ---------------------------------------------------------------------------
+
+enum SubscriberType {
+  academy
+  corporate
+
+  @@map("subscriber_type")
+}
+
+/// Which subscriber kind(s) a plan is offered to. `both` lets one plan
+/// family serve either tenant kind (brief §5: "Support plans applicable
+/// to: Academy. Corporate. Both, where explicitly configured.").
+enum PlanAudience {
+  academy
+  corporate
+  both
+
+  @@map("plan_audience")
+}
+
+enum BillingInterval {
+  monthly
+  quarterly
+  annual
+  trial
+  custom
+
+  @@map("billing_interval")
+}
+
+enum PlanVersionStatus {
+  draft
+  active
+  retired
+
+  @@map("plan_version_status")
+}
+
+/// Brief §7's suggested statuses, adapted. `draft`/`pending_activation` are
+/// both pre-grant states (the brief lists them separately: a subscription
+/// can exist as an administrative record — e.g. created ahead of a
+/// Corporate's payment — before it is ever activated); every other value
+/// matches DATABASE_DESIGN.md §8 (`trialing`/`active`/`past_due`/
+/// `cancelled`/`expired`) plus `suspended`, which the design doc's own
+/// "Decision 4 — structure now, policy later" note left for this
+/// milestone to add.
+enum SubscriptionStatus {
+  draft
+  pending_activation
+  trialing
+  active
+  past_due
+  suspended
+  expired
+  cancelled
+
+  @@map("subscription_status")
+}
+
+/// `SubscriptionPeriod.outcome` — how one completed period ended. Distinct
+/// from `SubscriptionStatus` (the subscription's own current state): a
+/// period can be `renewed` while the subscription's status stays `active`
+/// throughout, for example.
+enum SubscriptionPeriodOutcome {
+  renewed
+  trial_converted
+  trial_expired
+  expired
+  cancelled
+
+  @@map("subscription_period_outcome")
+}
+
+/// Brief §6 — "1. Boolean feature entitlements. 2. Numeric quantity
+/// limits. 3. Usage-based limits." `numeric` and `usage` are modeled
+/// identically here (`limitValue`, consumed via `UsageCounter`) — the
+/// distinction the brief draws is behavioral (a numeric cap vs. a
+/// metered/resettable usage allowance), not structural; `EntitlementsService`
+/// treats both the same way (a period-scoped consumable counter), and
+/// `boolean` skips `UsageCounter` entirely (`checkFeature` only).
+enum EntitlementLimitType {
+  boolean
+  numeric
+  usage
+
+  @@map("entitlement_limit_type")
+}
+
+/// Brief §5 — "Platform-level plan catalogue" (DATABASE_DESIGN.md §8's
+/// `subscription_plans`). The stable, long-lived plan family; its
+/// commercial terms live on `SubscriptionPlanVersion` (below) so a plan
+/// update never silently changes an existing subscriber's terms (brief:
+/// "A plan update must not silently change the terms of existing
+/// subscriptions").
+model SubscriptionPlan {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  name        String
+  description String?
+  audience    PlanAudience
+  status      PlanStatus   @default(active)
+  createdById String?      @map("created_by_id")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+  archivedAt  DateTime?    @map("archived_at")
+
+  versions      SubscriptionPlanVersion[]
+  subscriptions Subscription[]
+  createdBy     User?                     @relation("SubscriptionPlanCreatedBy", fields: [createdById], references: [id])
+
+  @@map("subscription_plans")
+}
+
+enum PlanStatus {
+  active
+  inactive
+
+  @@map("plan_status")
+}
+
+/// Brief §5 "Plan Versioning". `isCurrent` marks the one version new
+/// subscriptions resolve to (enforced by a partial unique index — see the
+/// migration, the same `WHERE is_current = true` pattern
+/// `ExaminationVersion`'s own publish-chain uses elsewhere in this
+/// schema); an existing `Subscription` keeps pointing at whichever version
+/// it was created/upgraded against, never silently following `isCurrent`
+/// forward.
+model SubscriptionPlanVersion {
+  id                String            @id @default(cuid())
+  planId            String            @map("plan_id")
+  versionNumber     Int               @map("version_number")
+  billingInterval   BillingInterval   @map("billing_interval")
+  trialDurationDays Int?              @map("trial_duration_days")
+  priceAmount       Decimal?          @map("price_amount") @db.Decimal(10, 2)
+  priceCurrency     String?           @default("USD") @map("price_currency")
+  status            PlanVersionStatus @default(draft)
+  isCurrent         Boolean           @default(true) @map("is_current")
+  effectiveFrom     DateTime          @default(now()) @map("effective_from")
+  effectiveTo       DateTime?         @map("effective_to")
+  createdById       String?           @map("created_by_id")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  plan          SubscriptionPlan         @relation(fields: [planId], references: [id])
+  createdBy     User?                    @relation("SubscriptionPlanVersionCreatedBy", fields: [createdById], references: [id])
+  entitlements  PlanFeatureEntitlement[]
+  subscriptions Subscription[]
+
+  @@unique([planId, versionNumber])
+  @@index([planId])
+  @@map("subscription_plan_versions")
+}
+
+/// Brief §6 — one plan version's feature/limit definitions. Replaces
+/// DATABASE_DESIGN.md §8's sketch-level `features jsonb` column with real
+/// rows: `EntitlementsService` resolution never parses JSON at request
+/// time, and each feature is independently queryable/auditable.
+model PlanFeatureEntitlement {
+  id            String               @id @default(cuid())
+  planVersionId String               @map("plan_version_id")
+  featureKey    String               @map("feature_key")
+  featureName   String               @map("feature_name")
+  description   String?
+  category      String?
+  limitType     EntitlementLimitType @map("limit_type")
+  limitValue    Int?                 @map("limit_value")
+  unlimited     Boolean              @default(false)
+  enabled       Boolean              @default(true)
+  createdAt     DateTime             @default(now()) @map("created_at")
+  updatedAt     DateTime             @updatedAt @map("updated_at")
+
+  planVersion SubscriptionPlanVersion @relation(fields: [planVersionId], references: [id])
+
+  @@unique([planVersionId, featureKey])
+  @@map("plan_feature_entitlements")
+}
+
+/// Brief §4/§7/DATABASE_DESIGN.md §8 — one subscriber's subscription.
+/// Mutable (the design doc's own words: "`subscriptions` itself is
+/// mutable — it has an in-progress 'current state'"); every status
+/// transition is logged to `SubscriptionHistory` below, and every
+/// completed billing/trial period is additionally preserved in
+/// `SubscriptionPeriod`, so "mutable current state" never means "history
+/// is lost." `subscriberType`/`subscriberId` are the polymorphic pair —
+/// see the file-header note on how referential integrity is enforced
+/// without a formal FK.
+model Subscription {
+  id                 String             @id @default(cuid())
+  subscriberType     SubscriberType     @map("subscriber_type")
+  subscriberId       String             @map("subscriber_id")
+  planId             String             @map("plan_id")
+  planVersionId      String             @map("plan_version_id")
+  status             SubscriptionStatus @default(draft)
+  trialEndsAt        DateTime?          @map("trial_ends_at")
+  currentPeriodStart DateTime           @default(now()) @map("current_period_start")
+  currentPeriodEnd   DateTime?          @map("current_period_end")
+  nextRenewalAt      DateTime?          @map("next_renewal_at")
+  gracePeriodEndsAt  DateTime?          @map("grace_period_ends_at")
+  cancelledAt        DateTime?          @map("cancelled_at")
+  cancelReason       String?            @map("cancel_reason")
+  createdById        String?            @map("created_by_id")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  plan        SubscriptionPlan        @relation(fields: [planId], references: [id])
+  planVersion SubscriptionPlanVersion @relation(fields: [planVersionId], references: [id])
+  createdBy   User?                   @relation("SubscriptionCreatedBy", fields: [createdById], references: [id])
+  history     SubscriptionHistory[]
+  periods     SubscriptionPeriod[]
+
+  @@index([subscriberType, subscriberId])
+  @@map("subscriptions")
+}
+
+/// DATABASE_DESIGN.md §8 `subscription_history` — append-only, since
+/// `subscriptions` itself is mutable. `actorId` is nullable: a scheduled
+/// lifecycle job (trial expiry, renewal, grace-period expiry) transitions
+/// a subscription with no human actor.
+model SubscriptionHistory {
+  id             String   @id @default(cuid())
+  subscriptionId String   @map("subscription_id")
+  fromStatus     String?  @map("from_status")
+  toStatus       String   @map("to_status")
+  reason         String?
+  actorId        String?  @map("actor_id")
+  metadata       Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id])
+  actor        User?        @relation("SubscriptionHistoryActor", fields: [actorId], references: [id])
+
+  @@index([subscriptionId])
+  @@map("subscription_history")
+}
+
+/// Brief §7 "Preserve previous subscription periods" — distinct from
+/// `SubscriptionHistory` (a status-transition log): one row per completed
+/// billing/trial cycle, appended when a period ends (renewed/expired/
+/// cancelled/trial converted or expired), recording exactly which plan
+/// version was in force during that period — so "what did this subscriber
+/// actually have access to in March" is answerable without reconstructing
+/// it from status-transition timestamps.
+model SubscriptionPeriod {
+  id             String                    @id @default(cuid())
+  subscriptionId String                    @map("subscription_id")
+  planVersionId  String                    @map("plan_version_id")
+  periodStart    DateTime                  @map("period_start")
+  periodEnd      DateTime                  @map("period_end")
+  outcome        SubscriptionPeriodOutcome
+  createdAt      DateTime                  @default(now()) @map("created_at")
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id])
+
+  @@index([subscriptionId])
+  @@map("subscription_periods")
+}
+
+/// Brief §11 — a controlled, temporary per-subscriber grant that takes
+/// precedence over the subscriber's plan entitlement (resolution order:
+/// override → plan entitlement → platform default/denial, brief's own
+/// recommended precedence). `revokedAt` set (by an admin action or the
+/// expiration job) is what makes an override stop applying — the partial
+/// unique index (see the migration) allows only one *active*
+/// (`revokedAt IS NULL`) override per `(subscriberType, subscriberId,
+/// featureKey)` at a time, so a new override always explicitly supersedes
+/// (revokes) rather than silently stacking with an old one.
+model SubscriberEntitlementOverride {
+  id             String               @id @default(cuid())
+  subscriberType SubscriberType       @map("subscriber_type")
+  subscriberId   String               @map("subscriber_id")
+  featureKey     String               @map("feature_key")
+  limitType      EntitlementLimitType @map("limit_type")
+  limitValue     Int?                 @map("limit_value")
+  unlimited      Boolean              @default(false)
+  enabled        Boolean              @default(true)
+  reason         String
+  createdById    String               @map("created_by_id")
+  startsAt       DateTime?            @map("starts_at")
+  endsAt         DateTime?            @map("ends_at")
+  revokedAt      DateTime?            @map("revoked_at")
+  revokedById    String?              @map("revoked_by_id")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  createdBy User  @relation("EntitlementOverrideCreatedBy", fields: [createdById], references: [id])
+  revokedBy User? @relation("EntitlementOverrideRevokedBy", fields: [revokedById], references: [id])
+
+  @@index([subscriberType, subscriberId])
+  @@map("subscriber_entitlement_overrides")
+}
+
+/// Brief §9 — the concurrency-safe quota ledger. One row per subscriber
+/// per feature per billing/usage period: a period rollover creates a
+/// *new* row (never zeroes an old one in place), which is simultaneously
+/// how "reset rules based on the configured billing or subscription
+/// period" (brief §9.8) and "usage history and auditability" (§9.7) are
+/// both satisfied without a separate reset job ever touching historical
+/// data. `consumed` is only ever changed by `EntitlementsService`'s atomic
+/// conditional `UPDATE ... WHERE consumed + :delta <= :limit` (or its
+/// `INSERT ... ON CONFLICT` upsert equivalent for a period's first
+/// consumption) — see the service for why this, not read-then-write, is
+/// what actually makes "two simultaneous requests must not both consume
+/// the final available quota unit" (brief's explicit concurrency
+/// requirement) hold under real concurrent load.
+model UsageCounter {
+  id             String         @id @default(cuid())
+  subscriberType SubscriberType @map("subscriber_type")
+  subscriberId   String         @map("subscriber_id")
+  featureKey     String         @map("feature_key")
+  periodStart    DateTime       @map("period_start")
+  periodEnd      DateTime       @map("period_end")
+  consumed       Int            @default(0)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  events UsageEvent[]
+
+  @@unique([subscriberType, subscriberId, featureKey, periodStart])
+  @@map("usage_counters")
+}
+
+/// Brief §9 — one row per consumption/release attempt against a counter,
+/// giving an auditable event trail distinct from the counter's own
+/// running total. `idempotencyKey`, when the caller supplies one, makes a
+/// retried request a safe no-op (brief §9.6 "Idempotency for repeated
+/// operations") rather than double-consuming — enforced by the unique
+/// index, not just an application-level check.
+model UsageEvent {
+  id             String         @id @default(cuid())
+  counterId      String         @map("counter_id")
+  subscriberType SubscriberType @map("subscriber_type")
+  subscriberId   String         @map("subscriber_id")
+  featureKey     String         @map("feature_key")
+  delta          Int
+  idempotencyKey String?        @unique @map("idempotency_key")
+  reason         String?
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  counter UsageCounter @relation(fields: [counterId], references: [id])
+
+  @@index([counterId])
+  @@map("usage_events")
 }

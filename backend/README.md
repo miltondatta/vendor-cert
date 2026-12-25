@@ -29,9 +29,16 @@ Evaluation, Scoring and Results — asynchronous BullMQ-backed auto-evaluation o
 attempts, objective auto-scoring for all six objective question types, a non-AI subjective-evaluation
 rubric/manual-marking foundation, a centralized pure scoring engine, versioned/immutable
 database-trigger-enforced result snapshots, a pending_review/approved/released/withheld release
-workflow, candidate- and Academy-facing result APIs, and a DB-aggregated reporting foundation). See
-`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M11 onward) adds, and
-`../docs/backend/MILESTONE_10_REPORT.md` for what the latest milestone verified and how.
+workflow, candidate- and Academy-facing result APIs, and a DB-aggregated reporting foundation), and
+Milestone 11 (Subscription and Entitlement Management — a polymorphic subscription/plan/entitlement
+engine serving both Academy and Corporate tenants, versioned plan terms with per-feature numeric/
+boolean/unlimited entitlements, a centralized `EntitlementsService` with override→plan→default-denial
+resolution and atomic, concurrency-proof quota consumption, a payment-gateway-free lifecycle state
+machine with BullMQ-backed background transitions, a public plan catalog, full Platform
+Administration CRUD, and the first real Academy *and* Corporate self-service read APIs in this
+codebase). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M12
+onward) adds, and `../docs/backend/MILESTONE_11_REPORT.md` for what the latest milestone verified and
+how.
 
 ## Architecture
 
@@ -49,8 +56,10 @@ third of that original scope, stays deferred), `src/modules/questions/` (Milesto
 *original* plan's M07 scope, renumbered the same way again; see
 `../docs/backend/MILESTONE_08_REPORT.md` §0), `src/modules/candidates/` (Milestone 09 —
 candidate profile/enrollment/eligibility/delivery; see `../docs/backend/MILESTONE_09_REPORT.md`
-§1), and `src/modules/evaluation/` (Milestone 10 — no M02 placeholder existed for this scope; see
-`../docs/backend/MILESTONE_10_REPORT.md` §0/§3) are real; the other domain modules under
+§1), `src/modules/evaluation/` (Milestone 10 — no M02 placeholder existed for this scope; see
+`../docs/backend/MILESTONE_10_REPORT.md` §0/§3), and `src/modules/subscriptions/` (Milestone 11 — an
+M02 placeholder already existed and was already wired into `app.module.ts`; see
+`../docs/backend/MILESTONE_11_REPORT.md` §0/§3) are real; the other domain modules under
 `src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
@@ -520,6 +529,66 @@ reserved for this milestone; and this milestone's own second migration granted `
 caught by this milestone's own integration test suite before anything else depended on it, fixed by
 a third migration. See `../docs/backend/MILESTONE_10_REPORT.md` §1.8/§2.
 
+## Subscription and Entitlement Management (Milestone 11)
+
+Fills in the `subscriptions` module — an M02 placeholder already existed for this scope and was
+already wired into `app.module.ts` (see `../docs/backend/MILESTONE_11_REPORT.md` §0/§3). A
+polymorphic (`subscriberType`/`subscriberId`) engine serving both Academy and Corporate tenants,
+richer than `DATABASE_DESIGN.md` §8's own four-table sketch (nine tables, see the report §1.2),
+centered on one service every feature/quota check goes through:
+
+- `EntitlementsService` (`src/modules/subscriptions/entitlements.service.ts`) — resolution
+  precedence is active subscriber-specific override → the active subscription's plan entitlement
+  (`trialing`/`active`/`past_due` all still grant access — `past_due` is the grace period) → default
+  denial. `consumeQuota` is a single atomic `INSERT ... ON CONFLICT ... DO UPDATE ... WHERE ...
+  RETURNING` statement — proven genuinely race-proof against 10 simultaneous callers racing for one
+  remaining unit (exactly one succeeds), not merely "looks safe." An optional `idempotencyKey` makes
+  a retried call a safe no-op instead of double-consuming. A denial throws
+  `EntitlementDeniedException` with a structured body (`featureKey`/`reason`/`limit`/`usage`/
+  `upgradeOrAdminActionRequired`), never a bare message.
+- `GET /subscription-plans{,/:planId}` — public (authenticated, no specific permission — the same
+  catalog-browse convention `certifications.controller.ts`/`taxonomy.controller.ts` already use),
+  active plans only.
+- `GET/POST /platform-admin/subscription-plans{,/:planId,/:planId/activate,/:planId/deactivate,
+  /:planId/versions}`, `PATCH .../versions/:versionId/retire` (`plan.manage`) — full plan/version
+  administration, including draft/retired versions never shown on the public catalog.
+- `GET/POST /platform-admin/subscriptions{,/:subscriptionId,/:subscriptionId/entitlements}`,
+  `POST .../{activate,convert-trial,renew,extend,change-plan,suspend,resume,cancel}` (`plan.manage`)
+  — the full lifecycle state machine (`SubscriptionsAdminService`), administrative/payment-gateway-
+  free by design (brief §17: no payment integration exists yet, so `renew()`/trial-conversion are
+  always an explicit admin action, never an automatic effect of reaching a due date).
+- `GET/POST /platform-admin/entitlement-overrides{,/:overrideId/revoke}` (`plan.manage`) — per-
+  subscriber temporary grants, taking precedence over the plan's own entitlement while active.
+- `GET /academies/:academyId/subscription{,/entitlements,/history,/periods}` (`subscription.view`)
+  and `GET /corporate/:corporateId/subscription{,/entitlements,/history,/periods}`
+  (`corp.subscription.view`) — read-only Academy/Corporate self-service, through real RLS
+  (`TenantContextService`), not application-layer filtering; the Corporate surface is the first real
+  corporate-facing API in this codebase. Both permissions are new (`RoleScope.academy`/
+  `RoleScope.corporate`, Owner/Administrator-only) — a deliberate, documented deviation from
+  `API_SPECIFICATION.md` §17's own older, not-actually-implementable sketch (a platform-scope
+  permission that no academy-scope role could ever hold); see the report §1.7.
+
+A new `subscription-lifecycle` BullMQ queue drives three idempotent background transitions (trial
+expiry, renewal-due→past_due, grace-period-end→suspended) — API-process/worker-process split exactly
+like every prior background job in this codebase: `SubscriptionLifecycleTriggerService` (API process)
+schedules; `SubscriptionLifecycleProcessor` (worker process only) applies the transition, re-checking
+current state first so a late or duplicate job is always a safe no-op.
+
+Two concrete feature keys have a real second application-code caller wired in this milestone:
+`exam_attempts` (`src/modules/candidates/entitlement.service.ts` → `ExaminationSessionsService`,
+proven end to end — a candidate's exam enrollment is genuinely refused once an Academy's quota is
+exhausted) and `academy_staff_accounts` (`src/modules/academies/membership.service.ts`'s
+`add`/`invite`/`remove`). Both deliberately **fail open** for a subscriber with no subscription
+record at all — there is still no self-service checkout (deferred to the user's own future
+"Milestone 12"), so an unprovisioned Academy is treated as `unrestricted_dev_access`, never denied,
+until it actually has a subscription row.
+
+Two real bugs were found and fixed while building this milestone's own test suites, before the final
+verification run: `SubscriptionsAdminService.suspend()` had no terminal-state guard (it could
+incorrectly revive an already-cancelled/expired subscription); and every BullMQ `jobId` in
+`subscription-lifecycle-trigger.service.ts` originally used a colon separator, which BullMQ rejects
+outright (`Custom Id cannot contain :`). See `../docs/backend/MILESTONE_11_REPORT.md` §1.5/§1.6.
+
 ## Tenant isolation and RLS
 
 The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
@@ -562,7 +631,11 @@ six *additive* candidate-visibility `SELECT` policies stacked on top of the Mile
 staff policies for `examinations`/`examination_versions`/`examination_sections`/
 `examination_questions`/`questions`/`question_versions`/`question_options` — a catalogue tier
 (any active/published exam's own metadata) and a content tier (visible only once reachable from
-the candidate's own attempt); see `../docs/backend/MILESTONE_09_REPORT.md` §1.6/§2). `audit_logs`,
+the candidate's own attempt); see `../docs/backend/MILESTONE_09_REPORT.md` §1.6/§2), and
+`subscriptions`/`subscriber_entitlement_overrides`/`usage_counters`/`usage_events` (Milestone 11 —
+direct `subscriber_type`/`subscriber_id` match, covering both Academy and Corporate subscriber types)
+and `subscription_history`/`subscription_periods` (Milestone 11 — joined-through-subscription
+policies; see `../docs/backend/MILESTONE_11_REPORT.md` §2). `audit_logs`,
 `question_versions` and `question_reviews` additionally have no `DELETE` grant for any role,
 including `app_admin` — true database-level append-only (`question_reviews` also has no `UPDATE`
 grant). `examination_versions` has no `DELETE` grant either (append-only, matching
@@ -570,25 +643,36 @@ grant). `examination_versions` has no `DELETE` grant either (append-only, matchi
 `UPDATE` nor `DELETE` (matching `question_reviews` exactly); `enrollments`/`examination_attempts`
 have no `DELETE` grant either (status-flip, append-only style), and `candidate_profiles` has no
 `DELETE` grant for `app_user` (deactivation is a status flip, never a row delete).
+`subscription_history`/`subscription_periods`/`usage_events` (Milestone 11) give `app_admin`
+**INSERT-only** grants — genuinely append-only at the database-role level, not just by convention;
+any fixture cleanup against these tables must use the schema-owning superuser connection, never
+`AdminPrismaService`, exactly like Milestone 10's own append-only tables already require.
 `academy_applications`
 (Milestone 04) has **no** RLS and **no** `app_user` grant at all — it is reachable only through the
 already permission-gated `AdminPrismaService`, which explicitly filters by the request's own
 `academyId` itself instead. `certification_authorities`, `industries`, `categories` and
 `certification_levels` (Milestone 06) are global reference data with no tenant-scoping column at
 all, the same shape as `academies` itself — no RLS, a plain read grant for `app_user`.
+`subscription_plans`/`subscription_plan_versions`/`plan_feature_entitlements` (Milestone 11) are
+likewise global reference data with no RLS at all — a subscriber's own entitlement resolution reads
+through `AdminPrismaService`, while the public catalog is a plain read grant for `app_user`.
 
 ## Redis / BullMQ
 
-`QueueModule` (API process) registers the shared Redis connection, the demonstration queue
-(`demo`), Milestone 04's `bulk-user-import` queue, and Milestone 07's `question-import` queue.
+`QueueModule` (API process) registers the shared Redis connection and every queue: the
+demonstration queue (`demo`), Milestone 04's `bulk-user-import` queue, Milestone 07's
+`question-import` queue, Milestone 09's `examination-timeout` queue, Milestone 10's
+`examination-evaluation` queue, and Milestone 11's `subscription-lifecycle` queue.
 `QueueWorkerModule` (worker process only — see `src/worker.ts`) is the one place a BullMQ `Worker`
-(job consumer) is registered — now `DemoProcessor`, `BulkImportProcessor` and
-`QuestionImportProcessor`; the API process never also consumes jobs, so a processing spike can't
-starve request handling. The worker imports a controller-free `IdentityCoreModule` (not the full
-`IdentityModule`, which declares HTTP controllers that depend on `AuthModule` — unavailable in a
-process with no HTTP layer) to reach `UsersService`/`RoleAssignmentService` for bulk-import
-processing, plus `QuestionsService`/`QuestionBanksService`/`DuplicateDetectionService` for
-question-import processing.
+(job consumer) is registered for each of them — `DemoProcessor`, `BulkImportProcessor`,
+`QuestionImportProcessor`, `ExaminationTimeoutProcessor`, `EvaluationProcessor`, and
+`SubscriptionLifecycleProcessor`; the API process never also consumes jobs, so a processing spike
+can't starve request handling. `worker.ts`'s own startup log lists every queue by its own constant
+(fixed in Milestone 11 — it had been hardcoded and stale since Milestone 02/04). The worker imports a
+controller-free `IdentityCoreModule` (not the full `IdentityModule`, which declares HTTP controllers
+that depend on `AuthModule` — unavailable in a process with no HTTP layer) to reach
+`UsersService`/`RoleAssignmentService` for bulk-import processing, plus
+`QuestionsService`/`QuestionBanksService`/`DuplicateDetectionService` for question-import processing.
 
 Diagnostics-only routes (not a business API — see `src/queue/queue.controller.ts`):
 
@@ -696,6 +780,23 @@ against the live worker, documented in `../docs/backend/MILESTONE_10_REPORT.md` 
 pre-release, rubric authoring, RBAC-denied manual-eval/release, marks submission finalizing the
 result, approve→release, candidate seeing the full result with no answer-key/rubric leak, Academy
 list/filter/detail, and a full re-evaluation producing a new, traceable result version.
+`test/integration/entitlements-engine.spec.ts` covers Milestone 11's core engine directly against the
+real database — boolean/numeric/unlimited resolution, override-over-plan precedence, quota
+consumption to its limit then a structured denial, idempotency-key-safe retries, `releaseQuota`
+flooring at zero, and the required concurrency proof (10 simultaneous callers racing for 1 remaining
+unit — exactly 1 succeeds). `test/integration/subscription-lifecycle.spec.ts` covers every admin
+action and background-job transition in `SubscriptionsAdminService` — including the self-caught
+`suspend()` terminal-state gap (see "Subscription and Entitlement Management" above), the
+one-live-subscription-per-subscriber partial unique index, `extend`, and `changePlan`.
+`test/integration/subscription-tenant-isolation.spec.ts` covers the real-RLS side for both Academy
+and Corporate subscriber types across all new subscriber-scoped tables, plus the no-context/no-
+visibility case and the global catalog's lack of RLS. `test/e2e/subscription-management.e2e-spec.ts`
+covers Milestone 11's HTTP surface the same way — a non-admin blocked from plan management, a Super
+Admin creating and publishing a plan then provisioning and activating an administrative subscription,
+public catalog browsing by any authenticated user, Academy and Corporate self-service views (plus the
+403/404 isolation cases), an entitlement override taking precedence over the plan value and reverting
+cleanly on revoke, and the concrete proof the engine is wired into a real feature — a candidate's exam
+enrollment genuinely blocked once an Academy's `exam_attempts` quota is exhausted.
 `test/integration/testcontainers-postgres.spec.ts`
 additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
 skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
@@ -759,8 +860,9 @@ src/
                              (self-join/leave + staff roster), Eligibility,
                              Enrollments, ExaminationSessions (= ExaminationAttempt
                              delivery/resume/submit), CandidateAnswers,
-                             ExaminationTimeout (processor), Entitlement (interface
-                             placeholder), ExaminationDelivery (pure redaction) —
+                             ExaminationTimeout (processor), Entitlement (now a real
+                             EntitlementsService-backed check/consume, Milestone 11),
+                             ExaminationDelivery (pure redaction) —
                              controllers/services/DTOs.
     evaluation/               Real (Milestone 10): EvaluationEngine (+Processor,
                              +TriggerService, worker-process only), objective-scoring/
@@ -769,7 +871,16 @@ src/
                              (+Controller, rubric/marks), Reporting (+Controller) —
                              controllers/services/DTOs. No M02 placeholder existed for
                              this scope.
-    (5 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
+    subscriptions/           Real (Milestone 11): EntitlementsService (resolution +
+                             atomic quota consumption), PlansAdmin/PlansCatalog
+                             (+Controllers), SubscriptionsAdmin (+Controller, lifecycle
+                             state machine), OverridesAdmin (+Controller),
+                             SubscriptionLifecycle (Trigger+Processor, worker-process
+                             only), SubscriptionSelfService, Academy/Corporate
+                             Subscription (+Controllers) — controllers/services/DTOs.
+                             An M02 placeholder existed and was already wired into
+                             app.module.ts.
+    (4 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies
   integration/              Real PostgreSQL/Redis/BullMQ/Testcontainers/RLS
