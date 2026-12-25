@@ -22,7 +22,11 @@ export class AdminPrismaService extends PrismaClient implements OnModuleInit, On
         'APP_ADMIN_DATABASE_URL is not set. Run `npm run db:bootstrap-roles -- --write-env` after applying the identity/RBAC migration.',
       );
     }
-    super({ datasources: { db: { url } } });
+    super({
+      datasources: { db: { url } },
+      // Same reasoning as TenantPrismaService — see its own comment.
+      transactionOptions: { timeout: 10000, maxWait: 5000 },
+    });
   }
 
   async onModuleInit(): Promise<void> {

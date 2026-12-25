@@ -605,4 +605,44 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     label: 'View AI usage, job and cost records across the platform',
     scope: RoleScope.platform,
   },
+
+  // Milestone 15 Part A — Notifications. `an.view`/`corp.analytics`
+  // (Analytics section above) were already seeded in Milestone 03,
+  // anticipating this milestone's Academy/Corporate analytics exactly —
+  // confirmed unused by any controller before this milestone; no new
+  // academy/corporate-scope permission was needed for Part B. Candidate
+  // analytics is self-service, gated by authentication alone (mirrors
+  // `GET /me/notifications`), needing no permission at all.
+  {
+    id: 'notification.template.manage',
+    category: 'Notifications',
+    label: 'Manage centralized notification templates',
+    scope: RoleScope.platform,
+  },
+  {
+    id: 'analytics.view',
+    category: 'Analytics',
+    label: 'View platform-wide analytics',
+    scope: RoleScope.platform,
+  },
+
+  // Milestone 15 Part C — External Integrations.
+  {
+    id: 'webhook.manage',
+    category: 'Integrations',
+    label: 'Manage academy outbound webhook subscriptions',
+    scope: RoleScope.academy,
+  },
+  {
+    id: 'corp.webhook.manage',
+    category: 'Integrations',
+    label: 'Manage corporate outbound webhook subscriptions',
+    scope: RoleScope.corporate,
+  },
+  {
+    id: 'integration.manage',
+    category: 'Integrations',
+    label: 'Manage platform-wide external integrations and outbound webhooks',
+    scope: RoleScope.platform,
+  },
 ] as const;

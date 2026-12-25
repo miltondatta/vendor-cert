@@ -16,7 +16,8 @@ import { FEATURE_KEYS } from '../subscriptions/feature-keys.catalogue';
 import type { AddEmployeeDto } from './dto/add-employee.dto';
 import type { InviteEmployeeDto } from './dto/invite-employee.dto';
 import type { TransferDepartmentDto, UpdateEmployeeDto } from './dto/update-employee.dto';
-import { NotificationEventsService } from './notification-events.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { WebhooksDispatchService } from '../integrations/webhooks-dispatch.service';
 import { UsersService } from '../identity/users.service';
 
 export interface ListEmployeesQuery extends PaginationQueryDto {
@@ -39,7 +40,8 @@ export class CorporateEmployeesService {
     private readonly roleAssignment: RoleAssignmentService,
     private readonly audit: AuditService,
     private readonly entitlements: EntitlementsService,
-    private readonly notifications: NotificationEventsService,
+    private readonly notifications: NotificationsService,
+    private readonly webhooks: WebhooksDispatchService,
   ) {}
 
   async list(actorUserId: string, corporateId: string, query: ListEmployeesQuery) {
@@ -172,13 +174,18 @@ export class CorporateEmployeesService {
       metadata: { email: dto.email, roleId: dto.roleId },
     });
 
-    await this.notifications.record({
+    await this.notifications.send({
       recipientUserId: user.id,
       corporateId,
       eventType: 'corporate.employee.invited',
       payload: { email: dto.email },
       referenceType: 'corporate_employee',
       referenceId: employee.id,
+    });
+    await this.webhooks.dispatch({
+      corporateId,
+      eventType: 'corporate.employee.invited',
+      payload: { employeeId: employee.id, email: dto.email },
     });
 
     return employee;

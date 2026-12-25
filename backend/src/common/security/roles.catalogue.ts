@@ -39,6 +39,7 @@ const ACADEMY_ALL = [
   'candidate.manage',
   'ai.use',
   'ai.review',
+  'webhook.manage',
 ];
 
 const CORPORATE_ALL = [
@@ -57,6 +58,7 @@ const CORPORATE_ALL = [
   'corp.fin.manage',
   'corp.audit',
   'corp.subscription.view',
+  'corp.webhook.manage',
 ];
 
 /**
@@ -104,6 +106,9 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
       'moderation.manage',
       'ai.prompt_template.manage',
       'ai.usage.view',
+      'notification.template.manage',
+      'analytics.view',
+      'integration.manage',
     ],
     note: 'The ceiling role — every platform permission. The only role that may assign/revoke another platform role (enforced in RolesService, not by a distinct permission string).',
   },
@@ -138,8 +143,11 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
       'moderation.manage',
       'ai.prompt_template.manage',
       'ai.usage.view',
+      'notification.template.manage',
+      'analytics.view',
+      'integration.manage',
     ],
-    note: 'Excludes certification.template.verify/.publish (Template Reviewer) and financial.manage/plan.manage (Finance Administrator). Holds role.manage but RolesService rejects it assigning/reassigning Super Admin. Holds the full Milestone 04 Platform Administration toolset (academy lifecycle, bulk import, audit query) — nothing in that brief excludes Platform Admin from it. Milestone 13 adds the identical corporate.* set, mirroring academy.* exactly (the first platform-scope Corporate workspace-governance permissions — no such permission existed before this milestone). Milestone 14 adds ai.prompt_template.manage/ai.usage.view — the same full-toolset rationale.',
+    note: 'Excludes certification.template.verify/.publish (Template Reviewer) and financial.manage/plan.manage (Finance Administrator). Holds role.manage but RolesService rejects it assigning/reassigning Super Admin. Holds the full Milestone 04 Platform Administration toolset (academy lifecycle, bulk import, audit query) — nothing in that brief excludes Platform Admin from it. Milestone 13 adds the identical corporate.* set, mirroring academy.* exactly (the first platform-scope Corporate workspace-governance permissions — no such permission existed before this milestone). Milestone 14 adds ai.prompt_template.manage/ai.usage.view — the same full-toolset rationale. Milestone 15 adds notification.template.manage/analytics.view/integration.manage — the same full-toolset rationale.',
   },
   {
     name: 'Template Reviewer',
@@ -150,8 +158,15 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
   {
     name: 'Platform Support',
     scope: RoleScope.platform,
-    permissions: ['user.view', 'academy.view', 'corporate.view', 'audit.view', 'ai.usage.view'],
-    note: "Read-only. The catalogue has no read-only moderation-queue permission yet (only the write moderation.manage) — deferred to whichever milestone implements the moderation queue. audit.view added in Milestone 04 as a natural extension of this role's read-only administrative-support purpose — no activate/terminate/bulk_import (those are write/creation actions outside its remit). corporate.view added in Milestone 13, mirroring academy.view. ai.usage.view added in Milestone 14 — read-only AI job/usage visibility fits this role's existing administrative-support remit exactly; it does not hold ai.prompt_template.manage (a write permission).",
+    permissions: [
+      'user.view',
+      'academy.view',
+      'corporate.view',
+      'audit.view',
+      'ai.usage.view',
+      'analytics.view',
+    ],
+    note: "Read-only. The catalogue has no read-only moderation-queue permission yet (only the write moderation.manage) — deferred to whichever milestone implements the moderation queue. audit.view added in Milestone 04 as a natural extension of this role's read-only administrative-support purpose — no activate/terminate/bulk_import (those are write/creation actions outside its remit). corporate.view added in Milestone 13, mirroring academy.view. ai.usage.view added in Milestone 14 — read-only AI job/usage visibility fits this role's existing administrative-support remit exactly; it does not hold ai.prompt_template.manage (a write permission). Milestone 15 adds analytics.view — the same read-only administrative-support remit; it does not hold notification.template.manage/integration.manage (write permissions).",
   },
   {
     name: 'Finance Administrator',

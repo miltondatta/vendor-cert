@@ -12,6 +12,11 @@ import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-tim
 import { COMMERCE_QUEUE } from '../modules/commerce/commerce-queue.constants';
 import { EVALUATION_QUEUE } from '../modules/evaluation/evaluation.constants';
 import { EMPLOYEE_IMPORT_QUEUE } from '../modules/corporate/employee-import.constants';
+import {
+  MAX_NOTIFICATION_ATTEMPTS,
+  NOTIFICATIONS_QUEUE,
+} from '../modules/notifications/notifications.constants';
+import { MAX_WEBHOOK_ATTEMPTS, WEBHOOKS_QUEUE } from '../modules/integrations/webhooks.constants';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
 import { QUESTION_IMPORT_QUEUE } from '../modules/questions/question-import.constants';
 import { SUBSCRIPTION_LIFECYCLE_QUEUE } from '../modules/subscriptions/subscription-lifecycle.constants';
@@ -113,6 +118,24 @@ import { DEMO_QUEUE } from './queue.constants';
         name: AI_EVALUATION_SUGGESTION_QUEUE,
         defaultJobOptions: {
           attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: NOTIFICATIONS_QUEUE,
+        defaultJobOptions: {
+          attempts: MAX_NOTIFICATION_ATTEMPTS,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: WEBHOOKS_QUEUE,
+        defaultJobOptions: {
+          attempts: MAX_WEBHOOK_ATTEMPTS,
           backoff: { type: 'exponential', delay: 5000 },
           removeOnComplete: 100,
           removeOnFail: 500,

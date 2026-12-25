@@ -60,9 +60,19 @@ directly into Milestone 07's own `QuestionsService.create`, never a parallel sch
 Quality Review, findings only; AI-Assisted Subjective Evaluation whose only write path is Milestone
 10's own, unmodified `ManualEvaluationService.submitMarks`; the first real `ObjectStorageService`
 against S3 configuration that had sat unused since Milestone 02; and AI usage/cost governance
-integrated with Milestone 11's entitlement engine). See
-`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M15) adds, and
-`../docs/backend/MILESTONE_14_REPORT.md` for what the latest milestone verified and how.
+integrated with Milestone 11's entitlement engine), and Milestone 15 (Notifications, Analytics,
+External Integrations and Final System Hardening — a centralized `NotificationsModule` every other
+module now routes through instead of its own ad-hoc notification code, a new `AnalyticsModule`
+(platform/academy/corporate/candidate overview endpoints, which found and fixed a real RLS gap in
+corporate visibility into its own employees' exam/enrollment data), a new `IntegrationsModule` for
+outbound, HMAC-signed, SSRF-hardened webhook delivery wired into the same real business events
+Notifications uses — no new external provider invented — and a hardening pass that fixed a real
+production `dist/` build-path bug and the worker-boot DI gap it exposed, added a real Prometheus
+`/metrics` endpoint, root-caused and fixed a genuine test-suite reliability issue, and produced the
+six `FINAL_*` capstone documents). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for the
+original plan this project has since gone well past, and `../docs/backend/MILESTONE_15_REPORT.md`
+(or `../docs/backend/FINAL_BACKEND_COMPLETION_REPORT.md` for the whole project) for what the
+latest milestone verified and how.
 
 ## Architecture
 
@@ -87,9 +97,13 @@ M02 placeholder already existed and was already wired into `app.module.ts`; see
 (Milestone 12 — both M02 placeholders, already wired into `app.module.ts`; see
 `../docs/backend/MILESTONE_12_REPORT.md` §0/§3), `src/modules/corporate/` (Milestone 13 — an M02
 placeholder already existed and was already wired into `app.module.ts`; see
-`../docs/backend/MILESTONE_13_REPORT.md` §0/§3), and `src/modules/ai/` (Milestone 14 — a brand-new
-module with no M02 placeholder of any kind; see `../docs/backend/MILESTONE_14_REPORT.md` §0) are
-real; the other domain modules under `src/modules/*` remain structural placeholders.
+`../docs/backend/MILESTONE_13_REPORT.md` §0/§3), `src/modules/ai/` (Milestone 14 — a brand-new
+module with no M02 placeholder of any kind; see `../docs/backend/MILESTONE_14_REPORT.md` §0),
+`src/modules/notifications/` (Milestone 15 Part A — the real notification framework, replacing
+Milestone 13's honest placeholder), `src/modules/analytics/` (Milestone 15 Part B — a brand-new
+module), and `src/modules/integrations/` (Milestone 15 Part C — a brand-new module; see
+`../docs/backend/MILESTONE_15_REPORT.md` §§1–3) are real; the other domain modules under
+`src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
 (`src/auth/auth.module.ts`), not per-controller: **AuthGuard** (verifies the Keycloak-issued JWT) →
@@ -957,6 +971,9 @@ Diagnostics-only routes (not a business API — see `src/queue/queue.controller.
 - `GET /api/v1/health` — liveness only (process is up; never checks dependencies, so a dependency
   outage doesn't make an orchestrator kill a healthy process)
 - `GET /api/v1/ready` — readiness (verifies PostgreSQL and Redis connectivity via `@nestjs/terminus`)
+- `GET /api/v1/metrics` — Milestone 15: Prometheus exposition-format process/event-loop metrics
+  (`prom-client` default metrics only). Bypasses the global response envelope (`@Res()`
+  non-passthrough) since a scraper expects raw text, not JSON.
 
 ## API documentation
 

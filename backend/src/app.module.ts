@@ -8,6 +8,8 @@ import { LoggerModule } from './common/logger/logger.module';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { AcademiesModule } from './modules/academies/academies.module';
 import { AiModule } from './modules/ai/ai.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { IntegrationsModule } from './modules/integrations/integrations.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { CandidatesModule } from './modules/candidates/candidates.module';
 import { CommerceModule } from './modules/commerce/commerce.module';
@@ -76,6 +78,8 @@ import { QueueModule } from './queue/queue.module';
     CorporateModule,
     NotificationsModule,
     AiModule,
+    AnalyticsModule,
+    IntegrationsModule,
   ],
 })
 export class AppModule {}

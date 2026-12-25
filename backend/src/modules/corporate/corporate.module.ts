@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { QueueModule } from '../../queue/queue.module';
 import { CandidatesModule } from '../candidates/candidates.module';
 import { IdentityModule } from '../identity/identity.module';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { IntegrationsModule } from '../integrations/integrations.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { CorporateAdminController } from './corporate-admin.controller';
 import { CorporateCampaignsController } from './corporate-campaigns.controller';
@@ -21,8 +23,6 @@ import { EmployeeImportController } from './employee-import.controller';
 import { EmployeeImportService } from './employee-import.service';
 import { EmployeeAssignmentsController } from './employee-assignments.controller';
 import { EmployeeAssignmentsService } from './employee-assignments.service';
-import { NotificationEventsController } from './notification-events.controller';
-import { NotificationEventsService } from './notification-events.service';
 
 /**
  * Milestone 13 — Corporate Management and Employee Training. Replaces
@@ -38,9 +38,25 @@ import { NotificationEventsService } from './notification-events.service';
  * `QueueWorkerModule`, same split every other queue in this codebase
  * uses). `PrismaModule`/`AuthModule`/`AuditModule` are all `@Global()`
  * and need no explicit import here.
+ *
+ * Milestone 15 Part A: this module's own `NotificationEventsController`/
+ * `NotificationEventsService` (the honest placeholder Milestone 13 built,
+ * since no notification framework existed yet) are retired in favor of
+ * the new central `NotificationsModule`/`NotificationsService` — imported
+ * here so `CorporateEmployeesService`/`EmployeeAssignmentsService` can
+ * call it directly, the same "one notification service for every module"
+ * requirement the brief states explicitly. The `/me/notifications` route
+ * itself now lives in `NotificationsModule`, not here.
  */
 @Module({
-  imports: [IdentityModule, SubscriptionsModule, CandidatesModule, QueueModule],
+  imports: [
+    IdentityModule,
+    SubscriptionsModule,
+    CandidatesModule,
+    QueueModule,
+    NotificationsModule,
+    IntegrationsModule,
+  ],
   controllers: [
     CorporateAdminController,
     CorporateWorkspaceController,
@@ -51,7 +67,6 @@ import { NotificationEventsService } from './notification-events.service';
     CorporateCampaignsController,
     EmployeeAssignmentsController,
     CorporateReportsController,
-    NotificationEventsController,
   ],
   providers: [
     CorporateWorkspaceService,
@@ -63,7 +78,6 @@ import { NotificationEventsService } from './notification-events.service';
     EmployeeAssignmentsService,
     CorporateTrainingProgressService,
     CorporateReportsService,
-    NotificationEventsService,
   ],
   exports: [CorporateEntitlementAllocationService],
 })

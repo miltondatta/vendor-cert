@@ -231,72 +231,75 @@ model User {
   updatedAt       DateTime   @updatedAt @map("updated_at")
   deletedAt       DateTime?  @map("deleted_at")
 
-  userRoles                        UserRole[]
-  academyMembers                   AcademyMember[]
-  corporateEmployees               CorporateEmployee[]
-  managedDepartments               CorporateDepartment[]             @relation("DepartmentManager")
-  sessions                         UserSession[]
-  auditLogsAsActor                 AuditLog[]                        @relation("AuditActor")
-  academyApplicationsSubmitted     AcademyApplication[]              @relation("ApplicationApplicant")
-  academyApplicationsReviewed      AcademyApplication[]              @relation("ApplicationReviewer")
-  academyApplicationEvents         AcademyApplicationEvent[]
-  bulkImportJobs                   BulkImportJob[]
-  academyMembershipsInvited        AcademyMember[]                   @relation("MembershipInviter")
-  candidateProfile                 CandidateProfile?
-  enrollments                      Enrollment[]                      @relation("CandidateEnrollments")
-  examinationAttempts              ExaminationAttempt[]              @relation("CandidateAttempts")
-  certificationsCreated            Certification[]                   @relation("CertificationCreatedBy")
-  certificationAssociationsCreated AcademyCertificationAssociation[] @relation("AssociationCreatedBy")
-  questionBanksCreated             QuestionBank[]                    @relation("QuestionBankCreatedBy")
-  questionsAuthored                Question[]                        @relation("QuestionAuthor")
-  questionsReviewing               Question[]                        @relation("QuestionReviewer")
-  questionVersionsAuthored         QuestionVersion[]                 @relation("QuestionVersionAuthor")
-  questionVersionsReviewed         QuestionVersion[]                 @relation("QuestionVersionReviewer")
-  questionReviewActions            QuestionReview[]                  @relation("QuestionReviewActor")
-  questionImportJobsCreated        QuestionImportJob[]               @relation("QuestionImportCreatedBy")
-  examinationsAuthored             Examination[]                     @relation("ExaminationAuthor")
-  examinationsReviewing            Examination[]                     @relation("ExaminationReviewer")
-  examinationVersionsAuthored      ExaminationVersion[]              @relation("ExaminationVersionAuthor")
-  examinationVersionsReviewed      ExaminationVersion[]              @relation("ExaminationVersionReviewer")
-  examinationReviewActions         ExaminationReview[]               @relation("ExaminationReviewActor")
-  examinationResults               ExaminationResult[]               @relation("ResultCandidate")
-  reEvaluationRequestsMade         ReEvaluationRequest[]             @relation("ReEvaluationRequestedBy")
-  resultReleaseActions             ResultReleaseEvent[]              @relation("ResultReleaseActor")
-  criterionMarksAwarded            CriterionMark[]                   @relation("CriterionMarkEvaluator")
-  resultQuestionsEvaluated         ResultQuestion[]                  @relation("ResultQuestionEvaluator")
-  subscriptionPlansCreated         SubscriptionPlan[]                @relation("SubscriptionPlanCreatedBy")
-  subscriptionPlanVersionsCreated  SubscriptionPlanVersion[]         @relation("SubscriptionPlanVersionCreatedBy")
-  subscriptionsCreated             Subscription[]                    @relation("SubscriptionCreatedBy")
-  subscriptionHistoryActions       SubscriptionHistory[]             @relation("SubscriptionHistoryActor")
-  entitlementOverridesCreated      SubscriberEntitlementOverride[]   @relation("EntitlementOverrideCreatedBy")
-  entitlementOverridesRevoked      SubscriberEntitlementOverride[]   @relation("EntitlementOverrideRevokedBy")
-  productsCreated                  Product[]                         @relation("ProductCreatedBy")
-  ordersPlaced                     Order[]                           @relation("OrderPlacedBy")
-  couponsCreated                   Coupon[]                          @relation("CouponCreatedBy")
-  commissionRulesCreated           CommissionRule[]                  @relation("CommissionRuleCreatedBy")
-  refundsRequested                 Refund[]                          @relation("RefundRequestedBy")
-  refundsApproved                  Refund[]                          @relation("RefundApprovedBy")
-  payoutsRequested                 Payout[]                          @relation("PayoutRequestedBy")
-  payoutsApproved                  Payout[]                          @relation("PayoutApprovedBy")
-  reconciliationRecordsResolved    ReconciliationRecord[]            @relation("ReconciliationRecordResolvedBy")
-  corporateAccountsAdministered    CorporateAccount[]                @relation("CorporatePrimaryAdmin")
-  corporateMembershipsInvited      CorporateEmployee[]               @relation("CorporateMembershipInviter")
-  corporateCampaignsOwned          CorporateCampaign[]               @relation("CorporateCampaignOwner")
-  trainingAssignmentsCreated       EmployeeTrainingAssignment[]      @relation("TrainingAssignmentAssignedBy")
-  employeeImportJobsCreated        EmployeeImportJob[]               @relation("EmployeeImportCreatedBy")
-  entitlementConsumptionActions    CorporateEntitlementConsumption[] @relation("EntitlementConsumptionActor")
-  notificationEventsReceived       NotificationEvent[]               @relation("NotificationRecipient")
-  aiPromptTemplateVersionsAuthored AiPromptTemplateVersion[]         @relation("AiPromptTemplateAuthor")
-  aiGenerationJobsRequested        AiGenerationJob[]                 @relation("AiGenerationJobRequester")
-  aiUsageRecordsRequested          AiUsageRecord[]                   @relation("AiUsageRequester")
-  blueprintDiscoveryRequestsMade   BlueprintDiscoveryRequest[]       @relation("BlueprintDiscoveryRequester")
-  blueprintSourcesUploaded         BlueprintSourceDocument[]         @relation("BlueprintSourceUploader")
-  blueprintVersionsReviewed        BlueprintDraftVersion[]           @relation("BlueprintVersionReviewer")
-  blueprintAnalysisRunsRequested   BlueprintAnalysisRun[]            @relation("BlueprintAnalysisRequester")
-  questionGenerationRequestsMade   QuestionGenerationRequest[]       @relation("QuestionGenRequester")
-  aiQualityReviewsRequested        AiQualityReview[]                 @relation("AiQualityReviewRequester")
-  aiEvalSuggestionsRequested       AiEvaluationSuggestion[]          @relation("AiEvalSuggestionRequester")
-  aiEvalSuggestionsReviewed        AiEvaluationSuggestion[]          @relation("AiEvalSuggestionReviewer")
+  userRoles                            UserRole[]
+  academyMembers                       AcademyMember[]
+  corporateEmployees                   CorporateEmployee[]
+  managedDepartments                   CorporateDepartment[]             @relation("DepartmentManager")
+  sessions                             UserSession[]
+  auditLogsAsActor                     AuditLog[]                        @relation("AuditActor")
+  academyApplicationsSubmitted         AcademyApplication[]              @relation("ApplicationApplicant")
+  academyApplicationsReviewed          AcademyApplication[]              @relation("ApplicationReviewer")
+  academyApplicationEvents             AcademyApplicationEvent[]
+  bulkImportJobs                       BulkImportJob[]
+  academyMembershipsInvited            AcademyMember[]                   @relation("MembershipInviter")
+  candidateProfile                     CandidateProfile?
+  enrollments                          Enrollment[]                      @relation("CandidateEnrollments")
+  examinationAttempts                  ExaminationAttempt[]              @relation("CandidateAttempts")
+  certificationsCreated                Certification[]                   @relation("CertificationCreatedBy")
+  certificationAssociationsCreated     AcademyCertificationAssociation[] @relation("AssociationCreatedBy")
+  questionBanksCreated                 QuestionBank[]                    @relation("QuestionBankCreatedBy")
+  questionsAuthored                    Question[]                        @relation("QuestionAuthor")
+  questionsReviewing                   Question[]                        @relation("QuestionReviewer")
+  questionVersionsAuthored             QuestionVersion[]                 @relation("QuestionVersionAuthor")
+  questionVersionsReviewed             QuestionVersion[]                 @relation("QuestionVersionReviewer")
+  questionReviewActions                QuestionReview[]                  @relation("QuestionReviewActor")
+  questionImportJobsCreated            QuestionImportJob[]               @relation("QuestionImportCreatedBy")
+  examinationsAuthored                 Examination[]                     @relation("ExaminationAuthor")
+  examinationsReviewing                Examination[]                     @relation("ExaminationReviewer")
+  examinationVersionsAuthored          ExaminationVersion[]              @relation("ExaminationVersionAuthor")
+  examinationVersionsReviewed          ExaminationVersion[]              @relation("ExaminationVersionReviewer")
+  examinationReviewActions             ExaminationReview[]               @relation("ExaminationReviewActor")
+  examinationResults                   ExaminationResult[]               @relation("ResultCandidate")
+  reEvaluationRequestsMade             ReEvaluationRequest[]             @relation("ReEvaluationRequestedBy")
+  resultReleaseActions                 ResultReleaseEvent[]              @relation("ResultReleaseActor")
+  criterionMarksAwarded                CriterionMark[]                   @relation("CriterionMarkEvaluator")
+  resultQuestionsEvaluated             ResultQuestion[]                  @relation("ResultQuestionEvaluator")
+  subscriptionPlansCreated             SubscriptionPlan[]                @relation("SubscriptionPlanCreatedBy")
+  subscriptionPlanVersionsCreated      SubscriptionPlanVersion[]         @relation("SubscriptionPlanVersionCreatedBy")
+  subscriptionsCreated                 Subscription[]                    @relation("SubscriptionCreatedBy")
+  subscriptionHistoryActions           SubscriptionHistory[]             @relation("SubscriptionHistoryActor")
+  entitlementOverridesCreated          SubscriberEntitlementOverride[]   @relation("EntitlementOverrideCreatedBy")
+  entitlementOverridesRevoked          SubscriberEntitlementOverride[]   @relation("EntitlementOverrideRevokedBy")
+  productsCreated                      Product[]                         @relation("ProductCreatedBy")
+  ordersPlaced                         Order[]                           @relation("OrderPlacedBy")
+  couponsCreated                       Coupon[]                          @relation("CouponCreatedBy")
+  commissionRulesCreated               CommissionRule[]                  @relation("CommissionRuleCreatedBy")
+  refundsRequested                     Refund[]                          @relation("RefundRequestedBy")
+  refundsApproved                      Refund[]                          @relation("RefundApprovedBy")
+  payoutsRequested                     Payout[]                          @relation("PayoutRequestedBy")
+  payoutsApproved                      Payout[]                          @relation("PayoutApprovedBy")
+  reconciliationRecordsResolved        ReconciliationRecord[]            @relation("ReconciliationRecordResolvedBy")
+  corporateAccountsAdministered        CorporateAccount[]                @relation("CorporatePrimaryAdmin")
+  corporateMembershipsInvited          CorporateEmployee[]               @relation("CorporateMembershipInviter")
+  corporateCampaignsOwned              CorporateCampaign[]               @relation("CorporateCampaignOwner")
+  trainingAssignmentsCreated           EmployeeTrainingAssignment[]      @relation("TrainingAssignmentAssignedBy")
+  employeeImportJobsCreated            EmployeeImportJob[]               @relation("EmployeeImportCreatedBy")
+  entitlementConsumptionActions        CorporateEntitlementConsumption[] @relation("EntitlementConsumptionActor")
+  notificationEventsReceived           NotificationEvent[]               @relation("NotificationRecipient")
+  aiPromptTemplateVersionsAuthored     AiPromptTemplateVersion[]         @relation("AiPromptTemplateAuthor")
+  aiGenerationJobsRequested            AiGenerationJob[]                 @relation("AiGenerationJobRequester")
+  aiUsageRecordsRequested              AiUsageRecord[]                   @relation("AiUsageRequester")
+  blueprintDiscoveryRequestsMade       BlueprintDiscoveryRequest[]       @relation("BlueprintDiscoveryRequester")
+  blueprintSourcesUploaded             BlueprintSourceDocument[]         @relation("BlueprintSourceUploader")
+  blueprintVersionsReviewed            BlueprintDraftVersion[]           @relation("BlueprintVersionReviewer")
+  blueprintAnalysisRunsRequested       BlueprintAnalysisRun[]            @relation("BlueprintAnalysisRequester")
+  questionGenerationRequestsMade       QuestionGenerationRequest[]       @relation("QuestionGenRequester")
+  aiQualityReviewsRequested            AiQualityReview[]                 @relation("AiQualityReviewRequester")
+  aiEvalSuggestionsRequested           AiEvaluationSuggestion[]          @relation("AiEvalSuggestionRequester")
+  aiEvalSuggestionsReviewed            AiEvaluationSuggestion[]          @relation("AiEvalSuggestionReviewer")
+  notificationTemplateVersionsAuthored NotificationTemplateVersion[]     @relation("NotificationTemplateAuthor")
+  notificationPreferences              NotificationPreference[]          @relation("NotificationPreferenceOwner")
+  webhookSubscriptionsCreated          WebhookSubscription[]             @relation("WebhookSubscriptionCreatedBy")
 
   @@map("users")
 }
@@ -3571,13 +3574,42 @@ enum CorporateEntitlementAction {
   @@map("corporate_entitlement_action")
 }
 
+/// Milestone 15 Part A adds `processing`/`delivered`/`cancelled` (additive —
+/// an existing `ALTER TYPE ... ADD VALUE` migration, the same pattern
+/// Milestone 12's `enrollment_source` extension used) now that a real
+/// `NotificationsService`/provider pipeline exists. `unavailable` is kept,
+/// not retired: it remains the honest terminal status for a channel with
+/// no configured provider (e.g. SMS, never configured anywhere in this
+/// deployment) — never a fabricated `sent`.
 enum NotificationEventStatus {
   pending
+  processing
   sent
+  delivered
   failed
+  cancelled
   unavailable
 
   @@map("notification_event_status")
+}
+
+/// Milestone 15 Part A.
+enum NotificationChannel {
+  email
+  in_app
+  sms
+
+  @@map("notification_channel")
+}
+
+/// Milestone 15 Part A — mirrors `AiPromptTemplateStatus`'s own
+/// draft/active/archived shape exactly.
+enum NotificationTemplateStatus {
+  draft
+  active
+  archived
+
+  @@map("notification_template_status")
 }
 
 /// Brief §7. Reuses `BulkImportJobStatus`/`BulkImportRowStatus`
@@ -3806,32 +3838,116 @@ model CorporateEntitlementConsumption {
   @@map("corporate_entitlement_consumptions")
 }
 
-/// Brief §15. The minimal real piece behind "integrate with the existing
-/// notification framework" — there is no pre-existing notification
-/// framework in this codebase (`NotificationsModule` was an unimplemented
-/// Milestone 02 placeholder; confirmed by inspection before writing this
-/// model) — so this milestone builds the smallest real one: a persisted
-/// event record, never a second ad hoc mechanism per feature. No actual
-/// email/SMS provider is configured in `.env`, so `status` resolves to
-/// `unavailable` rather than silently claiming `sent` — the same honesty
-/// standard Milestone 12 applied to its own non-live payment providers.
+/// Milestone 13 built this as the minimal honest piece behind "integrate
+/// with the existing notification framework" (no framework existed yet).
+/// Milestone 15 Part A makes it the one central delivery-record table every
+/// module's notification goes through — extended additively, never
+/// replaced: `channel`/`academyId`/`templateId`/`provider`/`attempts`/
+/// `lastError`/`correlationId`/`deliveredAt` are new, `academyId` a plain
+/// column with no Prisma relation (mirrors `AuditLog.academyId` exactly —
+/// RLS, not `include`, is its purpose), sibling to the existing
+/// `corporateId`. `status` only ever becomes `delivered` once a real
+/// provider confirms it (the in-app channel's own "delivery" is simply the
+/// row being queryable, so it resolves immediately); a channel with no
+/// configured provider (SMS — none configured anywhere in this deployment)
+/// resolves to `unavailable`, never a fabricated `sent`/`delivered`.
 model NotificationEvent {
   id              String                  @id @default(cuid())
   recipientUserId String                  @map("recipient_user_id")
   corporateId     String?                 @map("corporate_id")
+  academyId       String?                 @map("academy_id")
   eventType       String                  @map("event_type")
+  channel         NotificationChannel     @default(in_app)
   payload         Json?
   status          NotificationEventStatus @default(pending)
   referenceType   String?                 @map("reference_type")
   referenceId     String?                 @map("reference_id")
+  templateId      String?                 @map("template_id")
+  provider        String?
+  attempts        Int                     @default(0)
+  lastError       String?                 @map("last_error")
+  correlationId   String?                 @map("correlation_id")
   createdAt       DateTime                @default(now()) @map("created_at")
   sentAt          DateTime?               @map("sent_at")
+  deliveredAt     DateTime?               @map("delivered_at")
 
-  recipient User @relation("NotificationRecipient", fields: [recipientUserId], references: [id])
+  recipient User                  @relation("NotificationRecipient", fields: [recipientUserId], references: [id])
+  template  NotificationTemplate? @relation(fields: [templateId], references: [id])
 
   @@index([recipientUserId])
   @@index([corporateId])
+  @@index([academyId])
+  @@index([status])
   @@map("notification_events")
+}
+
+/// Milestone 15 Part A — centralized, versioned notification content,
+/// mirroring `AiPromptTemplate`'s own template/version split exactly. One
+/// row per (eventType, channel, language); mutation is platform-admin-only
+/// (`notification.template.manage`), no tenant RLS (matches
+/// `AiPromptTemplate`'s own no-RLS, permission-gated design) since a
+/// template is platform-wide content, never a tenant's own data.
+model NotificationTemplate {
+  id        String              @id @default(cuid())
+  eventType String              @map("event_type")
+  channel   NotificationChannel
+  language  String              @default("en")
+  isActive  Boolean             @default(true) @map("is_active")
+  createdAt DateTime            @default(now()) @map("created_at")
+  updatedAt DateTime            @updatedAt @map("updated_at")
+
+  versions NotificationTemplateVersion[]
+  events   NotificationEvent[]
+
+  @@unique([eventType, channel, language])
+  @@map("notification_templates")
+}
+
+/// `isCurrent` mirrors `AiPromptTemplateVersion`'s own "exactly one current
+/// version" pattern — a partial unique index (hand-added in the migration)
+/// enforces at most one `isCurrent = true` row per template.
+model NotificationTemplateVersion {
+  id              String                     @id @default(cuid())
+  templateId      String                     @map("template_id")
+  versionNumber   Int                        @map("version_number")
+  status          NotificationTemplateStatus @default(draft)
+  isCurrent       Boolean                    @default(false) @map("is_current")
+  subjectTemplate String?                    @map("subject_template")
+  bodyTemplate    String                     @map("body_template")
+  variables       Json?
+  changeSummary   String?                    @map("change_summary")
+  createdByUserId String                     @map("created_by_user_id")
+  createdAt       DateTime                   @default(now()) @map("created_at")
+
+  template  NotificationTemplate @relation(fields: [templateId], references: [id])
+  createdBy User                 @relation("NotificationTemplateAuthor", fields: [createdByUserId], references: [id])
+
+  @@unique([templateId, versionNumber])
+  @@index([templateId])
+  @@map("notification_template_versions")
+}
+
+/// Milestone 15 Part A — self-owned, self-editable (`candidate_profiles`'s
+/// own self-row RLS/grant shape exactly). `eventCategory` is a coarse
+/// grouping (e.g. `examination`, `financial`, `ai`, `corporate`), not one
+/// row per individual `eventType` — matching the brief's own "event
+/// category preferences" wording. A missing row for a given
+/// (eventCategory, channel) means "use the default" (enabled), resolved in
+/// `NotificationsService`, never defaulted to disabled by a missing-row
+/// bug.
+model NotificationPreference {
+  id            String              @id @default(cuid())
+  userId        String              @map("user_id")
+  eventCategory String              @map("event_category")
+  channel       NotificationChannel
+  enabled       Boolean             @default(true)
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  user User @relation("NotificationPreferenceOwner", fields: [userId], references: [id])
+
+  @@unique([userId, eventCategory, channel])
+  @@map("notification_preferences")
 }
 
 // ---------------------------------------------------------------------------
@@ -4344,4 +4460,89 @@ model AiEvaluationSuggestion {
   @@index([resultQuestionId])
   @@index([questionVersionId])
   @@map("ai_evaluation_suggestions")
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 15 Part C — Controlled External Integration Framework (outbound
+// webhooks). A subscription belongs to exactly one of platform/academy/
+// corporate (`ownerType` plus the matching nullable id, mirroring
+// `NotificationEvent`'s own academyId/corporateId pair); it is never
+// editable to change ownership. `secret` is generated server-side and
+// returned in full only on creation (`WebhookSubscriptionsService.create`) —
+// every subsequent read redacts it to a last-4-chars preview, the same
+// "shown once" convention real webhook providers (Stripe, GitHub) use,
+// because the raw value must stay available server-side to HMAC-sign each
+// delivery (a hash alone cannot do that, unlike a login credential).
+enum WebhookOwnerType {
+  platform
+  academy
+  corporate
+
+  @@map("webhook_owner_type")
+}
+
+enum WebhookSubscriptionStatus {
+  active
+  disabled
+
+  @@map("webhook_subscription_status")
+}
+
+/// Brief §16/§17 — "HMAC-signed," "SSRF prevention," "retried," "delivery-
+/// tracked." `status`/`attempts`/`lastError`/`responseStatus` on
+/// `WebhookDelivery` are the tracking; the signing/SSRF-guard logic itself
+/// lives in `src/common/security/ssrf-guard.ts` and
+/// `src/modules/integrations/webhook-http-client.ts`, not here.
+model WebhookSubscription {
+  id              String                    @id @default(cuid())
+  ownerType       WebhookOwnerType          @map("owner_type")
+  academyId       String?                   @map("academy_id")
+  corporateId     String?                   @map("corporate_id")
+  url             String
+  secret          String
+  eventTypes      String[]                  @map("event_types")
+  status          WebhookSubscriptionStatus @default(active)
+  createdByUserId String                    @map("created_by_user_id")
+  createdAt       DateTime                  @default(now()) @map("created_at")
+  updatedAt       DateTime                  @updatedAt @map("updated_at")
+
+  createdBy  User              @relation("WebhookSubscriptionCreatedBy", fields: [createdByUserId], references: [id])
+  deliveries WebhookDelivery[]
+
+  @@index([academyId])
+  @@index([corporateId])
+  @@map("webhook_subscriptions")
+}
+
+enum WebhookDeliveryStatus {
+  pending
+  delivered
+  failed
+  abandoned
+
+  @@map("webhook_delivery_status")
+}
+
+/// `eventId` is the value signed alongside the timestamp (brief §17
+/// "replay-protected") — the receiver can reject a request whose
+/// (eventId, timestamp) pair it has already seen, or whose timestamp is too
+/// old, without needing any server-side replay cache of our own (the
+/// delivery row itself, with its unique id, already *is* that record).
+model WebhookDelivery {
+  id             String                @id @default(cuid())
+  subscriptionId String                @map("subscription_id")
+  eventType      String                @map("event_type")
+  payload        Json
+  status         WebhookDeliveryStatus @default(pending)
+  attempts       Int                   @default(0)
+  lastError      String?               @map("last_error")
+  responseStatus Int?                  @map("response_status")
+  deliveredAt    DateTime?             @map("delivered_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+
+  subscription WebhookSubscription @relation(fields: [subscriptionId], references: [id])
+
+  @@index([subscriptionId])
+  @@map("webhook_deliveries")
 }

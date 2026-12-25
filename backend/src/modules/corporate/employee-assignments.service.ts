@@ -16,7 +16,8 @@ import { AuditService } from '../audit/audit.service';
 import { EnrollmentsService } from '../candidates/enrollments.service';
 import { CorporateEntitlementAllocationService } from './corporate-entitlement-allocation.service';
 import type { AssignTrainingDto } from './dto/assign-training.dto';
-import { NotificationEventsService } from './notification-events.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { WebhooksDispatchService } from '../integrations/webhooks-dispatch.service';
 
 /**
  * Brief §12. The real integration point into the existing exam engine —
@@ -38,7 +39,8 @@ export class EmployeeAssignmentsService {
     private readonly enrollments: EnrollmentsService,
     private readonly allocations: CorporateEntitlementAllocationService,
     private readonly audit: AuditService,
-    private readonly notifications: NotificationEventsService,
+    private readonly notifications: NotificationsService,
+    private readonly webhooks: WebhooksDispatchService,
   ) {}
 
   async assign(
@@ -140,13 +142,18 @@ export class EmployeeAssignmentsService {
         metadata: { employeeId: dto.employeeId, assignmentType: dto.assignmentType },
       });
 
-      await this.notifications.record({
+      await this.notifications.send({
         recipientUserId: employee.userId,
         corporateId,
         eventType: 'corporate.training.assigned',
         payload: { assignmentType: dto.assignmentType },
         referenceType: 'employee_training_assignment',
         referenceId: assignment.id,
+      });
+      await this.webhooks.dispatch({
+        corporateId,
+        eventType: 'corporate.training.assigned',
+        payload: { assignmentId: assignment.id, assignmentType: dto.assignmentType },
       });
 
       return assignment;

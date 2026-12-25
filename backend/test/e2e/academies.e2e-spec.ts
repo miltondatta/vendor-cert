@@ -34,6 +34,10 @@ describe.skipIf(!canRun)(
     const admin = new PrismaClient({
       datasources: { db: { url: process.env.APP_ADMIN_DATABASE_URL } },
     });
+    // notification_events has no DELETE grant for app_admin (append-only by
+    // design, Milestone 13) — fixture cleanup needs the schema-owner
+    // connection, same precedent as test/integration/platform-admin-academies.spec.ts.
+    const owner = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } });
     const prefix = 'e2e-acad';
 
     const issuer = `${(process.env.KEYCLOAK_URL as string).replace(/\/+$/, '')}/realms/${process.env.KEYCLOAK_REALM}`;
@@ -56,6 +60,9 @@ describe.skipIf(!canRun)(
       // app_admin (append-only, by design — AuditService's doc comment) —
       // test rows accumulate rather than being cleaned up, same as every
       // other suite here that writes audit entries.
+      await owner.$executeRawUnsafe(
+        `DELETE FROM notification_events WHERE recipient_user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
       await admin.$executeRawUnsafe(
         `DELETE FROM academy_settings WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
       );
@@ -115,6 +122,7 @@ describe.skipIf(!canRun)(
       await app.close();
       await cleanup();
       await admin.$disconnect();
+      await owner.$disconnect();
     });
 
     it('approving an application with an applicantUserId bootstraps that applicant as Academy Owner (closes the lockout gap)', async () => {
@@ -270,6 +278,13 @@ describe.skipIf(!canRun)(
           .patch(`/api/v1/academies/${academyId}/profile`)
           .set('Authorization', `Bearer ${managerToken}`)
           .send({ description: 'should fail' })
+          .expect(403);
+      });
+
+      it('Milestone 15 Part C: Academy Manager lacks webhook.manage — same PermissionGuard, confirmed for the newest academy-scope permission', async () => {
+        await request(app.getHttpServer())
+          .get(`/api/v1/academies/${academyId}/webhook-subscriptions`)
+          .set('Authorization', `Bearer ${managerToken}`)
           .expect(403);
       });
 
