@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@
 import { Reflector } from '@nestjs/core';
 import { AuditService } from '../modules/audit/audit.service';
 import { ALLOW_CROSS_TENANT_KEY } from './decorators/allow-cross-tenant.decorator';
+import { CANDIDATE_SCOPE_KEY } from './decorators/candidate-scope.decorator';
 import { REQUIRED_PERMISSION_KEY } from './decorators/require-permission.decorator';
 import { PermissionsService } from './permissions.service';
 import type { RequestWithUser } from './request-with-user';
@@ -49,6 +50,10 @@ export class PermissionGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
+    const candidateScope = this.reflector.getAllAndOverride<boolean>(CANDIDATE_SCOPE_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
     const pathAcademyId = tenantParam(request.params?.academyId);
     const pathCorporateId = tenantParam(request.params?.corporateId);
     const academyId = allowCrossTenant ? undefined : pathAcademyId;
@@ -57,6 +62,7 @@ export class PermissionGuard implements CanActivate {
     const granted = await this.permissions.hasPermission(request.user.id, required, {
       academyId,
       corporateId,
+      candidate: candidateScope,
     });
     if (!granted) {
       await this.audit.record({

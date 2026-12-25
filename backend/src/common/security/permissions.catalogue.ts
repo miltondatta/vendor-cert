@@ -270,6 +270,21 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     scope: RoleScope.academy,
   },
 
+  // Candidate self-service (Milestone 09 §6/§12 — the Candidate role's own
+  // permissions, left unpopulated since Milestone 03 per that role's note).
+  {
+    id: 'candidate.profile.manage',
+    category: 'Candidates',
+    label: "Manage one's own Candidate profile",
+    scope: RoleScope.candidate,
+  },
+  {
+    id: 'exam.attempt',
+    category: 'Candidates',
+    label: 'Enroll in, take, and submit an examination as a Candidate',
+    scope: RoleScope.candidate,
+  },
+
   // Marketplace / finance (academy)
   {
     id: 'mkt.view',

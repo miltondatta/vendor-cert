@@ -5,11 +5,14 @@ import { TenantContextService } from '../prisma/tenant-context.service';
 export interface PermissionScope {
   academyId?: string;
   corporateId?: string;
+  /** Milestone 09 — resolve the caller's candidate-scope role instead of platform scope. See `CandidateScope()`'s doc comment. */
+  candidate?: boolean;
 }
 
 function scopeOf(scope: PermissionScope): RoleScope {
   if (scope.academyId) return RoleScope.academy;
   if (scope.corporateId) return RoleScope.corporate;
+  if (scope.candidate) return RoleScope.candidate;
   return RoleScope.platform;
 }
 

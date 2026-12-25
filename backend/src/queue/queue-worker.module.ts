@@ -2,6 +2,8 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuditModule } from '../modules/audit/audit.module';
+import { ExaminationTimeoutProcessor } from '../modules/candidates/examination-timeout.processor';
+import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-timeout.constants';
 import { IdentityCoreModule } from '../modules/identity/identity-core.module';
 import { BulkImportProcessor } from '../modules/platform-administration/bulk-import.processor';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
@@ -40,6 +42,7 @@ import { DEMO_QUEUE } from './queue.constants';
       { name: DEMO_QUEUE },
       { name: BULK_IMPORT_QUEUE },
       { name: QUESTION_IMPORT_QUEUE },
+      { name: EXAMINATION_TIMEOUT_QUEUE },
     ),
     PrismaModule,
     AuditModule,
@@ -52,6 +55,7 @@ import { DEMO_QUEUE } from './queue.constants';
     QuestionsService,
     QuestionBanksService,
     DuplicateDetectionService,
+    ExaminationTimeoutProcessor,
   ],
 })
 export class QueueWorkerModule {}

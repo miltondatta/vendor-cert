@@ -72,9 +72,11 @@ export class WorkspaceService {
   private async membershipCounts(actorUserId: string, academyId: string) {
     return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
       const [active, inactive, invited] = await Promise.all([
-        tx.academyMember.count({ where: { academyId, status: 'active' } }),
-        tx.academyMember.count({ where: { academyId, status: 'inactive' } }),
-        tx.academyMember.count({ where: { academyId, invitationStatus: 'invited' } }),
+        tx.academyMember.count({ where: { academyId, memberKind: 'staff', status: 'active' } }),
+        tx.academyMember.count({ where: { academyId, memberKind: 'staff', status: 'inactive' } }),
+        tx.academyMember.count({
+          where: { academyId, memberKind: 'staff', invitationStatus: 'invited' },
+        }),
       ]);
       return { active, inactive, pendingInvitations: invited };
     });

@@ -19,9 +19,15 @@ BullMQ-backed CSV bulk import), and Milestone 08 (Examination Management and Exa
 allocation, pool resolution deferred to publish time, a pure structural-validation function, a
 full author/reviewer review-and-publish workflow independent of the examination's own operational
 lifecycle, and database-trigger-enforced immutable, cross-tenant-consistent question-version
-pinning). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M09
-onward) adds, and `../docs/backend/MILESTONE_08_REPORT.md` for what the latest milestone verified
-and how.
+pinning), and Milestone 09 (Candidate Management and Examination Delivery — candidate profile
+management reusing the existing global `User` identity, academy-candidate relationships reusing
+`academy_members`, examination eligibility/enrollment, timed delivery with randomization computed
+once per session and persisted, exhaustive per-question-type answer-key redaction, dual
+server-authoritative timer enforcement, idempotent session creation/answer save/submission, and
+full interruption/recovery without ever creating a second attempt; scoring/evaluation/results are
+deferred to Milestone 10). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later
+milestone (M10 onward) adds, and `../docs/backend/MILESTONE_09_REPORT.md` for what the latest
+milestone verified and how.
 
 ## Architecture
 
@@ -35,10 +41,11 @@ left untouched by Milestone 04's retasking and filled in here instead; see
 `../docs/backend/MILESTONE_06_REPORT.md` §0 — `certification_templates`/AI Discovery, the remaining
 third of that original scope, stays deferred), `src/modules/questions/` (Milestone 07 — the
 *original* plan's M06 scope, renumbered the same way; see
-`../docs/backend/MILESTONE_07_REPORT.md` §0), and `src/modules/examinations/` (Milestone 08 — the
+`../docs/backend/MILESTONE_07_REPORT.md` §0), `src/modules/examinations/` (Milestone 08 — the
 *original* plan's M07 scope, renumbered the same way again; see
-`../docs/backend/MILESTONE_08_REPORT.md` §0) are real; the other domain modules under
-`src/modules/*` remain structural placeholders.
+`../docs/backend/MILESTONE_08_REPORT.md` §0), and `src/modules/candidates/` (Milestone 09 —
+candidate profile/enrollment/eligibility/delivery; see `../docs/backend/MILESTONE_09_REPORT.md`
+§1) are real; the other domain modules under `src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
 (`src/auth/auth.module.ts`), not per-controller: **AuthGuard** (verifies the Keycloak-issued JWT) →
@@ -413,6 +420,57 @@ One pre-existing gap in already-approved infrastructure was found and fixed whil
 milestone: the seeded "Reviewer" academy role could review/grade a submission but had no `.view`
 permission at all to read it first — see `../docs/backend/MILESTONE_08_REPORT.md` §3.
 
+## Candidate Management and Examination Delivery (Milestone 09)
+
+Fills in the `candidates` module (see `../docs/backend/MILESTONE_09_REPORT.md` §1). A Candidate is
+never a separate account — every existing global `User` already holds the Candidate role since
+Milestone 03; this milestone is the first to grant it any real permissions
+(`candidate.profile.manage`, `exam.attempt`). "Session" (this module's and the brief's own
+vocabulary) and "Attempt" (`ExaminationAttempt`, the Prisma model/table name, matching
+`DATABASE_DESIGN.md`) are the same row — a session recovery never creates a second one. Scoring,
+evaluation, and results are explicitly Milestone 10's; `entitlements` stays unimplemented behind a
+documented `EntitlementService` interface boundary.
+
+- `GET/PATCH /candidates/me`, `GET /candidates/me/{academies,enrollments,attempts}`
+  (`candidate.profile.manage`) — profile init/update/view, never touching global identity fields.
+- `GET/POST /academies/:academyId/candidates`, `.../:candidateId{,/history}`,
+  `POST .../invitations`, `POST .../:candidateId/{approve,deactivate}` (`candidate.manage`, staff-
+  facing) plus `POST .../candidates/{join,leave}` (`candidate.profile.manage`, candidate-facing) —
+  reuses `academy_members` directly via one new `memberKind` discriminator column, never a parallel
+  membership table.
+- `GET /examinations/:examinationId/{eligibility,availability}` (`exam.attempt`) — eligibility
+  returns structured reasons on denial, never a bare rejection; the entitlement check always passes
+  in its documented unrestricted development mode.
+- `POST /examinations/:examinationId/enroll`, `GET/POST /enrollments/:enrollmentId{,/cancel}`,
+  `GET /candidates/me/enrollments` (`exam.attempt`) — pins the exact published version at enroll
+  time; a database-level partial unique index rejects a second active enrollment.
+- `POST /examinations/:examinationId/sessions`, `GET /sessions/:sessionId{,/delivery,
+  /time-remaining}`, `POST /sessions/:sessionId/{resume,submit,navigation}` (`exam.attempt`) —
+  question/option order is randomized once at creation and persisted, never regenerated; a
+  database-level partial unique index rejects a second concurrent active session; submission and
+  session creation (with an optional idempotency key) are both idempotent — a repeated call returns
+  the existing outcome, never a duplicate.
+- `GET /sessions/:sessionId/answers`, `PUT/DELETE /.../:questionVersionId` (`exam.attempt`) —
+  idempotent upsert-based autosave; every save/clear re-validates the session's authoritative
+  deadline first, independent of the background timeout job.
+
+The timer is server-authoritative and enforced twice: every session/answer-mutating method
+independently checks the persisted `deadlineAt` before doing anything else, and a BullMQ delayed
+job (`examination-timeout` queue) provides a secondary, idempotent path for sessions nobody
+interacts with again. Answer-key redaction is per-question-type and exhaustive (strips
+`isCorrect`/`matchKey`/`correctAnswer`/`acceptedAnswers`/`rubric`, and replaces `ordering`'s raw DB
+order with the session's shuffled presentation order) — a separate, additional guarantee on top of
+RLS, never relying on RLS alone to keep answer keys out of a response body. A candidate's own
+`examination_attempts`/`candidate_responses` rows are immutable once terminal at the database
+level (trigger-enforced), not only by application convention.
+
+Two pre-existing/newly-introduced gaps were found and fixed while building this milestone:
+`PermissionsService.scopeOf()` had no code path to ever resolve `RoleScope.candidate` (fixed with a
+new `@CandidateScope()` decorator); and the new candidate-content RLS policy on `questions`
+initially caused `42P17: infinite recursion detected in policy` against `question_versions`'s own
+pre-existing staff policy (fixed by rejoining through `examination_questions` instead) — see
+`../docs/backend/MILESTONE_09_REPORT.md` §1.6/§3.
+
 ## Tenant isolation and RLS
 
 The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
@@ -448,11 +506,22 @@ always-Academy-owned, no `owner_type = 'platform'` branch at all this milestone)
 `examination_versions`/`examination_sections`/`examination_questions`/`examination_question_pools`/
 `examination_question_pool_pins`/`examination_evaluation_rules`/`examination_reviews` (Milestone
 08 — parent-derived, subquery-based policies, 1-to-3 hops deep depending on the table; see
-`../docs/backend/MILESTONE_08_REPORT.md` §2). `audit_logs`, `question_versions` and
-`question_reviews` additionally have no `DELETE` grant for any role, including `app_admin` — true
-database-level append-only (`question_reviews` also has no `UPDATE` grant). `examination_versions`
-has no `DELETE` grant either (append-only, matching `question_versions`); `examination_question_pool_pins` and `examination_reviews` have neither `UPDATE` nor `DELETE` (matching `question_reviews`
-exactly). `academy_applications`
+`../docs/backend/MILESTONE_08_REPORT.md` §2), and `candidate_profiles`/`enrollments`/
+`examination_attempts`/`candidate_responses` (Milestone 09 — self-match policies: a candidate sees
+only their own row, staff see their academy's via the existing `current_academy_id` match; plus
+six *additive* candidate-visibility `SELECT` policies stacked on top of the Milestone 06/07/08
+staff policies for `examinations`/`examination_versions`/`examination_sections`/
+`examination_questions`/`questions`/`question_versions`/`question_options` — a catalogue tier
+(any active/published exam's own metadata) and a content tier (visible only once reachable from
+the candidate's own attempt); see `../docs/backend/MILESTONE_09_REPORT.md` §1.6/§2). `audit_logs`,
+`question_versions` and `question_reviews` additionally have no `DELETE` grant for any role,
+including `app_admin` — true database-level append-only (`question_reviews` also has no `UPDATE`
+grant). `examination_versions` has no `DELETE` grant either (append-only, matching
+`question_versions`); `examination_question_pool_pins` and `examination_reviews` have neither
+`UPDATE` nor `DELETE` (matching `question_reviews` exactly); `enrollments`/`examination_attempts`
+have no `DELETE` grant either (status-flip, append-only style), and `candidate_profiles` has no
+`DELETE` grant for `app_user` (deactivation is a status flip, never a row delete).
+`academy_applications`
 (Milestone 04) has **no** RLS and **no** `app_user` grant at all — it is reachable only through the
 already permission-gated `AdminPrismaService`, which explicitly filters by the request's own
 `academyId` itself instead. `certification_authorities`, `industries`, `categories` and
@@ -548,6 +617,20 @@ allocation, structural validation, the full submit→self-approve-rejected→dif
 approves→publish cycle with pool resolution proven, the preview endpoint never containing
 `correctAnswer`, post-publish immutability, clone, cross-Academy examination 404, and reject/
 request-revision requiring a note.
+`test/unit/examination-delivery.spec.ts` covers Milestone 09's pure, DB-free redaction/shuffle
+functions directly — `shuffle`'s non-mutation/element-preservation, and an exhaustive per-question-
+type sweep asserting `isCorrect`/`matchKey`/`correctAnswer`/`acceptedAnswers`/`rubric` never appear
+in any serialized output. `test/integration/candidate-tenant-isolation.spec.ts` covers Milestone
+09's real-RLS side — self-match on all four new tables, the catalogue tier's visibility with no
+academy context at all, the content tier's visibility proven both present (a candidate with a live
+attempt on the version) and absent (a third candidate with none), `app_admin` bypass, the attempt
+immutability trigger, and the response/question-order consistency trigger. `test/e2e/candidate-
+management.e2e-spec.ts` covers Milestone 09's HTTP surface the same way — the full candidate
+journey through the real four-layer guard chain: profile init/update, self-join, eligibility
+before/after enrollment, duplicate-enrollment and duplicate-session conflicts, delivery proven
+answer-key-free, idempotent answer autosave, cross-candidate 404, a forced-expiry timeout proving
+the lazy `finalizeIfExpired` path, and a full interruption/recovery cycle proving the timer,
+randomization, and attempt count are never reset by recovery.
 `test/integration/testcontainers-postgres.spec.ts`
 additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
 skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
@@ -607,7 +690,14 @@ src/
                              ExaminationAllocations (manual + rule-based pools),
                              ExaminationAccess helpers, BlueprintValidation —
                              controllers/services/DTOs. The plan's *original* M07 scope
-    (6 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
+    candidates/              Real (Milestone 09): CandidateProfile, CandidateAcademies
+                             (self-join/leave + staff roster), Eligibility,
+                             Enrollments, ExaminationSessions (= ExaminationAttempt
+                             delivery/resume/submit), CandidateAnswers,
+                             ExaminationTimeout (processor), Entitlement (interface
+                             placeholder), ExaminationDelivery (pure redaction) —
+                             controllers/services/DTOs.
+    (5 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies
   integration/              Real PostgreSQL/Redis/BullMQ/Testcontainers/RLS
