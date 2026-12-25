@@ -34,6 +34,16 @@ import { RoleScope } from '@prisma/client';
  * certifications and every association write — not only the initial
  * create action, the same broad-verb convention already used for
  * `academy.manage`).
+ *
+ * Milestone 07: the brief requires platform-owned question banks/questions
+ * (RBAC_DESIGN.md never anticipated this — `qb.*`/`question.*` are seeded
+ * academy-scope only, with no existing platform-scope sibling to broaden
+ * the way `certification.manage` was). Two new platform-scope permissions
+ * are added instead: `question_bank.manage` (bank CRUD/lifecycle) and
+ * `question.manage` (question create/update/review/publish/archive, one
+ * broad verb — same convention as `certification.manage`). Distinct id
+ * strings from the academy `qb.*`/`question.*` family, so no scope
+ * collision; see MILESTONE_07_REPORT.md §1.
  */
 export interface PermissionDefinition {
   id: string;
@@ -182,6 +192,20 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     category: 'Questions',
     label: 'Review questions',
     scope: RoleScope.academy,
+  },
+
+  // Question banks / questions (platform-owned, Milestone 07)
+  {
+    id: 'question_bank.manage',
+    category: 'Question banks',
+    label: 'Manage platform-owned question banks',
+    scope: RoleScope.platform,
+  },
+  {
+    id: 'question.manage',
+    category: 'Questions',
+    label: 'Manage and review platform-owned questions',
+    scope: RoleScope.platform,
   },
 
   // Examinations (academy)
