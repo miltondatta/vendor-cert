@@ -7,12 +7,16 @@ Administration and User Management — dashboard, global user management, bulk C
 Academy registration/approval/activation/suspension/termination lifecycle, and read-only platform
 role/permission and audit-log query), Milestone 05 (Academy Management and Academy Workspace
 Backend — profile, workspace, membership, a read-only academy-scope role catalogue, settings,
-onboarding/self-activation, and an academy-scoped audit-log endpoint), and Milestone 06
+onboarding/self-activation, and an academy-scoped audit-log endpoint), Milestone 06
 (Certification Authority and Certification Catalog Management — a global Certification Authority
 registry, the unified platform/Academy-owned certification catalog, a status lifecycle, a new
-Academy Certification Association entity, taxonomy, search, and full audit coverage). See
-`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M07 onward) adds, and
-`../docs/backend/MILESTONE_06_REPORT.md` for what the latest milestone verified and how.
+Academy Certification Association entity, taxonomy, search, and full audit coverage), and
+Milestone 07 (Question Bank and Question Management — platform/Academy-owned question banks,
+nine question types behind one extensible validator, immutable append-only question versioning, a
+full author/reviewer review-and-publish workflow, deterministic duplicate detection, and
+BullMQ-backed CSV bulk import). See `../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each
+later milestone (M08 onward) adds, and `../docs/backend/MILESTONE_07_REPORT.md` for what the
+latest milestone verified and how.
 
 ## Architecture
 
@@ -20,11 +24,13 @@ Modular monolith (`../docs/backend/BACKEND_ARCHITECTURE.md`): one NestJS service
 API process plus a separate worker process for BullMQ job consumption, organized into module
 folders that mirror the audited frontend's feature areas. `src/modules/identity/`,
 `src/modules/audit/` (Milestone 03), `src/modules/platform-administration/` (Milestone 04),
-`src/modules/academies/` (Milestone 05) and `src/modules/platform-governance/` (Milestone 06 — the
+`src/modules/academies/` (Milestone 05), `src/modules/platform-governance/` (Milestone 06 — the
 *original* plan's M04 scope, taxonomy/certifying authorities/the unified certification catalog,
 left untouched by Milestone 04's retasking and filled in here instead; see
 `../docs/backend/MILESTONE_06_REPORT.md` §0 — `certification_templates`/AI Discovery, the remaining
-third of that original scope, stays deferred) are real; the other domain modules under
+third of that original scope, stays deferred) and `src/modules/questions/` (Milestone 07 — the
+*original* plan's M06 scope, renumbered the same way; see
+`../docs/backend/MILESTONE_07_REPORT.md` §0) are real; the other domain modules under
 `src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
@@ -323,6 +329,43 @@ already seeded in Milestone 03) gate the Academy-owned half of this domain.
 No pre-existing gap in already-approved infrastructure was found while building this milestone —
 see `../docs/backend/MILESTONE_06_REPORT.md` §3.
 
+## Question Bank and Question Management (Milestone 07)
+
+Fills in the `questions` module (`BACKEND_MILESTONE_PLAN.md`'s original "M06" scope, renumbered
+the same way Milestone 04/06 were — see `../docs/backend/MILESTONE_07_REPORT.md` §0). Extends the
+design docs' Academy-only question model with the same `ownerType`-discriminated pattern Milestone
+06 used for `certifications`: one `question_banks`/`questions` pair for both platform-owned and
+Academy-owned content.
+
+- `GET/POST /academies/:academyId/question-banks`, `GET/PATCH /:bankId`, `POST
+  /:bankId/{activate,deactivate,archive}`, `GET /:bankId/questions` (`qb.view`/`qb.manage`) — an
+  Academy's own question banks, RLS-scoped. Identical shape at flat
+  `/platform-admin/question-banks` (`question_bank.manage`) for platform-owned banks.
+- `GET/POST /academies/:academyId/questions`, `POST /.../check-duplicates`, `GET/PATCH
+  /.../:questionId`, `GET /.../:questionId/versions[/:versionId]`, `GET /.../:questionId/reviews`,
+  `POST /.../:questionId/{submit-review,approve,reject,request-revision,publish,unpublish,archive}`
+  (`question.view`/`.create`/`.update`/`.review`) — nine question types behind one shared content
+  validator (`question-content.validator.ts`), each with its own type-specific shape and rules.
+  Identical shape at flat `/platform-admin/questions` (`question.manage`) for platform-owned
+  questions.
+- `POST /academies/:academyId/question-imports` (multipart CSV, `bankId` query param), `GET
+  /.../question-imports[/:importId[/errors]]`, `POST /.../:importId/{confirm,retry}`
+  (`qb.manage`) — bulk CSV import via BullMQ, mirroring Milestone 04's `BulkImportProcessor`
+  shape exactly; Academy-scoped only.
+
+Immutable versioning is enforced at both layers: editing a question whose current version is still
+`draft` updates that row in place; editing any other status (including a published question)
+always creates a new `QuestionVersion` row, leaving the old one untouched. Two database triggers
+back this up independently of the application code — `question_versions_immutability_chk` rejects
+any content change to a version once it is `published`/`superseded`/`archived`, and
+`question_options_immutability_chk` does the same for that version's options. Neither table has a
+`DELETE` grant for any application role at all (append-only by design, the same precedent
+`audit_logs` already set). An author can never approve/reject/publish their own submission —
+enforced as a data-level check (`actorId !== authorId`), not a separate permission.
+
+No pre-existing gap in already-approved infrastructure was found while building this milestone —
+see `../docs/backend/MILESTONE_07_REPORT.md` §3.
+
 ## Tenant isolation and RLS
 
 The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
@@ -348,25 +391,32 @@ RLS is enabled *and forced* (so not even the table owner can bypass it) on `user
 `corporate_employees`, `corporate_departments`, `roles`, `audit_logs`, `certifications` (Milestone
 06 — both ownership halves in one table; the policy's `owner_type = 'platform'` branch is
 unconditional, so platform rows are visible regardless of tenant context, while an `owner_type =
-'academy'` row is scoped like any other tenant table) and `academy_certification_associations`
-(Milestone 06). `audit_logs` additionally has no `UPDATE`/`DELETE` grant for any role, including
-`app_admin` — true database-level append-only. `academy_applications` (Milestone 04) has **no** RLS
-and **no** `app_user` grant at all — it is reachable only through the already permission-gated
-`AdminPrismaService`, which explicitly filters by the request's own `academyId` itself instead.
-`certification_authorities`, `industries`, `categories` and `certification_levels` (Milestone 06)
-are global reference data with no tenant-scoping column at all, the same shape as `academies`
-itself — no RLS, a plain read grant for `app_user`.
+'academy'` row is scoped like any other tenant table), `academy_certification_associations`
+(Milestone 06), `question_banks`/`questions` (Milestone 07 — the same direct-column,
+`owner_type`-aware shape as `certifications`), and `question_versions`/`question_options`/
+`question_reviews`/`question_import_rows` (Milestone 07 — parent-derived, subquery-based policies,
+since none of these four tables carries its own tenant column; see
+`../docs/backend/MILESTONE_07_REPORT.md` §1.5). `audit_logs`, `question_versions` and
+`question_reviews` additionally have no `DELETE` grant for any role, including `app_admin` — true
+database-level append-only (`question_reviews` also has no `UPDATE` grant). `academy_applications`
+(Milestone 04) has **no** RLS and **no** `app_user` grant at all — it is reachable only through the
+already permission-gated `AdminPrismaService`, which explicitly filters by the request's own
+`academyId` itself instead. `certification_authorities`, `industries`, `categories` and
+`certification_levels` (Milestone 06) are global reference data with no tenant-scoping column at
+all, the same shape as `academies` itself — no RLS, a plain read grant for `app_user`.
 
 ## Redis / BullMQ
 
 `QueueModule` (API process) registers the shared Redis connection, the demonstration queue
-(`demo`), and Milestone 04's `bulk-user-import` queue. `QueueWorkerModule` (worker process only —
-see `src/worker.ts`) is the one place a BullMQ `Worker` (job consumer) is registered — now
-`DemoProcessor` and `BulkImportProcessor`; the API process never also consumes jobs, so a
-processing spike can't starve request handling. The worker imports a controller-free
-`IdentityCoreModule` (not the full `IdentityModule`, which declares HTTP controllers that depend on
-`AuthModule` — unavailable in a process with no HTTP layer) to reach `UsersService`/
-`RoleAssignmentService` for bulk-import processing.
+(`demo`), Milestone 04's `bulk-user-import` queue, and Milestone 07's `question-import` queue.
+`QueueWorkerModule` (worker process only — see `src/worker.ts`) is the one place a BullMQ `Worker`
+(job consumer) is registered — now `DemoProcessor`, `BulkImportProcessor` and
+`QuestionImportProcessor`; the API process never also consumes jobs, so a processing spike can't
+starve request handling. The worker imports a controller-free `IdentityCoreModule` (not the full
+`IdentityModule`, which declares HTTP controllers that depend on `AuthModule` — unavailable in a
+process with no HTTP layer) to reach `UsersService`/`RoleAssignmentService` for bulk-import
+processing, plus `QuestionsService`/`QuestionBanksService`/`DuplicateDetectionService` for
+question-import processing.
 
 Diagnostics-only routes (not a business API — see `src/queue/queue.controller.ts`):
 
@@ -416,7 +466,20 @@ association-target trigger directly against a real second Postgres connection; t
 the public catalog browse (authenticated, no specific permission), the full platform certification
 lifecycle (including draft-invisible-until-activated and archived-is-terminal), Academy-owned
 certification CRUD with cross-Academy 404s, and the full association cycle with history surviving
-a removal.
+a removal. `test/integration/question-tenant-isolation.spec.ts` and `test/integration/question-
+import.spec.ts` cover Milestone 07's real-RLS side the same way — the former proves both the
+direct-column (`question_banks`/`questions`) and parent-derived (`question_versions`/
+`question_options`) RLS policies, the ownership `CHECK`, the academy-consistency trigger, and
+both immutability triggers directly against a real second Postgres connection (plus a third,
+schema-owner connection, needed because `question_versions`/`question_options`/`question_reviews`
+carry no `DELETE` grant for any application role — test fixture cleanup for those tables must use
+`SET session_replication_role = replica` around the owner connection's deletes, since the
+immutability triggers themselves fire for every role, not just grant-checked ones); the latter
+invokes `QuestionImportProcessor.process()` directly, the same pattern `bulk-import.spec.ts` uses.
+`test/e2e/question-management.e2e-spec.ts` covers Milestone 07's HTTP surface the same way —
+platform and Academy-owned bank/question lifecycles, the self-review 403, the published-version-
+never-changes proof, the full submit→request-revision→re-edit→re-submit→approve→publish cycle,
+duplicate-check, cross-Academy 404s, and the bulk-import upload/confirm HTTP flow.
 `test/integration/testcontainers-postgres.spec.ts`
 additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
 skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
@@ -466,7 +529,12 @@ src/
                              AcademyCertificationAssociations — controllers/services/DTOs.
                              The plan's *original* M04 scope minus certification_templates/
                              AI Discovery, which stay deferred
-    (8 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
+    questions/               Real (Milestone 07): QuestionBanks, Questions (academy +
+                             platform-admin), QuestionContentValidator,
+                             DuplicateDetectionService, QuestionImport
+                             (+ QuestionImportProcessor) — controllers/services/DTOs.
+                             The plan's *original* M06 scope
+    (7 others)                Structural placeholders — see BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies
   integration/              Real PostgreSQL/Redis/BullMQ/Testcontainers/RLS

@@ -5,6 +5,11 @@ import { AuditModule } from '../modules/audit/audit.module';
 import { IdentityCoreModule } from '../modules/identity/identity-core.module';
 import { BulkImportProcessor } from '../modules/platform-administration/bulk-import.processor';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
+import { DuplicateDetectionService } from '../modules/questions/duplicate-detection.service';
+import { QuestionBanksService } from '../modules/questions/question-banks.service';
+import { QuestionImportProcessor } from '../modules/questions/question-import.processor';
+import { QUESTION_IMPORT_QUEUE } from '../modules/questions/question-import.constants';
+import { QuestionsService } from '../modules/questions/questions.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { DemoProcessor } from './demo.processor';
 import { DEMO_QUEUE } from './queue.constants';
@@ -31,11 +36,22 @@ import { DEMO_QUEUE } from './queue.constants';
         },
       }),
     }),
-    BullModule.registerQueue({ name: DEMO_QUEUE }, { name: BULK_IMPORT_QUEUE }),
+    BullModule.registerQueue(
+      { name: DEMO_QUEUE },
+      { name: BULK_IMPORT_QUEUE },
+      { name: QUESTION_IMPORT_QUEUE },
+    ),
     PrismaModule,
     AuditModule,
     IdentityCoreModule,
   ],
-  providers: [DemoProcessor, BulkImportProcessor],
+  providers: [
+    DemoProcessor,
+    BulkImportProcessor,
+    QuestionImportProcessor,
+    QuestionsService,
+    QuestionBanksService,
+    DuplicateDetectionService,
+  ],
 })
 export class QueueWorkerModule {}

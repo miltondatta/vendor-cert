@@ -231,19 +231,26 @@ model User {
   updatedAt       DateTime   @updatedAt @map("updated_at")
   deletedAt       DateTime?  @map("deleted_at")
 
-  userRoles          UserRole[]
-  academyMembers      AcademyMember[]
-  corporateEmployees  CorporateEmployee[]
-  managedDepartments  CorporateDepartment[] @relation("DepartmentManager")
-  sessions            UserSession[]
-  auditLogsAsActor    AuditLog[]            @relation("AuditActor")
-  academyApplicationsSubmitted AcademyApplication[] @relation("ApplicationApplicant")
-  academyApplicationsReviewed  AcademyApplication[] @relation("ApplicationReviewer")
-  academyApplicationEvents     AcademyApplicationEvent[]
-  bulkImportJobs               BulkImportJob[]
-  academyMembershipsInvited    AcademyMember[]           @relation("MembershipInviter")
-  certificationsCreated        Certification[]           @relation("CertificationCreatedBy")
+  userRoles                        UserRole[]
+  academyMembers                   AcademyMember[]
+  corporateEmployees               CorporateEmployee[]
+  managedDepartments               CorporateDepartment[]             @relation("DepartmentManager")
+  sessions                         UserSession[]
+  auditLogsAsActor                 AuditLog[]                        @relation("AuditActor")
+  academyApplicationsSubmitted     AcademyApplication[]              @relation("ApplicationApplicant")
+  academyApplicationsReviewed      AcademyApplication[]              @relation("ApplicationReviewer")
+  academyApplicationEvents         AcademyApplicationEvent[]
+  bulkImportJobs                   BulkImportJob[]
+  academyMembershipsInvited        AcademyMember[]                   @relation("MembershipInviter")
+  certificationsCreated            Certification[]                   @relation("CertificationCreatedBy")
   certificationAssociationsCreated AcademyCertificationAssociation[] @relation("AssociationCreatedBy")
+  questionBanksCreated             QuestionBank[]                    @relation("QuestionBankCreatedBy")
+  questionsAuthored                Question[]                        @relation("QuestionAuthor")
+  questionsReviewing               Question[]                        @relation("QuestionReviewer")
+  questionVersionsAuthored         QuestionVersion[]                 @relation("QuestionVersionAuthor")
+  questionVersionsReviewed         QuestionVersion[]                 @relation("QuestionVersionReviewer")
+  questionReviewActions            QuestionReview[]                  @relation("QuestionReviewActor")
+  questionImportJobsCreated        QuestionImportJob[]               @relation("QuestionImportCreatedBy")
 
   @@map("users")
 }
@@ -288,14 +295,17 @@ model Academy {
   updatedAt               DateTime      @updatedAt @map("updated_at")
   deletedAt               DateTime?     @map("deleted_at")
 
-  legacyIdentities AcademyLegacyIdentity[]
-  members          AcademyMember[]
-  roles            Role[]
-  userRoles        UserRole[]
-  applications     AcademyApplication[]
-  settings         AcademySettings?
-  certifications   Certification[]
+  legacyIdentities          AcademyLegacyIdentity[]
+  members                   AcademyMember[]
+  roles                     Role[]
+  userRoles                 UserRole[]
+  applications              AcademyApplication[]
+  settings                  AcademySettings?
+  certifications            Certification[]
   certificationAssociations AcademyCertificationAssociation[]
+  questionBanks             QuestionBank[]
+  questions                 Question[]
+  questionImportJobs        QuestionImportJob[]
 
   @@map("academies")
 }
@@ -310,15 +320,15 @@ model Academy {
 /// genuinely tenant-owned table, unlike `academies` itself — see the RLS
 /// migration for this model).
 model AcademySettings {
-  academyId     String   @id @map("academy_id")
-  language      String   @default("en")
-  timezone      String   @default("UTC")
-  dateFormat    String   @default("YYYY-MM-DD") @map("date_format")
-  landingPage   String?  @map("landing_page")
-  notifyAdmins  Boolean  @default(true) @map("notify_admins")
-  preferences   Json?
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  academyId    String   @id @map("academy_id")
+  language     String   @default("en")
+  timezone     String   @default("UTC")
+  dateFormat   String   @default("YYYY-MM-DD") @map("date_format")
+  landingPage  String?  @map("landing_page")
+  notifyAdmins Boolean  @default(true) @map("notify_admins")
+  preferences  Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
   academy Academy @relation(fields: [academyId], references: [id])
 
@@ -388,6 +398,7 @@ model Category {
 
   industry       Industry        @relation(fields: [industryId], references: [id])
   certifications Certification[]
+  questionBanks  QuestionBank[]
 
   @@map("categories")
 }
@@ -449,11 +460,12 @@ model Certification {
   createdAt         DateTime               @default(now()) @map("created_at")
   updatedAt         DateTime               @updatedAt @map("updated_at")
 
-  authority    CertificationAuthority?            @relation(fields: [authorityId], references: [id])
-  academy      Academy?                           @relation(fields: [academyId], references: [id])
-  category     Category?                          @relation(fields: [categoryId], references: [id])
-  createdBy    User?                              @relation("CertificationCreatedBy", fields: [createdByUserId], references: [id])
-  associations AcademyCertificationAssociation[]
+  authority     CertificationAuthority?           @relation(fields: [authorityId], references: [id])
+  academy       Academy?                          @relation(fields: [academyId], references: [id])
+  category      Category?                         @relation(fields: [categoryId], references: [id])
+  createdBy     User?                             @relation("CertificationCreatedBy", fields: [createdByUserId], references: [id])
+  associations  AcademyCertificationAssociation[]
+  questionBanks QuestionBank[]
 
   @@index([ownerType])
   @@index([academyId])
@@ -473,19 +485,19 @@ model Certification {
 /// to `owner_type = 'platform'`, hand-added in the migration, since a plain
 /// FK cannot express "one of two owner types only").
 model AcademyCertificationAssociation {
-  id                  String                                 @id @default(cuid())
-  academyId           String                                 @map("academy_id")
-  certificationId     String                                 @map("certification_id")
-  status              AcademyCertificationAssociationStatus   @default(active)
-  offeringDescription String?                                 @map("offering_description")
+  id                  String                                @id @default(cuid())
+  academyId           String                                @map("academy_id")
+  certificationId     String                                @map("certification_id")
+  status              AcademyCertificationAssociationStatus @default(active)
+  offeringDescription String?                               @map("offering_description")
   format              String?
   language            String?
   availability        String?
-  referenceUrl        String?                                 @map("reference_url")
-  internalNotes       String?                                 @map("internal_notes")
-  createdByUserId      String?                                @map("created_by_user_id")
-  createdAt           DateTime                                @default(now()) @map("created_at")
-  updatedAt           DateTime                                @updatedAt @map("updated_at")
+  referenceUrl        String?                               @map("reference_url")
+  internalNotes       String?                               @map("internal_notes")
+  createdByUserId     String?                               @map("created_by_user_id")
+  createdAt           DateTime                              @default(now()) @map("created_at")
+  updatedAt           DateTime                              @updatedAt @map("updated_at")
 
   academy       Academy       @relation(fields: [academyId], references: [id])
   certification Certification @relation(fields: [certificationId], references: [id])
@@ -530,9 +542,9 @@ model AcademyApplication {
   createdAt         DateTime                 @default(now()) @map("created_at")
   updatedAt         DateTime                 @updatedAt @map("updated_at")
 
-  academy   Academy   @relation(fields: [academyId], references: [id])
-  applicant User?     @relation("ApplicationApplicant", fields: [applicantUserId], references: [id])
-  reviewer  User?     @relation("ApplicationReviewer", fields: [reviewerUserId], references: [id])
+  academy   Academy                      @relation(fields: [academyId], references: [id])
+  applicant User?                        @relation("ApplicationApplicant", fields: [applicantUserId], references: [id])
+  reviewer  User?                        @relation("ApplicationReviewer", fields: [reviewerUserId], references: [id])
   documents AcademyApplicationDocument[]
   events    AcademyApplicationEvent[]
 
@@ -578,7 +590,7 @@ model AcademyApplicationEvent {
   at            DateTime @default(now())
 
   application AcademyApplication @relation(fields: [applicationId], references: [id])
-  actor       User?               @relation(fields: [actorUserId], references: [id])
+  actor       User?              @relation(fields: [actorUserId], references: [id])
 
   @@index([applicationId])
   @@map("academy_application_events")
@@ -590,20 +602,20 @@ model AcademyApplicationEvent {
 /// reachable only through `AdminPrismaService` and gated by the
 /// `user.bulk_import` permission (same pattern as `users`/`audit_logs`).
 model BulkImportJob {
-  id             String               @id @default(cuid())
-  actorUserId    String               @map("actor_user_id")
-  status         BulkImportJobStatus  @default(pending)
-  filename       String
-  totalRows      Int                  @default(0) @map("total_rows")
-  validRows      Int                  @default(0) @map("valid_rows")
-  invalidRows    Int                  @default(0) @map("invalid_rows")
-  processedRows  Int                  @default(0) @map("processed_rows")
-  succeededRows  Int                  @default(0) @map("succeeded_rows")
-  failedRows     Int                  @default(0) @map("failed_rows")
-  correlationId  String?              @map("correlation_id")
-  createdAt      DateTime             @default(now()) @map("created_at")
-  updatedAt      DateTime             @updatedAt @map("updated_at")
-  completedAt    DateTime?            @map("completed_at")
+  id            String              @id @default(cuid())
+  actorUserId   String              @map("actor_user_id")
+  status        BulkImportJobStatus @default(pending)
+  filename      String
+  totalRows     Int                 @default(0) @map("total_rows")
+  validRows     Int                 @default(0) @map("valid_rows")
+  invalidRows   Int                 @default(0) @map("invalid_rows")
+  processedRows Int                 @default(0) @map("processed_rows")
+  succeededRows Int                 @default(0) @map("succeeded_rows")
+  failedRows    Int                 @default(0) @map("failed_rows")
+  correlationId String?             @map("correlation_id")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+  completedAt   DateTime?           @map("completed_at")
 
   actor User            @relation(fields: [actorUserId], references: [id])
   rows  BulkImportRow[]
@@ -613,23 +625,23 @@ model BulkImportJob {
 }
 
 model BulkImportRow {
-  id           String               @id @default(cuid())
-  jobId        String               @map("job_id")
-  rowNumber    Int                  @map("row_number")
+  id           String              @id @default(cuid())
+  jobId        String              @map("job_id")
+  rowNumber    Int                 @map("row_number")
   email        String
-  firstName    String?              @map("first_name")
-  lastName     String?              @map("last_name")
-  userContext  String?              @map("user_context")
-  academyId    String?              @map("academy_id")
-  corporateId  String?              @map("corporate_id")
-  roleId       String?              @map("role_id")
-  status       BulkImportRowStatus  @default(pending)
-  errorMessage String?              @map("error_message")
-  resultUserId String?              @map("result_user_id")
-  createdAt    DateTime             @default(now()) @map("created_at")
-  updatedAt    DateTime             @updatedAt @map("updated_at")
+  firstName    String?             @map("first_name")
+  lastName     String?             @map("last_name")
+  userContext  String?             @map("user_context")
+  academyId    String?             @map("academy_id")
+  corporateId  String?             @map("corporate_id")
+  roleId       String?             @map("role_id")
+  status       BulkImportRowStatus @default(pending)
+  errorMessage String?             @map("error_message")
+  resultUserId String?             @map("result_user_id")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
 
-  job  BulkImportJob @relation(fields: [jobId], references: [id])
+  job BulkImportJob @relation(fields: [jobId], references: [id])
 
   @@unique([jobId, rowNumber])
   @@index([jobId])
@@ -668,18 +680,18 @@ model AcademyLegacyIdentity {
 /// `MembershipService.add` revives a `removed` row instead of inserting a
 /// second one, since `@@unique([userId, academyId])` forbids that anyway.
 model AcademyMember {
-  id               String            @id @default(cuid())
-  userId           String            @map("user_id")
-  academyId        String            @map("academy_id")
+  id               String           @id @default(cuid())
+  userId           String           @map("user_id")
+  academyId        String           @map("academy_id")
   title            String?
   note             String?
-  status           MembershipStatus  @default(active)
-  invitationStatus InvitationStatus  @default(not_applicable) @map("invitation_status")
-  invitedByUserId  String?           @map("invited_by_user_id")
-  joinedAt         DateTime?         @map("joined_at")
-  createdAt        DateTime          @default(now()) @map("created_at")
-  updatedAt        DateTime          @updatedAt @map("updated_at")
-  deletedAt        DateTime?         @map("deleted_at")
+  status           MembershipStatus @default(active)
+  invitationStatus InvitationStatus @default(not_applicable) @map("invitation_status")
+  invitedByUserId  String?          @map("invited_by_user_id")
+  joinedAt         DateTime?        @map("joined_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  deletedAt        DateTime?        @map("deleted_at")
 
   user      User    @relation(fields: [userId], references: [id])
   academy   Academy @relation(fields: [academyId], references: [id])
@@ -886,4 +898,345 @@ model AuditLog {
   @@index([academyId])
   @@index([corporateId])
   @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------
+// Milestone 07 — Question Bank and Question Management
+// (DATABASE_DESIGN.md §5 "Question Management (Academy-owned)", extended
+// with a platform-owned half — see MILESTONE_07_REPORT.md §1 — the same
+// `ownerType` discriminator pattern Milestone 06 used for `certifications`,
+// reusing `CertificationOwnerType` directly rather than a near-duplicate
+// enum.)
+// ---------------------------------------------------------------------
+
+/// Milestone 07 §6. `active`/`inactive`/`archived` — the design doc's own
+/// `question_banks.status` only lists `active`/`archived`; `inactive` is
+/// added because the brief explicitly asks for deactivate as a distinct,
+/// reversible action from the terminal archive (the same extension
+/// pattern already used for `CertificationStatus`/`AcademyStatus`).
+enum QuestionBankStatus {
+  active
+  inactive
+  archived
+
+  @@map("question_bank_status")
+}
+
+/// Milestone 07 §7. Matches DATABASE_DESIGN.md §5's "type (9 enum values)"
+/// exactly — the brief's own nine named types.
+enum QuestionType {
+  single_choice
+  multiple_select
+  true_false
+  fill_blank
+  short_answer
+  scenario
+  matching
+  ordering
+  case_study
+
+  @@map("question_type")
+}
+
+/// Milestone 07 §9. A plain enum, not a lookup table — "allow future
+/// extensibility" is satisfied by it being an additive migration away,
+/// same as every other fixed-vocabulary enum in this schema.
+enum QuestionDifficulty {
+  easy
+  medium
+  hard
+  expert
+
+  @@map("question_difficulty")
+}
+
+/// Milestone 07 §10. The **question's own** current lifecycle state —
+/// matches DATABASE_DESIGN.md §5's `questions.status` exactly (7 values,
+/// no `superseded`: a question itself is never "superseded", only one of
+/// its versions is).
+enum QuestionStatus {
+  draft
+  in_review
+  changes_requested
+  approved
+  published
+  rejected
+  archived
+
+  @@map("question_status")
+}
+
+/// Milestone 07 §10. A **version's own** lifecycle state — distinct enum
+/// from `QuestionStatus` because `superseded` only ever applies to a
+/// version (never to the parent question row), per the brief's own §10
+/// version-states list.
+enum QuestionVersionStatus {
+  draft
+  in_review
+  changes_requested
+  approved
+  published
+  superseded
+  rejected
+  archived
+
+  @@map("question_version_status")
+}
+
+/// Milestone 07 §11. One row per review action — the append-only audit
+/// trail for the review/publish workflow (DATABASE_DESIGN.md §5's
+/// `question_reviews` "is the audit record").
+enum QuestionReviewKind {
+  submitted
+  approved
+  rejected
+  changes_requested
+  published
+  unpublished
+  archived
+
+  @@map("question_review_kind")
+}
+
+enum QuestionImportJobStatus {
+  validating
+  awaiting_confirmation
+  processing
+  completed
+  completed_with_errors
+  failed
+
+  @@map("question_import_job_status")
+}
+
+enum QuestionImportRowStatus {
+  valid
+  invalid
+  duplicate
+  imported
+  failed
+
+  @@map("question_import_row_status")
+}
+
+/// Milestone 07 §6 — DATABASE_DESIGN.md §5's `question_banks`, extended
+/// with the brief's required platform-ownership half via the same
+/// `ownerType` discriminator `certifications` already uses (reused, not a
+/// new near-duplicate enum). `ownerType: 'platform'` rows (`academyId`
+/// null) are managed only by the new platform-scope `question_bank.manage`
+/// permission, via `AdminPrismaService`; `ownerType: 'academy'` rows
+/// (`academyId` required) are RLS-protected and managed by the owning
+/// Academy's `qb.manage` holders, via `TenantContextService`. The
+/// ownership CHECK constraint mirrors `certifications_ownership_chk`
+/// exactly (hand-added in the migration).
+model QuestionBank {
+  id                String                 @id @default(cuid())
+  ownerType         CertificationOwnerType @map("owner_type")
+  academyId         String?                @map("academy_id")
+  name              String
+  description       String?
+  categoryId        String?                @map("category_id")
+  certificationId   String?                @map("certification_id")
+  defaultDifficulty QuestionDifficulty?    @map("default_difficulty")
+  minReviewers      Int?                   @map("min_reviewers")
+  status            QuestionBankStatus     @default(active)
+  createdByUserId   String?                @map("created_by_user_id")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  updatedAt         DateTime               @updatedAt @map("updated_at")
+  deletedAt         DateTime?              @map("deleted_at")
+
+  academy       Academy?       @relation(fields: [academyId], references: [id])
+  category      Category?      @relation(fields: [categoryId], references: [id])
+  certification Certification? @relation(fields: [certificationId], references: [id])
+  createdBy     User?          @relation("QuestionBankCreatedBy", fields: [createdByUserId], references: [id])
+  questions     Question[]
+
+  @@index([ownerType])
+  @@index([academyId])
+  @@index([certificationId])
+  @@map("question_banks")
+}
+
+/// Milestone 07 §8 — DATABASE_DESIGN.md §5's `questions`: one row per
+/// question, its lifecycle/ownership envelope; the actual authorable
+/// content lives on `QuestionVersion` (§10 — versions are what get
+/// edited/reviewed/published, never this row's own columns beyond
+/// `status`/`currentVersionId`/`reviewerId`). `academyId` is set once at
+/// creation from the owning bank's `academyId` (never independently
+/// client-settable — Milestone 07 §19's explicit "never trust a
+/// client-provided owner type/Academy ID" requirement) and is the real
+/// RLS-scoping column for this table, matching the design doc's own FK
+/// list. `QuestionVersion`/`QuestionOption`/`QuestionReview` have **no**
+/// `academyId` of their own (also matching the design doc) — their RLS
+/// policies are parent-derived (a subquery against this table), per the
+/// brief's own §17 instruction for child tables with no direct tenant
+/// column.
+model Question {
+  id               String         @id @default(cuid())
+  bankId           String         @map("bank_id")
+  academyId        String?        @map("academy_id")
+  authorId         String         @map("author_id")
+  reviewerId       String?        @map("reviewer_id")
+  type             QuestionType
+  status           QuestionStatus @default(draft)
+  domainTag        String?        @map("domain_tag")
+  currentVersionId String?        @unique @map("current_version_id")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  deletedAt        DateTime?      @map("deleted_at")
+
+  bank           QuestionBank      @relation(fields: [bankId], references: [id])
+  academy        Academy?          @relation(fields: [academyId], references: [id])
+  author         User              @relation("QuestionAuthor", fields: [authorId], references: [id])
+  reviewer       User?             @relation("QuestionReviewer", fields: [reviewerId], references: [id])
+  currentVersion QuestionVersion?  @relation("QuestionCurrentVersion", fields: [currentVersionId], references: [id])
+  versions       QuestionVersion[] @relation("QuestionVersions")
+  reviews        QuestionReview[]
+
+  @@index([bankId])
+  @@index([academyId])
+  @@index([status])
+  @@map("questions")
+}
+
+/// Milestone 07 §10 — append-only (no `deletedAt`, matching the design
+/// doc's "no (append-only)"). Once a version is `published` (and
+/// certainly once any future `examination_questions` row references it —
+/// deferred to the Examinations milestone, not built here), its `content`
+/// must never change again; enforced by a trigger rejecting any UPDATE to
+/// a `published`/`superseded`/`archived` row's `content`/core fields
+/// (hand-added in the migration — see MILESTONE_07_REPORT.md §1).
+/// `content` is the one structured source of truth for every question
+/// type's payload (brief §8); `QuestionOption` rows are a queryable
+/// denormalization out of it for choice/matching/ordering types only
+/// (DATABASE_DESIGN.md §5's own wording), never a second source of truth.
+model QuestionVersion {
+  id                   String                @id @default(cuid())
+  questionId           String                @map("question_id")
+  versionNumber        Int                   @map("version_number")
+  previousVersionId    String?               @unique @map("previous_version_id")
+  authorId             String                @map("author_id")
+  reviewerId           String?               @map("reviewer_id")
+  status               QuestionVersionStatus @default(draft)
+  title                String?
+  content              Json
+  scenarioContent      String?               @map("scenario_content")
+  explanation          String?
+  referenceSource      String?               @map("reference_source")
+  marks                Decimal?              @db.Decimal(6, 2)
+  difficulty           QuestionDifficulty?
+  tags                 String[]              @default([])
+  mediaRefs            String[]              @default([]) @map("media_refs")
+  estimatedTimeSeconds Int?                  @map("estimated_time_seconds")
+  language             String                @default("en")
+  normalizedTextHash   String?               @map("normalized_text_hash")
+  revisionReason       String?               @map("revision_reason")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+
+  question          Question         @relation("QuestionVersions", fields: [questionId], references: [id])
+  questionAsCurrent Question?        @relation("QuestionCurrentVersion")
+  previousVersion   QuestionVersion? @relation("VersionLineage", fields: [previousVersionId], references: [id])
+  nextVersion       QuestionVersion? @relation("VersionLineage")
+  author            User             @relation("QuestionVersionAuthor", fields: [authorId], references: [id])
+  reviewer          User?            @relation("QuestionVersionReviewer", fields: [reviewerId], references: [id])
+  options           QuestionOption[]
+
+  @@unique([questionId, versionNumber])
+  @@index([questionId])
+  @@index([normalizedTextHash])
+  @@map("question_versions")
+}
+
+/// Milestone 07 §8 — normalized MCQ/MSQ/matching/ordering option rows,
+/// denormalized out of `QuestionVersion.content` (not used at all for
+/// true_false/fill_blank/short_answer/scenario/case_study, whose answer
+/// data lives only in `content`). `matchKey` groups a Matching question's
+/// left/right pairs; `order` is the option's display order for Single/
+/// Multiple Select, or the correct sequence position for Ordering.
+model QuestionOption {
+  id                String   @id @default(cuid())
+  questionVersionId String   @map("question_version_id")
+  label             String
+  isCorrect         Boolean  @default(false) @map("is_correct")
+  order             Int      @default(0)
+  matchKey          String?  @map("match_key")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  version QuestionVersion @relation(fields: [questionVersionId], references: [id])
+
+  @@index([questionVersionId])
+  @@map("question_options")
+}
+
+/// Milestone 07 §11 — DATABASE_DESIGN.md §5's `question_reviews`: the
+/// append-only review timeline, "is the audit record" for this workflow
+/// (not a second thing on top of the generic `AuditLog`, which is also
+/// still written for every mutation — see MILESTONE_07_REPORT.md §1 on
+/// why both exist).
+model QuestionReview {
+  id                    String             @id @default(cuid())
+  questionId            String             @map("question_id")
+  questionVersionId     String             @map("question_version_id")
+  actorId               String             @map("actor_id")
+  kind                  QuestionReviewKind
+  versionNumberAtAction Int                @map("version_number_at_action")
+  note                  String?
+  createdAt             DateTime           @default(now()) @map("created_at")
+
+  question Question @relation(fields: [questionId], references: [id])
+  actor    User     @relation("QuestionReviewActor", fields: [actorId], references: [id])
+
+  @@index([questionId])
+  @@map("question_reviews")
+}
+
+/// Milestone 07 §13 — mirrors `BulkImportJob`/`BulkImportRow`'s (Milestone
+/// 04) exact shape and workflow (upload → validate → confirm → BullMQ
+/// process → retry), scoped to a single Academy's own bank (platform bulk
+/// import is not built in this milestone — no requirement calls for it;
+/// see MILESTONE_07_REPORT.md §8). Always RLS-protected via `academyId`.
+model QuestionImportJob {
+  id              String                  @id @default(cuid())
+  academyId       String                  @map("academy_id")
+  bankId          String                  @map("bank_id")
+  createdByUserId String                  @map("created_by_user_id")
+  filename        String
+  status          QuestionImportJobStatus @default(validating)
+  totalRows       Int                     @default(0) @map("total_rows")
+  validRows       Int                     @default(0) @map("valid_rows")
+  invalidRows     Int                     @default(0) @map("invalid_rows")
+  duplicateRows   Int                     @default(0) @map("duplicate_rows")
+  importedRows    Int                     @default(0) @map("imported_rows")
+  correlationId   String?                 @map("correlation_id")
+  createdAt       DateTime                @default(now()) @map("created_at")
+  updatedAt       DateTime                @updatedAt @map("updated_at")
+  completedAt     DateTime?               @map("completed_at")
+
+  academy   Academy             @relation(fields: [academyId], references: [id])
+  createdBy User                @relation("QuestionImportCreatedBy", fields: [createdByUserId], references: [id])
+  rows      QuestionImportRow[]
+
+  @@index([academyId])
+  @@map("question_import_jobs")
+}
+
+model QuestionImportRow {
+  id                           String                  @id @default(cuid())
+  jobId                        String                  @map("job_id")
+  rowNumber                    Int                     @map("row_number")
+  rawData                      Json                    @map("raw_data")
+  status                       QuestionImportRowStatus @default(valid)
+  errorMessage                 String?                 @map("error_message")
+  potentialDuplicateQuestionId String?                 @map("potential_duplicate_question_id")
+  resultQuestionId             String?                 @map("result_question_id")
+  createdAt                    DateTime                @default(now()) @map("created_at")
+  updatedAt                    DateTime                @updatedAt @map("updated_at")
+
+  job QuestionImportJob @relation(fields: [jobId], references: [id])
+
+  @@unique([jobId, rowNumber])
+  @@index([jobId])
+  @@index([jobId, status])
+  @@map("question_import_rows")
 }

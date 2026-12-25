@@ -45,6 +45,11 @@ import { QueueModule } from './queue/queue.module';
     // certifications/associations, taxonomy) — this is the scope
     // BACKEND_MILESTONE_PLAN.md originally assigned to "M04", minus
     // certification templates/AI discovery, which stay deferred.
+    // Milestone 07: real Questions module (question banks, questions,
+    // immutable versioning, review/publication workflow, bulk CSV import,
+    // duplicate detection) — the scope BACKEND_MILESTONE_PLAN.md
+    // originally assigned to "M06", before that number was retasked to
+    // Certification Authority/Catalog management.
     // The rest below remain Milestone 02 structural placeholders —
     // structure only, no routes or providers yet. Each is implemented in
     // its owning milestone per docs/backend/BACKEND_MILESTONE_PLAN.md.
