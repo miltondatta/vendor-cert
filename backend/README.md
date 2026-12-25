@@ -51,9 +51,18 @@ always reuses the single global `User` identity, BullMQ-backed bulk CSV employee
 entitlement-allocation credit pool funded by Milestone 12's own commerce fulfillment with the same
 atomic concurrency-proof consumption pattern, minimal training campaigns, employee training assignment
 that calls directly into Milestone 09's `EnrollmentsService.enroll`, a read-only training-progress view,
-DB-aggregated corporate reporting, and an honest notification-event record). See
-`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M14 onward) adds, and
-`../docs/backend/MILESTONE_13_REPORT.md` for what the latest milestone verified and how.
+DB-aggregated corporate reporting, and an honest notification-event record), and Milestone 14 (AI
+Blueprint Discovery and AI Integration — a brand-new `ai` module built around a provider-agnostic
+`AiProvider` abstraction with exactly one, deterministic, offline `SimulatedAiProvider`
+implementation and no live LLM call anywhere in this deployment; AI Blueprint Discovery/Analysis
+whose only path to "current"/accepted is human review/approval; AI Question Generation that calls
+directly into Milestone 07's own `QuestionsService.create`, never a parallel schema; AI-Assisted
+Quality Review, findings only; AI-Assisted Subjective Evaluation whose only write path is Milestone
+10's own, unmodified `ManualEvaluationService.submitMarks`; the first real `ObjectStorageService`
+against S3 configuration that had sat unused since Milestone 02; and AI usage/cost governance
+integrated with Milestone 11's entitlement engine). See
+`../docs/backend/BACKEND_MILESTONE_PLAN.md` for what each later milestone (M15) adds, and
+`../docs/backend/MILESTONE_14_REPORT.md` for what the latest milestone verified and how.
 
 ## Architecture
 
@@ -76,10 +85,11 @@ candidate profile/enrollment/eligibility/delivery; see `../docs/backend/MILESTON
 M02 placeholder already existed and was already wired into `app.module.ts`; see
 `../docs/backend/MILESTONE_11_REPORT.md` §0/§3), and `src/modules/commerce/`/`src/modules/finance/`
 (Milestone 12 — both M02 placeholders, already wired into `app.module.ts`; see
-`../docs/backend/MILESTONE_12_REPORT.md` §0/§3), and `src/modules/corporate/` (Milestone 13 — an M02
+`../docs/backend/MILESTONE_12_REPORT.md` §0/§3), `src/modules/corporate/` (Milestone 13 — an M02
 placeholder already existed and was already wired into `app.module.ts`; see
-`../docs/backend/MILESTONE_13_REPORT.md` §0/§3) are real; the other domain modules under
-`src/modules/*` remain structural placeholders.
+`../docs/backend/MILESTONE_13_REPORT.md` §0/§3), and `src/modules/ai/` (Milestone 14 — a brand-new
+module with no M02 placeholder of any kind; see `../docs/backend/MILESTONE_14_REPORT.md` §0) are
+real; the other domain modules under `src/modules/*` remain structural placeholders.
 
 Every request is authenticated and authorized by a four-layer chain, applied globally
 (`src/auth/auth.module.ts`), not per-controller: **AuthGuard** (verifies the Keycloak-issued JWT) →
@@ -742,6 +752,58 @@ it already resolved and checked `Academy.status` for suspension/termination, but
 check for `CorporateAccount.status` — a suspended/terminated corporate tenant could still make
 authenticated requests. Fixed proactively; see `../docs/backend/MILESTONE_13_REPORT.md` §1.10.
 
+## AI Blueprint Discovery and AI Integration (Milestone 14)
+
+Fills in a brand-new `ai` module — no M02 placeholder of any kind existed for this scope (see
+`../docs/backend/MILESTONE_14_REPORT.md` §0). No live AI provider is configured anywhere in this
+deployment, and none is claimed; every "AI" output here comes from exactly one concrete,
+deterministic, offline `AiProvider` implementation, `SimulatedAiProvider`, per the project's own
+Milestone 01 Decision 5. Business modules never import an SDK directly — every call goes through
+`AiProviderRegistry.resolve(taskType)`.
+
+- `GET/POST /platform-admin/ai/prompt-templates{,/:templateId}`, `.../versions`,
+  `.../versions/:versionId/activate` (`ai.prompt_template.manage`) — centralized, versioned prompt
+  management; a partial unique index enforces at most one `isCurrent` version per template.
+- `GET/POST /academies/:academyId/ai/blueprint-discovery{,/:requestId}` + the platform-admin
+  counterpart for platform-owned certifications (`ai.use`/`ai.review`), `.../sources` (upload to the
+  real S3 endpoint via a new `ObjectStorageService`), `.../start`, `.../regenerate`,
+  `.../submit-for-review`, `.../review`, `.../archive` — a `BlueprintDraftVersion` only ever becomes
+  "current" through an explicit human `review` approval; a DB trigger makes an approved version
+  immutable except the one allowed `approved → archived` transition.
+- `GET/POST /academies/:academyId/ai/blueprint-analysis{,/:runId}`, `.../findings/decide`
+  (`ai.use`/`ai.review`) — domain/objective/completeness/contradiction findings only; never mutates
+  the blueprint itself.
+- `GET/POST /academies/:academyId/ai/question-generation{,/:requestId}`, `.../generated-content`
+  (`ai.use`) — `QuestionGenerationProcessor` calls the **existing, unmodified**
+  `QuestionsService.create()` (Milestone 07) for every generated question; generated questions land
+  in the ordinary `draft` state and go through the same human review/publish workflow as any
+  human-authored question. Every option's AI-provided `rationale` is preserved only in the new
+  `AiGeneratedContent.rawOutput` provenance column — stripped before it ever reaches
+  `QuestionVersion.content`/`QuestionOption` rows.
+- `GET/POST /academies/:academyId/ai/quality-review{,/:reviewId}`, `.../findings/decide`
+  (`ai.use`/`ai.review`) — findings only; never auto-approves/publishes a question.
+- `GET/POST /academies/:academyId/ai/evaluation-suggestions{,/:suggestionId}`, `.../decide`
+  (`ai.use`) — the one place an AI suggestion can become a real mark, and it does so by calling the
+  **existing, unmodified** `ManualEvaluationService.submitMarks()` (Milestone 10): `accept` commits
+  the AI's own suggested marks, `modify` commits the caller's own edited marks, `reject` commits
+  nothing. No code path here ever writes to `CriterionMark`/`ExaminationResult` directly.
+- `GET /platform-admin/ai/usage/{provider-status,summary,by-provider-model,failed-jobs,records}`
+  (`ai.usage.view`) — provider-status never exposes a credential (there is none); usage/cost figures
+  integrate with Milestone 11's `EntitlementsService` (4 new academy-scope feature keys:
+  `ai_blueprint_discovery`/`ai_question_generation`/`ai_quality_review`/`ai_evaluation_assist`) and
+  are never fabricated — the simulated provider's token counts are always `null`, duration only.
+
+Two real bugs were caught and fixed before touching live data: the first draft of
+`SimulatedAiProvider`'s question generator merged the `scenario` and `case_study` code paths, which
+would have produced a `case_study` payload the real `question-content.validator.ts` rejects (fixed
+by giving `case_study` its own `subQuestions`-only branch); and `GeneratedQuestionOption.rationale`
+would have leaked into `QuestionVersion.content` JSONB had the processor passed the raw provider
+output straight to `QuestionsService.create()` (fixed by stripping it in a dedicated
+`toCreateQuestionDto()` step). `test/unit/simulated-ai-provider.spec.ts` runs every one of the 9
+`QuestionType` values' generated output through the real `validateQuestionContent()` as a permanent
+regression guard. See `../docs/backend/MILESTONE_14_REPORT.md` §1 for the full design-decision
+record.
+
 ## Tenant isolation and RLS
 
 The pre-existing `DATABASE_URL` connects as `vcp_user`, a PostgreSQL **superuser** — and a
@@ -841,26 +903,49 @@ unwritable regardless of code path — all proven directly against the real data
 `test/integration/corporate-management-tenant-isolation.spec.ts`, not merely asserted in application
 code.
 
+Milestone 14 (see `../docs/backend/MILESTONE_14_REPORT.md` §2/§5) adds real, forced RLS on all 10
+new tenant-relevant tables: `ai_generation_jobs`/`ai_usage_records` (direct-column, shared ledger
+every AI feature writes through), `blueprint_discovery_requests`/`blueprint_source_documents`/
+`blueprint_draft_versions`/`blueprint_analysis_runs`/`question_generation_requests`/
+`ai_generated_content`/`ai_quality_reviews`/`ai_evaluation_suggestions` (direct-column where a table
+carries its own `academy_id`, parent-derived `EXISTS`-join policies for the child tables). Six
+hand-written trigger functions enforce draft-version immutability (an `approved` row is immutable
+except `approved → archived`) and cross-reference consistency (a request/run/content row's
+`academy_id` must agree with its parent certification/question/result-question's own ownership;
+an evaluation suggestion's `question_version_id` must match the exact pinned version of its
+`result_question`, never a mutable "current" version) — all proven live against the real database,
+not merely applied without error. `ai_usage_records`, `ai_generated_content` and
+`blueprint_source_documents` carry no `DELETE` grant for either role (true append-only); fixture
+cleanup for these in the integration tests uses the schema-owner connection, the same pattern
+`question_versions` already established in Milestone 07.
+
 ## Redis / BullMQ
 
 `QueueModule` (API process) registers the shared Redis connection and every queue: the
 demonstration queue (`demo`), Milestone 04's `bulk-user-import` queue, Milestone 07's
 `question-import` queue, Milestone 09's `examination-timeout` queue, Milestone 10's
 `examination-evaluation` queue, Milestone 11's `subscription-lifecycle` queue, Milestone 12's
-`commerce` queue (order expiration + fulfillment jobs), and Milestone 13's `corporate-bulk-import`
-queue (employee CSV import processing).
+`commerce` queue (order expiration + fulfillment jobs), Milestone 13's `corporate-bulk-import`
+queue (employee CSV import processing), and Milestone 14's five new queues —
+`ai-blueprint-discovery`, `ai-blueprint-analysis`, `ai-question-generation`, `ai-quality-review`,
+`ai-evaluation-suggestion` (each `attempts: 3`, exponential backoff).
 `QueueWorkerModule` (worker process only — see `src/worker.ts`) is the one place a BullMQ `Worker`
 (job consumer) is registered for each of them — `DemoProcessor`, `BulkImportProcessor`,
 `QuestionImportProcessor`, `ExaminationTimeoutProcessor`, `EvaluationProcessor`,
-`SubscriptionLifecycleProcessor`, `CommerceQueueProcessor`, and `EmployeeImportProcessor`; the API
+`SubscriptionLifecycleProcessor`, `CommerceQueueProcessor`, `EmployeeImportProcessor`, and
+Milestone 14's `BlueprintDiscoveryProcessor`/`BlueprintAnalysisProcessor`/
+`QuestionGenerationProcessor`/`AiQualityReviewProcessor`/`AiEvaluationSuggestionsProcessor`; the API
 process never also consumes jobs, so a processing spike can't starve request handling. `worker.ts`'s own startup log lists every queue by its own constant
 (fixed in Milestone 11 — it had been hardcoded and stale since Milestone 02/04). The worker imports a
 controller-free `IdentityCoreModule` (not the full `IdentityModule`, which declares HTTP controllers
 that depend on `AuthModule` — unavailable in a process with no HTTP layer) to reach
 `UsersService`/`RoleAssignmentService` for bulk-import processing, plus
-`QuestionsService`/`QuestionBanksService`/`DuplicateDetectionService` for question-import processing,
-plus `CorporateEmployeesService`/`CorporateEntitlementAllocationService`/`NotificationEventsService`
-for employee-import processing (Milestone 13).
+`QuestionsService`/`QuestionBanksService`/`DuplicateDetectionService` for question-import processing
+(reused as-is by `QuestionGenerationProcessor`, Milestone 14 — no new registration needed), plus
+`CorporateEmployeesService`/`CorporateEntitlementAllocationService`/`NotificationEventsService`
+for employee-import processing (Milestone 13), plus `AiUsageService`/`ObjectStorageService`/
+`DocumentExtractionService`/`AiProviderRegistry`/`SimulatedAiProvider` for AI job processing
+(Milestone 14).
 
 Diagnostics-only routes (not a business API — see `src/queue/queue.controller.ts`):
 
@@ -1021,6 +1106,26 @@ covers the bulk CSV import path — upload validation including in-file duplicat
 the full confirm→process path (via `EmployeeImportProcessor.process()` invoked directly, the same
 convention `bulk-import.spec.ts`/`question-import.spec.ts` use) proving the processor links an existing
 user and invites a new one with zero duplicate identity.
+`test/unit/simulated-ai-provider.spec.ts` covers Milestone 14's one pure, DB-free piece of logic
+directly — determinism (identical input → identical output) for discovery/quality-review, every
+discovered domain/objective marked `inferred: true`, and (the concrete regression guard for the
+scenario/case_study bug described above) every one of the 9 `QuestionType` values' generated output
+passing the real `validateQuestionContent()` once rationale is stripped exactly as the processor
+strips it. `test/integration/ai-blueprint-discovery.spec.ts` covers the full discovery lifecycle
+against real Postgres/Redis/S3 — cross-Academy RLS denial, a real `.txt` source uploaded to the live
+S3 endpoint containing an embedded prompt-injection string (inert against a provider that makes no
+LLM call), start→worker-processing→draft-version creation, invalid-transition rejections, and
+submit-for-review→approve→immutable→archive. `test/integration/ai-question-generation.spec.ts`
+proves generated questions land as real `draft`-status `Question` rows created through the
+unmodified `QuestionsService.create`, and that `rationale` survives only in
+`AiGeneratedContent.rawOutput`, never in `QuestionVersion.content`/`QuestionOption`.
+`test/integration/ai-quality-review.spec.ts` proves a deterministic duplicate-option finding and a
+finding-decision recorded without ever mutating the question. `test/integration/ai-evaluation-
+suggestion.spec.ts` is the most security-sensitive of the four — accept/modify/reject against a real
+`ExaminationResult`/`ResultQuestion`/`EvaluationCriterion` fixture, proving real `CriterionMark` rows
+and a real `manual_evaluation_status` transition appear only on accept/modify (never reject), routed
+entirely through the existing `ManualEvaluationService.submitMarks`, and that a second decision on an
+already-decided suggestion is rejected.
 `test/integration/testcontainers-postgres.spec.ts`
 additionally demonstrates spinning up a disposable PostgreSQL container via Testcontainers; it
 skips itself (not a failure) when no Docker daemon is reachable, which is expected in some
@@ -1128,7 +1233,19 @@ src/
                              CorporateReports, NotificationEvents — controllers/
                              services/DTOs. An M02 placeholder existed and was already
                              wired into app.module.ts.
-    (1 other)                 Structural placeholder — see BACKEND_MILESTONE_PLAN.md
+    ai/                       Real (Milestone 14): AiProvider interface + AiProviderRegistry +
+                             SimulatedAiProvider, ObjectStorageService, DocumentExtractionService,
+                             AiUsageService, AiPromptTemplates (+Controller), BlueprintDiscovery
+                             (+Processor, +Controller, +platform-admin Controller),
+                             BlueprintAnalysis (+Processor, +Controller), QuestionGeneration
+                             (+Processor, +Controller — calls QuestionsService.create directly),
+                             AiQualityReview (+Processor, +Controller), AiEvaluationSuggestions
+                             (+Processor, +Controller — calls ManualEvaluationService.submitMarks
+                             directly), AiUsageAdmin (+Controller) — controllers/services/DTOs.
+                             No M02 placeholder existed for this scope.
+    notifications/            Structural placeholder — NotificationEventsService (Milestone 13)
+                             records an honest `status: 'unavailable'` row; the delivery framework
+                             itself remains unimplemented. See BACKEND_MILESTONE_PLAN.md
 test/
   unit/                     Pure logic, no external dependencies
   integration/              Real PostgreSQL/Redis/BullMQ/Testcontainers/RLS

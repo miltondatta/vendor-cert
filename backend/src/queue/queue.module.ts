@@ -1,6 +1,13 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  AI_EVALUATION_SUGGESTION_QUEUE,
+  AI_QUALITY_REVIEW_QUEUE,
+  BLUEPRINT_ANALYSIS_QUEUE,
+  BLUEPRINT_DISCOVERY_QUEUE,
+  QUESTION_GENERATION_QUEUE,
+} from '../modules/ai/ai.constants';
 import { EXAMINATION_TIMEOUT_QUEUE } from '../modules/candidates/examination-timeout.constants';
 import { COMMERCE_QUEUE } from '../modules/commerce/commerce-queue.constants';
 import { EVALUATION_QUEUE } from '../modules/evaluation/evaluation.constants';
@@ -61,6 +68,51 @@ import { DEMO_QUEUE } from './queue.constants';
         name: COMMERCE_QUEUE,
         defaultJobOptions: {
           attempts: 5,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: BLUEPRINT_DISCOVERY_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: BLUEPRINT_ANALYSIS_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: QUESTION_GENERATION_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: AI_QUALITY_REVIEW_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 5000 },
+          removeOnComplete: 100,
+          removeOnFail: 500,
+        },
+      },
+      {
+        name: AI_EVALUATION_SUGGESTION_QUEUE,
+        defaultJobOptions: {
+          attempts: 3,
           backoff: { type: 'exponential', delay: 5000 },
           removeOnComplete: 100,
           removeOnFail: 500,

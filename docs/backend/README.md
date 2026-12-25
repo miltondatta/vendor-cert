@@ -45,8 +45,30 @@ guarantees, and one proactively-closed gap found and fixed along the way (`Tenan
 suspension/termination status but not Corporate's own). Start with `MILESTONE_13_REPORT.md` for what was
 built and verified.
 
+Backend Milestone 14 — AI Blueprint Discovery and AI Integration, **complete, pending user review and
+explicit approval**. Builds a brand-new `ai` module (no M02 placeholder of any kind existed — see
+`MILESTONE_14_REPORT.md` §0): a provider-agnostic `AiProvider` abstraction with exactly one,
+deterministic, offline `SimulatedAiProvider` implementation (no live LLM call anywhere in this
+deployment, per Milestone 01 Decision 5), the first real `ObjectStorageService`/document-extraction
+pipeline built against S3 config that has sat unused since Milestone 02, AI Blueprint Discovery and
+Analysis (human review/approval the only path to "current", enforced at the service layer, a DB
+trigger, and tests), AI Question Generation that calls directly into the existing, unmodified
+`QuestionsService.create` (never a parallel schema — a real invalid-payload bug for `case_study`
+questions and a `rationale`-leak gap were both caught and fixed before touching live data),
+AI-Assisted Quality Review (findings only), AI-Assisted Subjective Evaluation whose only write path
+is the existing, unmodified `ManualEvaluationService.submitMarks` (proven end to end against real
+`CriterionMark` rows), AI usage/cost governance integrated with Milestone 11's entitlement engine
+(never invented token/cost data), prompt-template management, and four new `ai.*` RBAC permissions —
+with real, forced RLS on all 10 new tenant-relevant tables, 6 hand-written consistency/immutability
+triggers all functionally verified live, a prompt-injection-resistance proof, and a full
+provider-independent unit suite plus four live-infrastructure integration suites, all passing
+alongside every pre-existing suite unmodified. Start with `MILESTONE_14_REPORT.md` for what was
+built and verified.
+
 | Document | Purpose |
 |---|---|
+| [MILESTONE_14_REPORT.md](MILESTONE_14_REPORT.md) | Milestone 14 (AI Blueprint Discovery and AI Integration): the approval-interpretation note, every design decision (the provider-agnostic abstraction, the two real bugs caught and fixed in question generation, the existing-service-reuse pattern for blueprint review and evaluation-assist, object storage/document extraction, usage governance), the schema/migration changes (one migration — 12 new tables, 6 trigger functions, full RLS), the full endpoint inventory, security/tenant-isolation and prompt-injection notes, and test/build results. Read this first for the current state of the code. |
+| [MILESTONE_14_PROGRESS.md](MILESTONE_14_PROGRESS.md) | Milestone 14's task-by-task completion log, the verification run's exact results, and the resume point (pending the user's explicit approval before Milestone 15). |
 | [MILESTONE_13_REPORT.md](MILESTONE_13_REPORT.md) | Milestone 13 (Corporate Management and Employee Training): every design decision and deviation from the design docs (identity-never-duplicated, RBAC, schema/triggers, bulk import, entitlement-allocation concurrency, training assignment reusing M09's enrollment, the two novel RLS visibility shapes, the proactive `TenantGuard` fix), the schema/migration changes (one migration — nine new/extended tables, five trigger functions, a bounds CHECK constraint, full RLS), the full endpoint inventory, security/tenant-isolation notes, and test/build results. Read this first for the current state of the code. |
 | [MILESTONE_13_PROGRESS.md](MILESTONE_13_PROGRESS.md) | Milestone 13's task-by-task completion log, the two test-authoring bugs found and fixed during verification, the verification run's exact results, and the resume point (pending the user's explicit approval before Milestone 14). |
 | [MILESTONE_12_REPORT.md](MILESTONE_12_REPORT.md) | Milestone 12 (Commerce, Payments and Financial Management): the milestone-numbering note, every design decision and deviation from the design docs (payment-provider abstraction, fulfillment reuse of M11/M09, commission/ledger/payout design, webhook idempotency, invoice deferral, the novel multi-seller-order RLS shape), the schema/migration changes (two migrations — 15 new tables, a polymorphic buyer trigger, full RLS), the full endpoint inventory, security/tenant-isolation notes, and test/build results. Read this first for the current state of the code. |
@@ -88,7 +110,7 @@ built and verified.
 ## Relationship to the `backend/` code
 
 Starting with Milestone 02, this folder documents a real, running service: `../../backend/`. See
-`../../backend/README.md` for how to run it; see `MILESTONE_13_REPORT.md` above for what it does
+`../../backend/README.md` for how to run it; see `MILESTONE_14_REPORT.md` above for what it does
 and does not do yet.
 
 ## Relationship to existing `docs/`

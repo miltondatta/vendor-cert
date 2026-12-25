@@ -7,6 +7,7 @@ import { HealthModule } from './common/health/health.module';
 import { LoggerModule } from './common/logger/logger.module';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { AcademiesModule } from './modules/academies/academies.module';
+import { AiModule } from './modules/ai/ai.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { CandidatesModule } from './modules/candidates/candidates.module';
 import { CommerceModule } from './modules/commerce/commerce.module';
@@ -51,6 +52,13 @@ import { QueueModule } from './queue/queue.module';
     // duplicate detection) — the scope BACKEND_MILESTONE_PLAN.md
     // originally assigned to "M06", before that number was retasked to
     // Certification Authority/Catalog management.
+    // Milestone 14: real AI module (provider abstraction, blueprint
+    // discovery, blueprint analysis, AI question generation, AI quality
+    // review, AI-assisted evaluation, AI usage governance) — unlike every
+    // module below, this had no Milestone 02 placeholder of any kind; see
+    // schema.prisma's Milestone 14 header comment and
+    // MILESTONE_14_REPORT.md §0 for the full renumbering/reconciliation
+    // note.
     // The rest below remain Milestone 02 structural placeholders —
     // structure only, no routes or providers yet. Each is implemented in
     // its owning milestone per docs/backend/BACKEND_MILESTONE_PLAN.md.
@@ -67,6 +75,7 @@ import { QueueModule } from './queue/queue.module';
     SubscriptionsModule,
     CorporateModule,
     NotificationsModule,
+    AiModule,
   ],
 })
 export class AppModule {}

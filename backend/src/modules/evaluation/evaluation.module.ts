@@ -20,6 +20,12 @@ import { ResultsService } from './results.service';
  * are registered only in `QueueWorkerModule` — never here — matching
  * every other queue's API/worker split in this codebase (brief §3: "keep
  * API and worker processes separate").
+ *
+ * `ManualEvaluationService` is also exported as of Milestone 14 —
+ * `AiEvaluationSuggestionsService` calls its unmodified `submitMarks` on a
+ * human evaluator's accept/modify action, the one real write path for
+ * final marks (brief §9.4 "final marks committed through the existing
+ * evaluation service").
  */
 @Module({
   imports: [QueueModule],
@@ -36,6 +42,6 @@ import { ResultsService } from './results.service';
     ManualEvaluationService,
     ReportingService,
   ],
-  exports: [EvaluationTriggerService],
+  exports: [EvaluationTriggerService, ManualEvaluationService],
 })
 export class EvaluationModule {}

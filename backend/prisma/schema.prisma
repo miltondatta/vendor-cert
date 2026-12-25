@@ -286,6 +286,17 @@ model User {
   employeeImportJobsCreated        EmployeeImportJob[]               @relation("EmployeeImportCreatedBy")
   entitlementConsumptionActions    CorporateEntitlementConsumption[] @relation("EntitlementConsumptionActor")
   notificationEventsReceived       NotificationEvent[]               @relation("NotificationRecipient")
+  aiPromptTemplateVersionsAuthored AiPromptTemplateVersion[]         @relation("AiPromptTemplateAuthor")
+  aiGenerationJobsRequested        AiGenerationJob[]                 @relation("AiGenerationJobRequester")
+  aiUsageRecordsRequested          AiUsageRecord[]                   @relation("AiUsageRequester")
+  blueprintDiscoveryRequestsMade   BlueprintDiscoveryRequest[]       @relation("BlueprintDiscoveryRequester")
+  blueprintSourcesUploaded         BlueprintSourceDocument[]         @relation("BlueprintSourceUploader")
+  blueprintVersionsReviewed        BlueprintDraftVersion[]           @relation("BlueprintVersionReviewer")
+  blueprintAnalysisRunsRequested   BlueprintAnalysisRun[]            @relation("BlueprintAnalysisRequester")
+  questionGenerationRequestsMade   QuestionGenerationRequest[]       @relation("QuestionGenRequester")
+  aiQualityReviewsRequested        AiQualityReview[]                 @relation("AiQualityReviewRequester")
+  aiEvalSuggestionsRequested       AiEvaluationSuggestion[]          @relation("AiEvalSuggestionRequester")
+  aiEvalSuggestionsReviewed        AiEvaluationSuggestion[]          @relation("AiEvalSuggestionReviewer")
 
   @@map("users")
 }
@@ -330,26 +341,28 @@ model Academy {
   updatedAt               DateTime      @updatedAt @map("updated_at")
   deletedAt               DateTime?     @map("deleted_at")
 
-  legacyIdentities          AcademyLegacyIdentity[]
-  members                   AcademyMember[]
-  roles                     Role[]
-  userRoles                 UserRole[]
-  applications              AcademyApplication[]
-  settings                  AcademySettings?
-  certifications            Certification[]
-  certificationAssociations AcademyCertificationAssociation[]
-  questionBanks             QuestionBank[]
-  questions                 Question[]
-  questionImportJobs        QuestionImportJob[]
-  examinations              Examination[]
-  enrollments               Enrollment[]
-  examinationAttempts       ExaminationAttempt[]
-  examinationResults        ExaminationResult[]
-  productsSold              Product[]
-  commissionRules           CommissionRule[]
-  commissionsEarned         Commission[]
-  payouts                   Payout[]
-  ledgerEntries             LedgerEntry[]
+  legacyIdentities           AcademyLegacyIdentity[]
+  members                    AcademyMember[]
+  roles                      Role[]
+  userRoles                  UserRole[]
+  applications               AcademyApplication[]
+  settings                   AcademySettings?
+  certifications             Certification[]
+  certificationAssociations  AcademyCertificationAssociation[]
+  questionBanks              QuestionBank[]
+  questions                  Question[]
+  questionImportJobs         QuestionImportJob[]
+  examinations               Examination[]
+  enrollments                Enrollment[]
+  examinationAttempts        ExaminationAttempt[]
+  examinationResults         ExaminationResult[]
+  productsSold               Product[]
+  commissionRules            CommissionRule[]
+  commissionsEarned          Commission[]
+  payouts                    Payout[]
+  ledgerEntries              LedgerEntry[]
+  blueprintDiscoveryRequests BlueprintDiscoveryRequest[]
+  questionGenerationRequests QuestionGenerationRequest[]
 
   @@map("academies")
 }
@@ -515,6 +528,8 @@ model Certification {
   examinations                Examination[]
   corporateCampaigns          CorporateCampaign[]
   employeeTrainingAssignments EmployeeTrainingAssignment[]
+  blueprintDiscoveryRequests  BlueprintDiscoveryRequest[]
+  blueprintAnalysisRuns       BlueprintAnalysisRun[]
 
   @@index([ownerType])
   @@index([academyId])
@@ -1209,11 +1224,12 @@ model QuestionBank {
   updatedAt         DateTime               @updatedAt @map("updated_at")
   deletedAt         DateTime?              @map("deleted_at")
 
-  academy       Academy?       @relation(fields: [academyId], references: [id])
-  category      Category?      @relation(fields: [categoryId], references: [id])
-  certification Certification? @relation(fields: [certificationId], references: [id])
-  createdBy     User?          @relation("QuestionBankCreatedBy", fields: [createdByUserId], references: [id])
-  questions     Question[]
+  academy                    Academy?                    @relation(fields: [academyId], references: [id])
+  category                   Category?                   @relation(fields: [categoryId], references: [id])
+  certification              Certification?              @relation(fields: [certificationId], references: [id])
+  createdBy                  User?                       @relation("QuestionBankCreatedBy", fields: [createdByUserId], references: [id])
+  questions                  Question[]
+  questionGenerationRequests QuestionGenerationRequest[]
 
   @@index([ownerType])
   @@index([academyId])
@@ -1259,6 +1275,8 @@ model Question {
   examinationQuestions ExaminationQuestion[]
   candidateResponses   CandidateResponse[]
   resultQuestions      ResultQuestion[]
+  aiGeneratedContent   AiGeneratedContent[]
+  aiQualityReviews     AiQualityReview[]
 
   @@index([bankId])
   @@index([academyId])
@@ -1301,17 +1319,20 @@ model QuestionVersion {
   createdAt            DateTime              @default(now()) @map("created_at")
   updatedAt            DateTime              @updatedAt @map("updated_at")
 
-  question             Question              @relation("QuestionVersions", fields: [questionId], references: [id])
-  questionAsCurrent    Question?             @relation("QuestionCurrentVersion")
-  previousVersion      QuestionVersion?      @relation("VersionLineage", fields: [previousVersionId], references: [id])
-  nextVersion          QuestionVersion?      @relation("VersionLineage")
-  author               User                  @relation("QuestionVersionAuthor", fields: [authorId], references: [id])
-  reviewer             User?                 @relation("QuestionVersionReviewer", fields: [reviewerId], references: [id])
-  options              QuestionOption[]
-  examinationQuestions ExaminationQuestion[]
-  candidateResponses   CandidateResponse[]
-  evaluationCriteria   EvaluationCriterion[]
-  resultQuestions      ResultQuestion[]
+  question                Question                 @relation("QuestionVersions", fields: [questionId], references: [id])
+  questionAsCurrent       Question?                @relation("QuestionCurrentVersion")
+  previousVersion         QuestionVersion?         @relation("VersionLineage", fields: [previousVersionId], references: [id])
+  nextVersion             QuestionVersion?         @relation("VersionLineage")
+  author                  User                     @relation("QuestionVersionAuthor", fields: [authorId], references: [id])
+  reviewer                User?                    @relation("QuestionVersionReviewer", fields: [reviewerId], references: [id])
+  options                 QuestionOption[]
+  examinationQuestions    ExaminationQuestion[]
+  candidateResponses      CandidateResponse[]
+  evaluationCriteria      EvaluationCriterion[]
+  resultQuestions         ResultQuestion[]
+  aiGeneratedContent      AiGeneratedContent[]
+  aiQualityReviews        AiQualityReview[]
+  aiEvaluationSuggestions AiEvaluationSuggestion[]
 
   @@unique([questionId, versionNumber])
   @@index([questionId])
@@ -2252,11 +2273,12 @@ model ResultQuestion {
   createdAt              DateTime                @default(now()) @map("created_at")
   updatedAt              DateTime                @updatedAt @map("updated_at")
 
-  result          ExaminationResult @relation(fields: [resultId], references: [id])
-  question        Question          @relation(fields: [questionId], references: [id])
-  questionVersion QuestionVersion   @relation(fields: [questionVersionId], references: [id])
-  evaluatedBy     User?             @relation("ResultQuestionEvaluator", fields: [evaluatedById], references: [id])
-  criterionMarks  CriterionMark[]
+  result                  ExaminationResult        @relation(fields: [resultId], references: [id])
+  question                Question                 @relation(fields: [questionId], references: [id])
+  questionVersion         QuestionVersion          @relation(fields: [questionVersionId], references: [id])
+  evaluatedBy             User?                    @relation("ResultQuestionEvaluator", fields: [evaluatedById], references: [id])
+  criterionMarks          CriterionMark[]
+  aiEvaluationSuggestions AiEvaluationSuggestion[]
 
   @@unique([resultId, questionVersionId])
   @@index([resultId])
@@ -3810,4 +3832,516 @@ model NotificationEvent {
   @@index([recipientUserId])
   @@index([corporateId])
   @@map("notification_events")
+}
+
+// ---------------------------------------------------------------------------
+// Milestone 14 — AI Blueprint Discovery and AI Integration.
+//
+// §0 renumbering note (matching the precedent set by Milestones 04/06/07/08/
+// 09/13): no M02 placeholder module existed for this scope at all — unlike
+// every other milestone since M06, `app.module.ts` had no `ai`/`discovery`
+// entry, commented or otherwise. The design docs' own AI Discovery sketch
+// (`DATABASE_DESIGN.md` §2's `certification_templates`/
+// `certification_template_versions`/`discovery_jobs` family,
+// `BACKEND_ARCHITECTURE.md` §14) was itself written against the *original*
+// plan's M04 slot (`BACKEND_MILESTONE_PLAN.md` M04 — "Platform Governance and
+// Certification Management"), deferred wholesale when M04 was retasked to
+// Platform Administration (see `MILESTONE_04_REPORT.md` §0) and never
+// resurrected since: Milestone 06 built the real certification catalog
+// (`Certification`, unified `owner_type`-discriminated) but never the
+// separate versioned "template" family the original sketch assumed — so
+// this milestone's own blueprint/discovery schema below is built fresh,
+// anchored on the real `Certification`/`CertificationAuthority` models that
+// actually exist, not the undone `certification_templates` sketch. See
+// `MILESTONE_14_REPORT.md` §0/§1.1 for the full reconciliation.
+//
+// Provider abstraction precedent: `BACKEND_ARCHITECTURE.md` §14 / M01
+// Decision 5 already specified "no concrete provider selected, no
+// credentials anywhere in the schema" and a `SimulatedDiscoveryProvider`
+// mirroring the frontend's own `SimulatedBlueprintResearchAdapter` —
+// confirmed still true by direct `.env` inspection before writing this
+// schema (no AI provider variable of any kind is configured). Every
+// provider/model field below is a plain, human-readable string identifier
+// (e.g. `'simulated'`), never a credential or endpoint.
+// ---------------------------------------------------------------------------
+
+enum AiTaskType {
+  blueprint_discovery
+  blueprint_analysis
+  question_generation
+  quality_review
+  evaluation_assist
+
+  @@map("ai_task_type")
+}
+
+enum AiJobStatus {
+  pending
+  running
+  completed
+  failed
+  cancelled
+
+  @@map("ai_job_status")
+}
+
+enum AiUsageStatus {
+  succeeded
+  failed
+
+  @@map("ai_usage_status")
+}
+
+enum AiPromptTemplateStatus {
+  draft
+  active
+  retired
+
+  @@map("ai_prompt_template_status")
+}
+
+/// Brief §5.1 — never auto-set to `official` by AI; always a human
+/// assertion at upload time (brief: "do not claim AI has independently
+/// verified a source's authenticity").
+enum BlueprintSourceType {
+  official
+  customer_provided
+  platform_reference
+  unverified
+
+  @@map("blueprint_source_type")
+}
+
+enum BlueprintSourceStatus {
+  pending
+  processing
+  processed
+  failed
+
+  @@map("blueprint_source_status")
+}
+
+/// Brief §5.4 — the exact eight states named there, applied to both a
+/// `BlueprintDiscoveryRequest` (overall) and each of its
+/// `BlueprintDraftVersion`s (per-version).
+enum BlueprintStatus {
+  draft
+  processing
+  generated
+  under_review
+  approved
+  rejected
+  failed
+  archived
+
+  @@map("blueprint_status")
+}
+
+enum AiEvaluationSuggestionStatus {
+  pending
+  accepted
+  modified
+  rejected
+
+  @@map("ai_evaluation_suggestion_status")
+}
+
+/// Brief §4.1/§11 — centralized prompt/template management. Every AI task
+/// type (§4.1's five capabilities this platform actually needs) has its
+/// own template family; `AiPromptTemplateVersion` is the versioned,
+/// auditable unit actually selected at generation time (brief §11
+/// "model selection must be explicit and auditable").
+model AiPromptTemplate {
+  id          String     @id @default(cuid())
+  taskType    AiTaskType @map("task_type")
+  code        String     @unique
+  name        String
+  description String?
+  isActive    Boolean    @default(true) @map("is_active")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  versions AiPromptTemplateVersion[]
+
+  @@index([taskType])
+  @@map("ai_prompt_templates")
+}
+
+/// `isCurrent` mirrors `SubscriptionPlanVersion`'s own "exactly one current
+/// version" pattern — a partial unique index (hand-added in the migration)
+/// enforces at most one `isCurrent = true` row per template.
+model AiPromptTemplateVersion {
+  id                       String                 @id @default(cuid())
+  templateId               String                 @map("template_id")
+  versionNumber            Int                    @map("version_number")
+  status                   AiPromptTemplateStatus @default(draft)
+  isCurrent                Boolean                @default(false) @map("is_current")
+  systemInstructions       String                 @map("system_instructions")
+  userInstructionsTemplate String                 @map("user_instructions_template")
+  expectedOutputSchema     Json                   @map("expected_output_schema")
+  providerCompatibility    String[]               @default([]) @map("provider_compatibility")
+  changeSummary            String?                @map("change_summary")
+  createdByUserId          String                 @map("created_by_user_id")
+  createdAt                DateTime               @default(now()) @map("created_at")
+
+  template  AiPromptTemplate @relation(fields: [templateId], references: [id])
+  createdBy User             @relation("AiPromptTemplateAuthor", fields: [createdByUserId], references: [id])
+
+  @@unique([templateId, versionNumber])
+  @@index([templateId])
+  @@map("ai_prompt_template_versions")
+}
+
+/// Brief §10 — the queued background unit of work for every AI task type,
+/// on the existing BullMQ infrastructure (never an in-memory queue).
+/// `relatedRecordType`/`relatedRecordId` is the same string-polymorphic
+/// pattern `AuditLog`/`CorporateEntitlementConsumption.assignmentId`
+/// already use in this codebase — a plain reference, not a typed Prisma
+/// relation, since one job type's target varies by `taskType` (a
+/// discovery request, an analysis run, a generation request, a quality
+/// review, or an evaluation suggestion) and a single FK column cannot
+/// point at five different tables. `academyId` is a plain column with no
+/// Prisma relation, mirroring `AuditLog.academyId`/`corporateId` exactly —
+/// RLS (not Prisma `include`) is this column's real purpose.
+model AiGenerationJob {
+  id                String      @id @default(cuid())
+  taskType          AiTaskType  @map("task_type")
+  status            AiJobStatus @default(pending)
+  relatedRecordType String      @map("related_record_type")
+  relatedRecordId   String      @map("related_record_id")
+  requestedByUserId String      @map("requested_by_user_id")
+  academyId         String?     @map("academy_id")
+  payload           Json
+  resultSummary     Json?       @map("result_summary")
+  errorMessage      String?     @map("error_message")
+  attemptCount      Int         @default(0) @map("attempt_count")
+  maxAttempts       Int         @default(3) @map("max_attempts")
+  startedAt         DateTime?   @map("started_at")
+  completedAt       DateTime?   @map("completed_at")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  requestedBy  User            @relation("AiGenerationJobRequester", fields: [requestedByUserId], references: [id])
+  usageRecords AiUsageRecord[]
+
+  @@index([taskType])
+  @@index([status])
+  @@index([relatedRecordType, relatedRecordId])
+  @@index([academyId])
+  @@map("ai_generation_jobs")
+}
+
+/// Brief §4.3 — the AI usage governance ledger. Never invents token usage
+/// or cost (brief: "where provider usage information is unavailable,
+/// record it as unavailable rather than estimating it") — `tokensPrompt`/
+/// `tokensCompletion`/`estimatedCostAmount` all stay `null` whenever the
+/// (simulated, non-live) provider has no real figure to report, rather
+/// than being synthesized. `academyId`/`corporateId` are plain columns, no
+/// Prisma relation — same `AuditLog` precedent as `AiGenerationJob` above.
+model AiUsageRecord {
+  id                      String        @id @default(cuid())
+  jobId                   String?       @map("job_id")
+  taskType                AiTaskType    @map("task_type")
+  requestingUserId        String        @map("requesting_user_id")
+  academyId               String?       @map("academy_id")
+  corporateId             String?       @map("corporate_id")
+  provider                String
+  model                   String
+  promptTemplateVersionId String?       @map("prompt_template_version_id")
+  tokensPrompt            Int?          @map("tokens_prompt")
+  tokensCompletion        Int?          @map("tokens_completion")
+  estimatedCostAmount     Decimal?      @map("estimated_cost_amount") @db.Decimal(10, 4)
+  estimatedCostCurrency   String?       @map("estimated_cost_currency")
+  durationMs              Int?          @map("duration_ms")
+  status                  AiUsageStatus
+  failureReason           String?       @map("failure_reason")
+  relatedRecordType       String?       @map("related_record_type")
+  relatedRecordId         String?       @map("related_record_id")
+  createdAt               DateTime      @default(now()) @map("created_at")
+
+  job            AiGenerationJob? @relation(fields: [jobId], references: [id])
+  requestingUser User             @relation("AiUsageRequester", fields: [requestingUserId], references: [id])
+
+  @@index([taskType])
+  @@index([requestingUserId])
+  @@index([academyId])
+  @@index([corporateId])
+  @@index([jobId])
+  @@map("ai_usage_records")
+}
+
+/// Brief §5.2/§5.4 — one discovery "case" per certification per request;
+/// `academyId` is set only when `certification.ownerType = 'academy'`
+/// (an Academy's own custom certification) — a platform-owned
+/// certification's discovery request has `academyId = null` and is
+/// platform-administered (`@AllowCrossTenant()`), mirroring the
+/// `Certification.ownerType` split itself. `currentVersionId` mirrors
+/// `Question.currentVersionId`/`QuestionVersion.questionAsCurrent` exactly
+/// (a separate named relation from the full `versions` list).
+model BlueprintDiscoveryRequest {
+  id                String          @id @default(cuid())
+  certificationId   String          @map("certification_id")
+  academyId         String?         @map("academy_id")
+  requestedByUserId String          @map("requested_by_user_id")
+  status            BlueprintStatus @default(draft)
+  currentVersionId  String?         @unique @map("current_version_id")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  certification  Certification             @relation(fields: [certificationId], references: [id])
+  academy        Academy?                  @relation(fields: [academyId], references: [id])
+  requestedBy    User                      @relation("BlueprintDiscoveryRequester", fields: [requestedByUserId], references: [id])
+  currentVersion BlueprintDraftVersion?    @relation("BlueprintDiscoveryCurrentVersion", fields: [currentVersionId], references: [id])
+  sources        BlueprintSourceDocument[]
+  versions       BlueprintDraftVersion[]   @relation("BlueprintDiscoveryVersions")
+
+  @@index([certificationId])
+  @@index([academyId])
+  @@map("blueprint_discovery_requests")
+}
+
+/// Brief §5.1 — source document provenance. Stored via the existing S3
+/// configuration (`ObjectStorageService`, built this milestone since none
+/// existed before despite S3 being configured since Milestone 02 — see
+/// `MILESTONE_14_REPORT.md` §1); `storageKey` is the S3 object key, never
+/// the file bytes themselves in Postgres. `extractedText` is populated by
+/// the worker's extraction step (§5.2 step 6), never by the upload request
+/// itself (kept off the request's own critical path).
+model BlueprintSourceDocument {
+  id                 String                @id @default(cuid())
+  discoveryRequestId String                @map("discovery_request_id")
+  uploadedByUserId   String                @map("uploaded_by_user_id")
+  fileName           String                @map("file_name")
+  mimeType           String                @map("mime_type")
+  sizeBytes          Int                   @map("size_bytes")
+  storageKey         String                @map("storage_key")
+  sourceType         BlueprintSourceType   @map("source_type")
+  extractionStatus   BlueprintSourceStatus @default(pending) @map("extraction_status")
+  extractedText      String?               @map("extracted_text")
+  extractionError    String?               @map("extraction_error")
+  createdAt          DateTime              @default(now()) @map("created_at")
+
+  discoveryRequest BlueprintDiscoveryRequest @relation(fields: [discoveryRequestId], references: [id])
+  uploadedBy       User                      @relation("BlueprintSourceUploader", fields: [uploadedByUserId], references: [id])
+
+  @@index([discoveryRequestId])
+  @@map("blueprint_source_documents")
+}
+
+/// Brief §5.3/§5.4 — the structured blueprint draft itself. `domains` is
+/// one JSON array (`{code,name,description?,weightPct?,confidence?,
+/// inferred,sourceEvidenceRefs?,objectives:[{code,text,inferred,
+/// confidence?,sourceEvidenceRefs?,subObjectives?}]}` per domain) — a
+/// schemaless JSON column is the right shape here (brief §14 calls these
+/// "conceptual suggestions, not mandatory table names"; a fully normalized
+/// domain/objective table family would multiply this milestone's already
+/// large surface for no real query benefit, since every current consumer
+/// reads a whole version's domains at once, exactly like
+/// `ExaminationVersion`'s own `structureSnapshot`-style JSON fields
+/// elsewhere in this schema). `weightingComplete`/`weightingTotal`
+/// implement brief §5.3's "validate weighting totals where the source
+/// defines a complete distribution" / "do not invent percentages".
+/// `flags` records incomplete/contradictory source findings (§5.3).
+/// Immutable once `approved`/`rejected`/`archived` (trigger-enforced, the
+/// same pattern `QuestionVersion`/`ExaminationVersion`/
+/// `ExaminationResult` already use) — `supersedesVersionId` is how a
+/// post-approval change becomes a new version instead of an edit (brief
+/// §5.4 "create a new version when changes are required").
+model BlueprintDraftVersion {
+  id                      String          @id @default(cuid())
+  discoveryRequestId      String          @map("discovery_request_id")
+  versionNumber           Int             @map("version_number")
+  status                  BlueprintStatus @default(draft)
+  domains                 Json
+  weightingComplete       Boolean         @default(false) @map("weighting_complete")
+  weightingTotal          Decimal?        @map("weighting_total") @db.Decimal(6, 2)
+  flags                   Json            @default("[]")
+  providerName            String?         @map("provider_name")
+  modelName               String?         @map("model_name")
+  promptTemplateVersionId String?         @map("prompt_template_version_id")
+  generationJobId         String?         @map("generation_job_id")
+  supersedesVersionId     String?         @unique @map("supersedes_version_id")
+  reviewedByUserId        String?         @map("reviewed_by_user_id")
+  reviewedAt              DateTime?       @map("reviewed_at")
+  reviewNote              String?         @map("review_note")
+  createdAt               DateTime        @default(now()) @map("created_at")
+  updatedAt               DateTime        @updatedAt @map("updated_at")
+
+  discoveryRequest           BlueprintDiscoveryRequest   @relation("BlueprintDiscoveryVersions", fields: [discoveryRequestId], references: [id])
+  discoveryRequestAsCurrent  BlueprintDiscoveryRequest?  @relation("BlueprintDiscoveryCurrentVersion")
+  supersedesVersion          BlueprintDraftVersion?      @relation("BlueprintVersionLineage", fields: [supersedesVersionId], references: [id])
+  supersededBy               BlueprintDraftVersion?      @relation("BlueprintVersionLineage")
+  reviewedBy                 User?                       @relation("BlueprintVersionReviewer", fields: [reviewedByUserId], references: [id])
+  questionGenerationRequests QuestionGenerationRequest[]
+
+  @@unique([discoveryRequestId, versionNumber])
+  @@index([discoveryRequestId])
+  @@map("blueprint_draft_versions")
+}
+
+/// Brief §6 — AI-assisted analysis of an existing, already-approved
+/// blueprint against its (possibly updated) source material: domain
+/// identification, duplicate/missing-objective detection, contradiction
+/// detection, completeness analysis. `findings`/`findingDecisions` is the
+/// same findings-array-plus-decision-map shape `AiQualityReview` below
+/// uses — one JSON array the AI writes once, one JSON map (`{findingId:
+/// {decision,note,decidedByUserId,decidedAt}}`) reviewers write
+/// incrementally, instead of a child table per finding (brief §6: "allow
+/// authorized human review," not "one row per finding").
+model BlueprintAnalysisRun {
+  id                 String      @id @default(cuid())
+  certificationId    String      @map("certification_id")
+  blueprintVersionId String?     @map("blueprint_version_id")
+  requestedByUserId  String      @map("requested_by_user_id")
+  status             AiJobStatus @default(pending)
+  findings           Json        @default("[]")
+  findingDecisions   Json        @default("{}") @map("finding_decisions")
+  providerName       String?     @map("provider_name")
+  modelName          String?     @map("model_name")
+  generationJobId    String?     @map("generation_job_id")
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+
+  certification Certification @relation(fields: [certificationId], references: [id])
+  requestedBy   User          @relation("BlueprintAnalysisRequester", fields: [requestedByUserId], references: [id])
+
+  @@index([certificationId])
+  @@map("blueprint_analysis_runs")
+}
+
+/// Brief §7.1 — a generation *request* (the batch parameters), distinct
+/// from the questions it actually produces (reused `Question`/
+/// `QuestionVersion` rows, never a parallel schema — brief §7.1 "do not
+/// create a separate question schema"). `blueprintVersionId` is optional:
+/// generation can be requested from an approved blueprint's domain/
+/// objective, or ad hoc (topic/instructions only).
+model QuestionGenerationRequest {
+  id                 String              @id @default(cuid())
+  requestedByUserId  String              @map("requested_by_user_id")
+  academyId          String?             @map("academy_id")
+  bankId             String              @map("bank_id")
+  blueprintVersionId String?             @map("blueprint_version_id")
+  domainCode         String?             @map("domain_code")
+  objectiveCode      String?             @map("objective_code")
+  topic              String?
+  difficulty         QuestionDifficulty?
+  questionType       QuestionType        @map("question_type")
+  requestedCount     Int                 @map("requested_count")
+  language           String              @default("en")
+  targetAudience     String?             @map("target_audience")
+  sourceMaterial     String?             @map("source_material")
+  instructions       String?
+  status             AiJobStatus         @default(pending)
+  generationJobId    String?             @map("generation_job_id")
+  generatedCount     Int                 @default(0) @map("generated_count")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+
+  requestedBy      User                   @relation("QuestionGenRequester", fields: [requestedByUserId], references: [id])
+  academy          Academy?               @relation(fields: [academyId], references: [id])
+  bank             QuestionBank           @relation(fields: [bankId], references: [id])
+  blueprintVersion BlueprintDraftVersion? @relation(fields: [blueprintVersionId], references: [id])
+  generatedContent AiGeneratedContent[]
+
+  @@index([bankId])
+  @@index([academyId])
+  @@map("question_generation_requests")
+}
+
+/// Brief §7.2/§14 — "AI-generated content must reference its source
+/// request" and "generated content should include... rationale for
+/// correct answer, rationale for distractors" — fields `Question`/
+/// `QuestionVersion` do not carry. Rather than widening M07's own schema
+/// for this (which the brief explicitly forbids re: a separate question
+/// schema, and which would also weaken `QuestionVersion`'s existing
+/// immutability-trigger surface), `rawOutput` preserves the complete
+/// original generated structure — including per-option rationale — as one
+/// auditable JSON blob, referenced from (never duplicated into) the real
+/// `Question`/`QuestionVersion` rows this milestone creates through
+/// `QuestionsService.create()` directly (never a parallel write path).
+model AiGeneratedContent {
+  id                      String   @id @default(cuid())
+  generationRequestId     String   @map("generation_request_id")
+  questionId              String   @map("question_id")
+  questionVersionId       String   @map("question_version_id")
+  providerName            String   @map("provider_name")
+  modelName               String   @map("model_name")
+  promptTemplateVersionId String?  @map("prompt_template_version_id")
+  rawOutput               Json     @map("raw_output")
+  createdAt               DateTime @default(now()) @map("created_at")
+
+  generationRequest QuestionGenerationRequest @relation(fields: [generationRequestId], references: [id])
+  question          Question                  @relation(fields: [questionId], references: [id])
+  questionVersion   QuestionVersion           @relation(fields: [questionVersionId], references: [id])
+
+  @@index([generationRequestId])
+  @@index([questionId])
+  @@map("ai_generated_content")
+}
+
+/// Brief §8 — AI-assisted quality review of a draft question version;
+/// never automatically approves/publishes anything (brief: "never
+/// automatically approve or publish a question" — enforced simply by this
+/// table having no code path that calls `QuestionsService.approve`/
+/// `.publish`). See `BlueprintAnalysisRun` above for the shared
+/// findings/findingDecisions JSON shape.
+model AiQualityReview {
+  id                String      @id @default(cuid())
+  questionId        String      @map("question_id")
+  questionVersionId String      @map("question_version_id")
+  requestedByUserId String      @map("requested_by_user_id")
+  status            AiJobStatus @default(pending)
+  findings          Json        @default("[]")
+  findingDecisions  Json        @default("{}") @map("finding_decisions")
+  providerName      String?     @map("provider_name")
+  modelName         String?     @map("model_name")
+  generationJobId   String?     @map("generation_job_id")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  question        Question        @relation(fields: [questionId], references: [id])
+  questionVersion QuestionVersion @relation(fields: [questionVersionId], references: [id])
+  requestedBy     User            @relation("AiQualityReviewRequester", fields: [requestedByUserId], references: [id])
+
+  @@index([questionId])
+  @@map("ai_quality_reviews")
+}
+
+/// Brief §9 — AI-assisted subjective evaluation, kept entirely separate
+/// from Milestone 10's own `CriterionMark`/`ExaminationResult` (brief:
+/// "AI evaluation suggestions must remain separate from final evaluation
+/// records"). `resultQuestionId`/`questionVersionId` match
+/// `ManualEvaluationService.submitMarks`'s own addressing exactly, so a
+/// human evaluator's "accept" action can call that **unmodified** existing
+/// method directly (see `AiEvaluationSuggestionsService.decide` —
+/// `MILESTONE_14_REPORT.md` §1.7) rather than writing final marks itself.
+model AiEvaluationSuggestion {
+  id                    String                       @id @default(cuid())
+  resultQuestionId      String                       @map("result_question_id")
+  questionVersionId     String                       @map("question_version_id")
+  requestedByUserId     String                       @map("requested_by_user_id")
+  status                AiEvaluationSuggestionStatus @default(pending)
+  criterionSuggestions  Json                         @map("criterion_suggestions")
+  overallSuggestedScore Decimal?                     @map("overall_suggested_score") @db.Decimal(6, 2)
+  strengths             String?
+  weaknesses            String?
+  missingElements       String?                      @map("missing_elements")
+  suggestedFeedback     String?                      @map("suggested_feedback")
+  confidenceNote        String?                      @map("confidence_note")
+  providerName          String?                      @map("provider_name")
+  modelName             String?                      @map("model_name")
+  generationJobId       String?                      @map("generation_job_id")
+  reviewedByUserId      String?                      @map("reviewed_by_user_id")
+  reviewedAt            DateTime?                    @map("reviewed_at")
+  reviewDecisionNote    String?                      @map("review_decision_note")
+  createdAt             DateTime                     @default(now()) @map("created_at")
+
+  resultQuestion  ResultQuestion  @relation(fields: [resultQuestionId], references: [id])
+  questionVersion QuestionVersion @relation(fields: [questionVersionId], references: [id])
+  requestedBy     User            @relation("AiEvalSuggestionRequester", fields: [requestedByUserId], references: [id])
+  reviewedBy      User?           @relation("AiEvalSuggestionReviewer", fields: [reviewedByUserId], references: [id])
+
+  @@index([resultQuestionId])
+  @@index([questionVersionId])
+  @@map("ai_evaluation_suggestions")
 }

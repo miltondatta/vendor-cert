@@ -6,6 +6,13 @@ import { Logger } from 'nestjs-pino';
 import configuration from './common/config/configuration';
 import { validateEnvironment } from './common/config/env.validation';
 import { LoggerModule } from './common/logger/logger.module';
+import {
+  AI_EVALUATION_SUGGESTION_QUEUE,
+  AI_QUALITY_REVIEW_QUEUE,
+  BLUEPRINT_ANALYSIS_QUEUE,
+  BLUEPRINT_DISCOVERY_QUEUE,
+  QUESTION_GENERATION_QUEUE,
+} from './modules/ai/ai.constants';
 import { EXAMINATION_TIMEOUT_QUEUE } from './modules/candidates/examination-timeout.constants';
 import { COMMERCE_QUEUE } from './modules/commerce/commerce-queue.constants';
 import { EMPLOYEE_IMPORT_QUEUE } from './modules/corporate/employee-import.constants';
@@ -52,6 +59,11 @@ async function bootstrap(): Promise<void> {
     EVALUATION_QUEUE,
     SUBSCRIPTION_LIFECYCLE_QUEUE,
     COMMERCE_QUEUE,
+    BLUEPRINT_DISCOVERY_QUEUE,
+    BLUEPRINT_ANALYSIS_QUEUE,
+    QUESTION_GENERATION_QUEUE,
+    AI_QUALITY_REVIEW_QUEUE,
+    AI_EVALUATION_SUGGESTION_QUEUE,
   ];
   logger.log(
     `Worker process started — listening on queues: ${queues.join(', ')}`,

@@ -31,6 +31,7 @@
     "db:seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
     "@nestjs/bullmq": "^10.2.3",
     "@nestjs/common": "^10.4.15",
     "@nestjs/config": "^3.3.0",
@@ -47,7 +48,9 @@
     "helmet": "^8.0.0",
     "ioredis": "^5.4.2",
     "jose": "^5.9.6",
+    "mammoth": "^1.13.1",
     "nestjs-pino": "^4.1.0",
+    "pdf-parse": "^2.4.5",
     "pino": "^9.6.0",
     "pino-http": "^10.4.0",
     "reflect-metadata": "^0.2.2",

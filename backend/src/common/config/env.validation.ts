@@ -114,6 +114,35 @@ export class EnvironmentVariables {
   @IsOptional()
   S3_REGION?: string;
 
+  /** Milestone 14 §4.2 — absent in this deployment; 'simulated' applies by default. */
+  @IsString()
+  @IsOptional()
+  AI_PROVIDER?: string;
+
+  @IsString()
+  @IsOptional()
+  AI_MODEL_DEFAULT?: string;
+
+  @IsString()
+  @IsOptional()
+  AI_MODEL_BLUEPRINT_DISCOVERY?: string;
+
+  @IsString()
+  @IsOptional()
+  AI_MODEL_BLUEPRINT_ANALYSIS?: string;
+
+  @IsString()
+  @IsOptional()
+  AI_MODEL_QUESTION_GENERATION?: string;
+
+  @IsString()
+  @IsOptional()
+  AI_MODEL_QUALITY_REVIEW?: string;
+
+  @IsString()
+  @IsOptional()
+  AI_MODEL_EVALUATION_ASSIST?: string;
+
   @IsString()
   @IsOptional()
   SMTP_HOST?: string;

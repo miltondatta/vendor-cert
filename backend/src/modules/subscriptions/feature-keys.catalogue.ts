@@ -39,6 +39,10 @@ export const FEATURE_KEYS = {
   CORPORATE_DEPARTMENTS: 'corporate_departments',
   BULK_EMPLOYEE_MANAGEMENT: 'bulk_employee_management',
   CORPORATE_REPORTING: 'corporate_reporting',
+  AI_BLUEPRINT_DISCOVERY: 'ai_blueprint_discovery',
+  AI_QUESTION_GENERATION: 'ai_question_generation',
+  AI_QUALITY_REVIEW: 'ai_quality_review',
+  AI_EVALUATION_ASSIST: 'ai_evaluation_assist',
 } as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS];
@@ -139,5 +143,31 @@ export const FEATURE_KEY_CATALOGUE: readonly FeatureKeyDefinition[] = [
     name: 'Corporate reporting',
     category: 'Analytics',
     audience: PlanAudience.corporate,
+  },
+  {
+    key: FEATURE_KEYS.AI_BLUEPRINT_DISCOVERY,
+    name: 'AI blueprint discovery',
+    category: 'AI',
+    audience: PlanAudience.academy,
+    description:
+      'Milestone 14 — run AI-assisted certification blueprint discovery from source documents. Academy-only: Corporate accounts do not own certifications.',
+  },
+  {
+    key: FEATURE_KEYS.AI_QUESTION_GENERATION,
+    name: 'AI question generation',
+    category: 'AI',
+    audience: PlanAudience.academy,
+  },
+  {
+    key: FEATURE_KEYS.AI_QUALITY_REVIEW,
+    name: 'AI question quality review',
+    category: 'AI',
+    audience: PlanAudience.academy,
+  },
+  {
+    key: FEATURE_KEYS.AI_EVALUATION_ASSIST,
+    name: 'AI-assisted subjective evaluation',
+    category: 'AI',
+    audience: PlanAudience.academy,
   },
 ] as const;

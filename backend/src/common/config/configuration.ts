@@ -53,6 +53,22 @@ export interface AuthConfig {
   audience?: string;
 }
 
+/**
+ * Milestone 14 §4.2 — environment-driven, per-task-configurable, centralized
+ * provider/model selection (never hardcoded in business logic). `provider`
+ * names the one registered `AiProvider` implementation to use for every AI
+ * task (only `'simulated'` is ever registered — see
+ * `SimulatedAiProvider`/Decision 5); `models` maps an `AiTaskType` to the
+ * model identifier that provider should report/record for that task. Both
+ * are absent from `.env` as shipped — the defaults below apply, which is
+ * exactly the brief §3 "if no provider is configured" case: the
+ * abstraction is fully operational, but no live LLM call is ever made.
+ */
+export interface AiConfig {
+  provider: string;
+  models: Record<string, string>;
+}
+
 export interface Configuration {
   app: AppConfig;
   database: DatabaseConfig;
@@ -61,6 +77,7 @@ export interface Configuration {
   auth: AuthConfig;
   storage: StorageConfig;
   smtp: SmtpConfig;
+  ai: AiConfig;
 }
 
 export default (): Configuration => ({
@@ -112,5 +129,20 @@ export default (): Configuration => ({
     user: process.env.SMTP_USER,
     password: process.env.SMTP_PASSWORD,
     from: process.env.SMTP_FROM,
+  },
+  ai: {
+    provider: process.env.AI_PROVIDER ?? 'simulated',
+    models: {
+      blueprint_discovery:
+        process.env.AI_MODEL_BLUEPRINT_DISCOVERY ?? process.env.AI_MODEL_DEFAULT ?? 'simulated-v1',
+      blueprint_analysis:
+        process.env.AI_MODEL_BLUEPRINT_ANALYSIS ?? process.env.AI_MODEL_DEFAULT ?? 'simulated-v1',
+      question_generation:
+        process.env.AI_MODEL_QUESTION_GENERATION ?? process.env.AI_MODEL_DEFAULT ?? 'simulated-v1',
+      quality_review:
+        process.env.AI_MODEL_QUALITY_REVIEW ?? process.env.AI_MODEL_DEFAULT ?? 'simulated-v1',
+      evaluation_assist:
+        process.env.AI_MODEL_EVALUATION_ASSIST ?? process.env.AI_MODEL_DEFAULT ?? 'simulated-v1',
+    },
   },
 });
