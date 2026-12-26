@@ -44,12 +44,20 @@ export type Embed<R, P = string> = {
 
 /* ---------------- unified workspace menu ---------------- */
 export type UnifiedWs = { id: string; label: string; icon: IconName; current: boolean; onSelect: () => void };
-export type UnifiedT = { workspaces: UnifiedWs[]; signOut: () => void; who: string };
+/** The signed-in account and what its menu offers in every workspace. */
+export type UnifiedT = {
+  workspaces: UnifiedWs[]; signOut: () => void; manageAccount: () => void;
+  who: string; email: string;
+  /** The account's real role in the current workspace. */
+  role?: string;
+  /** Entries only this account gets (e.g. role administration). */
+  extra: MenuItem[];
+};
 export const UnifiedCtx = createContext<UnifiedT | null>(null);
 export const useUnified = () => useContext(UnifiedCtx);
 
 const WS_ITEM = /^(Candidate workspace|Academy workspace|Corporate workspace|Switch workspace|Sign out|Log out|Workspaces)/;
-/** Replaces a portal's own workspace and sign-out entries with the unified prototype's (only the person's own memberships). */
+/** Replaces a portal's own workspace and sign-out entries with the signed-in account's (only the workspaces it has a role in). */
 export function unifyMenu(items: MenuItem[], u: UnifiedT | null): MenuItem[] {
   if (!u) return items;
   const rest = items.filter((i) => i.divider || !WS_ITEM.test(i.label));
@@ -57,8 +65,9 @@ export function unifyMenu(items: MenuItem[], u: UnifiedT | null): MenuItem[] {
     ...u.workspaces.map((w) => ({ label: w.label, icon: w.icon, checked: w.current, onSelect: w.onSelect })),
     { label: '', divider: true },
     ...rest,
+    ...u.extra,
     { label: '', divider: true },
-    { label: 'Sign out (prototype)', icon: 'logout', onSelect: u.signOut },
+    { label: 'Sign out', icon: 'logout', onSelect: u.signOut },
   ];
   return out.filter((i, n, a) => !(i.divider && (n === 0 || a[n - 1].divider || n === a.length - 1)));
 }

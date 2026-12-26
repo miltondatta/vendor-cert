@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Modal, MultiSelect, SearchField, Select, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
+import { AccountSecurity } from '@/app/unified/AccountSecurity';
+import { useUnified } from '@/app/unified/embed';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
 import { CERTS, FAQ, LOGINS, SESSIONS_SEC, ACADEMIES, fmtD, fmtDT, productOf, productOfEnt, academyWorkspacesOf, type Ticket } from '@/data/domain/candidate';
 import { DList, PageHead, Panel, PROTO, SampleTag, useCp, type Prefs, type Profile } from '@/features/candidate/portal/kit';
@@ -127,6 +129,10 @@ export function NotificationSettings() {
 
 /* ======================= 39 · Security ======================= */
 export function Security() {
+  const u = useUnified();
+  return u ? <div><PageHead title="Security" description="Protect your VCS account. These settings apply to every workspace you use." /><AccountSecurity account={u} /></div> : <SampleSecurity />;
+}
+function SampleSecurity() {
   const { profile, toast, route, cand, cid } = useCp();
   const [sessions, setSessions] = useState(cid === 'farah' ? SESSIONS_SEC.slice(0, 1).map((s) => ({ ...s, where: 'Dhaka, Bangladesh' })) : SESSIONS_SEC);
   const [pw, setPw] = useState(false); const [out, setOut] = useState(route.dialog === 'signout'); const [outAll, setOutAll] = useState(false); const [revoke, setRevoke] = useState<string | null>(null);

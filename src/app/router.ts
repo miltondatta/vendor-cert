@@ -133,6 +133,10 @@ export function currentUrl(pathname: string, search: string): string | null {
 
 export type Loc = { ws: WsId; route: R } | { ws: 'landing' } | { ws: 'notfound'; path: string };
 
+/** Sample sign-in, sign-up and registration screens, which Keycloak and /apply/organization replace. */
+export const isAccountRoute = (l: Loc): boolean => 'route' in l && (
+  (l.ws === 'public' && KNOWN.auth.includes(String(l.route.name))) || (l.ws === 'corporate' && l.route.page === 'register') || (l.ws === 'candidate' && l.route.page === 'become-academy'));
+
 export function decode(pathname: string, search: string): Loc {
   const path = currentPath(pathname.replace(/\/+$/, '') || '/');
   if (path === '/' || path === '/index.html') return { ws: 'landing' };

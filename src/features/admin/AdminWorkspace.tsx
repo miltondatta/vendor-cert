@@ -159,7 +159,7 @@ const GROUP_OF = (s: string) => (s.startsWith('bp-') ? 'Certification Management
 const keyOf = (r: AdminRoute) => JSON.stringify(r);
 let seq = 0;
 
-export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; embed?: Embed<AdminRoute> }) => {
+export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; embed?: Embed<AdminRoute> & { /** Sections the account's platform roles include. */ canSee?: (section: string) => boolean } }) => {
   const [route0, setRoute0] = useState<AdminRoute>(initialRoute ?? { name: 'ext', section: 'fin-home' });
   const route = embed ? embed.route : route0; const setRoute = embed ? embed.setRoute : setRoute0;
   const [jumpLabel, setJumpLabel] = useState<string>('');
@@ -263,7 +263,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
               <select aria-label="Simulated access" value={denied ? 'academy' : 'admin'} onChange={(e) => setDenied(e.target.value === 'academy')} className={sel}><option value="admin">Platform Admin</option><option value="academy">Academy admin · no access</option></select></label>}
             {!embed && <button onClick={reset} className={cx('rounded-md px-2 py-1 text-white/80 hover:bg-white/10 hover:text-white cursor-pointer', focusRing)}>Reset</button>}
           </>); return embed ? (embed.tools ? createPortal(bar, embed.tools) : null) : <div className="bg-ink text-white"><div className="flex min-h-[34px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1 text-[12px] md:px-6">{bar}</div></div>; })()}
-        <AdminShell title={head.title} crumbs={head.crumbs} nav={NAV_M6} notifs={NOTIFS_M6}>
+        <AdminShell title={head.title} crumbs={head.crumbs} nav={embed?.canSee ? NAV_M6.map((g) => ({ ...g, items: g.items.filter((i) => embed.canSee!(i.id)) })).filter((g) => g.items.length) : NAV_M6} notifs={NOTIFS_M6}>
           <div key={keyOf(r) + dataMode}>
             {r.name === 'dashboard' && <DashboardPage />}
             {r.name === 'users' && <UsersPage filter={r.filter} select={r.select} bulk={r.bulk} />}
