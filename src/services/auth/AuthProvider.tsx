@@ -1,8 +1,8 @@
 /* Authentication Audit, Part C/D — the real authentication gate.
    Wraps the whole application (see src/main.tsx): nothing behind it is
    application functionality, so nothing behind it needs a real Keycloak
-   session first. The prototype's own persona/workspace picker (App.tsx,
-   Toolbar) starts only after this gate has already proven a real session. */
+   session first. Which workspaces then open is decided from `contexts`
+   (access.ts). */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { User } from 'oidc-client-ts';
 import {

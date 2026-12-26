@@ -1,74 +1,10 @@
-/* VCS · landing page and system screens (not found, access).
+/* VCS · system screens (not found, access, recovery).
    Built only from the M1 design system; no new visual language. */
 import { Component, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
-import { Badge, Button, cx, focusRing } from '@/components/ui';
-import { BrandMark, pageGutter } from '@/layouts/AppShell';
-import { ROLES, WS_ICON, WS_LABEL, personOf, type RoleEntry, type WsId } from '@/data/domain/personas';
-import { JOURNEYS } from '@/app/journeys';
+import { Button } from '@/components/ui';
+import { WS_LABEL, type WsId } from '@/data/domain/personas';
 import type { StorageIssue } from '@/services/demoStore';
-
-export function Landing({ onRole, onJourney, onMarket }: { onRole: (key: string) => void; onJourney: (id: string) => void; onMarket: () => void }) {
-  const main = ROLES.filter((r) => r.group === 'Main personas' && r.key !== 'visitor');
-  return (
-    <div className="min-h-0 flex-1 overflow-y-auto bg-app">
-      <div className="bg-nav text-white">
-        <div className={cx(pageGutter, 'py-10 md:py-14')}>
-          <BrandMark />
-          <h1 className="mt-6 max-w-3xl text-[28px] font-semibold leading-tight md:text-[36px]">Vendor Certification Simulator</h1>
-          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85">
-            One certification preparation marketplace: Platform Administration, the Academy, Candidate and Corporate
-            workspaces and the examination environment.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button onClick={onMarket} leftIcon="store" className="bg-white! text-brand-dark! hover:bg-white/90!">Enter Public Marketplace</Button>
-            <a href="#personas" className={cx('inline-flex h-10 items-center gap-2 rounded-control border border-white/40 px-4 text-[14px] font-semibold text-white hover:bg-white/10', focusRing)}><Icon name="users" size={16} />Browse workspaces</a>
-          </div>
-        </div>
-      </div>
-      <main className={cx(pageGutter, 'py-8')}>
-        <section id="personas" aria-labelledby="h-personas" className="scroll-mt-4">
-          <h2 id="h-personas" className="text-[20px] font-semibold">Choose a workspace to preview</h2>
-          <p className="mt-1 text-[14px] text-ink-2">Business content shown here is still shared sample data (see the authentication audit's business-data note); account access itself is real and signed in via Keycloak.</p>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {main.map((r) => <PersonaCard key={r.key} r={r} onSelect={() => onRole(r.key)} />)}
-          </ul>
-        </section>
-        <section aria-labelledby="h-journeys" className="mt-10">
-          <h2 id="h-journeys" className="text-[20px] font-semibold">Guided walkthroughs</h2>
-          <p className="mt-1 text-[14px] text-ink-2">End-to-end walkthroughs of each workspace. The toolbar shows each step; you perform the action on the screen.</p>
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
-            {JOURNEYS.map((j) => (
-              <li key={j.id} className="flex flex-col rounded-card border border-line bg-surface p-4">
-                <h3 className="text-[15px] font-semibold">{j.title}</h3>
-                <p className="mt-1 flex-1 text-[13px] text-ink-2">{j.summary}</p>
-                <div className="mt-3 flex items-center justify-between gap-2"><span className="text-[12px] text-ink-3">{j.steps.length} steps</span>
-                  <Button size="sm" variant="outline" rightIcon="arrow-right" onClick={() => onJourney(j.id)}>Start walkthrough</Button></div>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <p className="mt-10 border-t border-line pt-4 text-[12px] text-ink-3">Sign-in is real (Keycloak); workspace business data is sample data pending full backend integration. <a href="/design-system" className="underline hover:text-ink">Design system reference</a></p>
-      </main>
-    </div>
-  );
-}
-
-function PersonaCard({ r, onSelect }: { r: RoleEntry; onSelect: () => void }) {
-  const p = personOf(r.person);
-  return (
-    <li>
-      <button onClick={onSelect} className={cx('flex h-full w-full items-start gap-3 rounded-card border border-line bg-surface p-4 text-start hover:border-brand hover:bg-brand-50 cursor-pointer', focusRing)}>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-brand-50 text-brand-dark"><Icon name={WS_ICON[r.ws]} size={18} /></span>
-        <span className="min-w-0">
-          <span className="block text-[14px] font-semibold">{r.label}</span>
-          <span className="block truncate text-[13px] text-ink-2">{r.role}</span>
-          <span className="mt-1.5 flex flex-wrap gap-1">{(['candidate', 'academy', 'corporate', 'admin'] as const).filter((w) => p.ws[w]).map((w) => <Badge key={w} tone={w === r.ws ? 'brand' : 'neutral'}>{WS_LABEL[w]}</Badge>)}</span>
-        </span>
-      </button>
-    </li>
-  );
-}
 
 function Frame({ icon, title, children }: { icon: 'search' | 'lock' | 'user'; title: string; children: ReactNode }) {
   return (
@@ -86,25 +22,18 @@ export function NotFound({ path, onHome, onMarket }: { path: string; onHome: () 
   return (
     <Frame icon="search" title="Page not found">
       <p className="mt-2 text-[14px] text-ink-2">There is no screen at <code className="rounded bg-surface-2 px-1.5 py-0.5 text-[13px] [overflow-wrap:anywhere]">{path}</code>.</p>
-      <div className="mt-5 flex flex-wrap gap-2"><Button onClick={onHome} leftIcon="home">Home</Button><Button variant="outline" onClick={onMarket} leftIcon="store">Public marketplace</Button></div>
+      <div className="mt-5 flex flex-wrap gap-2"><Button onClick={onHome} leftIcon="home">Go to my workspace</Button><Button variant="outline" onClick={onMarket} leftIcon="store">Public marketplace</Button></div>
     </Frame>
   );
 }
 
-export function NoAccess({ ws, who, signedIn, options, onRole, onHome, onSignIn }: { ws: WsId; who: string; signedIn: boolean; options: RoleEntry[]; onRole: (k: string) => void; onHome: () => void; onSignIn: () => void }) {
+export function NoAccess({ ws, email, partial, onHome, onSignOut }: { ws: WsId; email: string; /** The account can open the workspace, but not this section. */ partial: boolean; onHome: () => void; onSignOut: () => void }) {
   return (
-    <Frame icon={signedIn ? 'lock' : 'user'} title={signedIn ? `${who} can’t open the ${WS_LABEL[ws]}` : `Open the ${WS_LABEL[ws]}`}>
+    <Frame icon="lock" title={partial ? 'You don’t have access to this section' : `You don’t have access to the ${WS_LABEL[ws]}`}>
       <p className="mt-2 text-[14px] text-ink-2">
-        {signedIn ? 'The previewed role has no membership for this workspace, so its navigation and data stay hidden.' : 'Choose a role below to preview this workspace.'}
+        You’re signed in as <b className="font-semibold [overflow-wrap:anywhere]">{email}</b>, and {partial ? 'your role doesn’t include this section' : 'this account has no role in this workspace'}. Ask an administrator if you need it.
       </p>
-      {options.length > 0 && <>
-        <p className="mt-5 text-[13px] font-semibold text-ink-2">Preview with a role that has access</p>
-        <ul className="mt-2 space-y-2">{options.map((r) => (
-          <li key={r.key}><button onClick={() => onRole(r.key)} className={cx('flex w-full items-center justify-between gap-3 rounded-control border border-line px-3 py-2.5 text-start text-[14px] hover:bg-surface-2 cursor-pointer', focusRing)}>
-            <span className="min-w-0"><span className="font-semibold">{r.label}</span><span className="block truncate text-[12px] text-ink-3">{r.role}</span></span><Icon name="arrow-right" size={16} className="shrink-0 text-ink-3" /></button></li>))}
-        </ul>
-      </>}
-      <div className="mt-5 flex flex-wrap gap-2">{!signedIn && options.length === 0 && <Button onClick={onSignIn} leftIcon="home">Back to start</Button>}<Button variant="outline" onClick={onHome} leftIcon="home">Go to my workspace</Button></div>
+      <div className="mt-5 flex flex-wrap gap-2"><Button onClick={onHome} leftIcon="home">Go to my workspace</Button><Button variant="outline" onClick={onSignOut} leftIcon="logout">Sign out</Button></div>
     </Frame>
   );
 }
@@ -116,7 +45,7 @@ export function RecoveryBanner({ issues, onDismiss, onReset }: { issues: Storage
     <div role="status" aria-live="polite" className="flex shrink-0 flex-wrap items-start gap-x-3 gap-y-2 border-b border-warning-500/40 bg-warning-50 px-3 py-2 text-[13px] text-ink md:px-4">
       <Icon name="alert" size={16} className="mt-0.5 shrink-0 text-warning-700" />
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">Saved demo data needed attention</p>
+        <p className="font-semibold">Saved sample data needed attention</p>
         <ul className="mt-0.5 space-y-0.5 text-ink-2">{issues.map((i) => <li key={i.kind + i.detail}>{i.detail}</li>)}</ul>
       </div>
       <div className="flex shrink-0 gap-2">
@@ -141,7 +70,7 @@ export function WorkspaceLoading({ label }: { label: string }) {
 
 const isChunkError = (e: Error) => /dynamically imported module|Importing a module script failed|Loading chunk|error loading dynamically/i.test(e.message);
 
-/** Contains a failing screen so the rest of the prototype (toolbar, navigation) keeps working. */
+/** Contains a failing screen so the rest of the application keeps working. */
 export class ScreenBoundary extends Component<{ resetKey: string; onHome: () => void; onReset?: () => void; children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) { return { error }; }
@@ -155,8 +84,8 @@ export class ScreenBoundary extends Component<{ resetKey: string; onHome: () => 
       <Frame icon="search" title={chunk ? 'This workspace couldn’t be loaded' : 'This screen couldn’t be shown'}>
         <p className="mt-2 text-[14px] text-ink-2">
           {chunk
-            ? 'Part of the application could not be downloaded (connection lost, or the prototype was updated). Reloading the page usually fixes this; your demonstration data is kept.'
-            : 'The screen hit a problem with its demonstration data. The rest of the prototype still works. If it keeps happening, resetting the demonstration data restores the original sample.'}
+            ? 'Part of the application could not be downloaded (connection lost, or the application was updated). Reloading the page usually fixes this.'
+            : 'The screen hit a problem with its data. The rest of the application still works. If it keeps happening, resetting the sample data restores the original.'}
         </p>
         <p className="mt-2 text-[12px] text-ink-3 [overflow-wrap:anywhere]">{e.message}</p>
         <div className="mt-5 flex flex-wrap gap-2">

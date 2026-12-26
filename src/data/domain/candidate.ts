@@ -42,7 +42,7 @@ export const RECENT = dataset('candidate/recent');
 const FARAH: GUser = dataset('candidate/farah');
 export const CANDIDATES: Record<CandidateId, { user: GUser; display: string; title: string; org: string; industry: string; level: string; tz: string; phone: string; interests: string[]; plan: PlanId; streak: number; goal: string }> = {
   amara: { user: GLOBAL_USERS.find((u) => u.id === 'USR-10004')!, display: 'Amara', title: 'Learning & assessment specialist', org: 'Northwind Certification Co.', industry: 'Information Technology', level: 'Mid-career', tz: 'Africa/Lagos (UTC+01:00)', phone: '+234 80• ••• ••21', interests: ['Management accounting', 'Instructional design', 'Compliance'], plan: 'plus', streak: 6, goal: 'Reach 75% on the Management Accountant Part 1 mock by 15 Jan 2027' },
-  farah: { user: FARAH, display: 'Farah', title: '', org: '', industry: '', level: '', tz: 'Asia/Dhaka (UTC+06:00)', phone: '', interests: [], plan: 'free', streak: 0, goal: '' },
+  farah: { user: FARAH, display: FARAH.first, title: '', org: '', industry: '', level: '', tz: 'Asia/Dhaka (UTC+06:00)', phone: '', interests: [], plan: 'free', streak: 0, goal: '' },
 };
 /** Academy memberships come from the Milestone 7 organization records for the same global user. */
 export const academyWorkspacesOf = (userId: string) => MEMBERS0.filter((m) => m.userId === userId && m.status === 'Active').map((m) => ({ orgId: m.orgId, org: ORGS0.find((o) => o.id === m.orgId)?.name ?? m.orgId, role: m.roleId, title: m.title }));

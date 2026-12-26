@@ -15,7 +15,6 @@ import { syncReviews, syncAcademyListings } from '@/services/bridge';
 import {
   corporateSale, ownsActive, purchaseForCandidate, readEntitlements, readKeep, recordCorporatePurchase, workflowEvents, writeKeep,
 } from '@/services/workflows';
-import { JOURNEYS } from '@/app/journeys';
 import { currentUrl, decode, encode } from '@/app/router';
 import { normalizeAcademyData, normalizeAcademyState } from '@/data/migrations/academyTerminology';
 import type { CheckResult } from './validateDemoData';
@@ -58,10 +57,6 @@ export async function runWorkflowValidation(): Promise<CheckResult[]> {
       if (a.ws === 'notfound' || JSON.stringify(a) !== JSON.stringify(b)) fail(`${path} opens ${JSON.stringify(a)}`);
       if ('route' in b && encode(b.ws, b.route) !== want) fail(`${want} is written as ${encode(b.ws, b.route)}`);
       if (currentUrl(p2, q2 && `?${q2}`) !== null) fail(`${want} redirects again`);
-    }
-    for (const url of JOURNEYS.flatMap((j) => j.steps.map((s) => s.url)).filter((u): u is string => typeof u === 'string')) {
-      const [p, q = ''] = url.split('?');
-      if (decode(p, q && `?${q}`).ws === 'notfound' || currentUrl(p, q && `?${q}`)) fail(`guided journey link ${url}`);
     }
     if (decode('/vendors-x', '').ws !== 'notfound') fail('unrelated path accepted');
     return `${cases.length} links`;

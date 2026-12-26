@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, Drawer, EmptyState, Field, FileUpload, Modal, Pagination, RadioGroup, SearchField, Select, TextInput, Toggle, cx } from '@/components/ui';
+import { AccountSecurity } from '@/app/unified/AccountSecurity';
+import { useUnified } from '@/app/unified/embed';
 import { ConfirmDialog, DL, NoResults, TabStrip, TableSkeleton } from '@/features/admin/core/kit';
 import { WS_DEFAULT, type ActKind, type Activity, type WsSettings } from '@/data/domain/vendorIdentity';
 import { Guarded, NoPermission, OrgMark, PageHead, Panel, SuspendedNote, VLoadError, fmtD, fmtDT, useLoading, useOrg, type Account, type NotifPrefs } from '@/features/vendor/organization/kit';
@@ -92,6 +94,7 @@ export function AccountSettings() {
   const [d, setD] = useState<Account>(o.account);
   const [touched, setTouched] = useState(false);
   const [saving, setSaving] = useState(false);
+  const u = useUnified();
   const [sessions, setSessions] = useState(SESSIONS0);
   const [end, setEnd] = useState<string | null>(null);
   const [emailDlg, setEmailDlg] = useState(false);
@@ -112,21 +115,21 @@ export function AccountSettings() {
             <Field label="Email" htmlFor="a-email" hint="Changing your email needs verification of the new address."><div className="flex gap-2"><TextInput id="a-email" value={d.email} readOnly className="flex-1" /><Button variant="outline" onClick={() => setEmailDlg(true)}>Change</Button></div></Field>
             <Field label="Phone" htmlFor="a-phone" optional error={touched ? err.phone : undefined}><TextInput id="a-phone" value={d.phone} invalid={touched && !!err.phone} onChange={(e) => setD({ ...d, phone: e.target.value })} /></Field>
           </div></Panel>
-          <Panel title="Active sessions" pad={false}>
+          {u ? <AccountSecurity account={u} /> : <Panel title="Active sessions" pad={false}>
             <ul className="divide-y divide-line">{sessions.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-3"><span className="flex h-9 w-9 items-center justify-center rounded-control bg-surface-2 text-ink-2"><Icon name={s.device.includes('iPhone') ? 'grid' : 'server'} size={17} /></span>
                 <div className="min-w-0 flex-1"><p className="text-[14px] font-medium">{s.device}{s.current && <Badge tone="success" className="ms-2">This device</Badge>}</p><p className="text-[12px] text-ink-3">{s.place} · last active {fmtDT(s.last)}</p></div>
                 {!s.current && <Button size="sm" variant="outline" onClick={() => setEnd(s.id)}>Sign out</Button>}</li>))}</ul>
             {sessions.length > 1 && <div className="border-t border-line px-5 py-3"><Button size="sm" variant="ghost" className="text-error-700" onClick={() => setEnd('all')}>Sign out of all other sessions</Button></div>}
-          </Panel>
+          </Panel>}
         </div>
         <aside className="space-y-5">
-          <Panel title="Security"><div className="space-y-4">
+          {!u && <Panel title="Security"><div className="space-y-4">
             <div className="flex items-start justify-between gap-3"><div><p className="text-[14px] font-medium">Password</p><p className="text-[12px] text-ink-3">Last changed {fmtD('2026-08-02')}</p></div><Button size="sm" variant="outline" onClick={() => o.toast({ tone: 'info', title: 'Change password', body: 'Opens the password flow. Nothing changes in this prototype.' })}>Change</Button></div>
             <div className="flex items-start justify-between gap-3"><div><p className="text-[14px] font-medium">Two-step verification</p><p className="text-[12px] text-ink-3">{o.me.mfa ? 'Authenticator app' : 'Not set up'}</p></div>{o.me.mfa ? <Badge tone="success" dot>On</Badge> : <Badge tone="warning" dot>Off</Badge>}</div>
             {!o.me.mfa && <Alert tone="warning" title="Protect your account">Owners and administrators should use two-step verification.</Alert>}
             <Button size="sm" variant="outline" className="w-full" onClick={() => o.toast({ tone: 'info', title: 'Two-step verification', body: 'Opens the security settings. Nothing changes in this prototype.' })}>Manage security</Button>
-          </div></Panel>
+          </div></Panel>}
           <Panel title="Identity"><DL cols={1} rows={[['VCS user ID', <span className="font-mono">{o.me.id}</span>], ['Account status', <Badge tone="success" dot>{o.me.status}</Badge>], ['Member of this organization since', fmtD(o.mine?.joined)]]} /></Panel>
           <Panel title="Leave organization"><p className="text-[13px] text-ink-2">Leaving removes your membership in {o.org.name}. Your VCS account and other memberships stay.</p><Button size="sm" variant="outline" className="mt-3 text-error-700" onClick={() => setLeave(true)}>Leave {o.org.name}</Button></Panel>
         </aside>

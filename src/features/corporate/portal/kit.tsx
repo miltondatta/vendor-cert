@@ -144,7 +144,7 @@ export function CorpShell({ crumbs, notifs, children }: { crumbs: { label: strin
   const member = !!c.me; // M15: a person with no membership sees no organization workspace
   const groups: NavGroup[] = !member ? [] : NAV.map((g) => ({ id: g.id, label: g.label, items: g.items.filter((i) => (i.employee ? isEmp : !i.perm || i.perm.some(can))).map((i) => ({ id: i.id, label: i.label, icon: i.icon })) })).filter((g) => g.items.length);
   const active = SECTION[c.route.page] ?? c.route.page;
-  const name = c.me ? nameOf(c.me) : 'Amara Okafor';
+  const name = c.me ? nameOf(c.me) : u?.who ?? '';
   const side = (cls?: string) => <Sidebar portal="corporate" active={active} onNavigate={(id) => c.go({ page: id })} collapsed={false} showToggle={false} groups={groups} className={cls}
     footer={!member ? <div className="border-t border-white/10 p-3 text-[12px] text-nav-text/70">No corporate organization yet</div> : <div className="border-t border-white/10 p-3 text-[12px] text-nav-text/70"><p className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded bg-white/15 text-[11px] font-bold text-white">{c.org.initials}</span><span className="truncate font-medium text-nav-text">{c.org.name}</span></p><p className="mt-1 truncate">{role?.name ?? '—'} · {c.org.status}</p></div>} />;
   return (
@@ -163,7 +163,7 @@ export function CorpShell({ crumbs, notifs, children }: { crumbs: { label: strin
               <NotificationsButton key={c.persona} initial={notifs} />
               <span className="mx-1 hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
               <Menu width="w-72"
-                header={<div className="px-2.5 py-2.5"><div className="flex items-center gap-3"><Avatar name={name} size={36} /><div className="min-w-0"><p className="truncate text-[14px] font-semibold">{name}</p><p className="truncate text-[12px] text-ink-3">{c.me?.email ?? 'amara.okafor@example.com'}</p></div></div><p className="mt-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-3">Workspaces · same VCS account</p></div>}
+                header={<div className="px-2.5 py-2.5"><div className="flex items-center gap-3"><Avatar name={name} size={36} /><div className="min-w-0"><p className="truncate text-[14px] font-semibold">{name}</p><p className="truncate text-[12px] text-ink-3">{c.me?.email ?? u?.email}</p></div></div><p className="mt-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-3">Workspaces · same VCS account</p></div>}
                 items={unifyMenu([
                   ...(member ? [{ label: `Corporate workspace · ${c.org.name}`, icon: 'briefcase' as IconName, checked: true, onSelect: () => c.go({ page: 'dashboard' }) }] : []),
                   ...(c.me?.userId ? [{ label: 'Candidate workspace', icon: 'user' as IconName, onSelect: c.toCandidate }] : []),

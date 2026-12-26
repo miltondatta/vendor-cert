@@ -256,6 +256,7 @@ export function AdminShell({ title, crumbs, children, nav: navGroups = NAV, noti
   const nav = (id: string) => go(CORE.includes(id) ? { name: id as 'dashboard' | 'users' | 'orgs' } : { name: 'ext', section: id });
   const signOut = () => u ? u.signOut() : toast({ tone: 'info', title: 'Sign out', body: 'Prototype — returns to the sign-in page in the product.' });
   const active = denied ? '' : sectionOf(route);
+  const role = u?.role ?? 'Platform Admin';
   return (
     <div className="flex min-h-0 w-full flex-1 overflow-hidden">
       <div className="hidden h-full shrink-0 lg:block">
@@ -280,17 +281,17 @@ export function AdminShell({ title, crumbs, children, nav: navGroups = NAV, noti
             </div>
             <SearchField value={q} onChange={setQ} placeholder="Search users, organizations… (coming later)" className="hidden w-72 shrink-0 2xl:block" />
             <div className="ms-auto flex items-center gap-1">
-              <span className="me-1 hidden items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[12px] font-semibold text-brand-dark xl:inline-flex" title="Platform-wide access. Every action is audited."><Icon name="shield" size={13} />Platform Admin</span>
+              <span className="me-1 hidden items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[12px] font-semibold text-brand-dark xl:inline-flex" title="Platform-wide access. Every action is audited."><Icon name="shield" size={13} />{role}</span>
               <IconButton icon="search" label="Search" className="2xl:hidden" onClick={() => toast({ tone: 'info', title: 'Global search', body: 'Global search isn’t part of this prototype. Use the search inside each section.' })} />
               <HelpMenu />
               <NotificationsButton initial={notifs} />
               <span className="mx-1 hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
               <Menu width="w-64"
-                header={<div className="flex items-center gap-3 px-2.5 py-2.5"><Avatar name={ADMIN.name} size={36} /><div className="min-w-0"><p className="truncate text-[14px] font-semibold">{ADMIN.name}</p><p className="truncate text-[12px] text-ink-3">{ADMIN.email}</p><Badge tone="brand" className="mt-1">Platform Admin</Badge></div></div>}
-                items={unifyMenu([{ label: 'Profile settings', icon: 'user', onSelect: () => toast({ tone: 'info', title: 'Profile settings', body: 'Uses the account preferences.' }) }, { label: 'Security & two-step', icon: 'lock', onSelect: () => toast({ tone: 'info', title: 'Security', body: 'Two-step verification is required for platform admins.' }) }, { divider: true, label: '' }, { label: 'Sign out', icon: 'logout', danger: true, onSelect: signOut }], u)}
+                header={<div className="flex items-center gap-3 px-2.5 py-2.5"><Avatar name={ADMIN.name} size={36} /><div className="min-w-0"><p className="truncate text-[14px] font-semibold">{ADMIN.name}</p><p className="truncate text-[12px] text-ink-3">{ADMIN.email}</p><Badge tone="brand" className="mt-1">{role}</Badge></div></div>}
+                items={unifyMenu([{ label: 'Profile settings', icon: 'user', onSelect: () => u ? u.manageAccount() : toast({ tone: 'info', title: 'Profile settings', body: 'Uses the account preferences.' }) }, { label: 'Security & two-step', icon: 'lock', onSelect: () => u ? u.manageAccount() : toast({ tone: 'info', title: 'Security', body: 'Two-step verification is required for platform admins.' }) }, { divider: true, label: '' }, { label: 'Sign out', icon: 'logout', danger: true, onSelect: signOut }], u)}
                 trigger={({ toggle, open }) => (
                   <button onClick={toggle} aria-expanded={open} aria-haspopup="menu" aria-label={`Account menu for ${ADMIN.name}`} className={cx('flex items-center gap-2 rounded-control p-1 hover:bg-surface-2 cursor-pointer', focusRing)}>
-                    <Avatar name={ADMIN.name} size={30} /><span className="hidden flex-col items-start leading-tight 2xl:flex"><span className="text-[13px] font-semibold">{ADMIN.name}</span><span className="text-[11px] text-ink-3">Platform Admin</span></span><Icon name="chevron-down" size={14} className="hidden text-ink-3 sm:block" />
+                    <Avatar name={ADMIN.name} size={30} /><span className="hidden flex-col items-start leading-tight 2xl:flex"><span className="text-[13px] font-semibold">{ADMIN.name}</span><span className="text-[11px] text-ink-3">{role}</span></span><Icon name="chevron-down" size={14} className="hidden text-ink-3 sm:block" />
                   </button>)} />
             </div>
           </div>

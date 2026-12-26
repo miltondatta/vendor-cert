@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Badge, Button, SearchField, Select, TextInput, Textarea, Toggle, cx } from '@/components/ui';
+import { AccountSecurity } from '@/app/unified/AccountSecurity';
+import { useUnified } from '@/app/unified/embed';
 import { ConfirmDialog, TabStrip } from '@/features/admin/core/kit';
 import { CORP_INDUSTRIES, LOGINS, ORG_SIZES, ORG_TYPES, SESSIONS, fmtD, nameOf } from '@/data/domain/corporate';
 import { DList, Field2, NoAccess, Panel, PageHead, Person, RoleChip, TableWrap, Td, Th, useCo, usePerm } from '@/features/corporate/portal/kit';
@@ -12,6 +14,7 @@ export function Settings() {
   const [o, setO] = useState(c.org); const [editing, setEditing] = useState(false);
   const [policy, setPolicy] = useState({ domainOnly: true, autoExpire: '30', allowMulti: true, mfa: false, idle: '60' });
   const [sessions, setSessions] = useState(SESSIONS); const [dlg, setDlg] = useState<string | null>(null);
+  const u = useUnified();
   const [aq, setAq] = useState(''); const [ar, setAr] = useState('');
   const canEdit = can('org.settings');
   if (!canEdit && !can('admins') && !can('audit')) return <NoAccess what="Organization settings" need="Manage organization settings" />;
@@ -55,8 +58,8 @@ export function Settings() {
         </Panel>}
         {tab === 'security' && <div className="space-y-4">
           <Panel title="Security policies">{RO}<div className="space-y-4"><Toggle checked={policy.mfa} disabled={!canEdit} onChange={(v) => setPolicy({ ...policy, mfa: v })} label="Require two-step verification for corporate administrators" description="Applies to the Harbor workspace. Employees’ own account security stays theirs." /><Field2 label="Sign administrators out after inactivity" htmlFor="sec-i"><Select id="sec-i" value={policy.idle} disabled={!canEdit} onChange={(v) => setPolicy({ ...policy, idle: v })} options={[{ value: '30', label: '30 minutes' }, { value: '60', label: '1 hour' }, { value: '240', label: '4 hours' }]} /></Field2></div></Panel>
-          <Panel title="Your active sessions" pad={false}><ul className="divide-y divide-line">{sessions.map((s) => <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><span><span className="font-medium">{s.device}</span><span className="block text-[12px] text-ink-3">Last active {fmtD(s.at)} {s.at.slice(11)}</span></span>{s.current ? <Badge tone="success">This device</Badge> : <Button size="sm" variant="ghost" onClick={() => setSessions(sessions.filter((x) => x.id !== s.id))}>Sign out</Button>}</li>)}</ul>{sessions.length > 1 && <div className="border-t border-line px-5 py-3"><Button size="sm" variant="outline" onClick={() => setDlg('signout')}>Sign out all other sessions</Button></div>}</Panel>
-          <Panel title="Recent sign-ins"><ul className="space-y-2 text-[14px]">{LOGINS.map((l) => <li key={l.at} className="flex items-center gap-2"><Icon name={l.ok ? 'check-circle' : 'alert'} size={15} className={l.ok ? 'text-success-700' : 'text-error-700'} /><span className="flex-1">{l.where}</span><span className="text-[12px] text-ink-3">{fmtD(l.at)} {l.at.slice(11)}</span>{!l.ok && <Badge tone="error">Failed</Badge>}</li>)}</ul></Panel>
+          {u ? <AccountSecurity account={u} /> : <><Panel title="Your active sessions" pad={false}><ul className="divide-y divide-line">{sessions.map((s) => <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><span><span className="font-medium">{s.device}</span><span className="block text-[12px] text-ink-3">Last active {fmtD(s.at)} {s.at.slice(11)}</span></span>{s.current ? <Badge tone="success">This device</Badge> : <Button size="sm" variant="ghost" onClick={() => setSessions(sessions.filter((x) => x.id !== s.id))}>Sign out</Button>}</li>)}</ul>{sessions.length > 1 && <div className="border-t border-line px-5 py-3"><Button size="sm" variant="outline" onClick={() => setDlg('signout')}>Sign out all other sessions</Button></div>}</Panel>
+          $1</>}
           <ConfirmDialog open={dlg === 'signout'} onClose={() => setDlg(null)} onConfirm={() => { setSessions(sessions.filter((s) => s.current)); setDlg(null); c.toast({ tone: 'success', title: 'Other sessions signed out', body: 'Prototype confirmation — no authentication service was called.' }); }} title="Sign out all other sessions?" icon="lock" tone="warning" confirmLabel="Sign out others" body="You stay signed in on this device." consequences={[`${sessions.length - 1} other session(s) end.`]} />
         </div>}
         {tab === 'audit' && can('audit') && <Panel title="Audit log" pad={false}>

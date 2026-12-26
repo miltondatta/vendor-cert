@@ -47,13 +47,14 @@ const corp = <T,>(k: string, seed: () => T) => readKeep<T>(`corp:${k}`, seed);
 let inv: ReturnType<typeof buildInventory> | null = null;
 const seedInv = () => (inv ??= buildInventory());
 
-/** Before Farah's Candidate workspace opens: her organization-assigned exams are present once, linked by entitlement id. */
-export function syncEmployeeEntitlements() {
+/** Before the Candidate workspace opens: exams the organization assigned are present once, linked by entitlement id.
+    An account without the corporate Employee role has none. */
+function syncEmployeeEntitlements(isEmployee: boolean) {
   const assignments = corp<Assignment[]>('assignments', () => seedInv().assignments);
   const org = corp<{ name: string }>('org', () => ORG0);
   const prev = readEntitlements('farah');
   const own = prev.filter((e) => e.source !== 'Organization');
-  const assigned = orgEnts(assignments, org.name, prev);
+  const assigned = isEmployee ? orgEnts(assignments, org.name, prev) : [];
   writeKeep(candKey('farah', 'ents'), [...assigned, ...own]);
   [...assigned, ...own].forEach(ensureProfile);
 }
@@ -71,8 +72,8 @@ export function syncCorporateFromAttempts() {
   writeKeep('corp:units', unitsFromAttempts(units, assignments, ents));
 }
 /** Entitlements of the candidate about to be shown, each with an exam profile. */
-export function prepareCandidate(cid: CandidateId) {
-  if (cid === 'farah') syncEmployeeEntitlements();
+export function prepareCandidate(cid: CandidateId, isEmployee: boolean) {
+  if (cid === 'farah') syncEmployeeEntitlements(isEmployee);
   readEntitlements(cid).forEach(ensureProfile);
 }
 export { FARAH_ENT };

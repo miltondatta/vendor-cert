@@ -18,7 +18,6 @@ export const STORE_SCHEMA = 3;
 const KEY = 'vcs-prototype:data:v2';
 const LEGACY_KEY = 'vcs-prototype:data:v1';
 const BACKUP_KEY = 'vcs-prototype:data:backup';
-const META = 'vcs-prototype:meta:v1';
 /** Every browser-storage key this prototype uses starts with one of these. */
 export const STORAGE_PREFIXES = ['vcs-prototype:', 'vcs-demo:'];
 
@@ -157,14 +156,3 @@ class DemoStore implements KeepStore {
 export const demo = new DemoStore();
 if (typeof window !== 'undefined') window.addEventListener('pagehide', () => demo.flush());
 
-/** Prototype session (who is simulated, which workspace, toolbar state) — kept apart from demo data. */
-export type Meta = { role: string; person: string; toolbar: 'open' | 'min'; journey?: { id: string; step: number } | null };
-export const readMeta = (): Meta | null => {
-  try {
-    const r = localStorage.getItem(META); if (!r) return null;
-    const m: unknown = JSON.parse(r);
-    if (!isRecord(m) || typeof m.role !== 'string' || typeof m.person !== 'string') return null;
-    return { role: m.role, person: m.person, toolbar: m.toolbar === 'min' ? 'min' : 'open', journey: isRecord(m.journey) && typeof m.journey.id === 'string' && typeof m.journey.step === 'number' ? { id: m.journey.id, step: m.journey.step } : null };
-  } catch { return null; }
-};
-export const writeMeta = (m: Meta) => { safeSet(META, JSON.stringify(m)); };

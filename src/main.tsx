@@ -28,7 +28,7 @@ if (location.pathname === '/design-system' || location.pathname.startsWith('/des
   import('@/app/reference').then(({ DesignSystemReference }) => render(<DesignSystemReference />));
 } else {
   // Authentication Audit, Part C/E: a real, mandatory Keycloak sign-in gate now sits in front of every other
-  // route. AuthenticatedApp itself loads the demo-data layer and VcsPrototype only after a real session exists.
+  // route. AuthenticatedApp itself loads the demo-data layer and the application only after a real session exists.
   import('@/app/AuthenticatedApp')
     .then(({ AuthenticatedApp }) => render(<AuthenticatedApp />))
     .catch((e: unknown) => {

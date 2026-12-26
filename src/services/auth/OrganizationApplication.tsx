@@ -7,7 +7,7 @@
    pending_review/pending_approval and only becomes real access once a real
    Platform Admin approves it, exactly like the admin-initiated path. Reachable
    at /apply/organization (see src/app/AuthenticatedApp.tsx), outside the
-   prototype's own fictional routing — mirrors SuperAdminRoles.tsx's pattern. */
+   workspaces' own routing — mirrors SuperAdminRoles.tsx's pattern. */
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Button, Card, Field, RadioGroup, TextInput, Textarea, cx } from '@/components/ui';
@@ -27,7 +27,7 @@ async function post(path: string, token: string, body: unknown): Promise<void> {
   if (!res.ok) throw new Error(payload?.error?.message ?? `${path} responded ${res.status}`);
 }
 
-export function OrganizationApplication({ onSkip }: { onSkip?: () => void }) {
+export function OrganizationApplication({ onSkip, skipLabel = 'Skip for now — continue as Candidate' }: { onSkip?: () => void; skipLabel?: string }) {
   const { user } = useRealAuth();
   const token = user?.access_token;
 
@@ -151,7 +151,7 @@ export function OrganizationApplication({ onSkip }: { onSkip?: () => void }) {
                 >
                   {submitting ? 'Submitting…' : 'Submit application'}
                 </Button>
-                {onSkip && <Button variant="outline" onClick={onSkip}>Skip for now — continue as Candidate</Button>}
+                {onSkip && <Button variant="outline" onClick={onSkip}>{skipLabel}</Button>}
               </div>
             </>
           )}

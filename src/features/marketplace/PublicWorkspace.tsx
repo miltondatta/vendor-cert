@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/components/icons';
 import { useKeep, type Embed } from '@/app/unified/embed';
-import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
+import { ToastViewport, cx, focusRing, useToasts, type MenuItem } from '@/components/ui';
 import { LANGS, type Lang } from '@/layouts/AppShell';
 import { AppCtx, MarketFooter, MarketHeader, type CartLine, type PayStatus, type Route } from '@/features/marketplace/market/components';
 import { CartPage, CategoryPage, ConfirmationPage, HomePage, IndustriesPage, MarketNotFound, ProductPage, SearchPage, AcademyPage, AcademiesPage } from '@/features/marketplace/market/pages';
@@ -57,6 +57,8 @@ export type PublicEmbed = Embed<AnyRoute, string> & {
   handoff: (w: Workspace) => void; purchased: (lines: CartLine[]) => Promise<{ id: string; at: string } | undefined> | void;
   /** Unified prototype: true when the signed-in candidate already has active access to the product (no second purchase). */
   owned?: (productId: string) => boolean;
+  /** The signed-in account's menu, shared with the other workspaces. */
+  accountMenu: MenuItem[];
 };
 export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; embed?: PublicEmbed }) => {
   const [route0, setRoute0] = useState<AnyRoute>(initialRoute ?? { name: 'home' });
@@ -130,7 +132,7 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
     requestAuth: (mode: 'login' | 'register', r: Route, reason?: 'checkout' | 'signin') => { if (mode === 'register' && reason !== 'checkout') { setReturnTo(null); go({ name: 'signup' }); return; } setReturnTo({ r, reason: reason ?? 'signin' }); go({ name: mode }); },
     openCandidate: embed && session ? () => embed.handoff({ kind: 'personal' }) : undefined,
     startAcademy: () => { setIntent('academy'); go(session ? { name: 'academy-apply' } : { name: 'register', intent: 'academy' }); },
-    accountMenu: [
+    accountMenu: embed ? embed.accountMenu : [
       { label: 'Workspaces', icon: 'layers' as const, onSelect: () => go({ name: 'orgs' }) },
       { label: 'Account preferences', icon: 'settings' as const, onSelect: () => go({ name: 'prefs' }) },
       ...(academyApp.status !== 'none' ? [{ label: 'Academy application', icon: 'clipboard' as const, onSelect: () => go({ name: 'academy-status' }) }] : [{ label: 'Register your Academy', icon: 'store' as const, onSelect: () => { setIntent('academy'); go({ name: 'academy-apply' }); } }]),

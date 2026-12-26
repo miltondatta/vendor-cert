@@ -418,3 +418,11 @@ verification are blocked. Resume instructions are unchanged from the
 section above — the only addition is to check Docker Desktop's own
 stability (not just whether it's up at the moment of starting work) before
 assuming a long-running suite will complete without it dropping again.
+
+## Update (2026-12-26): persona navigation removed, workspaces follow real roles
+
+- The landing page, workspace toolbar and guided walkthroughs are deleted (`toolbar.tsx`, `journeys.ts`, `Landing`). `/` redirects to the account's own workspace.
+- `src/services/auth/access.ts` maps `GET /me/contexts` to workspaces, home page and visible admin sections. Other URLs show "You don't have access".
+- `src/services/auth/identity.ts` puts the real name and email into the sample records each workspace reads its current user from.
+- Checked in a browser for nine role types with mocked `/me` responses, not with real Keycloak accounts.
+- Still sample data: all business content, including the organization name shown in Academy (Northwind) and Corporate (Harbor Logistics) workspaces.
