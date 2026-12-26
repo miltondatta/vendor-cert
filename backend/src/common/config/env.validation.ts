@@ -81,6 +81,19 @@ export class EnvironmentVariables {
   @IsOptional()
   KEYCLOAK_CLIENT_SECRET?: string;
 
+  /**
+   * Authentication Audit (Part C/D): the public, PKCE-only client the
+   * browser authenticates with. Logout must revoke the refresh token
+   * through *this* client — Keycloak's own end-session endpoint rejects a
+   * refresh token issued to one client when the request authenticates as
+   * a different one ("Token client and authorized client don't match"),
+   * so KEYCLOAK_CLIENT_ID (the confidential, server-only API client) can
+   * never be reused for this call. See AuthController.logout.
+   */
+  @IsString()
+  @IsOptional()
+  KEYCLOAK_WEB_CLIENT_ID?: string;
+
   @IsString()
   @IsNotEmpty()
   REDIS_HOST!: string;

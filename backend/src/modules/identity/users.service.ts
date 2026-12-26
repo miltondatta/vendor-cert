@@ -5,7 +5,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { User, UserStatus } from '@prisma/client';
+import { Prisma, type User, type UserStatus } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import type { AuthenticatedUser } from '../../auth/authenticated-user';
 import type { VerifiedIdentity } from '../../auth/token-verifier.service';
@@ -72,16 +72,32 @@ export class UsersService {
       if (!identity.email) {
         throw new UnauthorizedException('Token has no email claim; cannot provision an identity.');
       }
-      user = await this.admin.user.create({
-        data: {
-          authProviderId: identity.sub,
-          email: identity.email,
-          firstName: identity.firstName,
-          lastName: identity.lastName,
-          emailVerifiedAt: identity.emailVerified ? new Date() : null,
-          lastLoginAt: new Date(),
-        },
-      });
+      try {
+        user = await this.admin.user.create({
+          data: {
+            authProviderId: identity.sub,
+            email: identity.email,
+            firstName: identity.firstName,
+            lastName: identity.lastName,
+            emailVerifiedAt: identity.emailVerified ? new Date() : null,
+            lastLoginAt: new Date(),
+          },
+        });
+      } catch (error) {
+        // A brand-new identity's very first authenticated request commonly
+        // arrives as more than one concurrent call (e.g. a page loading
+        // /me and /me/contexts together) — both see no existing row and
+        // both attempt to create one. The database's own unique
+        // constraint on auth_provider_id is what actually prevents a
+        // duplicate; this recovers the losing request by reading back the
+        // row the winner just created, rather than failing it outright.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+          user = await this.admin.user.findUnique({ where: { authProviderId: identity.sub } });
+          if (!user) throw error;
+          return this.finishSync(user);
+        }
+        throw error;
+      }
       await this.grantCandidateRole(user.id);
       await this.audit.record({
         actorUserId: user.id,
@@ -96,11 +112,20 @@ export class UsersService {
       });
     }
 
-    // Milestone 04 §6/§15: "user status enforcement" — a valid token proves
-    // *who* the caller is, never *whether the platform still lets them in*.
-    // Global suspension/deactivation is a separately authorized operation
-    // (UsersService.setStatus) and is enforced here, independent of
-    // whatever any one Academy/Corporate membership status says.
+    return this.finishSync(user);
+  }
+
+  /**
+   * Milestone 04 §6/§15: "user status enforcement" — a valid token proves
+   * *who* the caller is, never *whether the platform still lets them in*.
+   * Global suspension/deactivation is a separately authorized operation
+   * (UsersService.setStatus) and is enforced here, independent of
+   * whatever any one Academy/Corporate membership status says. Shared by
+   * both the normal sync path and the concurrent-first-request recovery
+   * path above, so a request that lost the create race is still subject
+   * to the exact same status check as the one that won it.
+   */
+  private async finishSync(user: User): Promise<AuthenticatedUser> {
     if (BLOCKED_STATUSES.has(user.status)) {
       await this.audit.record({
         actorUserId: user.id,
@@ -122,7 +147,27 @@ export class UsersService {
       email: user.email,
       firstName: user.firstName ?? undefined,
       lastName: user.lastName ?? undefined,
+      registrationType: user.registrationType ?? null,
     };
+  }
+
+  /**
+   * Records the signup choice from `POST /me/registration-intent` (brief
+   * §1.2/§6). Callable only for the caller's own account, and only ever
+   * writes this one business/onboarding-routing column — it cannot touch
+   * `user_roles` and so cannot grant any role or permission by itself. Set
+   * once at signup in the normal flow; left settable again (not a one-way
+   * flag) so a user who picked the wrong option isn't permanently stuck.
+   */
+  async setRegistrationType(
+    userId: string,
+    registrationType: 'candidate' | 'company_academy',
+  ): Promise<AuthenticatedUser> {
+    const user = await this.admin.user.update({
+      where: { id: userId },
+      data: { registrationType },
+    });
+    return this.toAuthenticatedUser(user);
   }
 
   /**

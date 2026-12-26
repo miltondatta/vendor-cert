@@ -23,19 +23,19 @@ const btn = 'mt-4 rounded-control border border-line bg-surface px-3 py-1.5 text
 
 if (location.pathname === '/design-system' || location.pathname.startsWith('/design-system/')) {
   // /design-system/* serves the approved M1 design-system pages (reviewer reference, no demo data needed; loaded on demand).
+  // Documentation for reviewers, not application functionality — the Authentication Audit's "every user must
+  // authenticate before accessing protected application functionality" does not apply to this path.
   import('@/app/reference').then(({ DesignSystemReference }) => render(<DesignSystemReference />));
 } else {
-  render(<Message title="Loading demo data…" body="Preparing the sample data in this browser." />);
-  // Data layer first; the application modules read their datasets at load time, so they are imported only after initialization.
-  import('@/services/dataInitialization')
-    .then(({ initializeDemoData }) => initializeDemoData())
-    .then(() => import('@/app/App'))
-    .then(({ VcsPrototype }) => render(<VcsPrototype />))
+  // Authentication Audit, Part C/E: a real, mandatory Keycloak sign-in gate now sits in front of every other
+  // route. AuthenticatedApp itself loads the demo-data layer and VcsPrototype only after a real session exists.
+  import('@/app/AuthenticatedApp')
+    .then(({ AuthenticatedApp }) => render(<AuthenticatedApp />))
     .catch((e: unknown) => {
       console.error(e);
       render(
         <Message
-          title="The demo data could not be loaded"
+          title="The application could not be loaded"
           body={`${e instanceof Error ? e.message : 'Unknown error.'} If this keeps happening, clearing the saved demo data restores the original sample data (changes made in this browser are lost).`}
           action={<div className="flex flex-wrap justify-center gap-2">
             <button type="button" className={btn} onClick={() => location.reload()}>Try again</button>

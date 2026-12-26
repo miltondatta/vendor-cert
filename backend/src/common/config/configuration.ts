@@ -25,6 +25,8 @@ export interface KeycloakConfig {
   realm?: string;
   clientId?: string;
   clientSecret?: string;
+  /** The public, PKCE-only browser client — see AuthController.logout. */
+  webClientId?: string;
 }
 
 export interface StorageConfig {
@@ -103,6 +105,9 @@ export default (): Configuration => ({
     realm: process.env.KEYCLOAK_REALM,
     clientId: process.env.KEYCLOAK_CLIENT_ID,
     clientSecret: process.env.KEYCLOAK_CLIENT_SECRET,
+    // The public, PKCE-only browser client — see AuthController.logout
+    // for why this must differ from clientId above.
+    webClientId: process.env.KEYCLOAK_WEB_CLIENT_ID,
   },
   auth: {
     issuer:

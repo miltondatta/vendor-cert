@@ -3,7 +3,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { PrismaClient } from '@prisma/client';
 import { Logger } from 'nestjs-pino';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../../src/app.module';
 import { JWKS_RESOLVER, LocalJwksResolver } from '../../src/auth/jwks-resolver';
 import { AllExceptionsFilter } from '../../src/common/filters/all-exceptions.filter';
@@ -20,12 +20,13 @@ const canRun = Boolean(
 /**
  * Full HTTP e2e proof of the four-layer guard chain (AuthGuard →
  * TenantGuard → PermissionGuard → RLS), using a locally-signed JWT instead
- * of a real Keycloak login (see test/support/test-jwt.ts and the Milestone
- * 03 report's documented gap: no admin credentials exist in this
- * environment to provision the `vendor-cert` realm). The token's
- * issuer/audience are computed from the real KEYCLOAK_URL/REALM/CLIENT_ID
- * env vars so TokenVerifierService's configuration is exercised unchanged
- * — only the JWKS key source is swapped for a local one.
+ * of a real Keycloak login (see test/support/test-jwt.ts) — the `vendor-cert`
+ * realm is now provisioned (Authentication Audit, Part C;
+ * `scripts/provision-keycloak-realm.ts`), but this suite still swaps only
+ * the JWKS key source for a local one rather than depending on network
+ * access to Keycloak in CI. The token's issuer/audience are computed from
+ * the real KEYCLOAK_URL/REALM/CLIENT_ID env vars so TokenVerifierService's
+ * configuration is exercised unchanged.
  */
 describe.skipIf(!canRun)(
   'Auth + RBAC (e2e — requires live PostgreSQL/Redis and a configured issuer)',
@@ -125,6 +126,28 @@ describe.skipIf(!canRun)(
       expect(response.body.data.id).toBeTruthy();
     });
 
+    it(
+      "two concurrent first requests for the same brand-new identity (e.g. a page loading /me and " +
+        '/me/contexts together) both succeed, and provision exactly one user row — a real race found ' +
+        'live during the Authentication Audit: both calls saw no existing row and both attempted ' +
+        'UsersService.create, the second failing the auth_provider_id unique constraint until fixed',
+      async () => {
+        const sub = `${prefix}-sub-concurrent`;
+        const email = `${prefix}-concurrent@example.com`;
+        const token = await tokenFor(sub, email);
+
+        const [a, b] = await Promise.all([
+          request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${token}`),
+          request(app.getHttpServer()).get('/api/v1/me/contexts').set('Authorization', `Bearer ${token}`),
+        ]);
+        expect(a.status).toBe(200);
+        expect(b.status).toBe(200);
+
+        const rows = await admin.user.findMany({ where: { email } });
+        expect(rows).toHaveLength(1);
+      },
+    );
+
     it('GET /me/contexts reflects the auto-granted global Candidate role for a brand-new identity', async () => {
       const token = await tokenFor(`${prefix}-sub-candidate`, `${prefix}-candidate@example.com`);
       const response = await request(app.getHttpServer())
@@ -199,5 +222,40 @@ describe.skipIf(!canRun)(
         .send({ roleId: 'does-not-matter' })
         .expect(403);
     });
+
+    it(
+      'POST /auth/logout revokes the refresh token through the public web client, never the ' +
+        "confidential API client (Authentication Audit fix — Keycloak's end-session endpoint " +
+        "rejects a refresh token revoked by any client other than the one that issued it)",
+      async () => {
+        const webClientId = process.env.KEYCLOAK_WEB_CLIENT_ID;
+        if (!webClientId) {
+          // Environment not yet provisioned for this check — same
+          // skip-if-unconfigured pattern as the suite's own `canRun` guard.
+          return;
+        }
+
+        const fetchSpy = vi
+          .spyOn(global, 'fetch')
+          .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+        const token = await tokenFor(`${prefix}-sub-logout`, `${prefix}-logout@example.com`);
+        await request(app.getHttpServer())
+          .post('/api/v1/auth/logout')
+          .set('Authorization', `Bearer ${token}`)
+          .send({ refreshToken: 'irrelevant-for-this-test' })
+          .expect(204);
+
+        expect(fetchSpy).toHaveBeenCalledTimes(1);
+        const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+        expect(url).toBe(`${issuer}/protocol/openid-connect/logout`);
+        const sentBody = new URLSearchParams(init.body as string);
+        expect(sentBody.get('client_id')).toBe(webClientId);
+        expect(sentBody.get('client_id')).not.toBe(audience);
+        expect(sentBody.has('client_secret')).toBe(false);
+
+        fetchSpy.mockRestore();
+      },
+    );
   },
 );

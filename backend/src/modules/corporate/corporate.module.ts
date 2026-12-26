@@ -6,6 +6,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { IntegrationsModule } from '../integrations/integrations.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { CorporateAdminController } from './corporate-admin.controller';
+import { CorporateApplicationController } from './corporate-application.controller';
 import { CorporateCampaignsController } from './corporate-campaigns.controller';
 import { CorporateCampaignsService } from './corporate-campaigns.service';
 import { CorporateDepartmentsController } from './corporate-departments.controller';
@@ -59,6 +60,7 @@ import { EmployeeAssignmentsService } from './employee-assignments.service';
   ],
   controllers: [
     CorporateAdminController,
+    CorporateApplicationController,
     CorporateWorkspaceController,
     CorporateDepartmentsController,
     CorporateEmployeesController,

@@ -28,7 +28,8 @@
     "prisma:studio": "prisma studio",
     "db:bootstrap-roles": "ts-node scripts/bootstrap-db-roles.ts",
     "db:bootstrap-super-admin": "ts-node scripts/bootstrap-super-admin.ts",
-    "db:seed": "ts-node prisma/seed.ts"
+    "db:seed": "ts-node prisma/seed.ts",
+    "keycloak:provision": "ts-node scripts/provision-keycloak-realm.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",

@@ -19,6 +19,7 @@ import { paginate, paginationArgs } from '../../common/pagination/pagination-que
 import type { ApplicationDecisionDto } from './dto/application-decision.dto';
 import type { ListAcademiesQueryDto } from './dto/list-academies-query.dto';
 import type { RegisterAcademyDto } from './dto/register-academy.dto';
+import type { SelfRegisterAcademyDto } from './dto/self-register-academy.dto';
 
 type ApplicationDecisionAction = 'mark_under_review' | 'approve' | 'reject' | 'request_information';
 
@@ -102,6 +103,22 @@ export class AcademiesAdminService {
     });
 
     return result;
+  }
+
+  /**
+   * Brief §1.2/§6 self-service counterpart to `register()` — reached by
+   * any authenticated user (no `academy.manage` permission required),
+   * never by a Platform Admin acting on someone else's behalf. Deliberately
+   * delegates to the exact same `register()` logic and the exact same
+   * review/approval lifecycle (`decide()`, `bootstrapOwner`) — a candidate
+   * who applies this way becomes Academy Owner only once a real Platform
+   * Admin approves the application, identically to the admin-initiated
+   * path. `applicantUserId` is always the caller's own id, never taken
+   * from the request body, so this can never be used to register an
+   * academy on someone else's behalf or to name a different applicant.
+   */
+  async applySelfService(applicantUserId: string, dto: SelfRegisterAcademyDto) {
+    return this.register(applicantUserId, { ...dto, applicantUserId });
   }
 
   async list(query: ListAcademiesQueryDto) {

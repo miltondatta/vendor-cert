@@ -7,6 +7,7 @@ import { TenantContextService } from '../../prisma/tenant-context.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type { RegisterCorporateDto } from './dto/register-corporate.dto';
+import type { SelfRegisterCorporateDto } from './dto/self-register-corporate.dto';
 import type { UpdateCorporateProfileDto } from './dto/update-corporate-profile.dto';
 import type { UpdateCorporateSettingsDto } from './dto/update-corporate-settings.dto';
 
@@ -70,6 +71,24 @@ export class CorporateWorkspaceService {
     });
 
     return corporate;
+  }
+
+  /**
+   * Brief §1.2/§6 self-service counterpart to `register()` — reached by
+   * any authenticated user (no `corporate.manage` permission required).
+   * Delegates to the exact same `register()` logic and the exact same
+   * approval lifecycle (`setStatus('approve', ...)` already bootstraps the
+   * named `primaryAdminUserId` as Corporate Owner) — a candidate who
+   * applies this way becomes Corporate Owner only once a real Platform
+   * Admin approves it, identically to the admin-initiated path.
+   * `primaryAdminUserId` is always the caller's own id, never taken from
+   * the request body, so this can never name a different administrator.
+   */
+  async applySelfService(
+    applicantUserId: string,
+    dto: SelfRegisterCorporateDto,
+  ): Promise<CorporateAccount> {
+    return this.register(applicantUserId, { ...dto, primaryAdminUserId: applicantUserId });
   }
 
   async list(query: PaginationQueryDto & { status?: CorporateAccountStatus; q?: string }) {

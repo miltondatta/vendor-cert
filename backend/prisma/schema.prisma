@@ -37,6 +37,18 @@ enum UserStatus {
   @@map("user_status")
 }
 
+/// The signup choice recorded at `POST /me/registration-intent` (brief
+/// §1.2/§6). Purely a business/onboarding-routing field, never an
+/// authorization source — it cannot grant a role by itself; see
+/// `UsersService` and `docs/KEYCLOAK_AUTHORIZATION_ARCHITECTURE_AUDIT.md`
+/// §14.1 for why it exists and what it deliberately does not do.
+enum RegistrationType {
+  candidate
+  company_academy
+
+  @@map("registration_type")
+}
+
 enum RoleScope {
   platform
   academy
@@ -226,6 +238,7 @@ model User {
   displayName     String?    @map("display_name")
   profileImageUrl String?    @map("profile_image_url")
   status          UserStatus @default(active)
+  registrationType RegistrationType? @map("registration_type")
   lastLoginAt     DateTime?  @map("last_login_at")
   createdAt       DateTime   @default(now()) @map("created_at")
   updatedAt       DateTime   @updatedAt @map("updated_at")

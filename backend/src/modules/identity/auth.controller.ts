@@ -27,9 +27,13 @@ export class AuthController {
   @ApiOperation({ summary: "End the caller's session at the identity provider." })
   async logout(@Body() dto: LogoutDto, @CurrentUser() user: AuthenticatedUser): Promise<void> {
     const issuer = this.config.get<string>('auth.issuer');
-    const clientId = this.config.get<string>('keycloak.clientId');
-    const clientSecret = this.config.get<string>('keycloak.clientSecret');
-    if (!issuer || !clientId || !clientSecret) {
+    // The refresh token the browser holds was issued to the public,
+    // PKCE-only web client, never to this API's own confidential client —
+    // Keycloak's end-session endpoint rejects a refresh token revoked
+    // through any other client ("Token client and authorized client
+    // don't match"). A public client has no secret to send.
+    const webClientId = this.config.get<string>('keycloak.webClientId');
+    if (!issuer || !webClientId) {
       throw new BadGatewayException('Identity provider is not configured.');
     }
 
@@ -37,8 +41,7 @@ export class AuthController {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        client_id: clientId,
-        client_secret: clientSecret,
+        client_id: webClientId,
         refresh_token: dto.refreshToken,
       }),
     });

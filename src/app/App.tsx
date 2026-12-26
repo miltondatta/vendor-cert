@@ -1,7 +1,11 @@
 /* VCS Interactive Prototype — one application for all fifteen milestones.
-   Routing, simulated identity, the reviewer toolbar and the cross-module demo flows live here; every screen is the approved
-   milestone implementation running in embedded mode (shared design system, one shell per workspace, one toolbar).
-   Frontend only: no backend, API, database, real authentication, payment, email, storage or DNS. */
+   Routing, the reviewer toolbar and the cross-module demo flows live here; every screen is the approved milestone
+   implementation running in embedded mode (shared design system, one shell per workspace, one toolbar).
+   Authentication Audit (see docs/AUTHENTICATION_AUDIT_REPORT.md): this component is reached only after a real
+   Keycloak sign-in (src/app/AuthenticatedApp.tsx) — `useRealAuth()` above holds that real identity. Business data
+   (exams, purchases, memberships, payouts…) is still the prototype's own browser-storage seed data, not the real
+   backend's database; the "Prototype Persona" picker below selects which of that seed data to view, and is
+   unrelated to who is actually signed in. No payment, email or storage integration exists. */
 import { Suspense, lazy, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ToastViewport, useToasts } from '@/components/ui';
 import { KeepCtx, UnifiedCtx, type UnifiedT } from '@/app/unified/embed';
@@ -23,6 +27,7 @@ import { resetDemoData } from '@/services/dataInitialization';
 import { journeyOf } from '@/app/journeys';
 import { Toolbar, type JState } from '@/app/toolbar';
 import { Landing, NoAccess, NotFound, RecoveryBanner, ScreenBoundary, WorkspaceLoading } from '@/app/screens';
+import { useRealAuth } from '@/services/auth/AuthProvider';
 
 /* Each workspace is its own code chunk, loaded the first time it is opened (the shared data layer is already loaded). */
 const PublicHost = lazy(() => import('@/features/marketplace/PublicWorkspace').then((m) => ({ default: m.PublicHost })));
@@ -42,6 +47,8 @@ syncTaxonomy();
 demo.subscribe((k) => { if (k === 'ven:products' || k === 'ven:exams') syncAcademyListings(); if (k === 'ven:exams') syncPublishedExams(); if (k === 'adm:tax') syncTaxonomy(); });
 
 export const VcsPrototype = () => {
+  const { me, logout, contexts } = useRealAuth();
+  const isSuperAdmin = contexts?.platformRoles.includes('Super Admin') ?? false;
   const lk = useLocationKey();
   const loc = useMemo(() => decode(location.pathname, location.search), [lk]);
   // An old link (/vendor/…) opens the same screen; the address bar then shows the current address.
@@ -59,7 +66,7 @@ export const VcsPrototype = () => {
   const ws: WsId | null = loc.ws === 'landing' || loc.ws === 'notfound' ? null : loc.ws;
   const route = 'route' in loc ? loc.route : {};
 
-  useEffect(() => { document.title = ws ? `${WS_LABEL[ws]} · VCS Interactive Prototype` : 'VCS Interactive Prototype'; }, [ws]);
+  useEffect(() => { document.title = ws ? `${WS_LABEL[ws]} · VCS` : 'VCS — Vendor Certification Simulator'; }, [ws]);
 
   /* ---------- persona & workspace ---------- */
   const become = (pid: PersonId, role?: string) => {
@@ -149,7 +156,7 @@ export const VcsPrototype = () => {
   else if (loc.ws === 'notfound') content = <NotFound path={loc.path} onHome={() => navigate('/')} onMarket={() => navigate('/marketplace')} />;
   else if (!allowed || !ws) content = (
     <NoAccess ws={ws ?? 'public'} who={person.name} signedIn={person.id !== 'visitor'} options={ROLES.filter((r) => r.ws === ws && r.group === 'Main personas').concat(corpRegister ? ROLES.filter((r) => r.key === 'cand') : [])}
-      onRole={(k) => { const r = ROLES.find((x) => x.key === k)!; become(r.person, k); if (!corpRegister) navigate(HOME[r.ws]); }} onHome={() => navigate(HOME[person.home])} onSignIn={() => navigate('/auth/sign-in')} />);
+      onRole={(k) => { const r = ROLES.find((x) => x.key === k)!; become(r.person, k); if (!corpRegister) navigate(HOME[r.ws]); }} onHome={() => navigate(HOME[person.home])} onSignIn={() => navigate('/')} />);
   else {
     const base = { tools, persona: hostPersona ?? person.id };
     content = (
@@ -193,9 +200,10 @@ export const VcsPrototype = () => {
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-app text-ink" style={{ fontFamily: 'var(--font-body)' }}>
       <Toolbar role={meta.role} person={person} ws={ws} minimized={meta.toolbar === 'min'} journey={meta.journey ?? null}
         onRole={(k) => chooseRole(k)} onWs={chooseWs} onMinimize={(x) => setMeta((m) => ({ ...m, toolbar: x ? 'min' : 'open' }))} onReset={reset} planWorkspace={planWorkspace}
-        onJourney={setJourney} onStep={(n) => { const j = { id: meta.journey!.id, step: n }; setMeta((m) => ({ ...m, journey: j })); applyStep(j); }} toolsRef={setTools} />
+        onJourney={setJourney} onStep={(n) => { const j = { id: meta.journey!.id, step: n }; setMeta((m) => ({ ...m, journey: j })); applyStep(j); }} toolsRef={setTools}
+        account={me ? { email: me.email } : null} onSignOut={logout} isSuperAdmin={isSuperAdmin} />
       {recovery.length > 0 && <RecoveryBanner issues={recovery} onDismiss={() => setRecovery([])} onReset={() => { setRecovery([]); reset(null); }} />}
-      <UnifiedCtx.Provider value={unified}><ScreenBoundary resetKey={`${lk}:${hostKey}`} onHome={() => navigate('/')} onReset={() => reset(null)}><Suspense fallback={<WorkspaceLoading label={ws ? WS_LABEL[ws] : 'Prototype'} />}>{content}</Suspense></ScreenBoundary></UnifiedCtx.Provider>
+      <UnifiedCtx.Provider value={unified}><ScreenBoundary resetKey={`${lk}:${hostKey}`} onHome={() => navigate('/')} onReset={() => reset(null)}><Suspense fallback={<WorkspaceLoading label={ws ? WS_LABEL[ws] : 'VCS'} />}>{content}</Suspense></ScreenBoundary></UnifiedCtx.Provider>
       <ToastViewport toasts={toasts.slice(-3)} dismiss={dismiss} />
     </div>
   );
