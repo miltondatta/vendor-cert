@@ -18,7 +18,42 @@ high-risk change to a tested, working system — the design is being
 surfaced for review before any guard, service, or Keycloak realm
 configuration is actually touched.
 
-## Status: Phase 1 (Audit) and Phase 2 (Design) complete; Phase 3 not started
+## Status: Phase 1 (Audit) and Phase 2 (Design) complete and reviewed; Phase 3 not started
+
+### 2026-12-26 — Design review pass (no code/config/schema touched)
+
+Per explicit request, performed an independent technical review of the
+three Phase 1/2 documents against actual source code (not a re-read of the
+documents' own prose). Wrote
+`docs/KEYCLOAK_AUTHORIZATION_FINAL_DESIGN_REVIEW.md` — final
+recommendation: **go, with corrections incorporated**. Found and corrected
+five gaps, two of them substantive:
+1. Role count: 24 → 23 (cosmetic, audit doc fixed).
+2. A real academy role name, `Instructor / Question Author`, contains a
+   `/` that would break the proposed `/academies/<id>/<RoleName>`
+   group-path convention — design doc now uses a sanitized slug, not the
+   raw name.
+3. **Substantive:** invited/bulk-imported users with no Keycloak account
+   yet (`UsersService.createPendingUser`, used by four real invite flows)
+   cannot be granted a Keycloak role/group membership at invite time —
+   design doc now keeps `user_roles` as a narrow pending-grant queue for
+   this one case, flushed into Keycloak at the person's first real
+   sign-in.
+4. `TenantGuard`'s academy/corporate suspended/terminated status check
+   (pure Postgres business data) was missing from the design's
+   description of the new `TenantGuard` — restored.
+5. **Substantive:** the route-matrix extraction script missed
+   class-level `@RequirePermission` decorators (NestJS applies them to
+   every method in a controller with no method-level override) —
+   undercounted "authenticated only" routes as 211 when the real figure is
+   45. Matrix doc regenerated from a corrected script; audit doc's §9
+   counts corrected to match (414 permission-protected, not 248).
+
+No application code, Keycloak realm configuration, database schema, user,
+role, group, or permission was touched during this review — confirmed by
+this session's own tool history (only `docs/*.md` files and a scratch
+Python script were written/edited). Waiting for explicit approval before
+starting Phase 3.
 
 ### What was done
 

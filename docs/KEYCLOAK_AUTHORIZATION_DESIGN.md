@@ -1,5 +1,17 @@
 # Keycloak Authorization Design
 
+**Revision note (2026-12-26, design review pass):**
+`KEYCLOAK_AUTHORIZATION_FINAL_DESIGN_REVIEW.md` found and this revision
+fixes four gaps: §3's group-path convention now uses a sanitized slug, not
+a role's raw display name (one real role name contains a `/`); §4 restores
+the academy/corporate suspended-or-terminated status check as part of the
+new `TenantGuard`'s job; §5/§8 now distinguish already-registered from
+pending (not-yet-Keycloak-registered) users for role provisioning, since
+the Keycloak Admin API cannot target a user who doesn't exist yet; and a
+new §10 addresses authorization-revocation latency under a claims-based
+model, which the original version of this document did not address at
+all. Read the final design review for why each was needed.
+
 Companion to [`KEYCLOAK_AUTHORIZATION_MIGRATION_AUDIT.md`](./KEYCLOAK_AUTHORIZATION_MIGRATION_AUDIT.md)
 (read that first — it maps every current dependency this design replaces).
 This document is the design only — no implementation has started yet; see
@@ -51,18 +63,32 @@ Membership" protocol mapper that emits every group a user belongs to, as
 full paths, in the `groups` claim of the access token. Convention:
 
 ```
-/academies/<academyId>/<RoleName>
-/corporates/<corporateId>/<RoleName>
+/academies/<academyId>/<roleSlug>
+/corporates/<corporateId>/<roleSlug>
 ```
 
+`<roleSlug>` is a small, pure derivation from the role's `name` in
+`roles.catalogue.ts` (non-alphanumeric characters replaced with `-`), not
+the display name used verbatim. This correction matters for one real role:
+**`Instructor / Question Author`** contains a literal `/`, which would
+otherwise be parsed as two extra group-path segments
+(`/academies/<id>/Instructor /Question Author`) rather than one role name
+— a real defect found during design review, not a hypothetical one. The
+slug (`Instructor-Question-Author`) is computed once, by one function,
+and is never shown to a user — `roles.catalogue.ts`'s own `name` field
+stays the source of truth for anything displayed in UI or reports.
+
 e.g. a user who is Academy Owner of academy `cmy48c4jv...` is a member of
-the group `/academies/cmy48c4jv.../Academy Owner`. A user who also works at
+the group `/academies/cmy48c4jv.../Academy-Owner`. A user who also works at
 a Corporate employer is, independently, a member of
 `/corporates/<corporateId>/Employee`. **A user can hold multiple,
-independent group memberships** — this is exactly how "Academy Owner in
-Academy A, Academy Staff in Academy B, also a Corporate Employee" (brief §4)
-is represented: three unrelated group memberships, no composite roles
-needed, no second identity created.
+independent group memberships, including more than one role subgroup under
+the same organization** (e.g. both Academy Manager and Finance Manager in
+the same academy, mirroring the union-of-roles behavior
+`PermissionsService.getEffectivePermissions` already has today) — this is
+exactly how "Academy Owner in Academy A, Academy Staff in Academy B, also
+a Corporate Employee" (brief §4) is represented: unrelated group
+memberships, no composite roles needed, no second identity created.
 
 The group tree is created lazily and idempotently: the first time any role
 is ever granted in a given Academy/Corporate, the backend's Keycloak Admin
@@ -91,8 +117,9 @@ changes:
 
 1. `AuthGuard` validates the token and, in addition to today's `sub`/`email`/name claims, extracts `realm_access.roles` (platform/candidate roles) and `groups` (full paths) — both already present in a standard Keycloak access token once the realm role and group-membership mappers are in place (§6), needing no custom claim logic.
 2. For a request path carrying `:academyId`/`:corporateId`, `TenantGuard` checks whether any entry in the token's `groups` claim starts with `/academies/<thatExactId>/` (or `/corporates/<thatExactId>/`) — if not, `404`, unchanged from today's non-member behavior and still never revealing a tenant's existence to a non-member.
-3. `PermissionGuard` extracts the specific role name from the matching group path's last segment, looks up that role's permission set in `roles.catalogue.ts` (platform scope: role names from `realm_access.roles` instead), and checks the required permission exactly as today.
-4. PostgreSQL RLS stays exactly as-is — it is a second, independent backstop keyed to the same `academyId`/`corporateId` the first three layers already validated; nothing here weakens it, and nothing here needs to change it.
+3. `PermissionGuard` extracts the specific role slug from the matching group path's last segment, resolves it back to a role name, looks up that role's permission set in `roles.catalogue.ts` (platform scope: role names from `realm_access.roles` instead), and checks the required permission exactly as today.
+4. **`TenantGuard` keeps its second, independent job, unchanged**: after confirming membership from the `groups` claim, it still re-queries `Academy`/`CorporateAccount` (pure Postgres business data — not an authorization source) and rejects with 403 if that organization's own status is `suspended` or `terminated`, exactly as `tenant.guard.ts` does today. This was missing from an earlier version of this section — the guard's job was described as "validate membership" alone, when it is actually two checks, and only the first one's data source changes.
+5. PostgreSQL RLS stays exactly as-is — it is a second, independent backstop keyed to the same `academyId`/`corporateId` the first four steps already validated; nothing here weakens it, and nothing here needs to change it.
 
 **A frontend-supplied `academyId`/`corporateId` is still never trusted
 alone** — it is only ever a lookup key the guard uses to search the
@@ -101,22 +128,55 @@ lookup key into a server-controlled table" principle (audit §7), with the
 server-controlled table now being Keycloak's own issued token instead of
 the `user_roles` table.
 
-## 5. Approval-time provisioning (brief §7)
+## 5. Role-granting call sites: already-registered vs. pending users
 
-`AcademiesAdminService.approve()` / `CorporateWorkspaceService.setStatus('approve', ...)`
-keep their exact current shape and queue — only the one line that writes
-`user_roles` changes to a Keycloak Admin API call
-(`KeycloakAdminService.addUserToGroup(userId, '/academies/<id>/Academy Owner')`,
-creating the group first if it doesn't exist). **If that call fails, the
-whole approval transaction must not commit as a success** — the brief is
-explicit ("the application must not report the organization as successfully
-authorized" on a provisioning failure). The existing `$transaction` wrapper
-already used for the state-transition + audit-log write is extended to
-include the Keycloak call's result before the HTTP response is sent; on
-failure, the academy/corporate status is rolled back to its pre-approval
-state and the error surfaces to the Platform Admin, who can retry the same
-`approve` call (idempotent — adding an already-present group member is a
-no-op in Keycloak, not an error).
+A real gap found during design review: four existing call sites grant a
+tenant role to a user who **has no Keycloak account yet** —
+`AcademyMembershipService.invite`, `CandidateAcademiesService`'s invite,
+`CorporateEmployeesService`'s invite, and bulk import all call
+`UsersService.createPendingUser` (which creates only a local Postgres
+`User` row, `authProviderId` left `null`) and then immediately call
+`RoleAssignmentService.assignTenantRole`/`grantCandidateRole` for that
+not-yet-real identity. The Keycloak Admin API cannot add a non-existent
+user to a group. Self-service approval
+(`AcademiesAdminService.approve()` / `CorporateWorkspaceService.setStatus('approve', ...)`)
+does not have this problem — by the time an application reaches approval,
+the applicant already signed up through Keycloak and has a real
+`authProviderId`. The design therefore has two call-site behaviors, not
+one:
+
+- **Already-registered target** (the approval-bootstrap case, and any
+  direct role-assignment action against an existing member): keep the
+  exact current shape and queue — only the one line that wrote
+  `user_roles` changes to a Keycloak Admin API call
+  (`KeycloakAdminService.addUserToGroup(userId, '/academies/<id>/Academy-Owner')`,
+  creating the group first if it doesn't exist). **If that call fails, the
+  whole transaction must not commit as a success** — the brief is explicit
+  ("the application must not report the organization as successfully
+  authorized" on a provisioning failure). The existing `$transaction`
+  wrapper already used for the state-transition + audit-log write is
+  extended to include the Keycloak call's result before the HTTP response
+  is sent; on failure, the status is rolled back to its pre-approval state
+  and the error surfaces to the actor, who can retry (idempotent — adding
+  an already-present group member is a no-op in Keycloak, not an error).
+- **Pending target** (the four invite/bulk-import call sites above): keep
+  writing a `user_roles` row exactly as today — this row is no longer a
+  live authorization source, it is a **pending-grant queue entry**, read
+  only once, at the moment this same person first actually registers with
+  Keycloak. `UsersService.syncFromVerifiedIdentity`'s existing link-up
+  branch (`byEmail && !byEmail.authProviderId`, which already flips any
+  waiting `AcademyMember.invitationStatus` from `invited` to `accepted` on
+  that same first real sign-in) is extended to also walk this now-real
+  user's pending `user_roles` rows and, for each, make the one Keycloak
+  Admin API call that materializes it as a real group/realm-role
+  membership. The row is then marked fulfilled (not deleted — it is a
+  useful audit trail of what was promised and when it was honored).
+  Rollback/recovery follows the same rule as the already-registered case:
+  the sign-in's own transaction does not report success as having fully
+  provisioned access if any of the pending grants fails to materialize in
+  Keycloak; the user is still created/linked (so they are not locked out
+  of signing in at all), but the specific failed grant is retried on their
+  next request rather than silently dropped.
 
 ## 6. Keycloak-side configuration changes required
 
@@ -173,12 +233,16 @@ Per the instruction's own caution ("do not drop tables until... verified")
 and this project's standing git-safety rules: **not dropped in this
 migration.** Staged as:
 
-- **Stage 1 (this migration):** stop writing to `user_roles` for any new
-  grant (Candidate auto-grant, platform role assignment, tenant role
-  assignment, approval bootstrap) — all become Keycloak Admin API calls.
-  Stop reading `user_roles` for any authorization decision — `PermissionsService`/
-  `TenantGuard` read token claims instead. Existing rows become historical/
-  frozen, never written to again by the running application.
+- **Stage 1 (this migration):** stop writing to `user_roles` for any grant
+  against an **already-registered** identity (Candidate auto-grant,
+  platform role assignment, tenant role assignment against an existing
+  member, approval bootstrap) — all become Keycloak Admin API calls. Keep
+  writing to `user_roles`, narrowly, for the four invite/bulk-import call
+  sites that target a **pending**, not-yet-registered identity (§5) —
+  these rows are flushed into Keycloak and marked fulfilled at the
+  person's first real sign-in, not read by any guard as a live
+  authorization source. Stop reading `user_roles` for any authorization
+  decision — `PermissionsService`/`TenantGuard` read token claims instead.
   `roles`/`role_permissions` remain only as the (now-redundant with
   `roles.catalogue.ts`) seeded reference rows they always were — harmless,
   unread by any guard.
@@ -212,3 +276,37 @@ Keycloak administrative credentials to the frontend" — the frontend still
 only ever talks to this application's own backend, exactly as before; only
 what that backend endpoint *does* internally changes, from a Prisma write
 to a Keycloak Admin API call).
+
+## 10. Authorization-revocation latency (found during design review — not addressed in the original version of this document)
+
+Today, `PermissionGuard`/`TenantGuard` query the database on every
+request, so revoking a role takes effect on the very next request. Once
+role data lives inside a signed access token, revoking a Keycloak role or
+group membership does not change a token already issued — the token stays
+valid, cryptographically, until its own `exp`. The realm's current
+`accessTokenLifespan` is 900 seconds (15 minutes); `/auth/logout` only
+revokes the refresh token/SSO session at Keycloak's `end-session`
+endpoint, which does not and cannot invalidate an already-issued access
+token. **This is a real, bounded regression in revocation speed versus
+today's system**, inherent to stateless JWT authorization, not a flaw
+specific to this design — but it must be a deliberate, stated choice, not
+a silent side effect.
+
+- **Recommendation:** shorten `accessTokenLifespan` from 15 to 5 minutes
+  as part of this migration, specifically because authorization data now
+  lives in the token (it did not before, when the 15-minute value was
+  chosen for authentication alone). The frontend's existing OIDC client
+  already refreshes silently; this is not a new user-visible re-login,
+  only a smaller staleness window.
+- **Backstop for cases that cannot wait even 5 minutes** (a compromised
+  account, an immediately-terminated employee, an incident-driven Super
+  Admin demotion): add one new Postgres column, `User.accessRevokedAt`,
+  set by an explicit "revoke access now" action (exposed from the same
+  repurposed `/admin/real-roles` screen, §9). `AuthGuard` adds one cheap
+  check: if the token's `iat` predates `accessRevokedAt`, reject with 401,
+  forcing the client to obtain a fresh token. This is **not** a
+  reintroduction of database-backed authorization — the column holds no
+  role or permission data, only a kill-switch timestamp; the question
+  "what can this user do" is still answered entirely from Keycloak claims,
+  only "is this particular already-issued token still trusted" gets one
+  extra, narrow check.
