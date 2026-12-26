@@ -1,5 +1,13 @@
 # Keycloak Authorization Migration — Dependency Audit
 
+**Revision note (2026-12-26, design review pass):** corrected after
+`KEYCLOAK_AUTHORIZATION_FINAL_DESIGN_REVIEW.md` found this document's role
+count (stated as 24) was actually 23, and its route counts in §9 (derived
+from a route-matrix extraction script that at the time missed class-level
+`@RequirePermission` decorators) undercounted permission-protected routes.
+Both are corrected in place below; see the final design review document
+for how each was found.
+
 **Date:** 2026-12-26. **Branch:** `backend`. **Supersedes:** the authorization
 section of `KEYCLOAK_AUTHORIZATION_ARCHITECTURE_AUDIT.md` (2026-12-26,
 earlier the same day) — that audit's finding stands (Keycloak was
@@ -23,7 +31,9 @@ the full per-route matrix is in
 Not ad hoc — a fully catalogued, documented system, seeded by
 `prisma/seed.ts` from two static TypeScript files
 (`backend/src/common/security/roles.catalogue.ts`,
-`permissions.catalogue.ts`). **24 system roles, 86 permissions:**
+`permissions.catalogue.ts`). **23 system roles, 86 permissions**
+(corrected from an earlier "24" after direct re-extraction confirmed
+5+8+9+1 = 23 — see the final design review):
 
 | Scope | Roles | Count |
 |---|---|---|
@@ -140,13 +150,14 @@ querying `user_roles`/`role_permissions`. Measured directly from source
 (`route_matrix_raw.csv`, full detail in the migration matrix doc):
 
 - **460** business routes across every controller under `src/modules`.
-- **248** carry an explicit `@RequirePermission(...)` — each one, today, is a `user_roles`/`role_permissions` database query.
-- **211** require only authentication (no specific permission) — still depend on `AuthGuard`'s JIT sync, but not on `user_roles` directly, unless they separately call `PermissionsService.getUserContexts` (e.g. `GET /me/contexts`, the Super Admin role screen) or sit behind `TenantGuard` (any route with `:academyId`/`:corporateId`, regardless of permission).
+- **414** carry an effective `@RequirePermission(...)` requirement — either on the route method itself, or inherited from a class-level decorator on its controller (`PermissionGuard`'s own `getAllAndOverride` precedence — see the final design review, §6, which found and fixed an earlier undercount here of 166 routes). Each one, today, is a `user_roles`/`role_permissions` database query.
+- **45** require only authentication (no specific permission) — still depend on `AuthGuard`'s JIT sync, but not on `user_roles` directly, unless they separately call `PermissionsService.getUserContexts` (e.g. `GET /me/contexts`, the Super Admin role screen) or sit behind `TenantGuard` (any route with `:academyId`/`:corporateId`, regardless of permission).
 - **1** explicitly `@Public()`.
 
 (460 is the real, current count — the earlier session's "372" figure, cited
 in this brief, was an approximation from before several routes were added
-this same day; the matrix below is the authoritative, source-derived count.)
+this same day; the matrix doc is the authoritative, source-derived count,
+regenerated after the final design review's class-level-decorator fix.)
 
 ## 10. Which frontend components depend on local roles or permissions
 
