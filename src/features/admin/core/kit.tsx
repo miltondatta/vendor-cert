@@ -255,24 +255,17 @@ export function AdminShell({ title, crumbs, children, nav: navGroups = NAV, noti
   useEffect(() => { setDrawer(false); scroller.current?.scrollTo({ top: 0 }); }, [route]);
   const nav = (id: string) => go(CORE.includes(id) ? { name: id as 'dashboard' | 'users' | 'orgs' } : { name: 'ext', section: id });
   const signOut = () => u ? u.signOut() : toast({ tone: 'info', title: 'Sign out', body: 'Prototype — returns to the sign-in page in the product.' });
-  const footer = (c: boolean) => (
-    <div className={cx('border-t border-white/10 p-3', c && 'flex flex-col items-center gap-2')}>
-      {c ? <><Avatar name={ADMIN.name} size={32} tone="light" /><button onClick={signOut} aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-control text-nav-text/80 hover:bg-nav-hover hover:text-nav-text cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"><Icon name="logout" size={17} /></button></>
-        : <div className="flex items-center gap-3 rounded-control px-2 py-1.5"><Avatar name={ADMIN.name} size={34} tone="light" /><div className="min-w-0 flex-1"><p className="truncate text-[13px] font-semibold">{ADMIN.name}</p><p className="truncate text-[11px] text-nav-muted">{ADMIN.role}</p></div>
-          <button onClick={signOut} aria-label="Sign out" title="Sign out" className="flex h-10 w-10 shrink-0 items-center lg:h-8 lg:w-8 justify-center rounded-control text-nav-text/80 hover:bg-nav-hover hover:text-nav-text cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"><Icon name="logout" size={16} /></button></div>}
-    </div>
-  );
   const active = denied ? '' : sectionOf(route);
   return (
     <div className="flex min-h-0 w-full flex-1 overflow-hidden">
       <div className="hidden h-full shrink-0 lg:block">
-        <Sidebar portal="admin" groups={navGroups} active={active} onNavigate={nav} collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} footer={footer(collapsed)} className="h-full" />
+        <Sidebar portal="admin" groups={navGroups} active={active} onNavigate={nav} collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} className="h-full" />
       </div>
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-ink/50" onClick={() => setDrawer(false)} aria-hidden="true" />
           <div role="dialog" aria-modal="true" aria-label="Navigation" className="relative h-full w-72 max-w-[85vw]">
-            <Sidebar portal="admin" groups={navGroups} active={active} onNavigate={nav} collapsed={false} showToggle={false} footer={footer(false)} className="h-full w-full" />
+            <Sidebar portal="admin" groups={navGroups} active={active} onNavigate={nav} collapsed={false} showToggle={false} className="h-full w-full" />
             <IconButton icon="x" label="Close navigation" variant="nav" onClick={() => setDrawer(false)} className="absolute top-3.5 end-3" tooltip={false} />
           </div>
         </div>

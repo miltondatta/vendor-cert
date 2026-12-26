@@ -1,12 +1,18 @@
-/* VCS Interactive Prototype · reviewer toolbar.
-   A compact strip above the application (never overlapping it): prototype label, simulated persona, workspace, demo journeys,
-   the current module's screen jumps, reset. Collapsible; on small screens the controls fold behind a "Tools" toggle. */
+/* VCS · account and workspace toolbar.
+   A compact strip above the application (never overlapping it): the real signed-in account, the current
+   workspace, and (while a guided walkthrough from the landing page is in progress) its step controls.
+   Collapsible; on small screens the controls fold behind a "Tools" toggle. The role/persona picker, the
+   walkthrough browser and the "reset sample data" control used to live here too — removed at the user's
+   request once real sign-in/sign-out made them read as leftover prototype chrome rather than real app
+   controls. A role can still be picked from the landing page's own "Choose a workspace to preview" grid,
+   and a walkthrough still started from its "Guided walkthroughs" section — this toolbar no longer
+   duplicates either. */
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
-import { Button, Drawer, Modal, RadioGroup, cx, focusRing } from '@/components/ui';
+import { cx, focusRing } from '@/components/ui';
 import type { ResetPlan } from '@/services/dataRecovery';
 import { ROLES, WS_LABEL, workspacesOf, type Person, type WsId } from '@/data/domain/personas';
-import { JOURNEYS, journeyOf } from '@/app/journeys';
+import { journeyOf } from '@/app/journeys';
 
 const sel = 'h-7 min-w-0 rounded-md border border-white/20 bg-white/10 px-2 text-[12px] text-white cursor-pointer [&_option]:text-ink [&_optgroup]:text-ink ' + focusRing;
 const btn = 'inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-[12px] text-white/85 hover:bg-white/10 hover:text-white cursor-pointer ' + focusRing;
@@ -19,19 +25,25 @@ export function Toolbar(p: {
   /** Full reset, or (with the plan shown in the dialog) the current workspace only. */
   onReset: (plan: ResetPlan | null) => void; planWorkspace: () => ResetPlan | null;
   onJourney: (j: JState) => void; onStep: (n: number) => void; toolsRef: (el: HTMLDivElement | null) => void;
+  /** The real, Keycloak-authenticated account for this browser session — distinct from the simulated persona below. */
+  account: { email: string } | null; onSignOut: () => void;
+  /** Real backend RBAC, not the simulated persona — only true if this account actually holds the global Super Admin role. */
+  isSuperAdmin?: boolean;
 }) {
   const [open, setOpen] = useState(false); // small-screen tools
-  const [picker, setPicker] = useState(false);
-  const [confirm, setConfirm] = useState(false);
-  const [plan, setPlan] = useState<ResetPlan | null>(null);
-  const [scope, setScope] = useState<'all' | 'ws'>('all');
-  const openReset = () => { setPlan(p.planWorkspace()); setScope('all'); setConfirm(true); };
   const j = journeyOf(p.journey?.id); const step = j && p.journey ? j.steps[p.journey.step] : undefined;
   const roleEntry = ROLES.find((r) => r.key === p.role);
   return (
-    <div role="region" aria-label="Prototype reviewer toolbar" className="shrink-0 border-b border-black/30 bg-ink text-[12px] text-white">
+    <div role="region" aria-label="Account and workspace toolbar" className="shrink-0 border-b border-black/30 bg-ink text-[12px] text-white">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-3 py-1.5 md:px-4">
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-warning-700 px-2 py-0.5 font-semibold" title="Demonstration data only — nothing is sent, charged or stored on a server"><Icon name="layers" size={13} />VCS Interactive Prototype</span>
+        {p.account && (
+          <span className="inline-flex min-w-0 shrink-0 items-center gap-1" title="The real, signed-in Keycloak account for this browser session">
+            <Icon name="lock" size={13} className="text-white/60" />
+            <span className="hidden max-w-[160px] truncate text-white/70 sm:inline">{p.account.email}</span>
+            {p.isSuperAdmin && <a href="/admin/real-roles" className={btn} title="Grant or revoke real platform roles for real accounts"><Icon name="shield" size={13} />Role admin</a>}
+            <button className={btn} onClick={p.onSignOut}><Icon name="logout" size={13} />Sign out</button>
+          </span>
+        )}
         {p.minimized ? (
           <>
             <span className="min-w-0 truncate text-white/80">{roleEntry ? `${roleEntry.label} · ${roleEntry.role}` : p.person.name}</span>
@@ -39,10 +51,6 @@ export function Toolbar(p: {
           </>
         ) : (
           <>
-            <label className="flex min-w-0 items-center gap-1.5"><span className="hidden text-white/70 xl:inline">Prototype Persona – Simulated User</span>
-              <select aria-label="Prototype Persona – Simulated User" value={p.role} onChange={(e) => p.onRole(e.target.value)} className={cx(sel, 'max-w-[180px] sm:max-w-[300px]')}>
-                {(['Main personas', 'More personas'] as const).map((g) => <optgroup key={g} label={g}>{ROLES.filter((r) => r.group === g).map((r) => <option key={r.key} value={r.key}>{`${r.label} — ${r.role}`}</option>)}</optgroup>)}
-              </select></label>
             <button className={cx(btn, 'md:hidden')} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="vcs-tools"><Icon name="sliders" size={14} />Tools</button>
             <div id="vcs-tools" className={cx('w-full flex-wrap items-center gap-x-2.5 gap-y-1.5 md:flex md:w-auto md:flex-1 md:justify-end', open ? 'flex' : 'hidden')}>
               <label className="flex items-center gap-1.5"><span className="hidden text-white/70 xl:inline">Workspace</span>
@@ -50,9 +58,7 @@ export function Toolbar(p: {
                   {!p.ws && <option value="">Choose…</option>}
                   {workspacesOf(p.person).map((w) => <option key={w} value={w}>{WS_LABEL[w]}</option>)}
                 </select></label>
-              <button className={btn} onClick={() => setPicker(true)}><Icon name="target" size={14} />Demo Journeys</button>
-              <button className={btn} onClick={openReset}><Icon name="refresh" size={14} />Reset demo data</button>
-              <button className={btn} onClick={() => p.onMinimize(true)} aria-label="Hide prototype tools"><Icon name="chevron-up" size={14} /><span className="hidden lg:inline">Hide</span></button>
+              <button className={btn} onClick={() => p.onMinimize(true)} aria-label="Hide workspace tools"><Icon name="chevron-up" size={14} /><span className="hidden lg:inline">Hide</span></button>
             </div>
           </>
         )}
@@ -71,26 +77,6 @@ export function Toolbar(p: {
           <p className="w-full text-white/75 lg:hidden">{step.hint}</p>
         </div>
       )}
-      <Drawer open={picker} onClose={() => setPicker(false)} title="Demo journeys" description="Each journey switches persona and opens the right screen step by step. You perform the action on each screen; everything is simulated.">
-        <ul className="space-y-3">
-          {JOURNEYS.map((x) => (
-            <li key={x.id} className="rounded-card border border-line p-3">
-              <p className="text-[14px] font-semibold text-ink">{x.title}</p>
-              <p className="mt-1 text-[13px] text-ink-2">{x.summary}</p>
-              <ol className="mt-2 list-decimal space-y-0.5 ps-5 text-[12px] text-ink-3">{x.steps.map((s, i) => <li key={i}>{s.title}</li>)}</ol>
-              <Button size="sm" className="mt-3" rightIcon="arrow-right" onClick={() => { setPicker(false); p.onJourney({ id: x.id, step: 0 }); }}>{p.journey?.id === x.id ? 'Restart journey' : 'Start journey'}</Button>
-            </li>
-          ))}
-        </ul>
-      </Drawer>
-      <Modal open={confirm} onClose={() => setConfirm(false)} title="Reset demo data?" icon="refresh" tone="warning"
-        footer={<><Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button><Button onClick={() => { setConfirm(false); p.onReset(scope === 'ws' ? plan : null); }}>{scope === 'ws' && plan ? `Reset ${plan.label}` : 'Reset all demo data'}</Button></>}>
-        <RadioGroup name="vcs-reset-scope" value={scope} onChange={(v) => setScope(v as 'all' | 'ws')} options={[
-          { value: 'all', label: 'All demonstration data', hint: 'Every workspace returns to the original sample data: purchases, questions, exams, assignments, attempts, payouts and transactions. The persona and current page stay.' },
-          ...(plan ? [{ value: 'ws', label: `Only the ${plan.label}`, disabled: !plan.safe, hint: plan.safe ? `${plan.keys.length ? `${plan.keys.length} saved screen record${plan.keys.length > 1 ? 's in this workspace return' : ' in this workspace returns'} to the sample data.` : 'Nothing has been changed in this workspace yet.'} Kept: ${plan.keeps.join(', ').toLowerCase()}.` : `Not available: ${plan.reason}` }] : []),
-        ]} />
-        <p className="mt-4 text-[13px] text-ink-3">This can’t be undone. Nothing outside this browser is affected.</p>
-      </Modal>
     </div>
   );
 }
