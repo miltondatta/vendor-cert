@@ -8,7 +8,7 @@
    - products an Academy publishes appear in the public marketplace and in the finance catalogue;
    - Academy applications and product listings go to Platform Admin review and the decisions come back (workflows/reviews.ts). */
 import type { CartLine } from '@/features/marketplace/market/components';
-import { CERTS, PRODUCTS, TAXONOMY, findPath, holdProduct, type Product as MProduct, type TaxNode } from '@/data/domain/marketplace';
+import { ACADEMIES, CERTS, PRODUCTS, TAXONOMY, findPath, holdProduct, type Product as MProduct, type TaxNode } from '@/data/domain/marketplace';
 import { examProductId, isDirectAccess } from '@/services/examAccess';
 import type { CandidateId, Entitlement } from '@/data/domain/candidate';
 import { PRODUCTS6, type ProductType } from '@/data/domain/platformFinance';
@@ -124,7 +124,7 @@ export function syncAcademyListings() {
       const type: MProduct['type'] = v.type === 'bundle' ? 'Practice bundle' : v.type === 'practice' ? 'Question set' : 'Mock examination';
       const price = v.pricing.free ? 0 : v.pricing.sale ?? v.pricing.base;
       return {
-        id, title: v.listing.title || v.name, certId: (lrt && ver ? blueprintCert(ver.cfg) : null) ?? (CERTS.some((c) => c.id === v.certId) ? v.certId : 'c-csa'), academyId,
+        id, title: v.listing.title || v.name, certId: (lrt && ver ? blueprintCert(ver.cfg) : null) ?? (CERTS.some((c) => c.id === v.certId) ? v.certId : generalCert().id), academyId,
         type, questions: lrt ? lrt.items.length : size.questions, duration: lrt ? lrt.duration : size.duration, languages: ['English'], price, currency: 'USD',
         difficulty: v.difficulty, availability: 'Available', added: DAY, popularity: 1,
         sections: lrt ? lrt.sections.map((x) => ({ name: x.name, weight: x.weight, count: x.count })) : [{ name: v.domain || 'General', weight: 100 }],
@@ -132,6 +132,7 @@ export function syncAcademyListings() {
         ...(lrt && lrt.items.length ? { examId: lex!.id, passMark: ver!.cfg.evaluation.passPct } : {}),
       };
     };
+    ensureAcademy(academyId, v.orgId);
     const mp = build(llive);
     for (const x of lex ? lex.versions.filter((y) => y === llive || wasPublished(y)) : []) { const p = x === llive ? mp : build(x); if (p.examId) holdProduct(p, x.v, x === llive); }
     holdProduct(mp, 0, !!llive || !lex);
@@ -153,7 +154,19 @@ const examAdded = new Set<string>();
 const certFor = (b: { industry: string; category: string; subcategory: string }, academyId: string) =>
   CERTS.find((c) => b.subcategory && c.categoryId === b.subcategory) ?? CERTS.find((c) => c.categoryId === b.category)
   ?? CERTS.find((c) => findPath(c.categoryId)?.some((n) => n.id === b.category)) ?? CERTS.find((c) => findPath(c.categoryId)?.[0]?.id === b.industry)
-  ?? CERTS.find((c) => PRODUCTS.some((p) => p.academyId === academyId && p.certId === c.id)) ?? CERTS[0];
+  ?? CERTS.find((c) => PRODUCTS.some((p) => p.academyId === academyId && p.certId === c.id)) ?? generalCert();
+/** Listed under when the catalogue has no matching certification. */
+function generalCert() {
+  const found = CERTS.find((c) => c.id === 'c-general'); if (found) return found;
+  const c = { id: 'c-general', name: 'General', code: 'GENERAL', categoryId: TAXONOMY[0].id, body: '', level: 'Professional' as const };
+  CERTS.push(c); return c;
+}
+/** The catalogue starts without Academies: the publishing one is added with its first product. */
+function ensureAcademy(id: string, orgId: string) {
+  if (ACADEMIES.some((a) => a.id === id)) return;
+  const org = (demo.get('ven:orgs') as { id: string; name: string; initials: string; publicDesc: string; website: string }[] | undefined)?.find((o) => o.id === orgId);
+  ACADEMIES.push({ id, name: org?.name ?? 'My academy', initials: org?.initials ?? 'MA', tagline: '', about: org?.publicDesc ?? '', industries: [], languages: ['English'], website: org?.website ?? '', verified: true, since: DAY.slice(0, 4), expertise: [] });
+}
 /** Blueprint initiative · M4: a Standard Certification mock is listed under the certification its blueprint describes,
     never under an unrelated marketplace certification. The entry is added to the catalogue in memory only. */
 function blueprintCert(c: Exam['versions'][number]['cfg']): string | null {
@@ -161,7 +174,7 @@ function blueprintCert(c: Exam['versions'][number]['cfg']): string | null {
   const id = `c-bp-${(c.certification!.certificationId ?? s.certificationCode).toLowerCase()}`;
   if (!CERTS.some((x) => x.id === id)) {
     const rec = CERTIFICATIONS0.find((x) => x.id === c.certification!.certificationId);
-    const cat = [c.basic.subcategory, c.basic.category, c.basic.industry].find((t) => t && findPath(t)) ?? CERTS[0].categoryId;
+    const cat = [c.basic.subcategory, c.basic.category, c.basic.industry].find((t) => t && findPath(t)) ?? TAXONOMY[0].id;
     const lvl = (['Foundation', 'Associate', 'Professional', 'Expert'] as const).find((l) => l === rec?.level) ?? 'Professional';
     CERTS.push({ id, name: s.certificationName, code: s.certificationCode, categoryId: cat, body: s.provider.replace(/\.$/, ''), level: lvl });
   }
@@ -184,6 +197,7 @@ export function syncPublishedExams() {
       const c = live.cfg; const mode = c.eligibility.mode;
       if (!isDirectAccess(mode)) continue;
       const academyId = ACADEMY_OF[ex.orgId]; if (!academyId) continue;
+      ensureAcademy(academyId, ex.orgId);
       const id = examProductId(ex.id); if (live === listedV && PRODUCTS.some((p) => p.id === id)) continue;
       // Blueprint initiative · M4: the product describes exactly what the candidate engine will run (runtime adapter)
       const rt = buildRuntimeExam(c, qs, ex.orgId, `catalogue:${ex.id}`);

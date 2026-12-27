@@ -1,0 +1,111 @@
+[
+  {
+    "id": "INV-7012",
+    "orgId": "ORG-2001",
+    "email": "r.mwangi@northwind-cert.example",
+    "first": "Ruth",
+    "last": "Mwangi",
+    "roleId": "reviewer",
+    "invitedBy": "Sophie Laurent",
+    "sent": "2026-12-15",
+    "expires": "2026-12-22",
+    "status": "Pending",
+    "message": "Welcome aboard — you’ll review the new Zero Trust question set."
+  },
+  {
+    "id": "INV-7011",
+    "orgId": "ORG-2001",
+    "email": "marcus.bell@atlas-eng.example",
+    "roleId": "author",
+    "invitedBy": "Oliver Whitfield",
+    "sent": "2026-12-12",
+    "expires": "2026-12-19",
+    "status": "Pending",
+    "existingUserId": "USR-10019"
+  },
+  {
+    "id": "INV-7010",
+    "orgId": "ORG-2001",
+    "email": "samuel.okoye@northwind-cert.example",
+    "first": "Samuel",
+    "last": "Okoye",
+    "roleId": "author",
+    "invitedBy": "Sophie Laurent",
+    "sent": "2026-12-09",
+    "expires": "2026-12-16",
+    "status": "Accepted",
+    "existingUserId": "USR-10108"
+  },
+  {
+    "id": "INV-7008",
+    "orgId": "ORG-2001",
+    "email": "ben.carter@northwind-cert.example",
+    "first": "Ben",
+    "last": "Carter",
+    "roleId": "exam-mgr",
+    "invitedBy": "Oliver Whitfield",
+    "sent": "2026-07-18",
+    "expires": "2026-07-25",
+    "status": "Accepted",
+    "existingUserId": "USR-10110"
+  },
+  {
+    "id": "INV-7006",
+    "orgId": "ORG-2001",
+    "email": "h.osei@freelance.example",
+    "first": "Hope",
+    "last": "Osei",
+    "roleId": "author",
+    "invitedBy": "Sophie Laurent",
+    "sent": "2026-11-20",
+    "expires": "2026-11-27",
+    "status": "Expired"
+  },
+  {
+    "id": "INV-7004",
+    "orgId": "ORG-2001",
+    "email": "k.ito@contractor.example",
+    "roleId": "c-contract-rev",
+    "invitedBy": "Sophie Laurent",
+    "sent": "2026-10-30",
+    "expires": "2026-11-06",
+    "status": "Revoked",
+    "message": "Contract cancelled before start."
+  },
+  {
+    "id": "INV-8003",
+    "orgId": "ORG-2003",
+    "email": "p.adeyemi@atlas-eng.example",
+    "first": "Peter",
+    "last": "Adeyemi",
+    "roleId": "author",
+    "invitedBy": "Lena Brooks",
+    "sent": "2026-12-14",
+    "expires": "2026-12-21",
+    "status": "Pending"
+  },
+  {
+    "id": "INV-8001",
+    "orgId": "ORG-2003",
+    "email": "amara.okafor@example.com",
+    "roleId": "author",
+    "invitedBy": "Daniel Mensah",
+    "sent": "2026-12-16",
+    "expires": "2026-12-23",
+    "status": "Pending",
+    "existingUserId": "USR-10004",
+    "message": "Milestone 3 invitation — Atlas would like you to help draft structural engineering questions."
+  },
+  {
+    "id": "INV-9001",
+    "orgId": "ORG-2004",
+    "email": "tania.haque@brightpath.example",
+    "first": "Tania",
+    "last": "Haque",
+    "roleId": "reviewer",
+    "invitedBy": "Nusrat Jahan",
+    "sent": "2026-12-18",
+    "expires": "2026-12-25",
+    "status": "Pending"
+  }
+]

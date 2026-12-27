@@ -174,7 +174,7 @@ export function OrgDetailPage({ id, tab = 'overview', dialog: d0 }: { id: string
   const history = [
     ...activity.filter((a) => a.target?.kind === 'org' && a.target.id === id),
     ...members.map(({ u, m }, i) => ({ id: `om${i}`, at: `${m.joined}T11:00`, actor: fullName(u), text: `${m.status === 'Invited' ? 'was invited' : 'joined'} as ${m.role}`, kind: 'org' as const, target: { kind: 'user' as const, id: u.id } })),
-    ...(o.status === 'Active' && academy ? [{ id: 'o-appr', at: `${o.registered}T15:00`, actor: 'Tomás Herrera', text: 'approved the organization', kind: 'admin' as const, status: 'Approved' }] : []),
+    ...(o.status === 'Active' && academy ? [{ id: 'o-appr', at: `${o.registered}T15:00`, actor: 'VCS', text: 'approved the organization', kind: 'admin' as const, status: 'Approved' }] : []),
     ...(academy ? [{ id: 'o-sub', at: `${o.registered}T10:30`, actor: c ? fullName(c) : 'Owner', text: 'submitted verification documents', kind: 'org' as const }] : []),
     { id: 'o-new', at: `${o.registered}T10:00`, actor: c ? fullName(c) : 'Owner', text: `created ${o.name}`, kind: 'org' as const },
   ].sort((a, b) => (a.at < b.at ? 1 : -1));
@@ -246,7 +246,7 @@ export function OrgDetailPage({ id, tab = 'overview', dialog: d0 }: { id: string
               </div>
               <div className="space-y-5">
                 <Panel title="Reviewer notes">{(orgNotes[id] ?? []).length ? <p className="text-[14px] text-ink-2">{orgNotes[id][orgNotes[id].length - 1].text}</p> : <p className="text-[13px] text-ink-3">No reviewer notes yet.</p>}<Button variant="link" size="sm" className="mt-2 !px-0" onClick={() => setTab('notes')}>All notes</Button></Panel>
-                <Panel title="Review history"><ol className="space-y-3">{(o.verification.status === 'Verified' ? [['Approved by Tomás Herrera', o.registered], ['Documents checked', o.registered], ['Application submitted', o.registered]] : o.verification.status === 'Rejected' ? [['Rejected by Farida Rahman · content policy §3.2', o.registered], ['Application submitted', o.registered]] : o.verification.status === 'In review' ? [['Business and document checks in progress', TODAY], ['Application submitted', o.registered]] : [['Registered', o.registered]]).map(([t, d], i) => <li key={i} className="flex gap-2.5"><span className={cx('mt-1.5 h-2 w-2 shrink-0 rounded-full', i === 0 ? 'bg-brand' : 'bg-line-strong')} /><div><p className="text-[13px]">{t}</p><p className="text-[12px] text-ink-3">{fmtD(d)}</p></div></li>)}</ol></Panel>
+                <Panel title="Review history"><ol className="space-y-3">{(o.verification.status === 'Verified' ? [['Approved', o.registered], ['Documents checked', o.registered], ['Application submitted', o.registered]] : o.verification.status === 'Rejected' ? [['Rejected · content policy §3.2', o.registered], ['Application submitted', o.registered]] : o.verification.status === 'In review' ? [['Business and document checks in progress', TODAY], ['Application submitted', o.registered]] : [['Registered', o.registered]]).map(([t, d], i) => <li key={i} className="flex gap-2.5"><span className={cx('mt-1.5 h-2 w-2 shrink-0 rounded-full', i === 0 ? 'bg-brand' : 'bg-line-strong')} /><div><p className="text-[13px]">{t}</p><p className="text-[12px] text-ink-3">{fmtD(d)}</p></div></li>)}</ol></Panel>
               </div>
             </div>
           )}

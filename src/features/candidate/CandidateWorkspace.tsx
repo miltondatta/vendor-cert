@@ -93,10 +93,7 @@ function fillSample(s: Session): Session {
 }
 void creditOf;
 
-const NOTIFS: Record<CandidateId, Notif[]> = {
-  amara: [{ id: 1, icon: 'calendar', tone: 'text-info', title: 'Scheduled mock: AML Specialist on 22 Dec, 09:00–21:00', time: '1 h ago', unread: true }, { id: 2, icon: 'alert', tone: 'text-warning', title: 'Management Accountant access ends 03 Jan — 1 attempt left', time: 'Yesterday', unread: true }],
-  farah: [{ id: 1, icon: 'sparkle', tone: 'text-info', title: 'Welcome to VCS — find your first mock exam', time: 'Yesterday', unread: true }],
-};
+const NOTIFS: Record<CandidateId, Notif[]> = { amara: [], farah: [] };
 const profileOfC = (c: CandidateId): Profile => { const x = CANDIDATES[c]; return { first: x.user.first, last: x.user.last, display: x.display, email: x.user.email, phone: x.phone, country: x.user.country, tz: x.tz, lang: 'English', title: x.title, org: x.org, industry: x.industry, level: x.level, interests: x.interests, photo: false }; };
 const PREFS0 = (c: CandidateId): Prefs => ({ lang: 'English', currency: 'USD', tz: CANDIDATES[c].tz, dateFmt: 'DD MMM YYYY', theme: 'Light', reduceMotion: false, largeText: false, highContrast: false, captions: true });
 const LABEL: Record<string, string> = { dashboard: 'Dashboard', explore: 'Explore Exams', search: 'Search results', product: 'Exam details', wishlist: 'Wishlist', 'my-exams': 'My Exams', exam: 'Exam details', instructions: 'Exam start', learning: 'My Learning', planner: 'Study Planner', calendar: 'Calendar', session: 'Session', 'session-new': 'New session', 'session-edit': 'Edit session', goals: 'Study goals', performance: 'Performance', results: 'Results & Reports', result: 'Result', readiness: 'Readiness report', purchases: 'Purchase History', purchase: 'Order', invoice: 'Invoice', billing: 'Subscription & Billing', profile: 'My Profile', 'cert-goals': 'Certification goals', preferences: 'Preferences', notifications: 'Notifications', security: 'Security', help: 'Help & Support', workspace: 'Switch workspace', 'workspace-done': 'Academy workspace', 'become-academy': 'Register your Academy', 'exam-resume': 'Resume exam' };

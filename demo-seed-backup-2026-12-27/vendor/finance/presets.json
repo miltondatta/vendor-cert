@@ -1,0 +1,30 @@
+[
+  {
+    "value": "30d",
+    "label": "Last 30 days"
+  },
+  {
+    "value": "90d",
+    "label": "Last 90 days"
+  },
+  {
+    "value": "qtd",
+    "label": "This quarter"
+  },
+  {
+    "value": "ytd",
+    "label": "Year to date (2026)"
+  },
+  {
+    "value": "12m",
+    "label": "Last 12 months"
+  },
+  {
+    "value": "all",
+    "label": "All time (since Jan 2025)"
+  },
+  {
+    "value": "custom",
+    "label": "Custom range…"
+  }
+]

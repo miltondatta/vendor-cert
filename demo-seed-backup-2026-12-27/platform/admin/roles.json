@@ -1,0 +1,12 @@
+{
+  "Academy": [
+    "Owner",
+    "Content manager",
+    "Question author",
+    "Reviewer"
+  ],
+  "Corporate": [
+    "Learning manager",
+    "Learner"
+  ]
+}

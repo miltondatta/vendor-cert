@@ -246,13 +246,13 @@ const STEPS: { k: string; label: string }[] = [{ k: 'submitted', label: 'Submitt
 export function VerificationPage() {
   const { org, go, toast, can, dataMode } = useOrg();
   const loading = useLoading(`ver-${org.id}`);
-  const base = VERIFICATIONS[org.id];
+  const base = VERIFICATIONS[org.id] ?? { appId: org.appId, submitted: org.registered, reviewer: null, docs: [], feedback: null, missing: [], due: null, events: [] };
   const s: VStatus = org.vstatus;
   const rec = useMemo(() => {
     const r = { ...base, events: [...base.events] };
     if (s === 'More Information Required') {
       r.events.push({ at: '2026-12-18T11:05', text: 'Review started', who: 'Aisha Karim', kind: 'review' }, { at: '2026-12-18T11:20', text: 'Additional information requested', who: 'Aisha Karim', kind: 'info' });
-      r.feedback = 'Thanks for your application. We can’t confirm who may sign on behalf of Brightpath Learning. Please upload an authorization letter signed by a director, and confirm the registered address matches your certificate.';
+      r.feedback = 'Thanks for your application. We can’t confirm who may sign on behalf of your organization. Please upload an authorization letter signed by a director, and confirm the registered address matches your certificate.';
       r.missing = ['Authorization letter signed by a director', 'Confirmation that the registered address matches the certificate'];
       r.reviewer = 'Aisha Karim';
     }

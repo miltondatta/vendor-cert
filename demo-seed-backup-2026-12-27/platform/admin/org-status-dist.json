@@ -1,0 +1,18 @@
+[
+  {
+    "k": "Active",
+    "v": 71
+  },
+  {
+    "k": "Pending",
+    "v": 12
+  },
+  {
+    "k": "Suspended",
+    "v": 5
+  },
+  {
+    "k": "Rejected",
+    "v": 4
+  }
+]

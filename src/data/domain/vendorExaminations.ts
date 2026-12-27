@@ -40,7 +40,7 @@ const qById = (id: string) => Qs.find((q) => q.id === id)!;
 const liveOf = (q: Question) => liveVersion(q);
 /** Items from question ids, pinned to the latest approved/published version. */
 
-const B = (name: string, code: string, short: string, type: ExamType, x: Partial<Basic> = {}): Basic => ({ name, code, short, desc: `${short} Built by Northwind Certification Co. for candidates preparing for the Cloud Security Associate credential.`, industry: 'it', category: 'it-cloud', subcategory: 'it-cloud-sec', domain: 'd-iam', lang: 'English', type, difficulty: 'Mixed', instructions: 'Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.', tags: [], ...x });
+const B = (name: string, code: string, short: string, type: ExamType, x: Partial<Basic> = {}): Basic => ({ name, code, short, desc: short, industry: 'it', category: 'it-cloud', subcategory: 'it-cloud-sec', domain: 'd-iam', lang: 'English', type, difficulty: 'Mixed', instructions: 'Read each question carefully. Choose the best answer. You can flag questions and return to them before submitting.', tags: [], ...x });
 const cfg = (basic: Basic, x: CfgX): Config => ({ basic, multi: false, sections: [sec(1, 'All questions')], items: [], pool: POOL0, scoring: SCORING0, availability: AVAIL0, attempts: ATTEMPTS0, access: ACCESS0, eligibility: { mode: 'purchase', note: '' }, previewed: true, ...x, rules: { ...RULES0, ...x.rules }, evaluation: { ...EVAL0, ...x.evaluation } });
 const syncSections = (c: Config): Config => ({ ...c, sections: c.sections.map((s) => { const it = c.items.filter((i) => i.sectionId === s.id); return it.length ? { ...s, count: it.length, marks: it.reduce((a, b) => a + b.marks, 0) } : s; }) });
 

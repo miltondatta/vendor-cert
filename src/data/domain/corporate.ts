@@ -6,13 +6,12 @@ import { dataset } from '@/services/dataInitialization';
 import type { AS, Act, Assignment, Audit, COrder, CRole, Campaign, Dept, Member, OrgInfo, Perm, ReportId, RoleId, Unit } from '@/types/corporate';
 export type * from '@/types/corporate';
 import type { IconName } from '@/components/icons';
-import { ORGS0 } from '@/data/domain/admin';
 import { TODAY, addDays, fmtD, productOf, sectionsOf, usd0, versionOf, academyOf, type Product } from '@/data/domain/candidate';
 
 export { TODAY, addDays, fmtD, productOf, usd0, academyOf };
 export const NOW = '2026-12-18T10:30';
-export const ORG_BASE = ORGS0.find((o) => o.id === 'ORG-2010')!;
-export const ORG0: OrgInfo = { id: ORG_BASE.id, name: ORG_BASE.name, legal: ORG_BASE.legal, type: 'Company', industry: 'Logistics & Supply Chain', country: ORG_BASE.country, website: ORG_BASE.website, email: 'learning@harbor-logistics.example', phone: '+31 10 555 0142', size: '1,000 – 4,999 employees', address: ORG_BASE.address, regNo: ORG_BASE.regNo, taxId: 'NL-SAMPLE-8812.B01', contact: 'Pieter de Vries', designation: 'Chief People Officer', status: 'Active', created: ORG_BASE.registered, initials: 'HL', logo: true, brandOnCertificates: false, brandInEmails: true };
+/** The signed-in account's organization. The backend does not return its details to the app yet, so they start blank. */
+export const ORG0: OrgInfo = { id: 'ORG-2010', name: 'My organization', legal: 'My organization', type: 'Company', industry: '', country: '', website: '', email: '', phone: '', size: '', address: '', regNo: '', taxId: '', contact: '', designation: '', status: 'Active', created: TODAY, initials: 'MO', logo: false, brandOnCertificates: false, brandInEmails: false };
 export const ORG_TYPES = dataset('corporate/org-types');
 export const ORG_SIZES = dataset('corporate/org-sizes');
 export const CORP_INDUSTRIES = dataset('corporate/corp-industries');
@@ -31,17 +30,7 @@ export const VAT_NOTE = 'VAT 21% (Netherlands, sample rate)';
 const r2 = (n: number) => Math.round(n * 100) / 100;
 export const ORDERS0: COrder[] = dataset('corporate/orders');
 export const ASSIGN_WINDOW_NOTE = 'Units can be assigned for 12 months after purchase (VCS corporate purchasing rule). The employee’s access period then follows the product’s own access period.';// [memberId, productId, status, assigned, deadline, score, campaignId, completed/started]
-const SEED: AS[] = [
-  ['CM-1023', 'p-hrp', 'Completed', '2025-11-12', '2026-01-31', 72, undefined, '2026-01-19'], ['CM-1021', 'p-hrp', 'Completed', '2025-11-12', '2026-01-31', 81, undefined, '2026-01-08'],
-  ['CM-1022', 'p-hrp', 'Completed', '2025-11-12', '2026-01-31', 77, undefined, '2025-12-20'], ['CM-1001', 'p-hrp', 'Completed', '2025-11-12', '2026-01-31', 69, undefined, '2026-01-27'],
-  ['CM-1011', 'p-ohs', 'Completed', '2026-09-08', '2026-11-30', 78, 'CMP-288', '2026-10-21'], ['CM-1012', 'p-ohs', 'Completed', '2026-09-08', '2026-11-30', 86, 'CMP-288', '2026-10-02'],
-  ['CM-1013', 'p-ohs', 'Completed', '2026-09-08', '2026-11-30', 64, 'CMP-288', '2026-11-26'], ['CM-1010', 'p-ohs', 'Completed', '2026-09-08', '2026-11-30', 82, 'CMP-288', '2026-09-29'],
-  ['CM-1016', 'p-ohs', 'Completed', '2026-09-08', '2026-11-30', 58, 'CMP-288', '2026-10-09'], ['CM-1014', 'p-ohs', 'Expired', '2026-09-08', '2026-11-30', undefined, 'CMP-288', undefined],
-  ['CM-1005', 'p-cma', 'Completed', '2026-10-16', '2026-12-15', 74, undefined, '2026-12-03'], ['CM-1003', 'p-cma', 'Completed', '2026-10-16', '2026-12-15', 68, undefined, '2026-12-11'],
-  ['CM-1006', 'p-cma', 'In progress', '2026-12-15', '2027-01-31', undefined, 'CMP-301', '2026-12-18'], ['CM-1004', 'p-cma', 'Not started', '2026-12-17', '2027-01-31', undefined, 'CMP-301', undefined],
-  ['CM-1025', 'p-pdp', 'Completed', '2026-11-22', '2027-01-15', 71, undefined, '2026-12-14'], ['CM-1026', 'p-pdp', 'In progress', '2026-11-22', '2027-01-15', undefined, undefined, '2026-12-18'],
-  ['CM-1024', 'p-pdp', 'Not started', '2026-11-22', '2027-01-15', undefined, undefined, undefined], ['CM-1027', 'p-pdp', 'Not started', '2026-11-25', '2027-01-15', undefined, undefined, undefined],
-];
+const SEED: AS[] = [];
 const domainsFor = (p: Product, score: number, k: number) => sectionsOf(p).map((_, i) => Math.max(30, Math.min(98, Math.round(score + ((i * 7 + k * 5) % 19) - 9))));
 export const FARAH_ENT = 'ENT-31404';
 export function buildInventory(): { units: Unit[]; assignments: Assignment[] } {

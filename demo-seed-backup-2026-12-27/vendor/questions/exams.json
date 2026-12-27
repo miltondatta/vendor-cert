@@ -1,0 +1,31 @@
+[
+  {
+    "id": "EX-NW-01",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Full Mock Examination",
+    "status": "Published",
+    "published": "2026-09-14",
+    "productId": "p-csa-mock"
+  },
+  {
+    "id": "EX-NW-02",
+    "orgId": "ORG-2001",
+    "name": "Cloud Security Associate – Practice Exam 2",
+    "status": "Published",
+    "published": "2026-10-20",
+    "productId": "p-csa-bundle"
+  },
+  {
+    "id": "EX-NW-03",
+    "orgId": "ORG-2001",
+    "name": "Zero Trust Readiness Check",
+    "status": "Draft"
+  },
+  {
+    "id": "EX-AT-01",
+    "orgId": "ORG-2003",
+    "name": "Structural Engineering – Practice Examination",
+    "status": "Published",
+    "published": "2026-06-02"
+  }
+]

@@ -10,11 +10,11 @@ export type KRoute = { page: string; id?: string; tab?: string; step?: number; d
 export type DataMode = 'ready' | 'loading' | 'empty' | 'error';
 export type PersonaId = 'owner' | 'admin' | 'hr' | 'training' | 'finance' | 'dept' | 'analyst' | 'readonly' | 'employee' | 'amara';
 export const PERSONAS: { id: PersonaId; memberId: string | null; label: string }[] = [
-  { id: 'owner', memberId: 'CM-1001', label: 'Pieter de Vries · Corporate Owner' }, { id: 'admin', memberId: 'CM-1024', label: 'Ravi Menon · Corporate Admin' },
-  { id: 'hr', memberId: 'CM-1021', label: 'Marloes Kuipers · HR Manager' }, { id: 'training', memberId: 'CM-1022', label: 'Lotte Mulder · Training Manager' },
-  { id: 'finance', memberId: 'CM-1003', label: 'Sanne Visser · Finance Manager' }, { id: 'dept', memberId: 'CM-1010', label: 'Willem de Groot · Department Manager (OPS)' },
-  { id: 'analyst', memberId: 'CM-1027', label: 'Emma de Wit · Analyst' }, { id: 'readonly', memberId: 'CM-1008', label: 'Hendrik Vos · Read-only' },
-  { id: 'employee', memberId: 'CM-1004', label: 'Farah Siddiqui · Employee' }, { id: 'amara', memberId: null, label: 'Amara Okafor · no corporate membership' },
+  { id: 'owner', memberId: 'CM-1001', label: 'Corporate Owner' }, { id: 'admin', memberId: 'CM-1024', label: 'Corporate Admin' },
+  { id: 'hr', memberId: 'CM-1021', label: 'HR Manager' }, { id: 'training', memberId: 'CM-1022', label: 'Training Manager' },
+  { id: 'finance', memberId: 'CM-1003', label: 'Finance Manager' }, { id: 'dept', memberId: 'CM-1010', label: 'Department Manager' },
+  { id: 'analyst', memberId: 'CM-1027', label: 'Analyst' }, { id: 'readonly', memberId: 'CM-1008', label: 'Read-only' },
+  { id: 'employee', memberId: 'CM-1004', label: 'Employee' }, { id: 'amara', memberId: null, label: 'No corporate membership' },
 ];
 export type Toast = (t: { tone: 'success' | 'warning' | 'error' | 'info'; title: string; body?: string }) => void;
 export type CartLine = { productId: string; qty: number };
@@ -102,7 +102,7 @@ export const CampaignBadge = ({ s }: { s: CStatus }) => <Badge tone={CT[s]} dot>
 export const RoleChip = ({ id }: { id: RoleId }) => { const r = roleOf(id); return <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-surface-2 px-2 py-0.5 text-[12px] font-medium text-ink-2"><Icon name={r.icon} size={12} />{r.name}</span>; };
 export function NoAccess({ what, need }: { what: string; need?: string }) {
   const { go } = useCo(); const { role } = usePerm();
-  return <div className="py-6"><h1 className="sr-only">Access restricted</h1><EmptyState icon="lock" title="You don’t have access to this page" body={`${what} isn’t available to the ${role?.name ?? 'current'} role at Harbor Logistics Group.${need ? ` It needs “${need}”.` : ''} Ask a Corporate Owner if you need it.`} action={<Button variant="outline" onClick={() => go({ page: 'dashboard' })}>Back to dashboard</Button>} /></div>;
+  return <div className="py-6"><h1 className="sr-only">Access restricted</h1><EmptyState icon="lock" title="You don’t have access to this page" body={`${what} isn’t available to the ${role?.name ?? 'current'} role at your organization.${need ? ` It needs “${need}”.` : ''} Ask a Corporate Owner if you need it.`} action={<Button variant="outline" onClick={() => go({ page: 'dashboard' })}>Back to dashboard</Button>} /></div>;
 }
 export const LoadError = ({ what }: { what: string }) => { const { toast } = useCo(); return <><h1 className="sr-only">Couldn’t load {what}</h1><ErrorState title={`We couldn’t load ${what}`} body="The corporate workspace service didn’t respond. Nothing was changed. Try again in a moment." code="CORP-503" onRetry={() => toast({ tone: 'info', title: 'Retrying…' })} /></>; };
 /** Action button that stays visible but disabled with an explanation when the role lacks the permission. */
@@ -111,7 +111,7 @@ export function Can({ perm, children, ...b }: Parameters<typeof Button>[0] & { p
   if (can(perm)) return <Button {...b}>{children}</Button>;
   return <Tooltip label={`Not available to ${role?.name ?? 'your role'}`}><span tabIndex={0} className={cx('inline-flex rounded-control', focusRing)}><Button {...b} disabled aria-disabled onClick={undefined}>{children}</Button></span></Tooltip>;
 }
-export const PrivacyNote = ({ className }: { className?: string }) => <p className={cx('flex items-start gap-1.5 text-[12px] text-ink-3', className)}><Icon name="shield" size={13} className="mt-0.5 shrink-0" />Harbor sees only exams it assigned: status, score and domain summary. Employees’ own purchases, other practice and question-level answers stay private.</p>;
+export const PrivacyNote = ({ className }: { className?: string }) => <p className={cx('flex items-start gap-1.5 text-[12px] text-ink-3', className)}><Icon name="shield" size={13} className="mt-0.5 shrink-0" />Your organization sees only exams it assigned: status, score and domain summary. Employees’ own purchases, other practice and question-level answers stay private.</p>;
 export const TableWrap = ({ children, label }: { children: ReactNode; label: string }) => <div className="overflow-x-auto" role="region" aria-label={label} tabIndex={0}><table className="w-full min-w-[720px] text-[14px]">{children}</table></div>;
 export const Th = ({ children, className }: { children?: ReactNode; className?: string }) => <th scope="col" className={cx('whitespace-nowrap border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-semibold uppercase tracking-wide text-ink-3', className)}>{children}</th>;
 export const Td = ({ children, className, colSpan }: { children?: ReactNode; className?: string; colSpan?: number }) => <td colSpan={colSpan} className={cx('border-b border-line/70 px-4 py-3 align-middle', className)}>{children}</td>;

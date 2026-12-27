@@ -29,7 +29,7 @@ import { AuditLogs, GeneralSettings, NotificationSettings, PaymentSettings, Pric
 
 const U = 'USR-10004', O = 'ORG-2004';
 const X = (section: string, view?: string, extra: Partial<Extract<AdminRoute, { name: 'ext' }>> = {}): AdminRoute => ({ name: 'ext', section, view, ...extra });
-const txOf = (s: string) => TXNS.find((t) => t.status === s)?.id ?? TXNS[0].id;
+const txOf = (s: string) => TXNS.find((t) => t.status === s)?.id ?? TXNS[0]?.id ?? '';
 const TX_OK = TXNS.find((t) => t.status === 'Successful' && t.discount > 0 && t.tax > 0)?.id ?? txOf('Successful');
 const RF_OPEN = REFUNDS0.find((r) => r.status === 'Requested' || r.status === 'Under review');
 const F = 'M6 · Finance', C = 'M6 · Commission', P = 'M6 · Academy payouts', R = 'M6 · Financial reports', S = 'M6 · Platform configuration';

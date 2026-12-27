@@ -1,0 +1,153 @@
+[
+  {
+    "orgId": "ORG-2001",
+    "primary": true,
+    "redirect": "none",
+    "addedBy": "Oliver Whitfield",
+    "attempts": 3,
+    "records": [
+      {
+        "type": "CNAME",
+        "host": "exams",
+        "value": "portal-edge.vcs-platform.example",
+        "state": "Found"
+      },
+      {
+        "type": "TXT",
+        "host": "_vcs-verify.exams",
+        "value": "vcs-verify=SAMPLE-7f3a91",
+        "state": "Found"
+      }
+    ],
+    "id": "DOM-301",
+    "host": "exams.northwind-cert.example",
+    "kind": "sub",
+    "status": "Active",
+    "ownership": "Verified",
+    "dns": "Propagated",
+    "ssl": "Active",
+    "lastCheck": "2026-12-18T06:00",
+    "added": "2026-11-12"
+  },
+  {
+    "orgId": "ORG-2001",
+    "primary": false,
+    "redirect": "none",
+    "addedBy": "Sophie Laurent",
+    "attempts": 1,
+    "records": [
+      {
+        "type": "CNAME",
+        "host": "learn",
+        "value": "portal-edge.vcs-platform.example",
+        "state": "Found"
+      },
+      {
+        "type": "TXT",
+        "host": "_vcs-verify.learn",
+        "value": "vcs-verify=SAMPLE-c2e804",
+        "state": "Found"
+      }
+    ],
+    "id": "DOM-302",
+    "host": "learn.northwind-cert.example",
+    "kind": "sub",
+    "status": "SSL Pending",
+    "ownership": "Verified",
+    "dns": "Propagated",
+    "ssl": "Pending",
+    "lastCheck": "2026-12-18T09:12",
+    "added": "2026-12-16"
+  },
+  {
+    "orgId": "ORG-2001",
+    "primary": false,
+    "redirect": "none",
+    "addedBy": "Oliver Whitfield",
+    "attempts": 1,
+    "records": [
+      {
+        "type": "CNAME",
+        "host": "practice",
+        "value": "portal-edge.vcs-platform.example",
+        "state": "Waiting"
+      },
+      {
+        "type": "TXT",
+        "host": "_vcs-verify.practice",
+        "value": "vcs-verify=SAMPLE-19bd56",
+        "state": "Not found"
+      }
+    ],
+    "id": "DOM-303",
+    "host": "practice.northwind-cert.example",
+    "kind": "sub",
+    "status": "Pending Verification",
+    "ownership": "Pending",
+    "dns": "Propagating",
+    "ssl": "Not started",
+    "lastCheck": "2026-12-18T08:40",
+    "added": "2026-12-17"
+  },
+  {
+    "orgId": "ORG-2001",
+    "primary": false,
+    "redirect": "root-to-www",
+    "addedBy": "Oliver Whitfield",
+    "attempts": 4,
+    "records": [
+      {
+        "type": "A",
+        "host": "@",
+        "value": "192.0.2.44",
+        "state": "Mismatch",
+        "found": "203.0.113.18 (your current web host)"
+      },
+      {
+        "type": "TXT",
+        "host": "_vcs-verify",
+        "value": "vcs-verify=SAMPLE-a4471e",
+        "state": "Found"
+      }
+    ],
+    "id": "DOM-304",
+    "host": "northwind-cert.example",
+    "kind": "root",
+    "status": "DNS Misconfigured",
+    "ownership": "Verified",
+    "dns": "Misconfigured",
+    "ssl": "Not started",
+    "lastCheck": "2026-12-17T17:05",
+    "added": "2026-12-10"
+  },
+  {
+    "orgId": "ORG-2001",
+    "primary": false,
+    "redirect": "none",
+    "addedBy": "Oliver Whitfield",
+    "attempts": 7,
+    "records": [
+      {
+        "type": "A",
+        "host": "@",
+        "value": "192.0.2.44",
+        "state": "Not found"
+      },
+      {
+        "type": "TXT",
+        "host": "_vcs-verify",
+        "value": "vcs-verify=SAMPLE-55d0c3",
+        "state": "Not found"
+      }
+    ],
+    "id": "DOM-305",
+    "host": "nw-exams.example",
+    "kind": "root",
+    "status": "Failed",
+    "ownership": "Failed",
+    "dns": "Not checked",
+    "ssl": "Not started",
+    "lastCheck": "2026-12-08T10:00",
+    "added": "2026-12-01"
+  }
+]

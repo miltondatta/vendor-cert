@@ -10,9 +10,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 2,
-    "academies": 4
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "it-cloud",
@@ -24,9 +24,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 2,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "it-cloud-sec",
@@ -38,9 +38,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 2,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "it-cloud-arch",
@@ -52,7 +52,7 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -66,7 +66,7 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -80,7 +80,7 @@
     "order": 3,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -94,7 +94,7 @@
     "order": 4,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -109,9 +109,9 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 3,
-    "academies": 5
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "h-nursing",
@@ -123,9 +123,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 2,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "h-n-critical",
@@ -137,9 +137,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 2,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "h-n-c-paeds",
@@ -151,9 +151,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "h-n-community",
@@ -165,7 +165,7 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -179,9 +179,9 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "h-clin",
@@ -193,7 +193,7 @@
     "order": 3,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -208,9 +208,9 @@
     "order": 3,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 2,
-    "academies": 4
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "e-struct",
@@ -222,9 +222,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "e-elec",
@@ -236,9 +236,9 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "e-mech",
@@ -250,7 +250,7 @@
     "order": 3,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -265,9 +265,9 @@
     "order": 4,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 2,
-    "academies": 4
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "f-acc",
@@ -279,9 +279,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "f-risk",
@@ -293,9 +293,9 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "f-audit",
@@ -307,7 +307,7 @@
     "order": 3,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -322,9 +322,9 @@
     "order": 5,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 2,
-    "academies": 4
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "pm-pred",
@@ -336,9 +336,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "pm-agile",
@@ -350,9 +350,9 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "edu",
@@ -365,9 +365,9 @@
     "order": 6,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 4
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "ed-teach",
@@ -379,7 +379,7 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -393,9 +393,9 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "biz",
@@ -408,9 +408,9 @@
     "order": 7,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 4
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "b-hr",
@@ -422,9 +422,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "b-sc",
@@ -436,7 +436,7 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -451,9 +451,9 @@
     "order": 8,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 4
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "c-safety",
@@ -465,9 +465,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "c-est",
@@ -479,7 +479,7 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -494,9 +494,9 @@
     "order": 9,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 4
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "a-maint",
@@ -508,9 +508,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "a-ops",
@@ -522,7 +522,7 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -537,9 +537,9 @@
     "order": 10,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 4
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "o-legal",
@@ -551,7 +551,7 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "products": 0,
     "academies": 0
   },
@@ -565,9 +565,9 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-09-14",
-    "updatedBy": "Tomás Herrera",
-    "products": 1,
-    "academies": 1
+    "updatedBy": "VCS",
+    "products": 0,
+    "academies": 0
   },
   {
     "id": "it-soft",
@@ -579,8 +579,8 @@
     "order": 5,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 2,
+    "updatedBy": "VCS",
+    "academies": 0,
     "products": 0
   },
   {
@@ -593,7 +593,7 @@
     "order": 6,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -607,8 +607,8 @@
     "order": 7,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
+    "updatedBy": "VCS",
+    "academies": 0,
     "products": 0
   },
   {
@@ -621,9 +621,9 @@
     "order": 8,
     "status": "Inactive",
     "updated": "2026-10-02",
-    "updatedBy": "Tomás Herrera",
-    "academies": 1,
-    "products": 1
+    "updatedBy": "VCS",
+    "academies": 0,
+    "products": 0
   },
   {
     "id": "it-cloud-admin",
@@ -635,7 +635,7 @@
     "order": 3,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -649,8 +649,8 @@
     "order": 4,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
+    "updatedBy": "VCS",
+    "academies": 0,
     "products": 0
   },
   {
@@ -663,7 +663,7 @@
     "order": 5,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -677,9 +677,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
-    "products": 2
+    "updatedBy": "VCS",
+    "academies": 0,
+    "products": 0
   },
   {
     "id": "d-dp",
@@ -691,9 +691,9 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
-    "products": 2
+    "updatedBy": "VCS",
+    "academies": 0,
+    "products": 0
   },
   {
     "id": "d-cc",
@@ -705,7 +705,7 @@
     "order": 3,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -719,7 +719,7 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -733,7 +733,7 @@
     "order": 4,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -747,7 +747,7 @@
     "order": 5,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -761,8 +761,8 @@
     "order": 6,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
+    "updatedBy": "VCS",
+    "academies": 0,
     "products": 0
   },
   {
@@ -775,9 +775,9 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
-    "products": 1
+    "updatedBy": "VCS",
+    "academies": 0,
+    "products": 0
   },
   {
     "id": "f-fa",
@@ -789,8 +789,8 @@
     "order": 4,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
+    "updatedBy": "VCS",
+    "academies": 0,
     "products": 0
   },
   {
@@ -803,7 +803,7 @@
     "order": 5,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -817,9 +817,9 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
-    "products": 1
+    "updatedBy": "VCS",
+    "academies": 0,
+    "products": 0
   },
   {
     "id": "cyb",
@@ -831,8 +831,8 @@
     "order": 11,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
+    "updatedBy": "VCS",
+    "academies": 0,
     "products": 0,
     "icon": "shield"
   },
@@ -846,8 +846,8 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
+    "updatedBy": "VCS",
+    "academies": 0,
     "products": 0
   },
   {
@@ -860,7 +860,7 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -874,7 +874,7 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -888,7 +888,7 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -902,8 +902,8 @@
     "order": 12,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
+    "updatedBy": "VCS",
+    "academies": 0,
     "products": 0,
     "icon": "layers"
   },
@@ -917,8 +917,8 @@
     "order": 1,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
-    "academies": 1,
+    "updatedBy": "VCS",
+    "academies": 0,
     "products": 0
   },
   {
@@ -931,7 +931,7 @@
     "order": 2,
     "status": "Active",
     "updated": "2026-12-10",
-    "updatedBy": "Farida Rahman",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   },
@@ -945,7 +945,7 @@
     "order": 13,
     "status": "Inactive",
     "updated": "2026-10-21",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0,
     "icon": "globe"
@@ -960,7 +960,7 @@
     "order": 1,
     "status": "Inactive",
     "updated": "2026-10-21",
-    "updatedBy": "Tomás Herrera",
+    "updatedBy": "VCS",
     "academies": 0,
     "products": 0
   }

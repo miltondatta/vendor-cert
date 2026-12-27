@@ -100,7 +100,7 @@ export function academyLedger(academyId: string, payoutsList: Payout[], from = '
 }
 export const PLANS0: Plan[] = dataset('platform/finance/plans');
 /** Subscription revenue per month in USD (sample): monthly plans × subscribers, annual plans recognised monthly. */
-export const SUBS_USD = MONTHS.map((_, i) => r2(149 * Math.min(4, 1 + Math.floor(i / 6)) + (i >= 9 ? 4900 / 12 : 0) + 299 * Math.min(3, 1 + Math.floor(i / 8))));
+export const SUBS_USD = MONTHS.map(() => 0);
 export const subsUsd = (month: string) => SUBS_USD[MONTHS.indexOf(month)] ?? 0;
 export const AUDIT0: AuditEvent[] = dataset('platform/finance/audit');
 export const ADMIN_SESSIONS = dataset('platform/finance/admin-sessions');

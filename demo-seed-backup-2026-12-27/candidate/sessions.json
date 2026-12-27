@@ -1,0 +1,129 @@
+{
+  "amara": [
+    {
+      "id": "SS-501",
+      "title": "Variance analysis drill",
+      "productId": "p-cma",
+      "domain": "Performance management",
+      "date": "2026-12-14",
+      "start": "07:00",
+      "minutes": 60,
+      "notes": "Redo sales volume and mix variances.",
+      "reminder": "30 min before",
+      "done": true,
+      "actual": 55
+    },
+    {
+      "id": "SS-502",
+      "title": "Food safety practice set",
+      "productId": "p-fsm",
+      "domain": "HACCP & controls",
+      "date": "2026-12-14",
+      "start": "06:45",
+      "minutes": 45,
+      "notes": "",
+      "reminder": "None",
+      "done": true,
+      "actual": 44
+    },
+    {
+      "id": "SS-503",
+      "title": "Internal controls revision",
+      "productId": "p-cma",
+      "domain": "Cost management & internal controls",
+      "date": "2026-12-16",
+      "start": "19:00",
+      "minutes": 90,
+      "notes": "Focus on segregation of duties examples.",
+      "reminder": "1 hour before",
+      "done": true,
+      "actual": 80
+    },
+    {
+      "id": "SS-504",
+      "title": "Instructional design — evaluation models",
+      "productId": "p-idp",
+      "domain": "Evaluation & improvement",
+      "date": "2026-12-18",
+      "start": "19:30",
+      "minutes": 60,
+      "notes": "Kirkpatrick levels and when to use each.",
+      "reminder": "30 min before",
+      "done": false
+    },
+    {
+      "id": "SS-505",
+      "title": "Forecasting methods",
+      "productId": "p-cma",
+      "domain": "Financial planning & analysis",
+      "date": "2026-12-19",
+      "start": "07:00",
+      "minutes": 60,
+      "notes": "",
+      "reminder": "30 min before",
+      "done": false
+    },
+    {
+      "id": "SS-506",
+      "title": "AML frameworks overview",
+      "productId": "p-aml",
+      "domain": "AML/CFT frameworks",
+      "date": "2026-12-20",
+      "start": "10:00",
+      "minutes": 90,
+      "notes": "Read the risk-based approach summary before the scheduled mock.",
+      "reminder": "1 day before",
+      "done": false
+    },
+    {
+      "id": "SS-507",
+      "title": "Customer due diligence cases",
+      "productId": "p-aml",
+      "domain": "Customer due diligence",
+      "date": "2026-12-21",
+      "start": "18:00",
+      "minutes": 60,
+      "notes": "",
+      "reminder": "30 min before",
+      "done": false
+    },
+    {
+      "id": "SS-508",
+      "title": "Full mock — Management Accountant (attempt 3)",
+      "productId": "p-cma",
+      "domain": "All sections",
+      "date": "2026-12-27",
+      "start": "09:00",
+      "minutes": 240,
+      "notes": "Final attempt before access ends on 03 Jan.",
+      "reminder": "1 day before",
+      "done": false
+    },
+    {
+      "id": "SS-509",
+      "title": "Budgeting techniques recap",
+      "productId": "p-cma",
+      "domain": "Financial planning & analysis",
+      "date": "2026-12-09",
+      "start": "07:00",
+      "minutes": 60,
+      "notes": "",
+      "reminder": "None",
+      "done": true,
+      "actual": 60
+    },
+    {
+      "id": "SS-510",
+      "title": "ROI and residual income",
+      "productId": "p-cma",
+      "domain": "Performance management",
+      "date": "2026-12-11",
+      "start": "19:00",
+      "minutes": 45,
+      "notes": "",
+      "reminder": "None",
+      "done": false
+    }
+  ],
+  "farah": []
+}

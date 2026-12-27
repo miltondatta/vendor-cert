@@ -1,0 +1,16 @@
+{
+  "org.settings": "Manage organization settings",
+  "admins": "Manage administrators & roles",
+  "emp.view": "View employee records",
+  "emp.manage": "Add, edit and invite employees",
+  "dept.manage": "Manage departments",
+  "buy": "Purchase exam products",
+  "assign": "Assign exams",
+  "campaign": "Manage exam campaigns",
+  "monitor": "Monitor exam progress",
+  "analytics": "View organizational analytics",
+  "reports": "Generate reports",
+  "fin.view": "View purchases & invoices",
+  "fin.manage": "Manage billing settings",
+  "audit": "View audit log"
+}

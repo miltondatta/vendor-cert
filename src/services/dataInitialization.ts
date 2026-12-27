@@ -22,8 +22,10 @@ import { demo, reportIssue } from '@/services/demoStore';
 const META_KEY = '__meta';
 /** Storage format of the saved collections. 1 = Milestone 3 (no schema field), 2 = Vendor names,
     3 = Academy names, 4 = Certification Authority and template fields, 5 = illustrative samples,
-    6 = Standard Certification examples. Increase when the saved shape changes. */
-export const COLLECTIONS_SCHEMA = 6;
+    6 = Standard Certification examples, 7 = sample records removed. Increase when the saved shape changes. */
+export const COLLECTIONS_SCHEMA = 7;
+/** Data saved before this schema holds the removed sample records, so it is dropped instead of upgraded. */
+const NO_SAMPLES_SCHEMA = 7;
 const ACADEMY_SCHEMA = 3;
 const CATALOGUE_SCHEMA = 5;
 const EXAMPLES_SCHEMA = 6;
@@ -73,6 +75,13 @@ export async function initializeDemoData(opts: { adapter?: PersistenceAdapter; s
     await adapter.clear();
     meta = undefined;
     reportIssue({ kind: 'newer-version', detail: 'Saved sample data comes from a newer version of the prototype and was replaced with this version’s sample data.' });
+  }
+
+  // Copies of the removed sample records, and screen state built on them, may still be saved in this browser.
+  if ((meta?.schema ?? 1) < NO_SAMPLES_SCHEMA) {
+    await adapter.clear();
+    demo.clear();
+    meta = undefined;
   }
 
   const beforeAcademy = (meta?.schema ?? 1) < ACADEMY_SCHEMA;

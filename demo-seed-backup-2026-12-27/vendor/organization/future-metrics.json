@@ -1,0 +1,26 @@
+{
+  "ORG-2001": {
+    "published": 14,
+    "drafts": 6,
+    "products": 11,
+    "candidates": 4280
+  },
+  "ORG-2003": {
+    "published": 5,
+    "drafts": 2,
+    "products": 4,
+    "candidates": 960
+  },
+  "ORG-2004": {
+    "published": 0,
+    "drafts": 2,
+    "products": 0,
+    "candidates": 0
+  },
+  "ORG-2002": {
+    "published": 9,
+    "drafts": 3,
+    "products": 7,
+    "candidates": 2110
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "ORG-2001": [
+    {
+      "id": "dest-1",
+      "method": {
+        "type": "Bank transfer",
+        "label": "Sample Bank UK · GBP account",
+        "masked": "•••• 4821"
+      },
+      "currency": "GBP",
+      "verified": true
+    },
+    {
+      "id": "dest-2",
+      "method": {
+        "type": "PayPal",
+        "label": "PayPal business account",
+        "masked": "f••••@northwind-cert.example"
+      },
+      "currency": "GBP",
+      "verified": false
+    }
+  ],
+  "ORG-2002": [
+    {
+      "id": "dest-1",
+      "method": {
+        "type": "Bank transfer",
+        "label": "Sample Bank Singapore · USD account",
+        "masked": "•••• 0937"
+      },
+      "currency": "USD",
+      "verified": true
+    }
+  ],
+  "ORG-2003": [
+    {
+      "id": "dest-1",
+      "method": {
+        "type": "Bank transfer",
+        "label": "Sample National Bank US",
+        "masked": "•••• 5510"
+      },
+      "currency": "USD",
+      "verified": true
+    }
+  ],
+  "ORG-2007": [
+    {
+      "id": "dest-1",
+      "method": {
+        "type": "Bank transfer",
+        "label": "Sample Banque · EUR IBAN",
+        "masked": "FR76 •••• •••• 3304"
+      },
+      "currency": "EUR",
+      "verified": true
+    }
+  ],
+  "ORG-2009": [
+    {
+      "id": "dest-1",
+      "method": {
+        "type": "PayPal",
+        "label": "PayPal business account",
+        "masked": "p••••@cornerstone-pm.example"
+      },
+      "currency": "USD",
+      "verified": true
+    }
+  ],
+  "ORG-2021": [
+    {
+      "id": "dest-1",
+      "method": {
+        "type": "Bank transfer",
+        "label": "Sample Bank Kenya · USD account",
+        "masked": "•••• 7716"
+      },
+      "currency": "USD",
+      "verified": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "p-cma": {
+    "mode": "after-submit",
+    "duringAccessOnly": true,
+    "restricted": 2,
+    "label": "Answers and explanations after each submitted attempt, while access is valid. Secure scenario items are never shown."
+  },
+  "p-hrp": {
+    "mode": "after-submit",
+    "duringAccessOnly": true,
+    "restricted": 0,
+    "label": "Answers and explanations after each submitted attempt, while access is valid."
+  },
+  "p-idp": {
+    "mode": "after-final",
+    "duringAccessOnly": true,
+    "restricted": 0,
+    "label": "Answer review opens after your final attempt (readiness assessment setting). Domain feedback is shown after every attempt."
+  },
+  "p-fsm": {
+    "mode": "after-submit",
+    "duringAccessOnly": true,
+    "restricted": 0,
+    "label": "Instant explanations after each practice session."
+  }
+}

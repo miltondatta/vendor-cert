@@ -40,8 +40,8 @@ export function Market() {
         <h2 className="mb-2 text-[15px] font-semibold">Featured certification exams</h2>
         <div className="grid gap-3 [&>*]:min-w-0 sm:grid-cols-2 xl:grid-cols-4">{corp.filter((p) => p.featured).slice(0, 4).map((p) => <Card key={p.id} pid={p.id} />)}</div>
         <div className="mt-5 grid gap-4 [&>*]:min-w-0 lg:grid-cols-3">
-          <Panel title="Popular with corporate buyers"><ul className="space-y-2.5 text-[14px]">{['p-pdp', 'p-cma', 'p-ohs', 'p-hrp'].map((pid) => <li key={pid} className="flex items-center justify-between gap-2"><button onClick={() => c.go({ page: 'product', id: pid })} className={cx('truncate text-start hover:underline cursor-pointer', focusRing)}>{productOf(pid).title}</button><span className="shrink-0 text-[12px] text-ink-3">{usd0(productOf(pid).price)}</span></li>)}</ul><p className="mt-3 text-[12px] text-ink-3">Based on Harbor’s own purchases and VCS marketplace popularity.</p></Panel>
-          <Panel title="Recommended for Harbor"><ul className="space-y-2.5 text-[14px]">{['p-aml', 'p-asp', 'p-fsm'].map((pid) => <li key={pid}><button onClick={() => c.go({ page: 'product', id: pid })} className={cx('text-start hover:underline cursor-pointer', focusRing)}>{productOf(pid).title}</button><p className="text-[12px] text-ink-3">{pid === 'p-aml' ? 'Trade compliance team' : pid === 'p-asp' ? 'PMO agile delivery' : 'Canteen & food handling staff'}</p></li>)}</ul></Panel>
+          <Panel title="Popular with corporate buyers"><ul className="space-y-2.5 text-[14px]">{corp.slice(0, 4).map((p) => p.id).map((pid) => <li key={pid} className="flex items-center justify-between gap-2"><button onClick={() => c.go({ page: 'product', id: pid })} className={cx('truncate text-start hover:underline cursor-pointer', focusRing)}>{productOf(pid).title}</button><span className="shrink-0 text-[12px] text-ink-3">{usd0(productOf(pid).price)}</span></li>)}</ul><p className="mt-3 text-[12px] text-ink-3">Based on your organization’s own purchases and VCS marketplace popularity.</p></Panel>
+          <Panel title="Recommended for your organization"><ul className="space-y-2.5 text-[14px]">{corp.filter((p) => p.featured).slice(0, 3).map((p) => p.id).map((pid) => <li key={pid}><button onClick={() => c.go({ page: 'product', id: pid })} className={cx('text-start hover:underline cursor-pointer', focusRing)}>{productOf(pid).title}</button><p className="text-[12px] text-ink-3">{pid === 'p-aml' ? 'Trade compliance team' : pid === 'p-asp' ? 'PMO agile delivery' : 'Canteen & food handling staff'}</p></li>)}</ul></Panel>
           <Panel title="Academies"><ul className="space-y-2 text-[14px]">{ACADEMIES.map((v) => <li key={v.id} className="flex items-center justify-between gap-2"><button onClick={() => set('academy')(v.id)} className={cx('truncate text-start hover:underline cursor-pointer', focusRing)}>{v.name}</button>{v.verified && <Badge tone="success">Verified</Badge>}</li>)}</ul></Panel>
         </div>
         <div className="mt-5 flex flex-wrap gap-2" aria-label="Industry categories">{[...new Set(corp.map((p) => industryOf(p)))].map((i) => <button key={i} onClick={() => set('industry')(i)} className={cx('rounded-full border border-line bg-surface px-3 py-1 text-[13px] hover:border-brand cursor-pointer', focusRing)}>{i}</button>)}</div>
@@ -93,7 +93,7 @@ export function ProductPage({ id }: { id?: string }) {
             <p className="mt-2 flex justify-between text-[14px]"><span>Subtotal</span><b className="tabular">{usd0(qty * p.price)}</b></p>
             {blockReason && <p className="mt-2 text-[12px] text-warning-700">{blockReason}</p>}
             <div className="mt-3 grid gap-2"><Button disabled={!!blockReason} onClick={() => { add(); c.go({ page: 'cart' }); }}>Purchase</Button><Button variant="outline" disabled={!!blockReason} onClick={add}>Add to Cart</Button>{QUOTE_OK.includes(p.id) ? <Button variant="ghost" disabled={!can('buy')} onClick={() => setQuote(true)}>Request a Quote</Button> : <p className="text-center text-[12px] text-ink-3">This Academy doesn’t take quote requests for this product.</p>}</div>
-            {owned.purchased > 0 && <p className="mt-3 text-[12px] text-ink-3">Harbor already owns {owned.purchased} · {owned.available} available to assign.</p>}
+            {owned.purchased > 0 && <p className="mt-3 text-[12px] text-ink-3">Your organization already owns {owned.purchased} · {owned.available} available to assign.</p>}
           </Panel>
           <Panel title="Refund policy"><p className="text-[13px] text-ink-2">{REFUND}</p></Panel>
         </aside>
@@ -232,12 +232,12 @@ export function EntitlementDetails({ id }: { id?: string }) {
 /* ======================= 45 · Finance & billing ======================= */
 type FTab = 'overview' | 'transactions' | 'invoices' | 'billing';
 export function Finance() {
-  const c = useCo(); const { can } = usePerm(); const [tab, setTab] = useState<FTab>((c.route.tab as FTab) ?? 'overview'); const [b, setB] = useState({ contact: 'Sanne Visser · finance@harbor-logistics.example', address: c.org.address, tax: c.org.taxId, currency: 'USD', po: 'PO required for orders above $1,000' }); const [edit, setEdit] = useState(false);
+  const c = useCo(); const { can } = usePerm(); const [tab, setTab] = useState<FTab>((c.route.tab as FTab) ?? 'overview'); const [b, setB] = useState({ contact: '', address: c.org.address, tax: c.org.taxId, currency: 'USD', po: 'PO required for orders above $1,000' }); const [edit, setEdit] = useState(false);
   if (!can('fin.view')) return <NoAccess what="Finance & billing" need="View purchases & invoices" />;
   const s = spend(c.orders); const av = availableValue(c.units);
   return (
     <div>
-      <PageHead title="Finance & billing" description="Harbor’s purchases, payments and invoices in USD. Academy earnings and VCS commission aren’t part of corporate billing and aren’t shown." />
+      <PageHead title="Finance & billing" description="Your organization’s purchases, payments and invoices in USD. Academy earnings and VCS commission aren’t part of corporate billing and aren’t shown." />
       <TabStrip label="Finance sections" value={tab} onChange={setTab} tabs={[{ value: 'overview', label: 'Overview', icon: 'wallet' }, { value: 'transactions', label: 'Transactions', icon: 'receipt', count: c.orders.length }, { value: 'invoices', label: 'Invoices', icon: 'file', count: c.orders.length }, { value: 'billing', label: 'Billing settings', icon: 'settings' }]} />
       <div className="mt-4">
         {tab === 'overview' && <>

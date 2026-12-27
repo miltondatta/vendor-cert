@@ -1,0 +1,59 @@
+{
+  "p-csa-mock": {
+    "dist": [
+      79,
+      34,
+      10,
+      3,
+      2
+    ],
+    "items": [
+      {
+        "by": "Rahul K.",
+        "at": "2026-12-02",
+        "stars": 5,
+        "text": "Scenario questions felt realistic and the domain report showed exactly where to revise.",
+        "attempts": 2
+      },
+      {
+        "by": "Claire D.",
+        "at": "2026-11-21",
+        "stars": 4,
+        "text": "Good coverage of identity topics. I’d like more drag-and-drop items.",
+        "attempts": 3
+      },
+      {
+        "by": "Tunde A.",
+        "at": "2026-10-30",
+        "stars": 5,
+        "text": "Explanations were clear. Timing matched what I expected.",
+        "attempts": 1
+      }
+    ]
+  },
+  "p-pdp": {
+    "dist": [
+      47,
+      26,
+      9,
+      3,
+      1
+    ],
+    "items": [
+      {
+        "by": "María G.",
+        "at": "2026-12-05",
+        "stars": 5,
+        "text": "Long but worth it — the agile section was the most useful.",
+        "attempts": 2
+      },
+      {
+        "by": "Sam P.",
+        "at": "2026-11-09",
+        "stars": 4,
+        "text": "Solid practice. Some questions were wordy.",
+        "attempts": 1
+      }
+    ]
+  }
+}

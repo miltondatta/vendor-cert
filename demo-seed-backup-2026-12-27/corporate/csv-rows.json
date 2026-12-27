@@ -1,0 +1,83 @@
+[
+  [
+    "Daan Smit",
+    "daan.smit@harbor-logistics.example",
+    "HLG-2320",
+    "OPS",
+    "Warehouse Associate",
+    "Willem de Groot",
+    "Rotterdam, NL"
+  ],
+  [
+    "Ayşe Demir",
+    "ayse.demir@harbor-logistics.example",
+    "HLG-2321",
+    "OPS",
+    "Shift Supervisor",
+    "Willem de Groot",
+    "Istanbul, TR"
+  ],
+  [
+    "Grace Ansah",
+    "g.ansah@example.org",
+    "HLG-2322",
+    "SCM",
+    "Demand Planner",
+    "Priyanka Shah",
+    "Rotterdam, NL"
+  ],
+  [
+    "Mark Visser",
+    "mark.visser@harbor-logistics",
+    "HLG-2323",
+    "FIN",
+    "Accountant",
+    "Sanne Visser",
+    "Rotterdam, NL"
+  ],
+  [
+    "Julia Novak",
+    "",
+    "HLG-2324",
+    "PMO",
+    "Project Coordinator",
+    "Ravi Menon",
+    "Rotterdam, NL"
+  ],
+  [
+    "Joost Jansen",
+    "joost.jansen@harbor-logistics.example",
+    "HLG-0540",
+    "FIN",
+    "Management Accountant",
+    "Sanne Visser",
+    "Rotterdam, NL"
+  ],
+  [
+    "Pablo Ortega",
+    "pablo.ortega@harbor-logistics.example",
+    "HLG-2325",
+    "LEGAL",
+    "Contracts Officer",
+    "",
+    "Rotterdam, NL"
+  ],
+  [
+    "Daan Smit",
+    "daan.smit@harbor-logistics.example",
+    "HLG-2326",
+    "OPS",
+    "Warehouse Associate",
+    "Willem de Groot",
+    "Rotterdam, NL"
+  ],
+  [
+    "Noor Hassan",
+    "noor.hassan@harbor-logistics.example",
+    "HLG-2327",
+    "HR",
+    "Recruiter",
+    "Marloes Kuipers",
+    "Rotterdam, NL"
+  ]
+]

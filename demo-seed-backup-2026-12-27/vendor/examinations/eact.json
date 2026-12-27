@@ -1,0 +1,92 @@
+[
+  {
+    "id": "EA-301",
+    "orgId": "ORG-2001",
+    "at": "2026-12-17T15:20",
+    "who": "Lucía Romero",
+    "kind": "created",
+    "text": "created EX-NW-09 Cloud Security Associate – Diagnostic",
+    "ref": "EX-NW-09"
+  },
+  {
+    "id": "EA-300",
+    "orgId": "ORG-2001",
+    "at": "2026-12-16T10:05",
+    "who": "Amara Okafor",
+    "kind": "version",
+    "text": "created version 2 of EX-NW-02 Practice Exam 2",
+    "ref": "EX-NW-02"
+  },
+  {
+    "id": "EA-299",
+    "orgId": "ORG-2001",
+    "at": "2026-12-16T10:30",
+    "who": "Amara Okafor",
+    "kind": "questions",
+    "text": "added 2 questions to EX-NW-02 v2",
+    "ref": "EX-NW-02"
+  },
+  {
+    "id": "EA-298",
+    "orgId": "ORG-2001",
+    "at": "2026-12-15T16:00",
+    "who": "Amara Okafor",
+    "kind": "submitted",
+    "text": "submitted EX-NW-04 Data Protection – Timed Mock for review",
+    "ref": "EX-NW-04"
+  },
+  {
+    "id": "EA-297",
+    "orgId": "ORG-2001",
+    "at": "2026-12-12T11:40",
+    "who": "Amara Okafor",
+    "kind": "evaluation",
+    "text": "set rubric evaluation on EX-NW-11",
+    "ref": "EX-NW-11"
+  },
+  {
+    "id": "EA-296",
+    "orgId": "ORG-2001",
+    "at": "2026-12-11T15:00",
+    "who": "Ben Carter",
+    "kind": "changes",
+    "text": "requested changes on EX-NW-07",
+    "ref": "EX-NW-07"
+  },
+  {
+    "id": "EA-295",
+    "orgId": "ORG-2001",
+    "at": "2026-12-04T11:00",
+    "who": "Amara Okafor",
+    "kind": "approved",
+    "text": "approved EX-NW-05 Cloud Compliance Practitioner – Mock",
+    "ref": "EX-NW-05"
+  },
+  {
+    "id": "EA-294",
+    "orgId": "ORG-2001",
+    "at": "2026-12-02T09:00",
+    "who": "Amara Okafor",
+    "kind": "published",
+    "text": "scheduled EX-NW-06 for 10 Jan 2027",
+    "ref": "EX-NW-06"
+  },
+  {
+    "id": "EA-293",
+    "orgId": "ORG-2001",
+    "at": "2026-11-22T15:00",
+    "who": "Amara Okafor",
+    "kind": "rejected",
+    "text": "rejected EX-NW-10 Zero Trust Architect – Mock",
+    "ref": "EX-NW-10"
+  },
+  {
+    "id": "EA-201",
+    "orgId": "ORG-2003",
+    "at": "2026-06-02T09:00",
+    "who": "Lena Brooks",
+    "kind": "published",
+    "text": "published EX-AT-01",
+    "ref": "EX-AT-01"
+  }
+]

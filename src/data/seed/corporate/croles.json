@@ -55,7 +55,7 @@
     "id": "training",
     "name": "Training Manager",
     "icon": "grad-cap",
-    "desc": "Buys training packages (authorized at Harbor), assigns exams and runs campaigns.",
+    "desc": "Buys training packages (authorized at the organization), assigns exams and runs campaigns.",
     "perms": [
       "emp.view",
       "buy",

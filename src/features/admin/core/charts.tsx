@@ -6,7 +6,7 @@ import { Icon } from '@/components/icons';
 import { cx, focusRing } from '@/components/ui';
 
 export const SERIES = ['#0D9488', '#257DE0', '#F2A600', '#6A4CE2'];
-const nice = (max: number) => { const p = Math.pow(10, Math.floor(Math.log10(max || 1))); const n = max / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; };
+const nice = (max: number) => { if (!Number.isFinite(max) || max <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(max || 1))); const n = max / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; };
 /** Measures the container so the SVG uses real pixels (text stays 11px at any width). */
 function useWidth(fallback = 600) {
   const ref = useRef<HTMLDivElement>(null);
@@ -113,7 +113,7 @@ export function GroupedBars({ labels, series, height = 150, unit, format }: { la
 /** Horizontal bars with direct labels (value + share). Single series = single color; status bars pass their own status color + icon. */
 export function HBarList({ items, color = SERIES[0], format }: { items: { k: string; v: number; color?: string; icon?: ReactNode }[]; color?: string; format?: (v: number) => string }) {
   const f = format ?? ((v: number) => v.toLocaleString());
-  const total = items.reduce((a, b) => a + b.v, 0), max = Math.max(...items.map((i) => i.v));
+  const total = items.reduce((a, b) => a + b.v, 0) || 1, max = Math.max(...items.map((i) => i.v)) || 1;
   return (
     <ul className="space-y-3">
       {items.map((it) => (

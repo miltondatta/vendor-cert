@@ -1,0 +1,120 @@
+[
+  {
+    "id": "owner",
+    "name": "Corporate Owner",
+    "icon": "key",
+    "desc": "Full control of the organization, its administrators, purchasing and billing.",
+    "perms": [
+      "org.settings",
+      "admins",
+      "emp.view",
+      "emp.manage",
+      "dept.manage",
+      "buy",
+      "assign",
+      "campaign",
+      "monitor",
+      "analytics",
+      "reports",
+      "fin.view",
+      "fin.manage",
+      "audit"
+    ]
+  },
+  {
+    "id": "admin",
+    "name": "Corporate Admin",
+    "icon": "shield",
+    "desc": "Manages employees, departments, invitations and exam assignments. No billing.",
+    "perms": [
+      "emp.view",
+      "emp.manage",
+      "dept.manage",
+      "assign",
+      "campaign",
+      "monitor",
+      "analytics",
+      "reports",
+      "audit"
+    ]
+  },
+  {
+    "id": "hr",
+    "name": "HR Manager",
+    "icon": "users",
+    "desc": "Maintains employee records and departments and follows participation.",
+    "perms": [
+      "emp.view",
+      "emp.manage",
+      "dept.manage",
+      "monitor",
+      "reports"
+    ]
+  },
+  {
+    "id": "training",
+    "name": "Training Manager",
+    "icon": "grad-cap",
+    "desc": "Buys training packages (authorized at Harbor), assigns exams and runs campaigns.",
+    "perms": [
+      "emp.view",
+      "buy",
+      "assign",
+      "campaign",
+      "monitor",
+      "analytics",
+      "reports"
+    ]
+  },
+  {
+    "id": "finance",
+    "name": "Finance Manager",
+    "icon": "wallet",
+    "desc": "Views purchases and invoices and manages billing details.",
+    "perms": [
+      "fin.view",
+      "fin.manage",
+      "reports"
+    ]
+  },
+  {
+    "id": "dept",
+    "name": "Department Manager",
+    "icon": "building",
+    "desc": "Sees and assigns exams only for the departments they manage.",
+    "perms": [
+      "emp.view",
+      "assign",
+      "monitor",
+      "analytics",
+      "reports"
+    ],
+    "scoped": true
+  },
+  {
+    "id": "analyst",
+    "name": "Analyst",
+    "icon": "chart",
+    "desc": "Views aggregated analytics and runs aggregate reports. No employee or financial actions.",
+    "perms": [
+      "analytics",
+      "reports"
+    ]
+  },
+  {
+    "id": "employee",
+    "name": "Employee",
+    "icon": "user",
+    "desc": "Takes assigned exams and sees only their own results, through the Candidate Portal.",
+    "perms": []
+  },
+  {
+    "id": "readonly",
+    "name": "Read-only",
+    "icon": "eye",
+    "desc": "Views the dashboard and aggregated analytics it has been given. Changes nothing.",
+    "perms": [
+      "analytics"
+    ]
+  }
+]

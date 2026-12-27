@@ -1,0 +1,32 @@
+{
+  "p-cma": [
+    "Financial planning & analysis",
+    "Performance management",
+    "Cost management & internal controls"
+  ],
+  "p-aml": [
+    "AML/CFT frameworks",
+    "Customer due diligence",
+    "Monitoring & reporting"
+  ],
+  "p-hrp": [
+    "Talent acquisition & workforce planning",
+    "Employee relations & compliance",
+    "Learning & development"
+  ],
+  "p-idp": [
+    "Needs analysis & design",
+    "Development & delivery",
+    "Evaluation & improvement"
+  ],
+  "p-fsm": [
+    "Food safety hazards",
+    "HACCP & controls",
+    "Hygiene & sanitation"
+  ],
+  "p-pdp": [
+    "Initiating & planning",
+    "Executing & monitoring",
+    "Agile & hybrid delivery"
+  ]
+}

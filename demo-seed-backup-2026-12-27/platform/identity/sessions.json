@@ -1,0 +1,26 @@
+[
+  {
+    "id": "s1",
+    "device": "Chrome on Windows",
+    "place": "Dhaka, Bangladesh",
+    "when": "Active now",
+    "current": true,
+    "icon": "layout"
+  },
+  {
+    "id": "s2",
+    "device": "Safari on iPhone",
+    "place": "Dhaka, Bangladesh",
+    "when": "2 hours ago",
+    "current": false,
+    "icon": "grid"
+  },
+  {
+    "id": "s3",
+    "device": "Firefox on macOS",
+    "place": "London, United Kingdom",
+    "when": "3 days ago",
+    "current": false,
+    "icon": "layout"
+  }
+]

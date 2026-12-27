@@ -1,0 +1,238 @@
+{
+  "ORG-2001": {
+    "appId": "VAP-2025-0112",
+    "submitted": "2025-02-11",
+    "reviewer": "Tomás Herrera",
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2025-02-11",
+        "status": "Verified",
+        "pages": 2
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2025-02-11",
+        "status": "Verified",
+        "pages": 1
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2025-02-11",
+        "status": "Verified",
+        "pages": 1
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2025-02-11",
+        "status": "Verified",
+        "pages": 4
+      }
+    ],
+    "feedback": "All documents verified. Welcome to VCS.",
+    "missing": [],
+    "due": null,
+    "events": [
+      {
+        "at": "2025-02-11T10:00",
+        "text": "Application submitted",
+        "who": "Oliver Whitfield",
+        "kind": "submitted"
+      },
+      {
+        "at": "2025-02-12T09:15",
+        "text": "Review started",
+        "who": "Tomás Herrera",
+        "kind": "review"
+      },
+      {
+        "at": "2025-02-14T16:30",
+        "text": "Organization approved",
+        "who": "Tomás Herrera",
+        "kind": "approved"
+      }
+    ]
+  },
+  "ORG-2003": {
+    "appId": "VAP-2025-0388",
+    "submitted": "2025-06-21",
+    "reviewer": "Aisha Karim",
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2025-06-21",
+        "status": "Verified",
+        "pages": 2
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2025-06-21",
+        "status": "Verified",
+        "pages": 1
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2025-06-21",
+        "status": "Verified",
+        "pages": 1
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2025-06-21",
+        "status": "Verified",
+        "pages": 4
+      }
+    ],
+    "feedback": "Approved.",
+    "missing": [],
+    "due": null,
+    "events": [
+      {
+        "at": "2025-06-21T12:00",
+        "text": "Application submitted",
+        "who": "Hannah Kowalski",
+        "kind": "submitted"
+      },
+      {
+        "at": "2025-06-23T10:00",
+        "text": "Review started",
+        "who": "Aisha Karim",
+        "kind": "review"
+      },
+      {
+        "at": "2025-06-25T14:10",
+        "text": "Organization approved",
+        "who": "Aisha Karim",
+        "kind": "approved"
+      }
+    ]
+  },
+  "ORG-2004": {
+    "appId": "VAP-SAMPLE-1042",
+    "submitted": "2026-12-18",
+    "reviewer": null,
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2026-12-18",
+        "status": "Pending check",
+        "pages": 2,
+        "size": "284 KB"
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2026-12-18",
+        "status": "Pending check",
+        "pages": 1,
+        "size": "142 KB"
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": null,
+        "status": "Missing",
+        "pages": 1,
+        "size": "96 KB"
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2026-12-18",
+        "status": "Pending check",
+        "pages": 4,
+        "size": "1.2 MB"
+      }
+    ],
+    "feedback": null,
+    "missing": [
+      "Authorization letter"
+    ],
+    "due": "2026-12-23",
+    "events": [
+      {
+        "at": "2026-12-18T10:02",
+        "text": "Application submitted",
+        "who": "Nusrat Jahan",
+        "kind": "submitted"
+      }
+    ]
+  },
+  "ORG-2002": {
+    "appId": "VAP-2025-0201",
+    "submitted": "2025-04-03",
+    "reviewer": "Tomás Herrera",
+    "docs": [
+      {
+        "id": "reg",
+        "name": "Business registration certificate",
+        "category": "Legal registration",
+        "uploaded": "2025-04-03",
+        "status": "Verified",
+        "pages": 2
+      },
+      {
+        "id": "tax",
+        "name": "Tax identification document",
+        "category": "Tax / business ID",
+        "uploaded": "2025-04-03",
+        "status": "Verified",
+        "pages": 1
+      },
+      {
+        "id": "auth",
+        "name": "Authorization letter",
+        "category": "Signatory authority",
+        "uploaded": "2025-04-03",
+        "status": "Verified",
+        "pages": 1
+      },
+      {
+        "id": "cred",
+        "name": "Supporting credentials",
+        "category": "Subject-matter credentials",
+        "uploaded": "2025-04-03",
+        "status": "Verified",
+        "pages": 4
+      }
+    ],
+    "feedback": "Approved.",
+    "missing": [],
+    "due": null,
+    "events": [
+      {
+        "at": "2025-04-03T09:00",
+        "text": "Application submitted",
+        "who": "Mei Ling Tan",
+        "kind": "submitted"
+      },
+      {
+        "at": "2025-04-07T11:00",
+        "text": "Organization approved",
+        "who": "Tomás Herrera",
+        "kind": "approved"
+      }
+    ]
+  }
+}

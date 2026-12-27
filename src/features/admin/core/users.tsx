@@ -422,20 +422,7 @@ const Step = ({ n, on, title, body }: { n: number; on: boolean; title: string; b
 
 /* ================= import ================= */
 type ImportRow = { n: number; first: string; last: string; email: string; type: string; org: string; result: 'Valid' | 'Duplicate' | 'Invalid'; reason?: string };
-const IMPORT_ROWS: ImportRow[] = [
-  { n: 2, first: 'Adaeze', last: 'Nwosu', email: 'adaeze.nwosu@example.com', type: 'Candidate', org: '', result: 'Valid' },
-  { n: 3, first: 'Bilal', last: 'Qureshi', email: 'bilal.qureshi@example.com', type: 'Candidate', org: '', result: 'Valid' },
-  { n: 4, first: 'Carmen', last: 'Ruiz', email: 'carmen.ruiz@harbor-logistics.example', type: 'Corporate Member', org: 'Harbor Logistics Group', result: 'Valid' },
-  { n: 5, first: 'Amara', last: 'Okafor', email: 'amara.okafor@example.com', type: 'Corporate Member', org: 'Harbor Logistics Group', result: 'Duplicate', reason: 'Email already belongs to USR-10004 — no new account; membership can be added instead' },
-  { n: 6, first: 'Dmitri', last: 'Volkov', email: 'dmitri.volkov@harbor-logistics', type: 'Corporate Member', org: 'Harbor Logistics Group', result: 'Invalid', reason: 'Email address is not valid' },
-  { n: 7, first: 'Esi', last: 'Owusu', email: 'esi.owusu@harbor-logistics.example', type: 'Corporate Member', org: 'Harbor Logistics Group', result: 'Valid' },
-  { n: 8, first: 'Felix', last: 'Braun', email: 'felix.braun@example.com', type: 'Candidate', org: '', result: 'Valid' },
-  { n: 9, first: '', last: 'Hassan', email: 'n.hassan@example.com', type: 'Candidate', org: '', result: 'Invalid', reason: 'First name is required' },
-  { n: 10, first: 'Gabriela', last: 'Silva', email: 'gabriela.silva@example.com', type: 'Candidate', org: '', result: 'Valid' },
-  { n: 11, first: 'Pieter', last: 'de Vries', email: 'pieter.de.vries@harbor-logistics.example', type: 'Corporate Member', org: 'Harbor Logistics Group', result: 'Duplicate', reason: 'Email already belongs to USR-10040 and is already a member' },
-  { n: 12, first: 'Ines', last: 'Moreau', email: 'ines.moreau@example.com', type: 'Platform Admin', org: '', result: 'Invalid', reason: 'Platform Admin accounts can’t be imported' },
-  { n: 13, first: 'Jonah', last: 'Levi', email: 'jonah.levi@example.com', type: 'Candidate', org: '', result: 'Valid' },
-];
+const IMPORT_ROWS: ImportRow[] = [];
 export function ImportUsersPage({ step: s0 = 0 }: { step?: number }) {
   const { go, setUsers, users, log, toast } = useAdmin();
   const [step, setStep] = useState(s0);

@@ -8,7 +8,7 @@ import { CategoryCard, CertificationCard, CheckoutSummary, ConfirmationPanel, Co
 /* =============== PAGE 1 · HOMEPAGE =============== */
 export function HomePage() {
   const { go, lang, startAcademy, toast } = useApp();
-  const featuredCerts = ['c-csa', 'c-rccn', 'c-sef', 'c-ppp'].map(certOf);
+  const featuredCerts = CERTS.slice(0, 4);
   const popular = listedProducts().filter((p) => p.availability === 'Available').sort((a, b) => b.popularity - a.popularity).slice(0, 4);
   const latest = listedProducts().sort((a, b) => b.added.localeCompare(a.added)).slice(0, 3);
   const popularCats = TAXONOMY.flatMap((t) => (t.children ?? []).map((c) => ({ c, t }))).sort((a, b) => productCountUnder(b.c) - productCountUnder(a.c)).slice(0, 10);
@@ -612,7 +612,7 @@ export function ConfirmationPage({ status }: { status: PayStatus }) {
   const { go, lastOrder, cart, toast, clearCart, confirmed, openCandidate } = useApp();
   const [s, setS] = useState<PayStatus>(status);
   const [order, setOrder] = useState<{ id: string; at: string } | undefined>();
-  const lines = lastOrder.length ? lastOrder : cart.length ? cart : [{ productId: 'p-csa-mock', qty: 1 }];
+  const lines = lastOrder.length ? lastOrder : cart;
   useEffect(() => { setS(status); }, [status]);
   // Processing → poll the order endpoint until the server reports a final status (simulated).
   useEffect(() => {

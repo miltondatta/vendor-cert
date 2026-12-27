@@ -24,11 +24,7 @@ export const REPORTS: { id: string; name: string; desc: string; icon: IconName; 
   { id: 'customers', name: 'Customer analytics report', desc: 'Customers by region and buyer type. No contact details.', icon: 'users', need: ['an', 'dash'] },
 ];
 const PLABEL: Record<Need, string> = { dash: 'View finance dashboard', tx: 'View transactions', earn: 'View earnings', an: 'View analytics', exam: 'View examinations' };
-export const REPORTS0: ReportRun[] = [
-  { id: 'RPT-0412', type: 'earnings', from: '2026-01-01', to: '2026-11-30', product: '', ptype: '', currency: 'settle', status: '', group: 'month', format: 'XLSX', at: '2026-12-02T09:14', by: 'Elena Petrova' },
-  { id: 'RPT-0409', type: 'payouts', from: '2026-07-01', to: '2026-11-30', product: '', ptype: '', currency: 'settle', status: '', group: 'month', format: 'PDF', at: '2026-12-01T16:40', by: 'Elena Petrova' },
-  { id: 'RPT-0397', type: 'products', from: '2026-09-01', to: '2026-11-30', product: '', ptype: '', currency: 'settle', status: '', group: 'month', format: 'CSV', at: '2026-11-28T11:05', by: 'Tomasz Nowak' },
-];
+export const REPORTS0: ReportRun[] = [];
 
 function useReportAccess() {
   const fa = useFa();

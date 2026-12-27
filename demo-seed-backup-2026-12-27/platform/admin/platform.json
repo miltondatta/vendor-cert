@@ -1,0 +1,20 @@
+{
+  "users": 12840,
+  "active": 6402,
+  "pendingVerif": 318,
+  "orgs": 92,
+  "activeAcademies": 46,
+  "pendingAcademies": 9,
+  "corporate": 34,
+  "suspended": 57,
+  "prev": {
+    "users": 11920,
+    "active": 6010,
+    "pendingVerif": 342,
+    "orgs": 85,
+    "activeAcademies": 43,
+    "pendingAcademies": 6,
+    "corporate": 31,
+    "suspended": 49
+  }
+}

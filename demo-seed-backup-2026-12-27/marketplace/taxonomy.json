@@ -1,0 +1,238 @@
+[
+  {
+    "id": "it",
+    "name": "Information Technology",
+    "icon": "cpu",
+    "desc": "Cloud, security, networking, data and software delivery.",
+    "children": [
+      {
+        "id": "it-cloud",
+        "name": "Cloud Computing",
+        "desc": "Architecture, operations and cloud security.",
+        "children": [
+          {
+            "id": "it-cloud-sec",
+            "name": "Cloud Security",
+            "desc": "Identity, data protection and compliance in the cloud."
+          },
+          {
+            "id": "it-cloud-arch",
+            "name": "Cloud Architecture",
+            "desc": "Designing resilient, scalable cloud systems."
+          }
+        ]
+      },
+      {
+        "id": "it-net",
+        "name": "Networking",
+        "desc": "Routing, switching and network infrastructure."
+      },
+      {
+        "id": "it-data",
+        "name": "Data & Analytics",
+        "desc": "Data engineering, analytics and machine learning."
+      },
+      {
+        "id": "it-sec",
+        "name": "Cybersecurity",
+        "desc": "Defensive security, incident response and governance."
+      }
+    ]
+  },
+  {
+    "id": "health",
+    "name": "Healthcare",
+    "icon": "heart",
+    "desc": "Nursing, pharmacy, clinical data and allied health.",
+    "children": [
+      {
+        "id": "h-nursing",
+        "name": "Nursing",
+        "desc": "Registered and specialist nursing preparation.",
+        "children": [
+          {
+            "id": "h-n-critical",
+            "name": "Critical Care",
+            "desc": "Intensive and acute care nursing.",
+            "children": [
+              {
+                "id": "h-n-c-paeds",
+                "name": "Paediatric Critical Care",
+                "desc": "Critical care for infants and children."
+              }
+            ]
+          },
+          {
+            "id": "h-n-community",
+            "name": "Community Nursing",
+            "desc": "Public and community health nursing."
+          }
+        ]
+      },
+      {
+        "id": "h-pharm",
+        "name": "Pharmacy",
+        "desc": "Pharmacy technician and pharmacist preparation."
+      },
+      {
+        "id": "h-clin",
+        "name": "Clinical Data",
+        "desc": "Clinical research and health data management."
+      }
+    ]
+  },
+  {
+    "id": "eng",
+    "name": "Engineering",
+    "icon": "wrench",
+    "desc": "Civil, structural, mechanical and electrical engineering.",
+    "children": [
+      {
+        "id": "e-struct",
+        "name": "Structural Engineering",
+        "desc": "Structural analysis and design fundamentals."
+      },
+      {
+        "id": "e-elec",
+        "name": "Electrical Engineering",
+        "desc": "Power systems and electrical safety."
+      },
+      {
+        "id": "e-mech",
+        "name": "Mechanical Engineering",
+        "desc": "Thermodynamics, machine design and maintenance."
+      }
+    ]
+  },
+  {
+    "id": "fin",
+    "name": "Finance & Accounting",
+    "icon": "calculator",
+    "desc": "Accounting, audit, risk and financial analysis.",
+    "children": [
+      {
+        "id": "f-acc",
+        "name": "Accounting",
+        "desc": "Financial reporting and management accounting."
+      },
+      {
+        "id": "f-risk",
+        "name": "Risk & Compliance",
+        "desc": "Financial risk, AML and regulatory compliance."
+      },
+      {
+        "id": "f-audit",
+        "name": "Audit",
+        "desc": "Internal and external audit practice."
+      }
+    ]
+  },
+  {
+    "id": "pm",
+    "name": "Project Management",
+    "icon": "target",
+    "desc": "Predictive, agile and hybrid project delivery.",
+    "children": [
+      {
+        "id": "pm-pred",
+        "name": "Predictive Delivery",
+        "desc": "Planning, scheduling and controlling projects."
+      },
+      {
+        "id": "pm-agile",
+        "name": "Agile Practice",
+        "desc": "Scrum, Kanban and agile leadership."
+      }
+    ]
+  },
+  {
+    "id": "edu",
+    "name": "Education",
+    "icon": "grad-cap",
+    "desc": "Teaching practice, assessment and instructional design.",
+    "children": [
+      {
+        "id": "ed-teach",
+        "name": "Teaching Practice",
+        "desc": "Classroom practice and pedagogy."
+      },
+      {
+        "id": "ed-id",
+        "name": "Instructional Design",
+        "desc": "Designing effective learning experiences."
+      }
+    ]
+  },
+  {
+    "id": "biz",
+    "name": "Business Management",
+    "icon": "briefcase",
+    "desc": "Operations, HR, supply chain and leadership.",
+    "children": [
+      {
+        "id": "b-hr",
+        "name": "Human Resources",
+        "desc": "People management and HR operations."
+      },
+      {
+        "id": "b-sc",
+        "name": "Supply Chain",
+        "desc": "Procurement, logistics and operations."
+      }
+    ]
+  },
+  {
+    "id": "con",
+    "name": "Construction",
+    "icon": "hardhat",
+    "desc": "Site safety, estimating and construction management.",
+    "children": [
+      {
+        "id": "c-safety",
+        "name": "Site Safety",
+        "desc": "Occupational health and safety on site."
+      },
+      {
+        "id": "c-est",
+        "name": "Estimating & Cost",
+        "desc": "Quantity surveying and cost estimating."
+      }
+    ]
+  },
+  {
+    "id": "avi",
+    "name": "Aviation",
+    "icon": "plane",
+    "desc": "Flight operations, maintenance and aviation safety.",
+    "children": [
+      {
+        "id": "a-maint",
+        "name": "Aircraft Maintenance",
+        "desc": "Maintenance technician knowledge areas."
+      },
+      {
+        "id": "a-ops",
+        "name": "Flight Operations",
+        "desc": "Dispatch, ground and operations knowledge."
+      }
+    ]
+  },
+  {
+    "id": "other",
+    "name": "Other Professional",
+    "icon": "scale",
+    "desc": "Legal, hospitality, real estate and more.",
+    "children": [
+      {
+        "id": "o-legal",
+        "name": "Legal & Paralegal",
+        "desc": "Legal research and paralegal practice."
+      },
+      {
+        "id": "o-hosp",
+        "name": "Hospitality",
+        "desc": "Hospitality and food safety management."
+      }
+    ]
+  }
+]

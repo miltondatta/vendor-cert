@@ -1,0 +1,162 @@
+[
+  {
+    "key": "visitor",
+    "label": "Public Visitor",
+    "role": "Not signed in",
+    "person": "visitor",
+    "ws": "public",
+    "group": "Main personas"
+  },
+  {
+    "key": "admin",
+    "label": "Platform Administrator",
+    "role": "Farida Rahman",
+    "person": "farida",
+    "ws": "admin",
+    "group": "Main personas"
+  },
+  {
+    "key": "v-owner",
+    "label": "Academy Owner",
+    "role": "Oliver Whitfield · Northwind",
+    "person": "oliver",
+    "ws": "academy",
+    "group": "Main personas"
+  },
+  {
+    "key": "v-exam",
+    "label": "Academy Exam Manager",
+    "role": "Amara Okafor · Northwind",
+    "person": "amara",
+    "ws": "academy",
+    "group": "Main personas"
+  },
+  {
+    "key": "v-author",
+    "label": "Academy Question Author",
+    "role": "Lucía Romero · Content Lead",
+    "person": "lucia",
+    "ws": "academy",
+    "group": "Main personas"
+  },
+  {
+    "key": "v-review",
+    "label": "Academy Reviewer",
+    "role": "Daniel Mensah · Question Reviewer",
+    "person": "daniel",
+    "ws": "academy",
+    "group": "Main personas"
+  },
+  {
+    "key": "v-finance",
+    "label": "Academy Finance Manager",
+    "role": "Elena Petrova · Northwind",
+    "person": "elena",
+    "ws": "academy",
+    "group": "Main personas"
+  },
+  {
+    "key": "cand",
+    "label": "Candidate",
+    "role": "Amara Okafor",
+    "person": "amara",
+    "ws": "candidate",
+    "group": "Main personas"
+  },
+  {
+    "key": "c-owner",
+    "label": "Corporate Owner",
+    "role": "Pieter de Vries · Harbor Logistics",
+    "person": "pieter",
+    "ws": "corporate",
+    "group": "Main personas"
+  },
+  {
+    "key": "c-admin",
+    "label": "Corporate Admin",
+    "role": "Ravi Menon · Harbor Logistics",
+    "person": "ravi",
+    "ws": "corporate",
+    "group": "Main personas"
+  },
+  {
+    "key": "c-emp",
+    "label": "Corporate Employee",
+    "role": "Farah Siddiqui · Harbor Logistics",
+    "person": "farah",
+    "ws": "corporate",
+    "group": "Main personas"
+  },
+  {
+    "key": "cand-new",
+    "label": "New Candidate",
+    "role": "Farah Siddiqui (own candidate workspace)",
+    "person": "farah",
+    "ws": "candidate",
+    "group": "More personas"
+  },
+  {
+    "key": "v-admin",
+    "label": "Academy Admin",
+    "role": "Sophie Laurent · Northwind",
+    "person": "sophie",
+    "ws": "academy",
+    "group": "More personas"
+  },
+  {
+    "key": "v-analyst",
+    "label": "Academy Analyst",
+    "role": "Tomasz Nowak · Northwind",
+    "person": "tomasz",
+    "ws": "academy",
+    "group": "More personas"
+  },
+  {
+    "key": "c-training",
+    "label": "Corporate Training Manager",
+    "role": "Lotte Mulder",
+    "person": "lotte",
+    "ws": "corporate",
+    "group": "More personas"
+  },
+  {
+    "key": "c-finance",
+    "label": "Corporate Finance Manager",
+    "role": "Sanne Visser",
+    "person": "sanne",
+    "ws": "corporate",
+    "group": "More personas"
+  },
+  {
+    "key": "c-hr",
+    "label": "Corporate HR Manager",
+    "role": "Marloes Kuipers",
+    "person": "marloes",
+    "ws": "corporate",
+    "group": "More personas"
+  },
+  {
+    "key": "c-dept",
+    "label": "Department Manager",
+    "role": "Willem de Groot · Operations",
+    "person": "willem",
+    "ws": "corporate",
+    "group": "More personas"
+  },
+  {
+    "key": "c-analyst",
+    "label": "Corporate Analyst",
+    "role": "Emma de Wit",
+    "person": "emma",
+    "ws": "corporate",
+    "group": "More personas"
+  },
+  {
+    "key": "c-readonly",
+    "label": "Corporate Read-only",
+    "role": "Hendrik Vos",
+    "person": "hendrik",
+    "ws": "corporate",
+    "group": "More personas"
+  }
+]

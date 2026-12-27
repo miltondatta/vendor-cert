@@ -1,0 +1,93 @@
+[
+  {
+    "id": "DE-418",
+    "at": "2026-12-18T09:12",
+    "kind": "verified",
+    "by": "System (simulated)",
+    "text": "learn.northwind-cert.example ownership verified — certificate requested"
+  },
+  {
+    "id": "DE-417",
+    "at": "2026-12-18T08:40",
+    "kind": "attempt",
+    "by": "Oliver Whitfield",
+    "text": "verification attempted for practice.northwind-cert.example — TXT record not found yet"
+  },
+  {
+    "id": "DE-416",
+    "at": "2026-12-17T17:05",
+    "kind": "attempt",
+    "by": "Oliver Whitfield",
+    "text": "verification attempted for northwind-cert.example — A record points to 203.0.113.18"
+  },
+  {
+    "id": "DE-415",
+    "at": "2026-12-17T10:20",
+    "kind": "added",
+    "by": "Oliver Whitfield",
+    "text": "added practice.northwind-cert.example (subdomain)"
+  },
+  {
+    "id": "DE-414",
+    "at": "2026-12-16T15:00",
+    "kind": "added",
+    "by": "Sophie Laurent",
+    "text": "added learn.northwind-cert.example (subdomain)"
+  },
+  {
+    "id": "DE-413",
+    "at": "2026-12-10T11:30",
+    "kind": "dns",
+    "by": "Oliver Whitfield",
+    "text": "updated the DNS instructions for northwind-cert.example (root domain, redirect to www)"
+  },
+  {
+    "id": "DE-412",
+    "at": "2026-12-08T10:00",
+    "kind": "failed",
+    "by": "System (simulated)",
+    "text": "nw-exams.example verification failed after 7 days without a TXT record"
+  },
+  {
+    "id": "DE-411",
+    "at": "2026-11-20T14:00",
+    "kind": "primary",
+    "by": "Oliver Whitfield",
+    "text": "made exams.northwind-cert.example the primary white-label domain"
+  },
+  {
+    "id": "DE-410",
+    "at": "2026-11-13T08:15",
+    "kind": "ssl",
+    "by": "System (simulated)",
+    "text": "certificate active for exams.northwind-cert.example"
+  },
+  {
+    "id": "DE-409",
+    "at": "2026-11-12T16:40",
+    "kind": "verified",
+    "by": "System (simulated)",
+    "text": "exams.northwind-cert.example ownership verified"
+  },
+  {
+    "id": "DE-408",
+    "at": "2026-11-12T09:00",
+    "kind": "added",
+    "by": "Oliver Whitfield",
+    "text": "added exams.northwind-cert.example (subdomain)"
+  },
+  {
+    "id": "DE-407",
+    "at": "2026-10-02T10:00",
+    "kind": "removed",
+    "by": "Sophie Laurent",
+    "text": "removed portal.northwind-training.example — the domain was not renewed"
+  },
+  {
+    "id": "DE-406",
+    "at": "2026-09-02T09:30",
+    "kind": "changed",
+    "by": "Sophie Laurent",
+    "text": "white-label portal published on the default address northwind.vcs-portal.example"
+  }
+]

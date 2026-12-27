@@ -1,0 +1,22 @@
+[
+  {
+    "id": "Inter",
+    "label": "Inter (platform default)",
+    "css": "var(--font-body)"
+  },
+  {
+    "id": "Source Sans",
+    "label": "Source Sans 3",
+    "css": "\"Source Sans 3\", \"Segoe UI\", system-ui, sans-serif"
+  },
+  {
+    "id": "IBM Plex",
+    "label": "IBM Plex Sans",
+    "css": "\"IBM Plex Sans\", \"Segoe UI\", system-ui, sans-serif"
+  },
+  {
+    "id": "Merriweather",
+    "label": "Merriweather headings",
+    "css": "Merriweather, Georgia, serif"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "identity": false,
+  "accessCode": false,
+  "code": "",
+  "timeout": 30,
+  "browserWarning": true,
+  "period": 0,
+  "acknowledge": true
+}

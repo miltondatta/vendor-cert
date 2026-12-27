@@ -1,0 +1,26 @@
+[
+  {
+    "email": "amara.okafor@example.com",
+    "name": "Amara Okafor",
+    "userId": "USR-10004",
+    "since": "2025-03-14"
+  },
+  {
+    "email": "jonas.weber@example.net",
+    "name": "Jonas Weber",
+    "userId": "USR-10120",
+    "since": "2026-05-09"
+  },
+  {
+    "email": "farah.siddiqui@example.com",
+    "name": "Farah Siddiqui",
+    "userId": "USR-10240",
+    "since": "2026-12-17"
+  },
+  {
+    "email": "g.ansah@example.org",
+    "name": "Grace Ansah",
+    "userId": "USR-10422",
+    "since": "2026-02-11"
+  }
+]

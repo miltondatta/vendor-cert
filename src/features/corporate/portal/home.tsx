@@ -7,7 +7,6 @@ import { ChartCard } from '@/features/admin/core/charts';
 import { CORP_INDUSTRIES, KNOWN_ACCOUNTS, ORG_SIZES, ORG_TYPES, TODAY, fmtD, monthLabel, nameOf, productOf, academyOf, type OrgInfo } from '@/data/domain/corporate';
 import { assignStats, avg, domainPerf, inventory, memberStats, monthly, scopedAssignments, type Scope } from '@/features/corporate/portal/calc';
 import { AssignBadge, Bar, DList, Field2, Kpi, Panel, PageHead, Person, PrivacyNote, Steps, ago, useCo, useLoading, usePerm } from '@/features/corporate/portal/kit';
-import { ORGS0 } from '@/data/domain/admin';
 
 /* ======================= 1–4 · Corporate registration ======================= */
 const STEPS = ['Account', 'Organization', 'Administrator', 'Terms', 'Review'];
@@ -16,7 +15,7 @@ export function Register() {
   const [step, setStep] = useState(route.step ?? 0);
   const [acct, setAcct] = useState<'existing' | 'new'>('existing');
   const [na, setNa] = useState({ first: '', last: '', email: '' });
-  const [o, setO] = useState(demo ? { name: 'Lagos Port Services Ltd', type: 'Company', industry: 'Logistics & Supply Chain', country: 'Nigeria', website: 'lagosport.example', email: 'training@lagosport.example', phone: '+234 1 555 0190', size: '250 – 999 employees', address: '14 Wharf Road, Apapa, Lagos', contact: 'Amara Okafor', designation: 'Head of Learning' } : { name: '', type: 'Company', industry: '', country: 'Nigeria', website: '', email: '', phone: '', size: '', address: '', contact: 'Amara Okafor', designation: '' });
+  const [o, setO] = useState(demo ? { name: 'Lagos Port Services Ltd', type: 'Company', industry: 'Logistics & Supply Chain', country: 'Nigeria', website: 'lagosport.example', email: 'training@lagosport.example', phone: '+234 1 555 0190', size: '250 – 999 employees', address: '14 Wharf Road, Apapa, Lagos', contact: (me ? nameOf(me) : ''), designation: 'Head of Learning' } : { name: '', type: 'Company', industry: '', country: 'Nigeria', website: '', email: '', phone: '', size: '', address: '', contact: (me ? nameOf(me) : ''), designation: '' });
   const [admin, setAdmin] = useState({ self: true, phone: '', other: '' });
   const [terms, setTerms] = useState([demo, demo, demo]);
   const [err, setErr] = useState<Record<string, string>>({});
@@ -24,7 +23,7 @@ export function Register() {
   const existing = KNOWN_ACCOUNTS.find((a) => a.email === na.email.trim().toLowerCase());
   const domain = (s: string) => s.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].toLowerCase();
   const verifiedDomain = !!o.website && !!o.email && o.email.toLowerCase().endsWith(`@${domain(o.website)}`) && o.type !== 'Government Organization';
-  const who = acct === 'existing' ? 'Amara Okafor' : `${na.first} ${na.last}`.trim() || 'New user';
+  const who = acct === 'existing' ? (me ? nameOf(me) : '') : `${na.first} ${na.last}`.trim() || 'New user';
   const check = () => {
     const e: Record<string, string> = {};
     if (step === 0 && acct === 'new') { if (!na.first.trim()) e.first = 'Enter a first name.'; if (!na.last.trim()) e.last = 'Enter a last name.'; if (!/^\S+@\S+\.\S+$/.test(na.email)) e.naEmail = 'Enter a valid email address.'; else if (existing) e.naEmail = `This email already has a VCS account (${existing.name}). Sign in instead — VCS doesn’t create a second account.`; }
@@ -44,7 +43,7 @@ export function Register() {
         {step === 0 && <div className="space-y-4">
           <h2 className="text-[16px] font-semibold">Who is registering?</h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {([['existing', 'Continue with my VCS account', 'Signed in as Amara Okafor · amara.okafor@example.com. Your candidate and Academy workspaces stay as they are.', 'user'], ['new', 'Create a new VCS account', 'For someone who doesn’t have VCS yet. Uses the standard VCS sign-up; one account per person.', 'plus']] as const).map(([k, t, b, ic]) => (
+            {([['existing', 'Continue with my VCS account', 'Your candidate and Academy workspaces stay as they are.', 'user'], ['new', 'Create a new VCS account', 'For someone who doesn’t have VCS yet. Uses the standard VCS sign-up; one account per person.', 'plus']] as const).map(([k, t, b, ic]) => (
               <label key={k} className={cx('flex cursor-pointer gap-3 rounded-card border p-4 focus-within:ring-2 focus-within:ring-brand/40', acct === k ? 'border-brand bg-brand-50' : 'border-line')}>
                 <input type="radio" name="acct" className="sr-only" checked={acct === k} onChange={() => setAcct(k)} /><Icon name={ic as IconName} size={18} className="mt-0.5 text-brand-dark" />
                 <span><span className="block text-[14px] font-semibold">{t}</span><span className="mt-0.5 block text-[13px] text-ink-2">{b}</span></span></label>))}
@@ -54,7 +53,7 @@ export function Register() {
             <Field2 label="Last name" htmlFor="na-l" required error={err.last}><TextInput id="na-l" value={na.last} onChange={(e) => setNa({ ...na, last: e.target.value })} invalid={!!err.last} /></Field2>
             <div className="sm:col-span-2"><Field2 label="Email" htmlFor="na-e" required error={err.naEmail} hint="You’ll verify this email and set a password in the standard VCS sign-up."><TextInput id="na-e" type="email" value={na.email} onChange={(e) => setNa({ ...na, email: e.target.value })} invalid={!!err.naEmail} /></Field2></div>
           </div>}
-          {acct === 'existing' && <Alert tone="info" title="No second account">Your organization membership is added to your existing VCS identity (USR-10004). Corporate roles are separate from your candidate and Academy access.</Alert>}
+          {acct === 'existing' && <Alert tone="info" title="No second account">Your organization membership is added to your existing VCS identity. Corporate roles are separate from your candidate and Academy access.</Alert>}
         </div>}
         {step === 1 && <div className="grid gap-4 [&>*]:min-w-0 sm:grid-cols-2">
           <Field2 label="Organization name" htmlFor="o-n" required error={err.name}><TextInput id="o-n" value={o.name} onChange={(e) => set('name')(e.target.value)} invalid={!!err.name} placeholder="e.g. Delta Freight Partners" /></Field2>
@@ -66,7 +65,7 @@ export function Register() {
           <Field2 label="Contact number" htmlFor="o-p"><TextInput id="o-p" value={o.phone} onChange={(e) => set('phone')(e.target.value)} placeholder="+234 …" /></Field2>
           <Field2 label="Organization size" htmlFor="o-s" required error={err.size}><Select id="o-s" value={o.size || null} onChange={set('size')} options={ORG_SIZES.map((x) => ({ value: x, label: x }))} invalid={!!err.size} /></Field2>
           <div className="sm:col-span-2"><Field2 label="Address" htmlFor="o-a" required error={err.address}><Textarea id="o-a" rows={2} value={o.address} onChange={(e) => set('address')(e.target.value)} invalid={!!err.address} /></Field2></div>
-          <Field2 label="Primary contact person" htmlFor="o-cp"><TextInput id="o-cp" value={acct === 'existing' ? 'Amara Okafor' : who} disabled /></Field2>
+          <Field2 label="Primary contact person" htmlFor="o-cp"><TextInput id="o-cp" value={acct === 'existing' ? (me ? nameOf(me) : '') : who} disabled /></Field2>
           <Field2 label="Designation" htmlFor="o-d" required error={err.designation} hint="You can also enter this on the next step."><TextInput id="o-d" value={o.designation} onChange={(e) => set('designation')(e.target.value)} placeholder="e.g. Head of Learning" /></Field2>
         </div>}
         {step === 2 && <div className="space-y-4">
@@ -99,7 +98,6 @@ export function Register() {
 /* ======================= 4 · Pending verification ======================= */
 export function PendingVerification() {
   const { org, activate, go } = useCo();
-  const sahel = ORGS0.find((x) => x.id === 'ORG-2013')!;
   const steps: [string, string, 'done' | 'active' | 'todo'][] = [['Registration submitted', fmtD(org.created), 'done'], ['Document and domain check by VCS', 'Usually 2–3 business days (target, not a guarantee)', 'active'], ['Purchasing enabled', 'After approval', 'todo']];
   return (
     <div>
@@ -109,7 +107,6 @@ export function PendingVerification() {
           <div className="mt-4 rounded-control bg-surface-2 p-3 text-[13px]"><p className="font-semibold">Available while you wait</p><ul className="mt-1 list-disc ps-5 text-ink-2"><li>Set up departments</li><li>Invite other administrators</li><li>Browse the exam marketplace</li></ul><p className="mt-2 font-semibold">Available after approval</p><ul className="mt-1 list-disc ps-5 text-ink-2"><li>Purchasing exams and assigning them to employees</li></ul></div>
           <div className="mt-4 flex flex-wrap gap-2"><Button variant="outline" onClick={() => go({ page: 'market' })}>Browse marketplace</Button><Button onClick={activate} className="h-auto! min-h-9 whitespace-normal! py-2! text-start">Prototype: approve organization</Button></div>
         </Panel>
-        <Panel title="Example from VCS administration"><p className="text-[13px] text-ink-2">The same review applies to {sahel.name} ({sahel.id}), registered {fmtD(sahel.registered)} and shown as “In review” in Platform Administration.</p></Panel>
       </div>
     </div>
   );
@@ -127,7 +124,7 @@ export function Dashboard() {
   if (c.me?.roleId === 'employee') return <MyAssignments />;
   if (c.orgMode === 'pending') return <PendingVerification />;
   const ms = memberStats(members); const as = assignStats(assignments); const inv = inventory(c.units); const series = monthly(assignments, members); const dom = domainPerf(assignments);
-  const newOrg = c.orgMode === 'new' || (c.dataMode === 'empty');
+  const newOrg = c.orgMode === 'new' || c.dataMode === 'empty' || (c.members.length <= 1 && !c.orders.length && !c.depts.length);
   const quick: [string, IconName, () => void, boolean][] = [['Add Employees', 'plus', () => c.go({ page: 'employee-new' }), can('emp.manage')], ['Purchase Exams', 'cart', () => c.go({ page: 'market' }), can('buy')], ['Assign Exams', 'clipboard', () => c.go({ page: 'assign', step: 0 }), can('assign')], ['View Reports', 'file', () => c.go({ page: 'reports' }), can('reports')], ['Invite Administrators', 'shield', () => c.go({ page: 'roles', dialog: 'invite-admin' }), can('admins')]];
   const welcome = (
     <section className="mb-5 rounded-card border border-line bg-surface p-5 shadow-card">
@@ -173,7 +170,7 @@ export function Dashboard() {
         <Panel title="Exam utilization" actions={can('buy') || can('assign') || can('fin.view') ? <Button size="sm" variant="ghost" onClick={() => c.go({ page: 'entitlements' })}>Inventory</Button> : undefined}>
           {scope ? <p className="text-[13px] text-ink-2">Entitlement inventory is organization-wide and isn’t shown to department managers. Your department has {as.total} assignments.</p> : <>
             <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-5">{[['Purchased', inv.purchased], ['Assigned', inv.assigned], ['Used', inv.used], ['Available', inv.available], ['Expired', inv.expired]].map(([l, v]) => <div key={l as string} className="rounded-control bg-surface-2 py-2"><b className="block text-[18px] tabular">{v}</b><span className="text-[12px] text-ink-3">{l}</span></div>)}</div>
-            <div className="mt-4 space-y-2.5">{['p-cma', 'p-pdp', 'p-ohs', 'p-hrp', 'p-aml'].map((pid) => { const i = inventory(c.units, pid); if (!i.purchased) return null; return <div key={pid}><div className="mb-1 flex justify-between gap-2 text-[13px]"><span className="truncate">{productOf(pid).title.split(' – ')[0]}</span><span className="shrink-0 text-ink-3">{i.awaiting ? `${i.awaiting} awaiting payment` : `${i.assigned}/${i.purchased} assigned · ${i.available} left`}</span></div><Bar value={(i.assigned / i.purchased) * 100} tone={i.awaiting ? 'warning' : 'brand'} label={`${productOf(pid).title} assigned`} /></div>; })}</div>
+            <div className="mt-4 space-y-2.5">{[...new Set(c.units.map((u) => u.productId))].slice(0, 5).map((pid) => { const i = inventory(c.units, pid); if (!i.purchased) return null; return <div key={pid}><div className="mb-1 flex justify-between gap-2 text-[13px]"><span className="truncate">{productOf(pid).title.split(' – ')[0]}</span><span className="shrink-0 text-ink-3">{i.awaiting ? `${i.awaiting} awaiting payment` : `${i.assigned}/${i.purchased} assigned · ${i.available} left`}</span></div><Bar value={(i.assigned / i.purchased) * 100} tone={i.awaiting ? 'warning' : 'brand'} label={`${productOf(pid).title} assigned`} /></div>; })}</div>
             <p className="mt-3 text-[12px] text-ink-3">Purchased = assigned + available + expired + awaiting payment. “Used” = attempt started or finished.</p></>}
         </Panel>
       </div>

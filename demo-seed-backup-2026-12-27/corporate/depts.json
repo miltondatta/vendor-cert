@@ -1,0 +1,56 @@
+[
+  {
+    "id": "D-FIN",
+    "code": "FIN",
+    "name": "Finance",
+    "managerId": "CM-1003",
+    "status": "Active",
+    "created": "2025-01-20",
+    "desc": "Accounting, treasury and controlling."
+  },
+  {
+    "id": "D-OPS",
+    "code": "OPS",
+    "name": "Warehouse Operations",
+    "managerId": "CM-1010",
+    "status": "Active",
+    "created": "2025-01-20",
+    "desc": "Rotterdam and Istanbul distribution centres."
+  },
+  {
+    "id": "D-SCM",
+    "code": "SCM",
+    "name": "Supply Chain & Trade",
+    "managerId": "CM-1017",
+    "status": "Active",
+    "created": "2025-01-20",
+    "desc": "Planning, procurement and trade compliance."
+  },
+  {
+    "id": "D-HR",
+    "code": "HR",
+    "name": "People & Culture",
+    "managerId": "CM-1021",
+    "status": "Active",
+    "created": "2025-01-20",
+    "desc": "HR business partnering and learning & development."
+  },
+  {
+    "id": "D-PMO",
+    "code": "PMO",
+    "name": "Project Office",
+    "managerId": "CM-1024",
+    "status": "Active",
+    "created": "2025-04-02",
+    "desc": "Network expansion and systems projects."
+  },
+  {
+    "id": "D-CUS",
+    "code": "CUS",
+    "name": "Customs Brokerage",
+    "managerId": null,
+    "status": "Archived",
+    "created": "2025-01-20",
+    "desc": "Merged into Supply Chain & Trade in August 2026."
+  }
+]

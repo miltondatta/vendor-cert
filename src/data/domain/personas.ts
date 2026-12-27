@@ -13,7 +13,7 @@ export const WS_LABEL: Record<WsId, string> = dataset('platform/personas/ws-labe
 export const WS_ICON = dataset('platform/personas/ws-icon');
 /** Workspaces the person may open (public marketplace is open to everyone). */
 export const workspacesOf = (p: Person): WsId[] => ['public', ...(['admin', 'academy', 'candidate', 'corporate'] as const).filter((w) => p.ws[w])];
-export const orgLabel = (w: WsId) => (w === 'academy' ? 'Northwind Certification Co.' : w === 'corporate' ? 'Harbor Logistics Group' : w === 'admin' ? 'VCS Platform' : '');
+export const orgLabel = (w: WsId) => (w === 'academy' ? 'My academy' : w === 'corporate' ? 'My organization' : w === 'admin' ? 'VCS Platform' : '');
 
 /** Host persona → person (used when a reviewer jump inside a host needs a different role). */
 export const personByHost = (w: Exclude<WsId, 'public'>, hostPersona: string): PersonId | undefined =>

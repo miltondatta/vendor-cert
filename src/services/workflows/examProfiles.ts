@@ -45,11 +45,11 @@ export function ensureProfile(e: Entitlement) {
   if (prod?.examId && examProfile(e, prod.examId, prod.id)) return;
   const same = PROFILES.find((p) => p.productId === e.productId);
   if (same) { PROFILES.push({ ...same, entId: e.id }); return; }
-  if (prod?.academyId !== 'v-northwind' && !prod?.examId) return; // other Academies: the approved M12 pre-exam screen is shown
+  if (!prod || (prod.academyId !== 'v-northwind' && !prod.examId)) return; // other Academies: the approved M12 pre-exam screen is shown
   const base = PROFILES.find((p) => p.id === 'cma')!;
   const authored = itemsFromAcademyQuestions(prod.examId ? examQuestionIds(prod.examId) : undefined);
   if (!authored.length) return;
-  const pr: Profile = { ...base, id: `nw-${e.id}`, productId: e.productId, entId: e.id, label: 'Free navigation · objective · automatic evaluation · questions from Northwind’s approved bank', authored, sectionNotes: prod.sections.map((s) => `${s.name} questions.`), prior: undefined };
+  const pr: Profile = { ...base, id: `nw-${e.id}`, productId: e.productId, entId: e.id, label: 'Free navigation · objective · automatic evaluation · questions from the Academy’s approved bank', authored, sectionNotes: prod.sections.map((s) => `${s.name} questions.`), prior: undefined };
   PROFILES.push(pr);
 }
 

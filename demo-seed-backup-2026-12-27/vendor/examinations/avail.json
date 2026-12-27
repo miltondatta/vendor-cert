@@ -1,0 +1,11 @@
+{
+  "mode": "immediate",
+  "start": "",
+  "end": "",
+  "tz": "Europe/London (GMT)",
+  "enrollStart": "",
+  "enrollEnd": "",
+  "conditions": [
+    "Candidate account verified"
+  ]
+}

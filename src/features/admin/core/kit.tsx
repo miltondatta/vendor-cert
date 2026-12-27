@@ -236,12 +236,7 @@ export const NAV: NavGroup[] = [
     { id: 'x-settings', label: 'Platform settings', icon: 'settings', disabled: true, hint: 'Later' },
   ] },
 ];
-export const ADMIN_NOTIFS: Notif[] = [
-  { id: 1, icon: 'clipboard', tone: 'text-warning', title: 'Brightpath Learning submitted an Academy application', time: '12 min ago', unread: true },
-  { id: 2, icon: 'alert', tone: 'text-error', title: '3 accounts locked after failed sign-in attempts', time: '1 h ago', unread: true },
-  { id: 3, icon: 'building', tone: 'text-info', title: 'Sahel Construction Corp registered (corporate)', time: '6 days ago', unread: true },
-  { id: 4, icon: 'check-circle', tone: 'text-success', title: 'Weekly user export completed', time: '2 days ago', unread: false },
-];
+export const ADMIN_NOTIFS: Notif[] = [];
 export const sectionOf = (r: AdminRoute) => (r.name === 'ext' ? r.section : r.name.startsWith('user') ? 'users' : r.name.startsWith('org') ? 'orgs' : 'dashboard');
 const CORE = ['dashboard', 'users', 'orgs'];
 

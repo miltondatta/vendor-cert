@@ -1,0 +1,5094 @@
+[
+  {
+    "id": "Q-NW-1001",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10012",
+    "reviewerId": "USR-10013",
+    "created": "2025-04-02",
+    "updated": "2026-11-21",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Superseded",
+        "authorId": "USR-10012",
+        "reviewerId": "USR-10013",
+        "created": "2025-04-02",
+        "approved": "2025-04-05",
+        "summary": "Initial version",
+        "content": {
+          "text": "A reporting job reads one bucket each night. Which permissions follow least privilege?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Read-only access to that bucket",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Read and write access to all buckets",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Administrator access",
+              "correct": false
+            }
+          ],
+          "explanation": "Least privilege limits both the actions (read only) and the scope (one bucket) to exactly what the task needs. Broad or temporary administrator rights still expose far more than required.",
+          "references": [
+            "NIST SP 800-53 Rev. 5, AC-6"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 60,
+          "tags": [
+            "iam",
+            "least-privilege"
+          ],
+          "subject": "Identity & access",
+          "topic": "Least privilege"
+        }
+      },
+      {
+        "v": 2,
+        "status": "Superseded",
+        "authorId": "USR-10012",
+        "reviewerId": "USR-10013",
+        "created": "2025-09-01",
+        "approved": "2025-09-03",
+        "summary": "Added a fourth option and clarified the workload identity",
+        "content": {
+          "text": "A reporting job needs to read objects from one storage bucket every night. Which permission set best follows the principle of least privilege?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Read-only access to that single bucket, granted to the job’s workload identity",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Read and write access to all buckets in the account",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Temporary administrator access for the first run",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Read-only access to every bucket in the organization",
+              "correct": false
+            }
+          ],
+          "explanation": "Least privilege limits both the actions (read only) and the scope (one bucket) to exactly what the task needs. Broad or temporary administrator rights still expose far more than required.",
+          "references": [
+            "NIST SP 800-53 Rev. 5, AC-6 Least Privilege"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 60,
+          "tags": [
+            "iam"
+          ],
+          "subject": "Identity & access",
+          "topic": "Least privilege"
+        }
+      },
+      {
+        "v": 3,
+        "status": "Published",
+        "authorId": "USR-10012",
+        "reviewerId": "USR-10013",
+        "created": "2026-11-21",
+        "approved": "2026-11-23",
+        "summary": "Changed difficulty to Medium, rewrote option C and added the study-guide reference",
+        "content": {
+          "text": "A reporting job needs to read objects from one storage bucket every night. Which permission set best follows the principle of least privilege?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Read-only access to that single bucket, granted to the job’s workload identity",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Read and write access to all buckets in the account",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Administrator access, removed after the first successful run",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Read-only access to every bucket in the organization",
+              "correct": false
+            }
+          ],
+          "explanation": "Least privilege limits both the actions (read only) and the scope (one bucket) to exactly what the task needs. Broad or temporary administrator rights still expose far more than required.",
+          "references": [
+            "NIST SP 800-53 Rev. 5, AC-6 Least Privilege",
+            "Northwind study guide, chapter 2"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 60,
+          "tags": [
+            "iam",
+            "least-privilege"
+          ],
+          "subject": "Identity & access",
+          "topic": "Least privilege"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4013",
+        "at": "2026-11-26T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 3,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4012",
+        "at": "2026-11-23T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 3
+      },
+      {
+        "id": "RV-4011",
+        "at": "2026-11-22T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 3
+      },
+      {
+        "id": "RV-4010",
+        "at": "2026-11-21T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 3,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4009",
+        "at": "2026-11-21T09:10",
+        "kind": "Resubmitted",
+        "by": "USR-10012",
+        "v": 3
+      },
+      {
+        "id": "RV-4008",
+        "at": "2025-09-03T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 2
+      },
+      {
+        "id": "RV-4007",
+        "at": "2025-09-02T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 2
+      },
+      {
+        "id": "RV-4006",
+        "at": "2025-09-01T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 2,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4005",
+        "at": "2025-09-01T09:10",
+        "kind": "Resubmitted",
+        "by": "USR-10012",
+        "v": 2
+      },
+      {
+        "id": "RV-4004",
+        "at": "2025-04-05T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4003",
+        "at": "2025-04-03T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4002",
+        "at": "2025-04-02T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4001",
+        "at": "2025-04-02T09:10",
+        "kind": "Submitted",
+        "by": "USR-10012",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 2
+      },
+      {
+        "examId": "EX-NW-02",
+        "v": 2
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1002",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "msq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2025-05-11",
+    "updated": "2025-05-11",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10102",
+        "reviewerId": "USR-10107",
+        "created": "2025-05-11",
+        "approved": "2025-05-13",
+        "summary": "Initial version",
+        "content": {
+          "text": "An access key for a deployment pipeline was accidentally committed to a public repository. Which TWO actions most directly reduce the impact?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Revoke the exposed key and issue a new one",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Replace long-lived keys with short-lived credentials from a workload identity",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": "Make the repository private",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Increase the password length policy",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "text": "Enable verbose application logging",
+              "correct": false
+            }
+          ],
+          "partial": "proportional",
+          "explanation": "Revoking the key stops further misuse, and short-lived credentials limit the window of any future leak. Making the repository private does not invalidate copies already taken.",
+          "references": [
+            "Northwind study guide, chapter 3 – Secrets"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 2,
+          "negative": 0,
+          "time": 90,
+          "tags": [
+            "secrets",
+            "incident"
+          ],
+          "subject": "Identity & access",
+          "topic": "Credential management"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4018",
+        "at": "2025-05-16T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4017",
+        "at": "2025-05-13T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4016",
+        "at": "2025-05-12T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4015",
+        "at": "2025-05-11T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4014",
+        "at": "2025-05-11T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1003",
+    "orgId": "ORG-2001",
+    "bankId": "QB-104",
+    "type": "tf",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-dp",
+    "status": "Approved",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2026-10-02",
+    "updated": "2026-10-02",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2026-10-02",
+        "approved": "2026-10-04",
+        "summary": "Initial version",
+        "content": {
+          "text": "Encryption at rest prevents an attacker who has valid application credentials from reading the stored data.",
+          "tf": false,
+          "explanation": "False. Encryption at rest protects media and backups; an application with valid credentials receives decrypted data. Access control limits what those credentials can read.",
+          "references": [
+            "Cloud Security Alliance, Security Guidance v4, Domain 11"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "encryption"
+          ],
+          "subject": "Data protection",
+          "topic": "Encryption at rest"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4022",
+        "at": "2026-10-04T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4021",
+        "at": "2026-10-03T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4020",
+        "at": "2026-10-02T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4019",
+        "at": "2026-10-02T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1004",
+    "orgId": "ORG-2001",
+    "bankId": "QB-103",
+    "type": "fib",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-arch",
+    "domain": "d-res",
+    "status": "In Review",
+    "authorId": "USR-10012",
+    "created": "2026-12-15",
+    "updated": "2026-12-15",
+    "versions": [
+      {
+        "v": 1,
+        "status": "In Review",
+        "authorId": "USR-10012",
+        "created": "2026-12-15",
+        "summary": "Initial version",
+        "content": {
+          "text": "The maximum acceptable amount of data loss, measured in time, is called the recovery [blank1] objective.",
+          "blanks": [
+            {
+              "id": "blank1",
+              "answers": [
+                "point",
+                "Point"
+              ]
+            }
+          ],
+          "caseSensitive": false,
+          "trimSpaces": true,
+          "partial": "none",
+          "explanation": "The recovery point objective (RPO) is measured backwards from the incident; the recovery time objective (RTO) measures how long restoration may take.",
+          "references": [
+            "ISO 22301:2019, clause 8.2.3"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 40,
+          "tags": [
+            "rpo",
+            "dr"
+          ],
+          "subject": "Resilience",
+          "topic": "Recovery objectives"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4023",
+        "at": "2026-12-15T09:10",
+        "kind": "Submitted",
+        "by": "USR-10012",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1005",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "short",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Draft",
+    "authorId": "USR-10012",
+    "created": "2026-12-17",
+    "updated": "2026-12-17",
+    "notes": "Check whether “HTTPS” alone should be accepted.",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "authorId": "USR-10012",
+        "created": "2026-12-17",
+        "summary": "Initial version",
+        "content": {
+          "text": "Name the protocol most commonly used to protect data in transit between a browser and a web application.",
+          "expected": "TLS",
+          "variants": [
+            "Transport Layer Security",
+            "TLS 1.3",
+            "TLS 1.2",
+            "HTTPS (TLS)"
+          ],
+          "evalMethod": "exact",
+          "keywords": [],
+          "explanation": "Transport Layer Security (TLS) encrypts HTTP traffic; HTTPS is HTTP over TLS.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "tls"
+          ],
+          "subject": "Data protection",
+          "topic": "Encryption in transit"
+        }
+      }
+    ],
+    "review": [],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1006",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "essay",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Changes Requested",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2026-12-08",
+    "updated": "2026-12-08",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Changes Requested",
+        "authorId": "USR-10102",
+        "reviewerId": "USR-10107",
+        "created": "2026-12-08",
+        "summary": "Initial version",
+        "content": {
+          "text": "A company has 40 engineers working across three cloud accounts (development, staging and production). Describe how you would design their access so that it follows least privilege and remains auditable.",
+          "guidelines": "A strong answer covers federation with a central identity provider, role-based or attribute-based access, separate production access with approval (just-in-time), and centralised audit logging.",
+          "wordLimit": 400,
+          "evalMethod": "rubric",
+          "rubric": [
+            {
+              "id": "r1",
+              "criterion": "Identity architecture",
+              "weight": 30,
+              "desc": "Central identity provider and federation to each account"
+            },
+            {
+              "id": "r2",
+              "criterion": "Least privilege design",
+              "weight": 30,
+              "desc": "Roles scoped per environment; no shared administrator accounts"
+            },
+            {
+              "id": "r3",
+              "criterion": "Production safeguards",
+              "weight": 25,
+              "desc": "Just-in-time or approved elevation for production"
+            },
+            {
+              "id": "r4",
+              "criterion": "Auditability",
+              "weight": 15,
+              "desc": "Central, tamper-evident audit logging and periodic access review"
+            }
+          ],
+          "explanation": "Marked by a reviewer against the rubric.",
+          "references": [
+            "Northwind study guide, chapter 2"
+          ]
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 10,
+          "negative": 0,
+          "time": 900,
+          "tags": [
+            "iam",
+            "essay"
+          ],
+          "subject": "Identity & access",
+          "topic": "Access design"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4027",
+        "at": "2026-12-10T15:30",
+        "kind": "Changes requested",
+        "by": "USR-10107",
+        "v": 1,
+        "note": "Rubric weights add up correctly, but the guidelines mention “attribute-based access” which isn’t covered in the study guide. Please align the guidelines with chapter 2 or add a reference."
+      },
+      {
+        "id": "RV-4026",
+        "at": "2026-12-09T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4025",
+        "at": "2026-12-08T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4024",
+        "at": "2026-12-08T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1007",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "scenario",
+    "title": "Exposed storage bucket",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "In Review",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2026-12-14",
+    "updated": "2026-12-14",
+    "versions": [
+      {
+        "v": 1,
+        "status": "In Review",
+        "authorId": "USR-10109",
+        "created": "2026-12-14",
+        "summary": "Initial version",
+        "content": {
+          "text": "Answer the questions about the scenario.",
+          "scenario": {
+            "title": "Exposed storage bucket",
+            "body": "During a routine posture scan, the security team finds that a storage bucket containing customer invoices has been publicly readable for 11 days. Access logs are enabled. The bucket is used by a billing service that runs under its own workload identity.",
+            "info": "Bucket: invoices-prod · Objects: 18,240 · Public reads in the last 11 days: 312 from 41 IP addresses."
+          },
+          "subs": [
+            {
+              "id": "s1",
+              "prompt": "What should the team do first?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Block public access to the bucket",
+                  "correct": true
+                },
+                {
+                  "id": "b",
+                  "text": "Delete the bucket",
+                  "correct": false
+                },
+                {
+                  "id": "c",
+                  "text": "Rotate the billing service credentials",
+                  "correct": false
+                },
+                {
+                  "id": "d",
+                  "text": "Notify all customers immediately",
+                  "correct": false
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "prompt": "Which evidence best shows whether invoices were actually downloaded?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "The bucket’s access logs for the exposure period",
+                  "correct": true
+                },
+                {
+                  "id": "b",
+                  "text": "The bucket’s current access policy",
+                  "correct": false
+                },
+                {
+                  "id": "c",
+                  "text": "The billing service’s application logs",
+                  "correct": false
+                },
+                {
+                  "id": "d",
+                  "text": "The cloud provider’s status page",
+                  "correct": false
+                }
+              ]
+            }
+          ],
+          "explanation": "Containment comes first: removing public access stops further exposure without destroying evidence. Access logs then establish what was read and by whom.",
+          "references": [
+            "NIST SP 800-61 Rev. 2, section 3.3"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 4,
+          "negative": 0,
+          "time": 240,
+          "tags": [
+            "scenario",
+            "incident"
+          ],
+          "subject": "Data protection",
+          "topic": "Incident response"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4029",
+        "at": "2026-12-14T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4028",
+        "at": "2026-12-14T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": [],
+    "assignment": {
+      "reviewerId": "USR-10013",
+      "priority": "High",
+      "due": "2026-12-19",
+      "note": "Needed for the January practice set.",
+      "by": "USR-10105",
+      "at": "2026-12-14T10:00"
+    }
+  },
+  {
+    "id": "Q-NW-1008",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "match",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Approved",
+    "authorId": "USR-10105",
+    "reviewerId": "USR-10013",
+    "created": "2026-11-04",
+    "updated": "2026-11-04",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10013",
+        "created": "2026-11-04",
+        "approved": "2026-11-06",
+        "summary": "Initial version",
+        "content": {
+          "text": "Match each control to the threat it mitigates most directly.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "Multi-factor authentication",
+              "right": "Credential stuffing"
+            },
+            {
+              "id": "p2",
+              "left": "Encryption at rest",
+              "right": "Theft of storage media or snapshots"
+            },
+            {
+              "id": "p3",
+              "left": "Microsegmentation",
+              "right": "Lateral movement"
+            },
+            {
+              "id": "p4",
+              "left": "Key rotation",
+              "right": "Long-term misuse of a leaked key"
+            }
+          ],
+          "explanation": "Each control addresses a specific step an attacker would take.",
+          "references": [
+            "Northwind study guide, appendix B"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 4,
+          "negative": 0,
+          "time": 120,
+          "tags": [
+            "controls"
+          ],
+          "subject": "Network security",
+          "topic": "Controls"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4033",
+        "at": "2026-11-06T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4032",
+        "at": "2026-11-05T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4031",
+        "at": "2026-11-04T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4030",
+        "at": "2026-11-04T09:10",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1009",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "order",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10107",
+    "created": "2025-10-10",
+    "updated": "2025-10-10",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10107",
+        "created": "2025-10-10",
+        "approved": "2025-10-12",
+        "summary": "Initial version",
+        "content": {
+          "text": "Put the phases of incident handling in the order recommended by NIST.",
+          "order": [
+            {
+              "id": "o1",
+              "text": "Preparation"
+            },
+            {
+              "id": "o2",
+              "text": "Detection and analysis"
+            },
+            {
+              "id": "o3",
+              "text": "Containment, eradication and recovery"
+            },
+            {
+              "id": "o4",
+              "text": "Post-incident activity"
+            }
+          ],
+          "explanation": "NIST SP 800-61 describes these four phases; containment, eradication and recovery are grouped as one phase.",
+          "references": [
+            "NIST SP 800-61 Rev. 2, figure 3-1"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 2,
+          "negative": 0,
+          "time": 90,
+          "tags": [
+            "incident"
+          ],
+          "subject": "Network security",
+          "topic": "Incident response"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4038",
+        "at": "2025-10-15T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4037",
+        "at": "2025-10-12T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4036",
+        "at": "2025-10-11T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4035",
+        "at": "2025-10-10T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4034",
+        "at": "2025-10-10T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1010",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Rejected",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10013",
+    "created": "2026-11-30",
+    "updated": "2026-11-30",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Rejected",
+        "authorId": "USR-10102",
+        "reviewerId": "USR-10013",
+        "created": "2026-11-30",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which cloud provider is the most secure?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The largest provider",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "The cheapest provider",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Any provider with a data centre in your country",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "It depends on configuration",
+              "correct": false
+            }
+          ],
+          "explanation": "",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 30,
+          "tags": [],
+          "subject": "Governance",
+          "topic": "Provider selection"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4042",
+        "at": "2026-12-02T16:40",
+        "kind": "Rejected",
+        "by": "USR-10013",
+        "v": 1,
+        "note": "Subjective — there is no defensible single correct answer, and the keyed answer contradicts the shared responsibility model. Please rewrite around a measurable criterion."
+      },
+      {
+        "id": "RV-4041",
+        "at": "2026-12-01T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4040",
+        "at": "2026-11-30T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4039",
+        "at": "2026-11-30T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1011",
+    "orgId": "ORG-2001",
+    "bankId": "QB-106",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-net",
+    "subcategory": null,
+    "domain": null,
+    "status": "Archived",
+    "authorId": "USR-10012",
+    "reviewerId": "USR-10013",
+    "created": "2019-06-12",
+    "updated": "2019-06-12",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Archived",
+        "authorId": "USR-10012",
+        "created": "2019-06-12",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which protocol version is recommended for securing web traffic?",
+          "options": [
+            {
+              "id": "a",
+              "text": "SSL 3.0",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "TLS 1.0",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "SSH 1",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "WEP",
+              "correct": false
+            }
+          ],
+          "explanation": "Retired: the keyed answer is obsolete.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 30,
+          "tags": [
+            "legacy"
+          ],
+          "subject": "Network security",
+          "topic": "Protocols"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4045",
+        "at": "2019-06-13T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4044",
+        "at": "2019-06-12T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4043",
+        "at": "2019-06-12T09:10",
+        "kind": "Submitted",
+        "by": "USR-10012",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1012",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Draft",
+    "authorId": "USR-10012",
+    "created": "2026-12-18",
+    "updated": "2026-12-18",
+    "notes": "Draft — may overlap with an existing MFA question.",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "authorId": "USR-10012",
+        "created": "2026-12-18",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term describes verifying identity using two or more independent types of factor?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Multi-factor authentication",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Single sign-on",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Federation",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Password rotation",
+              "correct": false
+            }
+          ],
+          "explanation": "MFA combines something you know, have or are.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 40,
+          "tags": [
+            "mfa"
+          ],
+          "subject": "Identity & access",
+          "topic": "Authentication"
+        }
+      }
+    ],
+    "review": [],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1013",
+    "orgId": "ORG-2001",
+    "bankId": "QB-102",
+    "type": "msq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "In Review",
+    "authorId": "USR-10105",
+    "created": "2026-12-16",
+    "updated": "2026-12-16",
+    "versions": [
+      {
+        "v": 1,
+        "status": "In Review",
+        "authorId": "USR-10105",
+        "created": "2026-12-16",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which THREE statements reflect Zero Trust principles?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Every request is authenticated and authorized, wherever it originates",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Access decisions use identity, device health and context",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": "Networks are divided into small segments with their own policies",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "text": "Users inside the corporate network are trusted by default",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "text": "A VPN connection grants access to all internal applications",
+              "correct": false
+            }
+          ],
+          "partial": "all-or-nothing",
+          "explanation": "Zero Trust removes implicit trust based on network location.",
+          "references": [
+            "NIST SP 800-207, section 2.1"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 3,
+          "negative": 0,
+          "time": 90,
+          "tags": [
+            "zero-trust"
+          ],
+          "subject": "Zero Trust",
+          "topic": "Principles"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4046",
+        "at": "2026-12-16T09:10",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1014",
+    "orgId": "ORG-2001",
+    "bankId": "QB-102",
+    "type": "scenario",
+    "title": "Contractor remote access",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Draft",
+    "authorId": "USR-10109",
+    "created": "2026-12-11",
+    "updated": "2026-12-11",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "authorId": "USR-10109",
+        "created": "2026-12-11",
+        "summary": "Initial version",
+        "content": {
+          "text": "Answer the question about the scenario.",
+          "scenario": {
+            "title": "Contractor remote access",
+            "body": "A design agency needs access to one internal web application for six weeks. Today, contractors receive a VPN account that reaches the whole internal network.",
+            "info": "12 contractors · 1 application · company-managed laptops are not available"
+          },
+          "subs": [
+            {
+              "id": "s1",
+              "prompt": "Which approach best applies Zero Trust?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "An identity-aware proxy granting access to that one application after MFA and device checks",
+                  "correct": true
+                },
+                {
+                  "id": "b",
+                  "text": "A VPN account restricted to working hours",
+                  "correct": false
+                },
+                {
+                  "id": "c",
+                  "text": "Shared credentials stored in a password manager",
+                  "correct": false
+                },
+                {
+                  "id": "d",
+                  "text": "Allow-listing the agency’s office IP address",
+                  "correct": false
+                }
+              ]
+            }
+          ],
+          "explanation": "An identity-aware proxy grants per-application access based on identity and context instead of network location.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 2,
+          "negative": 0,
+          "time": 180,
+          "tags": [
+            "zero-trust"
+          ],
+          "subject": "Zero Trust",
+          "topic": "Access"
+        }
+      }
+    ],
+    "review": [],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1015",
+    "orgId": "ORG-2001",
+    "bankId": "QB-104",
+    "type": "fib",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-dp",
+    "status": "Draft",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2025-12-02",
+    "updated": "2026-12-17",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2025-12-02",
+        "approved": "2025-12-04",
+        "summary": "Initial version",
+        "content": {
+          "text": "Encrypting a data key with a separate key-encryption key is called [blank1] encryption.",
+          "blanks": [
+            {
+              "id": "blank1",
+              "answers": [
+                "envelope"
+              ]
+            }
+          ],
+          "caseSensitive": false,
+          "trimSpaces": true,
+          "partial": "none",
+          "explanation": "Envelope encryption lets the master key stay in a key management service while data keys are used locally.",
+          "references": [
+            "NIST SP 800-57 Part 1 Rev. 5"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "kms"
+          ],
+          "subject": "Data protection",
+          "topic": "Key management"
+        }
+      },
+      {
+        "v": 2,
+        "status": "Draft",
+        "authorId": "USR-10109",
+        "created": "2026-12-17",
+        "summary": "Accept “envelope-key” spelling and add a second reference",
+        "content": {
+          "text": "Encrypting a data key with a separate key-encryption key is called [blank1] encryption.",
+          "blanks": [
+            {
+              "id": "blank1",
+              "answers": [
+                "envelope",
+                "envelope-key"
+              ]
+            }
+          ],
+          "caseSensitive": false,
+          "trimSpaces": true,
+          "partial": "none",
+          "explanation": "Envelope encryption lets the master key stay in a key management service while data keys are used locally.",
+          "references": [
+            "NIST SP 800-57 Part 1 Rev. 5",
+            "Cloud KMS developer guide, “Envelope encryption”"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "kms"
+          ],
+          "subject": "Data protection",
+          "topic": "Key management"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4051",
+        "at": "2025-12-07T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4050",
+        "at": "2025-12-04T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4049",
+        "at": "2025-12-03T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4048",
+        "at": "2025-12-02T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4047",
+        "at": "2025-12-02T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      },
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1016",
+    "orgId": "ORG-2001",
+    "bankId": "QB-105",
+    "type": "tf",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-cc",
+    "status": "Published",
+    "authorId": "USR-10105",
+    "reviewerId": "USR-10107",
+    "created": "2026-03-03",
+    "updated": "2026-03-03",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10107",
+        "created": "2026-03-03",
+        "approved": "2026-03-05",
+        "summary": "Initial version",
+        "content": {
+          "text": "Under the shared responsibility model, the customer is always responsible for configuring access to the data they store in the cloud.",
+          "tf": true,
+          "explanation": "True. Providers secure the underlying infrastructure; customers configure identity, access and data protection for their own resources.",
+          "references": [
+            "CSA Security Guidance v4, Domain 1"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 30,
+          "tags": [
+            "shared-responsibility"
+          ],
+          "subject": "Compliance",
+          "topic": "Shared responsibility"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4056",
+        "at": "2026-03-08T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4055",
+        "at": "2026-03-05T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4054",
+        "at": "2026-03-04T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4053",
+        "at": "2026-03-03T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4052",
+        "at": "2026-03-03T09:10",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1017",
+    "orgId": "ORG-2001",
+    "bankId": "QB-103",
+    "type": "order",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-arch",
+    "domain": "d-res",
+    "status": "Changes Requested",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2026-12-05",
+    "updated": "2026-12-05",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Changes Requested",
+        "authorId": "USR-10102",
+        "reviewerId": "USR-10107",
+        "created": "2026-12-05",
+        "summary": "Initial version",
+        "content": {
+          "text": "Order these recovery strategies from the lowest to the highest typical recovery time objective.",
+          "order": [
+            {
+              "id": "o1",
+              "text": "Multi-site active/active"
+            },
+            {
+              "id": "o2",
+              "text": "Warm standby"
+            },
+            {
+              "id": "o3",
+              "text": "Pilot light"
+            },
+            {
+              "id": "o4",
+              "text": "Backup and restore"
+            }
+          ],
+          "explanation": "Active/active recovers almost immediately; backup and restore takes longest.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 2,
+          "negative": 0,
+          "time": 90,
+          "tags": [
+            "dr"
+          ],
+          "subject": "Resilience",
+          "topic": "Disaster recovery"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4060",
+        "at": "2026-12-07T15:30",
+        "kind": "Changes requested",
+        "by": "USR-10107",
+        "v": 1,
+        "note": "Please add a reference and state that times are “typical”, since they vary by workload."
+      },
+      {
+        "id": "RV-4059",
+        "at": "2026-12-06T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4058",
+        "at": "2026-12-05T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4057",
+        "at": "2026-12-05T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1018",
+    "orgId": "ORG-2001",
+    "bankId": "QB-105",
+    "type": "short",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-cc",
+    "status": "Approved",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2026-11-12",
+    "updated": "2026-11-12",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2026-11-12",
+        "approved": "2026-11-14",
+        "summary": "Initial version",
+        "content": {
+          "text": "In one or two sentences, explain what “data residency” means for a cloud workload.",
+          "expected": "Keeping data stored and processed within a specific geographic or legal boundary.",
+          "variants": [],
+          "evalMethod": "keyword",
+          "keywords": [
+            "location",
+            "country",
+            "region",
+            "jurisdiction",
+            "boundary"
+          ],
+          "explanation": "Look for the idea of a required geographic or legal location.",
+          "references": [
+            "EU GDPR, Chapter V"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 2,
+          "negative": 0,
+          "time": 120,
+          "tags": [
+            "residency"
+          ],
+          "subject": "Compliance",
+          "topic": "Data residency"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4064",
+        "at": "2026-11-14T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4063",
+        "at": "2026-11-13T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4062",
+        "at": "2026-11-12T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4061",
+        "at": "2026-11-12T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-AT-2001",
+    "orgId": "ORG-2003",
+    "bankId": "QB-201",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "eng",
+    "category": "e-struct",
+    "subcategory": null,
+    "domain": null,
+    "status": "Published",
+    "authorId": "USR-10019",
+    "reviewerId": "USR-10013",
+    "created": "2025-08-10",
+    "updated": "2025-08-10",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10019",
+        "reviewerId": "USR-10013",
+        "created": "2025-08-10",
+        "approved": "2025-08-12",
+        "summary": "Initial version",
+        "content": {
+          "text": "A simply supported beam with a 6 m span carries a uniformly distributed load of 10 kN/m. What is the maximum bending moment?",
+          "options": [
+            {
+              "id": "a",
+              "text": "45 kN·m",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "60 kN·m",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "30 kN·m",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "90 kN·m",
+              "correct": false
+            }
+          ],
+          "explanation": "For a simply supported beam under UDL, M max = wL²/8 = 10 × 36 / 8 = 45 kN·m at midspan.",
+          "references": [
+            "Hibbeler, Structural Analysis, 10th ed., chapter 4"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 2,
+          "negative": 0,
+          "time": 150,
+          "tags": [
+            "beams"
+          ],
+          "subject": "Structural analysis",
+          "topic": "Bending moment"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4069",
+        "at": "2025-08-15T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4068",
+        "at": "2025-08-12T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4067",
+        "at": "2025-08-11T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4066",
+        "at": "2025-08-10T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4065",
+        "at": "2025-08-10T09:10",
+        "kind": "Submitted",
+        "by": "USR-10019",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-AT-01",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-AT-2002",
+    "orgId": "ORG-2003",
+    "bankId": "QB-201",
+    "type": "fib",
+    "lang": "English",
+    "industry": "eng",
+    "category": "e-struct",
+    "subcategory": null,
+    "domain": null,
+    "status": "Approved",
+    "authorId": "USR-10019",
+    "reviewerId": "USR-10013",
+    "created": "2026-09-02",
+    "updated": "2026-09-02",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10019",
+        "reviewerId": "USR-10013",
+        "created": "2026-09-02",
+        "approved": "2026-09-04",
+        "summary": "Initial version",
+        "content": {
+          "text": "Within the elastic limit, the ratio of stress to strain is called the modulus of [blank1].",
+          "blanks": [
+            {
+              "id": "blank1",
+              "answers": [
+                "elasticity",
+                "Young’s modulus"
+              ]
+            }
+          ],
+          "caseSensitive": false,
+          "trimSpaces": true,
+          "partial": "none",
+          "explanation": "Also called Young’s modulus (E).",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 40,
+          "tags": [
+            "materials"
+          ],
+          "subject": "Materials",
+          "topic": "Elasticity"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4073",
+        "at": "2026-09-04T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4072",
+        "at": "2026-09-03T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4071",
+        "at": "2026-09-02T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4070",
+        "at": "2026-09-02T09:10",
+        "kind": "Submitted",
+        "by": "USR-10019",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-AT-2003",
+    "orgId": "ORG-2003",
+    "bankId": "QB-201",
+    "type": "tf",
+    "lang": "English",
+    "industry": "eng",
+    "category": "e-struct",
+    "subcategory": null,
+    "domain": null,
+    "status": "In Review",
+    "authorId": "USR-10019",
+    "created": "2026-12-12",
+    "updated": "2026-12-12",
+    "versions": [
+      {
+        "v": 1,
+        "status": "In Review",
+        "authorId": "USR-10019",
+        "created": "2026-12-12",
+        "summary": "Initial version",
+        "content": {
+          "text": "A fixed support resists vertical and horizontal forces but not moment.",
+          "tf": false,
+          "explanation": "False — a fixed support also resists moment; a pinned support does not.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 30,
+          "tags": [
+            "supports"
+          ],
+          "subject": "Structural analysis",
+          "topic": "Supports"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4074",
+        "at": "2026-12-12T09:10",
+        "kind": "Submitted",
+        "by": "USR-10019",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-BP-3001",
+    "orgId": "ORG-2004",
+    "bankId": "QB-301",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "health",
+    "category": "h-nursing",
+    "subcategory": "h-n-critical",
+    "domain": "d-adult-cc",
+    "status": "Draft",
+    "authorId": "USR-10113",
+    "created": "2026-12-18",
+    "updated": "2026-12-18",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "authorId": "USR-10113",
+        "created": "2026-12-18",
+        "summary": "Initial version",
+        "content": {
+          "text": "A ventilated patient’s SpO₂ falls suddenly to 84% and the high-pressure alarm sounds. What is the nurse’s first action?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Disconnect from the ventilator and hand-ventilate with 100% oxygen while assessing",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Increase the ventilator FiO₂ and wait five minutes",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Silence the alarm and recheck in 15 minutes",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Request a chest X-ray",
+              "correct": false
+            }
+          ],
+          "explanation": "DOPES: rule out displacement, obstruction, pneumothorax, equipment failure and stacked breaths while maintaining oxygenation manually.",
+          "references": [
+            "Brightpath clinical handbook, section 4"
+          ]
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 2,
+          "negative": 0,
+          "time": 120,
+          "tags": [
+            "ventilation"
+          ],
+          "subject": "Critical care",
+          "topic": "Ventilation"
+        }
+      }
+    ],
+    "review": [],
+    "usage": []
+  },
+  {
+    "id": "Q-BP-3002",
+    "orgId": "ORG-2004",
+    "bankId": "QB-301",
+    "type": "tf",
+    "lang": "English",
+    "industry": "health",
+    "category": "h-nursing",
+    "subcategory": "h-n-critical",
+    "domain": "d-adult-cc",
+    "status": "Draft",
+    "authorId": "USR-10113",
+    "created": "2026-12-18",
+    "updated": "2026-12-18",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "authorId": "USR-10113",
+        "created": "2026-12-18",
+        "summary": "Initial version",
+        "content": {
+          "text": "A mean arterial pressure of 65 mmHg is a common minimum target in adult septic shock.",
+          "tf": true,
+          "explanation": "Surviving Sepsis Campaign guidelines recommend an initial MAP target of 65 mmHg.",
+          "references": [
+            "Surviving Sepsis Campaign 2021"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 40,
+          "tags": [
+            "sepsis"
+          ],
+          "subject": "Critical care",
+          "topic": "Haemodynamics"
+        }
+      }
+    ],
+    "review": [],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1100",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10012",
+    "reviewerId": "USR-10013",
+    "created": "2026-09-24",
+    "updated": "2026-09-24",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10012",
+        "reviewerId": "USR-10013",
+        "created": "2026-09-24",
+        "approved": "2026-09-26",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes granting only the permissions required to perform a task?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Least privilege",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Separation of duties",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Role-based access control",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Attribute-based access control",
+              "correct": false
+            }
+          ],
+          "explanation": "Least privilege means granting only the permissions required to perform a task. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "identity-access"
+          ],
+          "subject": "Identity & access",
+          "topic": "Least privilege"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4079",
+        "at": "2026-09-29T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4078",
+        "at": "2026-09-26T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4077",
+        "at": "2026-09-25T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4076",
+        "at": "2026-09-24T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4075",
+        "at": "2026-09-24T09:10",
+        "kind": "Submitted",
+        "by": "USR-10012",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      },
+      {
+        "examId": "EX-NW-03",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1101",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2025-12-06",
+    "updated": "2025-12-06",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10102",
+        "reviewerId": "USR-10107",
+        "created": "2025-12-06",
+        "approved": "2025-12-08",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes splitting a critical task so that no single person can complete it alone?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Federation",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Separation of duties",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": "Just-in-time access",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Multi-factor authentication",
+              "correct": false
+            }
+          ],
+          "explanation": "Separation of duties means splitting a critical task so that no single person can complete it alone. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "identity-access"
+          ],
+          "subject": "Identity & access",
+          "topic": "Separation of duties"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4084",
+        "at": "2025-12-11T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4083",
+        "at": "2025-12-08T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4082",
+        "at": "2025-12-07T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4081",
+        "at": "2025-12-06T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4080",
+        "at": "2025-12-06T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1102",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Approved",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2026-02-23",
+    "updated": "2026-02-23",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2026-02-23",
+        "approved": "2026-02-25",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes assigning permissions to roles rather than to individual users?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Security group",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Bastion host",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Role-based access control",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "text": "Defense in depth",
+              "correct": false
+            }
+          ],
+          "explanation": "Role-based access control means assigning permissions to roles rather than to individual users. The other options describe related but different concepts.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "identity-access"
+          ],
+          "subject": "Identity & access",
+          "topic": "Role-based access control"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4088",
+        "at": "2026-02-25T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4087",
+        "at": "2026-02-24T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4086",
+        "at": "2026-02-23T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4085",
+        "at": "2026-02-23T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1103",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10105",
+    "reviewerId": "USR-10107",
+    "created": "2026-04-12",
+    "updated": "2026-04-12",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10107",
+        "created": "2026-04-12",
+        "approved": "2026-04-14",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes evaluating user, resource and environment attributes at request time?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Audit logging",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Least privilege",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Separation of duties",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Attribute-based access control",
+              "correct": true
+            }
+          ],
+          "explanation": "Attribute-based access control means evaluating user, resource and environment attributes at request time. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "identity-access"
+          ],
+          "subject": "Identity & access",
+          "topic": "Attribute-based access control"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4093",
+        "at": "2026-04-17T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4092",
+        "at": "2026-04-14T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4091",
+        "at": "2026-04-13T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4090",
+        "at": "2026-04-12T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4089",
+        "at": "2026-04-12T09:10",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1104",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Draft",
+    "authorId": "USR-10012",
+    "created": "2026-06-14",
+    "updated": "2026-06-14",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "authorId": "USR-10012",
+        "created": "2026-06-14",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes trusting identities issued by an external identity provider?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Federation",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Role-based access control",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Attribute-based access control",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Just-in-time access",
+              "correct": false
+            }
+          ],
+          "explanation": "",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "identity-access"
+          ],
+          "subject": "Identity & access",
+          "topic": "Federation"
+        }
+      }
+    ],
+    "review": [],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1105",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "In Review",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2026-09-07",
+    "updated": "2026-09-07",
+    "versions": [
+      {
+        "v": 1,
+        "status": "In Review",
+        "authorId": "USR-10102",
+        "created": "2026-09-07",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes granting elevated permissions only for a limited time when needed?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Multi-factor authentication",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Just-in-time access",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": "Security group",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Bastion host",
+              "correct": false
+            }
+          ],
+          "explanation": "Just-in-time access means granting elevated permissions only for a limited time when needed. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "identity-access"
+          ],
+          "subject": "Identity & access",
+          "topic": "Just-in-time access"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4095",
+        "at": "2026-09-07T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4094",
+        "at": "2026-09-07T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": [],
+    "assignment": {
+      "reviewerId": "USR-10107",
+      "priority": "Normal",
+      "due": "2026-12-21",
+      "by": "USR-10105",
+      "at": "2026-09-07T10:00"
+    }
+  },
+  {
+    "id": "Q-NW-1106",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Approved",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2025-11-30",
+    "updated": "2025-11-30",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2025-11-30",
+        "approved": "2025-12-02",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes verifying identity with two or more independent types of factor?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Defense in depth",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Audit logging",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Multi-factor authentication",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "text": "Encryption in transit",
+              "correct": false
+            }
+          ],
+          "explanation": "Multi-factor authentication means verifying identity with two or more independent types of factor. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "identity-access"
+          ],
+          "subject": "Identity & access",
+          "topic": "Multi-factor authentication"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4099",
+        "at": "2025-12-02T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4098",
+        "at": "2025-12-01T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4097",
+        "at": "2025-11-30T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4096",
+        "at": "2025-11-30T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1107",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10105",
+    "reviewerId": "USR-10107",
+    "created": "2026-10-10",
+    "updated": "2026-10-10",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10107",
+        "created": "2026-10-10",
+        "approved": "2026-10-12",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes a stateful virtual firewall attached to cloud resources?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Encryption at rest",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Key rotation",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Tokenization",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Security group",
+              "correct": true
+            }
+          ],
+          "explanation": "Security group means a stateful virtual firewall attached to cloud resources. The other options describe related but different concepts.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "network-security"
+          ],
+          "subject": "Network security",
+          "topic": "Security group"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4104",
+        "at": "2026-10-15T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4103",
+        "at": "2026-10-12T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4102",
+        "at": "2026-10-11T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4101",
+        "at": "2026-10-10T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4100",
+        "at": "2026-10-10T09:10",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1108",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Changes Requested",
+    "authorId": "USR-10012",
+    "reviewerId": "USR-10013",
+    "created": "2026-03-05",
+    "updated": "2026-03-05",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Changes Requested",
+        "authorId": "USR-10012",
+        "reviewerId": "USR-10013",
+        "created": "2026-03-05",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes a hardened server used as the single entry point for administrative access?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Bastion host",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Data classification",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Secrets manager",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Microsegmentation",
+              "correct": false
+            }
+          ],
+          "explanation": "Bastion host means a hardened server used as the single entry point for administrative access. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "network-security"
+          ],
+          "subject": "Network security",
+          "topic": "Bastion host"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4108",
+        "at": "2026-03-07T15:30",
+        "kind": "Changes requested",
+        "by": "USR-10013",
+        "v": 1,
+        "note": "The definition is too close to the wording of option C. Please rephrase the stem."
+      },
+      {
+        "id": "RV-4107",
+        "at": "2026-03-06T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4106",
+        "at": "2026-03-05T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4105",
+        "at": "2026-03-05T09:10",
+        "kind": "Submitted",
+        "by": "USR-10012",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1109",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2026-03-13",
+    "updated": "2026-03-13",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10102",
+        "reviewerId": "USR-10107",
+        "created": "2026-03-13",
+        "approved": "2026-03-15",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes layering independent controls so that one failure is not fatal?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Continuous verification",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Defense in depth",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": "Policy enforcement point",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Device posture check",
+              "correct": false
+            }
+          ],
+          "explanation": "Defense in depth means layering independent controls so that one failure is not fatal. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "network-security"
+          ],
+          "subject": "Network security",
+          "topic": "Defense in depth"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4113",
+        "at": "2026-03-18T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4112",
+        "at": "2026-03-15T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4111",
+        "at": "2026-03-14T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4110",
+        "at": "2026-03-13T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4109",
+        "at": "2026-03-13T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1110",
+    "orgId": "ORG-2001",
+    "bankId": "QB-101",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Approved",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2026-02-16",
+    "updated": "2026-02-16",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2026-02-16",
+        "approved": "2026-02-18",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes recording who did what, and when, for later investigation?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Recovery time objective",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Availability zone",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Audit logging",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "text": "Immutable infrastructure",
+              "correct": false
+            }
+          ],
+          "explanation": "Audit logging means recording who did what, and when, for later investigation. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "network-security"
+          ],
+          "subject": "Network security",
+          "topic": "Audit logging"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4117",
+        "at": "2026-02-18T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4116",
+        "at": "2026-02-17T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4115",
+        "at": "2026-02-16T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4114",
+        "at": "2026-02-16T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1111",
+    "orgId": "ORG-2001",
+    "bankId": "QB-104",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-dp",
+    "status": "Draft",
+    "authorId": "USR-10105",
+    "created": "2026-07-20",
+    "updated": "2026-07-20",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "authorId": "USR-10105",
+        "created": "2026-07-20",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes protecting data while it moves between systems, typically with TLS?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Encryption at rest",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Key rotation",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Tokenization",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Encryption in transit",
+              "correct": true
+            }
+          ],
+          "explanation": "Encryption in transit means protecting data while it moves between systems, typically with TLS. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "data-protection"
+          ],
+          "subject": "Data protection",
+          "topic": "Encryption in transit"
+        }
+      }
+    ],
+    "review": [],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1112",
+    "orgId": "ORG-2001",
+    "bankId": "QB-104",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-dp",
+    "status": "Published",
+    "authorId": "USR-10012",
+    "reviewerId": "USR-10013",
+    "created": "2026-10-12",
+    "updated": "2026-10-12",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10012",
+        "reviewerId": "USR-10013",
+        "created": "2026-10-12",
+        "approved": "2026-10-14",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes protecting stored data so it is unreadable without the key?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Encryption at rest",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Data classification",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Secrets manager",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Least privilege",
+              "correct": false
+            }
+          ],
+          "explanation": "Encryption at rest means protecting stored data so it is unreadable without the key. The other options describe related but different concepts.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "data-protection"
+          ],
+          "subject": "Data protection",
+          "topic": "Encryption at rest"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4122",
+        "at": "2026-10-17T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4121",
+        "at": "2026-10-14T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4120",
+        "at": "2026-10-13T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4119",
+        "at": "2026-10-12T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4118",
+        "at": "2026-10-12T09:10",
+        "kind": "Submitted",
+        "by": "USR-10012",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      },
+      {
+        "examId": "EX-NW-03",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1113",
+    "orgId": "ORG-2001",
+    "bankId": "QB-104",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-dp",
+    "status": "In Review",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2025-12-08",
+    "updated": "2025-12-08",
+    "versions": [
+      {
+        "v": 1,
+        "status": "In Review",
+        "authorId": "USR-10102",
+        "created": "2025-12-08",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes replacing cryptographic keys on a schedule to limit exposure?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Separation of duties",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Key rotation",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": "Role-based access control",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Attribute-based access control",
+              "correct": false
+            }
+          ],
+          "explanation": "",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "data-protection"
+          ],
+          "subject": "Data protection",
+          "topic": "Key rotation"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4124",
+        "at": "2025-12-08T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4123",
+        "at": "2025-12-08T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": [],
+    "assignment": {
+      "reviewerId": "USR-10107",
+      "priority": "Normal",
+      "due": "2026-12-21",
+      "by": "USR-10105",
+      "at": "2025-12-08T10:00"
+    }
+  },
+  {
+    "id": "Q-NW-1114",
+    "orgId": "ORG-2001",
+    "bankId": "QB-104",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-dp",
+    "status": "Rejected",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2026-04-15",
+    "updated": "2026-04-15",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Rejected",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2026-04-15",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes replacing sensitive values with substitutes mapped in a secure vault?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Federation",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Just-in-time access",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Tokenization",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "text": "Multi-factor authentication",
+              "correct": false
+            }
+          ],
+          "explanation": "Tokenization means replacing sensitive values with substitutes mapped in a secure vault. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "data-protection"
+          ],
+          "subject": "Data protection",
+          "topic": "Tokenization"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4128",
+        "at": "2026-04-17T16:40",
+        "kind": "Rejected",
+        "by": "USR-10013",
+        "v": 1,
+        "note": "Two options are near-synonyms in common usage, so the question is ambiguous. Replace the distractors."
+      },
+      {
+        "id": "RV-4127",
+        "at": "2026-04-16T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4126",
+        "at": "2026-04-15T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4125",
+        "at": "2026-04-15T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1115",
+    "orgId": "ORG-2001",
+    "bankId": "QB-104",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-dp",
+    "status": "Published",
+    "authorId": "USR-10105",
+    "reviewerId": "USR-10107",
+    "created": "2026-03-31",
+    "updated": "2026-03-31",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10107",
+        "created": "2026-03-31",
+        "approved": "2026-04-02",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes labelling data by sensitivity to decide how it must be handled?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Security group",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Bastion host",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Defense in depth",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Data classification",
+              "correct": true
+            }
+          ],
+          "explanation": "Data classification means labelling data by sensitivity to decide how it must be handled. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "data-protection"
+          ],
+          "subject": "Data protection",
+          "topic": "Data classification"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4133",
+        "at": "2026-04-05T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4132",
+        "at": "2026-04-02T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4131",
+        "at": "2026-04-01T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4130",
+        "at": "2026-03-31T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4129",
+        "at": "2026-03-31T09:10",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-02",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1116",
+    "orgId": "ORG-2001",
+    "bankId": "QB-104",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-dp",
+    "status": "Published",
+    "authorId": "USR-10012",
+    "reviewerId": "USR-10013",
+    "created": "2026-03-29",
+    "updated": "2026-03-29",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10012",
+        "reviewerId": "USR-10013",
+        "created": "2026-03-29",
+        "approved": "2026-03-31",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes a service that stores and rotates credentials outside application code?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Secrets manager",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Audit logging",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Encryption in transit",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Encryption at rest",
+              "correct": false
+            }
+          ],
+          "explanation": "Secrets manager means a service that stores and rotates credentials outside application code. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "data-protection"
+          ],
+          "subject": "Data protection",
+          "topic": "Secrets manager"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4138",
+        "at": "2026-04-03T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4137",
+        "at": "2026-03-31T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4136",
+        "at": "2026-03-30T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4135",
+        "at": "2026-03-29T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4134",
+        "at": "2026-03-29T09:10",
+        "kind": "Submitted",
+        "by": "USR-10012",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      },
+      {
+        "examId": "EX-NW-03",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1117",
+    "orgId": "ORG-2001",
+    "bankId": "QB-102",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2026-01-28",
+    "updated": "2026-01-28",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10102",
+        "reviewerId": "USR-10107",
+        "created": "2026-01-28",
+        "approved": "2026-01-30",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes dividing a network into small zones with individual access policies?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Continuous verification",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Microsegmentation",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": "Policy enforcement point",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Device posture check",
+              "correct": false
+            }
+          ],
+          "explanation": "Microsegmentation means dividing a network into small zones with individual access policies. The other options describe related but different concepts.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "zero-trust"
+          ],
+          "subject": "Zero Trust",
+          "topic": "Microsegmentation"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4143",
+        "at": "2026-02-02T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4142",
+        "at": "2026-01-30T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4141",
+        "at": "2026-01-29T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4140",
+        "at": "2026-01-28T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4139",
+        "at": "2026-01-28T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1118",
+    "orgId": "ORG-2001",
+    "bankId": "QB-102",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Approved",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2025-12-09",
+    "updated": "2025-12-09",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2025-12-09",
+        "approved": "2025-12-11",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes re-evaluating trust for every request rather than once at sign-in?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Recovery time objective",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Availability zone",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Continuous verification",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "text": "Immutable infrastructure",
+              "correct": false
+            }
+          ],
+          "explanation": "Continuous verification means re-evaluating trust for every request rather than once at sign-in. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "zero-trust"
+          ],
+          "subject": "Zero Trust",
+          "topic": "Continuous verification"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4147",
+        "at": "2025-12-11T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4146",
+        "at": "2025-12-10T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4145",
+        "at": "2025-12-09T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4144",
+        "at": "2025-12-09T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1119",
+    "orgId": "ORG-2001",
+    "bankId": "QB-102",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Published",
+    "authorId": "USR-10105",
+    "reviewerId": "USR-10107",
+    "created": "2026-09-07",
+    "updated": "2026-09-07",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10107",
+        "created": "2026-09-07",
+        "approved": "2026-09-09",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes the component that allows or blocks a connection based on a policy decision?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Auto scaling",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Shared responsibility model",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Data residency",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Policy enforcement point",
+              "correct": true
+            }
+          ],
+          "explanation": "Policy enforcement point means the component that allows or blocks a connection based on a policy decision. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "zero-trust"
+          ],
+          "subject": "Zero Trust",
+          "topic": "Policy enforcement point"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4152",
+        "at": "2026-09-12T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4151",
+        "at": "2026-09-09T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4150",
+        "at": "2026-09-08T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4149",
+        "at": "2026-09-07T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4148",
+        "at": "2026-09-07T09:10",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1120",
+    "orgId": "ORG-2001",
+    "bankId": "QB-102",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-iam",
+    "status": "Draft",
+    "authorId": "USR-10012",
+    "created": "2026-02-07",
+    "updated": "2026-02-07",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "authorId": "USR-10012",
+        "created": "2026-02-07",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes confirming a device meets security requirements before granting access?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Device posture check",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Audit evidence",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Cloud security posture management",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Microsegmentation",
+              "correct": false
+            }
+          ],
+          "explanation": "Device posture check means confirming a device meets security requirements before granting access. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "zero-trust"
+          ],
+          "subject": "Zero Trust",
+          "topic": "Device posture check"
+        }
+      }
+    ],
+    "review": [],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1121",
+    "orgId": "ORG-2001",
+    "bankId": "QB-103",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-arch",
+    "domain": "d-res",
+    "status": "In Review",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2026-01-15",
+    "updated": "2026-01-15",
+    "versions": [
+      {
+        "v": 1,
+        "status": "In Review",
+        "authorId": "USR-10102",
+        "created": "2026-01-15",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes the maximum acceptable time to restore a service after a disruption?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Immutable infrastructure",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Recovery time objective",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": "Auto scaling",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Least privilege",
+              "correct": false
+            }
+          ],
+          "explanation": "Recovery time objective means the maximum acceptable time to restore a service after a disruption. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "resilience"
+          ],
+          "subject": "Resilience",
+          "topic": "Recovery time objective"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4154",
+        "at": "2026-01-15T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4153",
+        "at": "2026-01-15T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": [],
+    "assignment": {
+      "reviewerId": "USR-10107",
+      "priority": "Normal",
+      "due": "2026-12-21",
+      "by": "USR-10105",
+      "at": "2026-01-15T10:00"
+    }
+  },
+  {
+    "id": "Q-NW-1122",
+    "orgId": "ORG-2001",
+    "bankId": "QB-103",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-arch",
+    "domain": "d-res",
+    "status": "Approved",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2026-10-10",
+    "updated": "2026-10-10",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2026-10-10",
+        "approved": "2026-10-12",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes an isolated location in a region with independent power and networking?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Separation of duties",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Role-based access control",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Availability zone",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "text": "Attribute-based access control",
+              "correct": false
+            }
+          ],
+          "explanation": "",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "resilience"
+          ],
+          "subject": "Resilience",
+          "topic": "Availability zone"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4158",
+        "at": "2026-10-12T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4157",
+        "at": "2026-10-11T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4156",
+        "at": "2026-10-10T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4155",
+        "at": "2026-10-10T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1123",
+    "orgId": "ORG-2001",
+    "bankId": "QB-103",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-arch",
+    "domain": "d-res",
+    "status": "Published",
+    "authorId": "USR-10105",
+    "reviewerId": "USR-10107",
+    "created": "2026-11-02",
+    "updated": "2026-11-02",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10105",
+        "reviewerId": "USR-10107",
+        "created": "2026-11-02",
+        "approved": "2026-11-04",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes replacing servers instead of modifying them after deployment?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Federation",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Just-in-time access",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Multi-factor authentication",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Immutable infrastructure",
+              "correct": true
+            }
+          ],
+          "explanation": "Immutable infrastructure means replacing servers instead of modifying them after deployment. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "architecture"
+          ],
+          "subject": "Architecture",
+          "topic": "Immutable infrastructure"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4163",
+        "at": "2026-11-07T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4162",
+        "at": "2026-11-04T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4161",
+        "at": "2026-11-03T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4160",
+        "at": "2026-11-02T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4159",
+        "at": "2026-11-02T09:10",
+        "kind": "Submitted",
+        "by": "USR-10105",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1124",
+    "orgId": "ORG-2001",
+    "bankId": "QB-103",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-arch",
+    "domain": "d-res",
+    "status": "Changes Requested",
+    "authorId": "USR-10012",
+    "reviewerId": "USR-10013",
+    "created": "2026-02-26",
+    "updated": "2026-02-26",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Changes Requested",
+        "authorId": "USR-10012",
+        "reviewerId": "USR-10013",
+        "created": "2026-02-26",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes adding or removing capacity automatically in response to demand?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Auto scaling",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Security group",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Bastion host",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Defense in depth",
+              "correct": false
+            }
+          ],
+          "explanation": "Auto scaling means adding or removing capacity automatically in response to demand. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "architecture"
+          ],
+          "subject": "Architecture",
+          "topic": "Auto scaling"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4167",
+        "at": "2026-02-28T15:30",
+        "kind": "Changes requested",
+        "by": "USR-10013",
+        "v": 1,
+        "note": "The definition is too close to the wording of option C. Please rephrase the stem."
+      },
+      {
+        "id": "RV-4166",
+        "at": "2026-02-27T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4165",
+        "at": "2026-02-26T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4164",
+        "at": "2026-02-26T09:10",
+        "kind": "Submitted",
+        "by": "USR-10012",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1125",
+    "orgId": "ORG-2001",
+    "bankId": "QB-105",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-cc",
+    "status": "Published",
+    "authorId": "USR-10102",
+    "reviewerId": "USR-10107",
+    "created": "2026-05-03",
+    "updated": "2026-05-03",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10102",
+        "reviewerId": "USR-10107",
+        "created": "2026-05-03",
+        "approved": "2026-05-05",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes the division of security duties between the provider and the customer?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Audit logging",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Shared responsibility model",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "text": "Encryption in transit",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Encryption at rest",
+              "correct": false
+            }
+          ],
+          "explanation": "Shared responsibility model means the division of security duties between the provider and the customer. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Medium",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "compliance"
+          ],
+          "subject": "Compliance",
+          "topic": "Shared responsibility model"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4172",
+        "at": "2026-05-08T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4171",
+        "at": "2026-05-05T11:05",
+        "kind": "Approved",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4170",
+        "at": "2026-05-04T14:20",
+        "kind": "Review started",
+        "by": "USR-10107",
+        "v": 1
+      },
+      {
+        "id": "RV-4169",
+        "at": "2026-05-03T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Aiko Tanaka"
+      },
+      {
+        "id": "RV-4168",
+        "at": "2026-05-03T09:10",
+        "kind": "Submitted",
+        "by": "USR-10102",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      }
+    ]
+  },
+  {
+    "id": "Q-NW-1126",
+    "orgId": "ORG-2001",
+    "bankId": "QB-105",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-cc",
+    "status": "Approved",
+    "authorId": "USR-10109",
+    "reviewerId": "USR-10013",
+    "created": "2026-05-01",
+    "updated": "2026-05-01",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Approved",
+        "authorId": "USR-10109",
+        "reviewerId": "USR-10013",
+        "created": "2026-05-01",
+        "approved": "2026-05-03",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes keeping data within a specific geographic or legal boundary?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Key rotation",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Tokenization",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Data residency",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "text": "Data classification",
+              "correct": false
+            }
+          ],
+          "explanation": "Data residency means keeping data within a specific geographic or legal boundary. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "compliance"
+          ],
+          "subject": "Compliance",
+          "topic": "Data residency"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4176",
+        "at": "2026-05-03T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4175",
+        "at": "2026-05-02T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4174",
+        "at": "2026-05-01T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4173",
+        "at": "2026-05-01T09:10",
+        "kind": "Submitted",
+        "by": "USR-10109",
+        "v": 1
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1127",
+    "orgId": "ORG-2001",
+    "bankId": "QB-105",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-cc",
+    "status": "Draft",
+    "authorId": "USR-10105",
+    "created": "2026-06-20",
+    "updated": "2026-06-20",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Draft",
+        "authorId": "USR-10105",
+        "created": "2026-06-20",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes records that demonstrate a control operated as designed during a period?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Secrets manager",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "text": "Microsegmentation",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Continuous verification",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Audit evidence",
+              "correct": true
+            }
+          ],
+          "explanation": "Audit evidence means records that demonstrate a control operated as designed during a period. The other options describe related but different concepts.",
+          "references": []
+        },
+        "meta": {
+          "difficulty": "Hard",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "governance"
+          ],
+          "subject": "Governance",
+          "topic": "Audit evidence"
+        }
+      }
+    ],
+    "review": [],
+    "usage": []
+  },
+  {
+    "id": "Q-NW-1128",
+    "orgId": "ORG-2001",
+    "bankId": "QB-105",
+    "type": "mcq",
+    "lang": "English",
+    "industry": "it",
+    "category": "it-cloud",
+    "subcategory": "it-cloud-sec",
+    "domain": "d-cc",
+    "status": "Published",
+    "authorId": "USR-10012",
+    "reviewerId": "USR-10013",
+    "created": "2026-06-29",
+    "updated": "2026-06-29",
+    "versions": [
+      {
+        "v": 1,
+        "status": "Published",
+        "authorId": "USR-10012",
+        "reviewerId": "USR-10013",
+        "created": "2026-06-29",
+        "approved": "2026-07-01",
+        "summary": "Initial version",
+        "content": {
+          "text": "Which term best describes continuously detecting misconfigurations across cloud accounts?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Cloud security posture management",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "text": "Policy enforcement point",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "text": "Device posture check",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "text": "Recovery time objective",
+              "correct": false
+            }
+          ],
+          "explanation": "Cloud security posture management means continuously detecting misconfigurations across cloud accounts. The other options describe related but different concepts.",
+          "references": [
+            "Northwind cloud security glossary"
+          ]
+        },
+        "meta": {
+          "difficulty": "Easy",
+          "marks": 1,
+          "negative": 0,
+          "time": 45,
+          "tags": [
+            "governance"
+          ],
+          "subject": "Governance",
+          "topic": "Cloud security posture management"
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "RV-4181",
+        "at": "2026-07-04T09:00",
+        "kind": "Published",
+        "by": "USR-10110",
+        "v": 1,
+        "note": "Marked ready for use in published exams"
+      },
+      {
+        "id": "RV-4180",
+        "at": "2026-07-01T11:05",
+        "kind": "Approved",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4179",
+        "at": "2026-06-30T14:20",
+        "kind": "Review started",
+        "by": "USR-10013",
+        "v": 1
+      },
+      {
+        "id": "RV-4178",
+        "at": "2026-06-29T10:00",
+        "kind": "Assigned",
+        "by": "USR-10105",
+        "v": 1,
+        "note": "Assigned to Daniel Mensah"
+      },
+      {
+        "id": "RV-4177",
+        "at": "2026-06-29T09:10",
+        "kind": "Submitted",
+        "by": "USR-10012",
+        "v": 1
+      }
+    ],
+    "usage": [
+      {
+        "examId": "EX-NW-01",
+        "v": 1
+      },
+      {
+        "examId": "EX-NW-03",
+        "v": 1
+      }
+    ]
+  }
+]

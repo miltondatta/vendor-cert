@@ -7,7 +7,7 @@ import { ChartCard, GroupedBars, HBarList, LineMultiples, SERIES } from '@/featu
 import { ActivityList, AdminHeader, LoadError, OrgLogo, useAdmin, useLoading, type AdminRoute } from '@/features/admin/core/kit';
 
 const RANGES = [{ value: '7', label: 'Last 7 days' }, { value: '30', label: 'Last 30 days' }, { value: '90', label: 'Last 90 days' }, { value: '365', label: 'Last 12 months' }];
-const pct = (a: number, b: number) => `${a >= b ? '+' : '−'}${Math.abs(((a - b) / b) * 100).toFixed(1)}%`;
+const pct = (a: number, b: number) => (!b && !a ? '0%' : !b ? 'New' : `${a >= b ? '+' : '−'}${Math.abs(((a - b) / b) * 100).toFixed(1)}%`);
 
 export function DashboardPage() {
   const { go, users, orgs, activity, dataMode, toast } = useAdmin();

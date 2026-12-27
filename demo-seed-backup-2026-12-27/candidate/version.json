@@ -1,0 +1,37 @@
+{
+  "p-csa-mock": {
+    "id": "EX-NW-01",
+    "v": 2,
+    "published": "2026-09-14"
+  },
+  "p-csa-bundle": {
+    "id": "EX-NW-02",
+    "v": 1,
+    "published": "2026-10-20"
+  },
+  "p-cma": {
+    "id": "EX-HF-03",
+    "v": 2,
+    "published": "2026-10-01"
+  },
+  "p-aml": {
+    "id": "EX-HF-07",
+    "v": 1,
+    "published": "2026-12-12"
+  },
+  "p-hrp": {
+    "id": "EX-LL-02",
+    "v": 1,
+    "published": "2026-09-01"
+  },
+  "p-idp": {
+    "id": "EX-LL-05",
+    "v": 1,
+    "published": "2026-11-15"
+  },
+  "p-fsm": {
+    "id": "EX-LL-09",
+    "v": 1,
+    "published": "2026-12-16"
+  }
+}

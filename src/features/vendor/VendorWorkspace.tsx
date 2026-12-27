@@ -56,13 +56,13 @@ import { REPORTS0, ReportConfig, ReportPreview, ReportsCenter } from '@/features
 
 /* ---------------- personas (Milestone 7 members, chosen to show marketplace permissions) ---------------- */
 const PERSONAS: { id: Persona; userId: string; label: string; hint: string }[] = [
-  { id: 'oliver', userId: 'USR-10011', label: 'Oliver Whitfield', hint: 'Owner · full finance & analytics' },
-  { id: 'sophie', userId: 'USR-10101', label: 'Sophie Laurent', hint: 'Admin · all permissions granted' },
-  { id: 'elena', userId: 'USR-10103', label: 'Elena Petrova', hint: 'Finance Manager · finance, payouts, reports' },
-  { id: 'tomasz', userId: 'USR-10104', label: 'Tomasz Nowak', hint: 'Analyst · analytics, no payouts' },
-  { id: 'amara', userId: 'USR-10004', label: 'Amara Okafor', hint: 'Exam Manager · exam & product analytics' },
-  { id: 'daniel', userId: 'USR-10013', label: 'Daniel Mensah', hint: 'Question Reviewer · exam performance only' },
-  { id: 'lucia', userId: 'USR-10105', label: 'Lucía Romero', hint: 'Content Lead · no finance access' },
+  { id: 'oliver', userId: 'USR-10011', label: 'Academy Owner', hint: 'Owner · full finance & analytics' },
+  { id: 'sophie', userId: 'USR-10101', label: 'Academy Admin', hint: 'Admin · all permissions granted' },
+  { id: 'elena', userId: 'USR-10103', label: 'Finance Manager', hint: 'Finance Manager · finance, payouts, reports' },
+  { id: 'tomasz', userId: 'USR-10104', label: 'Analyst', hint: 'Analyst · analytics, no payouts' },
+  { id: 'amara', userId: 'USR-10004', label: 'Exam Manager', hint: 'Exam Manager · exam & product analytics' },
+  { id: 'daniel', userId: 'USR-10013', label: 'Question Reviewer', hint: 'Question Reviewer · exam performance only' },
+  { id: 'lucia', userId: 'USR-10105', label: 'Content Lead', hint: 'Content Lead · no finance access' },
 ];
 
 /* ---------------- navigation ---------------- */
@@ -306,15 +306,8 @@ const JUMP: Jump[] = [
 ];
 const GROUPS = [...new Set(JUMP.map((j) => j.g))];
 const firstOrg = (p: Persona, members: Member[]) => { const uid = PERSONAS.find((x) => x.id === p)!.userId; return members.find((m) => m.userId === uid && m.status === 'Active')!.orgId; };
-const accountOf = (p: Persona): Account => { const u = GLOBAL_USERS.find((x) => x.id === PERSONAS.find((y) => y.id === p)!.userId)!; return { first: u.first, last: u.last, email: u.email, phone: u.id === 'USR-10011' ? '+44 7700 900123' : '', photo: null, title: '' }; };
-const NOTIFS: Record<string, Notif[]> = {
-  'ORG-2001': [
-    { id: 1, icon: 'flag', tone: 'text-warning', title: 'Dispute DSP-1201 needs a response by 24 Dec (sample)', time: '3 days ago', unread: true },
-    { id: 2, icon: 'refresh', tone: 'text-info', title: 'Refund RFD-00734 requested — awaiting VCS review', time: 'Yesterday', unread: true },
-    { id: 3, icon: 'check-circle', tone: 'text-success', title: 'Payout PO-2612-01 marked paid (simulated)', time: '9 Dec', unread: false },
-  ] as Notif[],
-  'ORG-2003': [] as Notif[], 'ORG-2004': [] as Notif[], 'ORG-2002': [] as Notif[],
-};
+const accountOf = (p: Persona): Account => { const u = GLOBAL_USERS.find((x) => x.id === PERSONAS.find((y) => y.id === p)!.userId)!; return { first: u.first, last: u.last, email: u.email, phone: '', photo: null, title: '' }; };
+const NOTIFS: Record<string, Notif[]> = {};
 let seq = 0;
 
 export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) => {
@@ -410,7 +403,7 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
       const mid = perProduct ? [{ label: 'All products', onClick: () => go({ page: 'mk', view: 'list' }) }, ...(v !== 'product' ? [{ label: r.id!, onClick: () => go({ page: 'mk', view: 'product', id: r.id }) }] : [])] : [];
       return [Wk, MK, ...mid, { label: v === 'product' ? products.find((p) => p.id === r.id)?.name ?? r.id ?? '' : MLABEL[v] ?? v }]; }
     if (r.page === 'wl') { const v = r.view ?? 'wl-home'; const WL = { label: 'White-Label', onClick: () => go({ page: 'wl', view: 'wl-home' }) };
-      return v === 'wl-home' ? [Wk, { label: 'White-Label' }] : [Wk, WL, { label: v === 'domain' || v === 'domain-dns' ? `${domains.find((d) => d.id === r.id)?.host ?? r.id}${v === 'domain-dns' ? ' · DNS' : ''}` : WLABEL[v] ?? v }]; }
+      return v === 'wl-home' ? [Wk, { label: 'White-Label' }] : [Wk, WL, { label: v === 'domain' || v === 'domain-dns' ? `${domains.find((d) => d.id === r.id)?.host ?? r.id ?? 'Domain'}${v === 'domain-dns' ? ' · DNS' : ''}` : WLABEL[v] ?? v }]; }
     if (r.page === 'fin') { const v = r.view ?? 'home'; return v === 'home' ? [Wk, { label: 'Finance' }] : [Wk, { label: 'Finance', onClick: () => go({ page: 'fin', view: 'home' }) }, { label: FLABEL[v] ?? v }]; }
     if (r.page === 'an') return [Wk, { label: 'Analytics', onClick: () => go({ page: 'an', view: 'sales' }) }, { label: ALABEL[r.view ?? 'sales'] ?? r.view ?? '' }];
     if (r.page === 'em') return [Wk, { label: 'Examination Management', onClick: () => go({ page: 'em', view: 'home' }) }, { label: ELABEL[r.view ?? 'home'] ?? r.view ?? '' }];

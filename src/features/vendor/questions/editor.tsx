@@ -309,11 +309,12 @@ export function QuestionEditor({ mode, id }: { mode: 'create' | 'edit'; id?: str
 export function PreviewPage({ id }: { id?: string }) {
   const { questions, allQuestions, go, route } = useQm();
   const x = id ? questions.find((q) => q.id === id) : undefined;
-  const samples = QTYPES.map((t) => allQuestions.find((q) => q.type === t.id && q.orgId === 'ORG-2001' && q.status !== 'Archived') ?? allQuestions.find((q) => q.type === t.id)!);
+  const samples = QTYPES.map((t) => allQuestions.find((q) => q.type === t.id && q.orgId === 'ORG-2001' && q.status !== 'Archived') ?? allQuestions.find((q) => q.type === t.id)).filter((q) => !!q);
   const [t, setT] = useState<QType>((route.filter?.type as QType) ?? x?.type ?? 'mcq');
   const [vi, setVi] = useState(x ? cur(x).v : 0);
   const [show, setShow] = useState(route.filter?.answers === '1');
-  const q = x ?? samples.find((s) => s.type === t)!;
+  const q = x ?? samples.find((s) => s.type === t) ?? samples[0];
+  if (!q) return <div><PageHead title="Question preview" description="Candidate-facing view of a question." back={{ label: 'All questions', onClick: () => go({ page: 'qm', view: 'questions' }) }} /><EmptyState icon="file" title="No questions to preview" body="Create a question first, then preview it here." /></div>;
   const v = (x && x.versions.find((y) => y.v === vi)) || cur(q);
   return (
     <div>

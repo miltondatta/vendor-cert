@@ -342,10 +342,14 @@ export function RulePage() {
 
 /* ================= Screen 9 — commission simulation ================= */
 export function SimulationPage() {
+  if (!FIN_ACADEMIES.length) return <><Header /><ComTabs value="simulate" /><EmptyState icon="chart" title="No Academies yet" body="The simulator needs at least one Academy." /></>;
+  return <Simulation />;
+}
+function Simulation() {
   const { rules } = useFin();
   const { orgs } = useAdmin();
   const { rid } = useFinNav();
-  const [academy, setAcademy] = useState<string>('ORG-2001');
+  const [academy, setAcademy] = useState<string>(FIN_ACADEMIES[0].orgId);
   const [ptype, setPtype] = useState<ProductType>('Mock examination');
   const [ruleSel, setRuleSel] = useState<string>(rid ?? 'auto');
   const [date, setDate] = useState<Date | null>(new Date(2026, 11, 18));

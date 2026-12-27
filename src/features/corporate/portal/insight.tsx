@@ -72,13 +72,13 @@ export function Reports() {
   if (!allowed.length) return <NoAccess what="Reports" need="Generate reports" />;
   return (
     <div>
-      <PageHead title="Reports" description="Generate reports from Harbor’s data. Exports are simulated in the prototype." />
+      <PageHead title="Reports" description="Generate reports from your organization’s data. Exports are simulated in the prototype." />
       <div className="grid gap-3 [&>*]:min-w-0 sm:grid-cols-2 xl:grid-cols-3">{REPORTS.map((r) => { const ok = r.perm.some((p) => can(p)); return (
         <article key={r.id} className={cx('flex flex-col rounded-card border border-line bg-surface p-4 shadow-card', !ok && 'opacity-60')}>
           <div className="flex items-start gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-brand-50 text-brand-dark"><Icon name={r.icon} size={18} /></span><div className="min-w-0"><h2 className="font-semibold">{r.name}</h2><p className="text-[13px] text-ink-2">{r.desc}</p></div></div>
           <div className="mt-auto flex items-center justify-between gap-2 pt-3">{r.personal ? <Badge tone="neutral">Contains employee names</Badge> : <Badge tone="info">Aggregated</Badge>}{ok ? <Button size="sm" onClick={() => c.go({ page: 'report-config', id: r.id })}>Configure</Button> : <span className="text-[12px] text-ink-3">Not available for your role</span>}</div>
         </article>); })}</div>
-      <p className="mt-4 text-[12px] text-ink-3">Reports respect your role: Department Managers see only their departments, and nobody sees employees’ personal candidate activity outside Harbor’s assignments.</p>
+      <p className="mt-4 text-[12px] text-ink-3">Reports respect your role: Department Managers see only their departments, and nobody sees employees’ personal candidate activity outside your organization’s assignments.</p>
     </div>
   );
 }
@@ -138,13 +138,13 @@ export function ReportPreview({ id }: { id?: string }) {
     <div>
       <PageHead back={{ label: 'Configure report', onClick: () => c.go({ page: 'report-config', id: r.id }) }} title="Report preview" actions={<><RadioGroup name="fmt" inline value={fmt} onChange={setFmt} options={[{ value: 'csv', label: 'CSV' }, { value: 'xlsx', label: 'XLSX' }, { value: 'pdf', label: 'PDF' }]} /><Button leftIcon="download" disabled={!rows.length} onClick={exportIt}>Export</Button></>} />
       <article className="rounded-card border border-line bg-surface p-5 shadow-card md:p-6">
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4"><div><h2 className="text-[20px] font-semibold">{r.name}</h2><p className="text-[13px] text-ink-2">{c.org.name} · generated {fmtD(TODAY)} {NOW.slice(11)} by {c.me ? nameOf(c.me) : '—'}</p></div>{r.personal ? <Badge tone="warning" className="max-w-full whitespace-normal!">Contains personal data — handle per Harbor policy</Badge> : <Badge tone="info">Aggregated</Badge>}</header>
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4"><div><h2 className="text-[20px] font-semibold">{r.name}</h2><p className="text-[13px] text-ink-2">{c.org.name} · generated {fmtD(TODAY)} {NOW.slice(11)} by {c.me ? nameOf(c.me) : '—'}</p></div>{r.personal ? <Badge tone="warning" className="max-w-full whitespace-normal!">Contains personal data — handle per your organization’s policy</Badge> : <Badge tone="info">Aggregated</Badge>}</header>
         <div className="mt-3 flex flex-wrap gap-1.5">{filters.map((x) => <Badge key={x} tone="neutral">{x}</Badge>)}</div>
         {metrics.length > 0 && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{metrics.map(([k, v]) => <div key={k} className="rounded-control bg-surface-2 p-3"><p className="text-[12px] text-ink-3">{k}</p><p className="text-[18px] font-semibold tabular">{v}</p></div>)}</div>}
         <div className="mt-4">{!rows.length ? <EmptyState compact icon="file" title="No data for these filters" body="Widen the date range or remove filters." action={<Button variant="outline" onClick={() => c.go({ page: 'report-config', id: r.id })}>Change filters</Button>} /> :
           <TableWrap label={r.name}><thead><tr>{head.map((h, j) => <Th key={h} className={rows.some((row) => typeof row[j] === 'number') ? 'text-end' : ''}>{h}</Th>)}</tr></thead><tbody>{rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <Td key={j} className={rows.some((x) => typeof x[j] === 'number') ? 'text-end tabular' : ''}>{head[j] === 'Status' && typeof cell === 'string' && ['Not started', 'In progress', 'Completed', 'Expired', 'Awaiting acceptance'].includes(cell) ? <AssignBadge s={cell as 'Completed'} /> : cell}</Td>)}</tr>)}</tbody>{totals && <tfoot><tr>{totals.map((t, j) => <Td key={j} className={cx('font-semibold', (typeof t === 'number' || rows.some((x) => typeof x[j] === 'number')) && 'text-end tabular')}>{t}</Td>)}</tr></tfoot>}</TableWrap>}</div>
         {(r.id === 'ready' || r.id === 'perf') && <p className="mt-4 text-[12px] text-ink-3">{ORG_READINESS_NOTE}</p>}
-        <p className="mt-3 text-[11px] text-ink-3">Prototype report from sample data. {MONTHS.length}-month history available. Employees’ personal candidate activity outside Harbor’s assignments is never included.</p>
+        <p className="mt-3 text-[11px] text-ink-3">Prototype report from sample data. {MONTHS.length}-month history available. Employees’ personal candidate activity outside your organization’s assignments is never included.</p>
       </article>
     </div>
   );

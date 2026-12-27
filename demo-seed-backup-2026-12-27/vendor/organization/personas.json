@@ -1,0 +1,26 @@
+[
+  {
+    "id": "oliver",
+    "userId": "USR-10011",
+    "label": "Oliver Whitfield",
+    "hint": "Owner · Northwind (only owner)"
+  },
+  {
+    "id": "daniel",
+    "userId": "USR-10013",
+    "label": "Daniel Mensah",
+    "hint": "Reviewer · Northwind and Atlas"
+  },
+  {
+    "id": "amara",
+    "userId": "USR-10004",
+    "label": "Amara Okafor",
+    "hint": "Exam Manager · Northwind; pending at Meridian"
+  },
+  {
+    "id": "nusrat",
+    "userId": "USR-10031",
+    "label": "Nusrat Jahan",
+    "hint": "Owner · Brightpath (pending verification)"
+  }
+]

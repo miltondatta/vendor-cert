@@ -1,0 +1,37 @@
+[
+  {
+    "id": "fixed",
+    "label": "Fixed Question Exam",
+    "icon": "list",
+    "desc": "Every candidate gets the same questions you select, in a set or shuffled order.",
+    "example": "A 40-question end-of-course check."
+  },
+  {
+    "id": "random",
+    "label": "Randomized Question Exam",
+    "icon": "refresh",
+    "desc": "Questions are drawn from a pool for each attempt, following the distribution you configure.",
+    "example": "Draw 30 of 120 approved questions: 10 easy, 15 medium, 5 hard."
+  },
+  {
+    "id": "section",
+    "label": "Section-Based Exam",
+    "icon": "layers",
+    "desc": "Separate sections with their own questions, marks and optional timing — like many certification exams.",
+    "example": "Identity (20 q) · Data protection (20 q) · Operations (25 q)."
+  },
+  {
+    "id": "practice",
+    "label": "Practice Exam",
+    "icon": "book",
+    "desc": "Low-stakes practice with explanations shown after each answer and unlimited attempts.",
+    "example": "Weekly 15-question topic practice."
+  },
+  {
+    "id": "timed",
+    "label": "Timed Mock Exam",
+    "icon": "clock",
+    "desc": "Full-length timed simulation with strict navigation and auto-submit when time runs out.",
+    "example": "90-minute mock under exam conditions."
+  }
+]

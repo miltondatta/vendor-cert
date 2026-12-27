@@ -113,17 +113,13 @@ const JUMP: J[] = [
 ];
 const GROUPS = [...new Set(JUMP.map((j) => j.g))];
 
-const NOTIFS: Notif[] = [
-  { id: 1, icon: 'check-circle', tone: 'text-success', title: 'Sofia Rossi completed Project Delivery Professional (71%)', time: '2 h ago', unread: true },
-  { id: 2, icon: 'alert', tone: 'text-warning', title: 'Invoice INV-HLG-2026-1209 is due 08 Jan', time: 'Yesterday', unread: true },
-  { id: 3, icon: 'mail', tone: 'text-info', title: '3 invitations are still pending', time: '2 days ago', unread: false },
-];
+const NOTIFS: Notif[] = [];
 const LABEL: Record<string, string> = { register: 'Register an organization', dashboard: 'Dashboard', 'my-assignments': 'My assigned exams', employees: 'Employees', employee: 'Employee', 'employee-new': 'Add employee', 'employee-edit': 'Edit employee', import: 'Bulk import', departments: 'Departments', department: 'Department', 'dept-new': 'Department form', roles: 'Roles & Permissions', market: 'Exam Marketplace', product: 'Product', cart: 'Cart', purchases: 'Purchases', purchase: 'Order', entitlements: 'Entitlements', entitlement: 'Entitlement', assignments: 'Assignments', assign: 'Assign exam', 'bulk-assign': 'Bulk assignment', assignment: 'Assignment', campaigns: 'Campaigns', campaign: 'Campaign', 'campaign-new': 'Campaign form', monitoring: 'Exam Monitoring', analytics: 'Analytics', reports: 'Reports', 'report-config': 'Configure report', report: 'Report preview', finance: 'Finance & Billing', invoice: 'Invoice', settings: 'Settings' };
 const PARENT: Record<string, string> = { employee: 'employees', 'employee-new': 'employees', 'employee-edit': 'employees', import: 'employees', department: 'departments', 'dept-new': 'departments', product: 'market', cart: 'market', purchase: 'purchases', entitlement: 'entitlements', assign: 'assignments', 'bulk-assign': 'assignments', assignment: 'assignments', campaign: 'campaigns', 'campaign-new': 'campaigns', 'report-config': 'reports', report: 'reports', invoice: 'finance' };
 
 const AMARA_ID = 'USR-10004';
-const NEW_ORG: OrgInfo = { ...ORG0, id: 'ORG-2031', name: 'Lagos Port Services Ltd', legal: 'Lagos Port Services Ltd', country: 'Nigeria', website: 'lagosport.example', email: 'training@lagosport.example', phone: '+234 1 555 0190', size: '250 – 999 employees', address: '14 Wharf Road, Apapa, Lagos', regNo: 'Not provided', taxId: 'Not provided', contact: 'Amara Okafor', designation: 'Head of Learning', status: 'New', created: TODAY, initials: 'LP', logo: false, brandOnCertificates: false, brandInEmails: false };
-const ownerOf = (o: OrgInfo): Member => ({ id: 'CM-3001', userId: AMARA_ID, first: 'Amara', last: 'Okafor', email: 'amara.okafor@example.com', empId: '—', deptId: '', title: o.designation || 'Corporate Owner', managerId: null, location: o.country, roleId: 'owner', employment: 'Full-time', status: 'Active', joined: TODAY, invited: TODAY, lastActive: NOW, accountSince: '2025-03-02' });
+const NEW_ORG: OrgInfo = { ...ORG0, id: 'ORG-2031', name: 'New organization', legal: 'New organization', status: 'New', created: TODAY, initials: 'NO' };
+const ownerOf = (o: OrgInfo): Member => ({ id: 'CM-3001', userId: AMARA_ID, first: 'Account', last: 'owner', email: '', empId: '—', deptId: '', title: o.designation || 'Corporate Owner', managerId: null, location: o.country, roleId: 'owner', employment: 'Full-time', status: 'Active', joined: TODAY, invited: TODAY, lastActive: NOW, accountSince: '2025-03-02' });
 
 import { assignmentsFromAttempts, orgEnts, unitsFromAttempts } from '@/features/corporate/sync';
 export { assignmentsFromAttempts, orgEnts, unitsFromAttempts };
@@ -148,7 +144,7 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
   const [acts, setActs] = useKeep<Act[]>('acts', ACTS0);
   const [audit, setAudit] = useKeep<Audit[]>('audit', AUDIT0);
   const [notif, setNotif] = useKeep('notif', NOTIF_SETTINGS0);
-  const [cart, setCart] = useKeep<CartLine[]>('cart', [{ productId: 'p-aml', qty: 4 }]);
+  const [cart, setCart] = useKeep<CartLine[]>('cart', []);
   const [nonce, setNonce] = useState(0);
   // Candidate workspace (Farah's own VCS account)
   const [ws, setWs] = useState<'corporate' | 'candidate'>('corporate');
@@ -158,7 +154,7 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
   const [wish, setWish] = useKeep<{ productId: string; added: string }[]>('wish', []);
   const [sessions, setSessions] = useKeep<StudySession[]>('sessions', []);
   const [ex, setEx] = useKeep<Record<string, Session>>('ex', {});
-  const [cprofile, setCprofile] = useKeep<Profile>('cprofile', () => { const x = CANDIDATES.farah; return { first: x.user.first, last: x.user.last, display: x.display, email: x.user.email, phone: x.phone, country: x.user.country, tz: x.tz, lang: 'English', title: 'Finance Analyst', org: 'Harbor Logistics Group', industry: x.industry, level: x.level, interests: x.interests, photo: false }; });
+  const [cprofile, setCprofile] = useKeep<Profile>('cprofile', () => { const x = CANDIDATES.farah; return { first: x.user.first, last: x.user.last, display: x.display, email: x.user.email, phone: x.phone, country: x.user.country, tz: x.tz, lang: 'English', title: 'Finance Analyst', org: org.name, industry: x.industry, level: x.level, interests: x.interests, photo: false }; });
   const [prefs, setPrefs] = useKeep<Prefs>('prefs', { lang: 'English', currency: 'USD', tz: CANDIDATES.farah.tz, dateFmt: 'DD MMM YYYY', theme: 'Light', reduceMotion: false, largeText: false, highContrast: false, captions: true });
   const [cnotif, setCnotif] = useKeep('cnotif', NOTIF_PREFS0);
   const [tickets, setTickets] = useKeep<Ticket[]>('tickets', []);
@@ -170,12 +166,12 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
   const me = pdef.memberId ? members.find((m) => m.id === pdef.memberId) ?? null : members.find((m) => m.userId === AMARA_ID) ?? null;
   const go = (r: KRoute) => { setRoute(r); setJump(''); top.current?.scrollIntoView({ block: 'start' }); };
   const log: CoCtxT['log'] = (a, au) => {
-    const actor = me ? nameOf(me) : 'Amara Okafor';
+    const actor = me ? nameOf(me) : '';
     setActs((xs) => [{ ...a, id: `A-${Date.now()}-${xs.length}`, at: NOW, actor }, ...xs]);
     if (au) setAudit((xs) => [{ id: `AU-${9930 + xs.length}`, at: NOW, actor, action: au.action, target: au.target, result: 'Success', ip: '145.53.x.x' }, ...xs]);
   };
-  const resetAll = () => { const i = buildInventory(); setOrg(ORG0); setOrgMode('harbor'); setMembers(MEMBERS0); setDepts(DEPTS0); setUnits(i.units); setAssignments(i.assignments); setCampaigns(CAMPAIGNS0); setOrders(ORDERS0); setActs(ACTS0); setAudit(AUDIT0); setNotif(NOTIF_SETTINGS0); setCart([{ productId: 'p-aml', qty: 4 }]); setEnts([]); setEx({}); setWs('corporate'); return i; };
-  const createOrg = (o: OrgInfo, verified: boolean) => { setOrg(o); setOrgMode(verified ? 'new' : 'pending'); setMembers([ownerOf(o)]); setDepts([]); setUnits([]); setAssignments([]); setCampaigns([]); setOrders([]); setActs([{ id: 'A-NEW', at: NOW, actor: 'Amara Okafor', text: `registered ${o.name}`, icon: 'building', tone: 'brand', kind: 'other' }]); setAudit([{ id: 'AU-1', at: NOW, actor: 'Amara Okafor', action: 'Registered organization', target: `${o.name} (${o.id})`, result: 'Success', ip: '102.89.x.x' }]); setCart([]); setPersona('amara'); go({ page: 'dashboard' }); };
+  const resetAll = () => { const i = buildInventory(); setOrg(ORG0); setOrgMode('harbor'); setMembers(MEMBERS0); setDepts(DEPTS0); setUnits(i.units); setAssignments(i.assignments); setCampaigns(CAMPAIGNS0); setOrders(ORDERS0); setActs(ACTS0); setAudit(AUDIT0); setNotif(NOTIF_SETTINGS0); setCart([]); setEnts([]); setEx({}); setWs('corporate'); return i; };
+  const createOrg = (o: OrgInfo, verified: boolean) => { setOrg(o); setOrgMode(verified ? 'new' : 'pending'); setMembers([ownerOf(o)]); setDepts([]); setUnits([]); setAssignments([]); setCampaigns([]); setOrders([]); setActs([{ id: 'A-NEW', at: NOW, actor: 'Account owner', text: `registered ${o.name}`, icon: 'building', tone: 'brand', kind: 'other' }]); setAudit([{ id: 'AU-1', at: NOW, actor: 'Account owner', action: 'Registered organization', target: `${o.name} (${o.id})`, result: 'Success', ip: '102.89.x.x' }]); setCart([]); setPersona('amara'); go({ page: 'dashboard' }); };
   const activate = () => { setOrg((o) => ({ ...o, status: 'New' })); setOrgMode('new'); push({ tone: 'success', title: 'Organization verified (prototype)', body: 'The workspace is active. No verification service was called.' }); };
   // Embedded, a persona change comes from the reviewer toolbar and skips switchPersona. When someone other than Amara opens the
   // workspace while it holds her demo registration (she is its only member), restore Harbor Logistics as switchPersona does.
@@ -183,7 +179,7 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
 
   /* ---- workspace switch: corporate ⇄ Farah's own Candidate workspace ---- */
   const toCandidate = (r: CRoute = { page: 'my-exams' }) => {
-    if (persona !== 'employee') { push({ tone: 'info', title: 'Candidate workspace', body: 'In this prototype the switch is demonstrated with the employee persona, Farah Siddiqui.' }); return; }
+    if (persona !== 'employee') { push({ tone: 'info', title: 'Candidate workspace', body: 'In this prototype the switch is available to the Employee role.' }); return; }
     if (embed) { embed.openCandidate(r); return; }
     setEnts((prev) => orgEnts(assignments, org.name, prev)); setCroute(r); setWs('candidate'); top.current?.scrollIntoView({ block: 'start' });
   };
@@ -196,7 +192,7 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
 
   const applyFx = (fx: Fx | undefined, i: { units: Unit[]; assignments: Assignment[] }) => {
     if (fx === 'register') { setMembers((ms) => ms); }
-    if (fx === 'new') { setOrg(NEW_ORG); setOrgMode('new'); setMembers([ownerOf(NEW_ORG)]); setDepts([]); setUnits([]); setAssignments([]); setCampaigns([]); setOrders([]); setCart([]); setActs([{ id: 'A-NEW', at: NOW, actor: 'Amara Okafor', text: 'registered Lagos Port Services Ltd', icon: 'building', tone: 'brand', kind: 'other' }]); }
+    if (fx === 'new') { setOrg(NEW_ORG); setOrgMode('new'); setMembers([ownerOf(NEW_ORG)]); setDepts([]); setUnits([]); setAssignments([]); setCampaigns([]); setOrders([]); setCart([]); setActs([{ id: 'A-NEW', at: NOW, actor: 'Account owner', text: 'registered Lagos Port Services Ltd', icon: 'building', tone: 'brand', kind: 'other' }]); }
     if (fx === 'pending') { const o = { ...NEW_ORG, name: 'Abuja Transit Authority', legal: 'Abuja Transit Authority', type: 'Government Organization', industry: 'Public Sector', initials: 'AT', status: 'Pending verification' as const }; setOrg(o); setOrgMode('pending'); setMembers([ownerOf(o)]); setDepts([]); setUnits([]); setAssignments([]); setCampaigns([]); setOrders([]); setCart([]); }
     if (fx === 'noemp') setMembers(MEMBERS0.filter((m) => m.id === 'CM-1001'));
     if (fx === 'nopurch') { setOrders([]); setUnits([]); setAssignments([]); setCampaigns(CAMPAIGNS0.map((c) => ({ ...c, participants: [] }))); setCart([]); }

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "directory",
+    "name": "Employee Directory Report",
+    "desc": "Members, departments, roles and membership status.",
+    "icon": "users",
+    "perm": [
+      "emp.view"
+    ],
+    "personal": true
+  },
+  {
+    "id": "dept",
+    "name": "Department Summary Report",
+    "desc": "Headcount, assignments and completion by department.",
+    "icon": "building",
+    "perm": [
+      "analytics",
+      "emp.view"
+    ],
+    "personal": false
+  },
+  {
+    "id": "assign",
+    "name": "Exam Assignment Report",
+    "desc": "Every assignment with its status and deadline.",
+    "icon": "clipboard",
+    "perm": [
+      "monitor"
+    ],
+    "personal": true
+  },
+  {
+    "id": "complete",
+    "name": "Exam Completion Report",
+    "desc": "Completed attempts and completion dates.",
+    "icon": "check-circle",
+    "perm": [
+      "monitor"
+    ],
+    "personal": true
+  },
+  {
+    "id": "perf",
+    "name": "Employee Performance Report",
+    "desc": "Scores of assigned exams by employee.",
+    "icon": "chart",
+    "perm": [
+      "monitor"
+    ],
+    "personal": true
+  },
+  {
+    "id": "ready",
+    "name": "Certification Readiness Report",
+    "desc": "Aggregated readiness bands by exam and department.",
+    "icon": "target",
+    "perm": [
+      "analytics"
+    ],
+    "personal": false
+  },
+  {
+    "id": "campaign",
+    "name": "Campaign Performance Report",
+    "desc": "Participation and completion per campaign.",
+    "icon": "flag",
+    "perm": [
+      "campaign",
+      "analytics"
+    ],
+    "personal": false
+  },
+  {
+    "id": "purchase",
+    "name": "Purchase History Report",
+    "desc": "Orders, quantities, VAT and totals.",
+    "icon": "receipt",
+    "perm": [
+      "fin.view",
+      "buy"
+    ],
+    "personal": false
+  },
+  {
+    "id": "util",
+    "name": "Entitlement Utilization Report",
+    "desc": "Purchased, assigned, used, available and expired units.",
+    "icon": "layers",
+    "perm": [
+      "fin.view",
+      "buy",
+      "assign"
+    ],
+    "personal": false
+  },
+  {
+    "id": "analytics",
+    "name": "Organizational Analytics Report",
+    "desc": "KPIs, trends and department comparison.",
+    "icon": "trending-up",
+    "perm": [
+      "analytics"
+    ],
+    "personal": false
+  }
+]

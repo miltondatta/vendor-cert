@@ -1,0 +1,60 @@
+[
+  {
+    "id": "home",
+    "label": "Home",
+    "icon": "home",
+    "desc": "Branded landing page.",
+    "available": true,
+    "required": true
+  },
+  {
+    "id": "catalog",
+    "label": "Product catalog",
+    "icon": "grid",
+    "desc": "Your published products, filtered from the VCS marketplace.",
+    "available": true
+  },
+  {
+    "id": "about",
+    "label": "About",
+    "icon": "building",
+    "desc": "Organization story and specializations.",
+    "available": true
+  },
+  {
+    "id": "contact",
+    "label": "Contact",
+    "icon": "mail",
+    "desc": "Support email, phone and hours.",
+    "available": true
+  },
+  {
+    "id": "register",
+    "label": "Candidate registration",
+    "icon": "user",
+    "desc": "Entry point to the VCS candidate sign-up (Milestone 3 flow, branded).",
+    "available": true
+  },
+  {
+    "id": "login",
+    "label": "Candidate login",
+    "icon": "key",
+    "desc": "Entry point to VCS sign-in.",
+    "available": true
+  },
+  {
+    "id": "dashboard",
+    "label": "Candidate dashboard",
+    "icon": "dashboard",
+    "desc": "Candidates’ exams and results.",
+    "available": false,
+    "needs": "Available when the candidate portal is released in a later milestone."
+  },
+  {
+    "id": "support",
+    "label": "Support",
+    "icon": "help",
+    "desc": "Help centre and contact form.",
+    "available": true
+  }
+]

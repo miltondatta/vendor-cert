@@ -85,7 +85,7 @@ export const storeCompletion = (sf: Storefront, products: Product[]) => {
 export function StorefrontDashboard() {
   const { sf, setSf, products, domains, go, why, can, toast, logM, myName, sfOrg, org, route } = useMk();
   const [confirm, setConfirm] = useState(route.dialog === 'publish-sf');
-  if (!sfOrg) return <><PageHead title="Storefront" /><EmptyState icon="layout" title={`${org.name} hasn’t set up a storefront`} body="This prototype’s storefront sample belongs to Northwind Certification Co." /></>;
+  if (!sfOrg) return <><PageHead title="Storefront" /><EmptyState icon="layout" title={`${org.name} hasn’t set up a storefront`} body="Your storefront appears here once it is set up." /></>;
   const c = storeCompletion(sf, products);
   const primary = domains.find((d) => d.primary);
   const live = products.filter((p) => p.listing.status === 'Published' && !p.archived).length;

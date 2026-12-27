@@ -1,0 +1,99 @@
+[
+  {
+    "orgId": "ORG-2001",
+    "industry": "Information Technology",
+    "settle": "GBP",
+    "since": "2025-01",
+    "weight": 1.7,
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank UK · GBP account",
+      "masked": "•••• 4821"
+    },
+    "contact": {
+      "name": "Daniel Mensah",
+      "email": "d.mensah@northwind-cert.example"
+    }
+  },
+  {
+    "orgId": "ORG-2002",
+    "industry": "Healthcare",
+    "settle": "USD",
+    "since": "2025-01",
+    "weight": 1.3,
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Singapore · USD account",
+      "masked": "•••• 0937"
+    },
+    "contact": {
+      "name": "Priya Raman",
+      "email": "p.raman@meridian-health.example"
+    }
+  },
+  {
+    "orgId": "ORG-2003",
+    "industry": "Engineering",
+    "settle": "USD",
+    "since": "2025-02",
+    "weight": 1,
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample National Bank US",
+      "masked": "•••• 5510"
+    },
+    "contact": {
+      "name": "Michael Torres",
+      "email": "m.torres@atlas-eng.example"
+    }
+  },
+  {
+    "orgId": "ORG-2007",
+    "industry": "Information Technology",
+    "settle": "EUR",
+    "since": "2025-05",
+    "until": "2026-11-20",
+    "weight": 0.8,
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Banque · EUR IBAN",
+      "masked": "FR76 •••• •••• 3304"
+    },
+    "contact": {
+      "name": "Camille Laurent",
+      "email": "c.laurent@quantia.example"
+    }
+  },
+  {
+    "orgId": "ORG-2009",
+    "industry": "Project Management",
+    "settle": "USD",
+    "since": "2025-03",
+    "weight": 0.9,
+    "method": {
+      "type": "PayPal",
+      "label": "PayPal business account",
+      "masked": "p••••@cornerstone-pm.example"
+    },
+    "contact": {
+      "name": "Liam O’Connor",
+      "email": "l.oconnor@cornerstone-pm.example"
+    }
+  },
+  {
+    "orgId": "ORG-2021",
+    "industry": "Education",
+    "settle": "USD",
+    "since": "2026-09",
+    "weight": 0.7,
+    "method": {
+      "type": "Bank transfer",
+      "label": "Sample Bank Kenya · USD account",
+      "masked": "•••• 7716"
+    },
+    "contact": {
+      "name": "Wanjiru Kamau",
+      "email": "w.kamau@edupath.example"
+    }
+  }
+]

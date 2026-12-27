@@ -1,0 +1,42 @@
+[
+  {
+    "id": "accurate",
+    "label": "Title and description match the examination",
+    "hint": "Question count, duration and coverage agree with the pinned version."
+  },
+  {
+    "id": "claims",
+    "label": "No pass guarantees or score promises",
+    "hint": "“Guaranteed pass” and similar claims aren’t allowed."
+  },
+  {
+    "id": "affiliation",
+    "label": "No implied official affiliation",
+    "hint": "Doesn’t suggest it is an official exam or endorsed by a certification body."
+  },
+  {
+    "id": "images",
+    "label": "Images are owned or licensed",
+    "hint": "No third-party logos or certification marks."
+  },
+  {
+    "id": "price",
+    "label": "Price and discounts are valid",
+    "hint": "A positive price or free; no discount below zero."
+  },
+  {
+    "id": "exam",
+    "label": "Examination version is published",
+    "hint": "Every pinned examination version is live in Examination Management."
+  },
+  {
+    "id": "faq",
+    "label": "Support and refund information present",
+    "hint": "FAQ or support details cover access and refunds."
+  },
+  {
+    "id": "lang",
+    "label": "Language and category are correct",
+    "hint": "Listing language matches the examination language."
+  }
+]

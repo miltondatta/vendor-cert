@@ -1,0 +1,82 @@
+[
+  {
+    "id": "free",
+    "name": "Free",
+    "price": 0,
+    "blurb": "Buy individual exams as you need them.",
+    "allowance": 0,
+    "benefits": [
+      "Buy individual mock exams",
+      "Results and readiness reports",
+      "Basic study planner"
+    ],
+    "limits": [
+      [
+        "Study planner sessions",
+        "10 per month"
+      ],
+      [
+        "Performance history",
+        "Last 90 days"
+      ],
+      [
+        "Included question sets",
+        "None"
+      ]
+    ]
+  },
+  {
+    "id": "plus",
+    "name": "Practice Plus",
+    "price": 9,
+    "blurb": "More insight and one included practice set a month.",
+    "allowance": 1,
+    "benefits": [
+      "Everything in Free",
+      "Full performance history and attempt comparison",
+      "Unlimited study sessions and reminders",
+      "1 participating question set per month"
+    ],
+    "limits": [
+      [
+        "Study planner sessions",
+        "Unlimited"
+      ],
+      [
+        "Performance history",
+        "Full"
+      ],
+      [
+        "Included question sets",
+        "1 per month"
+      ]
+    ]
+  },
+  {
+    "id": "pro",
+    "name": "Practice Pro",
+    "price": 19,
+    "blurb": "For candidates preparing for several certifications.",
+    "allowance": 3,
+    "benefits": [
+      "Everything in Plus",
+      "3 participating question sets per month",
+      "Printable readiness reports",
+      "Priority support"
+    ],
+    "limits": [
+      [
+        "Study planner sessions",
+        "Unlimited"
+      ],
+      [
+        "Performance history",
+        "Full"
+      ],
+      [
+        "Included question sets",
+        "3 per month"
+      ]
+    ]
+  }
+]

@@ -1,10 +1,10 @@
 {
-  "id": "USR-10240",
-  "first": "Farah",
-  "last": "Siddiqui",
-  "email": "farah.siddiqui@example.com",
-  "country": "Bangladesh",
+  "id": "USR-ME",
+  "first": "",
+  "last": "",
+  "email": "",
+  "country": "",
   "status": "Active",
   "mfa": false,
-  "since": "2026-12-17"
+  "since": ""
 }

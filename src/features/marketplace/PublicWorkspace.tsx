@@ -9,7 +9,7 @@ import { ToastViewport, cx, focusRing, useToasts, type MenuItem } from '@/compon
 import { LANGS, type Lang } from '@/layouts/AppShell';
 import { AppCtx, MarketFooter, MarketHeader, type CartLine, type PayStatus, type Route } from '@/features/marketplace/market/components';
 import { CartPage, CategoryPage, ConfirmationPage, HomePage, IndustriesPage, MarketNotFound, ProductPage, SearchPage, AcademyPage, AcademiesPage } from '@/features/marketplace/market/pages';
-import { ACADEMIES } from '@/data/domain/marketplace';
+import { ACADEMIES, PRODUCTS } from '@/data/domain/marketplace';
 import { AuthCtx, type AnyRoute, type AuthCtxT, type AuthRoute, type Intent, type Workspace } from '@/features/authentication/kit';
 import { ForgotPage, LoginPage, MfaChallengePage, MfaSetupPage, RedirectPage, RegisterPage, ResetPage, SignUpChoicePage, VerifyPage } from '@/features/authentication/entry';
 import { HandoffPage, InvitePage, OnboardedPage, OrgsPage, PrefsPage, ProfileWizardPage, StatesPage } from '@/features/authentication/account';
@@ -189,7 +189,7 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
                 {r.name === 'search' && <SearchPage q={r.q} industry={r.industry} type={r.type} academy={r.academy} />}
                 {r.name === 'academies' && <AcademiesPage />}
                 {r.name === 'academy' && (ACADEMIES.some((v) => v.id === r.id) ? <AcademyPage id={r.id} /> : <MarketNotFound title="Academy not found" body="This Academy isn’t in the marketplace. The link may be mistyped or the Academy may no longer be listed." label="Browse Academies" to={{ name: 'academies' }} />)}
-                {r.name === 'product' && <ProductPage id={r.id} />}
+                {r.name === 'product' && (PRODUCTS.length ? <ProductPage id={r.id} /> : <MarketNotFound title="Product not found" body="This product isn’t in the marketplace." label="Browse Academies" to={{ name: 'academies' }} />)}
                 {r.name === 'cart' && <CartPage />}
                 {r.name === 'confirmation' && (PAY_STATUSES.includes(r.status) ? <ConfirmationPage status={r.status} /> : <MarketNotFound title="Order status not found" body="This checkout address doesn’t match an order step. Your cart is kept." label="Go to cart" to={{ name: 'cart' }} />)}
               </main>

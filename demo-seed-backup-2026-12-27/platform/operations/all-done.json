@@ -1,0 +1,9 @@
+{
+  "identity": true,
+  "registration": true,
+  "contact": true,
+  "website": true,
+  "documents": true,
+  "industry": true,
+  "profile": true
+}

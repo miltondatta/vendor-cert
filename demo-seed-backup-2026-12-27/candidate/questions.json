@@ -1,0 +1,170 @@
+{
+  "p-cma": [
+    {
+      "n": 3,
+      "domain": 0,
+      "text": "A company prepares a flexible budget. Which statement best describes it?",
+      "options": [
+        "A budget fixed at the start of the year",
+        "A budget adjusted to the actual level of activity",
+        "A budget prepared only for capital projects",
+        "A budget that excludes variable costs"
+      ],
+      "answer": 1,
+      "response": 1,
+      "explanation": "A flexible budget restates planned costs at the actual activity level, so variances compare like with like."
+    },
+    {
+      "n": 17,
+      "domain": 0,
+      "text": "Which forecasting approach relies mainly on past sales patterns?",
+      "options": [
+        "Delphi method",
+        "Time-series analysis",
+        "Market survey",
+        "Zero-based budgeting"
+      ],
+      "answer": 1,
+      "response": 2,
+      "explanation": "Time-series analysis projects future values from historical patterns such as trend and seasonality."
+    },
+    {
+      "n": 41,
+      "domain": 1,
+      "text": "A favourable sales volume variance indicates that…",
+      "options": [
+        "Selling prices were higher than planned",
+        "More units were sold than budgeted",
+        "Costs were lower than budgeted",
+        "Inventory levels increased"
+      ],
+      "answer": 1,
+      "response": 1,
+      "explanation": "Volume variances isolate the effect of selling more or fewer units than planned at the standard margin."
+    },
+    {
+      "n": 52,
+      "domain": 1,
+      "text": "Return on investment is calculated as…",
+      "options": [
+        "Operating profit ÷ capital employed",
+        "Revenue ÷ total assets",
+        "Net profit ÷ revenue",
+        "Cash flow ÷ debt"
+      ],
+      "answer": 0,
+      "response": null,
+      "explanation": "ROI relates the profit a division generates to the capital it uses."
+    },
+    {
+      "n": 66,
+      "domain": 2,
+      "text": "Scenario item — secure content",
+      "options": [],
+      "answer": 0,
+      "response": 0,
+      "explanation": "",
+      "restricted": true
+    },
+    {
+      "n": 78,
+      "domain": 2,
+      "text": "Which control best prevents one employee from both approving and paying invoices?",
+      "options": [
+        "Physical controls",
+        "Segregation of duties",
+        "Budgetary control",
+        "Internal audit sampling"
+      ],
+      "answer": 1,
+      "response": 1,
+      "explanation": "Segregation of duties splits incompatible tasks so no single person controls a whole transaction."
+    },
+    {
+      "n": 91,
+      "domain": 2,
+      "text": "Scenario item — secure content",
+      "options": [],
+      "answer": 0,
+      "response": 2,
+      "explanation": "",
+      "restricted": true
+    }
+  ],
+  "p-hrp": [
+    {
+      "n": 8,
+      "domain": 0,
+      "text": "Which method forecasts future staffing needs from expected workload?",
+      "options": [
+        "Ratio analysis",
+        "Exit interviews",
+        "Job rotation",
+        "Benchmarking pay"
+      ],
+      "answer": 0,
+      "response": 0,
+      "explanation": "Ratio analysis links staffing to a driver such as sales volume or caseload."
+    }
+  ],
+  "p-idp": [
+    {
+      "n": 5,
+      "domain": 0,
+      "text": "What is the first step of a needs analysis?",
+      "options": [
+        "Choose a delivery platform",
+        "Identify the performance gap",
+        "Write assessment items",
+        "Schedule sessions"
+      ],
+      "answer": 1,
+      "response": 1,
+      "explanation": "A needs analysis starts by defining the gap between current and desired performance."
+    }
+  ],
+  "p-fsm": [
+    {
+      "n": 12,
+      "domain": 0,
+      "text": "Which temperature range is commonly described as the “danger zone” for bacterial growth?",
+      "options": [
+        "0–4 °C",
+        "5–60 °C",
+        "65–75 °C",
+        "Below −18 °C"
+      ],
+      "answer": 1,
+      "response": 1,
+      "explanation": "Most food-safety guidance treats roughly 5–60 °C as the range where bacteria multiply fastest."
+    },
+    {
+      "n": 47,
+      "domain": 1,
+      "text": "In HACCP, a critical limit is…",
+      "options": [
+        "A cleaning schedule",
+        "The maximum or minimum value that must be met at a control point",
+        "A list of suppliers",
+        "An annual audit"
+      ],
+      "answer": 1,
+      "response": 3,
+      "explanation": "Critical limits separate acceptable from unacceptable at each critical control point."
+    },
+    {
+      "n": 203,
+      "domain": 2,
+      "text": "Why should hand-wash basins be used only for hand washing?",
+      "options": [
+        "To save water",
+        "To prevent cross-contamination with food or equipment",
+        "Because they are smaller",
+        "To reduce soap use"
+      ],
+      "answer": 1,
+      "response": 1,
+      "explanation": "Dedicated basins stop food residue and pathogens moving between hands, food and equipment."
+    }
+  ]
+}

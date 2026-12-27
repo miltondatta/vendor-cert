@@ -1,0 +1,7 @@
+{
+  "public": "store",
+  "admin": "shield",
+  "academy": "building",
+  "candidate": "user",
+  "corporate": "briefcase"
+}

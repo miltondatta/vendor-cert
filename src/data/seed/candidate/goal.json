@@ -1,13 +1,4 @@
 {
-  "amara": {
-    "examId": "p-cma",
-    "date": "2027-01-15",
-    "hours": 6,
-    "target": 75,
-    "domains": [
-      "Cost management & internal controls",
-      "Financial planning & analysis"
-    ]
-  },
+  "amara": null,
   "farah": null
 }

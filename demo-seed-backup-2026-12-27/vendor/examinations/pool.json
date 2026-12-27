@@ -1,0 +1,14 @@
+{
+  "banks": [],
+  "subjects": [],
+  "tags": [],
+  "types": [],
+  "draw": 0,
+  "diff": {
+    "Easy": 0,
+    "Medium": 0,
+    "Hard": 0
+  },
+  "method": "per-attempt",
+  "subjectDist": {}
+}

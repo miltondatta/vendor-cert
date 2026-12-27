@@ -1,0 +1,516 @@
+[
+  {
+    "id": "cma",
+    "productId": "p-cma",
+    "entId": "ENT-30418",
+    "label": "Free navigation · objective · automatic evaluation",
+    "scoring": {
+      "negative": false,
+      "penalty": 0,
+      "partial": false,
+      "msq": "all-or-nothing"
+    },
+    "policy": {
+      "navigation": "free",
+      "prevNext": true,
+      "markReview": true,
+      "changeAnswers": true,
+      "showMarks": true,
+      "timer": true,
+      "autoSubmit": true,
+      "unansweredAllowed": true,
+      "pause": "none",
+      "breakMin": 0,
+      "exit": "warn",
+      "timerOnLeave": "continues",
+      "resume": "while-time-remains",
+      "confirmStart": true,
+      "fullscreen": false,
+      "calculator": "Personal non-programmable calculator permitted",
+      "references": "No reference materials",
+      "reviewAfter": "Answers and explanations after submission, while access is valid. Secure scenario items are never shown.",
+      "evaluation": "auto",
+      "accommodations": "None configured for this attempt",
+      "scheduled": false
+    },
+    "sectionNotes": [
+      "Budgeting, forecasting and planning questions.",
+      "Variance analysis and performance measures.",
+      "Costing methods and internal controls."
+    ],
+    "authored": [
+      {
+        "n": 1,
+        "type": "mcq",
+        "text": "A company prepares a budget that is restated at the actual level of activity achieved. What is this budget called?",
+        "options": [
+          "Fixed budget",
+          "Flexible budget",
+          "Zero-based budget",
+          "Rolling budget"
+        ],
+        "key": 1,
+        "marks": 1
+      },
+      {
+        "n": 2,
+        "type": "msq",
+        "text": "Which TWO of the following are limitations of traditional annual budgeting?",
+        "instructions": "Select TWO answers.",
+        "select": 2,
+        "options": [
+          "It can encourage spending to protect next year’s allocation",
+          "It always includes non-financial measures",
+          "It may be out of date soon after approval",
+          "It removes the need for variance analysis"
+        ],
+        "key": [
+          0,
+          2
+        ],
+        "marks": 1
+      },
+      {
+        "n": 3,
+        "type": "tf",
+        "text": "Sunk costs should be included when evaluating a future investment decision.",
+        "key": false,
+        "marks": 1
+      },
+      {
+        "n": 4,
+        "type": "fib",
+        "text": "Complete the statement.",
+        "instructions": "Type one word in each blank.",
+        "blanks": [
+          {
+            "before": "Contribution equals sales revenue minus",
+            "after": "costs,"
+          },
+          {
+            "before": "and the break-even point is where total contribution equals total",
+            "after": "costs."
+          }
+        ],
+        "key": [
+          "variable",
+          "fixed"
+        ],
+        "marks": 1
+      },
+      {
+        "n": 5,
+        "type": "scenario",
+        "scenario": {
+          "id": "sc1",
+          "title": "Kestrel Components",
+          "body": "Kestrel Components makes one product. Budgeted output for March was 10,000 units at a standard material cost of $4.00 per unit. Actual output was 11,000 units, and actual material cost was $46,200.",
+          "info": "Exhibit 1 — March production summary (sample data)"
+        },
+        "text": "What is the total material cost variance for March?",
+        "options": [
+          "$2,200 favourable",
+          "$2,200 adverse",
+          "$6,200 adverse",
+          "$4,000 adverse"
+        ],
+        "key": 1,
+        "marks": 1,
+        "instructions": "Questions 5 and 6 refer to this scenario."
+      },
+      {
+        "n": 6,
+        "type": "scenario",
+        "scenario": {
+          "id": "sc1",
+          "title": "Kestrel Components",
+          "body": "Kestrel Components makes one product. Budgeted output for March was 10,000 units at a standard material cost of $4.00 per unit. Actual output was 11,000 units, and actual material cost was $46,200.",
+          "info": "Exhibit 1 — March production summary (sample data)"
+        },
+        "text": "Which budget should Kestrel use to compare against the actual material cost?",
+        "options": [
+          "The original budget for 10,000 units",
+          "A flexed budget for 11,000 units",
+          "Last year’s actual costs",
+          "A zero-based budget"
+        ],
+        "key": 1,
+        "marks": 1
+      },
+      {
+        "n": 7,
+        "type": "match",
+        "text": "Match each performance measure to what it shows.",
+        "instructions": "Choose one description for every measure. Each description is used once.",
+        "pairs": [
+          {
+            "id": "m1",
+            "left": "Return on investment"
+          },
+          {
+            "id": "m2",
+            "left": "Residual income"
+          },
+          {
+            "id": "m3",
+            "left": "Gross margin"
+          },
+          {
+            "id": "m4",
+            "left": "Inventory days"
+          }
+        ],
+        "rights": [
+          {
+            "id": "r1",
+            "text": "Profit relative to capital employed"
+          },
+          {
+            "id": "r2",
+            "text": "Profit after a charge for capital"
+          },
+          {
+            "id": "r3",
+            "text": "Profit after cost of sales, as a % of revenue"
+          },
+          {
+            "id": "r4",
+            "text": "How long stock is held before sale"
+          }
+        ],
+        "key": {
+          "m1": "r1",
+          "m2": "r2",
+          "m3": "r3",
+          "m4": "r4"
+        },
+        "marks": 1
+      },
+      {
+        "n": 8,
+        "type": "order",
+        "text": "Put the steps of the budgeting process in the correct order.",
+        "instructions": "Drag the items, or use the move buttons. The first item is the first step.",
+        "order": [
+          {
+            "id": "o3",
+            "text": "Prepare functional budgets"
+          },
+          {
+            "id": "o1",
+            "text": "Identify the principal budget factor"
+          },
+          {
+            "id": "o4",
+            "text": "Prepare the master budget"
+          },
+          {
+            "id": "o2",
+            "text": "Communicate budget guidelines"
+          }
+        ],
+        "key": [
+          "o2",
+          "o1",
+          "o3",
+          "o4"
+        ],
+        "marks": 1
+      },
+      {
+        "n": 41,
+        "type": "mcq",
+        "text": "Which variance shows the effect of selling more or fewer units than budgeted?",
+        "options": [
+          "Sales price variance",
+          "Sales volume variance",
+          "Material usage variance",
+          "Fixed overhead expenditure variance"
+        ],
+        "key": 1,
+        "marks": 1,
+        "image": "Chart: budgeted vs actual units sold, Jan–Jun (placeholder)"
+      },
+      {
+        "n": 76,
+        "type": "mcq",
+        "text": "Which control best prevents one employee from both approving and paying supplier invoices?",
+        "options": [
+          "Physical security",
+          "Segregation of duties",
+          "Budgetary control",
+          "Internal audit sampling"
+        ],
+        "key": 1,
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "idp",
+    "productId": "p-idp",
+    "entId": "ENT-30533",
+    "label": "Sequential · locked questions · hybrid evaluation",
+    "scoring": {
+      "negative": false,
+      "penalty": 0,
+      "partial": false,
+      "msq": "all-or-nothing"
+    },
+    "policy": {
+      "navigation": "linear",
+      "prevNext": false,
+      "markReview": false,
+      "changeAnswers": false,
+      "showMarks": false,
+      "timer": true,
+      "autoSubmit": true,
+      "unansweredAllowed": true,
+      "pause": "none",
+      "breakMin": 0,
+      "exit": "warn",
+      "timerOnLeave": "stops",
+      "resume": "within-hours",
+      "resumeHours": 24,
+      "confirmStart": true,
+      "fullscreen": false,
+      "calculator": "Not permitted",
+      "references": "No reference materials",
+      "reviewAfter": "Answer review opens after your final attempt. Domain feedback after every attempt.",
+      "evaluation": "hybrid",
+      "reviewTarget": "Lumen’s configured review target: 5 business days (a target, not a guarantee)",
+      "accommodations": "None configured for this attempt",
+      "scheduled": false
+    },
+    "sectionNotes": [
+      "Analysis and design.",
+      "Development and delivery, including written responses.",
+      "Evaluation and improvement."
+    ],
+    "prior": {
+      "upTo": 34,
+      "credit": [
+        22,
+        5,
+        0
+      ]
+    },
+    "authored": [
+      {
+        "n": 35,
+        "type": "short",
+        "text": "Name the four levels of Kirkpatrick’s training evaluation model, in order.",
+        "instructions": "Answer in one or two sentences.",
+        "chars": 200,
+        "marks": 1,
+        "manual": true,
+        "key": [
+          "reaction",
+          "learning",
+          "behaviour",
+          "results"
+        ]
+      },
+      {
+        "n": 36,
+        "type": "essay",
+        "text": "A company wants to move a two-day classroom induction online for staff in three countries. Describe how you would design and evaluate the new programme.",
+        "instructions": "Write 150–300 words. You’re marked on needs analysis, design choices, accessibility and evaluation.",
+        "words": 300,
+        "marks": 1,
+        "manual": true
+      },
+      {
+        "n": 37,
+        "type": "mcq",
+        "text": "Which activity belongs to the “Develop” phase of the ADDIE model?",
+        "options": [
+          "Identifying the performance gap",
+          "Building storyboards and learning materials",
+          "Running the pilot with learners",
+          "Measuring behaviour change after 3 months"
+        ],
+        "key": 1,
+        "marks": 1
+      },
+      {
+        "n": 38,
+        "type": "tf",
+        "text": "Formative evaluation takes place while a programme is still being developed or delivered.",
+        "key": true,
+        "marks": 1
+      }
+    ]
+  },
+  {
+    "id": "aml",
+    "productId": "p-aml",
+    "entId": "ENT-30642",
+    "label": "Section-based · scheduled · break between sections",
+    "scoring": {
+      "negative": false,
+      "penalty": 0,
+      "partial": true,
+      "msq": "proportional"
+    },
+    "policy": {
+      "navigation": "section",
+      "prevNext": true,
+      "markReview": true,
+      "changeAnswers": true,
+      "showMarks": true,
+      "timer": true,
+      "autoSubmit": true,
+      "unansweredAllowed": true,
+      "pause": "between-sections",
+      "breakMin": 10,
+      "exit": "prohibited",
+      "timerOnLeave": "continues",
+      "resume": "while-time-remains",
+      "confirmStart": true,
+      "fullscreen": true,
+      "calculator": "Not permitted",
+      "references": "No reference materials",
+      "reviewAfter": "Explanations unlock after submission.",
+      "evaluation": "auto",
+      "accommodations": "None configured for this attempt",
+      "scheduled": true
+    },
+    "sectionNotes": [
+      "AML/CFT frameworks. You can move freely within this section.",
+      "Customer due diligence. Once you leave a section you can’t return to it.",
+      "Monitoring and reporting."
+    ],
+    "authored": [
+      {
+        "n": 1,
+        "type": "mcq",
+        "text": "Which stage of money laundering involves introducing illicit cash into the financial system?",
+        "options": [
+          "Placement",
+          "Layering",
+          "Integration",
+          "Structuring review"
+        ],
+        "key": 0,
+        "marks": 1,
+        "image": "Diagram: the three stages of money laundering (placeholder)"
+      },
+      {
+        "n": 2,
+        "type": "msq",
+        "text": "Which of the following are typical red flags for structuring?",
+        "instructions": "Select ALL that apply. Partial credit is given.",
+        "options": [
+          "Repeated cash deposits just below the reporting threshold",
+          "A single large salary payment",
+          "Deposits split across several branches on the same day",
+          "A customer updating their address"
+        ],
+        "key": [
+          0,
+          2
+        ],
+        "marks": 1
+      },
+      {
+        "n": 3,
+        "type": "fib",
+        "text": "Complete the term.",
+        "instructions": "Type one word.",
+        "blanks": [
+          {
+            "before": "A risk-based approach means applying enhanced measures where the money-laundering risk is",
+            "after": "."
+          }
+        ],
+        "key": [
+          "higher"
+        ],
+        "marks": 1
+      },
+      {
+        "n": 49,
+        "type": "mcq",
+        "text": "What is the main purpose of customer due diligence?",
+        "options": [
+          "To set product prices",
+          "To verify identity and understand the nature of the business relationship",
+          "To approve credit limits",
+          "To file annual accounts"
+        ],
+        "key": 1,
+        "marks": 1
+      },
+      {
+        "n": 50,
+        "type": "match",
+        "text": "Match each due-diligence level to when it applies.",
+        "pairs": [
+          {
+            "id": "m1",
+            "left": "Simplified due diligence"
+          },
+          {
+            "id": "m2",
+            "left": "Standard due diligence"
+          },
+          {
+            "id": "m3",
+            "left": "Enhanced due diligence"
+          }
+        ],
+        "rights": [
+          {
+            "id": "r1",
+            "text": "Demonstrably low-risk relationships"
+          },
+          {
+            "id": "r2",
+            "text": "Most new customers"
+          },
+          {
+            "id": "r3",
+            "text": "Higher-risk customers or jurisdictions"
+          }
+        ],
+        "key": {
+          "m1": "r1",
+          "m2": "r2",
+          "m3": "r3"
+        },
+        "marks": 1
+      },
+      {
+        "n": 91,
+        "type": "order",
+        "text": "Put the steps for handling an internal suspicion report in order.",
+        "order": [
+          {
+            "id": "o2",
+            "text": "Nominated officer reviews the report"
+          },
+          {
+            "id": "o4",
+            "text": "Record the decision and reasons"
+          },
+          {
+            "id": "o1",
+            "text": "Employee raises an internal report"
+          },
+          {
+            "id": "o3",
+            "text": "Decide whether to file an external report"
+          }
+        ],
+        "key": [
+          "o1",
+          "o2",
+          "o3",
+          "o4"
+        ],
+        "marks": 1
+      }
+    ]
+  }
+]

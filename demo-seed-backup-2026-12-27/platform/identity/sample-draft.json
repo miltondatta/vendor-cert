@@ -1,0 +1,30 @@
+{
+  "legal": "Brightpath Learning Ltd",
+  "display": "Brightpath Learning",
+  "orgType": "Training company",
+  "country": "bd",
+  "regNo": "C-SAMPLE-48213",
+  "founded": "2019",
+  "size": "11–50",
+  "about": "Brightpath prepares nurses and allied health professionals for international certification examinations.",
+  "industries": [
+    "health"
+  ],
+  "categories": [
+    "h-nursing"
+  ],
+  "languages": [
+    "English",
+    "Bengali"
+  ],
+  "website": "https://brightpath.example",
+  "bizEmail": "partners@brightpath.example",
+  "phone": "+880 2 5555 0142",
+  "city": "Dhaka",
+  "supportEmail": "help@brightpath.example",
+  "doc": true,
+  "authority": true,
+  "declOwn": true,
+  "declNoDumps": true,
+  "declTerms": true
+}
