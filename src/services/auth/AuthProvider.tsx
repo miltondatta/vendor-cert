@@ -15,6 +15,7 @@ import {
   resetPasswordUrl,
   startLogin,
   startRegister,
+  userManager,
 } from './oidc';
 import { setSignupIntent, takeSignupIntent, type SignupIntentType } from './signupIntent';
 
@@ -133,6 +134,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (ran.current) return;
     ran.current = true;
     void run();
+  }, []);
+
+  // automaticSilentRenew (oidc.ts) renews the access token in the background
+  // via the refresh token before it expires; without this listener the live
+  // `user` here would keep the original, soon-to-expire access_token forever,
+  // and every real backend call from an open tab would eventually 401.
+  useEffect(() => {
+    const onUserLoaded = (u: User) => setUser(u);
+    const onSilentRenewError = (e: Error) => console.error('Silent token renewal failed:', e);
+    userManager.events.addUserLoaded(onUserLoaded);
+    userManager.events.addSilentRenewError(onSilentRenewError);
+    return () => {
+      userManager.events.removeUserLoaded(onUserLoaded);
+      userManager.events.removeSilentRenewError(onSilentRenewError);
+    };
   }, []);
 
   const ctx: RealAuthCtxT = {

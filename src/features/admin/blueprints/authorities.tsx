@@ -1,44 +1,67 @@
-/* Certification Management — certification authorities: list, details, and the form to create or edit one. */
-import { useState } from 'react';
+/* Certification Management — Certification Authorities, real backend only.
+   Every row here is a real `certification_authorities` row: list/search via
+   GET /certification-authorities, detail via GET /certification-authorities/:id
+   and /:id/certifications, create/edit via POST and PATCH, lifecycle via
+   /:id/activate and /:id/deactivate. */
+import { useEffect, useState } from 'react';
 import { Alert, Button, EmptyState, Field, Modal, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
-import { AdminHeader, ConfirmDialog, DL, IdText, Panel, useAdmin } from '@/features/admin/core/kit';
-import type { CatalogueStatus, CertificationAuthority, ProviderType } from '@/types/certifications';
-import { nextId } from '@/services/blueprints';
-import { CatalogueStatusBadge, CertificationDialog, ExternalLink, STATUSES, isHttps } from './catalogue';
-import { BpTabs, IllustrativeBadge, IllustrativeNote, ProtoNote, TemplateBadge, useBp, useBpNav } from './kit';
+import { AdminHeader, ConfirmDialog, DL, IdText, LoadError, Panel, TableSkeleton, useAdmin } from '@/features/admin/core/kit';
+import { apiGet, apiPatch, apiPost } from '@/services/auth/apiClient';
+import { useRealAuth } from '@/services/auth/AuthProvider';
+import { AuthorityStatusBadge, BpTabs, CertStatusBadge, type AuthorityApiStatus, useBpNav } from './kit';
 
-const TYPES: ProviderType[] = ['Professional body', 'Technology vendor', 'Certification body', 'Standards organization'];
-const hostOf = (url: string) => { try { return new URL(url.trim()).hostname.replace(/^www\./, ''); } catch { return ''; } };
-const DOMAIN = /^([a-z0-9-]+\.)+[a-z]{2,}$/;
+type Authority = {
+  id: string; code: string; name: string; shortName: string | null; type: string | null;
+  description: string | null; officialWebsite: string | null; country: string | null;
+  contactEmail: string | null; contactPhone: string | null; status: AuthorityApiStatus;
+  createdAt: string; updatedAt: string;
+};
+type Paginated<T> = { data: T[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } };
+type CertSummary = { id: string; name: string; code: string | null; status: string };
 
-function AuthorityDialog({ authority: a, onClose, onSaved }: { authority?: CertificationAuthority; onClose: () => void; onSaved?: (a: CertificationAuthority) => void }) {
-  const { authorities, saveAuthority, who } = useBp();
-  const [d, setD] = useState({ name: a?.name ?? '', shortName: a?.shortName ?? '', code: a?.code ?? '', type: a?.type ?? 'Certification body', site: a?.officialWebsite ?? '', domains: a?.officialDomains.join(', ') ?? '', description: a?.description ?? '', status: a?.status ?? 'Active' });
-  const [touched, setTouched] = useState(false);
-  const list = d.domains.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
-  const domains = list.length ? list : [hostOf(d.site)].filter(Boolean);
-  const err = {
-    name: !d.name.trim() && 'Enter the authority name.', code: !d.code.trim() ? 'Enter a code.' : authorities.some((x) => x.id !== a?.id && x.code.toLowerCase() === d.code.trim().toLowerCase()) && 'This code is already used.',
-    site: !isHttps(d.site) && 'Enter the official https address.', domains: list.some((x) => !DOMAIN.test(x)) && 'Enter domains such as pmi.org, separated by commas.',
-  };
-  const show = (k: keyof typeof err) => (touched && err[k] ? String(err[k]) : undefined);
-  const save = () => {
-    setTouched(true);
-    if (Object.values(err).some(Boolean)) return;
-    const at = who().at;
-    const next: CertificationAuthority = { ...(a ?? { id: nextId('PRV-ADM'), logo: null, createdAt: at }), name: d.name.trim(), shortName: d.shortName.trim() || d.name.trim(), code: d.code.trim().toUpperCase(), type: d.type as ProviderType, officialWebsite: d.site.trim(), officialDomains: domains, description: d.description.trim(), status: d.status as CatalogueStatus, updatedAt: at };
-    if (saveAuthority(next, a ? 'Authority saved' : 'Authority created')) { onSaved?.(next); onClose(); }
+const TYPES = ['professional_body', 'technology_vendor', 'certification_body', 'standards_org'] as const;
+const TYPE_LABEL: Record<(typeof TYPES)[number], string> = { professional_body: 'Professional body', technology_vendor: 'Technology vendor', certification_body: 'Certification body', standards_org: 'Standards organization' };
+
+function AuthorityDialog({ authority: a, onClose, onSaved, token }: { authority?: Authority; onClose: () => void; onSaved: (a: Authority) => void; token: string }) {
+  const [d, setD] = useState({
+    name: a?.name ?? '', shortName: a?.shortName ?? '', code: a?.code ?? '', type: a?.type ?? 'certification_body',
+    officialWebsite: a?.officialWebsite ?? '', description: a?.description ?? '', country: a?.country ?? '',
+    contactEmail: a?.contactEmail ?? '', contactPhone: a?.contactPhone ?? '',
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    if (!d.name.trim() || !d.code.trim()) { setError('Enter a name and a code.'); return; }
+    setSaving(true); setError(null);
+    try {
+      const body = {
+        name: d.name.trim(), code: d.code.trim().toUpperCase(), shortName: d.shortName.trim() || undefined,
+        type: d.type, officialWebsite: d.officialWebsite.trim() || undefined, description: d.description.trim() || undefined,
+        country: d.country.trim() || undefined, contactEmail: d.contactEmail.trim() || undefined, contactPhone: d.contactPhone.trim() || undefined,
+      };
+      const saved = a
+        ? await apiPatch<Authority>(`/certification-authorities/${a.id}`, token, body)
+        : await apiPost<Authority>('/certification-authorities', token, body);
+      onSaved(saved);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save the authority.');
+    } finally {
+      setSaving(false);
+    }
   };
   return (
-    <Modal open onClose={onClose} size="lg" icon="landmark" title={a ? 'Edit certification authority' : 'Create certification authority'} footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save}>{a ? 'Save' : 'Create authority'}</Button></>}>
+    <Modal open onClose={onClose} size="lg" icon="landmark" title={a ? 'Edit certification authority' : 'Create certification authority'}
+      footer={<><Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button><Button onClick={save} disabled={saving}>{saving ? 'Saving…' : a ? 'Save' : 'Create authority'}</Button></>}>
+      {error && <div className="mb-3"><Alert tone="error" title="Could not save">{error}</Alert></div>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Authority name" htmlFor="af-n" required error={show('name')} className="sm:col-span-2"><TextInput id="af-n" value={d.name} invalid={!!show('name')} onChange={(e) => setD({ ...d, name: e.target.value })} /></Field>
+        <Field label="Authority name" htmlFor="af-n" required className="sm:col-span-2"><TextInput id="af-n" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} /></Field>
         <Field label="Short name" htmlFor="af-s" optional><TextInput id="af-s" value={d.shortName} onChange={(e) => setD({ ...d, shortName: e.target.value })} /></Field>
-        <Field label="Code" htmlFor="af-c" required error={show('code')}><TextInput id="af-c" value={d.code} invalid={!!show('code')} onChange={(e) => setD({ ...d, code: e.target.value })} /></Field>
-        <Field label="Type" htmlFor="af-t" required><Select id="af-t" options={TYPES.map((t) => ({ value: t, label: t }))} value={d.type} onChange={(x) => setD({ ...d, type: x as ProviderType })} /></Field>
-        <Field label="Status" htmlFor="af-st" required><Select id="af-st" options={STATUSES.map((s) => ({ value: s, label: s }))} value={d.status} onChange={(x) => setD({ ...d, status: x as CatalogueStatus })} /></Field>
-        <Field label="Official website" htmlFor="af-w" required error={show('site')} className="sm:col-span-2"><TextInput id="af-w" value={d.site} invalid={!!show('site')} placeholder="https://" onChange={(e) => setD({ ...d, site: e.target.value })} /></Field>
-        <Field label="Official domains" htmlFor="af-d" optional error={show('domains')} hint={`Only pages on these domains count as official sources.${!list.length && domains[0] ? ` If left empty: ${domains[0]}` : ''}`} className="sm:col-span-2"><TextInput id="af-d" value={d.domains} invalid={!!show('domains')} onChange={(e) => setD({ ...d, domains: e.target.value })} /></Field>
+        <Field label="Code" htmlFor="af-c" required hint="Unique, e.g. PMI, AWS."><TextInput id="af-c" value={d.code} disabled={!!a} onChange={(e) => setD({ ...d, code: e.target.value })} /></Field>
+        <Field label="Type" htmlFor="af-t" required><Select id="af-t" options={TYPES.map((t) => ({ value: t, label: TYPE_LABEL[t] }))} value={d.type} onChange={(x) => setD({ ...d, type: x })} /></Field>
+        <Field label="Country" htmlFor="af-co" optional><TextInput id="af-co" value={d.country} onChange={(e) => setD({ ...d, country: e.target.value })} /></Field>
+        <Field label="Official website" htmlFor="af-w" optional className="sm:col-span-2"><TextInput id="af-w" value={d.officialWebsite} placeholder="https://" onChange={(e) => setD({ ...d, officialWebsite: e.target.value })} /></Field>
+        <Field label="Contact email" htmlFor="af-e" optional><TextInput id="af-e" value={d.contactEmail} onChange={(e) => setD({ ...d, contactEmail: e.target.value })} /></Field>
+        <Field label="Contact phone" htmlFor="af-p" optional><TextInput id="af-p" value={d.contactPhone} onChange={(e) => setD({ ...d, contactPhone: e.target.value })} /></Field>
         <Field label="Description" htmlFor="af-x" optional className="sm:col-span-2"><Textarea id="af-x" rows={2} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} /></Field>
       </div>
     </Modal>
@@ -46,79 +69,130 @@ function AuthorityDialog({ authority: a, onClose, onSaved }: { authority?: Certi
 }
 
 export function AuthoritiesPage() {
-  const { authorities, certs } = useBp();
-  const { dataMode } = useAdmin();
+  const { toast } = useAdmin();
+  const { user } = useRealAuth();
+  const token = user?.access_token ?? '';
   const { goBp } = useBpNav();
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [result, setResult] = useState<Paginated<Authority> | null>(null);
   const [creating, setCreating] = useState(false);
-  const list = dataMode === 'empty' ? [] : authorities;
-  const rows = list.filter((a) => (!q || `${a.name} ${a.shortName} ${a.code}`.toLowerCase().includes(q.trim().toLowerCase())) && (!status || a.status === status));
+
+  const load = () => {
+    setState('loading');
+    const params = new URLSearchParams({ pageSize: '100' });
+    if (q) params.set('q', q);
+    if (status) params.set('status', status);
+    apiGet<Paginated<Authority>>(`/certification-authorities?${params}`, token)
+      .then((r) => { setResult(r); setState('ready'); })
+      .catch(() => setState('error'));
+  };
+  useEffect(() => { if (token) load(); }, [token, q, status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const list = result?.data ?? [];
   const create = <Button leftIcon="plus" onClick={() => setCreating(true)}>Create authority</Button>;
+
   return (
     <>
       <AdminHeader title="Certification Authorities" description="The organizations that own certifications and publish their examination standards." actions={create} />
       <BpTabs value="bp-authorities" />
-      <Panel pad={false} title="Authorities" actions={<span className="text-[12px] text-ink-3">{rows.length} of {list.length}</span>}>
+      <Panel pad={false} title="Authorities" actions={<span className="text-[12px] text-ink-3">{list.length} of {result?.pagination.total ?? 0}</span>}>
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
           <SearchField value={q} onChange={setQ} placeholder="Search name or code" className="w-full sm:w-72" />
-          <div className="w-44"><Select options={[{ value: '', label: 'Any status' }, ...STATUSES.map((s) => ({ value: s, label: s }))]} value={status} onChange={setStatus} /></div>
+          <div className="w-44"><Select options={[{ value: '', label: 'Any status' }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]} value={status} onChange={setStatus} /></div>
           {(q || status) && <Button variant="ghost" size="sm" onClick={() => { setQ(''); setStatus(''); }}>Clear</Button>}
         </div>
-        {rows.length === 0 ? <EmptyState icon="landmark" title={list.length ? 'No authorities match' : 'No certification authorities yet'} body={list.length ? 'Change the search or the status.' : 'Create the first authority, then add its certifications.'} action={list.length ? undefined : create} /> : (
+        {state === 'loading' ? <TableSkeleton cols={5} /> : state === 'error' ? <LoadError what="certification authorities" onRetry={load} /> : list.length === 0 ? (
+          <EmptyState icon="landmark" title="No certification authorities yet" body="Create the first authority, then add its certifications." action={create} />
+        ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-[13px]">
-              <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Authority', 'Code', 'Type', 'Certifications', 'Status', 'Last updated'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{h}</th>)}</tr></thead>
-              <tbody className="divide-y divide-line">{rows.map((a) => (
+            <table className="w-full min-w-[720px] text-[13px]">
+              <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Authority', 'Code', 'Type', 'Status', 'Last updated'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{h}</th>)}</tr></thead>
+              <tbody className="divide-y divide-line">{list.map((a) => (
                 <tr key={a.id} className="hover:bg-surface-2">
                   <td className="px-4 py-3"><button onClick={() => goBp('bp-authorities', 'authority', { id: a.id })} className={cx('text-start font-semibold text-ink hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{a.name}</button></td>
-                  <td className="px-4 py-3 font-mono text-[12px]">{a.code}</td><td className="px-4 py-3">{a.type}</td><td className="px-4 py-3 tabular">{certs.filter((c) => c.providerId === a.id).length}</td>
-                  <td className="px-4 py-3"><CatalogueStatusBadge s={a.status} /></td><td className="px-4 py-3 text-ink-3">{a.updatedAt?.slice(0, 10) ?? '—'}</td>
+                  <td className="px-4 py-3 font-mono text-[12px]">{a.code}</td>
+                  <td className="px-4 py-3">{a.type ? TYPE_LABEL[a.type as (typeof TYPES)[number]] ?? a.type : '—'}</td>
+                  <td className="px-4 py-3"><AuthorityStatusBadge s={a.status} /></td>
+                  <td className="px-4 py-3 text-ink-3">{a.updatedAt?.slice(0, 10) ?? '—'}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
         )}
       </Panel>
-      <ProtoNote />
-      {creating && <AuthorityDialog onClose={() => setCreating(false)} onSaved={(a) => goBp('bp-authorities', 'authority', { id: a.id })} />}
+      {creating && (
+        <AuthorityDialog token={token} onClose={() => setCreating(false)} onSaved={(a) => { toast({ tone: 'success', title: 'Authority created' }); setCreating(false); goBp('bp-authorities', 'authority', { id: a.id }); }} />
+      )}
     </>
   );
 }
 
 export function AuthorityPage() {
-  const { authorities, certs, blueprints, saveAuthority, who } = useBp();
+  const { toast } = useAdmin();
+  const { user } = useRealAuth();
+  const token = user?.access_token ?? '';
   const { goBp, rid } = useBpNav();
-  const [dlg, setDlg] = useState<null | 'edit' | 'status' | 'cert'>(null);
-  const a = authorities.find((x) => x.id === rid);
-  if (!a) return <><AdminHeader title="Authority not found" back={{ label: 'Certification authorities', onClick: () => goBp('bp-authorities') }} /><EmptyState icon="landmark" title="This authority does not exist" /></>;
-  const list = certs.filter((c) => c.providerId === a.id);
-  const inactive = a.status === 'Inactive';
-  const add = <Button size="sm" leftIcon="plus" disabled={inactive} onClick={() => setDlg('cert')}>Add certification</Button>;
+  const [a, setA] = useState<Authority | null>(null);
+  const [certs, setCerts] = useState<CertSummary[]>([]);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [dlg, setDlg] = useState<null | 'edit' | 'status'>(null);
+
+  const load = () => {
+    if (!rid) return;
+    setState('loading');
+    Promise.all([
+      apiGet<Authority>(`/certification-authorities/${rid}`, token),
+      apiGet<CertSummary[]>(`/certification-authorities/${rid}/certifications`, token),
+    ])
+      .then(([authority, list]) => { setA(authority); setCerts(list); setState('ready'); })
+      .catch(() => setState('error'));
+  };
+  useEffect(() => { if (token) load(); }, [token, rid]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (state === 'loading') return <><AdminHeader title="Loading…" back={{ label: 'Certification authorities', onClick: () => goBp('bp-authorities') }} /><TableSkeleton cols={4} /></>;
+  if (state === 'error' || !a) return <><AdminHeader title="Authority not found" back={{ label: 'Certification authorities', onClick: () => goBp('bp-authorities') }} /><EmptyState icon="landmark" title="This authority does not exist" /></>;
+
+  const inactive = a.status === 'inactive';
   return (
     <>
-      <AdminHeader title={a.name} back={{ label: 'Certification authorities', onClick: () => goBp('bp-authorities') }} meta={<><CatalogueStatusBadge s={a.status} />{a.illustrative && <IllustrativeBadge />}<IdText>{a.id}</IdText></>} description={a.description}
+      <AdminHeader title={a.name} back={{ label: 'Certification authorities', onClick: () => goBp('bp-authorities') }}
+        meta={<><AuthorityStatusBadge s={a.status} /><IdText>{a.id}</IdText></>} description={a.description ?? undefined}
         actions={<><Button variant="outline" onClick={() => setDlg('status')}>{inactive ? 'Activate' : 'Deactivate'}</Button><Button leftIcon="edit" onClick={() => setDlg('edit')}>Edit</Button></>} />
-      {a.illustrative && <IllustrativeNote />}
-      {inactive && <div className="mb-4"><Alert tone="warning" title="This authority is inactive">Academies can’t use its certifications for new examinations. Existing examinations are not affected.</Alert></div>}
+      {inactive && <div className="mb-4"><Alert tone="warning" title="This authority is inactive">Its certifications can't be used for new examination work until it is reactivated.</Alert></div>}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel title="Certifications" pad={false} actions={list.length > 0 && add}>
-          {!list.length ? <EmptyState icon="award" title="No certifications yet" action={add} /> : (
-            <ul className="divide-y divide-line">{list.map((c) => { const t = blueprints.find((b) => b.certificationId === c.id); return (
+        <Panel title="Certifications" pad={false}>
+          {!certs.length ? <EmptyState icon="award" title="No certifications yet" /> : (
+            <ul className="divide-y divide-line">{certs.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-[13px]">
-                <span className="min-w-0 flex-1"><button onClick={() => goBp('bp-catalog', 'cert', { id: c.id })} className={cx('text-start font-semibold hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{c.name}</button><span className="block text-[12px] text-ink-3">{c.code || 'No code recorded'}</span></span>
-                {t ? <TemplateBadge t={t} /> : <span className="text-[12px] text-ink-3">No template</span>}<CatalogueStatusBadge s={c.status} />
-              </li>); })}</ul>
+                <span className="min-w-0 flex-1">
+                  <button onClick={() => goBp('bp-catalog', 'cert', { id: c.id })} className={cx('text-start font-semibold hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{c.name}</button>
+                  <span className="block text-[12px] text-ink-3">{c.code || 'No code recorded'}</span>
+                </span>
+                <CertStatusBadge s={c.status as 'draft' | 'active' | 'inactive' | 'archived'} />
+              </li>
+            ))}</ul>
           )}
         </Panel>
-        <Panel title="Details"><DL cols={1} rows={[['Code', a.code], ['Short name', a.shortName], ['Type', a.type], ['Official website', <ExternalLink key="w" href={a.officialWebsite} />], ['Official domains', a.officialDomains.join(', ') || 'Not recorded'], ['Created', a.createdAt?.replace('T', ' ') ?? '—'], ['Last updated', a.updatedAt?.replace('T', ' ') ?? '—']]} /></Panel>
+        <Panel title="Details">
+          <DL cols={1} rows={[
+            ['Code', a.code], ['Short name', a.shortName ?? '—'], ['Type', a.type ? TYPE_LABEL[a.type as (typeof TYPES)[number]] ?? a.type : '—'],
+            ['Country', a.country ?? '—'], ['Official website', a.officialWebsite ? <a key="w" href={a.officialWebsite} target="_blank" rel="noreferrer" className="text-brand-dark hover:underline">{a.officialWebsite.replace(/^https?:\/\//, '')}</a> : '—'],
+            ['Contact email', a.contactEmail ?? '—'], ['Contact phone', a.contactPhone ?? '—'],
+            ['Created', a.createdAt?.replace('T', ' ').slice(0, 16) ?? '—'], ['Last updated', a.updatedAt?.replace('T', ' ').slice(0, 16) ?? '—'],
+          ]} />
+        </Panel>
       </div>
-      <ProtoNote />
-      {dlg === 'edit' && <AuthorityDialog authority={a} onClose={() => setDlg(null)} />}
-      {dlg === 'cert' && <CertificationDialog authorityId={a.id} onClose={() => setDlg(null)} />}
-      <ConfirmDialog open={dlg === 'status'} onClose={() => setDlg(null)} onConfirm={() => { if (saveAuthority({ ...a, status: inactive ? 'Active' : 'Inactive', updatedAt: who().at }, inactive ? 'Authority activated' : 'Authority deactivated')) setDlg(null); }}
+      {dlg === 'edit' && <AuthorityDialog token={token} authority={a} onClose={() => setDlg(null)} onSaved={() => { toast({ tone: 'success', title: 'Authority saved' }); setDlg(null); load(); }} />}
+      <ConfirmDialog open={dlg === 'status'} onClose={() => setDlg(null)}
+        onConfirm={() => {
+          apiPost<Authority>(`/certification-authorities/${a.id}/${inactive ? 'activate' : 'deactivate'}`, token)
+            .then(() => { toast({ tone: 'success', title: inactive ? 'Authority activated' : 'Authority deactivated' }); setDlg(null); load(); })
+            .catch((e) => toast({ tone: 'error', title: 'Not changed', body: e instanceof Error ? e.message : String(e) }));
+        }}
         title={inactive ? 'Activate authority' : 'Deactivate authority'} icon="landmark" tone={inactive ? 'success' : 'warning'} confirmLabel={inactive ? 'Activate' : 'Deactivate'} body={a.name}
-        consequences={inactive ? ['Academies can use its published templates again.'] : [`Academies can’t use its ${list.length} certification${list.length === 1 ? '' : 's'} for new examinations.`, 'Certifications, templates and existing examinations are kept.']} />
+        consequences={inactive ? ['Its certifications can be used again.'] : [`Its ${certs.length} certification${certs.length === 1 ? '' : 's'} can't be used for new examination work.`, 'Certifications and existing examinations are kept.']} />
     </>
   );
 }

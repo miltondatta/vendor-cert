@@ -29,6 +29,7 @@
     "db:bootstrap-roles": "ts-node scripts/bootstrap-db-roles.ts",
     "db:bootstrap-super-admin": "ts-node scripts/bootstrap-super-admin.ts",
     "db:seed": "ts-node prisma/seed.ts",
+    "db:restore-certification-reference-data": "ts-node scripts/restore-certification-reference-data.ts",
     "keycloak:provision": "ts-node scripts/provision-keycloak-realm.ts"
   },
   "dependencies": {

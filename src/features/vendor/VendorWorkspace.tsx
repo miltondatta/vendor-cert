@@ -1,11 +1,11 @@
-/* VCS · Milestone 11 · Academy Portal – Finance & Analytics — interactive prototype.
-   Builds on the approved Milestone 7–10 Academy Portal. Adds the Academy's own finance (overview, transactions, orders, customers,
-   earnings, commission, payouts, refunds, disputes) and analytics (sales, products, exams, customers, reports).
-   Figures derive from the Milestone 6 platform ledger filtered to the signed-in organization, so they reconcile with Platform Admin.
-   Sample data only: no payment, refund, payout, transfer or report export is real. */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { Icon } from '@/components/icons';
+/* VCS · Academy workspace — Finance & Analytics.
+   Reached only after a real Keycloak sign-in with an Academy role (see src/app/App.tsx);
+   which Academy and which person is read from the backend's real roles for the account.
+   Business data (exams, products, orders, payouts, reports…) is still sample data held in
+   browser storage, not the backend's — see src/app/App.tsx's own header comment. No payment,
+   refund, payout, transfer or report export is real here, because none of it is real anywhere
+   yet: this reconciles records already recorded in that same sample ledger. */
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useKeep, type Embed } from '@/app/unified/embed';
 import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
 import type { Notif } from '@/layouts/AppShell';
@@ -233,78 +233,6 @@ function Shell({ crumbs, notifs, children }: { crumbs: { label: string; onClick?
   return <AcademyShell crumbs={crumbs} notifs={notifs} ext={ext}>{children}</AcademyShell>;
 }
 
-/* ---------------- jump list ---------------- */
-type Fx = 'wl-off' | 'no-domain' | 'sf-incomplete' | 'brand-warn' | 'wl-ready' | 'domain-active' | 'custom' | 'po-open' | 'po-failed' | 'po-rejected' | 'last12';
-type Jump = { g: string; label: string; r: VRoute; p?: Persona; org?: string; mode?: DataMode; fx?: Fx };
-const J = (g: string, label: string, r: VRoute, x: Partial<Jump> = {}): Jump => ({ g, label, r, ...x });
-const F = (view: string, x: Partial<VRoute> = {}): VRoute => ({ page: 'fin', view, ...x });
-const A = (view: string, x: Partial<VRoute> = {}): VRoute => ({ page: 'an', view, ...x });
-const G1 = 'Finance overview', G2 = 'Transactions & orders', G3 = 'Earnings & commission', G4 = 'Payouts', G5 = 'Refunds & disputes', G6 = 'Analytics', G7 = 'Reports', G8 = 'States', G9 = 'Permissions (RBAC)', G10 = 'Other screens';
-const JUMP: Jump[] = [
-  J(G1, '1 · Finance overview', F('home')),
-  J(G1, '2 · Finance overview · custom date range', F('home'), { fx: 'custom' }),
-  J(G1, '2b · Finance overview · last 12 months', F('home'), { fx: 'last12' }),
-  J(G2, '3 · Transactions list', F('transactions')),
-  J(G2, '3b · Transactions · refunded filter', F('transactions', { filter: { status: 'Refunded' } }), { fx: 'last12' }),
-  J(G2, '4 · Transaction details', F('transactions', { id: 'TXN-2612-04821' })),
-  J(G2, '5 · Orders list', F('orders')),
-  J(G2, '6 · Order details', F('order', { id: 'ORD-2612-07921' })),
-  J(G2, '6b · Order details · refunded', F('order', { id: 'ORD-2609-07791' })),
-  J(G2, '6c · Order details · payment failed', F('order', { id: 'ORD-2607-07698' })),
-  J(G2, '7 · Customer purchase history', F('customers')),
-  J(G3, '8 · Earnings overview', F('earnings')),
-  J(G3, '9 · Earnings history', F('earnings-history'), { fx: 'last12' }),
-  J(G3, '10 · Commission overview', F('commission'), { fx: 'last12' }),
-  J(G3, '11 · Commission history', F('commission-history')),
-  J(G3, '12 · Commission transaction details', F('commission-txn', { id: 'TXN-2612-04821' })),
-  J(G4, '13 · Payout overview', F('payouts')),
-  J(G4, '14 · Payout history', F('payouts', { filter: { tab: 'history' } })),
-  J(G4, '15 · Payout details · paid', F('payout', { id: 'PO-2612-01' })),
-  J(G4, '15b · Payout details · failed', F('payout', { id: 'PO-2612-01F' }), { fx: 'po-failed' }),
-  J(G4, '15c · Payout details · rejected', F('payout', { id: 'PO-2612-01D' }), { fx: 'po-rejected' }),
-  J(G4, '15d · Payout details · pending approval', F('payout', { id: 'PO-2612-01R' }), { fx: 'po-open' }),
-  J(G4, '16 · Payout request form', F('payout-request')),
-  J(G4, '17 · Payout request confirmation', F('payout-request', { dialog: 'confirm' })),
-  J(G4, '17b · No available balance', F('payouts'), { fx: 'po-open' }),
-  J(G5, '18 · Refund list', F('refunds')),
-  J(G5, '19 · Refund details · processed', F('refund', { id: 'RFD-00727' })),
-  J(G5, '19b · Refund details · requested', F('refund', { id: 'RFD-00734' })),
-  J(G5, '19c · Refund details · rejected', F('refund', { id: 'RFD-00726' })),
-  J(G5, '20 · Disputes list', F('refunds', { filter: { tab: 'disputes' } })),
-  J(G6, '21 · Sales analytics', A('sales')),
-  J(G6, '22 · Sales breakdown', A('breakdown'), { fx: 'last12' }),
-  J(G6, '23 · Product performance', A('products')),
-  J(G6, '24 · Product performance details', A('product', { id: 'p-csa-bundle' }), { fx: 'last12' }),
-  J(G6, '25 · Product comparison', A('compare'), { fx: 'last12' }),
-  J(G6, '26 · Exam performance', A('exams')),
-  J(G6, '27 · Customer analytics', A('customers'), { fx: 'last12' }),
-  J(G7, '28 · Reports center', A('reports')),
-  J(G7, '29 · Report configuration', A('report-new', { filter: { type: 'earnings' } })),
-  J(G7, '30 · Report preview', A('report', { id: 'RPT-0412' })),
-  J(G8, 'S · Loading', F('home'), { mode: 'loading' }),
-  J(G8, 'S · No transactions (empty)', F('transactions'), { mode: 'empty' }),
-  J(G8, 'S · No payout history (empty)', F('payouts', { filter: { tab: 'history' } }), { mode: 'empty' }),
-  J(G8, 'S · No search results', F('transactions', { filter: { q: 'zzz-no-match' } })),
-  J(G8, 'S · Error loading finance data', F('home'), { mode: 'error' }),
-  J(G9, 'R · Finance Manager · full finance', F('payouts'), { p: 'elena' }),
-  J(G9, 'R · Admin · finance & payouts', F('payout-request'), { p: 'sophie' }),
-  J(G9, 'R · Analyst · payouts denied', F('payouts'), { p: 'tomasz' }),
-  J(G9, 'R · Analyst · payout request denied', F('payout-request'), { p: 'tomasz' }),
-  J(G9, 'R · Analyst · customer analytics (names hidden)', A('customers'), { p: 'tomasz' }),
-  J(G9, 'R · Exam Manager · exam performance', A('exams'), { p: 'amara' }),
-  J(G9, 'R · Exam Manager · product analytics (no revenue)', A('products'), { p: 'amara' }),
-  J(G9, 'R · Exam Manager · sales analytics denied', A('sales'), { p: 'amara' }),
-  J(G9, 'R · Exam Manager · reports (exam only, no export)', A('reports'), { p: 'amara' }),
-  J(G9, 'R · Reviewer · finance denied', F('home'), { p: 'daniel' }),
-  J(G9, 'R · Content Lead · no finance access', F('home'), { p: 'lucia' }),
-  J(G9, 'R · Another organization (Atlas)', F('home'), { org: 'ORG-2003' }),
-  J(G10, 'M10 · Product dashboard', { page: 'mk', view: 'home' }),
-  J(G10, 'M10 · White-label dashboard', { page: 'wl', view: 'wl-home' }),
-  J(G10, 'M9 · Exam dashboard', { page: 'em', view: 'home' }),
-  J(G10, 'M8 · Question bank', { page: 'qm', view: 'home' }),
-  J(G10, 'M7 · Organization dashboard', { page: 'dashboard' }),
-];
-const GROUPS = [...new Set(JUMP.map((j) => j.g))];
 const firstOrg = (p: Persona, members: Member[]) => { const uid = PERSONAS.find((x) => x.id === p)!.userId; return members.find((m) => m.userId === uid && m.status === 'Active')!.orgId; };
 const accountOf = (p: Persona): Account => { const u = GLOBAL_USERS.find((x) => x.id === PERSONAS.find((y) => y.id === p)!.userId)!; return { first: u.first, last: u.last, email: u.email, phone: '', photo: null, title: '' }; };
 const NOTIFS: Record<string, Notif[]> = {};
@@ -317,7 +245,6 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
   const [orgId, setOrgId] = useKeep('orgId', embed ? firstOrg(embed.persona, members) : 'ORG-2001');
   const [route0, setRoute0] = useState<VRoute>({ page: 'fin', view: 'home' });
   const route = embed ? embed.route : route0; const setRoute = embed ? embed.setRoute : setRoute0;
-  const [jump, setJump] = useState('');
   const [orgs, setOrgs] = useKeep<OrgProfile[]>('orgs', ORGS0);
   const [invites, setInvites] = useKeep<Invite[]>('invites', INVITES0);
   const [custom, setCustom] = useKeep<Record<string, Role[]>>('custom', CUSTOM_ROLES0);
@@ -326,7 +253,7 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
   const [ws, setWsAll] = useKeep<Record<string, WsSettings>>('ws', {});
   const [account, setAccount] = useKeep<Account>('account', accountOf(embed ? embed.persona : 'oliver'));
   const [notif, setNotif] = useKeep<NotifPrefs>('notif', NOTIF_DEFAULT);
-  const [dataMode, setDataMode] = useKeep<DataMode>('dataMode', 'ready');
+  const [dataMode] = useKeep<DataMode>('dataMode', 'ready');
   const [questions, setQuestions] = useKeep<Question[]>('questions', QUESTIONS0);
   const [banks, setBanks] = useKeep<Bank[]>('banks', BANKS0);
   const [imports, setImports] = useKeep<ImportRec[]>('imports', IMPORTS0);
@@ -344,12 +271,11 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
   const [range, setRange] = useKeep<Range>('range', rangeOf('90d'));
   const [reports, setReports] = useKeep<ReportRun[]>('reports', REPORTS0);
   const [evidence, setEvidence] = useKeep<Record<string, string>>('evidence', {});
-  const [nonce, setNonce] = useState(0);
   const { toasts, push, dismiss } = useToasts();
   const top = useRef<HTMLDivElement>(null);
   const me = GLOBAL_USERS.find((u) => u.id === PERSONAS.find((p) => p.id === persona)!.userId)!;
   const actor = `${account.first} ${account.last}`;
-  const go = (r: VRoute) => { setRoute(r); setJump(''); top.current?.scrollIntoView({ block: 'start' }); };
+  const go = (r: VRoute) => { setRoute(r); top.current?.scrollIntoView({ block: 'start' }); };
   const ctx: AcademyCtxT = {
     route, go, toast: push, persona, me, orgId, setOrgId, dataMode, orgs, setOrgs, members, setMembers, invites, setInvites, custom, setCustom,
     activity, log: (a) => setActivity((xs) => [{ ...a, id: `ACT-${5102 + ++seq}`, at: NOW, orgId, actor }, ...xs]),
@@ -364,35 +290,6 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
     mact, logM: ({ who, ...a }) => setMact((xs) => [{ ...a, id: `MA-${340 + ++seq}`, at: NOW, orgId, who: who ?? actor }, ...xs]),
   };
   const fctx: FaCtxT = { payouts, setPayouts, range, setRange, reports, setReports, evidence, setEvidence };
-  const switchPersona = (p: Persona, ms = members) => { setPersona(p); setOrgId(firstOrg(p, ms)); setAccount(accountOf(p)); };
-  const resetData = () => {
-    setMembers(MEMBERS0); setInvites(INVITES0); setCustom(CUSTOM_ROLES0); setOrgs(ORGS0); setQuestions(QUESTIONS0); setBanks(BANKS0); setImports(IMPORTS0); setQact(QACTIVITY0); setExams(EXAMS0); setEact(EACT0);
-    setProducts(PRODUCTS0); setPromos(PROMOS0); setSf(STOREFRONT0); setWl(WHITELABEL0); setDomains(DOMAINS0); setDevents(DOMAIN_EVENTS0); setMact(MACT0);
-    setPayouts(PAYOUTS_ALL); setRange(rangeOf('90d')); setReports(REPORTS0); setEvidence({});
-  };
-  /** Demonstration states that need different sample data than the default. */
-  const applyFx = (fx?: Fx) => {
-    if (fx === 'wl-off') setWl({ ...WHITELABEL0, enabled: false, status: 'Not started' });
-    if (fx === 'no-domain') { setDomains(DOMAINS0.map((d) => ({ ...d, removed: true }))); setWl({ ...WHITELABEL0, draft: { ...WHITELABEL0.draft, domainId: null } }); }
-    if (fx === 'sf-incomplete') setSf({ ...STOREFRONT0, status: 'Draft changes', brand: { ...STOREFRONT0.brand, logo: false }, content: { ...STOREFRONT0.content, about: 'Practice exams.', email: '' }, featured: [] });
-    if (fx === 'brand-warn') setSf({ ...STOREFRONT0, brand: { ...STOREFRONT0.brand, primary: '#5EEAD4', secondary: '#99F6E4', accent: '#CCFBF1', preset: 'custom' } });
-    const nw = PAYOUTS_ALL.find((p) => p.id === 'PO-2612-01')!;
-    const demo = (id: string, status: VPayout['status'], amount: number, at: string, note: string | undefined, hist: VPayout['history']): VPayout => ({ ...nw, id, status, period: 'Balance on request date', requested: amount, payable: amount, fee: Math.min(25, Math.round(amount * 0.5) / 100), requestDate: at, due: at, note, history: hist });
-    if (fx === 'custom') setRange(rangeOf('custom', '2026-11-01', '2026-11-30'));
-    if (fx === 'last12') setRange(rangeOf('12m'));
-    if (fx === 'po-open') setPayouts([demo('PO-2612-01R', 'Requested', 1011.62, '2026-12-17', undefined, [{ at: '2026-12-17T16:05', by: 'Elena Petrova', status: 'Requested', text: 'Requested GBP 1,011.62 to •••• 4821 (demonstration scenario)' }]), ...PAYOUTS_ALL]);
-    if (fx === 'po-failed') setPayouts([demo('PO-2612-01F', 'Failed', 480, '2026-12-11', 'Beneficiary bank returned the transfer: account temporarily restricted (demonstration scenario).', [{ at: '2026-12-11T09:00', by: 'Elena Petrova', status: 'Requested', text: 'Requested GBP 480.00 to •••• 4821' }, { at: '2026-12-11T15:20', by: 'Farida Rahman', status: 'Approved', text: 'Approved after balance check' }, { at: '2026-12-12T08:30', by: 'System', status: 'Processing', text: 'Sent to the payout provider (simulated)' }, { at: '2026-12-14T10:10', by: 'System', status: 'Failed', text: 'Provider could not complete the transfer. Funds returned to the Academy balance.' }]), ...PAYOUTS_ALL]);
-    if (fx === 'po-rejected') setPayouts([demo('PO-2612-01D', 'Rejected', 1202.33, '2026-12-03', 'Duplicate request — PO-2612-01 already covers November earnings (demonstration scenario).', [{ at: '2026-12-03T09:02', by: 'Elena Petrova', status: 'Requested', text: 'Requested GBP 1,202.33 to •••• 4821' }, { at: '2026-12-03T14:40', by: 'Farida Rahman', status: 'Rejected', text: 'Rejected: duplicate of PO-2612-01' }]), ...PAYOUTS_ALL]);
-    if (fx === 'wl-ready') setWl({ ...WHITELABEL0, draft: { ...WHITELABEL0.draft, previewed: true } });
-  };
-  const doJump = (label: string) => {
-    const j = JUMP.find((x) => x.label === label); if (!j) return;
-    resetData(); applyFx(j.fx);
-    const p = j.p ?? 'oliver'; setPersona(p); setOrgId(j.org ?? firstOrg(p, MEMBERS0)); setAccount(accountOf(p));
-    setDataMode(j.mode ?? 'ready'); setRoute(j.r); setJump(label); setNonce((n) => n + 1); top.current?.scrollIntoView({ block: 'start' });
-  };
-  const reset = () => { resetData(); setActivity(ACTIVITY0); setRoleHistory(ROLE_HISTORY0); setWsAll({}); setNotif(NOTIF_DEFAULT); setDataMode('ready'); switchPersona('oliver', MEMBERS0); go({ page: 'fin', view: 'home' }); };
-  useEffect(() => { setJump(''); }, []);
   const org = orgs.find((o) => o.id === orgId)!;
   const r = route;
   const crumbs = useMemo(() => {
@@ -411,8 +308,7 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
     const L: Record<string, string> = { dashboard: 'Dashboard', org: 'Organization profile', team: 'Team management', roles: 'Roles & permissions', 'ws-settings': 'Workspace settings', account: 'Account settings', notify: 'Notification preferences', activity: 'Activity log' };
     return r.view ? [Wk, { label: L[r.page], onClick: () => go({ page: r.page }) }, { label: r.view }] : [Wk, { label: L[r.page] }];
   }, [r, org.name, products, domains]);
-  const sel = 'h-7 rounded-md border border-white/20 bg-white/10 px-2 text-[12px] text-white cursor-pointer [&_option]:text-ink [&_optgroup]:text-ink ' + focusRing;
-  const keyOf = `${r.page}-${r.view ?? ''}-${r.id ?? ''}-${r.dialog ?? ''}-${JSON.stringify(r.filter ?? {})}-${(r.select ?? []).join()}-${orgId}-${persona}-${dataMode}-${nonce}`;
+  const keyOf = `${r.page}-${r.view ?? ''}-${r.id ?? ''}-${r.dialog ?? ''}-${JSON.stringify(r.filter ?? {})}-${(r.select ?? []).join()}-${orgId}-${persona}-${dataMode}`;
   return (
     <AcademyCtx.Provider value={ctx}>
       <QmCtx.Provider value={qctx}>
@@ -420,20 +316,6 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
           <MkCtx.Provider value={mctx}>
           <FaCtx.Provider value={fctx}>
             <div ref={top} className={cx('flex w-full flex-col overflow-hidden bg-app text-ink', embed ? 'min-h-0 flex-1' : 'h-screen min-h-[600px]')} style={{ fontFamily: 'var(--font-body)' }}>
-              {(() => { const bar = (<>
-                  {!embed && <><span className="inline-flex items-center gap-1.5 font-semibold"><Icon name="wallet" size={13} /><span className="hidden sm:inline">VCS Finance & Analytics prototype</span><span className="sm:hidden">Prototype</span></span>
-                  <span className="hidden text-white/70 2xl:inline">Sample data · no money moves, nothing is transferred or exported</span></>}
-                  <label className="ms-auto flex items-center gap-1.5"><span className="hidden text-white/70 2xl:inline">Jump to</span>
-                    <select aria-label="Jump to prototype screen" value={jump} onChange={(e) => doJump(e.target.value)} className={cx(sel, 'max-w-[140px] sm:max-w-[260px]')}>
-                      <option value="">Current screen</option>
-                      {GROUPS.map((g) => <optgroup key={g} label={g}>{JUMP.filter((j) => j.g === g).map((j) => <option key={j.label} value={j.label}>{j.label}</option>)}</optgroup>)}
-                    </select></label>
-                  {!embed && <><label className="flex items-center gap-1.5"><span className="hidden text-white/70 2xl:inline">Signed in as</span>
-                    <select aria-label="Signed-in person" value={persona} onChange={(e) => { switchPersona(e.target.value as Persona); go({ page: 'fin', view: 'home' }); }} className={cx(sel, 'max-w-[120px] sm:max-w-[230px]')}>{PERSONAS.map((p) => <option key={p.id} value={p.id}>{p.label} — {p.hint}</option>)}</select></label></>}
-                  <label className="flex items-center gap-1.5"><span className="hidden text-white/70 2xl:inline">Data</span>
-                    <select aria-label="Simulated data state" value={dataMode} onChange={(e) => setDataMode(e.target.value as DataMode)} className={sel}><option value="ready">Sample data</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Error</option></select></label>
-                  {!embed && <><button onClick={reset} className={cx('rounded-md px-2 py-1 text-white/80 hover:bg-white/10 hover:text-white cursor-pointer', focusRing)}>Reset</button></>}
-              </>); return embed ? (embed.tools ? createPortal(<div className="flex flex-wrap items-center gap-2">{bar}</div>, embed.tools) : null) : <div className="bg-brand-dark text-white"><div className="flex min-h-[34px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1 text-[12px] md:px-6">{bar}</div></div>; })()}
               <Shell crumbs={crumbs} notifs={NOTIFS[orgId] ?? []}>
                 <div key={keyOf}>
                   {r.page === 'fin' && <FinRoutes r={r} />}

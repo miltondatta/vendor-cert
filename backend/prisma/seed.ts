@@ -184,6 +184,20 @@ const CERTIFICATION_AUTHORITIES = [
     type: 'certification_body' as const,
     officialWebsite: 'https://www.peoplecert.org',
   },
+  {
+    code: 'ISC2',
+    name: 'ISC2',
+    shortName: 'ISC2',
+    type: 'professional_body' as const,
+    officialWebsite: 'https://www.isc2.org',
+  },
+  {
+    code: 'EC-COUNCIL',
+    name: 'EC-Council',
+    shortName: 'EC-Council',
+    type: 'certification_body' as const,
+    officialWebsite: 'https://www.eccouncil.org',
+  },
 ];
 
 async function seedCertificationTaxonomy(): Promise<void> {

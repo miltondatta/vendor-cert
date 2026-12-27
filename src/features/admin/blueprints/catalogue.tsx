@@ -1,179 +1,240 @@
-/* Certification Management — certifications: list, details, and the form to create or edit one. */
-import { useState } from 'react';
-import { Icon } from '@/components/icons';
-import { Alert, Badge, Button, EmptyState, Field, Modal, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
-import { AdminHeader, ConfirmDialog, DL, IdText, Panel, useAdmin } from '@/features/admin/core/kit';
-import type { BlueprintVersion, CatalogueStatus, Certification, CertificationCategory } from '@/types/certifications';
-import { nextId, reviewProgress } from '@/services/blueprints';
-import { BpTabs, IllustrativeBadge, IllustrativeNote, JobBadge, ProtoNote, StatusBadge, TemplateBadge, useBp, useBpNav } from './kit';
-import { NewTemplateDialog } from './lifecycle';
+/* Certification Management — Certifications, real backend only. Every row
+   is a real `certifications` row (ownerType: platform): list/search via
+   GET /platform-admin/certifications, detail via GET .../:id, .../:id/history,
+   create/edit via POST and PATCH, lifecycle via activate/deactivate/archive. */
+import { useEffect, useState } from 'react';
+import { Badge, Button, EmptyState, Field, Modal, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
+import { Alert } from '@/components/ui';
+import { ActivityList, AdminHeader, ConfirmDialog, DL, IdText, LoadError, Panel, TableSkeleton, useAdmin } from '@/features/admin/core/kit';
+import { apiGet, apiPatch, apiPost } from '@/services/auth/apiClient';
+import { useRealAuth } from '@/services/auth/AuthProvider';
+import { BLUEPRINT_LABEL, BLUEPRINT_TONE, BpTabs, CERT_LABEL, CertStatusBadge, type CertApiStatus, useBpNav } from './kit';
 
-export const STATUSES: CatalogueStatus[] = ['Active', 'Announced', 'Retiring', 'Retired', 'Inactive'];
-export const CatalogueStatusBadge = ({ s }: { s: CatalogueStatus }) => <Badge tone={s === 'Active' ? 'success' : s === 'Announced' ? 'info' : s === 'Retiring' ? 'warning' : 'neutral'} dot>{s}</Badge>;
-export const isHttps = (x: string) => /^https:\/\/[^\s/]+\.[^\s]+/.test(x.trim());
-export const ExternalLink = ({ href, children }: { href: string; children?: string }) => <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 break-all text-brand-dark hover:underline">{children ?? href.replace(/^https?:\/\//, '')}<Icon name="external" size={12} /></a>;
-const CATEGORIES: CertificationCategory[] = ['IT Governance & Risk', 'Project Management', 'Networking', 'Cloud Computing', 'Cybersecurity', 'IT Service Management', 'Data & AI', 'Other'];
+export type Authority = { id: string; name: string; shortName: string | null; status: 'active' | 'inactive' };
+export type Certification = {
+  id: string; ownerType: string; name: string; code: string | null; authorityId: string | null; categoryId: string | null;
+  level: string | null; certificationType: string | null; description: string | null; officialUrl: string | null;
+  officialExamUrl: string | null; validityInfo: string | null; prerequisites: string | null; skills: string[];
+  status: CertApiStatus; createdAt: string; updatedAt: string;
+};
+type Paginated<T> = { data: T[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } };
+type Category = { id: string; name: string };
+type DiscoveryRequest = { id: string; status: string; certificationId: string };
+type AuditEntry = { id: string; action: string; createdAt: string; actorUserId: string | null; metadata: unknown };
 
-export function ReviewBar({ v }: { v: BlueprintVersion }) {
-  const p = reviewProgress(v);
-  const pct = p.total ? Math.round((p.humanVerified / p.total) * 100) : 0;
-  return (
-    <span className="inline-flex min-w-[140px] flex-col gap-1">
-      <span className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Fields human-verified"><span className="block h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} /></span>
-      <span className="text-[11px] text-ink-3"><span className="tabular">{p.humanVerified}/{p.total}</span> human-verified{p.conflicts ? <span className="text-red-700"> · {p.conflicts} conflict{p.conflicts > 1 ? 's' : ''}</span> : null}</span>
-    </span>
-  );
-}
+const STATUSES: CertApiStatus[] = ['draft', 'active', 'inactive', 'archived'];
+const Link = ({ href }: { href: string | null }) => href ? <a href={href} target="_blank" rel="noreferrer" className="break-all text-brand-dark hover:underline">{href.replace(/^https?:\/\//, '')}</a> : <span className="text-ink-3">—</span>;
 
-const CodeCell = ({ c }: { c: Certification }) => (
-  <span className="inline-flex items-center gap-1.5">
-    <span className="font-mono text-[12px]">{c.code || '—'}</span>
-    {c.codeVerification === 'unverified' && <Badge tone="warning">Code not verified</Badge>}
-  </span>
-);
-
-/* ================= form ================= */
-export function CertificationDialog({ cert, authorityId, onClose, onSaved }: { cert?: Certification; authorityId?: string; onClose: () => void; onSaved?: (c: Certification) => void }) {
-  const { certs, authorities, blueprints, saveCertification, who } = useBp();
-  const [d, setD] = useState({ providerId: cert?.providerId ?? authorityId ?? '', code: cert?.code ?? '', name: cert?.name ?? '', category: cert?.category ?? 'Other', level: cert?.level ?? '', description: cert?.description ?? '', site: cert?.officialWebsite ?? '', guide: cert?.officialExamGuideUrl ?? '', status: cert?.status ?? 'Active' });
-  const [touched, setTouched] = useState(false);
-  const hasTemplate = !!cert && blueprints.some((b) => b.certificationId === cert.id);
-  const twin = (f: 'code' | 'name') => certs.some((c) => c.id !== cert?.id && c.providerId === d.providerId && c[f].trim() !== '' && c[f].trim().toLowerCase() === d[f].trim().toLowerCase());
-  const err = {
-    providerId: !d.providerId && 'Choose the authority.', name: !d.name.trim() ? 'Enter the certification name.' : twin('name') && 'This authority already has a certification with this name.',
-    code: twin('code') && 'This authority already has a certification with this code.', site: !isHttps(d.site) && 'Enter the official https address.', guide: d.guide.trim() !== '' && !isHttps(d.guide) && 'Enter an https address, or leave it empty.',
+function CertificationDialog({ cert: c, authorities, categories, token, authorityId, onClose, onSaved }: {
+  cert?: Certification; authorities: Authority[]; categories: Category[]; token: string; authorityId?: string; onClose: () => void; onSaved: (c: Certification) => void;
+}) {
+  const [d, setD] = useState({
+    authorityId: c?.authorityId ?? authorityId ?? '', name: c?.name ?? '', code: c?.code ?? '', categoryId: c?.categoryId ?? '',
+    level: c?.level ?? '', certificationType: c?.certificationType ?? '', description: c?.description ?? '',
+    officialUrl: c?.officialUrl ?? '', officialExamUrl: c?.officialExamUrl ?? '', validityInfo: c?.validityInfo ?? '',
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    if (!d.name.trim() || !d.authorityId) { setError('Choose an authority and enter a name.'); return; }
+    setSaving(true); setError(null);
+    try {
+      const body = {
+        name: d.name.trim(), authorityId: d.authorityId, code: d.code.trim() || undefined, categoryId: d.categoryId || undefined,
+        level: d.level.trim() || undefined, certificationType: d.certificationType.trim() || undefined, description: d.description.trim() || undefined,
+        officialUrl: d.officialUrl.trim() || undefined, officialExamUrl: d.officialExamUrl.trim() || undefined, validityInfo: d.validityInfo.trim() || undefined,
+      };
+      const saved = c
+        ? await apiPatch<Certification>(`/platform-admin/certifications/${c.id}`, token, body)
+        : await apiPost<Certification>('/platform-admin/certifications', token, body);
+      onSaved(saved);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save the certification.');
+    } finally {
+      setSaving(false);
+    }
   };
-  const show = (k: keyof typeof err) => (touched && err[k] ? String(err[k]) : undefined);
-  const save = () => {
-    setTouched(true);
-    if (Object.values(err).some(Boolean)) return;
-    const at = who().at, code = d.code.trim();
-    const c: Certification = {
-      ...(cert ?? { id: nextId('CERT-ADM'), createdAt: at, blueprintId: null, tags: [] }), providerId: d.providerId, name: d.name.trim(), code, codeVerification: cert && cert.code === code ? cert.codeVerification : 'unverified',
-      category: d.category as CertificationCategory, level: d.level.trim() || 'Not recorded', description: d.description.trim(), officialWebsite: d.site.trim(), officialExamGuideUrl: d.guide.trim() || null, status: d.status as CatalogueStatus, updatedAt: at,
-    };
-    if (saveCertification(c, cert ? 'Certification saved' : 'Certification created')) { onSaved?.(c); onClose(); }
-  };
   return (
-    <Modal open onClose={onClose} size="lg" icon="award" title={cert ? 'Edit certification' : 'Create certification'} description={cert ? undefined : 'Creates the catalogue record only. An examination template is added separately.'}
-      footer={<><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save}>{cert ? 'Save' : 'Create certification'}</Button></>}>
+    <Modal open onClose={onClose} size="lg" icon="award" title={c ? 'Edit certification' : 'Create certification'} description={c ? undefined : 'Creates the catalogue record only; starts as a draft.'}
+      footer={<><Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button><Button onClick={save} disabled={saving}>{saving ? 'Saving…' : c ? 'Save' : 'Create certification'}</Button></>}>
+      {error && <div className="mb-3"><Alert tone="error" title="Could not save">{error}</Alert></div>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Certification authority" htmlFor="cf-a" required error={show('providerId')} hint={hasTemplate ? 'Fixed, because this certification has a template.' : undefined} className="sm:col-span-2"><Select id="cf-a" disabled={hasTemplate} options={authorities.filter((a) => a.status !== 'Inactive' || a.id === cert?.providerId).map((a) => ({ value: a.id, label: a.name }))} value={d.providerId} onChange={(x) => setD({ ...d, providerId: x })} /></Field>
-        <Field label="Certification name" htmlFor="cf-n" required error={show('name')} className="sm:col-span-2"><TextInput id="cf-n" value={d.name} invalid={!!show('name')} onChange={(e) => setD({ ...d, name: e.target.value })} /></Field>
-        <Field label="Certification code" htmlFor="cf-c" optional error={show('code')} hint="As the authority prints it."><TextInput id="cf-c" value={d.code} invalid={!!show('code')} onChange={(e) => setD({ ...d, code: e.target.value })} /></Field>
+        <Field label="Certification authority" htmlFor="cf-a" required className="sm:col-span-2"><Select id="cf-a" options={authorities.map((a) => ({ value: a.id, label: a.name }))} value={d.authorityId} onChange={(x) => setD({ ...d, authorityId: x })} /></Field>
+        <Field label="Certification name" htmlFor="cf-n" required className="sm:col-span-2"><TextInput id="cf-n" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} /></Field>
+        <Field label="Certification code" htmlFor="cf-c" optional hint="As the authority prints it."><TextInput id="cf-c" value={d.code} onChange={(e) => setD({ ...d, code: e.target.value })} /></Field>
         <Field label="Level" htmlFor="cf-l" optional><TextInput id="cf-l" value={d.level} onChange={(e) => setD({ ...d, level: e.target.value })} /></Field>
-        <Field label="Category" htmlFor="cf-g" required><Select id="cf-g" options={CATEGORIES.map((c) => ({ value: c, label: c }))} value={d.category} onChange={(x) => setD({ ...d, category: x as CertificationCategory })} /></Field>
-        <Field label="Status" htmlFor="cf-s" required><Select id="cf-s" options={STATUSES.map((s) => ({ value: s, label: s }))} value={d.status} onChange={(x) => setD({ ...d, status: x as CatalogueStatus })} /></Field>
-        <Field label="Official website" htmlFor="cf-w" required error={show('site')} className="sm:col-span-2"><TextInput id="cf-w" value={d.site} invalid={!!show('site')} placeholder="https://" onChange={(e) => setD({ ...d, site: e.target.value })} /></Field>
-        <Field label="Official examination guide" htmlFor="cf-u" optional error={show('guide')} className="sm:col-span-2"><TextInput id="cf-u" value={d.guide} invalid={!!show('guide')} placeholder="https://" onChange={(e) => setD({ ...d, guide: e.target.value })} /></Field>
+        <Field label="Category" htmlFor="cf-g" optional><Select id="cf-g" options={[{ value: '', label: 'None' }, ...categories.map((x) => ({ value: x.id, label: x.name }))]} value={d.categoryId} onChange={(x) => setD({ ...d, categoryId: x })} /></Field>
+        <Field label="Credential type" htmlFor="cf-y" optional><TextInput id="cf-y" value={d.certificationType} onChange={(e) => setD({ ...d, certificationType: e.target.value })} /></Field>
+        <Field label="Official website" htmlFor="cf-w" optional className="sm:col-span-2"><TextInput id="cf-w" value={d.officialUrl} placeholder="https://" onChange={(e) => setD({ ...d, officialUrl: e.target.value })} /></Field>
+        <Field label="Official examination guide" htmlFor="cf-u" optional className="sm:col-span-2"><TextInput id="cf-u" value={d.officialExamUrl} placeholder="https://" onChange={(e) => setD({ ...d, officialExamUrl: e.target.value })} /></Field>
+        <Field label="Validity / renewal" htmlFor="cf-v" optional className="sm:col-span-2"><TextInput id="cf-v" value={d.validityInfo} onChange={(e) => setD({ ...d, validityInfo: e.target.value })} /></Field>
         <Field label="Description" htmlFor="cf-d" optional className="sm:col-span-2"><Textarea id="cf-d" rows={2} value={d.description} onChange={(e) => setD({ ...d, description: e.target.value })} /></Field>
       </div>
     </Modal>
   );
 }
 
-/* ================= list ================= */
-export function CataloguePage() {
-  const { certs, blueprints, authorities } = useBp();
-  const { dataMode } = useAdmin();
+export function CertificationsPage() {
+  const { toast } = useAdmin();
+  const { user } = useRealAuth();
+  const token = user?.access_token ?? '';
   const { goBp, rfilter } = useBpNav();
   const [q, setQ] = useState('');
-  const [cat, setCat] = useState('');
-  const [prov, setProv] = useState(rfilter?.authority ?? '');
+  const [authorityId, setAuthorityId] = useState(rfilter?.authority ?? '');
   const [status, setStatus] = useState('');
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [result, setResult] = useState<Paginated<Certification> | null>(null);
+  const [authorities, setAuthorities] = useState<Authority[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [creating, setCreating] = useState(false);
-  const list = dataMode === 'empty' ? [] : certs;
-  const rows = list.filter((c) => (!q || `${c.name} ${c.code}`.toLowerCase().includes(q.trim().toLowerCase())) && (!cat || c.category === cat) && (!prov || c.providerId === prov) && (!status || c.status === status));
+
+  const load = () => {
+    setState('loading');
+    const params = new URLSearchParams({ pageSize: '100' });
+    if (q) params.set('q', q);
+    if (status) params.set('status', status);
+    if (authorityId) params.set('authorityId', authorityId);
+    Promise.all([
+      apiGet<Paginated<Certification>>(`/platform-admin/certifications?${params}`, token),
+      apiGet<{ data: Authority[] }>('/certification-authorities?pageSize=100', token),
+      apiGet<Category[]>('/certification-categories', token).catch(() => []),
+    ])
+      .then(([certs, auth, cats]) => { setResult(certs); setAuthorities(auth.data); setCategories(cats); setState('ready'); })
+      .catch(() => setState('error'));
+  };
+  useEffect(() => { if (token) load(); }, [token, q, status, authorityId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const list = result?.data ?? [];
+  const authorityName = (id: string | null) => authorities.find((a) => a.id === id)?.shortName ?? authorities.find((a) => a.id === id)?.name ?? '—';
+  const create = <Button leftIcon="plus" onClick={() => setCreating(true)}>Create certification</Button>;
+
   return (
     <>
-      <AdminHeader title="Certifications" description="The certifications each authority issues. A certification can exist without an examination template." actions={<Button leftIcon="plus" onClick={() => setCreating(true)}>Create certification</Button>} />
+      <AdminHeader title="Certifications" description="The certifications each authority issues. A certification can exist without an examination template." actions={create} />
       <BpTabs value="bp-catalog" />
-      <Panel pad={false} title="Certifications" actions={<span className="text-[12px] text-ink-3">{rows.length} of {list.length}</span>}>
+      <Panel pad={false} title="Certifications" actions={<span className="text-[12px] text-ink-3">{list.length} of {result?.pagination.total ?? 0}</span>}>
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
           <SearchField value={q} onChange={setQ} placeholder="Search name or code" className="w-full sm:w-72" />
-          <div className="w-52"><Select options={[{ value: '', label: 'All authorities' }, ...authorities.map((p) => ({ value: p.id, label: p.shortName }))]} value={prov} onChange={setProv} /></div>
-          <div className="w-48"><Select options={[{ value: '', label: 'All categories' }, ...CATEGORIES.map((c) => ({ value: c, label: c }))]} value={cat} onChange={setCat} /></div>
-          <div className="w-40"><Select options={[{ value: '', label: 'Any status' }, ...STATUSES.map((s) => ({ value: s, label: s }))]} value={status} onChange={setStatus} /></div>
-          {(q || cat || prov || status) && <Button variant="ghost" size="sm" onClick={() => { setQ(''); setCat(''); setProv(''); setStatus(''); }}>Clear</Button>}
+          <div className="w-52"><Select options={[{ value: '', label: 'All authorities' }, ...authorities.map((a) => ({ value: a.id, label: a.shortName ?? a.name }))]} value={authorityId} onChange={setAuthorityId} /></div>
+          <div className="w-40"><Select options={[{ value: '', label: 'Any status' }, ...STATUSES.map((s) => ({ value: s, label: CERT_LABEL[s] }))]} value={status} onChange={setStatus} /></div>
+          {(q || authorityId || status) && <Button variant="ghost" size="sm" onClick={() => { setQ(''); setAuthorityId(''); setStatus(''); }}>Clear</Button>}
         </div>
-        {rows.length === 0 ? <EmptyState icon="award" title={list.length ? 'No certifications match' : 'No certifications yet'} body={list.length ? 'Change the filters.' : 'Create the first certification.'} /> : (
+        {state === 'loading' ? <TableSkeleton cols={5} /> : state === 'error' ? <LoadError what="certifications" onRetry={load} /> : list.length === 0 ? (
+          <EmptyState icon="award" title="No certifications yet" body="Create the first certification." action={create} />
+        ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-[13px]">
-              <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Certification', 'Code', 'Authority', 'Category', 'Status', 'Examination template'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{h}</th>)}</tr></thead>
-              <tbody className="divide-y divide-line">{rows.map((c) => {
-                const t = blueprints.find((b) => b.certificationId === c.id);
-                return (
-                  <tr key={c.id} className="hover:bg-surface-2">
-                    <td className="px-4 py-3"><button onClick={() => goBp('bp-catalog', 'cert', { id: c.id })} className={cx('text-start font-semibold text-ink hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{c.name}</button><div className="text-[12px] text-ink-3">{c.level}</div></td>
-                    <td className="px-4 py-3"><CodeCell c={c} /></td>
-                    <td className="px-4 py-3">{authorities.find((a) => a.id === c.providerId)?.shortName ?? '—'}</td>
-                    <td className="px-4 py-3">{c.category}</td>
-                    <td className="px-4 py-3"><CatalogueStatusBadge s={c.status} /></td>
-                    <td className="px-4 py-3">{t ? <button onClick={() => goBp('bp-templates', 'template', { id: t.id })} className={cx('cursor-pointer', focusRing)} aria-label={`Open ${t.title}`}><TemplateBadge t={t} /></button> : <span className="text-[12px] text-ink-3">None</span>}</td>
-                  </tr>
-                );
-              })}</tbody>
+            <table className="w-full min-w-[780px] text-[13px]">
+              <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Certification', 'Code', 'Authority', 'Status', 'Last updated'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{h}</th>)}</tr></thead>
+              <tbody className="divide-y divide-line">{list.map((c) => (
+                <tr key={c.id} className="hover:bg-surface-2">
+                  <td className="px-4 py-3"><button onClick={() => goBp('bp-catalog', 'cert', { id: c.id })} className={cx('text-start font-semibold text-ink hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{c.name}</button><div className="text-[12px] text-ink-3">{c.level ?? 'Level not recorded'}</div></td>
+                  <td className="px-4 py-3 font-mono text-[12px]">{c.code || '—'}</td>
+                  <td className="px-4 py-3">{authorityName(c.authorityId)}</td>
+                  <td className="px-4 py-3"><CertStatusBadge s={c.status} /></td>
+                  <td className="px-4 py-3 text-ink-3">{c.updatedAt?.slice(0, 10) ?? '—'}</td>
+                </tr>
+              ))}</tbody>
             </table>
           </div>
         )}
       </Panel>
-      <ProtoNote />
-      {creating && <CertificationDialog authorityId={prov} onClose={() => setCreating(false)} onSaved={(c) => goBp('bp-catalog', 'cert', { id: c.id })} />}
+      {creating && (
+        <CertificationDialog token={token} authorities={authorities} categories={categories} authorityId={authorityId || undefined}
+          onClose={() => setCreating(false)} onSaved={(c) => { toast({ tone: 'success', title: 'Certification created' }); setCreating(false); goBp('bp-catalog', 'cert', { id: c.id }); }} />
+      )}
     </>
   );
 }
 
-/* ================= details ================= */
 export function CertificationPage() {
-  const { certs, blueprints, jobs, authorities, saveCertification, who } = useBp();
+  const { toast } = useAdmin();
+  const { user } = useRealAuth();
+  const token = user?.access_token ?? '';
   const { goBp, rid } = useBpNav();
-  const [dlg, setDlg] = useState<null | 'edit' | 'status' | 'template'>(null);
-  const c = certs.find((x) => x.id === rid);
-  if (!c) return <><AdminHeader title="Certification not found" back={{ label: 'Certifications', onClick: () => goBp('bp-catalog') }} /><EmptyState icon="award" title="This certification is not in the catalogue" /></>;
-  const p = authorities.find((a) => a.id === c.providerId);
-  const bp = blueprints.find((b) => b.certificationId === c.id);
-  const cjobs = jobs.filter((j) => j.certificationId === c.id);
-  const inactive = c.status === 'Inactive';
+  const [c, setC] = useState<Certification | null>(null);
+  const [authority, setAuthority] = useState<Authority | null>(null);
+  const [history, setHistory] = useState<AuditEntry[]>([]);
+  const [requests, setRequests] = useState<DiscoveryRequest[]>([]);
+  const [authorities, setAuthorities] = useState<Authority[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [dlg, setDlg] = useState<null | 'edit' | 'status' | 'archive'>(null);
+
+  const load = () => {
+    if (!rid) return;
+    setState('loading');
+    Promise.all([
+      apiGet<Certification>(`/platform-admin/certifications/${rid}`, token),
+      apiGet<AuditEntry[]>(`/platform-admin/certifications/${rid}/history`, token).catch(() => []),
+      apiGet<DiscoveryRequest[]>('/platform-admin/ai/blueprint-discovery', token).catch(() => []),
+      apiGet<{ data: Authority[] }>('/certification-authorities?pageSize=100', token),
+      apiGet<Category[]>('/certification-categories', token).catch(() => []),
+    ])
+      .then(([cert, hist, allRequests, auth, cats]) => {
+        setC(cert); setHistory(hist); setRequests(allRequests.filter((r) => r.certificationId === rid));
+        setAuthorities(auth.data); setAuthority(auth.data.find((a) => a.id === cert.authorityId) ?? null); setCategories(cats);
+        setState('ready');
+      })
+      .catch(() => setState('error'));
+  };
+  useEffect(() => { if (token) load(); }, [token, rid]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (state === 'loading') return <><AdminHeader title="Loading…" back={{ label: 'Certifications', onClick: () => goBp('bp-catalog') }} /><TableSkeleton cols={4} /></>;
+  if (state === 'error' || !c) return <><AdminHeader title="Certification not found" back={{ label: 'Certifications', onClick: () => goBp('bp-catalog') }} /><EmptyState icon="award" title="This certification is not in the catalogue" /></>;
+
+  const request = requests[0];
+  const isActive = c.status === 'active';
+  const isArchived = c.status === 'archived';
   return (
     <>
       <AdminHeader title={c.name} back={{ label: 'Certifications', onClick: () => goBp('bp-catalog') }}
-        meta={<><CatalogueStatusBadge s={c.status} />{p?.illustrative && <IllustrativeBadge />}<IdText>{c.id}</IdText></>} description={c.description}
-        actions={<><Button variant="outline" onClick={() => setDlg('status')}>{inactive ? 'Activate' : 'Deactivate'}</Button><Button variant="outline" leftIcon="edit" onClick={() => setDlg('edit')}>Edit</Button><Button leftIcon="sparkle" onClick={() => goBp('bp-discovery', 'new', { filter: { cert: c.id } })}>Research</Button></>} />
-      {p?.illustrative && <IllustrativeNote />}
-      {inactive && <div className="mb-4"><Alert tone="warning" title="This certification is inactive">Academies can’t use it for new examinations. Existing examinations are not affected.</Alert></div>}
+        meta={<><CertStatusBadge s={c.status} /><IdText>{c.id}</IdText></>} description={c.description ?? undefined}
+        actions={<>
+          {!isArchived && <Button variant="outline" onClick={() => setDlg('status')}>{isActive ? 'Deactivate' : 'Activate'}</Button>}
+          {!isArchived && <Button variant="outline" leftIcon="edit" onClick={() => setDlg('edit')}>Edit</Button>}
+          {!isArchived && <Button variant="outline" leftIcon="archive" onClick={() => setDlg('archive')}>Archive</Button>}
+          <Button leftIcon="sparkle" onClick={() => goBp('bp-discovery', 'new', { filter: { cert: c.id } })}>Research</Button>
+        </>} />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Panel title="Examination template" pad={false} actions={bp && <Button size="sm" variant="outline" onClick={() => goBp('bp-templates', 'template', { id: bp.id })}>Open template</Button>}>
-          {!bp ? <EmptyState icon="layers" title="No examination template yet" body="Start an empty draft, or research the official documentation first." action={<Button leftIcon="plus" onClick={() => setDlg('template')}>Create template</Button>} /> : (
-            <ul className="divide-y divide-line">{bp.versions.map((v: BlueprintVersion) => (
-              <li key={v.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                <div className="min-w-0 flex-1"><button onClick={() => goBp('bp-templates', 'version', { id: v.id })} className={cx('text-start text-[14px] font-semibold hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>{v.label}</button><div className="mt-0.5 text-[12px] text-ink-3">Version {v.versionNumber}</div></div>
-                <StatusBadge s={v.status} />
-              </li>
-            ))}</ul>
+        <Panel title="Examination template" pad={false} actions={request && <Button size="sm" variant="outline" onClick={() => goBp('bp-templates', 'request', { id: request.id })}>Open template</Button>}>
+          {!request ? <EmptyState icon="layers" title="No examination template yet" body="Start research against the official documentation." action={<Button leftIcon="sparkle" onClick={() => goBp('bp-discovery', 'new', { filter: { cert: c.id } })}>Research a certification</Button>} /> : (
+            <div className="flex items-center gap-3 px-5 py-3.5 text-[13px]">
+              <span className="min-w-0 flex-1"><button onClick={() => goBp('bp-templates', 'request', { id: request.id })} className={cx('text-start font-semibold hover:text-brand-dark hover:underline cursor-pointer', focusRing)}>Open the research workspace</button></span>
+              <Badge tone={BLUEPRINT_TONE[request.status as keyof typeof BLUEPRINT_TONE] ?? 'neutral'}>{BLUEPRINT_LABEL[request.status as keyof typeof BLUEPRINT_LABEL] ?? request.status}</Badge>
+            </div>
           )}
         </Panel>
         <div className="flex flex-col gap-5">
           <Panel title="Details">
             <DL cols={1} rows={[
-              ['Certification authority', p ? <button key="a" onClick={() => goBp('bp-authorities', 'authority', { id: p.id })} className={cx('text-start text-brand-dark hover:underline cursor-pointer', focusRing)}>{p.name}</button> : '—'],
-              ['Certification code', <CodeCell key="c" c={c} />], ['Category', c.category], ['Level', c.level],
-              ['Official website', <ExternalLink key="w" href={c.officialWebsite} />], ['Official examination guide', c.officialExamGuideUrl ? <ExternalLink key="g" href={c.officialExamGuideUrl} /> : 'Not recorded'],
-              ['Last updated', c.updatedAt?.replace('T', ' ') ?? '—'],
+              ['Certification authority', authority ? <button key="a" onClick={() => goBp('bp-authorities', 'authority', { id: authority.id })} className={cx('text-start text-brand-dark hover:underline cursor-pointer', focusRing)}>{authority.name}</button> : '—'],
+              ['Code', c.code ?? 'Not recorded'], ['Level', c.level ?? 'Not recorded'], ['Credential type', c.certificationType ?? 'Not recorded'],
+              ['Official website', <Link key="w" href={c.officialUrl} />], ['Official examination guide', <Link key="g" href={c.officialExamUrl} />],
+              ['Validity / renewal', c.validityInfo ?? 'Not recorded'], ['Last updated', c.updatedAt?.replace('T', ' ').slice(0, 16) ?? '—'],
             ]} />
           </Panel>
-          <Panel title="Research" pad={false}>
-            {cjobs.length === 0 ? <p className="px-5 py-4 text-[13px] text-ink-3">No research has been requested.</p> : (
-              <ul className="divide-y divide-line">{cjobs.map((j) => (
-                <li key={j.id}><button onClick={() => goBp('bp-discovery', 'job', { id: j.id })} className={cx('flex w-full items-center gap-3 px-5 py-3 text-start hover:bg-surface-2 cursor-pointer', focusRing)}><span className="min-w-0 flex-1"><span className="block text-[13px] font-medium">{j.id}</span><span className="block text-[12px] text-ink-3">{j.requestedAt.slice(0, 10)}</span></span><JobBadge s={j.status} /></button></li>))}</ul>
-            )}
+          <Panel title="Audit history" pad={false}>
+            <div className="px-5 py-3"><ActivityList items={history.map((h) => ({ id: h.id, at: h.createdAt, actor: h.actorUserId ?? 'System', text: h.action, kind: 'admin' as const }))} empty="No activity recorded yet." compact /></div>
           </Panel>
         </div>
       </div>
-      <ProtoNote />
-      {dlg === 'edit' && <CertificationDialog cert={c} onClose={() => setDlg(null)} />}
-      {dlg === 'template' && <NewTemplateDialog certificationId={c.id} onClose={() => setDlg(null)} />}
-      <ConfirmDialog open={dlg === 'status'} onClose={() => setDlg(null)} onConfirm={() => { if (saveCertification({ ...c, status: inactive ? 'Active' : 'Inactive', updatedAt: who().at }, inactive ? 'Certification activated' : 'Certification deactivated')) setDlg(null); }}
-        title={inactive ? 'Activate certification' : 'Deactivate certification'} icon="award" tone={inactive ? 'success' : 'warning'} confirmLabel={inactive ? 'Activate' : 'Deactivate'} body={c.name} consequences={inactive ? ['Academies can use its published template again.'] : ['Academies can’t use it for new examinations.', 'Its template and existing examinations are kept.']} />
+      {dlg === 'edit' && <CertificationDialog token={token} cert={c} authorities={authorities} categories={categories} onClose={() => setDlg(null)} onSaved={() => { toast({ tone: 'success', title: 'Certification saved' }); setDlg(null); load(); }} />}
+      <ConfirmDialog open={dlg === 'status'} onClose={() => setDlg(null)}
+        onConfirm={() => {
+          apiPost<Certification>(`/platform-admin/certifications/${c.id}/${isActive ? 'deactivate' : 'activate'}`, token)
+            .then(() => { toast({ tone: 'success', title: isActive ? 'Certification deactivated' : 'Certification activated' }); setDlg(null); load(); })
+            .catch((e) => toast({ tone: 'error', title: 'Not changed', body: e instanceof Error ? e.message : String(e) }));
+        }}
+        title={isActive ? 'Deactivate certification' : 'Activate certification'} icon="award" tone={isActive ? 'warning' : 'success'} confirmLabel={isActive ? 'Deactivate' : 'Activate'} body={c.name}
+        consequences={isActive ? ['It can\u2019t be used for new examination work.', 'Its template and existing examinations are kept.'] : ['It can be used for examination work again.']} />
+      <ConfirmDialog open={dlg === 'archive'} onClose={() => setDlg(null)} destructive
+        onConfirm={() => {
+          apiPost<Certification>(`/platform-admin/certifications/${c.id}/archive`, token)
+            .then(() => { toast({ tone: 'success', title: 'Certification archived' }); setDlg(null); load(); })
+            .catch((e) => toast({ tone: 'error', title: 'Not changed', body: e instanceof Error ? e.message : String(e) }));
+        }}
+        title="Archive certification" icon="archive" tone="error" confirmLabel="Archive" body={c.name}
+        consequences={['Terminal — an archived certification cannot be reactivated.', 'Its template and existing examinations are kept.']} />
     </>
   );
 }

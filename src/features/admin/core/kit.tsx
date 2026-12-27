@@ -5,23 +5,22 @@ import { Icon, type IconName } from '@/components/icons';
 import { Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, Field, IconButton, Menu, Modal, SearchField, Skeleton, Textarea, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
 import { HelpMenu, NotificationsButton, Sidebar, pageContainer, type NavGroup, type Notif } from '@/layouts/AppShell';
-import { ADMIN, type AccountStatus, type Activity, type AdminUser, type MemberStatus, type Note, type Org, type OrgStatus } from '@/data/domain/admin';
+import { ADMIN, type AccountStatus, type Activity, type AdminUser, type MemberStatus, type Org, type OrgStatus } from '@/data/domain/admin';
 
 /* ---------------- routing & context ---------------- */
-export type UserTab = 'overview' | 'memberships' | 'activity' | 'security' | 'notes';
-export type OrgTab = 'overview' | 'members' | 'verification' | 'activity' | 'notes';
-export type UserDialog = 'edit' | 'suspend' | 'activate' | 'deactivate' | 'resend';
-export type OrgDialog = 'edit' | 'approve' | 'reject' | 'suspend' | 'reactivate';
-export type UserFilters = { q: string; type: string[]; status: string[]; verified: string; org: string; registered: string; login: string };
-export type OrgFilters = { q: string; type: string; status: string[]; industry: string; country: string; registered: string };
+export type UserTab = 'overview' | 'access' | 'activity' | 'security';
+export type OrgTab = 'overview' | 'members' | 'application' | 'activity';
+export type UserDialog = 'edit' | 'activate' | 'deactivate' | 'suspend' | 'reactivate' | 'revoke-sessions';
+export type OrgDialog = 'edit' | 'mark_under_review' | 'approve' | 'reject' | 'request_information' | 'activate' | 'suspend' | 'terminate' | 'reactivate';
+export type UserFilters = { q: string; status: AccountStatus[]; registered: string };
+export type OrgFilters = { q: string; type: 'Academy' | 'Corporate' | ''; status: string[] };
 export type AdminRoute =
   | { name: 'dashboard' }
-  | { name: 'users'; filter?: Partial<UserFilters>; select?: string[]; bulk?: 'activate' | 'suspend' }
+  | { name: 'users'; filter?: Partial<UserFilters>; select?: string[]; bulk?: 'suspend' }
   | { name: 'user'; id: string; tab?: UserTab; dialog?: UserDialog }
-  | { name: 'user-new' }
-  | { name: 'user-import'; step?: number }
   | { name: 'orgs'; filter?: Partial<OrgFilters> }
-  | { name: 'org'; id: string; tab?: OrgTab; dialog?: OrgDialog }
+  /** `type` is optional only so the still-demo Academy Verification / Content Moderation / Finance modules' own cross-links (into their own demo org ids) keep compiling; every real call site in users.tsx/orgs.tsx always passes it. */
+  | { name: 'org'; id: string; type?: 'Academy' | 'Corporate'; tab?: OrgTab; dialog?: OrgDialog }
   | { name: 'org-new'; step?: number }
   /** Extension routes for later admin modules (M5+). M4 never produces these. */
   | { name: 'ext'; section: string; view?: string; id?: string; tab?: string; dialog?: string; filter?: Record<string, string>; select?: string[] };
@@ -33,7 +32,6 @@ export type AdminCtxT = {
   users: AdminUser[]; setUsers: (f: (u: AdminUser[]) => AdminUser[]) => void;
   orgs: Org[]; setOrgs: (f: (o: Org[]) => Org[]) => void;
   activity: Activity[]; log: (a: Omit<Activity, 'id' | 'at' | 'actor'>) => void;
-  userNotes: Record<string, Note[]>; orgNotes: Record<string, Note[]>; addNote: (kind: 'user' | 'org', id: string, text: string) => void;
   dataMode: DataMode; denied: boolean; nowStamp: () => string;
 };
 export const AdminCtx = createContext<AdminCtxT | null>(null);
@@ -51,7 +49,7 @@ export function useLoading(key: string) {
 
 /* ---------------- status vocabulary (one place, used everywhere) ---------------- */
 export const ACCOUNT_TONE: Record<AccountStatus, Tone> = { Active: 'success', Pending: 'warning', Suspended: 'error', Inactive: 'neutral' };
-export const ORG_TONE: Record<OrgStatus, Tone> = { Active: 'success', Pending: 'warning', Suspended: 'error', Rejected: 'neutral' };
+export const ORG_TONE: Record<OrgStatus, Tone> = { Active: 'success', Pending: 'warning', Suspended: 'error', Rejected: 'neutral', Inactive: 'neutral', Terminated: 'neutral' };
 export const MEMBER_TONE: Record<MemberStatus, Tone> = { Active: 'success', Invited: 'info', 'Pending approval': 'warning', Suspended: 'error' };
 /** Global account status: solid dot badge. */
 export const AccountBadge = ({ s }: { s: AccountStatus }) => <Badge tone={ACCOUNT_TONE[s]} dot>{s}</Badge>;
@@ -133,38 +131,6 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, icon, tone, bod
         )}
       </div>
     </Modal>
-  );
-}
-
-/* ---------------- notes (shared by users & orgs) ---------------- */
-export function NotesPanel({ kind, id }: { kind: 'user' | 'org'; id: string }) {
-  const { userNotes, orgNotes, addNote, toast } = useAdmin();
-  const notes = (kind === 'user' ? userNotes : orgNotes)[id] ?? [];
-  const [t, setT] = useState('');
-  const [err, setErr] = useState(false);
-  const save = () => { if (t.trim().length < 3) { setErr(true); return; } addNote(kind, id, t.trim()); setT(''); setErr(false); toast({ tone: 'success', title: 'Note added', body: 'Saved to the audit history (prototype).' }); };
-  return (
-    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-      <section className="min-w-0 rounded-card border border-line bg-surface shadow-card">
-        <header className="flex items-center justify-between border-b border-line px-5 py-3"><h2 className="text-h3 font-semibold">Administrative notes</h2><Badge tone="neutral">{notes.length}</Badge></header>
-        {notes.length === 0 ? <EmptyState compact icon="message" title="No notes yet" body="Notes are internal. Users and organizations never see them." /> : (
-          <ol className="divide-y divide-line">
-            {[...notes].reverse().map((n) => (
-              <li key={n.id} className="flex gap-3 px-5 py-4"><Avatar name={n.author} size={32} />
-                <div className="min-w-0 flex-1"><p className="text-[13px]"><b className="font-semibold text-ink">{n.author}</b> <span className="text-ink-3">· {n.at.replace('T', ' at ')}</span></p><p className="mt-1 whitespace-pre-line text-[14px] text-ink-2">{n.text}</p></div>
-              </li>
-            ))}
-          </ol>
-        )}
-        <footer className="border-t border-line px-5 py-3 text-[12px] text-ink-3"><Icon name="lock" size={12} className="me-1 inline" />Notes can’t be edited or deleted once saved — add a follow-up note to correct one. This keeps the history auditable.</footer>
-      </section>
-      <section className="h-fit rounded-card border border-line bg-surface p-5 shadow-card">
-        <Field label="Add internal note" htmlFor="note-new" error={err ? 'Write a note before saving' : undefined} hint={`Signed as ${ADMIN.name}`}>
-          <Textarea id="note-new" rows={5} maxLength={1000} value={t} invalid={err} onChange={(e) => { setT(e.target.value); setErr(false); }} placeholder="What happened, what you decided, and why." />
-        </Field>
-        <Button className="mt-3 w-full" leftIcon="plus" onClick={save}>Save note</Button>
-      </section>
-    </div>
   );
 }
 

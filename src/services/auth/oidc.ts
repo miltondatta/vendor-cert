@@ -32,7 +32,13 @@ export const userManager = new UserManager({
   response_type: 'code',
   scope: 'openid profile email',
   userStore: new WebStorageStateStore({ store: window.sessionStorage }),
-  automaticSilentRenew: false,
+  // Keycloak issues a refresh token alongside the (short-lived) access token
+  // for this flow, so renewal happens via a direct token-endpoint POST, not
+  // an iframe — no silent_redirect_uri needed. Without this, a tab left open
+  // past the access token's lifetime keeps calling the real backend with an
+  // expired token and every request 401s (see AuthProvider's userLoaded
+  // listener, which keeps the live `user` in sync with each renewal).
+  automaticSilentRenew: true,
   loadUserInfo: false,
 });
 

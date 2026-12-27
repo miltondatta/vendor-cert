@@ -1,10 +1,11 @@
-/* VCS · Milestone 14 · Corporate Portal — interactive prototype.
-   A corporate workspace inside the existing VCS application: Harbor Logistics Group (ORG-2010) manages memberships that point to global VCS
-   accounts, buys marketplace exams, assigns entitlements and follows results. The employee persona (Farah Siddiqui) switches to her own
-   Candidate workspace (the approved Milestone 12 portal and Milestone 13 exam environment) with the same account; the assigned exam appears
-   there once, marked as assigned by her organization. All state is local to the browser; nothing is sent, charged or stored. */
+/* VCS · Corporate workspace.
+   Reached only after a real Keycloak sign-in with a Corporate role (see src/app/App.tsx). A
+   Corporate's employee members switch to their own Candidate workspace with the same account;
+   an exam assigned by their organization appears there once, marked as assigned by it. Business
+   data (members, purchases, assignments, campaigns…) is still sample data held in browser
+   storage, not the backend's — see src/app/App.tsx's own header comment. Nothing here is sent,
+   charged or stored for real, because none of it is real anywhere yet. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Icon } from '@/components/icons';
 import { useKeep, type Embed } from '@/app/unified/embed';
 import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
@@ -32,87 +33,6 @@ import { Settings } from '@/features/corporate/portal/settings';
 /* The Milestone 13 exam engine runs Farah's organization-assigned exam with the same published exam profile as the CMA mock. */
 if (!PROFILES.some((p) => p.entId === FARAH_ENT)) PROFILES.push({ ...PROFILES.find((p) => p.id === 'cma')!, entId: FARAH_ENT });
 
-/* ---------------- demonstration fixtures ---------------- */
-type Fx = 'register' | 'new' | 'pending' | 'noemp' | 'nopurch' | 'exhausted' | 'noassign';
-type J = { g: string; label: string; p?: PersonaId; r: KRoute; fx?: Fx; mode?: DataMode; cand?: CRoute };
-const JUMP: J[] = [
-  { g: 'Onboarding', label: '1 · Corporate registration (existing VCS account)', p: 'amara', r: { page: 'register' }, fx: 'register' },
-  { g: 'Onboarding', label: '2 · Organization details', p: 'amara', r: { page: 'register', step: 1, filter: { demo: '1' } }, fx: 'register' },
-  { g: 'Onboarding', label: '3 · Corporate onboarding review', p: 'amara', r: { page: 'register', step: 4, filter: { demo: '1' } }, fx: 'register' },
-  { g: 'Onboarding', label: '4 · Pending verification', p: 'amara', r: { page: 'dashboard' }, fx: 'pending' },
-  { g: 'Dashboard', label: '5 · Corporate dashboard', r: { page: 'dashboard' } },
-  { g: 'Dashboard', label: '6 · Dashboard – new organization', p: 'amara', r: { page: 'dashboard' }, fx: 'new' },
-  { g: 'Employees', label: '7 · Employee list', r: { page: 'employees' } },
-  { g: 'Employees', label: '8 · Add employee', r: { page: 'employee-new' } },
-  { g: 'Employees', label: '9 · Bulk employee import', r: { page: 'import', step: 0 } },
-  { g: 'Employees', label: '10 · CSV column mapping', r: { page: 'import', step: 1 } },
-  { g: 'Employees', label: '11 · Import validation', r: { page: 'import', step: 2 } },
-  { g: 'Employees', label: '12 · Import confirmation (summary follows)', r: { page: 'import', step: 4 } },
-  { g: 'Employees', label: '13 · Employee details', r: { page: 'employee', id: 'CM-1004' } },
-  { g: 'Employees', label: '14 · Edit employee', r: { page: 'employee-edit', id: 'CM-1013' } },
-  { g: 'Employees', label: '15 · Employee assigned exams', r: { page: 'employee', id: 'CM-1006', tab: 'assigned' } },
-  { g: 'Employees', label: '16 · Employee results', r: { page: 'employee', id: 'CM-1005', tab: 'results' } },
-  { g: 'Employees', label: 'Employee – organization membership', r: { page: 'employee', id: 'CM-1020', tab: 'membership' } },
-  { g: 'Employees', label: 'Remove from organization (account kept)', r: { page: 'employee', id: 'CM-1018', dialog: 'remove' } },
-  { g: 'Employees', label: 'Last owner protected', r: { page: 'employee', id: 'CM-1001', dialog: 'remove' } },
-  { g: 'Departments & roles', label: '17 · Department list', r: { page: 'departments' } },
-  { g: 'Departments & roles', label: '18 · Create department', r: { page: 'dept-new' } },
-  { g: 'Departments & roles', label: '19 · Department details', r: { page: 'department', id: 'D-OPS' } },
-  { g: 'Departments & roles', label: 'Archive blocked by dependencies', r: { page: 'department', id: 'D-FIN', dialog: 'archive' } },
-  { g: 'Departments & roles', label: '20 · Roles & permissions', r: { page: 'roles' } },
-  { g: 'Departments & roles', label: 'Invite administrator', r: { page: 'roles', dialog: 'invite-admin' } },
-  { g: 'Purchasing', label: '21 · Corporate marketplace', p: 'training', r: { page: 'market' } },
-  { g: 'Purchasing', label: '22 · Corporate product details', p: 'training', r: { page: 'product', id: 'p-pdp' } },
-  { g: 'Purchasing', label: 'Cart & simulated checkout', p: 'training', r: { page: 'cart' } },
-  { g: 'Purchasing', label: '23 · Purchase history', r: { page: 'purchases' } },
-  { g: 'Purchasing', label: '24 · Purchase details', r: { page: 'purchase', id: 'CO-ORD-7124' } },
-  { g: 'Purchasing', label: 'Purchase details – awaiting payment', r: { page: 'purchase', id: 'CO-ORD-7152' } },
-  { g: 'Purchasing', label: '25 · Entitlement inventory', r: { page: 'entitlements' } },
-  { g: 'Purchasing', label: '26 · Entitlement details', r: { page: 'entitlement', id: 'CE-7124-05' } },
-  { g: 'Assignments', label: '27 · Exam assignment dashboard', p: 'training', r: { page: 'assignments' } },
-  { g: 'Assignments', label: '28 · Assign exam – select product', p: 'training', r: { page: 'assign', step: 0 } },
-  { g: 'Assignments', label: '29 · Assign exam – select employees', p: 'training', r: { page: 'assign', step: 1, filter: { product: 'p-pdp' } } },
-  { g: 'Assignments', label: 'Over-assignment blocked (department > balance)', p: 'training', r: { page: 'assign', step: 1, filter: { product: 'p-pdp', dept: 'D-OPS' } } },
-  { g: 'Assignments', label: '32 · Bulk assignment', p: 'training', r: { page: 'bulk-assign' } },
-  { g: 'Assignments', label: '33 · Assignment history', p: 'training', r: { page: 'assignments', tab: 'history' } },
-  { g: 'Assignments', label: '34 · Assignment details (not started)', p: 'training', r: { page: 'assignment', id: 'ASG-5114' } },
-  { g: 'Assignments', label: 'Assignment details – in progress (no control)', p: 'training', r: { page: 'assignment', id: 'ASG-5113' } },
-  { g: 'Assignments', label: 'Assignment details – completed', p: 'training', r: { page: 'assignment', id: 'ASG-5111' } },
-  { g: 'Campaigns & monitoring', label: '35 · Exam campaign dashboard', p: 'training', r: { page: 'campaigns' } },
-  { g: 'Campaigns & monitoring', label: '36 · Create campaign', p: 'training', r: { page: 'campaign-new' } },
-  { g: 'Campaigns & monitoring', label: '37 · Campaign details – active', p: 'training', r: { page: 'campaign', id: 'CMP-301' } },
-  { g: 'Campaigns & monitoring', label: 'Campaign details – completed', p: 'training', r: { page: 'campaign', id: 'CMP-288' } },
-  { g: 'Campaigns & monitoring', label: 'Campaign details – planned, no participants', p: 'training', r: { page: 'campaign', id: 'CMP-305' } },
-  { g: 'Campaigns & monitoring', label: '38 · Employee exam monitoring', r: { page: 'monitoring' } },
-  { g: 'Insights', label: '39 · Corporate analytics', r: { page: 'analytics' } },
-  { g: 'Insights', label: '40 · Department performance', r: { page: 'analytics', tab: 'departments' } },
-  { g: 'Insights', label: '41 · Certification coverage', r: { page: 'analytics', tab: 'coverage' } },
-  { g: 'Insights', label: 'Readiness (aggregated, with disclaimer)', r: { page: 'analytics', tab: 'readiness' } },
-  { g: 'Insights', label: '42 · Corporate reports', r: { page: 'reports' } },
-  { g: 'Insights', label: '43 · Report configuration', r: { page: 'report-config', id: 'complete' } },
-  { g: 'Insights', label: '44 · Report preview', r: { page: 'report', id: 'util' } },
-  { g: 'Insights', label: 'Report preview – empty', r: { page: 'report', id: 'complete', filter: { from: '2026-12-19', to: '2026-12-31' } } },
-  { g: 'Finance & settings', label: '45 · Corporate finance & billing', p: 'finance', r: { page: 'finance' } },
-  { g: 'Finance & settings', label: 'Invoice preview', p: 'finance', r: { page: 'invoice', id: 'INV-HLG-2026-1121' } },
-  { g: 'Finance & settings', label: 'Organization settings', r: { page: 'settings' } },
-  { g: 'Finance & settings', label: 'Audit log', r: { page: 'settings', tab: 'audit' } },
-  { g: 'Employee experience', label: 'Employee – my assigned exams', p: 'employee', r: { page: 'dashboard' } },
-  { g: 'Employee experience', label: 'Candidate Portal – assigned exam in My Exams', p: 'employee', r: { page: 'dashboard' }, cand: { page: 'my-exams' } },
-  { g: 'Employee experience', label: 'Candidate Portal – exam start (M13)', p: 'employee', r: { page: 'dashboard' }, cand: { page: 'instructions', id: FARAH_ENT } },
-  { g: 'States', label: 'No employees yet', r: { page: 'employees' }, fx: 'noemp' },
-  { g: 'States', label: 'Pending invitations', r: { page: 'employees', filter: { status: 'Invited' } } },
-  { g: 'States', label: 'No purchases', r: { page: 'purchases' }, fx: 'nopurch' },
-  { g: 'States', label: 'Entitlements exhausted', p: 'training', r: { page: 'entitlements' }, fx: 'exhausted' },
-  { g: 'States', label: 'No assignments', p: 'training', r: { page: 'assignments' }, fx: 'noassign' },
-  { g: 'States', label: 'No performance data', r: { page: 'analytics' }, fx: 'noassign' },
-  { g: 'States', label: 'Department Manager – own department only', p: 'dept', r: { page: 'employees' } },
-  { g: 'States', label: 'Permission denied (Finance Manager → employees)', p: 'finance', r: { page: 'employees' } },
-  { g: 'States', label: 'Department Manager – other department denied', p: 'dept', r: { page: 'employee', id: 'CM-1003' } },
-  { g: 'States', label: 'Loading', r: { page: 'employees' }, mode: 'loading' },
-  { g: 'States', label: 'Error', r: { page: 'employees' }, mode: 'error' },
-];
-const GROUPS = [...new Set(JUMP.map((j) => j.g))];
-
 const NOTIFS: Notif[] = [];
 const LABEL: Record<string, string> = { register: 'Register an organization', dashboard: 'Dashboard', 'my-assignments': 'My assigned exams', employees: 'Employees', employee: 'Employee', 'employee-new': 'Add employee', 'employee-edit': 'Edit employee', import: 'Bulk import', departments: 'Departments', department: 'Department', 'dept-new': 'Department form', roles: 'Roles & Permissions', market: 'Exam Marketplace', product: 'Product', cart: 'Cart', purchases: 'Purchases', purchase: 'Order', entitlements: 'Entitlements', entitlement: 'Entitlement', assignments: 'Assignments', assign: 'Assign exam', 'bulk-assign': 'Bulk assignment', assignment: 'Assignment', campaigns: 'Campaigns', campaign: 'Campaign', 'campaign-new': 'Campaign form', monitoring: 'Exam Monitoring', analytics: 'Analytics', reports: 'Reports', 'report-config': 'Configure report', report: 'Report preview', finance: 'Finance & Billing', invoice: 'Invoice', settings: 'Settings' };
 const PARENT: Record<string, string> = { employee: 'employees', 'employee-new': 'employees', 'employee-edit': 'employees', import: 'employees', department: 'departments', 'dept-new': 'departments', product: 'market', cart: 'market', purchase: 'purchases', entitlement: 'entitlements', assign: 'assignments', 'bulk-assign': 'assignments', assignment: 'assignments', campaign: 'campaigns', 'campaign-new': 'campaigns', 'report-config': 'reports', report: 'reports', invoice: 'finance' };
@@ -131,8 +51,7 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
   const persona = embed ? embed.persona : persona0; const setPersona = embed ? embed.setPersona : setPersona0;
   const [route0, setRoute0] = useState<KRoute>({ page: 'dashboard' });
   const route = embed ? embed.route : route0; const setRoute = embed ? embed.setRoute : setRoute0;
-  const [dataMode, setDataMode] = useKeep<DataMode>('dataMode', 'ready');
-  const [jump, setJump] = useState('');
+  const [dataMode] = useKeep<DataMode>('dataMode', 'ready');
   const [org, setOrg] = useKeep<OrgInfo>('org', ORG0);
   const [orgMode, setOrgMode] = useKeep<'harbor' | 'new' | 'pending'>('orgMode', 'harbor');
   const [members, setMembers] = useKeep<Member[]>('members', MEMBERS0);
@@ -145,7 +64,6 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
   const [audit, setAudit] = useKeep<Audit[]>('audit', AUDIT0);
   const [notif, setNotif] = useKeep('notif', NOTIF_SETTINGS0);
   const [cart, setCart] = useKeep<CartLine[]>('cart', []);
-  const [nonce, setNonce] = useState(0);
   // Candidate workspace (Farah's own VCS account)
   const [ws, setWs] = useState<'corporate' | 'candidate'>('corporate');
   const [croute, setCroute] = useState<CRoute>({ page: 'my-exams' });
@@ -164,7 +82,7 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
 
   const pdef = PERSONAS.find((p) => p.id === persona)!;
   const me = pdef.memberId ? members.find((m) => m.id === pdef.memberId) ?? null : members.find((m) => m.userId === AMARA_ID) ?? null;
-  const go = (r: KRoute) => { setRoute(r); setJump(''); top.current?.scrollIntoView({ block: 'start' }); };
+  const go = (r: KRoute) => { setRoute(r); top.current?.scrollIntoView({ block: 'start' }); };
   const log: CoCtxT['log'] = (a, au) => {
     const actor = me ? nameOf(me) : '';
     setActs((xs) => [{ ...a, id: `A-${Date.now()}-${xs.length}`, at: NOW, actor }, ...xs]);
@@ -172,14 +90,14 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
   };
   const resetAll = () => { const i = buildInventory(); setOrg(ORG0); setOrgMode('harbor'); setMembers(MEMBERS0); setDepts(DEPTS0); setUnits(i.units); setAssignments(i.assignments); setCampaigns(CAMPAIGNS0); setOrders(ORDERS0); setActs(ACTS0); setAudit(AUDIT0); setNotif(NOTIF_SETTINGS0); setCart([]); setEnts([]); setEx({}); setWs('corporate'); return i; };
   const createOrg = (o: OrgInfo, verified: boolean) => { setOrg(o); setOrgMode(verified ? 'new' : 'pending'); setMembers([ownerOf(o)]); setDepts([]); setUnits([]); setAssignments([]); setCampaigns([]); setOrders([]); setActs([{ id: 'A-NEW', at: NOW, actor: 'Account owner', text: `registered ${o.name}`, icon: 'building', tone: 'brand', kind: 'other' }]); setAudit([{ id: 'AU-1', at: NOW, actor: 'Account owner', action: 'Registered organization', target: `${o.name} (${o.id})`, result: 'Success', ip: '102.89.x.x' }]); setCart([]); setPersona('amara'); go({ page: 'dashboard' }); };
-  const activate = () => { setOrg((o) => ({ ...o, status: 'New' })); setOrgMode('new'); push({ tone: 'success', title: 'Organization verified (prototype)', body: 'The workspace is active. No verification service was called.' }); };
-  // Embedded, a persona change comes from the reviewer toolbar and skips switchPersona. When someone other than Amara opens the
-  // workspace while it holds her demo registration (she is its only member), restore Harbor Logistics as switchPersona does.
+  const activate = () => { setOrg((o) => ({ ...o, status: 'New' })); setOrgMode('new'); push({ tone: 'success', title: 'Organization verified', body: 'The workspace is active. No verification service was called.' }); };
+  // When someone other than Amara opens the workspace while it still holds her sample
+  // registration (she is its only member), restore Harbor Logistics as the default org.
   useEffect(() => { if (embed && persona !== 'amara' && orgMode !== 'harbor') resetAll(); }, [embed, persona, orgMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---- workspace switch: corporate ⇄ Farah's own Candidate workspace ---- */
   const toCandidate = (r: CRoute = { page: 'my-exams' }) => {
-    if (persona !== 'employee') { push({ tone: 'info', title: 'Candidate workspace', body: 'In this prototype the switch is available to the Employee role.' }); return; }
+    if (persona !== 'employee') { push({ tone: 'info', title: 'Candidate workspace', body: 'Only the Employee role switches to its own Candidate workspace.' }); return; }
     if (embed) { embed.openCandidate(r); return; }
     setEnts((prev) => orgEnts(assignments, org.name, prev)); setCroute(r); setWs('candidate'); top.current?.scrollIntoView({ block: 'start' });
   };
@@ -189,28 +107,6 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
     setUnits((us) => unitsFromAttempts(us, assignments, ents));
     setWs('corporate'); go({ page: 'dashboard' });
   };
-
-  const applyFx = (fx: Fx | undefined, i: { units: Unit[]; assignments: Assignment[] }) => {
-    if (fx === 'register') { setMembers((ms) => ms); }
-    if (fx === 'new') { setOrg(NEW_ORG); setOrgMode('new'); setMembers([ownerOf(NEW_ORG)]); setDepts([]); setUnits([]); setAssignments([]); setCampaigns([]); setOrders([]); setCart([]); setActs([{ id: 'A-NEW', at: NOW, actor: 'Account owner', text: 'registered Lagos Port Services Ltd', icon: 'building', tone: 'brand', kind: 'other' }]); }
-    if (fx === 'pending') { const o = { ...NEW_ORG, name: 'Abuja Transit Authority', legal: 'Abuja Transit Authority', type: 'Government Organization', industry: 'Public Sector', initials: 'AT', status: 'Pending verification' as const }; setOrg(o); setOrgMode('pending'); setMembers([ownerOf(o)]); setDepts([]); setUnits([]); setAssignments([]); setCampaigns([]); setOrders([]); setCart([]); }
-    if (fx === 'noemp') setMembers(MEMBERS0.filter((m) => m.id === 'CM-1001'));
-    if (fx === 'nopurch') { setOrders([]); setUnits([]); setAssignments([]); setCampaigns(CAMPAIGNS0.map((c) => ({ ...c, participants: [] }))); setCart([]); }
-    if (fx === 'noassign') { setAssignments([]); setUnits(i.units.map((u) => (u.status === 'Awaiting payment' ? u : { ...u, assignmentId: null, status: u.expires < TODAY ? 'Expired' : 'Available' }))); setCampaigns(CAMPAIGNS0.map((c) => ({ ...c, participants: [] }))); }
-    if (fx === 'exhausted') {
-      const us = i.units.map((u) => ({ ...u })); const as = [...i.assignments]; const pool = MEMBERS0.filter((m) => m.status !== 'Deactivated');
-      us.filter((u) => u.status === 'Available').forEach((u, k) => { const m = pool.find((x) => !as.some((a) => a.memberId === x.id && a.productId === u.productId)); if (!m) return; const id = `ASG-${5600 + k}`; const p = productOf(u.productId);
-        as.push({ id, unitId: u.id, memberId: m.id, productId: u.productId, version: u.version, assigned: '2026-12-16', by: 'Lotte Mulder', accessStart: '2026-12-16', accessEnd: addDays('2026-12-16', p.accessDays), deadline: '2027-02-15', attempts: Math.min(2, p.attempts), notify: 'email-app', instructions: '', status: m.status === 'Invited' ? 'Awaiting acceptance' : 'Not started', entId: m.userId ? `ENT-${31800 + k}` : undefined }); u.status = 'Assigned'; u.assignmentId = id; });
-      setUnits(us); setAssignments(as);
-    }
-  };
-  const doJump = (label: string) => {
-    const j = JUMP.find((x) => x.label === label); if (!j) return;
-    const i = resetAll(); applyFx(j.fx, i); setPersona(j.p ?? 'owner'); setDataMode(j.mode ?? 'ready'); setRoute(j.r); setJump(label); setNonce((n) => n + 1);
-    if (j.cand && embed) { embed.openCandidate(j.cand); return; }
-    if (j.cand) { setEnts(orgEnts(i.assignments, ORG0.name, [])); setCroute(j.cand); setWs('candidate'); }
-  };
-  const switchPersona = (p: PersonaId) => { setPersona(p); setWs('corporate'); setDataMode('ready'); if (orgMode !== 'harbor' && p !== 'amara') resetAll(); go({ page: p === 'amara' && orgMode === 'harbor' ? 'register' : 'dashboard' }); setNonce((n) => n + 1); };
 
   const ctx: CoCtxT = { persona, me, route, go, toast: push, dataMode, org, setOrg, members, setMembers, depts, setDepts, units, setUnits, assignments, setAssignments, campaigns, setCampaigns, orders, setOrders, acts, log, audit, notif, setNotif, cart, setCart, toCandidate: () => toCandidate(), orgMode, createOrg, activate };
   const cgo = (r: CRoute) => { setCroute(r); top.current?.scrollIntoView({ block: 'start' }); };
@@ -225,10 +121,9 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
     const detail = P === 'employee' || P === 'employee-edit' ? (members.find((m) => m.id === r.id) ? nameOf(members.find((m) => m.id === r.id)!) : r.id) : P === 'product' ? productOf(r.id ?? '')?.title : P === 'department' ? depts.find((d) => d.id === r.id)?.name : ['purchase', 'entitlement', 'assignment', 'invoice'].includes(P) ? r.id : P === 'campaign' ? campaigns.find((c) => c.id === r.id)?.name : undefined;
     return [root, ...(parent ? [{ label: LABEL[parent], onClick: () => go({ page: parent }) }] : []), { label: detail ?? LABEL[P] ?? P }];
   }, [r, org, members, depts, campaigns]); // eslint-disable-line react-hooks/exhaustive-deps
-  const sel = 'h-7 rounded-md border border-white/20 bg-white/10 px-2 text-[12px] text-white cursor-pointer [&_option]:text-ink [&_optgroup]:text-ink ' + focusRing;
-  const keyOf = `${P}-${r.id ?? ''}-${r.tab ?? ''}-${r.dialog ?? ''}-${P === 'assign' || P === 'import' ? '' : JSON.stringify(r.filter ?? {})}-${persona}-${dataMode}-${nonce}`;
+  const keyOf = `${P}-${r.id ?? ''}-${r.tab ?? ''}-${r.dialog ?? ''}-${P === 'assign' || P === 'import' ? '' : JSON.stringify(r.filter ?? {})}-${persona}-${dataMode}`;
   const cP = croute.page; const focused = ws === 'candidate' && (cP === 'take' || cP === 'exam-done');
-  const ckey = `${cP}-${croute.id ?? ''}-${croute.tab ?? ''}-${croute.dialog ?? ''}-${nonce}`;
+  const ckey = `${cP}-${croute.id ?? ''}-${croute.tab ?? ''}-${croute.dialog ?? ''}`;
   const ccrumbs = [{ label: 'Candidate workspace', onClick: () => cgo({ page: 'dashboard' }) }, { label: cP === 'my-exams' ? 'My Exams' : cP === 'instructions' ? 'Exam start' : cP === 'exam' ? 'Exam details' : cP === 'result' ? 'Result' : cP === 'results' ? 'Results & Reports' : cP.charAt(0).toUpperCase() + cP.slice(1) }];
 
   const page = (() => {
@@ -277,18 +172,6 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
       <CpCtx.Provider value={cpCtx}>
         <ExCtx.Provider value={exCtx}>
           <div ref={top} className={cx('flex w-full flex-col overflow-hidden bg-app text-ink', embed ? 'min-h-0 flex-1' : 'h-screen min-h-[600px]')} style={{ fontFamily: 'var(--font-body)' }}>
-            {(() => { const bar = (<>
-                {!embed && <><span className="inline-flex items-center gap-1.5 font-semibold"><Icon name="briefcase" size={13} /><span className="hidden sm:inline">VCS Corporate Portal prototype</span><span className="sm:hidden">Prototype</span></span>
-                <span className="hidden text-white/70 2xl:inline">Sample data · nothing is sent, charged or stored</span></>}
-                <label className="ms-auto flex items-center gap-1.5"><span className="hidden text-white/70 2xl:inline">Jump to</span>
-                  <select aria-label="Jump to prototype screen" value={jump} onChange={(e) => doJump(e.target.value)} className={cx(sel, 'max-w-[120px] sm:max-w-[280px]')}>
-                    <option value="">Current screen</option>
-                    {GROUPS.map((g) => <optgroup key={g} label={g}>{JUMP.filter((j) => j.g === g).map((j) => <option key={j.label} value={j.label}>{j.label}</option>)}</optgroup>)}
-                  </select></label>
-                {!embed && <>{!focused && <label className="flex items-center gap-1.5"><span className="hidden text-white/70 2xl:inline">Signed in as</span>
-                  <select aria-label="Signed-in person and corporate role" value={persona} onChange={(e) => switchPersona(e.target.value as PersonaId)} className={cx(sel, 'max-w-[120px] sm:max-w-[260px]')}>{PERSONAS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}
-                <button onClick={() => doJump('5 · Corporate dashboard')} className={cx('rounded-md px-2 py-1 text-white/80 hover:bg-white/10 hover:text-white cursor-pointer', focusRing)}>Reset</button></>}
-            </>); return embed ? (embed.tools ? createPortal(<div className="flex flex-wrap items-center gap-2">{bar}</div>, embed.tools) : null) : <div className="bg-brand-dark text-white"><div className="flex min-h-[34px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1 text-[12px] md:px-6">{bar}</div></div>; })()}
             {ws === 'corporate' ? (
               <CorpShell crumbs={crumbs} notifs={P === 'register' ? [] : NOTIFS}><div key={keyOf}>{page}</div></CorpShell>
             ) : focused ? (

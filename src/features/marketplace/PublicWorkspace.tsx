@@ -1,11 +1,13 @@
-/* VCS · Milestone 3 · Authentication & Onboarding — interactive prototype.
-   Contains the ten M3 pages plus the M2 marketplace (reused unchanged) so sign-in, purchase-intent return and role-aware redirects can be followed end to end.
-   No real authentication: every server response is simulated and labelled as such. */
+/* VCS · Public marketplace, sign-in and onboarding.
+   Reached before any session exists (see src/app/App.tsx) and embedded there once signed in. Real
+   sign-in, sign-up and the Academy application go through Keycloak and the real backend (see
+   src/services/auth and src/features/organization/OrganizationApplication.tsx) — the entry pages
+   bundled here (sign-up choice, MFA, invitations, account preferences and the rest) are its sample
+   fictional routing, unreachable in the real, signed-in app (see src/main.tsx). The marketplace
+   pages (home, search, product, cart…) are real screens; their catalogue is still sample data. */
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Icon } from '@/components/icons';
 import { useKeep, type Embed } from '@/app/unified/embed';
-import { ToastViewport, cx, focusRing, useToasts, type MenuItem } from '@/components/ui';
+import { ToastViewport, cx, useToasts, type MenuItem } from '@/components/ui';
 import { LANGS, type Lang } from '@/layouts/AppShell';
 import { AppCtx, MarketFooter, MarketHeader, type CartLine, type PayStatus, type Route } from '@/features/marketplace/market/components';
 import { CartPage, CategoryPage, ConfirmationPage, HomePage, IndustriesPage, MarketNotFound, ProductPage, SearchPage, AcademyPage, AcademiesPage } from '@/features/marketplace/market/pages';
@@ -14,48 +16,21 @@ import { AuthCtx, type AnyRoute, type AuthCtxT, type AuthRoute, type Intent, typ
 import { ForgotPage, LoginPage, MfaChallengePage, MfaSetupPage, RedirectPage, RegisterPage, ResetPage, SignUpChoicePage, VerifyPage } from '@/features/authentication/entry';
 import { HandoffPage, InvitePage, OnboardedPage, OrgsPage, PrefsPage, ProfileWizardPage, StatesPage } from '@/features/authentication/account';
 import { AcademyApplyPage, AcademyStatusPage } from '@/features/authentication/vendor';
-import { INVITES, ME, MEMBERSHIPS, PERSONAS, SAMPLE_DRAFT, type Membership, type Persona, type AcademyApp } from '@/data/domain/authentication';
+import { INVITES, ME, MEMBERSHIPS, type Persona, type AcademyApp } from '@/data/domain/authentication';
 
 const AUTH_NAMES = ['signup', 'academy-apply', 'academy-status', 'onboarded', 'register', 'login', 'verify', 'forgot', 'reset', 'mfa', 'redirect', 'profile', 'orgs', 'invite', 'prefs', 'state', 'handoff'];
 const isAuth = (r: AnyRoute): r is AuthRoute => AUTH_NAMES.includes(r.name);
-const NEEDS_SESSION = ['profile', 'orgs', 'prefs', 'handoff', 'mfa', 'academy-apply', 'academy-status', 'onboarded'];
-const SIGNED_OUT = ['signup', 'register', 'login', 'verify', 'forgot', 'reset'];
 /** Checkout outcomes the confirmation page can show; any other value in the address bar is not a page. */
 const PAY_STATUSES: PayStatus[] = ['processing', 'confirmed', 'failed', 'cancelled', 'pending'];
 const NO_APP: AcademyApp = { status: 'none', draft: null, ref: '', submitted: '' };
-const sampleApplicant = (status: 'Pending approval' | 'Active'): Membership => ({ id: 'm-applicant', org: 'Brightpath Learning', initials: 'BL', kind: 'academy', orgType: 'Training company', role: status === 'Active' ? 'Owner' : 'Owner (applicant)', status, since: 'Dec 2026', tone: 'bg-brand-dark text-white' });
 
-const GROUPS = ['Marketplace entry points', 'Sign-up & sign-in journeys', 'Account pages'];
-const JUMP: { group: string; label: string; route: AnyRoute }[] = [
-  { group: 'Marketplace entry points', label: 'Marketplace · Sign in / Sign up in header', route: { name: 'home' } },
-  { group: 'Sign-up & sign-in journeys', label: 'A · Sign Up choice', route: { name: 'signup' } },
-  { group: 'Sign-up & sign-in journeys', label: 'B · Candidate registration', route: { name: 'register', intent: 'candidate' } },
-  { group: 'Sign-up & sign-in journeys', label: 'C · Academy registration (Register your Academy)', route: { name: 'register', intent: 'academy' } },
-  { group: 'Sign-up & sign-in journeys', label: 'D · Academy information', route: { name: 'academy-apply', step: 0 } },
-  { group: 'Sign-up & sign-in journeys', label: 'E · Academy application submission', route: { name: 'academy-apply', step: 4 } },
-  { group: 'Sign-up & sign-in journeys', label: 'F · Academy application pending', route: { name: 'academy-status', sim: 'pending' } },
-  { group: 'Sign-up & sign-in journeys', label: 'G · Academy application approved', route: { name: 'academy-status', sim: 'approved' } },
-  { group: 'Sign-up & sign-in journeys', label: 'H · Common sign-in', route: { name: 'login' } },
-  { group: 'Sign-up & sign-in journeys', label: 'I · Organization selection', route: { name: 'orgs' } },
-  { group: 'Sign-up & sign-in journeys', label: 'J · Candidate onboarding complete', route: { name: 'onboarded' } },
-  { group: 'Marketplace entry points', label: 'Product · Buy now (keeps purchase intent)', route: { name: 'product', id: 'p-csa-mock' } },
-  { group: 'Account pages', label: '3 · Email verification', route: { name: 'verify' } },
-  { group: 'Account pages', label: '4a · Forgot password', route: { name: 'forgot' } },
-  { group: 'Account pages', label: '4b · Reset password', route: { name: 'reset' } },
-  { group: 'Account pages', label: '5a · Two-step setup', route: { name: 'mfa', mode: 'setup' } },
-  { group: 'Account pages', label: '5b · Two-step sign-in challenge', route: { name: 'mfa', mode: 'challenge' } },
-  { group: 'Account pages', label: '6 · Profile setup wizard', route: { name: 'profile' } },
-  { group: 'Account pages', label: '8 · Invitation acceptance', route: { name: 'invite' } },
-  { group: 'Account pages', label: '9 · Account preferences', route: { name: 'prefs' } },
-  { group: 'Account pages', label: '10 · Account states & errors', route: { name: 'state', kind: 'session-expired' } },
-];
 const keyOf = (r: AnyRoute) => JSON.stringify(r);
 
-/** Unified prototype hooks: the signed-in person comes from the prototype persona; sign-in, workspace hand-off and confirmed orders are reported back. */
+/** Real, embedded hooks: the signed-in session, and workspace hand-off and confirmed orders, come from and are reported back to the real app (src/app/App.tsx) — not from the sample sign-in pages below. */
 export type PublicEmbed = Embed<AnyRoute, string> & {
   session: AuthCtxT['session']; signIn: (s: NonNullable<AuthCtxT['session']>) => void; signOut: () => void;
   handoff: (w: Workspace) => void; purchased: (lines: CartLine[]) => Promise<{ id: string; at: string } | undefined> | void;
-  /** Unified prototype: true when the signed-in candidate already has active access to the product (no second purchase). */
+  /** True when the signed-in candidate already has active access to the product (no second purchase). */
   owned?: (productId: string) => boolean;
   /** The signed-in account's menu, shared with the other workspaces. */
   accountMenu: MenuItem[];
@@ -87,7 +62,7 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
   const dir = LANGS.find((l) => l.code === lang)!.dir;
 
   const go = (r: AnyRoute) => { setRoute(r); top.current?.scrollIntoView({ block: 'start' }); if (embed) top.current?.scrollTo({ top: 0 }); };
-  // Unified prototype: the M3 hand-off page opens the real workspace.
+  // The hand-off page opens the real workspace once embedded.
   useEffect(() => { if (embed && route.name === 'handoff' && workspace) embed.handoff(workspace); }, [route, workspace]); // eslint-disable-line react-hooks/exhaustive-deps
   const setPersona = (p: Persona) => { setPersonaRaw(p); setMemberships(MEMBERSHIPS[p]); setInvites(INVITES[p]); setAcademyApp(NO_APP); };
   const signOut = () => { setSession(null); setWorkspace(null); setReturnTo(null); setIntent(null); go({ name: 'home' }); push({ tone: 'info', title: 'You’re signed out' }); };
@@ -96,27 +71,6 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
     setSession(opts?.newAccount ? { name: pendingName || ME.name, email: pendingEmail || ME.email } : { name: ME.name, email: ME.email });
     go({ name: 'redirect' });
   };
-  const jump = (target: AnyRoute) => {
-    let r = target;
-    if (NEEDS_SESSION.includes(r.name) && !session) setSession({ name: ME.name, email: ME.email });
-    if (SIGNED_OUT.includes(r.name) && session) { setSession(null); setWorkspace(null); }
-    if (r.name === 'profile') setProfileDone(false);
-    if (r.name === 'mfa' && r.mode === 'challenge') setPersona('admin');
-    if (r.name === 'register') setIntent(r.intent ?? 'candidate');
-    else if (r.name === 'onboarded') { setIntent('candidate'); setPersona('candidate'); }
-    else if (r.name === 'signup' || r.name === 'login' || r.name === 'orgs') { setIntent(null); if (r.name === 'orgs') setPersona('multi'); }
-    if (r.name === 'academy-apply') { setPersona('candidate'); setIntent('academy'); if (r.step) setAcademyApp({ ...NO_APP, draft: SAMPLE_DRAFT }); }
-    if (r.name === 'academy-status') { // seed a submitted sample application so the status screens can be reviewed directly
-      setPersonaRaw('candidate'); setInvites([]); setIntent('academy');
-      setAcademyApp({ status: r.sim ?? 'pending', draft: SAMPLE_DRAFT, ref: 'VAP-SAMPLE-1042', submitted: '18 Dec 2026' });
-      setMemberships([sampleApplicant(r.sim === 'approved' ? 'Active' : 'Pending approval')]);
-      r = { name: 'academy-status' };
-    }
-    setReturnTo(null);
-    go(r);
-  };
-  const reset = () => { setSession(null); setWorkspace(null); setReturnTo(null); setCart([]); setPersona('multi'); setProfileDone(true); setMfaOn(false); setIntent(null); setLang('en'); go({ name: 'home' }); };
-
   const authCtx: AuthCtxT = { route, go, lang, setLang, dir, toast: push, persona, setPersona, session, signOut, completeSignIn, returnTo, setReturnTo, pendingEmail, setPendingEmail, pendingName, setPendingName, profileDone, setProfileDone, workspace, setWorkspace, memberships, setMemberships, invites, setInvites, mfaOn, setMfaOn, social, setSocial, verifyMethod, setVerifyMethod, intent, setIntent, academyApp, setAcademyApp };
   const marketCtx = {
     route: (isAuth(route) ? { name: 'home' } : route) as Route, go, lang, setLang, dir, cart, toast: push, lastOrder, setLastOrder,
@@ -140,25 +94,11 @@ export const PublicHost = ({ initialRoute, embed }: { initialRoute?: AnyRoute; e
       { label: 'Sign out', icon: 'logout' as const, danger: true, onSelect: signOut },
     ],
   };
-  const current = JUMP.find((j) => keyOf(j.route) === keyOf(route));
   const r = route;
   return (
     <AppCtx.Provider value={marketCtx}>
       <AuthCtx.Provider value={authCtx}>
         <div ref={top} dir={dir} lang={lang} className={cx('flex w-full flex-col overflow-x-clip bg-app text-ink', embed ? 'min-h-0 flex-1 overflow-y-auto' : 'min-h-screen')} style={{ fontFamily: 'var(--font-body)' }}>
-          {(() => { const bar = (<>
-              {!embed && <><span className="inline-flex items-center gap-1.5 font-semibold"><Icon name="shield" size={13} />VCS Auth & Onboarding prototype</span>
-              <span className="hidden text-white/60 xl:inline">Simulated responses · no real authentication</span>
-              <span className={cx('hidden rounded-full px-2 py-0.5 sm:inline', session ? 'bg-success/30' : 'bg-white/10')}>{session ? `Signed in · ${PERSONAS.find((p) => p.id === persona)!.label}` : 'Signed out'}</span></>}
-              <label className="ms-auto flex items-center gap-2"><span className="hidden text-white/70 sm:inline">Jump to</span>
-                <select value={current ? keyOf(current.route) : ''} onChange={(e) => { const j = JUMP.find((x) => keyOf(x.route) === e.target.value); if (j) jump(j.route); }} aria-label="Jump to prototype page"
-                  className={cx('h-7 max-w-[220px] rounded-md border border-white/20 bg-white/10 px-2 text-[12px] text-white cursor-pointer [&_option]:text-ink [&_optgroup]:text-ink', focusRing)}>
-                  {!current && <option value="">Current flow step</option>}
-                  {GROUPS.map((g) => <optgroup key={g} label={g}>{JUMP.filter((j) => j.group === g).map((j) => <option key={j.label} value={keyOf(j.route)}>{j.label}</option>)}</optgroup>)}
-                </select>
-              </label>
-              {!embed && <><button onClick={reset} className={cx('rounded-md px-2 py-1 text-white/80 hover:bg-white/10 hover:text-white cursor-pointer', focusRing)} title="Reset prototype">Reset</button></>}
-          </>); return embed ? (embed.tools ? createPortal(<div className="flex flex-wrap items-center gap-2">{bar}</div>, embed.tools) : null) : <div className="bg-ink text-white"><div className="mx-auto flex min-h-[34px] max-w-[1280px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1 text-[12px] md:px-6 lg:px-8">{bar}</div></div>; })()}
           {isAuth(r) ? (
             <div key={keyOf(r)} className="flex-1">
               {r.name === 'signup' && <SignUpChoicePage />}

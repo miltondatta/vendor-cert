@@ -17,6 +17,7 @@ import { SensitiveWrite } from '../../common/rate-limit/sensitive-write.decorato
 import { BlueprintDiscoveryService } from './blueprint-discovery.service';
 import { BLUEPRINT_SOURCE_MAX_FILE_BYTES } from './ai.constants';
 import {
+  ArchiveBlueprintVersionDto,
   BlueprintReviewDecisionDto,
   CreateBlueprintDiscoveryRequestDto,
   UploadBlueprintSourceDto,
@@ -93,5 +94,17 @@ export class PlatformBlueprintDiscoveryController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.discovery.reviewDecision({ actorUserId: actor.id }, requestId, versionId, dto);
+  }
+
+  @Post(':requestId/versions/:versionId/archive')
+  @SensitiveWrite()
+  @ApiOperation({ summary: 'Archive a previously approved draft version.' })
+  archive(
+    @Param('requestId') requestId: string,
+    @Param('versionId') versionId: string,
+    @Body() dto: ArchiveBlueprintVersionDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.discovery.archiveVersion({ actorUserId: actor.id }, requestId, versionId, dto);
   }
 }
