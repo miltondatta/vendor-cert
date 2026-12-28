@@ -35,7 +35,6 @@ const CorporateHost = lazy(() => import('@/features/corporate/CorporateWorkspace
 
 const RESET_NOTICE = 'vcs-demo:reset-notice';
 const APPLY_PATH = '/apply/organization';
-const ROLE_ADMIN_PATH = '/admin/real-roles';
 
 syncAcademyListings();
 syncPublishedExams();
@@ -44,7 +43,8 @@ demo.subscribe((k) => { if (k === 'ven:products' || k === 'ven:exams') syncAcade
 
 const adminSectionOf = (r: Record<string, unknown>) => {
   const name = String(r.name ?? '');
-  return name === 'ext' ? String(r.section) : name.startsWith('user') ? 'users' : name.startsWith('org') ? 'orgs' : 'dashboard';
+  // Creating a user needs the same authority as assigning a role.
+  return name === 'ext' ? String(r.section) : name === 'user-new' ? 'roles' : name.startsWith('user') ? 'users' : name.startsWith('org') ? 'orgs' : 'dashboard';
 };
 
 export type VcsAppProps = { me: Me; access: Access; signOut: () => void };
@@ -106,7 +106,7 @@ export const VcsApp = ({ me, access, signOut }: VcsAppProps) => {
   const unified: UnifiedT = {
     who: name.full, email: me.email, role: ws && ws !== 'public' ? access.roles[ws] : undefined, signOut, manageAccount,
     workspaces: mine.map((w) => ({ id: w, label: WS_LABEL[w], icon: WS_ICON[w], current: ws === w, onSelect: () => navigate(homeOf(w)) })),
-    extra: access.isSuperAdmin ? [{ label: 'Role administration', icon: 'shield', onSelect: () => location.assign(ROLE_ADMIN_PATH) }] : [],
+    extra: [],
   };
   const marketMenu: MenuItem[] = unifyMenu([
     { label: 'Account & security', icon: 'settings', onSelect: manageAccount },

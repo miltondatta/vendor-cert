@@ -17,6 +17,8 @@ import { CasePage, ModHistoryPage, ModerationHome, QueuePage, ReportsPage } from
 import { DashboardPage } from '@/features/admin/core/dashboard';
 import { UserDetailPage } from '@/features/admin/core/userDetail';
 import { UsersPage } from '@/features/admin/core/users';
+import { CreateUserPage } from '@/features/admin/core/createUser';
+import { RolesModule } from '@/features/admin/core/roles';
 import { CreateOrgPage, OrgDetailPage, OrgsPage } from '@/features/admin/core/orgs';
 import { AUDIT0, PAYOUTS0, PLANS0, REFUNDS0, RULES0, type AuditEvent, type CommissionRule, type Cur, type Payout, type Plan, type Refund } from '@/data/domain/platformFinance';
 import { FinCtx, type FinCtxT, type Settings } from '@/features/admin/finance/kit';
@@ -66,11 +68,11 @@ const NOTIFS_M6: Notif[] = [
   { id: 23, icon: 'percent', tone: 'text-info', title: 'CR-008 overlaps CR-007 for Engineering mock exams', time: 'Yesterday', unread: true },
   ...ADMIN_NOTIFS.slice(0, 2),
 ];
-const SECTION_LABEL: Record<string, string> = { 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', verify: 'Academy Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
-const VIEW_LABEL: Record<string, string> = { new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Academy accounts', revenue: 'Revenue report', academies: 'Academy earnings report', commission: 'Commission report', payouts: 'Payout report' };
-const GROUP_OF = (s: string) => (s.startsWith('bp-') ? 'Certification Management' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
-/** One user's tabs share a page, so switching tabs does not load the account again. */
-const keyOf = (r: AdminRoute) => JSON.stringify(r.name === 'user' ? { ...r, tab: undefined } : r);
+const SECTION_LABEL: Record<string, string> = { roles: 'Role & Permission Management', 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', verify: 'Academy Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
+const VIEW_LABEL: Record<string, string> = { matrix: 'Permission matrix', assign: 'Assign roles', role: 'Role', new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Academy accounts', revenue: 'Revenue report', academies: 'Academy earnings report', commission: 'Commission report', payouts: 'Payout report' };
+const GROUP_OF = (s: string) => (s === 'roles' ? 'Platform Administration' : s.startsWith('bp-') ? 'Certification Management' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
+/** One user's tabs share a page, so switching tabs does not load the account again; and picking a person keeps the search. */
+const keyOf = (r: AdminRoute) => JSON.stringify(r.name === 'user' ? { ...r, tab: undefined } : r.name === 'ext' && r.section === 'roles' && r.view === 'assign' ? { ...r, id: undefined, filter: undefined } : r);
 let seq = 0;
 
 export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; embed?: Embed<AdminRoute> & { /** Sections the account's platform roles include. */ canSee?: (section: string) => boolean } }) => {
@@ -135,6 +137,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
   const head: { title: string; crumbs: { label: string; onClick?: () => void }[] } =
     r.name === 'dashboard' ? { title: 'Dashboard', crumbs: [{ label: 'Platform Administration' }, { label: 'Dashboard' }] }
     : r.name === 'users' ? { title: 'User Management', crumbs: [{ label: 'Platform Administration' }, { label: 'User Management' }] }
+    : r.name === 'user-new' ? { title: 'Create platform user', crumbs: [{ label: 'Platform Administration' }, UM, { label: 'Create platform user' }] }
     : r.name === 'user' ? { title: 'User', crumbs: [{ label: 'Platform Administration' }, UM, { label: 'User' }] }
     : r.name === 'orgs' ? { title: 'Organization Management', crumbs: [{ label: 'Platform Administration' }, { label: 'Organization Management' }] }
     : r.name === 'org' ? { title: 'Organization', crumbs: [{ label: 'Platform Administration' }, OM, { label: 'Organization' }] }
@@ -146,7 +149,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
     const home = { label: Sx, onClick: () => go({ name: 'ext', section: x.section, view: 'home' }) };
     const detail: Record<string, [string, string, string]> = { authority: ['Certification Authorities', 'bp-authorities', 'home'], cert: ['Certifications', 'bp-catalog', 'home'], request: ['Examination Templates', 'bp-templates', 'home'], app: ['Applications', 'verify', 'list'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Academy accounts', 'fin-payouts', 'accounts'] };
     const d = x.view ? detail[x.view] : undefined;
-    const leaf = d ? x.id ?? x.view! : x.view && x.view !== 'home' ? VIEW_LABEL[x.view] : undefined;
+    const leaf = d ? x.id ?? x.view! : x.section === 'roles' && x.view === 'history' ? 'Assignment history' : x.view && x.view !== 'home' ? VIEW_LABEL[x.view] : undefined;
     const mid = d && d[1] === x.section && d[0] !== Sx ? [{ label: d[0], onClick: () => go({ name: 'ext', section: d[1], view: d[2] }) }] : [];
     return { title: leaf ? `${Sx} · ${leaf}` : Sx, crumbs: [{ label: GROUP_OF(x.section) }, ...(leaf ? [home, ...mid, { label: leaf }] : [{ label: Sx }])] };
   }
@@ -161,6 +164,8 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
           <div key={keyOf(r) + dataMode}>
             {r.name === 'dashboard' && <DashboardPage />}
             {r.name === 'users' && <UsersPage filter={r.filter} select={r.select} bulk={r.bulk} />}
+            {r.name === 'user-new' && <CreateUserPage />}
+            {r.name === 'ext' && r.section === 'roles' && <RolesModule view={r.view} id={r.id} filter={r.filter} />}
             {r.name === 'user' && <UserDetailPage id={r.id} tab={r.tab} dialog={r.dialog} />}
             {r.name === 'orgs' && <OrgsPage filter={r.filter} />}
             {r.name === 'org' && <OrgDetailPage id={r.id} type={r.type ?? 'Academy'} tab={r.tab} dialog={r.dialog} />}

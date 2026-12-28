@@ -6,15 +6,14 @@
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { AuthProvider, useRealAuth } from '@/services/auth/AuthProvider';
 import { AccountDeniedScreen, AuthLoading, AuthUnavailableScreen, SignInScreen } from '@/services/auth/AuthGate';
-import { SuperAdminRoles } from '@/services/auth/SuperAdminRoles';
 import { OrganizationApplication } from '@/services/auth/OrganizationApplication';
 import { CALLBACK_PATH } from '@/services/auth/oidc';
 import { accessFor, type Access } from '@/services/auth/access';
 import type { Me } from '@/services/auth/AuthProvider';
 import type { VcsAppProps } from '@/app/App';
 
-/** A real, backend-wired screen reached outside the workspaces' own routing — see SuperAdminRoles.tsx. */
-const SUPER_ADMIN_ROLES_PATH = '/admin/real-roles';
+/** The former role screen. Its links now open Role & Permission Management. */
+if (window.location.pathname === '/admin/real-roles') window.history.replaceState(null, '', '/admin/roles');
 /** Self-service organization application — see OrganizationApplication.tsx. */
 const ORGANIZATION_APPLICATION_PATH = '/apply/organization';
 const SKIPPED_ORG_NUDGE_KEY = 'vcs.signup.orgNudgeSkipped';
@@ -44,7 +43,6 @@ function Gate() {
   const { status, retry, me, contexts, logout } = useRealAuth();
   const access = useMemo(() => (contexts ? accessFor(contexts) : null), [contexts]);
   const [nudgeSkipped, setNudgeSkipped] = useState(() => sessionStorage.getItem(SKIPPED_ORG_NUDGE_KEY) === '1');
-  const onRolesAdminPath = window.location.pathname === SUPER_ADMIN_ROLES_PATH;
   const onOrgApplicationPath = window.location.pathname === ORGANIZATION_APPLICATION_PATH;
   const hasNoOrganizationYet = (contexts?.academies.length ?? 0) === 0 && (contexts?.corporates.length ?? 0) === 0;
   const showOrgNudge =
@@ -52,10 +50,9 @@ function Gate() {
     me?.registrationType === 'company_academy' &&
     hasNoOrganizationYet &&
     !nudgeSkipped &&
-    !onRolesAdminPath &&
     !onOrgApplicationPath;
   const modules = useApplicationModules(
-    status === 'authenticated' && !onRolesAdminPath && !onOrgApplicationPath && !showOrgNudge,
+    status === 'authenticated' && !onOrgApplicationPath && !showOrgNudge,
     me,
     access,
   );
@@ -67,7 +64,6 @@ function Gate() {
   if (status === 'denied') return <AccountDeniedScreen />;
   if (status === 'unauthenticated') return <SignInScreen />;
 
-  if (onRolesAdminPath) return <SuperAdminRoles />;
   if (onOrgApplicationPath) return <OrganizationApplication skipLabel="Back to my workspace" onSkip={() => window.location.assign('/')} />;
   if (showOrgNudge) {
     return (

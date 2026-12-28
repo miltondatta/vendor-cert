@@ -7,7 +7,7 @@
    pending_review/pending_approval and only becomes real access once a real
    Platform Admin approves it, exactly like the admin-initiated path. Reachable
    at /apply/organization (see src/app/AuthenticatedApp.tsx), outside the
-   workspaces' own routing — mirrors SuperAdminRoles.tsx's pattern. */
+   workspaces' own routing. */
 import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Button, Card, Field, RadioGroup, TextInput, Textarea, cx } from '@/components/ui';

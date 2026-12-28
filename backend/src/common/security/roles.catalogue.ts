@@ -12,6 +12,9 @@ export interface SystemRoleDefinition {
    */
   keycloakName: string;
   scope: RoleScope;
+  /** Shown in Role & Permission Management, for platform and candidate roles. */
+  category?: string;
+  description?: string;
   permissions: readonly string[];
   /** A short note on how this role's permission set was derived, for the seed script's own documentation and the milestone report — not stored in the database. */
   note?: string;
@@ -82,6 +85,8 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
     name: 'Super Admin',
     keycloakName: 'Super Admin',
     scope: RoleScope.platform,
+    category: 'Administration',
+    description: 'Full control of the platform, including who holds every other platform role.',
     permissions: [
       'user.view',
       'user.create',
@@ -126,6 +131,8 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
     name: 'Platform Admin',
     keycloakName: 'Platform Admin',
     scope: RoleScope.platform,
+    category: 'Administration',
+    description: 'Runs the platform day to day: users, organizations, catalogue and moderation.',
     permissions: [
       'user.view',
       'user.create',
@@ -164,6 +171,8 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
     name: 'Template Reviewer',
     keycloakName: 'Template Reviewer',
     scope: RoleScope.platform,
+    category: 'Review',
+    description: 'Verifies and publishes certification templates, but cannot draft them.',
     permissions: ['certification.template.verify', 'certification.template.publish'],
     note: 'Deliberately excludes certification.template.create — never the drafter and approver of the same template family.',
   },
@@ -171,6 +180,8 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
     name: 'Platform Support',
     keycloakName: 'Platform Support',
     scope: RoleScope.platform,
+    category: 'Support',
+    description: 'Looks up users, organizations and audit history. Cannot change anything.',
     permissions: [
       'user.view',
       'academy.view',
@@ -185,6 +196,8 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
     name: 'Finance Administrator',
     keycloakName: 'Finance Administrator',
     scope: RoleScope.platform,
+    category: 'Finance',
+    description: 'Views and manages platform finances and subscription plans.',
     permissions: ['financial.view', 'financial.manage', 'plan.manage'],
     note: 'No governance permissions outside finance.',
   },
@@ -333,6 +346,8 @@ export const CANDIDATE_ROLE: SystemRoleDefinition = {
   name: 'Candidate',
   keycloakName: 'Candidate',
   scope: RoleScope.candidate,
+  category: 'Personal',
+  description: 'Takes exams and buys products. Given at sign-up; nobody assigns it.',
   permissions: ['candidate.profile.manage', 'exam.attempt', 'candidate.purchase.manage'],
   note: 'Milestone 09 populates the permission set RBAC_DESIGN.md §1.3 reserved for "self" (previously empty — see Milestone 03\'s original note on this role). Auto-granted to every user on JIT provisioning (Milestone 03 §9) so the identity is globally unique without waiting for a purchase/entitlement event; in practice every authenticated user already holds this role, so these permissions are declared for architectural consistency with RBAC_DESIGN.md §4 (every route states its required permission) rather than to exclude anyone today — a future milestone may revoke it from a deactivated Candidate profile. Milestone 12 adds candidate.purchase.manage (checkout, own orders/payments/invoices) — the one new permission that milestone needed.',
 };

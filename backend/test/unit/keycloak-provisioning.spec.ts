@@ -14,7 +14,7 @@ interface Call {
 describe('KeycloakProvisioningService', () => {
   let server: Server;
   let calls: Call[];
-  let respond: (call: Call) => { status: number; body?: unknown };
+  let respond: (call: Call) => { status: number; body?: unknown; location?: string };
   let service: KeycloakProvisioningService;
 
   beforeEach(async () => {
@@ -28,7 +28,10 @@ describe('KeycloakProvisioningService', () => {
         const result = path.startsWith('/realms/')
           ? { status: 200, body: { access_token: 't', expires_in: 60 } }
           : (calls.push(call), respond(call));
-        res.writeHead(result.status, { 'Content-Type': 'application/json' });
+        res.writeHead(result.status, {
+          'Content-Type': 'application/json',
+          ...(result.location ? { Location: result.location } : {}),
+        });
         res.end(result.body === undefined ? '' : JSON.stringify(result.body));
       });
     });
@@ -170,6 +173,49 @@ describe('KeycloakProvisioningService', () => {
     expect(call!.path).toContain('redirect_uri=http%3A%2F%2Fweb.test%2F');
     expect(call!.path).toContain('lifespan=3600');
     expect(JSON.parse(call!.body)).toEqual(['UPDATE_PASSWORD']);
+  });
+
+  it('creates an account that has no password and must prove its address', async () => {
+    respond = () => ({ status: 201, location: 'http://kc/admin/realms/r/users/new-id' });
+    const person = { email: 'a@b.c', firstName: 'A', lastName: 'B' };
+    expect(await service.createIdentity(person)).toBe('new-id');
+    expect(lines()).toEqual(['POST /users']);
+    expect(JSON.parse(calls[0]!.body)).toEqual({
+      ...person,
+      username: 'a@b.c',
+      enabled: true,
+      emailVerified: false,
+      requiredActions: ['VERIFY_EMAIL', 'UPDATE_PASSWORD'],
+    });
+  });
+
+  it('never makes a second account for an address, and says so', async () => {
+    respond = () => ({ status: 409 });
+    const person = { email: 'a@b.c', firstName: 'A', lastName: 'B' };
+    expect(await service.createIdentity(person)).toBeNull();
+  });
+
+  it('finds an account by exact address, as email or as username, and tells whose it is', async () => {
+    let credentials: unknown[] = [];
+    respond = ({ path }) => {
+      if (path.endsWith('/credentials')) return { status: 200, body: credentials };
+      return { status: 200, body: path.includes('username=') ? [{ id: 'u1' }] : [] };
+    };
+    expect(await service.findIdentity('a+x@b.c')).toEqual({ id: 'u1', claimed: false });
+    expect(lines()[0]).toBe('GET /users?email=a%2Bx%40b.c&exact=true');
+    credentials = [{ type: 'password', createdDate: 1 }];
+    expect(await service.findIdentity('a+x@b.c')).toEqual({ id: 'u1', claimed: true });
+    respond = () => ({ status: 200, body: [] });
+    expect(await service.findIdentity('a@b.c')).toBeNull();
+    respond = () => ({ status: 500 });
+    await expect(service.findIdentity('a@b.c')).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('the setup link lasts seven days and asks for the address and a password', async () => {
+    respond = () => ({ status: 204 });
+    await service.emailAccountSetup('u1', 'http://web.test/');
+    expect(calls[0]!.path).toContain('lifespan=604800');
+    expect(JSON.parse(calls[0]!.body)).toEqual(['VERIFY_EMAIL', 'UPDATE_PASSWORD']);
   });
 
   it('reads the password date and drops everything else about the credential', async () => {

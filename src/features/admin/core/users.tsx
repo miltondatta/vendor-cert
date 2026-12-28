@@ -1,13 +1,15 @@
 /* VCS · User directory — every global account, from the backend only.
    Searching, filtering, sorting and paging all happen on the server.
-   Accounts are created by signing in through Keycloak or by invitation, so
-   there is no "create user" here. */
+   Administrators create platform staff only; everyone else signs up or is
+   invited by an organization. */
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, Checkbox, EmptyState, Field, Menu, Pagination, SearchField, Select, cx, focusRing, type MenuItem } from '@/components/ui';
 import { useRealAuth } from '@/services/auth/AuthProvider';
 import { dateTime } from '@/services/auth/accountStatus';
 import { useApi } from '@/services/auth/useApi';
+import { UnfinishedCreations } from '@/features/admin/core/createUser';
+import { useCanManageRoles } from '@/features/admin/core/roleManager';
 import { AdminHeader, IdText, LoadError, NoResults, StatStrip, TableSkeleton, useAdmin, type UserFilters, type UserStatusKey } from '@/features/admin/core/kit';
 import { ACTIONS, AccountActionDialog, REGISTRATION_LABEL, STATUS, StatusBadge, nameOf, statusOf, type Paginated, type UserRow } from '@/features/admin/core/userActions';
 
@@ -43,6 +45,7 @@ function queryOf(f: UserFilters, q: string, page: number, size: number) {
 export function UsersPage({ filter, select, bulk }: { filter?: Partial<UserFilters>; select?: string[]; bulk?: 'suspend' }) {
   const { go } = useAdmin();
   const { me } = useRealAuth();
+  const canManageRoles = useCanManageRoles();
   const [f, setF] = useState<UserFilters>({ ...EMPTY_UF, ...filter });
   const [q, setQ] = useState(f.q);
   const [showFilters, setShowFilters] = useState(!!filter && Object.keys(filter).some((k) => k !== 'q'));
@@ -77,7 +80,9 @@ export function UsersPage({ filter, select, bulk }: { filter?: Partial<UserFilte
 
   return (
     <>
-      <AdminHeader title="User Management" description="Every person on VCS has one global account. Organization memberships and roles are attached to it." />
+      <AdminHeader title="User Management" description="Every person on VCS has one global account. Organization memberships and roles are attached to it."
+        actions={canManageRoles && <><Button variant="outline" leftIcon="key" onClick={() => go({ name: 'ext', section: 'roles', view: 'assign' })}>Assign existing user</Button><Button leftIcon="plus" onClick={() => go({ name: 'user-new' })}>Create user</Button></>} />
+      {canManageRoles && <UnfinishedCreations />}
       {list.error && <div className="mb-4"><Alert tone="warning" title="Couldn’t refresh" action={<Button size="sm" variant="outline" onClick={refresh}>Retry</Button>}>{list.error.message} Showing the last page that loaded.</Alert></div>}
 
       <StatStrip loading={!counts} items={[

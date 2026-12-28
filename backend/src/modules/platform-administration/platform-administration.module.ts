@@ -12,7 +12,10 @@ import { BulkImportController } from './bulk-import.controller';
 import { BulkImportService } from './bulk-import.service';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
+import { PlatformRolesAdminController } from './platform-roles-admin.controller';
+import { PlatformRolesAdminService } from './platform-roles-admin.service';
 import { RolesCatalogueController } from './roles-catalogue.controller';
+import { UserProvisioningController } from './user-provisioning.controller';
 import { UsersAdminController } from './users-admin.controller';
 import { UsersAdminService } from './users-admin.service';
 
@@ -30,16 +33,19 @@ import { UsersAdminService } from './users-admin.service';
   imports: [IdentityModule, QueueModule, NotificationsModule, IntegrationsModule],
   controllers: [
     DashboardController,
+    UserProvisioningController,
     UsersAdminController,
     BulkImportController,
     AcademiesAdminController,
     AcademyApplicationController,
     RolesCatalogueController,
+    PlatformRolesAdminController,
     AuditQueryController,
   ],
   providers: [
     DashboardService,
     UsersAdminService,
+    PlatformRolesAdminService,
     BulkImportService,
     AcademiesAdminService,
     AuditQueryService,

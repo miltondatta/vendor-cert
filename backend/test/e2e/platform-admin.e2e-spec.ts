@@ -446,6 +446,134 @@ describe.skipIf(!canRun)(
       await call('post', `platform-admin/academies/${id}/approve`).expect(403);
     });
 
+    describe('Platform users and roles', () => {
+      const roles = '/api/v1/platform-admin/platform-roles';
+      const as = (token: string, method: 'get' | 'post' | 'delete', path: string, body?: object) =>
+        request(app.getHttpServer())
+          [method](path)
+          .set('Authorization', `Bearer ${token}`)
+          .send(body);
+      const newUser = (name: string, roleId: string) => ({
+        firstName: 'New',
+        lastName: 'Person',
+        email: `${prefix}-${name}@example.com`,
+        roleId,
+      });
+      const platformRole = (name: string) =>
+        admin.role.findFirstOrThrow({ where: { scope: 'platform', name } });
+      async function holder(name: string, roleName: string) {
+        const token = await authed(`${prefix}-${name}@example.com`, `${prefix}-${name}-sub`);
+        const user = await admin.user.findUniqueOrThrow({
+          where: { email: `${prefix}-${name}@example.com` },
+        });
+        const { id: roleId } = await platformRole(roleName);
+        await admin.userRole.create({ data: { userId: user.id, roleId } });
+        return { token, id: user.id };
+      }
+
+      it('every route is refused without the permission, for a Candidate and for the other platform roles', async () => {
+        const support = await holder('ro-support', 'Platform Support');
+        const reviewer = await holder('ro-reviewer', 'Template Reviewer');
+        const finance = await holder('ro-finance', 'Finance Administrator');
+        const { id: roleId } = await platformRole('Platform Support');
+        for (const token of [candidateToken, support.token, reviewer.token, finance.token]) {
+          for (const path of [
+            roles,
+            `${roles}/matrix`,
+            `${roles}/history`,
+            `${roles}/${roleId}`,
+            `${roles}/${roleId}/users`,
+            `${roles}/users/${support.id}`,
+            '/api/v1/platform-admin/user-provisioning',
+            `/api/v1/platform-admin/users/${support.id}/provisioning`,
+          ]) {
+            await as(token, 'get', path).expect(403);
+          }
+          await as(
+            token,
+            'post',
+            '/api/v1/platform-admin/users',
+            newUser('refused', roleId),
+          ).expect(403);
+          await as(token, 'post', `/api/v1/platform/users/${support.id}/roles`, { roleId }).expect(
+            403,
+          );
+        }
+        expect(await admin.user.count({ where: { email: `${prefix}-refused@example.com` } })).toBe(
+          0,
+        );
+        await request(app.getHttpServer()).get(roles).expect(401);
+      });
+
+      it('assigning and revoking changes what an existing Candidate may do on the next request, and is recorded', async () => {
+        const email = `${prefix}-existing@example.com`;
+        const token = await authed(email, `${prefix}-existing-sub`);
+        const before = await admin.user.findUniqueOrThrow({ where: { email } });
+        const { id: roleId } = await platformRole('Platform Support');
+        const directory = '/api/v1/platform-admin/users';
+        const change = `/api/v1/platform/users/${before.id}/roles`;
+        await as(token, 'get', directory).expect(403);
+
+        const given = await as(superAdminToken, 'post', change, { roleId, reason: 'Joined' });
+        expect(given.status).toBe(201);
+        expect(given.body.data).toHaveProperty('identityProvider');
+        await as(token, 'get', directory).expect(200);
+
+        const options = await as(superAdminToken, 'get', `${roles}/users/${before.id}`).expect(200);
+        const [held] = options.body.data.current;
+        expect(held).toMatchObject({ roleName: 'Platform Support', canRevoke: true });
+        await as(superAdminToken, 'delete', `${change}/${held.id}`, { reason: 'Left' }).expect(200);
+        await as(token, 'get', directory).expect(403);
+
+        const history = await as(superAdminToken, 'get', `${roles}/history?userId=${before.id}`);
+        expect(
+          history.body.data.data.map((e: { event: string; reason: string }) => [e.event, e.reason]),
+        ).toEqual([
+          ['revoked', 'Left'],
+          ['assigned', 'Joined'],
+        ]);
+        const after = await admin.user.findMany({ where: { email }, include: { userRoles: true } });
+        expect(after).toHaveLength(1);
+        expect(after[0]).toMatchObject({ id: before.id, authProviderId: before.authProviderId });
+        expect(after[0]!.userRoles).toHaveLength(1); // still a Candidate
+      });
+
+      it('creating: validates, refuses roles out of reach, and never reports an account it did not finish', async () => {
+        const users = '/api/v1/platform-admin/users';
+        const { id: support } = await platformRole('Platform Support');
+        const { id: superAdmin } = await platformRole('Super Admin');
+        const { id: finance } = await platformRole('Finance Administrator');
+        const pa = await holder('creator', 'Platform Admin');
+        for (const wrong of [
+          { ...newUser('new', support), email: 'nonsense' },
+          { ...newUser('new', support), firstName: '' },
+          { ...newUser('new', support), phone: 'call me' },
+          { ...newUser('new', ''), roleId: undefined },
+        ]) {
+          await as(pa.token, 'post', users, wrong).expect(400);
+        }
+        for (const roleId of [superAdmin, finance]) {
+          await as(pa.token, 'post', users, newUser('new', roleId)).expect(403);
+        }
+
+        const response = await as(pa.token, 'post', users, newUser('new', support));
+        const email = `${prefix}-new@example.com`;
+        if (process.env.E2E_KEYCLOAK === '1') {
+          expect(response.status).toBe(201);
+          expect(response.body.data).toMatchObject({
+            status: 'completed',
+            roleName: 'Platform Support',
+          });
+          await as(pa.token, 'post', users, newUser('new', support)).expect(409);
+          await owner.userProvisioningJob.deleteMany({ where: { user: { email } } });
+        } else {
+          // Without a Keycloak connection nothing is written at all.
+          expect(response.status).toBe(503);
+          expect(await admin.user.count({ where: { email } })).toBe(0);
+        }
+      });
+    });
+
     describe('User directory and account lifecycle', () => {
       const users = '/api/v1/platform-admin/users';
       const as = (

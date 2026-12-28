@@ -1,5 +1,5 @@
 /* VCS · One user's profile. Each tab reads its own endpoint when opened.
-   Roles, memberships and invitations are shown, not edited, here. */
+   Platform roles can be changed here; memberships and invitations cannot. */
 import { useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, EmptyState, Menu, Pagination, cx, focusRing } from '@/components/ui';
@@ -7,6 +7,8 @@ import { SessionList } from '@/app/unified/SessionList';
 import { useRealAuth } from '@/services/auth/AuthProvider';
 import { dateTime, type AccountSecurityInfo } from '@/services/auth/accountStatus';
 import { useApi } from '@/services/auth/useApi';
+import { ProvisioningPanel } from '@/features/admin/core/createUser';
+import { RoleHistory, RoleManager, useCanManageRoles } from '@/features/admin/core/roleManager';
 import { AdminHeader, DL, IdText, LoadError, Panel, TabStrip, TableSkeleton, VerifiedBadge, useAdmin, type UserDialog, type UserTab } from '@/features/admin/core/kit';
 import { ACTIONS, AccountActionDialog, EditUserDialog, REGISTRATION_LABEL, StatusBadge, nameOf, statusOf, type Paginated, type Person, type UserDetail } from '@/features/admin/core/userActions';
 
@@ -24,6 +26,7 @@ const TABS: { value: UserTab; label: string; icon: IconName }[] = [
 export function UserDetailPage({ id, tab: asked = 'overview', dialog: opened }: { id: string; tab?: UserTab; dialog?: UserDialog }) {
   const { go } = useAdmin();
   const { me } = useRealAuth();
+  const canManageRoles = useCanManageRoles();
   const { data: u, error, reload } = useApi<UserDetail>(`/platform-admin/users/${id}`);
   const [dialog, setDialog] = useState<UserDialog | null>(opened ?? null);
   // Re-reads the open tab after an account action.
@@ -54,8 +57,12 @@ export function UserDetailPage({ id, tab: asked = 'overview', dialog: opened }: 
         : u.status === 'suspended' || u.status === 'inactive' ? <div className="mb-4"><Alert tone={u.status === 'suspended' ? 'error' : 'warning'} title={u.status === 'suspended' ? 'This account is suspended' : 'This account is deactivated'}>{why && `${why}. `}{u.statusReason && `Reason: ${u.statusReason}. `}The person can’t sign in. Organization memberships keep their own status.</Alert></div> : null}
       <TabStrip label="User details" tabs={TABS} value={tab} onChange={(t) => go({ name: 'user', id, tab: t })} />
       <div className="mt-5" key={`${tab}:${version}`}>
-        {tab === 'overview' && <Overview u={u} />}
-        {tab === 'roles' && <Roles id={id} />}
+        {tab === 'overview' && <div className="space-y-5">{canManageRoles && u.provisioned && <ProvisioningPanel userId={id} invited={u.status === 'pending' && !u.deletedAt} onDone={() => void reload()} />}<Overview u={u} /></div>}
+        {tab === 'roles' && <div className="space-y-5">
+          {canManageRoles && <Panel title="Platform roles"><RoleManager person={u} onChanged={done} /></Panel>}
+          <Roles id={id} />
+          {canManageRoles && <Panel pad={false} title="Platform role history"><RoleHistory userId={id} /></Panel>}
+        </div>}
         {tab === 'organizations' && <Organizations id={id} />}
         {tab === 'invitations' && <Invitations id={id} />}
         {tab === 'activity' && <Activity id={id} />}
@@ -92,7 +99,7 @@ function Overview({ u }: { u: UserDetail }) {
 function Roles({ id }: { id: string }) {
   const roles = useApi<Role[]>(`/platform-admin/users/${id}/roles`);
   return (
-    <Panel pad={false} title="Assigned roles">
+    <Panel pad={false} title="All roles and permissions">
       <Loaded of={roles}>{(rows) => !rows.length ? <EmptyState compact icon="key" title="No roles assigned" /> : (
         <ul className="divide-y divide-line">{rows.map((r) => (
           <li key={r.id} className="px-5 py-3">

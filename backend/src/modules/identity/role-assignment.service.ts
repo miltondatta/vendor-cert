@@ -10,10 +10,11 @@ import { keycloakTarget, tenantScope, type Tenant } from '../../common/security/
 import { ACADEMY_OWNER, canGrant, SUPER_ADMIN } from '../../common/security/role-policy';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { TenantContextService } from '../../prisma/tenant-context.service';
-import { AuditService } from '../audit/audit.service';
+import { type AuditEntry, AuditService } from '../audit/audit.service';
 import { activeMembers } from './active-members';
 import { AssignmentAuthorityService, ownerRole } from './assignment-authority.service';
 import { INVITATION_TTL_MS } from './invitation.constants';
+import type { IdentityProviderOutcome } from './identity-sync.constants';
 import { IdentitySyncService } from './identity-sync.service';
 import { KeycloakProvisioningService } from './keycloak-provisioning.service';
 
@@ -53,80 +54,79 @@ export class RoleAssignmentService {
     actorUserId: string,
     targetUserId: string,
     roleId: string,
-  ): Promise<void> {
+    reason?: string,
+  ): Promise<IdentityProviderOutcome | null> {
     const role = await this.admin.role.findUnique({ where: { id: roleId } });
     if (!role || role.scope !== 'platform' || role.type !== 'system') {
       throw new BadRequestException('roleId does not refer to a platform-scope role.');
     }
 
-    const granted = await this.admin.$transaction(async (tx) => {
-      await this.authority.lock(tx);
-      const target = await tx.user.findUnique({ where: { id: targetUserId } });
-      if (!target || target.deletedAt) throw new NotFoundException('Target user not found.');
-      const { actorRoles, targetRoles } = await this.authority.assertCanManage(
-        tx,
-        actorUserId,
-        targetUserId,
-      );
-      this.assertCanGrant({}, actorRoles, role.name);
-      if (targetRoles.has(role.name)) return false;
-      if (['suspended', 'inactive'].includes(target.status)) {
-        throw new ConflictException('Reactivate this account before giving it a role.');
-      }
+    const entry = platformEntry(actorUserId, 'role.assign', targetUserId, role, reason);
+    const grant = (): Promise<boolean> =>
+      this.admin.$transaction(async (tx) => {
+        await this.authority.lock(tx);
+        const target = await tx.user.findUnique({ where: { id: targetUserId } });
+        if (!target || target.deletedAt) throw new NotFoundException('Target user not found.');
+        const { actorRoles, targetRoles } = await this.authority.assertCanManage(
+          tx,
+          actorUserId,
+          targetUserId,
+        );
+        this.assertCanGrant({}, actorRoles, role.name);
+        if (targetRoles.has(role.name)) return false;
+        if (['suspended', 'inactive'].includes(target.status)) {
+          throw new ConflictException('Reactivate this account before giving it a role.');
+        }
+        if (role.name === SUPER_ADMIN && (target.status !== 'active' || !target.authProviderId)) {
+          throw new ConflictException(
+            'Super Admin can only be given to someone who has already signed in.',
+          );
+        }
 
-      await tx.userRole.create({ data: { userId: targetUserId, roleId, status: 'active' } });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'role.assign',
-        targetType: 'user',
-        targetId: targetUserId,
-        metadata: { roleId, roleName: role.name, scope: 'platform', privileged: true },
+        await tx.userRole.create({ data: { userId: targetUserId, roleId, status: 'active' } });
+        await this.audit.recordIn(tx, entry);
+        return true;
       });
-      return true;
-    });
-    if (!granted) return;
-    await this.sync.push({ userId: targetUserId, roles: [{ roleName: role.name }] });
+    // Null: they already had it, so nothing changed.
+    if (!(await this.audit.recordingRefusal(entry, grant))) return null;
+    return this.sync.push({ userId: targetUserId, roles: [{ roleName: role.name }] });
   }
 
   async revokePlatformRole(
     actorUserId: string,
     targetUserId: string,
     userRoleId: string,
-  ): Promise<void> {
-    const roleName = await this.admin.$transaction(async (tx) => {
-      await this.authority.lock(tx);
-      const { actorRoles } = await this.authority.assertCanManage(tx, actorUserId, targetUserId);
-      const row = await tx.userRole.findFirst({
-        where: { id: userRoleId, userId: targetUserId, academyId: null, corporateId: null },
-        include: { role: true },
-      });
-      if (!row || row.role.scope !== 'platform') {
-        throw new NotFoundException('Platform role assignment not found.');
-      }
-      this.assertCanGrant({}, actorRoles, row.role.name);
-      if (row.role.name === SUPER_ADMIN) {
-        await this.authority.assertAnotherSuperAdmin(tx, targetUserId);
-      }
+    reason?: string,
+  ): Promise<IdentityProviderOutcome> {
+    const assignment = {
+      where: { id: userRoleId, userId: targetUserId, academyId: null, corporateId: null },
+      include: { role: true },
+    };
+    const found = await this.admin.userRole.findFirst(assignment);
+    if (!found || found.role.scope !== 'platform') {
+      throw new NotFoundException('Platform role assignment not found.');
+    }
+    const entry = platformEntry(actorUserId, 'role.revoke', targetUserId, found.role, reason);
+    const revoke = () =>
+      this.admin.$transaction(async (tx) => {
+        await this.authority.lock(tx);
+        const { actorRoles } = await this.authority.assertCanManage(tx, actorUserId, targetUserId);
+        // Read again now that nobody else can be changing it.
+        const row = await tx.userRole.findFirst(assignment);
+        if (!row) throw new NotFoundException('Platform role assignment not found.');
+        this.assertCanGrant({}, actorRoles, row.role.name);
+        if (row.role.name === SUPER_ADMIN) {
+          await this.authority.assertAnotherSuperAdmin(tx, targetUserId);
+        }
 
-      // Every copy: a duplicate row left behind would keep the role alive.
-      await tx.userRole.deleteMany({
-        where: { userId: targetUserId, roleId: row.roleId, academyId: null, corporateId: null },
+        // Every copy: a duplicate row left behind would keep the role alive.
+        await tx.userRole.deleteMany({
+          where: { userId: targetUserId, roleId: row.roleId, academyId: null, corporateId: null },
+        });
+        await this.audit.recordIn(tx, entry);
       });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'role.revoke',
-        targetType: 'user',
-        targetId: targetUserId,
-        metadata: {
-          roleId: row.roleId,
-          roleName: row.role.name,
-          scope: 'platform',
-          privileged: true,
-        },
-      });
-      return row.role.name;
-    });
-    await this.sync.push({ userId: targetUserId, roles: [{ roleName }] });
+    await this.audit.recordingRefusal(entry, revoke);
+    return this.sync.push({ userId: targetUserId, roles: [{ roleName: found.role.name }] });
   }
 
   async listPlatformRoles(
@@ -497,3 +497,24 @@ export class RoleAssignmentService {
     return this.tenantContext.withTenantContext({ userId, ...tenant }, fn);
   }
 }
+
+/** `scope: 'platform'` is what the role history looks for. */
+const platformEntry = (
+  actorUserId: string,
+  action: 'role.assign' | 'role.revoke',
+  targetId: string,
+  role: Role,
+  reason?: string,
+): AuditEntry => ({
+  actorUserId,
+  action,
+  targetType: 'user',
+  targetId,
+  metadata: {
+    roleId: role.id,
+    roleName: role.name,
+    scope: 'platform',
+    privileged: true,
+    ...(reason ? { reason } : {}),
+  },
+});

@@ -130,6 +130,19 @@ export class AccountLifecycleService {
             corporateId: corporateId ?? undefined,
             roleName: role.name,
           }));
+          for (const { roleName, academyId, corporateId } of removed) {
+            if (academyId || corporateId) continue;
+            await this.audit.recordIn(tx, {
+              ...entry,
+              action: 'role.revoke',
+              metadata: {
+                roleName,
+                scope: 'platform',
+                privileged: true,
+                reason: 'Account deleted',
+              },
+            });
+          }
           await this.audit.recordIn(tx, {
             ...entry,
             metadata: {

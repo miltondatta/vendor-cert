@@ -20,7 +20,7 @@ export type AccountAction = UserDialog;
 export type UserDetail = Omit<UserRow, 'platformRoles' | 'organizations'> & {
   authProviderId: string | null; emailVerifiedAt: string | null; profileImageUrl: string | null; phone: string | null;
   statusReason: string | null; statusChangedAt: string | null; statusChangedBy: Person | null; deletedBy: Person | null;
-  updatedAt: string; actions: AccountAction[]; identityProviderConnected: boolean;
+  updatedAt: string; actions: AccountAction[]; identityProviderConnected: boolean; /** Created in Create platform user. */ provisioned: boolean;
 };
 export type Paginated<T> = { data: T[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } };
 

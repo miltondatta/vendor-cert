@@ -1,7 +1,6 @@
 /* Thin, shared fetch helper for the real backend (Keycloak-authenticated,
    `{ success, data | error }` envelope — see backend's ResponseInterceptor/
-   AllExceptionsFilter). Same pattern as AuthProvider's own fetchJson/postJson
-   and SuperAdminRoles' call(), pulled out once a third real caller needed it. */
+   AllExceptionsFilter). */
 import { API_BASE_URL, renewAccessToken } from './oidc';
 
 /** Carries the status, so a screen can tell "not allowed" from "not available". */

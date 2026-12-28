@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { PrismaClient } from '@prisma/client';
 import type { KeycloakTarget } from '../../src/common/security/keycloak-target';
@@ -15,6 +16,7 @@ import {
   KeycloakProvisioningService,
 } from '../../src/modules/identity/keycloak-provisioning.service';
 import { RoleAssignmentService } from '../../src/modules/identity/role-assignment.service';
+import { UserProvisioningService } from '../../src/modules/identity/user-provisioning.service';
 import { UsersService } from '../../src/modules/identity/users.service';
 import type { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
 import type { TenantContextService } from '../../src/prisma/tenant-context.service';
@@ -32,11 +34,17 @@ export class FakeKeycloak {
   readonly resetEmails: { subject: string; redirectUri: string }[] = [];
   readonly activeSessions = new Map<string, KeycloakSession[]>();
   passwordDate: Date | null = null;
+  /** Accounts by address. */
+  readonly identities = new Map<string, { id: string; claimed: boolean }>();
+  readonly setupEmails: { subject: string; rolesThen: string[] }[] = [];
+  failingEmail = false;
+  /** Creates the account, but the answer never arrives. */
+  losingAnswers = false;
 
   private name = (target: KeycloakTarget): string =>
     'realmRole' in target ? target.realmRole : target.groupPath;
   private of(subject: string): Set<string> {
-    if (this.failing) throw new Error('Keycloak is unreachable');
+    if (this.failing) throw new ServiceUnavailableException('Keycloak is unreachable');
     const held = this.held.get(subject) ?? new Set<string>();
     this.held.set(subject, held);
     return held;
@@ -80,6 +88,25 @@ export class FakeKeycloak {
     this.of(subject);
     return this.passwordDate;
   }
+  async realmRoleNames() {
+    this.of('');
+    return new Set(['Super Admin', 'Platform Admin', 'Candidate']);
+  }
+  async findIdentity(email: string) {
+    this.of('');
+    return this.identities.get(email) ?? null;
+  }
+  async createIdentity({ email }: { email: string }) {
+    this.change('');
+    if (this.identities.has(email)) return null;
+    this.identities.set(email, { id: `kc-${email}`, claimed: false });
+    if (this.losingAnswers) throw new Error('Connection reset');
+    return `kc-${email}`;
+  }
+  async emailAccountSetup(subject: string) {
+    if (this.failingEmail) throw new Error('Mail server refused');
+    this.setupEmails.push({ subject, rolesThen: [...this.change(subject)] });
+  }
   async emailPasswordReset(subject: string, redirectUri: string) {
     this.change(subject);
     this.resetEmails.push({ subject, redirectUri });
@@ -116,6 +143,7 @@ export function identityServices(
     users,
     lifecycle: new AccountLifecycleService(admin, audit, authority, sync),
     security: new AccountSecurityService(config, admin, audit, port, users),
+    provisioning: new UserProvisioningService(config, admin, audit, authority, port, sync),
     roleAssignment: new RoleAssignmentService(admin, tenantContext, audit, authority, sync, port),
     permissions: new PermissionsService(tenantContext, new PermissionResolutionService(), config),
   };

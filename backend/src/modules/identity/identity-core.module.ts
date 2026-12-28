@@ -8,6 +8,7 @@ import { IdentitySyncService } from './identity-sync.service';
 import { InvitationsService } from './invitations.service';
 import { KeycloakProvisioningService } from './keycloak-provisioning.service';
 import { RoleAssignmentService } from './role-assignment.service';
+import { UserProvisioningService } from './user-provisioning.service';
 import { UsersService } from './users.service';
 
 /**
@@ -46,8 +47,13 @@ import { UsersService } from './users.service';
     InvitationsService,
     IdentitySyncService,
     KeycloakProvisioningService,
+    UserProvisioningService,
   ],
   exports: [
+    // The worker's IdentitySyncProcessor schedules its own sweep in this queue.
+    BullModule,
+    AssignmentAuthorityService,
+    UserProvisioningService,
     UsersService,
     AccountLifecycleService,
     AccountSecurityService,

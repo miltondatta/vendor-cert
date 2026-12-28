@@ -8,7 +8,7 @@ const trim = Transform(({ value }: { value: unknown }) =>
 const present = ValidateIf((_, value) => value !== undefined);
 const orCleared = ValidateIf((_, value) => value !== undefined && value !== null);
 /** Keycloak's own rule for person names, checked here so a name it would refuse is never saved. */
-const PERSON_NAME = /^[^<>&"\v$%!#?§;*~/\\|^=[\]{}()\p{Cc}]+$/u;
+export const PERSON_NAME = /^[^<>&"\v$%!#?§;*~/\\|^=[\]{}()\p{Cc}]+$/u;
 const nameMessage = 'This name contains characters that are not allowed.';
 
 /**

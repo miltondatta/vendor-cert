@@ -105,6 +105,7 @@ export class UsersAdminService {
       where: { id: userId },
       include: {
         candidateProfile: { select: { phone: true } },
+        provisioningJob: { select: { id: true } },
         statusChanger: PERSON,
         deleter: PERSON,
       },
@@ -119,7 +120,7 @@ export class UsersAdminService {
       lastName: user.lastName,
       displayName: user.displayName,
       profileImageUrl: user.profileImageUrl,
-      phone: user.candidateProfile?.phone ?? null,
+      phone: user.phone ?? user.candidateProfile?.phone ?? null,
       registrationType: user.registrationType,
       status: user.status,
       statusReason: user.statusReason,
@@ -133,6 +134,8 @@ export class UsersAdminService {
       updatedAt: user.updatedAt,
       actions: await this.actionsFor(actorUserId, user),
       identityProviderConnected: this.keycloak.enabled,
+      /** Created by an administrator: its setup is at `users/:userId/provisioning`. */
+      provisioned: user.provisioningJob !== null,
     };
   }
 

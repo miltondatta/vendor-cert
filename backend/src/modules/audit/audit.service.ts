@@ -55,7 +55,7 @@ export class AuditService {
         await this.record({
           ...entry,
           action: `${entry.action}.refused`,
-          metadata: { result: 'refused', reason: error.message },
+          metadata: { ...entry.metadata, result: 'refused', reason: error.message },
         });
       }
       throw error;

@@ -1,11 +1,20 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { KeycloakTarget } from '../../common/security/keycloak-target';
+import { INVITATION_TTL_MS } from './invitation.constants';
 
 const TIMEOUT_MS = 3000;
 const EMAIL_TIMEOUT_MS = 15_000;
 const PAGE = 100;
 export const RESET_LINK_SECONDS = 3600;
+export const SETUP_LINK_SECONDS = INVITATION_TTL_MS / 1000;
+const ACCOUNT_SETUP = ['VERIFY_EMAIL', 'UPDATE_PASSWORD'];
+
+export interface KeycloakIdentity {
+  id: string;
+  /** Someone has already set a password or proven the address, so this is a person's own account. */
+  claimed: boolean;
+}
 
 export interface KeycloakSession {
   id: string;
@@ -24,9 +33,10 @@ interface Named {
 /**
  * The only code that changes anything in Keycloak at runtime. Signs in as a
  * separate service-account client and offers just these operations: read,
- * add and remove a role assignment, enable or disable an account, update its
- * name, list and end its sessions, ask Keycloak to email a password-reset
- * link, and read when the password was last set. There is deliberately no
+ * add and remove a role assignment, find or create an account without a
+ * password, enable or disable it, update its name, list and end its sessions,
+ * ask Keycloak to email an account-setup or password-reset link, and read
+ * when the password was last set. There is deliberately no
  * generic request method, no user deletion and no way to read or set a
  * password, because the underlying Keycloak
  * permission (`manage-users`, the only one its client holds) would allow
@@ -102,6 +112,62 @@ export class KeycloakProvisioningService {
     }
   }
 
+  /**
+   * The names of every realm role, as seen through one account: the roles
+   * it holds plus those it could be given.
+   */
+  async realmRoleNames(subject: string): Promise<Set<string>> {
+    const mappings = `/users/${encodeURIComponent(subject)}/role-mappings/realm`;
+    const [held, available] = await Promise.all([
+      this.json<Named[]>('GET', mappings),
+      this.json<Named[]>('GET', `${mappings}/available`),
+    ]);
+    return new Set([...held, ...available].map(({ name }) => name));
+  }
+
+  /** By exact address, as email or as username: Keycloak refuses a second account for either. */
+  async findIdentity(email: string): Promise<KeycloakIdentity | null> {
+    for (const field of ['email', 'username']) {
+      const query = new URLSearchParams({ [field]: email, exact: 'true' });
+      const [user] = await this.json<{ id: string; emailVerified?: boolean }[]>(
+        'GET',
+        `/users?${query}`,
+      );
+      if (user) {
+        const claimed = user.emailVerified === true || (await this.passwordSetAt(user.id)) !== null;
+        return { id: user.id, claimed };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Without a password: the person proves the address and chooses one
+   * through the emailed link. Null when Keycloak already has the address.
+   */
+  async createIdentity(person: {
+    email: string;
+    firstName: string;
+    lastName: string;
+  }): Promise<string | null> {
+    const response = await this.send(
+      'POST',
+      '/users',
+      {
+        ...person,
+        username: person.email,
+        enabled: true,
+        emailVerified: false,
+        requiredActions: ACCOUNT_SETUP,
+      },
+      [409],
+    );
+    if (response.status === 409) return null;
+    const id = response.headers.get('location')?.split('/').pop();
+    if (!id) throw unavailable();
+    return id;
+  }
+
   async isEnabled(subject: string): Promise<boolean> {
     const response = await this.send(
       'GET',
@@ -151,16 +217,30 @@ export class KeycloakProvisioningService {
   }
 
   /** Keycloak writes and emails the link itself; VCS never sees it. */
-  async emailPasswordReset(subject: string, redirectUri: string): Promise<void> {
+  emailPasswordReset(subject: string, redirectUri: string): Promise<void> {
+    return this.emailActions(subject, ['UPDATE_PASSWORD'], redirectUri, RESET_LINK_SECONDS);
+  }
+
+  /** The link proves the address and lets the person choose their first password. */
+  emailAccountSetup(subject: string, redirectUri: string): Promise<void> {
+    return this.emailActions(subject, ACCOUNT_SETUP, redirectUri, SETUP_LINK_SECONDS);
+  }
+
+  private async emailActions(
+    subject: string,
+    actions: readonly string[],
+    redirectUri: string,
+    lifespan: number,
+  ): Promise<void> {
     const query = new URLSearchParams({
       client_id: this.webClientId ?? '',
       redirect_uri: redirectUri,
-      lifespan: String(RESET_LINK_SECONDS),
+      lifespan: String(lifespan),
     });
     await this.send(
       'PUT',
       `/users/${encodeURIComponent(subject)}/execute-actions-email?${query}`,
-      ['UPDATE_PASSWORD'],
+      actions,
       [],
       EMAIL_TIMEOUT_MS,
     );

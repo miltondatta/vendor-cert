@@ -2,6 +2,12 @@ import { RoleScope } from '@prisma/client';
 import { ACADEMY_ROLES, CORPORATE_ROLES, PLATFORM_ROLES } from './roles.catalogue';
 
 export const SUPER_ADMIN = 'Super Admin';
+/** Roles that need an extra confirmation in the UI and that only a Super Admin may give or take. */
+export const PROTECTED_PLATFORM_ROLES: ReadonlySet<string> = new Set([
+  SUPER_ADMIN,
+  'Platform Admin',
+  'Finance Administrator',
+]);
 export const ACADEMY_OWNER = 'Academy Owner';
 export const CORPORATE_OWNER = 'Owner';
 

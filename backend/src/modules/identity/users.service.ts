@@ -77,42 +77,11 @@ export class UsersService {
           'This email address belongs to another VCS account. Contact support.',
         );
       } else if (byEmail) {
-        // Whoever links to this row inherits its invitations and roles, so
-        // the address must be proven, not merely claimed.
-        if (identity.emailVerified !== true) {
-          throw new ForbiddenException('Verify your email address before signing in.');
-        }
-        // Milestone 04 §6/§7: this is also the link-up point for a bulk-
-        // invited user (created with status "pending", no authProviderId)
-        // signing in for real, for the first time — their first successful
-        // token verification is itself the identity-provider proof this
-        // platform needed, so "pending" becomes "active" here, not via a
-        // separate admin step.
-        user = await this.admin.user.update({
-          where: { id: byEmail.id },
-          data: {
-            authProviderId: identity.sub,
-            emailVerifiedAt: byEmail.emailVerifiedAt ?? new Date(),
-            ...signIn,
-            ...(byEmail.status === 'pending' ? { status: 'active' } : {}),
-          },
-        });
-        // Milestone 05 §8: the same real event (first sign-in) that flips
-        // a bulk-invited global identity from "pending" to "active" also
-        // settles any Academy invitation(s) still waiting on it —
-        // "accepted" and `joinedAt` were never knowable before this
-        // moment, so this is where they are first set, not a separate
-        // admin step.
-        await this.admin.academyMember.updateMany({
-          where: { userId: user.id, invitationStatus: 'invited', memberKind: 'candidate' },
-          data: { invitationStatus: 'accepted', joinedAt: new Date() },
-        });
-        // Staff invitations carry roles, so they are checked one by one.
-        if (user.status === 'active' && !user.deletedAt) {
-          await this.sync.pushAll(user.id);
-          await this.invitations.acceptOnFirstSignIn(user.id);
-        }
+        user = await this.completeFirstSignIn(byEmail, identity, signIn);
       }
+    } else if (user?.status === 'pending' && !user.deletedAt) {
+      // Created by an administrator, who linked the identity in advance.
+      user = await this.completeFirstSignIn(user, identity, signIn);
     }
 
     if (!user) {
@@ -157,6 +126,42 @@ export class UsersService {
     }
 
     return this.finishSync(user, identity.raw.iat);
+  }
+
+  /**
+   * The first sign-in of someone an administrator entered. It proves the
+   * address, so "pending" becomes "active" and waiting invitations are
+   * settled here, never by a separate admin step.
+   */
+  private async completeFirstSignIn(
+    invited: User,
+    identity: Omit<VerifiedIdentity, 'authorization'>,
+    signIn: { lastActivityAt: Date; lastLoginAt: Date },
+  ): Promise<User> {
+    // Whoever completes this inherits the row's invitations and roles, so
+    // the address must be proven, not merely claimed.
+    if (identity.emailVerified !== true) {
+      throw new ForbiddenException('Verify your email address before signing in.');
+    }
+    const user = await this.admin.user.update({
+      where: { id: invited.id },
+      data: {
+        authProviderId: identity.sub,
+        emailVerifiedAt: invited.emailVerifiedAt ?? new Date(),
+        ...signIn,
+        ...(invited.status === 'pending' ? { status: 'active' } : {}),
+      },
+    });
+    await this.admin.academyMember.updateMany({
+      where: { userId: user.id, invitationStatus: 'invited', memberKind: 'candidate' },
+      data: { invitationStatus: 'accepted', joinedAt: new Date() },
+    });
+    // Staff invitations carry roles, so they are checked one by one.
+    if (user.status === 'active' && !user.deletedAt) {
+      await this.sync.pushAll(user.id);
+      await this.invitations.acceptOnFirstSignIn(user.id);
+    }
+    return user;
   }
 
   /**
@@ -353,18 +358,24 @@ export class UsersService {
       if (blocks && targetRoles.has(SUPER_ADMIN)) {
         await this.authority.assertAnotherSuperAdmin(tx, targetUserId);
       }
+      // Someone who never finished setting up their account still has to.
+      const unfinished =
+        action === 'reactivate' &&
+        !target.lastLoginAt &&
+        (await tx.userProvisioningJob.count({ where: { userId: targetUserId } })) > 0;
+      const newStatus = unfinished ? 'pending' : transition.to;
       await this.audit.recordIn(tx, {
         actorUserId,
         action: `user.${action}`,
         targetType: 'user',
         targetId: targetUserId,
-        metadata: { previousStatus: target.status, newStatus: transition.to, reason },
+        metadata: { previousStatus: target.status, newStatus, reason },
       });
       return tx.user.update({
         where: { id: targetUserId },
         // The cut-off keeps old tokens dead after a later reactivation.
         data: {
-          status: transition.to,
+          status: newStatus,
           statusReason: reason ?? null,
           statusChangedAt: new Date(),
           statusChangedBy: actorUserId,

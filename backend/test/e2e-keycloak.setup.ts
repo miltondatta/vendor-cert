@@ -71,5 +71,9 @@ if (process.env.E2E_KEYCLOAK === '1') {
     sessions: async () => [],
     passwordSetAt: async () => null,
     emailPasswordReset: async () => undefined,
+    realmRoleNames: async () => new Set(),
+    findIdentity: async () => null,
+    createIdentity: async ({ email }: { email: string }) => `kc-${email}`,
+    emailAccountSetup: async () => undefined,
   });
 }

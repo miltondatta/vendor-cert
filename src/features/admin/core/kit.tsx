@@ -20,6 +20,7 @@ export type AdminRoute =
   | { name: 'dashboard' }
   | { name: 'users'; filter?: Partial<UserFilters>; select?: string[]; bulk?: 'suspend' }
   | { name: 'user'; id: string; tab?: UserTab; dialog?: UserDialog }
+  | { name: 'user-new' }
   | { name: 'orgs'; filter?: Partial<OrgFilters> }
   /** `type` is optional only so the still-demo Academy Verification / Content Moderation / Finance modules' own cross-links (into their own demo org ids) keep compiling; every real call site in users.tsx/orgs.tsx always passes it. */
   | { name: 'org'; id: string; type?: 'Academy' | 'Corporate'; tab?: OrgTab; dialog?: OrgDialog }
@@ -198,7 +199,7 @@ export function TabStrip<T extends string>({ tabs, value, onChange, label }: { t
 
 /* ---------------- application shell ---------------- */
 export const NAV: NavGroup[] = [
-  { id: 'core', items: [{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }, { id: 'users', label: 'User Management', icon: 'users' }, { id: 'orgs', label: 'Organization Management', icon: 'building' }] },
+  { id: 'core', items: [{ id: 'dashboard', label: 'Dashboard', icon: 'dashboard' }, { id: 'users', label: 'User Management', icon: 'users' }, { id: 'roles', label: 'Roles & Permissions', icon: 'key' }, { id: 'orgs', label: 'Organization Management', icon: 'building' }] },
   { id: 'later', label: 'Other modules', items: [
     { id: 'x-academy', label: 'Academy applications', icon: 'clipboard', disabled: true, hint: 'Later' },
     { id: 'x-catalog', label: 'Products & pricing', icon: 'cart', disabled: true, hint: 'Later' },

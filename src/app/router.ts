@@ -33,8 +33,8 @@ export const TABLES: Record<Exclude<WsId, 'public'> | 'market' | 'auth', Entry[]
     ['/auth/profile-setup', { name: 'profile' }], ['/auth/:name', {}],
   ],
   admin: [
-    ['/admin/dashboard', { name: 'dashboard' }], ['/admin/users/new', { name: 'user-new' }], ['/admin/users/import', { name: 'user-import' }],
-    ['/admin/users/:id', { name: 'user' }], ['/admin/users', { name: 'users' }],
+    ['/admin/dashboard', { name: 'dashboard' }], ['/admin/users/new', { name: 'user-new' }],
+    ['/admin/users/:id', { name: 'user' }], ['/admin/users', { name: 'users' }], ...ext('/admin/roles', 'roles', 'home'),
     ['/admin/organizations/new', { name: 'org-new' }], ['/admin/organizations/:id', { name: 'org' }], ['/admin/organizations', { name: 'orgs' }],
     ...ext('/admin/authorities', 'bp-authorities'), ...ext('/admin/examination-templates', 'bp-templates'),
     ...ext('/admin/certifications/discovery', 'bp-discovery'), ...ext('/admin/certifications', 'bp-catalog'),
