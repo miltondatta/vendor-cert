@@ -65,13 +65,13 @@ export function DashboardPage() {
   const pendingCorporate = corporate?.data.filter((c) => c.status === 'pending_approval') ?? [];
   const kpis: { label: string; v: number; icon: IconName; to: AdminRoute }[] = overview ? [
     { label: 'Total registered users', v: overview.users.total, icon: 'users', to: { name: 'users' } },
-    { label: 'Active users', v: overview.users.active, icon: 'user', to: { name: 'users', filter: { status: ['Active'] } } },
-    { label: 'Pending user accounts', v: overview.users.pending, icon: 'mail', to: { name: 'users', filter: { status: ['Pending'] } } },
+    { label: 'Active users', v: overview.users.active, icon: 'user', to: { name: 'users', filter: { status: 'active' } } },
+    { label: 'Pending user accounts', v: overview.users.pending, icon: 'mail', to: { name: 'users', filter: { status: 'pending' } } },
     { label: 'Total organizations', v: totalOrgs, icon: 'building', to: { name: 'orgs' } },
     { label: 'Active Academies', v: overview.academies.active, icon: 'store', to: { name: 'orgs', filter: { type: 'Academy', status: ['Active'] } } },
     { label: 'Pending Academy applications', v: overview.academies.pendingApplications, icon: 'clipboard', to: { name: 'orgs', filter: { type: 'Academy', status: ['Pending'] } } },
     { label: 'Corporate organizations', v: corporate?.pagination.total ?? 0, icon: 'briefcase', to: { name: 'orgs', filter: { type: 'Corporate' } } },
-    { label: 'Suspended accounts', v: overview.users.suspended, icon: 'lock', to: { name: 'users', filter: { status: ['Suspended'] } } },
+    { label: 'Suspended accounts', v: overview.users.suspended, icon: 'lock', to: { name: 'users', filter: { status: 'suspended' } } },
   ] : [];
 
   return (

@@ -1,6 +1,8 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuditService } from '../modules/audit/audit.service';
+import type { PermissionScope } from './authorization-context';
+import { AuthorizationShadowService } from './authorization-shadow.service';
 import { ALLOW_CROSS_TENANT_KEY } from './decorators/allow-cross-tenant.decorator';
 import { CANDIDATE_SCOPE_KEY } from './decorators/candidate-scope.decorator';
 import { REQUIRED_PERMISSION_KEY } from './decorators/require-permission.decorator';
@@ -34,6 +36,7 @@ export class PermissionGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly permissions: PermissionsService,
     private readonly audit: AuditService,
+    private readonly shadow: AuthorizationShadowService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -59,10 +62,19 @@ export class PermissionGuard implements CanActivate {
     const academyId = allowCrossTenant ? undefined : pathAcademyId;
     const corporateId = allowCrossTenant ? undefined : pathCorporateId;
 
-    const granted = await this.permissions.hasPermission(request.user.id, required, {
-      academyId,
-      corporateId,
-      candidate: candidateScope,
+    const scope: PermissionScope = { academyId, corporateId, candidate: candidateScope };
+    const granted = await this.permissions.hasPermission(
+      request.user.id,
+      required,
+      scope,
+      request.authorization,
+    );
+    this.shadow.observe({
+      userId: request.user.id,
+      context: request.authorization,
+      permission: required,
+      scope,
+      databaseAllowed: granted,
     });
     if (!granted) {
       await this.audit.record({

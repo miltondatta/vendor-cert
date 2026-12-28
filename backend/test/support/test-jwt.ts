@@ -34,24 +34,30 @@ export interface TestTokenClaims {
   expiresInSeconds?: number;
   /** Issue the token already-expired, for the "expired token" test case. */
   alreadyExpired?: boolean;
+  /** Authorized party. Defaults to the audience, as in a token issued to the API client itself. */
+  azp?: string;
+  omitSubject?: boolean;
+  /** Merged in last, so a test can send any well-formed or malformed role claim. */
+  extra?: Record<string, unknown>;
 }
 
 export async function signTestToken(privateKey: KeyLike, claims: TestTokenClaims): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   const exp = claims.alreadyExpired ? now - 60 : now + (claims.expiresInSeconds ?? 300);
 
-  return new SignJWT({
+  const jwt = new SignJWT({
     email: claims.email,
     email_verified: claims.email_verified,
     given_name: claims.given_name,
     family_name: claims.family_name,
-    azp: claims.audience ?? TEST_AUDIENCE,
+    azp: claims.azp ?? claims.audience ?? TEST_AUDIENCE,
+    ...claims.extra,
   })
     .setProtectedHeader({ alg: ALG, kid: KID })
-    .setSubject(claims.sub)
     .setIssuedAt(now)
     .setIssuer(claims.issuer ?? TEST_ISSUER)
     .setAudience(claims.audience ?? TEST_AUDIENCE)
-    .setExpirationTime(exp)
-    .sign(privateKey);
+    .setExpirationTime(exp);
+  if (!claims.omitSubject) jwt.setSubject(claims.sub);
+  return jwt.sign(privateKey);
 }

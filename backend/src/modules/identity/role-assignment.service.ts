@@ -1,35 +1,42 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { RoleScope } from '@prisma/client';
+import type { Prisma, Role } from '@prisma/client';
+import { keycloakTarget, tenantScope, type Tenant } from '../../common/security/keycloak-target';
+import { ACADEMY_OWNER, canGrant, SUPER_ADMIN } from '../../common/security/role-policy';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { AuditService } from '../audit/audit.service';
+import { activeMembers } from './active-members';
+import { AssignmentAuthorityService, ownerRole } from './assignment-authority.service';
+import { INVITATION_TTL_MS } from './invitation.constants';
+import { IdentitySyncService } from './identity-sync.service';
+import { KeycloakProvisioningService } from './keycloak-provisioning.service';
 
-const SUPER_ADMIN_ROLE_NAME = 'Super Admin';
-const ACADEMY_OWNER_ROLE_NAME = 'Academy Owner';
+type Tx = Prisma.TransactionClient;
 
-interface AssignRoleInput {
+interface AssignRoleInput extends Tenant {
   actorUserId: string;
   targetUserId: string;
   roleId: string;
-  academyId?: string;
-  corporateId?: string;
+  /** Bulk import only: record an invitation when the person has no membership yet. */
+  inviteIfMissing?: boolean;
 }
 
 /**
- * Assign/revoke/list only (Milestone 03 §19 scope restriction — no broader
- * membership/governance workflow). Platform-role assignment is the one
- * case that cannot run through the ordinary RLS-bound `app_user`
- * connection, because it has no academy/corporate tenant context to
- * satisfy `user_roles`' own RLS `WITH CHECK` — it is a deliberately
- * cross-tenant, already permission-gated operation, so it goes through
- * `AdminPrismaService` (see docs/backend/DATABASE_DESIGN.md §11.5).
- * Academy/Corporate assignment goes through the ordinary tenant-scoped
- * connection, inside the matching tenant's transaction context.
+ * The single entry point for granting, revoking and transferring roles.
+ * Whether a change is allowed is decided by AssignmentAuthorityService and
+ * the explicit table in role-policy.ts, under a lock, in the transaction
+ * that makes the change.
+ *
+ * Platform roles go through `AdminPrismaService`, because they have no
+ * academy/corporate context to satisfy `user_roles`' RLS `WITH CHECK`
+ * (docs/backend/DATABASE_DESIGN.md §11.5). Academy/Corporate roles go
+ * through the ordinary tenant-scoped connection.
  */
 @Injectable()
 export class RoleAssignmentService {
@@ -37,6 +44,9 @@ export class RoleAssignmentService {
     private readonly admin: AdminPrismaService,
     private readonly tenantContext: TenantContextService,
     private readonly audit: AuditService,
+    private readonly authority: AssignmentAuthorityService,
+    private readonly sync: IdentitySyncService,
+    private readonly keycloak: KeycloakProvisioningService,
   ) {}
 
   async assignPlatformRole(
@@ -45,35 +55,37 @@ export class RoleAssignmentService {
     roleId: string,
   ): Promise<void> {
     const role = await this.admin.role.findUnique({ where: { id: roleId } });
-    if (!role || role.scope !== RoleScope.platform) {
+    if (!role || role.scope !== 'platform' || role.type !== 'system') {
       throw new BadRequestException('roleId does not refer to a platform-scope role.');
     }
 
-    const actorIsSuperAdmin = await this.actorHoldsPlatformRole(actorUserId, SUPER_ADMIN_ROLE_NAME);
-    if (!actorIsSuperAdmin) {
-      // Platform Admin holds role.manage (passes PermissionGuard) but
-      // RBAC_DESIGN.md §1.1 is explicit: it "cannot assign Super Admin or
-      // reassign its own role" — in practice, Platform Admin cannot assign
-      // *any* platform role at all; only Super Admin can.
-      throw new ForbiddenException('Only Super Admin may assign a platform-scope role.');
-    }
+    const granted = await this.admin.$transaction(async (tx) => {
+      await this.authority.lock(tx);
+      const target = await tx.user.findUnique({ where: { id: targetUserId } });
+      if (!target || target.deletedAt) throw new NotFoundException('Target user not found.');
+      const { actorRoles, targetRoles } = await this.authority.assertCanManage(
+        tx,
+        actorUserId,
+        targetUserId,
+      );
+      this.assertCanGrant({}, actorRoles, role.name);
+      if (targetRoles.has(role.name)) return false;
+      if (['suspended', 'inactive'].includes(target.status)) {
+        throw new ConflictException('Reactivate this account before giving it a role.');
+      }
 
-    const target = await this.admin.user.findUnique({ where: { id: targetUserId } });
-    if (!target) {
-      throw new NotFoundException('Target user not found.');
-    }
-
-    await this.admin.userRole.create({
-      data: { userId: targetUserId, roleId, status: 'active' },
+      await tx.userRole.create({ data: { userId: targetUserId, roleId, status: 'active' } });
+      await this.audit.recordIn(tx, {
+        actorUserId,
+        action: 'role.assign',
+        targetType: 'user',
+        targetId: targetUserId,
+        metadata: { roleId, roleName: role.name, scope: 'platform', privileged: true },
+      });
+      return true;
     });
-
-    await this.audit.record({
-      actorUserId,
-      action: 'role.assign',
-      targetType: 'user',
-      targetId: targetUserId,
-      metadata: { roleId, roleName: role.name, scope: 'platform', privileged: true },
-    });
+    if (!granted) return;
+    await this.sync.push({ userId: targetUserId, roles: [{ roleName: role.name }] });
   }
 
   async revokePlatformRole(
@@ -81,33 +93,40 @@ export class RoleAssignmentService {
     targetUserId: string,
     userRoleId: string,
   ): Promise<void> {
-    const actorIsSuperAdmin = await this.actorHoldsPlatformRole(actorUserId, SUPER_ADMIN_ROLE_NAME);
-    if (!actorIsSuperAdmin) {
-      throw new ForbiddenException('Only Super Admin may revoke a platform-scope role.');
-    }
+    const roleName = await this.admin.$transaction(async (tx) => {
+      await this.authority.lock(tx);
+      const { actorRoles } = await this.authority.assertCanManage(tx, actorUserId, targetUserId);
+      const row = await tx.userRole.findFirst({
+        where: { id: userRoleId, userId: targetUserId, academyId: null, corporateId: null },
+        include: { role: true },
+      });
+      if (!row || row.role.scope !== 'platform') {
+        throw new NotFoundException('Platform role assignment not found.');
+      }
+      this.assertCanGrant({}, actorRoles, row.role.name);
+      if (row.role.name === SUPER_ADMIN) {
+        await this.authority.assertAnotherSuperAdmin(tx, targetUserId);
+      }
 
-    const userRole = await this.admin.userRole.findFirst({
-      where: { id: userRoleId, userId: targetUserId, academyId: null, corporateId: null },
-      include: { role: true },
+      // Every copy: a duplicate row left behind would keep the role alive.
+      await tx.userRole.deleteMany({
+        where: { userId: targetUserId, roleId: row.roleId, academyId: null, corporateId: null },
+      });
+      await this.audit.recordIn(tx, {
+        actorUserId,
+        action: 'role.revoke',
+        targetType: 'user',
+        targetId: targetUserId,
+        metadata: {
+          roleId: row.roleId,
+          roleName: row.role.name,
+          scope: 'platform',
+          privileged: true,
+        },
+      });
+      return row.role.name;
     });
-    if (!userRole || userRole.role.scope !== RoleScope.platform) {
-      throw new NotFoundException('Platform role assignment not found.');
-    }
-
-    await this.admin.userRole.delete({ where: { id: userRoleId } });
-
-    await this.audit.record({
-      actorUserId,
-      action: 'role.revoke',
-      targetType: 'user',
-      targetId: targetUserId,
-      metadata: {
-        roleId: userRole.roleId,
-        roleName: userRole.role.name,
-        scope: 'platform',
-        privileged: true,
-      },
-    });
+    await this.sync.push({ userId: targetUserId, roles: [{ roleName }] });
   }
 
   async listPlatformRoles(
@@ -118,7 +137,7 @@ export class RoleAssignmentService {
         userId: targetUserId,
         academyId: null,
         corporateId: null,
-        role: { scope: RoleScope.platform },
+        role: { scope: 'platform' },
       },
       include: { role: true },
     });
@@ -126,192 +145,355 @@ export class RoleAssignmentService {
   }
 
   async assignTenantRole(input: AssignRoleInput): Promise<void> {
-    // Milestone 05 §9: "Users must not be able to escalate their own
-    // privileges" — nobody may grant themselves a tenant role, full stop,
-    // regardless of which permission got them past PermissionGuard.
-    if (input.actorUserId === input.targetUserId) {
-      throw new ForbiddenException('You cannot assign a role to yourself.');
-    }
+    const { actorUserId, targetUserId, roleId } = input;
+    const tenant = this.tenantOf(input);
+    const role = await this.requireTenantRole(tenant, roleId);
 
-    const scope = input.academyId ? RoleScope.academy : RoleScope.corporate;
-    const role = await this.admin.role.findUnique({ where: { id: input.roleId } });
-    if (!role || role.scope !== scope) {
-      throw new BadRequestException(`roleId does not refer to a ${scope}-scope role.`);
-    }
-    if (role.type === 'custom') {
-      const roleTenantId = input.academyId ? role.academyId : role.corporateId;
-      if (roleTenantId && roleTenantId !== (input.academyId ?? input.corporateId)) {
-        throw new BadRequestException('Custom role belongs to a different tenant.');
-      }
-    }
-
-    // Milestone 05 §9: "Academy Owner assignment and transfer must follow
-    // controlled authorization rules" — mirrors the Super-Admin-by-name
-    // check above: holding `team.manage` (which passed PermissionGuard)
-    // is not enough to grant Academy Owner itself; only an existing Owner
-    // may do that.
-    if (scope === RoleScope.academy && role.name === ACADEMY_OWNER_ROLE_NAME) {
-      const actorIsOwner = await this.actorHoldsTenantRole(
-        input.actorUserId,
-        ACADEMY_OWNER_ROLE_NAME,
-        {
-          academyId: input.academyId,
-        },
+    const granted = await this.inTenant(actorUserId, tenant, async (tx) => {
+      await this.authority.lock(tx, tenant);
+      const { actorRoles, targetRoles } = await this.authority.assertCanManage(
+        tx,
+        actorUserId,
+        targetUserId,
+        tenant,
       );
-      if (!actorIsOwner) {
-        throw new ForbiddenException(
-          'Only an existing Academy Owner may assign the Academy Owner role.',
-        );
-      }
-    }
-
-    await this.tenantContext.withTenantContext(
-      { userId: input.actorUserId, academyId: input.academyId, corporateId: input.corporateId },
-      (tx) =>
-        tx.userRole.create({
-          data: {
-            userId: input.targetUserId,
-            roleId: input.roleId,
-            academyId: input.academyId,
-            corporateId: input.corporateId,
-            status: 'active',
-          },
-        }),
-    );
+      this.assertCanGrant(tenant, actorRoles, role.name);
+      await this.assertMembership(tx, input, tenant);
+      if (targetRoles.has(role.name)) return false;
+      await tx.userRole.create({
+        data: { userId: targetUserId, roleId, ...tenant, status: 'active' },
+      });
+      return true;
+    });
+    if (!granted) return;
 
     await this.audit.record({
-      actorUserId: input.actorUserId,
+      actorUserId,
       action: 'role.assign',
       targetType: 'user',
-      targetId: input.targetUserId,
-      academyId: input.academyId,
-      corporateId: input.corporateId,
-      metadata: { roleId: input.roleId, roleName: role.name, scope },
+      targetId: targetUserId,
+      ...tenant,
+      metadata: { roleId, roleName: role.name, scope: role.scope },
     });
+    await this.sync.push({ userId: targetUserId, roles: [{ ...tenant, roleName: role.name }] });
   }
 
   async revokeTenantRole(
     actorUserId: string,
     targetUserId: string,
     userRoleId: string,
-    tenant: { academyId?: string; corporateId?: string },
+    scope: Tenant,
   ): Promise<void> {
-    const userRole = await this.tenantContext.withTenantContext(
-      { userId: actorUserId, academyId: tenant.academyId, corporateId: tenant.corporateId },
-      async (tx) => {
-        const row = await tx.userRole.findFirst({
-          where: {
-            id: userRoleId,
-            userId: targetUserId,
-            academyId: tenant.academyId ?? null,
-            corporateId: tenant.corporateId ?? null,
-          },
-          include: { role: true },
-        });
-        if (!row) return null;
-        // Milestone 05 §9 — same Owner-transfer control as
-        // assignTenantRole: stripping someone else's Academy Owner role
-        // needs the same authority as granting it would. Checked inside
-        // the same transaction as the lookup, before the delete, so there
-        // is no window between the check and the mutation.
-        if (
-          tenant.academyId &&
-          row.role.scope === RoleScope.academy &&
-          row.role.name === ACADEMY_OWNER_ROLE_NAME &&
-          actorUserId !== targetUserId
-        ) {
-          const actorIsOwner = await tx.userRole.count({
-            where: {
-              userId: actorUserId,
-              status: 'active',
-              academyId: tenant.academyId,
-              role: { name: ACADEMY_OWNER_ROLE_NAME },
-            },
-          });
-          if (actorIsOwner === 0) {
-            throw new ForbiddenException(
-              'Only an existing Academy Owner may revoke the Academy Owner role.',
-            );
-          }
-        }
-        await tx.userRole.delete({ where: { id: userRoleId } });
-        return row;
-      },
-    );
-
-    if (!userRole) {
-      throw new NotFoundException('Role assignment not found.');
-    }
+    const tenant = this.tenantOf(scope);
+    const row = await this.inTenant(actorUserId, tenant, async (tx) => {
+      await this.authority.lock(tx, tenant);
+      const { actorRoles } = await this.authority.assertCanManage(
+        tx,
+        actorUserId,
+        targetUserId,
+        tenant,
+      );
+      const found = await tx.userRole.findFirst({
+        where: {
+          id: userRoleId,
+          userId: targetUserId,
+          academyId: tenant.academyId ?? null,
+          corporateId: tenant.corporateId ?? null,
+        },
+        include: { role: true },
+      });
+      if (!found) throw new NotFoundException('Role assignment not found.');
+      this.assertCanGrant(tenant, actorRoles, found.role.name);
+      if (found.role.name === ownerRole(tenant)) {
+        await this.authority.assertAnotherOwner(tx, targetUserId, tenant);
+      }
+      await tx.userRole.deleteMany({
+        where: { userId: targetUserId, roleId: found.roleId, ...tenant },
+      });
+      return found;
+    });
 
     await this.audit.record({
       actorUserId,
       action: 'role.revoke',
       targetType: 'user',
       targetId: targetUserId,
-      academyId: tenant.academyId,
-      corporateId: tenant.corporateId,
-      metadata: { roleId: userRole.roleId, roleName: userRole.role.name },
+      ...tenant,
+      metadata: { roleId: row.roleId, roleName: row.role.name },
+    });
+    await this.sync.push({ userId: targetUserId, roles: [{ ...tenant, roleName: row.role.name }] });
+  }
+
+  /**
+   * For member lifecycle services: call first, in the transaction that
+   * changes the membership. Refuses acting on oneself or a superior and,
+   * when access is being taken away, removing the last Owner.
+   */
+  async assertCanChangeMember(
+    tx: Tx,
+    actorUserId: string,
+    targetUserId: string,
+    scope: Tenant,
+    losesAccess: boolean,
+  ): Promise<void> {
+    const tenant = this.tenantOf(scope);
+    await this.authority.lock(tx, tenant);
+    const { targetRoles } = await this.authority.assertCanManage(
+      tx,
+      actorUserId,
+      targetUserId,
+      tenant,
+    );
+    if (losesAccess && targetRoles.has(ownerRole(tenant))) {
+      await this.authority.assertAnotherOwner(tx, targetUserId, tenant);
+    }
+  }
+
+  /** Removes every role in one organization, inside the transaction that ends the membership. Call `reportRemoved` after commit. */
+  async removeAllTenantRoles(tx: Tx, targetUserId: string, scope: Tenant): Promise<string[]> {
+    const where = {
+      userId: targetUserId,
+      academyId: scope.academyId ?? null,
+      corporateId: scope.corporateId ?? null,
+    };
+    const rows = await tx.userRole.findMany({ where, include: { role: true } });
+    await tx.userRole.deleteMany({ where: { id: { in: rows.map(({ id }) => id) } } });
+    return rows.map(({ role }) => role.name);
+  }
+
+  async reportRemoved(
+    actorUserId: string,
+    targetUserId: string,
+    scope: Tenant,
+    roleNames: string[],
+  ): Promise<void> {
+    const tenant = this.tenantOf(scope);
+    for (const roleName of roleNames) {
+      await this.audit.record({
+        actorUserId,
+        action: 'role.revoke',
+        targetType: 'user',
+        targetId: targetUserId,
+        ...tenant,
+        metadata: { roleName, reason: 'membership ended' },
+      });
+    }
+    await this.sync.push({
+      userId: targetUserId,
+      roles: roleNames.map((roleName) => ({ ...tenant, roleName })),
+    });
+  }
+
+  /**
+   * Moves ownership from the caller to another active member; the caller
+   * becomes an administrator. One transaction under the organization's
+   * lock, so of two simultaneous transfers only one can succeed and there
+   * is an Owner at every moment. Where Keycloak is provisioned, the new
+   * Owner is confirmed there *before* the commit: if that fails, nothing
+   * changes.
+   */
+  async transferOwnership(
+    actorUserId: string,
+    newOwnerUserId: string,
+    scope: Tenant,
+  ): Promise<void> {
+    const tenant = this.tenantOf(scope);
+    const owner = ownerRole(tenant);
+    const formerOwnerRole = tenant.academyId ? 'Academy Administrator' : 'Admin';
+    if (actorUserId === newOwnerUserId) {
+      throw new BadRequestException('Choose another member to transfer ownership to.');
+    }
+    const roles = await this.admin.role.findMany({
+      where: {
+        scope: tenantScope(tenant),
+        type: 'system',
+        academyId: null,
+        corporateId: null,
+        name: { in: [owner, formerOwnerRole] },
+      },
+    });
+    const roleIdOf = (name: string): string => {
+      const role = roles.find((candidate) => candidate.name === name);
+      if (!role) throw new ConflictException('The role catalogue is incomplete.');
+      return role.id;
+    };
+    const ownerRoleId = roleIdOf(owner);
+    const formerRoleId = roleIdOf(formerOwnerRole);
+    const changed = { userId: newOwnerUserId, roles: [{ ...tenant, roleName: owner }] };
+
+    let confirmedInKeycloak = false;
+    try {
+      await this.inTenant(actorUserId, tenant, async (tx) => {
+        await this.authority.lock(tx, tenant);
+        const actorRoles = await this.authority.activeRoles(tx, actorUserId, tenant);
+        if (!actorRoles.has(owner)) {
+          throw new ForbiddenException('Only a current Owner may transfer ownership.');
+        }
+        const target = await tx.user.findUnique({ where: { id: newOwnerUserId } });
+        const members = await activeMembers(tx, tenant, [newOwnerUserId]);
+        if (!target || !members.has(newOwnerUserId)) {
+          throw new BadRequestException('The new Owner must be an active member.');
+        }
+        if (target.status !== 'active' || target.deletedAt || !target.authProviderId) {
+          throw new BadRequestException('The new Owner must have an active account.');
+        }
+
+        const add = async (userId: string, roleId: string): Promise<void> => {
+          const held = await tx.userRole.findFirst({ where: { userId, roleId, ...tenant } });
+          if (!held) await tx.userRole.create({ data: { userId, roleId, ...tenant } });
+          else await tx.userRole.update({ where: { id: held.id }, data: { status: 'active' } });
+        };
+        await add(newOwnerUserId, ownerRoleId);
+        await tx.userRole.deleteMany({
+          where: { userId: actorUserId, roleId: ownerRoleId, ...tenant },
+        });
+        await add(actorUserId, formerRoleId);
+
+        const keycloakRole = keycloakTarget(tenant, owner);
+        if (this.keycloak.enabled && keycloakRole) {
+          if (!(await this.keycloak.isEnabled(target.authProviderId))) {
+            throw new BadRequestException('The new Owner must have an active account.');
+          }
+          confirmedInKeycloak = true;
+          await this.keycloak.ensure(target.authProviderId, keycloakRole);
+        }
+      });
+    } catch (error) {
+      // Rolled back in VCS, so the Keycloak half gives no access. Tidy it up.
+      if (confirmedInKeycloak) await this.sync.push(changed);
+      throw error;
+    }
+
+    await this.audit.record({
+      actorUserId,
+      action: 'ownership.transfer',
+      targetType: 'user',
+      targetId: newOwnerUserId,
+      ...tenant,
+      metadata: { formerOwnerRole },
+    });
+    await this.sync.push({
+      userId: actorUserId,
+      roles: [
+        { ...tenant, roleName: owner },
+        { ...tenant, roleName: formerOwnerRole },
+      ],
     });
   }
 
   async listTenantRoles(
     actorUserId: string,
     targetUserId: string,
-    tenant: { academyId?: string; corporateId?: string },
+    tenant: Tenant,
   ): Promise<{ id: string; roleId: string; roleName: string }[]> {
-    return this.tenantContext.withTenantContext(
-      { userId: actorUserId, academyId: tenant.academyId, corporateId: tenant.corporateId },
-      async (tx) => {
-        const rows = await tx.userRole.findMany({
-          where: {
-            userId: targetUserId,
-            academyId: tenant.academyId ?? null,
-            corporateId: tenant.corporateId ?? null,
-          },
-          include: { role: true },
-        });
-        return rows.map((r) => ({ id: r.id, roleId: r.roleId, roleName: r.role.name }));
-      },
-    );
-  }
-
-  /** Exposed for Milestone 04's bulk-import validation, which must run the exact same "is this actor Super Admin" check a direct platform-role assignment would, outside of any one HTTP request. */
-  async isSuperAdmin(userId: string): Promise<boolean> {
-    return this.actorHoldsPlatformRole(userId, SUPER_ADMIN_ROLE_NAME);
-  }
-
-  private async actorHoldsTenantRole(
-    userId: string,
-    roleName: string,
-    tenant: { academyId?: string; corporateId?: string },
-  ): Promise<boolean> {
-    return this.tenantContext.withTenantContext(
-      { userId, academyId: tenant.academyId, corporateId: tenant.corporateId },
-      async (tx) => {
-        const count = await tx.userRole.count({
-          where: {
-            userId,
-            status: 'active',
-            academyId: tenant.academyId ?? null,
-            corporateId: tenant.corporateId ?? null,
-            role: { name: roleName },
-          },
-        });
-        return count > 0;
-      },
-    );
-  }
-
-  private async actorHoldsPlatformRole(userId: string, roleName: string): Promise<boolean> {
-    const count = await this.admin.userRole.count({
-      where: {
-        userId,
-        status: 'active',
-        academyId: null,
-        corporateId: null,
-        role: { scope: RoleScope.platform, name: roleName },
-      },
+    return this.inTenant(actorUserId, tenant, async (tx) => {
+      const rows = await tx.userRole.findMany({
+        where: {
+          userId: targetUserId,
+          academyId: tenant.academyId ?? null,
+          corporateId: tenant.corporateId ?? null,
+        },
+        include: { role: true },
+      });
+      return rows.map((r) => ({ id: r.id, roleId: r.roleId, roleName: r.role.name }));
     });
-    return count > 0;
+  }
+
+  /** For import validation: would granting this role be allowed? The grant itself checks again. */
+  async mayGrant(actorUserId: string, role: Role, tenant: Tenant = {}): Promise<boolean> {
+    const actorRoles =
+      role.scope === 'platform'
+        ? await this.admin.$transaction((tx) => this.authority.activeRoles(tx, actorUserId))
+        : await this.inTenant(actorUserId, tenant, (tx) =>
+            this.authority.activeRoles(tx, actorUserId, tenant),
+          );
+    return role.type === 'system' && canGrant(role.scope, actorRoles, role.name);
+  }
+
+  /** Call before creating a membership that comes with a role, so a refused role leaves no membership behind. */
+  async assertMayGrant(actorUserId: string, roleId: string | undefined, scope: Tenant) {
+    if (!roleId) return;
+    const tenant = this.tenantOf(scope);
+    const role = await this.requireTenantRole(tenant, roleId);
+    const actorRoles = await this.inTenant(actorUserId, tenant, (tx) =>
+      this.authority.activeRoles(tx, actorUserId, tenant),
+    );
+    this.assertCanGrant(tenant, actorRoles, role.name);
+  }
+
+  /** Organization applications are decided by Super Admin alone, whatever permission let the caller in. */
+  async assertSuperAdmin(userId: string): Promise<void> {
+    const roles = await this.admin.$transaction((tx) => this.authority.activeRoles(tx, userId));
+    if (!roles.has(SUPER_ADMIN)) {
+      throw new ForbiddenException('Only a Super Admin may decide organization applications.');
+    }
+  }
+
+  private assertCanGrant(tenant: Tenant, actorRoles: Set<string>, roleName: string): void {
+    if (canGrant(tenantScope(tenant), actorRoles, roleName)) return;
+    if (roleName === ownerRole(tenant) && tenantScope(tenant) !== 'platform') {
+      const label = tenant.academyId ? ACADEMY_OWNER : 'Corporate Owner';
+      throw new ForbiddenException(`Only an existing ${label} may grant or revoke that role.`);
+    }
+    throw new ForbiddenException(`Your role does not allow you to grant or revoke "${roleName}".`);
+  }
+
+  private async requireTenantRole(tenant: Tenant, roleId: string): Promise<Role> {
+    const scope = tenantScope(tenant);
+    const role = await this.admin.role.findUnique({ where: { id: roleId } });
+    if (!role || role.scope !== scope) {
+      throw new BadRequestException(`roleId does not refer to a ${scope}-scope role.`);
+    }
+    if (role.type !== 'system') {
+      throw new BadRequestException('Custom roles cannot be assigned.');
+    }
+    return role;
+  }
+
+  /** A role without a membership would be invisible in every member list, so there is no such thing. */
+  private async assertMembership(tx: Tx, input: AssignRoleInput, tenant: Tenant): Promise<void> {
+    const { actorUserId, targetUserId: userId, inviteIfMissing } = input;
+    const invitation = {
+      invitationStatus: 'invited' as const,
+      invitedByUserId: actorUserId,
+      invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+    };
+    if (tenant.academyId) {
+      const { academyId } = tenant;
+      const member = await tx.academyMember.findUnique({
+        where: { userId_academyId: { userId, academyId } },
+      });
+      if (member?.memberKind === 'staff' && member.status !== 'removed' && !member.deletedAt)
+        return;
+      if (!member && inviteIfMissing) {
+        await tx.academyMember.create({ data: { userId, academyId, ...invitation } });
+        return;
+      }
+    } else {
+      const corporateId = tenant.corporateId as string;
+      const employee = await tx.corporateEmployee.findUnique({
+        where: { corporateId_userId: { corporateId, userId } },
+      });
+      if (employee && employee.status !== 'terminated' && !employee.deletedAt) return;
+      if (!employee && inviteIfMissing) {
+        await tx.corporateEmployee.create({
+          data: { userId, corporateId, status: 'invited', ...invitation },
+        });
+        return;
+      }
+    }
+    throw new BadRequestException('Only a member of this organization can be given a role in it.');
+  }
+
+  /** Exactly one organization, or a programming error. */
+  private tenantOf({ academyId, corporateId }: Tenant): Tenant {
+    if (Boolean(academyId) === Boolean(corporateId)) {
+      throw new BadRequestException('Exactly one organization is required.');
+    }
+    return academyId ? { academyId } : { corporateId };
+  }
+
+  private inTenant<T>(userId: string, tenant: Tenant, fn: (tx: Tx) => Promise<T>): Promise<T> {
+    return this.tenantContext.withTenantContext({ userId, ...tenant }, fn);
   }
 }

@@ -229,20 +229,33 @@ enum AcademyCertificationAssociationStatus {
 /// a stable but *replaceable* external reference, never used as the primary
 /// key anywhere else in the schema (BACKEND_MILESTONE... brief §4.1).
 model User {
-  id              String     @id @default(cuid())
-  authProviderId  String?    @unique @map("auth_provider_id")
-  email           String     @unique
-  emailVerifiedAt DateTime?  @map("email_verified_at")
-  firstName       String?    @map("first_name")
-  lastName        String?    @map("last_name")
-  displayName     String?    @map("display_name")
-  profileImageUrl String?    @map("profile_image_url")
-  status          UserStatus @default(active)
+  id               String            @id @default(cuid())
+  authProviderId   String?           @unique @map("auth_provider_id")
+  email            String            @unique
+  emailVerifiedAt  DateTime?         @map("email_verified_at")
+  firstName        String?           @map("first_name")
+  lastName         String?           @map("last_name")
+  displayName      String?           @map("display_name")
+  profileImageUrl  String?           @map("profile_image_url")
+  status           UserStatus        @default(active)
   registrationType RegistrationType? @map("registration_type")
-  lastLoginAt     DateTime?  @map("last_login_at")
-  createdAt       DateTime   @default(now()) @map("created_at")
-  updatedAt       DateTime   @updatedAt @map("updated_at")
-  deletedAt       DateTime?  @map("deleted_at")
+  lastLoginAt      DateTime?         @map("last_login_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  deletedAt        DateTime?         @map("deleted_at")
+  /// Access tokens issued at or before this moment are refused (Milestone 03, session revocation).
+  accessRevokedAt  DateTime?         @map("access_revoked_at")
+  /// Last authenticated request, to the minute. `lastLoginAt` is the actual sign-in.
+  lastActivityAt   DateTime?         @map("last_activity_at")
+  statusReason     String?           @map("status_reason")
+  statusChangedAt  DateTime?         @map("status_changed_at")
+  statusChangedBy  String?           @map("status_changed_by")
+  deletedBy        String?           @map("deleted_by")
+
+  statusChanger     User?  @relation("UserStatusChanger", fields: [statusChangedBy], references: [id])
+  statusChangesMade User[] @relation("UserStatusChanger")
+  deleter           User?  @relation("UserDeleter", fields: [deletedBy], references: [id])
+  usersDeleted      User[] @relation("UserDeleter")
 
   userRoles                            UserRole[]
   academyMembers                       AcademyMember[]
@@ -314,6 +327,8 @@ model User {
   notificationPreferences              NotificationPreference[]          @relation("NotificationPreferenceOwner")
   webhookSubscriptionsCreated          WebhookSubscription[]             @relation("WebhookSubscriptionCreatedBy")
 
+  @@index([deletedAt, status, createdAt])
+  @@index([lastActivityAt])
   @@map("users")
 }
 
@@ -760,19 +775,20 @@ model AcademyLegacyIdentity {
 /// `MembershipService.add` revives a `removed` row instead of inserting a
 /// second one, since `@@unique([userId, academyId])` forbids that anyway.
 model AcademyMember {
-  id               String            @id @default(cuid())
-  userId           String            @map("user_id")
-  academyId        String            @map("academy_id")
-  title            String?
-  note             String?
-  status           MembershipStatus  @default(active)
-  memberKind       AcademyMemberKind @default(staff) @map("member_kind")
-  invitationStatus InvitationStatus  @default(not_applicable) @map("invitation_status")
-  invitedByUserId  String?           @map("invited_by_user_id")
-  joinedAt         DateTime?         @map("joined_at")
-  createdAt        DateTime          @default(now()) @map("created_at")
-  updatedAt        DateTime          @updatedAt @map("updated_at")
-  deletedAt        DateTime?         @map("deleted_at")
+  id                  String            @id @default(cuid())
+  userId              String            @map("user_id")
+  academyId           String            @map("academy_id")
+  title               String?
+  note                String?
+  status              MembershipStatus  @default(active)
+  memberKind          AcademyMemberKind @default(staff) @map("member_kind")
+  invitationStatus    InvitationStatus  @default(not_applicable) @map("invitation_status")
+  invitationExpiresAt DateTime?         @map("invitation_expires_at")
+  invitedByUserId     String?           @map("invited_by_user_id")
+  joinedAt            DateTime?         @map("joined_at")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  deletedAt           DateTime?         @map("deleted_at")
 
   user      User    @relation(fields: [userId], references: [id])
   academy   Academy @relation(fields: [academyId], references: [id])
@@ -903,6 +919,7 @@ model CorporateEmployee {
   title               String?
   status              EmployeeStatus   @default(active)
   invitationStatus    InvitationStatus @default(not_applicable) @map("invitation_status")
+  invitationExpiresAt DateTime?        @map("invitation_expires_at")
   invitedByUserId     String?          @map("invited_by_user_id")
   reportsToEmployeeId String?          @map("reports_to_employee_id")
   joinedAt            DateTime?        @map("joined_at")
@@ -1089,6 +1106,7 @@ model AuditLog {
   actor User? @relation("AuditActor", fields: [actorUserId], references: [id])
 
   @@index([actorUserId])
+  @@index([targetType, targetId, createdAt])
   @@index([action])
   @@index([academyId])
   @@index([corporateId])

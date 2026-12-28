@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { IDENTITY_SYNC_QUEUE } from './modules/identity/identity-sync.constants';
 import { ConfigModule } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { Module } from '@nestjs/common';
@@ -68,6 +69,7 @@ async function bootstrap(): Promise<void> {
     AI_EVALUATION_SUGGESTION_QUEUE,
     NOTIFICATIONS_QUEUE,
     WEBHOOKS_QUEUE,
+    IDENTITY_SYNC_QUEUE,
   ];
   logger.log(
     `Worker process started — listening on queues: ${queues.join(', ')}`,

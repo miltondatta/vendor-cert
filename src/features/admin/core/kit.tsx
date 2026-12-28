@@ -2,17 +2,19 @@
    Built on the M1 design system (vcs/ui, vcs/shell). Everything is a prototype: no real records change. */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
-import { Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, Field, IconButton, Menu, Modal, SearchField, Skeleton, Textarea, cx, focusRing, type Tone } from '@/components/ui';
+import { Alert, Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, Field, IconButton, Menu, Modal, SearchField, Skeleton, Textarea, cx, focusRing, type Tone } from '@/components/ui';
 import { unifyMenu, useUnified } from '@/app/unified/embed';
 import { HelpMenu, NotificationsButton, Sidebar, pageContainer, type NavGroup, type Notif } from '@/layouts/AppShell';
 import { ADMIN, type AccountStatus, type Activity, type AdminUser, type MemberStatus, type Org, type OrgStatus } from '@/data/domain/admin';
 
 /* ---------------- routing & context ---------------- */
-export type UserTab = 'overview' | 'access' | 'activity' | 'security';
+export type UserTab = 'overview' | 'roles' | 'organizations' | 'invitations' | 'activity' | 'security';
 export type OrgTab = 'overview' | 'members' | 'application' | 'activity';
-export type UserDialog = 'edit' | 'activate' | 'deactivate' | 'suspend' | 'reactivate' | 'revoke-sessions';
+export type UserDialog = 'edit' | 'activate' | 'deactivate' | 'suspend' | 'reactivate' | 'delete' | 'restore' | 'reset_password' | 'revoke_sessions';
+/** Account states as the backend names them, plus soft-deleted. */
+export type UserStatusKey = 'active' | 'pending' | 'suspended' | 'inactive' | 'deleted';
 export type OrgDialog = 'edit' | 'mark_under_review' | 'approve' | 'reject' | 'request_information' | 'activate' | 'suspend' | 'terminate' | 'reactivate';
-export type UserFilters = { q: string; status: AccountStatus[]; registered: string };
+export type UserFilters = { q: string; status: UserStatusKey | ''; registered: string; registrationType: string; platformRole: string; membership: '' | 'academy' | 'corporate' | 'none'; organizationId: string; sort: string };
 export type OrgFilters = { q: string; type: 'Academy' | 'Corporate' | ''; status: string[] };
 export type AdminRoute =
   | { name: 'dashboard' }
@@ -107,19 +109,23 @@ export const NoResults = ({ q, onClear, filtered }: { q?: string; onClear: () =>
 
 /* ---------------- confirm dialog (with reason / note) ---------------- */
 export function ConfirmDialog({ open, onClose, onConfirm, title, icon, tone, body, consequences, confirmLabel, reason, reasonLabel = 'Reason', reasonHint, destructive }: {
-  open: boolean; onClose: () => void; onConfirm: (reason: string) => void; title: string; icon: IconName; tone: 'error' | 'warning' | 'success' | 'info' | 'brand'; body: ReactNode; consequences: ReactNode[];
+  open: boolean; onClose: () => void; onConfirm: (reason: string) => void | Promise<void>; title: string; icon: IconName; tone: 'error' | 'warning' | 'success' | 'info' | 'brand'; body: ReactNode; consequences: ReactNode[];
   confirmLabel: string; reason?: 'required' | 'optional'; reasonLabel?: string; reasonHint?: string; destructive?: boolean;
 }) {
   const [r, setR] = useState('');
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setR(''); setTouched(false); setBusy(false); } }, [open]);
+  const [failed, setFailed] = useState('');
+  useEffect(() => { if (open) { setR(''); setTouched(false); setBusy(false); setFailed(''); } }, [open]);
   const bad = reason === 'required' && r.trim().length < 10;
-  const go = async () => { if (bad) { setTouched(true); return; } setBusy(true); await new Promise((x) => setTimeout(x, 700)); setBusy(false); onConfirm(r.trim()); };
+  const go = async () => { if (bad) { setTouched(true); return; } setBusy(true); setFailed('');
+    // Stays open with the reason when the action is refused.
+    try { await onConfirm(r.trim()); } catch (e) { setFailed(e instanceof Error ? e.message : 'The action could not be completed.'); } finally { setBusy(false); } };
   return (
     <Modal open={open} onClose={onClose} title={title} icon={icon} tone={tone} size="md"
       footer={<><Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button><Button variant={destructive ? 'destructive' : 'primary'} loading={busy} onClick={go}>{confirmLabel}</Button></>}>
       <div className="space-y-4 text-[14px] text-ink-2">
+        {failed && <Alert tone="error" title="That didn’t work">{failed}</Alert>}
         <div>{body}</div>
         <ul className="space-y-1.5 rounded-control border border-line bg-surface-2 p-3">
           {consequences.map((c, i) => <li key={i} className="flex gap-2 text-[13px]"><Icon name="info" size={15} className="mt-0.5 shrink-0 text-ink-3" /><span>{c}</span></li>)}

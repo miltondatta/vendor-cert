@@ -151,9 +151,8 @@ describe.skipIf(!canRun)(
         data: { name: `${prefix}-Academy A`, status: 'active' },
       });
       academyAId = academyA.id;
-      // TenantGuard's membership check is a `user_roles` row for this
-      // academy, not `academy_members` — granting a low-privilege role
-      // (no examination.create) satisfies that, so the rejection below is
+      // TenantGuard needs an active membership and a role in this academy —
+      // a low-privilege role (no examination.create) satisfies that, so the rejection below is
       // a real PermissionGuard 403, not TenantGuard's own information-
       // hiding 404 for a genuine non-member.
       const candidateUser = await admin.user.findUniqueOrThrow({

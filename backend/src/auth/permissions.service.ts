@@ -1,121 +1,142 @@
 import { Injectable } from '@nestjs/common';
-import { RoleScope } from '@prisma/client';
+import { ConfigService } from '@nestjs/config';
+import type { Prisma } from '@prisma/client';
 import { TenantContextService } from '../prisma/tenant-context.service';
+import { activeMembers } from '../modules/identity/active-members';
+import type { AuthorizationContext, PermissionScope } from './authorization-context';
+import { PermissionResolutionService, scopeOf } from './permission-resolution.service';
 
-export interface PermissionScope {
-  academyId?: string;
-  corporateId?: string;
-  /** Milestone 09 — resolve the caller's candidate-scope role instead of platform scope. See `CandidateScope()`'s doc comment. */
-  candidate?: boolean;
-}
-
-function scopeOf(scope: PermissionScope): RoleScope {
-  if (scope.academyId) return RoleScope.academy;
-  if (scope.corporateId) return RoleScope.corporate;
-  if (scope.candidate) return RoleScope.candidate;
-  return RoleScope.platform;
-}
+const NONE: ReadonlySet<string> = new Set();
 
 /**
- * Resolves a user's effective permissions for one specific, exact tenant
- * context — never "all permissions across every tenant the user belongs
- * to". This mirrors RBAC_DESIGN.md §3/§4: the Tenant guard already pins
- * down which single academy/corporate (or platform/no tenant) a request
- * targets, and this service answers only for that context.
+ * Resolves what a user may do in one exact context — never "all
+ * permissions across every tenant the user belongs to" (RBAC_DESIGN.md
+ * §3/§4). Read from the database on every request; nothing is cached, so
+ * a revoked role or ended membership counts from the next request.
+ *
+ * A role gives access only when all of these agree:
+ *   1. it is recorded in `user_roles` as active;
+ *   2. in an organization, the membership is active and accepted;
+ *   3. with AUTHORIZATION_SOURCE=keycloak, the verified token carries it.
+ * Each of them can only take access away. What a role allows comes from
+ * the catalogue in code, so `role_permissions` cannot widen it.
  *
  * All reads go through TenantContextService (the RLS-bound app_user
- * connection, transaction-scoped SET LOCAL) — even though a user's own
- * user_roles rows are always visible to themselves under RLS's self-match
- * clause, routing permission checks through any other path would be an
- * unnecessary, easy-to-regress exception to "every tenant-scoped read goes
- * through RLS".
+ * connection, transaction-scoped SET LOCAL).
  */
 @Injectable()
 export class PermissionsService {
-  constructor(private readonly tenantContext: TenantContextService) {}
+  private readonly keycloakDecides: boolean;
 
-  async getEffectivePermissions(userId: string, scope: PermissionScope): Promise<Set<string>> {
-    const roleScope = scopeOf(scope);
+  constructor(
+    private readonly tenantContext: TenantContextService,
+    private readonly resolution: PermissionResolutionService,
+    config: ConfigService,
+  ) {
+    this.keycloakDecides = config.get<string>('auth.authorizationSource') === 'keycloak';
+  }
+
+  async getEffectiveRoles(
+    userId: string,
+    scope: PermissionScope,
+    context?: AuthorizationContext,
+  ): Promise<ReadonlySet<string>> {
+    // No role belongs to two organizations at once.
+    if (scope.academyId && scope.corporateId) return NONE;
     return this.tenantContext.withTenantContext(
       { userId, academyId: scope.academyId, corporateId: scope.corporateId },
       async (tx) => {
+        if (scope.academyId || scope.corporateId) {
+          if ((await activeMembers(tx, scope, [userId])).size === 0) return NONE;
+        }
         const rows = await tx.userRole.findMany({
           where: {
-            userId,
-            status: 'active',
+            ...activeRoleOf(userId),
             academyId: scope.academyId ?? null,
             corporateId: scope.corporateId ?? null,
-            role: { scope: roleScope },
+            role: { scope: scopeOf(scope), type: 'system' },
           },
-          include: { role: { include: { rolePermissions: true } } },
+          select: { role: { select: { name: true } } },
         });
-
-        const permissions = new Set<string>();
-        for (const userRole of rows) {
-          for (const rolePermission of userRole.role.rolePermissions) {
-            permissions.add(rolePermission.permissionId);
-          }
-        }
-        return permissions;
+        return this.confirmed(
+          rows.map(({ role }) => role.name),
+          scope,
+          context,
+        );
       },
     );
+  }
+
+  async getEffectivePermissions(
+    userId: string,
+    scope: PermissionScope,
+    context?: AuthorizationContext,
+  ): Promise<ReadonlySet<string>> {
+    const roles = await this.getEffectiveRoles(userId, scope, context);
+    return this.resolution.permissionsOf(scopeOf(scope), roles);
   }
 
   async hasPermission(
     userId: string,
     permission: string,
     scope: PermissionScope,
+    context?: AuthorizationContext,
   ): Promise<boolean> {
-    const permissions = await this.getEffectivePermissions(userId, scope);
-    return permissions.has(permission);
+    return (await this.getEffectivePermissions(userId, scope, context)).has(permission);
   }
 
-  /** All of a user's tenant memberships and role names, for GET /me/contexts. Relies on RLS's self-visibility clause — no explicit tenant context is set. */
-  async getUserContexts(userId: string): Promise<{
+  /** The contexts the user can really enter, for GET /me/contexts — by the same rule as the guards. Relies on RLS's self-visibility clause. */
+  async getUserContexts(
+    userId: string,
+    context?: AuthorizationContext,
+  ): Promise<{
     platformRoles: string[];
     academies: { academyId: string; roleNames: string[] }[];
     corporates: { corporateId: string; roleNames: string[] }[];
     isCandidate: boolean;
   }> {
-    return this.tenantContext.withTenantContext({ userId }, async (tx) => {
-      const rows = await tx.userRole.findMany({
-        where: { userId, status: 'active' },
-        include: { role: true },
-      });
+    const rows = await this.tenantContext.withTenantContext({ userId }, (tx) =>
+      tx.userRole.findMany({
+        where: { ...activeRoleOf(userId), role: { type: 'system' } },
+        select: { academyId: true, corporateId: true },
+      }),
+    );
+    const idsOf = (ids: (string | null)[]): string[] => [
+      ...new Set(ids.filter((id): id is string => id !== null)),
+    ];
+    const rolesIn = async (scope: PermissionScope): Promise<string[]> => [
+      ...(await this.getEffectiveRoles(userId, scope, context)),
+    ];
 
-      const platformRoles: string[] = [];
-      const academyMap = new Map<string, string[]>();
-      const corporateMap = new Map<string, string[]>();
-      let isCandidate = false;
+    const academies: { academyId: string; roleNames: string[] }[] = [];
+    for (const academyId of idsOf(rows.map((row) => row.academyId))) {
+      const roleNames = await rolesIn({ academyId });
+      if (roleNames.length > 0) academies.push({ academyId, roleNames });
+    }
+    const corporates: { corporateId: string; roleNames: string[] }[] = [];
+    for (const corporateId of idsOf(rows.map((row) => row.corporateId))) {
+      const roleNames = await rolesIn({ corporateId });
+      if (roleNames.length > 0) corporates.push({ corporateId, roleNames });
+    }
+    return {
+      platformRoles: await rolesIn({}),
+      academies,
+      corporates,
+      isCandidate: (await rolesIn({ candidate: true })).length > 0,
+    };
+  }
 
-      for (const userRole of rows) {
-        if (userRole.role.scope === RoleScope.platform) {
-          platformRoles.push(userRole.role.name);
-        } else if (userRole.role.scope === RoleScope.candidate) {
-          isCandidate = true;
-        } else if (userRole.role.scope === RoleScope.academy && userRole.academyId) {
-          const names = academyMap.get(userRole.academyId) ?? [];
-          names.push(userRole.role.name);
-          academyMap.set(userRole.academyId, names);
-        } else if (userRole.role.scope === RoleScope.corporate && userRole.corporateId) {
-          const names = corporateMap.get(userRole.corporateId) ?? [];
-          names.push(userRole.role.name);
-          corporateMap.set(userRole.corporateId, names);
-        }
-      }
-
-      return {
-        platformRoles,
-        academies: [...academyMap.entries()].map(([academyId, roleNames]) => ({
-          academyId,
-          roleNames,
-        })),
-        corporates: [...corporateMap.entries()].map(([corporateId, roleNames]) => ({
-          corporateId,
-          roleNames,
-        })),
-        isCandidate,
-      };
-    });
+  /** Drops whatever the token does not confirm. A missing token context confirms nothing. */
+  private confirmed(
+    recorded: string[],
+    scope: PermissionScope,
+    context?: AuthorizationContext,
+  ): ReadonlySet<string> {
+    if (!this.keycloakDecides) return new Set(recorded);
+    const held = context ? this.resolution.rolesIn(context, scope) : NONE;
+    return new Set(recorded.filter((role) => held.has(role)));
   }
 }
+
+const activeRoleOf = (userId: string) =>
+  ({ userId, status: 'active', deletedAt: null }) satisfies Prisma.UserRoleWhereInput;

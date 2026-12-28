@@ -53,6 +53,8 @@ export class AuthGuard implements CanActivate {
     // users.lastLoginAt already tracks (updated by syncFromVerifiedIdentity).
     const user = await this.usersService.syncFromVerifiedIdentity(identity);
     request.user = user;
+    request.authorization = identity.authorization;
+    request.sessionId = typeof identity.raw.sid === 'string' ? identity.raw.sid : undefined;
 
     return true;
   }

@@ -87,6 +87,9 @@ describe.skipIf(!canRun)(
       await admin.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%') OR academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
       );
+      await admin.$executeRawUnsafe(
+        `DELETE FROM academy_members WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
+      );
       await admin.$executeRawUnsafe(`DELETE FROM academies WHERE name LIKE '${prefix}-%'`);
       await admin.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
 
@@ -141,6 +144,9 @@ describe.skipIf(!canRun)(
       );
       await admin.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%') OR academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
+      );
+      await admin.$executeRawUnsafe(
+        `DELETE FROM academy_members WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
       );
       await admin.$executeRawUnsafe(`DELETE FROM academies WHERE name LIKE '${prefix}-%'`);
       await admin.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
@@ -334,6 +340,7 @@ describe.skipIf(!canRun)(
       const ownerRole = await admin.role.findFirstOrThrow({
         where: { scope: 'academy', name: 'Academy Owner', academyId: null, corporateId: null },
       });
+      await admin.academyMember.create({ data: { userId: ownerUser.id, academyId } });
       await admin.userRole.create({
         data: { userId: ownerUser.id, academyId, roleId: ownerRole.id, status: 'active' },
       });
@@ -384,6 +391,177 @@ describe.skipIf(!canRun)(
         .get('/api/v1/me')
         .set('Authorization', `Bearer ${targetToken}`)
         .expect(403);
+    });
+
+    it('revoking sessions refuses the token in use, over HTTP', async () => {
+      const token = await authed(`${prefix}-revoke@example.com`, `${prefix}-revoke-sub`);
+      const me = () =>
+        request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${token}`);
+      const { body } = await me().expect(200);
+      await request(app.getHttpServer())
+        .post(`/api/v1/platform-admin/users/${body.data.id}/revoke-sessions`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({})
+        .expect(201);
+      await me().expect(401);
+    });
+
+    it('a Platform Admin cannot suspend, edit, sign out or demote a Super Admin, nor approve an academy', async () => {
+      const token = await authed(`${prefix}-pa@example.com`, `${prefix}-pa-sub`);
+      const actor = await admin.user.findUniqueOrThrow({
+        where: { email: `${prefix}-pa@example.com` },
+      });
+      const role = await admin.role.findFirstOrThrow({
+        where: { scope: 'platform', name: 'Platform Admin' },
+      });
+      await admin.userRole.create({ data: { userId: actor.id, roleId: role.id } });
+      const target = await admin.user.findUniqueOrThrow({
+        where: { email: `${prefix}-super@example.com` },
+        include: { userRoles: { where: { role: { name: 'Super Admin' } } } },
+      });
+      const call = (method: 'post' | 'patch' | 'delete', path: string, body = {}) =>
+        request(app.getHttpServer())
+          [method](`/api/v1/${path}`)
+          .set('Authorization', `Bearer ${token}`)
+          .send(body);
+
+      const user = `platform-admin/users/${target.id}`;
+      for (const action of ['suspend', 'deactivate', 'revoke-sessions']) {
+        await call('post', `${user}/${action}`, { reason: 'test' }).expect(403);
+      }
+      await call('patch', user, { firstName: 'Changed' }).expect(403);
+      await call('delete', `platform/users/${target.id}/roles/${target.userRoles[0]!.id}`).expect(
+        403,
+      );
+      await call('post', `platform/users/${actor.id}/roles`, {
+        roleId: target.userRoles[0]!.roleId,
+      }).expect(403);
+
+      const registered = await request(app.getHttpServer())
+        .post('/api/v1/platform-admin/academies')
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send({ name: `${prefix}-Academy PA` })
+        .expect(201);
+      const { id } = registered.body.data.academy;
+      await call('post', `platform-admin/academies/${id}/approve`).expect(403);
+    });
+
+    describe('User directory and account lifecycle', () => {
+      const users = '/api/v1/platform-admin/users';
+      const as = (
+        token: string,
+        method: 'get' | 'post' | 'patch' | 'delete',
+        path: string,
+        body?: object,
+      ) =>
+        request(app.getHttpServer())
+          [method](path)
+          .set('Authorization', `Bearer ${token}`)
+          .send(body);
+      const idOf = async (name: string) =>
+        (
+          await admin.user.findUniqueOrThrow({
+            where: { email: `${prefix}-${name}@example.com` },
+          })
+        ).id;
+
+      it('searches, filters, sorts and pages on the server', async () => {
+        for (const [name, firstName] of [
+          ['dir-a', 'Zelda'],
+          ['dir-b', 'Anna'],
+          ['dir-c', 'Mia'],
+        ]) {
+          await authed(`${prefix}-${name}@example.com`, `${prefix}-${name}-sub`);
+          await admin.user.update({
+            where: { email: `${prefix}-${name}@example.com` },
+            data: { firstName, lastName: 'Dirfixture', registrationType: 'candidate' },
+          });
+        }
+        const find = async (query: string) => {
+          const { body } = await as(superAdminToken, 'get', `${users}?${query}`).expect(200);
+          return {
+            total: body.data.pagination.total as number,
+            names: body.data.data.map((u: { firstName: string }) => u.firstName) as string[],
+          };
+        };
+        expect(await find('q=dirfixture&sort=name')).toEqual({
+          total: 3,
+          names: ['Anna', 'Mia', 'Zelda'],
+        });
+        expect(await find('q=dirfixture&sort=name&order=desc&pageSize=1&page=2')).toEqual({
+          total: 3,
+          names: ['Mia'],
+        });
+        expect((await find('q=anna%20DIRFIXTURE')).names).toEqual(['Anna']);
+        expect((await find(`q=${prefix}-dir-c@example.com`)).names).toEqual(['Mia']);
+        expect((await find(`q=${await idOf('dir-a')}`)).names).toEqual(['Zelda']);
+        expect((await find('q=dirfixture&registrationType=company_academy')).total).toBe(0);
+        expect((await find('q=dirfixture&membership=none&status=active')).total).toBe(3);
+        expect((await find('q=dirfixture&membership=academy')).total).toBe(0);
+        expect((await find('q=dirfixture&platformRole=Super%20Admin')).total).toBe(0);
+        expect((await find(`q=${prefix}-super&platformRole=Super%20Admin`)).total).toBe(1);
+        await as(superAdminToken, 'get', `${users}?sort=email`).expect(400);
+        await as(superAdminToken, 'get', `${users}?status=anything`).expect(400);
+      });
+
+      it('refuses every directory and lifecycle route to someone without the permission', async () => {
+        const target = `${users}/${await idOf('super')}`;
+        for (const path of ['', '/memberships', '/roles', '/activity', '/security']) {
+          await as(candidateToken, 'get', `${target}${path}`).expect(403);
+        }
+        for (const path of ['suspend', 'restore', 'password-reset', 'revoke-sessions']) {
+          await as(candidateToken, 'post', `${target}/${path}`, { reason: 'long enough' }).expect(
+            403,
+          );
+        }
+        await as(candidateToken, 'patch', target, { firstName: 'X' }).expect(403);
+        await as(candidateToken, 'delete', target, { reason: 'long enough' }).expect(403);
+        await request(app.getHttpServer()).get(users).expect(401);
+      });
+
+      it('deleting needs a reason, ends access at once, hides the account and can be undone', async () => {
+        const token = await authed(`${prefix}-gone@example.com`, `${prefix}-gone-sub`);
+        const target = `${users}/${await idOf('gone')}`;
+        await as(superAdminToken, 'delete', target, {}).expect(400);
+        await as(token, 'get', '/api/v1/me').expect(200);
+
+        const reason = 'Asked to leave the platform';
+        const deleted = await as(superAdminToken, 'delete', target, { reason }).expect(200);
+        expect(deleted.body.data).toMatchObject({ actions: ['restore'], statusReason: reason });
+        await as(token, 'get', '/api/v1/me').expect(403);
+
+        const listed = async (extra: string) =>
+          (await as(superAdminToken, 'get', `${users}?q=${prefix}-gone${extra}`)).body.data
+            .pagination.total;
+        expect(await listed('')).toBe(0);
+        expect(await listed('&status=deleted')).toBe(1);
+
+        const restored = await as(superAdminToken, 'post', `${target}/restore`, { reason });
+        expect(restored.body.data).toMatchObject({ status: 'inactive', deletedAt: null });
+        await as(token, 'get', '/api/v1/me').expect(403);
+
+        const { body } = await as(superAdminToken, 'get', `${target}/activity`).expect(200);
+        const actions = body.data.data.map((entry: { action: string }) => entry.action);
+        expect(actions).toEqual(expect.arrayContaining(['user.delete', 'user.restore']));
+      });
+
+      it('people change only their own profile and sessions, and no response carries a secret', async () => {
+        const token = await authed(`${prefix}-self@example.com`, `${prefix}-self-sub`);
+        const saved = await as(token, 'patch', '/api/v1/me/profile', { firstName: 'Ada' }).expect(
+          200,
+        );
+        expect(saved.body.data).toMatchObject({
+          firstName: 'Ada',
+          email: `${prefix}-self@example.com`,
+        });
+        await as(token, 'patch', '/api/v1/me/profile', { firstName: '<b>' }).expect(400);
+        const own = await as(token, 'get', '/api/v1/me/security').expect(200);
+        const seen = await as(superAdminToken, 'get', `${users}/${await idOf('self')}`).expect(200);
+        expect(JSON.stringify([own.body, seen.body])).not.toMatch(/secret|credential|token/i);
+
+        await as(token, 'post', '/api/v1/me/sessions/revoke').expect(200);
+        await as(token, 'get', '/api/v1/me').expect(401);
+      });
     });
 
     it('bulk import: upload produces a validation summary; confirm enqueues processing', async () => {

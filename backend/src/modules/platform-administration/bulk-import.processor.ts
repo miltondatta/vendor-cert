@@ -130,6 +130,7 @@ export class BulkImportProcessor extends WorkerHost {
           targetUserId,
           roleId,
           academyId,
+          inviteIfMissing: true,
         });
       } else if (role.scope === RoleScope.corporate) {
         if (!corporateId) throw new Error('corporateId missing for a corporate-scope role.');
@@ -138,6 +139,7 @@ export class BulkImportProcessor extends WorkerHost {
           targetUserId,
           roleId,
           corporateId,
+          inviteIfMissing: true,
         });
       }
     } catch (error) {

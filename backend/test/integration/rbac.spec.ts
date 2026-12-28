@@ -1,8 +1,10 @@
 import { PrismaClient } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PermissionsService } from '../../src/auth/permissions.service';
+import { AuditService } from '../../src/modules/audit/audit.service';
+import type { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
 import { TenantContextService } from '../../src/prisma/tenant-context.service';
 import { TenantPrismaService } from '../../src/prisma/tenant-prisma.service';
+import { identityServices } from '../support/identity';
 
 const canRun = Boolean(process.env.APP_DATABASE_URL && process.env.APP_ADMIN_DATABASE_URL);
 
@@ -27,7 +29,11 @@ describe.skipIf(!canRun)(
       fakeConfig(process.env.APP_DATABASE_URL as string),
     );
     const tenantContext = new TenantContextService(tenantPrisma);
-    const permissions = new PermissionsService(tenantContext);
+    const { permissions } = identityServices(
+      admin as AdminPrismaService,
+      tenantContext,
+      new AuditService(admin as AdminPrismaService),
+    );
 
     const prefix = 'rbac-it';
     let academyA: string;
@@ -42,6 +48,9 @@ describe.skipIf(!canRun)(
 
       await admin.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
+      await admin.$executeRawUnsafe(
+        `DELETE FROM academy_members WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
       );
       await admin.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
       await admin.$executeRawUnsafe(`DELETE FROM academies WHERE id LIKE '${prefix}-%'`);
@@ -78,11 +87,15 @@ describe.skipIf(!canRun)(
         data: { userId, roleId: academyOwnerRoleId, academyId: academyA },
       });
       await admin.userRole.create({ data: { userId, roleId: candidateRoleId } });
+      await admin.academyMember.create({ data: { userId, academyId: academyA } });
     });
 
     afterAll(async () => {
       await admin.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
+      await admin.$executeRawUnsafe(
+        `DELETE FROM academy_members WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
       );
       await admin.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
       await admin.$executeRawUnsafe(`DELETE FROM academies WHERE id LIKE '${prefix}-%'`);

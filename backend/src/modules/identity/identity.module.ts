@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { AcademyRolesController } from './academy-roles.controller';
+import { AccountController } from './account.controller';
 import { AuthController } from './auth.controller';
 import { CorporateRolesController } from './corporate-roles.controller';
 import { IdentityCoreModule } from './identity-core.module';
 import { MeController } from './me.controller';
+import { OwnershipController } from './ownership.controller';
 import { PlatformRolesController } from './platform-roles.controller';
 
 /**
@@ -25,10 +27,12 @@ import { PlatformRolesController } from './platform-roles.controller';
   imports: [IdentityCoreModule],
   controllers: [
     MeController,
+    AccountController,
     AuthController,
     PlatformRolesController,
     AcademyRolesController,
     CorporateRolesController,
+    OwnershipController,
   ],
   exports: [IdentityCoreModule],
 })

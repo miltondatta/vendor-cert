@@ -18,6 +18,7 @@ export class DashboardService {
 
     const [
       totalUsers,
+      deletedUsers,
       activeUsers,
       inactiveUsers,
       suspendedUsers,
@@ -32,12 +33,13 @@ export class DashboardService {
       pendingApplications,
       recentActivity,
     ] = await Promise.all([
-      this.admin.user.count(),
-      this.admin.user.count({ where: { status: 'active' } }),
-      this.admin.user.count({ where: { status: 'inactive' } }),
-      this.admin.user.count({ where: { status: 'suspended' } }),
-      this.admin.user.count({ where: { status: 'pending' } }),
-      this.admin.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+      this.admin.user.count({ where: { deletedAt: null } }),
+      this.admin.user.count({ where: { deletedAt: { not: null } } }),
+      this.admin.user.count({ where: { deletedAt: null, status: 'active' } }),
+      this.admin.user.count({ where: { deletedAt: null, status: 'inactive' } }),
+      this.admin.user.count({ where: { deletedAt: null, status: 'suspended' } }),
+      this.admin.user.count({ where: { deletedAt: null, status: 'pending' } }),
+      this.admin.user.count({ where: { deletedAt: null, createdAt: { gte: sevenDaysAgo } } }),
       this.admin.academy.count(),
       this.admin.academy.count({ where: { status: 'pending' } }),
       this.admin.academy.count({ where: { status: 'active' } }),
@@ -57,6 +59,7 @@ export class DashboardService {
         inactive: inactiveUsers,
         suspended: suspendedUsers,
         pending: pendingUsers,
+        deleted: deletedUsers,
         recentlyRegistered: recentUsers,
       },
       academies: {

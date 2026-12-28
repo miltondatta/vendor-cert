@@ -10,6 +10,7 @@ import type { PaginationQueryDto } from '../../common/pagination/pagination-quer
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { INVITATION_TTL_MS } from '../identity/invitation.constants';
 import { RoleAssignmentService } from '../identity/role-assignment.service';
 import { EntitlementsService } from '../subscriptions/entitlements.service';
 import { FEATURE_KEYS } from '../subscriptions/feature-keys.catalogue';
@@ -92,12 +93,13 @@ export class CorporateEmployeesService {
     );
   }
 
-  /** Brief §6: "Add an existing global user as an employee" — never creates a new global identity. */
+  /** Brief §6: "Add an existing global user as an employee" — never creates a new global identity. They join once they accept (InvitationsService). */
   async add(
     actorUserId: string,
     corporateId: string,
     dto: AddEmployeeDto,
   ): Promise<CorporateEmployee> {
+    await this.roleAssignment.assertMayGrant(actorUserId, dto.roleId, { corporateId });
     const targetUserId = await this.resolveExistingUserId(dto.userId, dto.email);
     const employee = await this.withEmployeeSeat(corporateId, () =>
       this.upsertEmployee(actorUserId, corporateId, targetUserId, {
@@ -105,9 +107,10 @@ export class CorporateEmployeesService {
         employeeCode: dto.employeeCode,
         title: dto.title,
         reportsToEmployeeId: dto.reportsToEmployeeId,
-        invitationStatus: 'not_applicable',
-        invitedByUserId: null,
-        joinedAt: new Date(),
+        invitationStatus: 'invited',
+        invitedByUserId: actorUserId,
+        invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+        joinedAt: null,
       }),
     );
 
@@ -138,6 +141,7 @@ export class CorporateEmployeesService {
     corporateId: string,
     dto: InviteEmployeeDto,
   ): Promise<CorporateEmployee> {
+    await this.roleAssignment.assertMayGrant(actorUserId, dto.roleId, { corporateId });
     const { user } = await this.users.createPendingUser(actorUserId, {
       email: dto.email,
       firstName: dto.firstName,
@@ -152,6 +156,7 @@ export class CorporateEmployeesService {
         reportsToEmployeeId: undefined,
         invitationStatus: 'invited',
         invitedByUserId: actorUserId,
+        invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
         joinedAt: null,
       }),
     );
@@ -201,6 +206,7 @@ export class CorporateEmployeesService {
       { userId: actorUserId, corporateId },
       async (tx) => {
         await this.requireEmployeeById(tx, corporateId, employeeId);
+        await this.assertReferences(tx, corporateId, dto);
         return tx.corporateEmployee.update({ where: { id: employeeId }, data: { ...dto } });
       },
     );
@@ -228,14 +234,7 @@ export class CorporateEmployeesService {
       { userId: actorUserId, corporateId },
       async (tx) => {
         await this.requireEmployeeById(tx, corporateId, employeeId);
-        if (dto.departmentId) {
-          const department = await tx.corporateDepartment.findUnique({
-            where: { id: dto.departmentId },
-          });
-          if (!department || department.corporateId !== corporateId) {
-            throw new NotFoundException('Destination department not found.');
-          }
-        }
+        await this.assertReferences(tx, corporateId, dto);
         return tx.corporateEmployee.update({
           where: { id: employeeId },
           data: { departmentId: dto.departmentId ?? null },
@@ -269,38 +268,53 @@ export class CorporateEmployeesService {
     };
     const transition = transitions[action];
 
-    const updated = await this.tenantContext.withTenantContext(
+    const { updated, removedRoles } = await this.tenantContext.withTenantContext(
       { userId: actorUserId, corporateId },
       async (tx) => {
         const employee = await this.requireEmployeeById(tx, corporateId, employeeId);
+        await this.roleAssignment.assertCanChangeMember(
+          tx,
+          actorUserId,
+          employee.userId,
+          { corporateId },
+          action !== 'activate',
+        );
+        const pending = !['not_applicable', 'accepted'].includes(employee.invitationStatus);
+        if (action === 'activate' && pending) {
+          throw new BadRequestException('Only the invited person can accept their invitation.');
+        }
         if (!transition.from.includes(employee.status)) {
           throw new BadRequestException(
             `Cannot ${action} an employee whose current status is "${employee.status}".`,
           );
         }
-        return tx.corporateEmployee.update({
+        const row = await tx.corporateEmployee.update({
           where: { id: employeeId },
           data: {
             status: transition.to,
-            deletedAt: action === 'terminate' ? new Date() : undefined,
+            ...(action === 'terminate' ? { deletedAt: new Date() } : {}),
+            ...(action === 'terminate' && employee.invitationStatus === 'invited'
+              ? { invitationStatus: 'revoked' }
+              : {}),
           },
         });
+        return {
+          updated: row,
+          removedRoles:
+            action === 'terminate'
+              ? await this.roleAssignment.removeAllTenantRoles(tx, employee.userId, { corporateId })
+              : [],
+        };
       },
     );
 
     if (action === 'terminate') {
-      const roleIds = await this.tenantContext.withTenantContext(
-        { userId: actorUserId, corporateId },
-        (tx) =>
-          tx.userRole
-            .findMany({ where: { userId: updated.userId, corporateId, status: 'active' } })
-            .then((roles) => roles.map((r) => r.id)),
+      await this.roleAssignment.reportRemoved(
+        actorUserId,
+        updated.userId,
+        { corporateId },
+        removedRoles,
       );
-      for (const userRoleId of roleIds) {
-        await this.roleAssignment.revokeTenantRole(actorUserId, updated.userId, userRoleId, {
-          corporateId,
-        });
-      }
       await this.releaseEmployeeSeat(corporateId);
     }
 
@@ -377,14 +391,16 @@ export class CorporateEmployeesService {
       employeeCode?: string;
       title?: string;
       reportsToEmployeeId?: string;
-      invitationStatus: 'invited' | 'not_applicable';
-      invitedByUserId: string | null;
-      joinedAt: Date | null;
+      invitationStatus: 'invited';
+      invitedByUserId: string;
+      invitationExpiresAt: Date;
+      joinedAt: null;
     },
   ): Promise<CorporateEmployee> {
     return this.tenantContext.withTenantContext(
       { userId: actorUserId, corporateId },
       async (tx) => {
+        await this.assertReferences(tx, corporateId, data);
         const existing = await tx.corporateEmployee.findUnique({
           where: { corporateId_userId: { corporateId, userId } },
         });
@@ -398,7 +414,7 @@ export class CorporateEmployeesService {
             where: { corporateId_userId: { corporateId, userId } },
             data: {
               ...data,
-              status: data.invitationStatus === 'invited' ? 'invited' : 'active',
+              status: 'invited',
               deletedAt: null,
             },
           });
@@ -407,12 +423,31 @@ export class CorporateEmployeesService {
           data: {
             corporateId,
             userId,
-            status: data.invitationStatus === 'invited' ? 'invited' : 'active',
+            status: 'invited',
             ...data,
           },
         });
       },
     );
+  }
+
+  /** Foreign keys ignore RLS, so an id from another organization has to be refused here. */
+  private async assertReferences(
+    tx: Prisma.TransactionClient,
+    corporateId: string,
+    ids: { departmentId?: string | null; reportsToEmployeeId?: string | null },
+  ): Promise<void> {
+    if (ids.departmentId) {
+      const department = await tx.corporateDepartment.findUnique({
+        where: { id: ids.departmentId },
+      });
+      if (!department || department.corporateId !== corporateId) {
+        throw new NotFoundException('Destination department not found.');
+      }
+    }
+    if (ids.reportsToEmployeeId) {
+      await this.requireEmployeeById(tx, corporateId, ids.reportsToEmployeeId);
+    }
   }
 
   private async requireEmployeeById(

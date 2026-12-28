@@ -1,7 +1,7 @@
 /* Authentication Audit, Part C — real Keycloak OIDC client (Authorization
    Code + PKCE). This is the only place browser code talks to Keycloak
    directly; everything else goes through AuthProvider/useRealAuth. */
-import { UserManager, WebStorageStateStore, type User } from 'oidc-client-ts';
+import { ErrorResponse, UserManager, WebStorageStateStore, type User } from 'oidc-client-ts';
 
 const env = import.meta.env;
 
@@ -91,8 +91,44 @@ export function startLogin(returnTo: string): Promise<void> {
   return userManager.signinRedirect();
 }
 
+const PASSWORD_RESULT_KEY = 'vcs-auth:password-result';
+export type PasswordResult = 'success' | 'cancelled' | 'error';
+
+/**
+ * Keycloak's own "update password" page. `max_age: 0` makes it ask for the
+ * current password first, however recent the sign-in. VCS never sees either
+ * password; Keycloak reports only how it ended (`kc_action_status`).
+ */
+export function startPasswordChange(returnTo: string): Promise<void> {
+  try {
+    sessionStorage.setItem('vcs-auth:return-to', returnTo);
+  } catch {
+    /* storage blocked — falls back to the app's default landing route */
+  }
+  return userManager.signinRedirect({ max_age: 0, extraQueryParams: { kc_action: 'UPDATE_PASSWORD' } });
+}
+
+/** How the password page ended, once. */
+export function takePasswordResult(): PasswordResult | null {
+  try {
+    const result = sessionStorage.getItem(PASSWORD_RESULT_KEY) as PasswordResult | null;
+    sessionStorage.removeItem(PASSWORD_RESULT_KEY);
+    return result;
+  } catch {
+    return null;
+  }
+}
+
 export async function handleCallback(): Promise<string> {
+  const actionStatus = new URLSearchParams(window.location.search).get('kc_action_status');
   await userManager.signinCallback();
+  if (actionStatus) {
+    try {
+      sessionStorage.setItem(PASSWORD_RESULT_KEY, actionStatus === 'success' || actionStatus === 'cancelled' ? actionStatus : 'error');
+    } catch {
+      /* the result is only a message */
+    }
+  }
   let returnTo = '/';
   try {
     returnTo = sessionStorage.getItem('vcs-auth:return-to') ?? '/';
@@ -107,6 +143,27 @@ export function getUser(): Promise<User | null> {
   return userManager.getUser();
 }
 
+let renewal: Promise<string | null> | null = null;
+
+/**
+ * A fresh access token after the backend refused the current one, or null
+ * when the session is over. Several requests failing together share one
+ * renewal. `userLoaded` keeps AuthProvider in step; a refused renewal
+ * removes the user, which AuthProvider treats as signed out. An
+ * unreachable Keycloak is not a refusal and signs nobody out.
+ */
+export function renewAccessToken(): Promise<string | null> {
+  renewal ??= userManager
+    .signinSilent()
+    .then((user) => user?.access_token ?? null)
+    .catch(async (error: unknown) => {
+      if (error instanceof ErrorResponse) await userManager.removeUser();
+      return null;
+    })
+    .finally(() => { renewal = null; });
+  return renewal;
+}
+
 /**
  * Ends the session through the backend (Authentication Audit fix:
  * AuthController.logout revokes the refresh token via the public web
@@ -114,12 +171,19 @@ export function getUser(): Promise<User | null> {
  * session and leaves via Keycloak so its own browser cookie ends too.
  */
 export async function endSession(user: User): Promise<void> {
-  try {
-    await fetch(`${API_BASE_URL}/auth/logout`, {
+  const revoke = (u: User) =>
+    fetch(`${API_BASE_URL}/auth/logout`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${user.access_token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken: user.refresh_token }),
+      headers: { Authorization: `Bearer ${u.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: u.refresh_token }),
     });
+  try {
+    const res = await revoke(user);
+    // After "sign out everywhere" the old token is refused; a renewed one can still end the session.
+    if (res.status === 401) {
+      const renewed = await userManager.signinSilent();
+      if (renewed) await revoke(renewed);
+    }
   } catch {
     // Identity provider unreachable — still clear the local session below so
     // the browser stops presenting itself as signed in (Infrastructure

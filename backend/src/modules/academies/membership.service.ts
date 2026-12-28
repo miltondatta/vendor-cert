@@ -10,6 +10,7 @@ import { TenantContextService } from '../../prisma/tenant-context.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { RoleAssignmentService } from '../identity/role-assignment.service';
+import { INVITATION_TTL_MS } from '../identity/invitation.constants';
 import { UsersService } from '../identity/users.service';
 import { EntitlementsService } from '../subscriptions/entitlements.service';
 import { FEATURE_KEYS } from '../subscriptions/feature-keys.catalogue';
@@ -91,16 +92,18 @@ export class MembershipService {
     });
   }
 
-  /** Brief §8: "Add an existing global user to an Academy" — never creates a new global identity. */
+  /** Brief §8: "Add an existing global user to an Academy" — never creates a new global identity. They join once they accept (InvitationsService). */
   async add(actorUserId: string, academyId: string, dto: AddMemberDto): Promise<AcademyMember> {
+    await this.roleAssignment.assertMayGrant(actorUserId, dto.roleId, { academyId });
     const targetUserId = await this.resolveExistingUserId(dto.userId, dto.email);
     const member = await this.withStaffSeat(academyId, () =>
       this.upsertMembership(actorUserId, academyId, targetUserId, {
         title: dto.title,
         note: dto.note,
-        invitationStatus: 'not_applicable',
-        invitedByUserId: null,
-        joinedAt: new Date(),
+        invitationStatus: 'invited',
+        invitedByUserId: actorUserId,
+        invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+        joinedAt: null,
       }),
     );
 
@@ -131,6 +134,7 @@ export class MembershipService {
     academyId: string,
     dto: InviteMemberDto,
   ): Promise<AcademyMember> {
+    await this.roleAssignment.assertMayGrant(actorUserId, dto.roleId, { academyId });
     const { user } = await this.users.createPendingUser(actorUserId, {
       email: dto.email,
       firstName: dto.firstName,
@@ -143,6 +147,7 @@ export class MembershipService {
         note: undefined,
         invitationStatus: 'invited',
         invitedByUserId: actorUserId,
+        invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
         joinedAt: null,
       }),
     );
@@ -214,6 +219,13 @@ export class MembershipService {
       { userId: actorUserId, academyId },
       async (tx) => {
         const member = await this.requireMember(tx, academyId, userId);
+        await this.roleAssignment.assertCanChangeMember(
+          tx,
+          actorUserId,
+          userId,
+          { academyId },
+          action === 'deactivate',
+        );
         if (member.status !== transition.from) {
           throw new BadRequestException(
             `Cannot ${action} a membership whose current status is "${member.status}".`,
@@ -240,12 +252,8 @@ export class MembershipService {
 
   /**
    * Brief §8: "Removing a membership must not delete the global user" —
-   * only this row's `status`/`deletedAt` change, never `users`. Also
-   * revokes every active academy-scope role this user holds in this
-   * academy (reusing `RoleAssignmentService.revokeTenantRole`, which
-   * itself enforces the Owner-transfer control — removing a member who
-   * happens to hold Academy Owner still requires the actor to already be
-   * an Owner, same as revoking that role directly would).
+   * only this row changes, never `users`. The membership and every role in
+   * this academy end in one transaction, or not at all.
    */
   async remove(
     actorUserId: string,
@@ -253,27 +261,32 @@ export class MembershipService {
     userId: string,
     reason?: string,
   ): Promise<void> {
-    const roleIds = await this.tenantContext.withTenantContext(
+    const removedRoles = await this.tenantContext.withTenantContext(
       { userId: actorUserId, academyId },
       async (tx) => {
         const member = await this.requireMember(tx, academyId, userId);
+        await this.roleAssignment.assertCanChangeMember(
+          tx,
+          actorUserId,
+          userId,
+          { academyId },
+          true,
+        );
         if (member.status === 'removed') {
           throw new BadRequestException('This membership has already been removed.');
         }
         await tx.academyMember.update({
           where: { userId_academyId: { userId, academyId } },
-          data: { status: 'removed', deletedAt: new Date() },
+          data: {
+            status: 'removed',
+            deletedAt: new Date(),
+            ...(member.invitationStatus === 'invited' ? { invitationStatus: 'revoked' } : {}),
+          },
         });
-        const roles = await tx.userRole.findMany({
-          where: { userId, academyId, status: 'active' },
-        });
-        return roles.map((r) => r.id);
+        return this.roleAssignment.removeAllTenantRoles(tx, userId, { academyId });
       },
     );
-
-    for (const userRoleId of roleIds) {
-      await this.roleAssignment.revokeTenantRole(actorUserId, userId, userRoleId, { academyId });
-    }
+    await this.roleAssignment.reportRemoved(actorUserId, userId, { academyId }, removedRoles);
 
     await this.releaseStaffSeat(academyId);
 
@@ -283,7 +296,7 @@ export class MembershipService {
       targetType: 'user',
       targetId: userId,
       academyId,
-      metadata: { reason, revokedRoleCount: roleIds.length },
+      metadata: { reason, revokedRoleCount: removedRoles.length },
     });
   }
 
@@ -357,9 +370,10 @@ export class MembershipService {
     data: {
       title?: string;
       note?: string;
-      invitationStatus: 'invited' | 'not_applicable';
-      invitedByUserId: string | null;
-      joinedAt: Date | null;
+      invitationStatus: 'invited';
+      invitedByUserId: string;
+      invitationExpiresAt: Date;
+      joinedAt: null;
     },
   ): Promise<AcademyMember> {
     return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {

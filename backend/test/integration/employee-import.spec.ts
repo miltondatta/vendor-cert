@@ -8,12 +8,11 @@ import { NotificationPreferencesService } from '../../src/modules/notifications/
 import type { EmployeeImportProcessJobData } from '../../src/modules/corporate/employee-import.constants';
 import { EmployeeImportProcessor } from '../../src/modules/corporate/employee-import.processor';
 import { EmployeeImportService } from '../../src/modules/corporate/employee-import.service';
-import { RoleAssignmentService } from '../../src/modules/identity/role-assignment.service';
-import { UsersService } from '../../src/modules/identity/users.service';
 import { EntitlementsService } from '../../src/modules/subscriptions/entitlements.service';
 import { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
 import { TenantContextService } from '../../src/prisma/tenant-context.service';
 import { TenantPrismaService } from '../../src/prisma/tenant-prisma.service';
+import { identityServices } from '../support/identity';
 
 const canRun = Boolean(process.env.APP_DATABASE_URL && process.env.APP_ADMIN_DATABASE_URL);
 
@@ -55,8 +54,7 @@ describe.skipIf(!canRun)(
     /** Schema-owning connection for cleanup — `employee_import_rows`/`employee_import_jobs` grant `app_admin` no DELETE (append-only-by-convention), same precedent as other specs' `owner` client. */
     const owner = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } });
     const audit = new AuditService(admin);
-    const users = new UsersService(admin, audit);
-    const roleAssignment = new RoleAssignmentService(admin, tenantContext, audit);
+    const { users, roleAssignment } = identityServices(admin, tenantContext, audit);
     const entitlements = new EntitlementsService(admin);
     const notificationPreferences = new NotificationPreferencesService(tenantContext);
     const fakeNotificationQueue = { add: async () => undefined } as never;

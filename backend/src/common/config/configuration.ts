@@ -27,6 +27,8 @@ export interface KeycloakConfig {
   clientSecret?: string;
   /** The public, PKCE-only browser client — see AuthController.logout. */
   webClientId?: string;
+  provisioningClientId?: string;
+  provisioningClientSecret?: string;
 }
 
 export interface StorageConfig {
@@ -53,6 +55,8 @@ export interface AuthConfig {
   jwksUri?: string;
   /** Expected `aud` claim / `azp` fallback — defaults to KEYCLOAK_CLIENT_ID. */
   audience?: string;
+  /** `database` decides from `user_roles`; `shadow` does the same and also logs where Keycloak claims would differ; `keycloak` also requires the token to carry the role. */
+  authorizationSource: string;
 }
 
 /**
@@ -108,6 +112,8 @@ export default (): Configuration => ({
     // The public, PKCE-only browser client — see AuthController.logout
     // for why this must differ from clientId above.
     webClientId: process.env.KEYCLOAK_WEB_CLIENT_ID,
+    provisioningClientId: process.env.KEYCLOAK_PROVISIONING_CLIENT_ID,
+    provisioningClientSecret: process.env.KEYCLOAK_PROVISIONING_CLIENT_SECRET,
   },
   auth: {
     issuer:
@@ -119,6 +125,7 @@ export default (): Configuration => ({
         ? `${process.env.KEYCLOAK_URL.replace(/\/+$/, '')}/realms/${process.env.KEYCLOAK_REALM}/protocol/openid-connect/certs`
         : undefined,
     audience: process.env.KEYCLOAK_CLIENT_ID,
+    authorizationSource: process.env.AUTHORIZATION_SOURCE ?? 'database',
   },
   storage: {
     endpoint: process.env.S3_ENDPOINT,

@@ -42,6 +42,24 @@ describe('validateEnvironment', () => {
     expect(() => validateEnvironment({ ...baseline, PORT: 'not-a-number' })).toThrow(/PORT/);
   });
 
+  it('refuses AUTHORIZATION_SOURCE=keycloak without the provisioning client', () => {
+    const keycloak = {
+      ...baseline,
+      AUTHORIZATION_SOURCE: 'keycloak',
+      KEYCLOAK_URL: 'http://localhost:8080',
+      KEYCLOAK_REALM: 'r',
+      KEYCLOAK_CLIENT_ID: 'api',
+    };
+    expect(() => validateEnvironment(keycloak)).toThrow(/KEYCLOAK_PROVISIONING_CLIENT_SECRET/);
+    const complete = {
+      ...keycloak,
+      KEYCLOAK_PROVISIONING_CLIENT_ID: 'p',
+      KEYCLOAK_PROVISIONING_CLIENT_SECRET: 'not-a-real-secret',
+    };
+    expect(validateEnvironment(complete).AUTHORIZATION_SOURCE).toBe('keycloak');
+    expect(() => validateEnvironment({ ...baseline, AUTHORIZATION_SOURCE: 'other' })).toThrow();
+  });
+
   it('rejects an invalid NODE_ENV value', () => {
     expect(() => validateEnvironment({ ...baseline, NODE_ENV: 'bogus' })).toThrow(/NODE_ENV/);
   });

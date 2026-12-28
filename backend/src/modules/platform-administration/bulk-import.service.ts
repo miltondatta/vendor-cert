@@ -2,10 +2,10 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectQueue } from '@nestjs/bullmq';
 import type { Queue } from 'bullmq';
 import { parse } from 'csv-parse/sync';
-import { RoleScope } from '@prisma/client';
+import { RoleScope, type Role } from '@prisma/client';
+import type { Tenant } from '../../common/security/keycloak-target';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { PermissionsService } from '../../auth/permissions.service';
 import { RoleAssignmentService } from '../identity/role-assignment.service';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
 import type { PaginationQueryDto } from '../../common/pagination/pagination-query.dto';
@@ -41,7 +41,6 @@ export class BulkImportService {
   constructor(
     private readonly admin: AdminPrismaService,
     private readonly audit: AuditService,
-    private readonly permissions: PermissionsService,
     private readonly roleAssignment: RoleAssignmentService,
     @InjectQueue(BULK_IMPORT_QUEUE) private readonly queue: Queue<BulkImportProcessJobData>,
   ) {}
@@ -147,7 +146,7 @@ export class BulkImportService {
     const corporateIds = new Set(rows.map((r) => r.corporateId).filter(Boolean) as string[]);
     const roleIds = new Set(rows.map((r) => r.roleId).filter(Boolean) as string[]);
 
-    const [existingAcademies, existingCorporates, existingRoles, isSuperAdmin] = await Promise.all([
+    const [existingAcademies, existingCorporates, existingRoles] = await Promise.all([
       academyIds.size
         ? this.admin.academy.findMany({ where: { id: { in: [...academyIds] } } })
         : Promise.resolve([]),
@@ -157,7 +156,6 @@ export class BulkImportService {
       roleIds.size
         ? this.admin.role.findMany({ where: { id: { in: [...roleIds] } } })
         : Promise.resolve([]),
-      this.roleAssignment.isSuperAdmin(actorUserId),
     ]);
     const academyById = new Map(existingAcademies.map((a) => [a.id, a]));
     const corporateById = new Map(existingCorporates.map((c) => [c.id, c]));
@@ -167,6 +165,14 @@ export class BulkImportService {
     // not per row — the same role/tenant combination repeated across many
     // rows (the common case) is checked once.
     const authorizationCache = new Map<string, boolean>();
+    const mayGrant = async (role: Role, tenant: Tenant = {}): Promise<boolean> => {
+      const key = `${role.id}:${tenant.academyId ?? tenant.corporateId ?? ''}`;
+      const allowed =
+        authorizationCache.get(key) ??
+        (await this.roleAssignment.mayGrant(actorUserId, role, tenant));
+      authorizationCache.set(key, allowed);
+      return allowed;
+    };
     const checkRoleAuthorization = async (row: ParsedRow): Promise<string | undefined> => {
       if (!row.roleId) return undefined;
       const role = roleById.get(row.roleId);
@@ -175,45 +181,25 @@ export class BulkImportService {
         return 'The Candidate role is granted automatically; do not specify it.';
       }
       if (role.scope === RoleScope.platform) {
-        if (!isSuperAdmin)
-          return 'Only Super Admin may assign a platform-scope role via bulk import.';
-        return undefined;
+        return (await mayGrant(role))
+          ? undefined
+          : 'Only Super Admin may assign a platform-scope role via bulk import.';
       }
       if (role.scope === RoleScope.academy) {
         if (!row.academyId) return 'academyId is required to assign an academy-scope role.';
         if (!academyById.has(row.academyId))
           return 'academyId does not refer to an existing academy.';
-        const key = `academy:${row.academyId}`;
-        if (!authorizationCache.has(key)) {
-          authorizationCache.set(
-            key,
-            await this.permissions.hasPermission(actorUserId, 'team.manage', {
-              academyId: row.academyId,
-            }),
-          );
-        }
-        if (!authorizationCache.get(key)) {
-          return 'You are not authorized to assign roles in that academy (team.manage required there).';
-        }
-        return undefined;
+        return (await mayGrant(role, { academyId: row.academyId }))
+          ? undefined
+          : 'You are not authorized to assign that role in that academy.';
       }
       // corporate
       if (!row.corporateId) return 'corporateId is required to assign a corporate-scope role.';
       if (!corporateById.has(row.corporateId))
         return 'corporateId does not refer to an existing corporate account.';
-      const key = `corporate:${row.corporateId}`;
-      if (!authorizationCache.has(key)) {
-        authorizationCache.set(
-          key,
-          await this.permissions.hasPermission(actorUserId, 'corp.emp.manage', {
-            corporateId: row.corporateId,
-          }),
-        );
-      }
-      if (!authorizationCache.get(key)) {
-        return 'You are not authorized to assign roles in that corporate account (corp.emp.manage required there).';
-      }
-      return undefined;
+      return (await mayGrant(role, { corporateId: row.corporateId }))
+        ? undefined
+        : 'You are not authorized to assign that role in that corporate account.';
     };
 
     let validCount = 0;

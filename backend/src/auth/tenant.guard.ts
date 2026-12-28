@@ -9,15 +9,18 @@ import { Reflector } from '@nestjs/core';
 import { AuditService } from '../modules/audit/audit.service';
 import { TenantContextService } from '../prisma/tenant-context.service';
 import { ALLOW_CROSS_TENANT_KEY } from './decorators/allow-cross-tenant.decorator';
+import { AuthorizationShadowService } from './authorization-shadow.service';
+import { REQUIRED_PERMISSION_KEY } from './decorators/require-permission.decorator';
+import { PermissionsService } from './permissions.service';
 import type { RequestWithUser } from './request-with-user';
 import { tenantParam } from './tenant-param';
 
 /**
  * Layer 3 of the four-layer enforcement pattern (RBAC_DESIGN.md §4): a
  * request whose path carries `:academyId` or `:corporateId` must be backed
- * by a real `user_roles` row for that exact tenant id — the client-supplied
- * id in the URL is only ever used as a lookup key into a server-controlled
- * table, never trusted on its own (§3.3). A non-member gets 404, not
+ * by an active, accepted membership and an effective role in that exact
+ * tenant (PermissionsService) — the client-supplied id in the URL is only
+ * ever a lookup key, never trusted on its own (§3.3). A non-member gets 404, not
  * 403/200, so the tenant's existence is never revealed to a non-member
  * (SECURITY_REQUIREMENTS.md §23).
  *
@@ -31,7 +34,9 @@ export class TenantGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly tenantContext: TenantContextService,
+    private readonly permissions: PermissionsService,
     private readonly audit: AuditService,
+    private readonly shadow: AuthorizationShadowService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -52,35 +57,38 @@ export class TenantGuard implements CanActivate {
     }
 
     const userId = request.user.id;
-    const { isMember, academyStatus, corporateStatus } = await this.tenantContext.withTenantContext(
-      { userId, academyId, corporateId },
-      async (tx) => {
-        const count = await tx.userRole.count({
-          where: {
-            userId,
-            status: 'active',
-            ...(academyId ? { academyId } : {}),
-            ...(corporateId ? { corporateId } : {}),
-          },
-        });
-        // `academies`/`corporate_accounts` carry no RLS of their own
-        // (Milestone 03 §1.10) — reading status through the same
-        // tenant-scoped connection is fine either way, but is only done
-        // once membership itself is confirmed, to avoid leaking "this
-        // tenant exists" to a genuine non-member.
-        const academy =
-          academyId && count > 0 ? await tx.academy.findUnique({ where: { id: academyId } }) : null;
-        const corporate =
-          corporateId && count > 0
-            ? await tx.corporateAccount.findUnique({ where: { id: corporateId } })
-            : null;
-        return {
-          isMember: count > 0,
-          academyStatus: academy?.status,
-          corporateStatus: corporate?.status,
-        };
-      },
+    const roles = await this.permissions.getEffectiveRoles(
+      userId,
+      { academyId, corporateId },
+      request.authorization,
     );
+    const isMember = roles.size > 0;
+    // Organization status is read only for a confirmed member, so an
+    // outsider cannot learn that the organization exists.
+    const { academyStatus, corporateStatus } = isMember
+      ? await this.organizationStatus(userId, academyId, corporateId)
+      : {};
+
+    // A refusal here never reaches PermissionGuard, so it is compared here.
+    const refused =
+      !isMember ||
+      academyStatus === 'suspended' ||
+      academyStatus === 'terminated' ||
+      corporateStatus === 'suspended' ||
+      corporateStatus === 'terminated';
+    const permission = this.reflector.getAllAndOverride<string>(REQUIRED_PERMISSION_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (refused && permission) {
+      this.shadow.observe({
+        userId,
+        context: request.authorization,
+        permission,
+        scope: { academyId, corporateId },
+        databaseAllowed: false,
+      });
+    }
 
     if (!isMember) {
       await this.audit.record({
@@ -123,5 +131,16 @@ export class TenantGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  private organizationStatus(userId: string, academyId?: string, corporateId?: string) {
+    return this.tenantContext.withTenantContext({ userId, academyId, corporateId }, async (tx) => ({
+      academyStatus: academyId
+        ? (await tx.academy.findUnique({ where: { id: academyId } }))?.status
+        : undefined,
+      corporateStatus: corporateId
+        ? (await tx.corporateAccount.findUnique({ where: { id: corporateId } }))?.status
+        : undefined,
+    }));
   }
 }

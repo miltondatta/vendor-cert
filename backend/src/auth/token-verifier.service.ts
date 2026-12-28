@@ -1,15 +1,19 @@
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { jwtVerify, type JWTPayload } from 'jose';
+import type { AuthorizationContext } from './authorization-context';
 import { JWKS_RESOLVER, type JwksResolver } from './jwks-resolver';
+import { resolveKeycloakAuthorization } from './keycloak-role-resolver';
 
-/** The claims this service trusts after successful verification. Roles are deliberately NOT read from the token — see AuthGuard. */
+/** The claims this service trusts after successful verification. */
 export interface VerifiedIdentity {
   sub: string;
   email?: string;
   emailVerified?: boolean;
   firstName?: string;
   lastName?: string;
+  /** Keycloak role assignments matched against the VCS catalogue. */
+  authorization: AuthorizationContext;
   raw: JWTPayload;
 }
 
@@ -51,13 +55,12 @@ export class TokenVerifierService {
       throw new UnauthorizedException('Token is missing a subject claim.');
     }
 
-    // Keycloak access tokens carry the client id in `azp` (authorized
-    // party), not always in a standard `aud` array — accept either.
+    // `azp` only names the client that asked for the token; a token is
+    // meant for this API only if `aud` says so.
     if (this.audience) {
       const aud = payload.aud;
-      const azp = (payload as { azp?: string }).azp;
       const audMatches = Array.isArray(aud) ? aud.includes(this.audience) : aud === this.audience;
-      if (!audMatches && azp !== this.audience) {
+      if (!audMatches) {
         throw new UnauthorizedException('Token audience does not match this API.');
       }
     }
@@ -75,6 +78,7 @@ export class TokenVerifierService {
       emailVerified: claims.email_verified,
       firstName: claims.given_name,
       lastName: claims.family_name,
+      authorization: resolveKeycloakAuthorization(payload, this.audience),
       raw: payload,
     };
   }

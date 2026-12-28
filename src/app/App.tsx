@@ -2,8 +2,8 @@
    Reached only after a real Keycloak sign-in (src/app/AuthenticatedApp.tsx). Which workspaces open, and as what role,
    comes only from the backend's roles for the account (src/services/auth/access.ts); there is no other way in.
    Business data (exams, purchases, memberships, payouts…) is still sample data in browser storage, not the backend's. */
-import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ToastViewport, useToasts, type MenuItem } from '@/components/ui';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Modal, ToastViewport, useToasts, type MenuItem } from '@/components/ui';
 import { KeepCtx, UnifiedCtx, unifyMenu, type UnifiedT } from '@/app/unified/embed';
 import type { CartLine } from '@/features/marketplace/market/components';
 import type { AnyRoute, Workspace } from '@/features/authentication/kit';
@@ -20,7 +20,10 @@ import { prepareCandidate, recordCandidatePurchase, syncCorporateFromAttempts, s
 import { ownsActive } from '@/services/workflows';
 import { resetDemoData } from '@/services/dataInitialization';
 import { NoAccess, NotFound, RecoveryBanner, ScreenBoundary, WorkspaceLoading } from '@/app/screens';
-import type { Me } from '@/services/auth/AuthProvider';
+import { AccountSecurity } from '@/app/unified/AccountSecurity';
+import { useRealAuth, type Me } from '@/services/auth/AuthProvider';
+import { apiPost } from '@/services/auth/apiClient';
+import { takePasswordResult } from '@/services/auth/oidc';
 import { nameParts, type Access } from '@/services/auth/access';
 
 /* Each workspace is its own code chunk, loaded the first time it is opened (the shared data layer is already loaded). */
@@ -44,9 +47,13 @@ const adminSectionOf = (r: Record<string, unknown>) => {
   return name === 'ext' ? String(r.section) : name.startsWith('user') ? 'users' : name.startsWith('org') ? 'orgs' : 'dashboard';
 };
 
-export type VcsAppProps = { me: Me; access: Access; signOut: () => void; manageAccount: () => void };
+export type VcsAppProps = { me: Me; access: Access; signOut: () => void };
 
-export const VcsApp = ({ me, access, signOut, manageAccount }: VcsAppProps) => {
+export const VcsApp = ({ me, access, signOut }: VcsAppProps) => {
+  const { user } = useRealAuth();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const closeAccount = useCallback(() => setAccountOpen(false), []);
+  const manageAccount = () => setAccountOpen(true);
   const lk = useLocationKey();
   const loc = useMemo(() => decode(location.pathname, location.search), [lk]);
   const { toasts, push, dismiss } = useToasts();
@@ -82,6 +89,17 @@ export const VcsApp = ({ me, access, signOut, manageAccount }: VcsAppProps) => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [recovery, setRecovery] = useState<StorageIssue[]>(() => storageIssues().filter((i) => i.kind !== 'migrated'));
   useEffect(() => demo.onSaveError(() => push({ tone: 'warning', title: 'Changes can’t be saved in this browser', body: 'Browser storage is full or blocked. Your changes stay until the page is closed.' })), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ---------- back from Keycloak's password page ---------- */
+  useEffect(() => {
+    const result = takePasswordResult();
+    if (result === 'success') {
+      push({ tone: 'success', title: 'Password changed', body: 'Use the new password the next time you sign in.' });
+      // Only for the audit history; the backend checks it with Keycloak.
+      if (user) apiPost('/me/security/password-changed', user.access_token).catch((e: unknown) => console.error('Password change not recorded:', e));
+    } else if (result === 'cancelled') push({ tone: 'info', title: 'Password not changed', body: 'You left the password page before finishing.' });
+    else if (result) push({ tone: 'error', title: 'Password not changed', body: 'Keycloak could not complete the change. Try again.' });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- account menu, the same in every workspace ---------- */
   const mine: WsId[] = [...(['admin', 'academy', 'corporate', 'candidate'] as const).filter((w) => access.profiles[w]), 'public'];
@@ -149,6 +167,9 @@ export const VcsApp = ({ me, access, signOut, manageAccount }: VcsAppProps) => {
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-app text-ink" style={{ fontFamily: 'var(--font-body)' }}>
       {recovery.length > 0 && <RecoveryBanner issues={recovery} onDismiss={() => setRecovery([])} onReset={() => { setRecovery([]); reset(); }} />}
       <UnifiedCtx.Provider value={unified}><ScreenBoundary resetKey={`${lk}:${hostKey}`} onHome={goHome} onReset={reset}><Suspense fallback={<WorkspaceLoading label={ws ? WS_LABEL[ws] : 'workspace'} />}>{content}</Suspense></ScreenBoundary></UnifiedCtx.Provider>
+      <Modal open={accountOpen} onClose={closeAccount} title="Account & security" size="lg">
+        <div className="-mx-2 max-h-[70dvh] overflow-y-auto px-2 pb-1"><AccountSecurity account={unified} /></div>
+      </Modal>
       <ToastViewport toasts={toasts.slice(-3)} dismiss={dismiss} />
     </div>
   );

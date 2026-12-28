@@ -94,6 +94,26 @@ export class EnvironmentVariables {
   @IsOptional()
   KEYCLOAK_WEB_CLIENT_ID?: string;
 
+  /**
+   * `database` takes role assignments from PostgreSQL; `shadow` does the
+   * same and logs where Keycloak would differ; `keycloak` requires the
+   * verified token to carry the role as well. `keycloak` also needs both
+   * provisioning settings below: without them roles granted in VCS would
+   * never reach Keycloak, so startup fails instead.
+   */
+  @IsIn(['database', 'shadow', 'keycloak'])
+  @IsOptional()
+  AUTHORIZATION_SOURCE: string = 'database';
+
+  /** Separate service-account client used only by KeycloakProvisioningService. */
+  @IsString()
+  @IsOptional()
+  KEYCLOAK_PROVISIONING_CLIENT_ID?: string;
+
+  @IsString()
+  @IsOptional()
+  KEYCLOAK_PROVISIONING_CLIENT_SECRET?: string;
+
   @IsString()
   @IsNotEmpty()
   REDIS_HOST!: string;
@@ -195,6 +215,20 @@ export function validateEnvironment(config: Record<string, unknown>): Environmen
       .map((error) => Object.values(error.constraints ?? {}).join(', '))
       .join('; ');
     throw new Error(`Environment configuration validation failed: ${messages}`);
+  }
+
+  const needed = [
+    'KEYCLOAK_URL',
+    'KEYCLOAK_REALM',
+    'KEYCLOAK_CLIENT_ID',
+    'KEYCLOAK_PROVISIONING_CLIENT_ID',
+    'KEYCLOAK_PROVISIONING_CLIENT_SECRET',
+  ] as const;
+  const missing = needed.filter((name) => !validatedConfig[name]);
+  if (validatedConfig.AUTHORIZATION_SOURCE === 'keycloak' && missing.length > 0) {
+    throw new Error(
+      `Environment configuration validation failed: AUTHORIZATION_SOURCE=keycloak requires ${missing.join(', ')}`,
+    );
   }
 
   return validatedConfig;

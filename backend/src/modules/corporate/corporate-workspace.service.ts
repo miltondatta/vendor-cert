@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { CorporateAccount, CorporateAccountStatus, Prisma } from '@prisma/client';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
 import type { PaginationQueryDto } from '../../common/pagination/pagination-query.dto';
@@ -6,6 +11,8 @@ import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { IdentitySyncService } from '../identity/identity-sync.service';
+import { RoleAssignmentService } from '../identity/role-assignment.service';
 import type { RegisterCorporateDto } from './dto/register-corporate.dto';
 import type { SelfRegisterCorporateDto } from './dto/self-register-corporate.dto';
 import type { UpdateCorporateProfileDto } from './dto/update-corporate-profile.dto';
@@ -31,6 +38,8 @@ export class CorporateWorkspaceService {
     private readonly tenantPrisma: TenantPrismaService,
     private readonly tenantContext: TenantContextService,
     private readonly audit: AuditService,
+    private readonly roleAssignment: RoleAssignmentService,
+    private readonly sync: IdentitySyncService,
   ) {}
 
   /**
@@ -125,6 +134,13 @@ export class CorporateWorkspaceService {
   ): Promise<CorporateAccount> {
     const corporate = await this.getOrThrowAdmin(corporateId);
 
+    if (action === 'approve') {
+      await this.roleAssignment.assertSuperAdmin(actorUserId);
+      if (corporate.primaryAdminUserId === actorUserId) {
+        throw new ForbiddenException('You cannot approve an organization you would own.');
+      }
+    }
+
     const transitions: Record<
       CorporateLifecycleAction,
       { from: CorporateAccountStatus[]; to: CorporateAccountStatus }
@@ -152,6 +168,13 @@ export class CorporateWorkspaceService {
       }
       return result;
     });
+
+    if (action === 'approve' && corporate.primaryAdminUserId) {
+      await this.sync.push({
+        userId: corporate.primaryAdminUserId,
+        roles: [{ corporateId, roleName: CORPORATE_OWNER_ROLE_NAME }],
+      });
+    }
 
     await this.audit.record({
       actorUserId,
@@ -262,7 +285,7 @@ export class CorporateWorkspaceService {
         invitationStatus: 'not_applicable',
         joinedAt: new Date(),
       },
-      update: { status: 'active', deletedAt: null },
+      update: { status: 'active', invitationStatus: 'not_applicable', deletedAt: null },
     });
 
     const alreadyOwner = await tx.userRole.count({

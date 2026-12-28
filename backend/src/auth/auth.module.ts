@@ -3,8 +3,11 @@ import { APP_GUARD } from '@nestjs/core';
 import { AuditModule } from '../modules/audit/audit.module';
 import { IdentityModule } from '../modules/identity/identity.module';
 import { AuthGuard } from './auth.guard';
+import { AuthorizationShadowService } from './authorization-shadow.service';
 import { JWKS_RESOLVER, RemoteJwksResolver } from './jwks-resolver';
+import { KeycloakAuthorizationService } from './keycloak-authorization.service';
 import { PermissionGuard } from './permission.guard';
+import { PermissionResolutionService } from './permission-resolution.service';
 import { PermissionsService } from './permissions.service';
 import { TenantGuard } from './tenant.guard';
 import { TokenVerifierService } from './token-verifier.service';
@@ -28,10 +31,13 @@ import { TokenVerifierService } from './token-verifier.service';
     { provide: JWKS_RESOLVER, useClass: RemoteJwksResolver },
     TokenVerifierService,
     PermissionsService,
+    PermissionResolutionService,
+    KeycloakAuthorizationService,
+    AuthorizationShadowService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: TenantGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],
-  exports: [TokenVerifierService, PermissionsService],
+  exports: [TokenVerifierService, PermissionsService, PermissionResolutionService],
 })
 export class AuthModule {}

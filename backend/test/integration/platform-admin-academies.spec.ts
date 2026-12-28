@@ -7,6 +7,7 @@ import { NotificationsService } from '../../src/modules/notifications/notificati
 import { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
 import { TenantContextService } from '../../src/prisma/tenant-context.service';
 import { TenantPrismaService } from '../../src/prisma/tenant-prisma.service';
+import { identityServices, systemRoleId } from '../support/identity';
 
 const canRun = Boolean(process.env.APP_ADMIN_DATABASE_URL && process.env.APP_DATABASE_URL);
 
@@ -41,7 +42,15 @@ describe.skipIf(!canRun)(
       add: async () => undefined,
     } as never);
     const fakeWebhooks = { dispatch: async () => undefined } as never;
-    const service = new AcademiesAdminService(admin, audit, notifications, fakeWebhooks);
+    const { roleAssignment, sync } = identityServices(admin, tenantContext, audit);
+    const service = new AcademiesAdminService(
+      admin,
+      audit,
+      notifications,
+      fakeWebhooks,
+      roleAssignment,
+      sync,
+    );
 
     const prefix = 'academy-it';
     let reviewerUserId: string;
@@ -68,10 +77,15 @@ describe.skipIf(!canRun)(
         `DELETE FROM academy_members WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
       );
       await raw.$executeRawUnsafe(`DELETE FROM academies WHERE name LIKE '${prefix}-%'`);
+      await raw.$executeRawUnsafe(
+        `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
       await raw.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
 
       const reviewer = await raw.user.create({ data: { email: `${prefix}-reviewer@example.com` } });
       reviewerUserId = reviewer.id;
+      const superAdminId = await systemRoleId(raw, 'platform', 'Super Admin');
+      await raw.userRole.create({ data: { userId: reviewerUserId, roleId: superAdminId } });
       const member = await raw.user.create({ data: { email: `${prefix}-member@example.com` } });
       memberUserId = member.id;
     });
@@ -93,6 +107,9 @@ describe.skipIf(!canRun)(
         `DELETE FROM academy_members WHERE academy_id IN (SELECT id FROM academies WHERE name LIKE '${prefix}-%')`,
       );
       await raw.$executeRawUnsafe(`DELETE FROM academies WHERE name LIKE '${prefix}-%'`);
+      await raw.$executeRawUnsafe(
+        `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
       await raw.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
       await admin.$disconnect();
       await raw.$disconnect();
@@ -129,8 +146,16 @@ describe.skipIf(!canRun)(
         },
       });
       await expect(service.decide(memberUserId, academy.id, 'approve', {})).rejects.toThrow(
+        /only a super admin/i,
+      );
+      const superAdminId = await systemRoleId(raw, 'platform', 'Super Admin');
+      const { id } = await raw.userRole.create({
+        data: { userId: memberUserId, roleId: superAdminId },
+      });
+      await expect(service.decide(memberUserId, academy.id, 'approve', {})).rejects.toThrow(
         /member of/i,
       );
+      await raw.userRole.delete({ where: { id } });
     });
 
     it('full happy path: approve then activate then suspend then terminate', async () => {

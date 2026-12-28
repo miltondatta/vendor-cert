@@ -27,13 +27,14 @@ export function AuthLoading({ label }: { label: string }) {
 }
 
 export function SignInScreen() {
-  const { login, register } = useRealAuth();
+  const { login, register, resetPassword } = useRealAuth();
   return (
     <Shell>
       <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-dark"><Icon name="lock" size={26} /></span>
       <h1 className="text-[22px] font-semibold tracking-tight">Sign in to continue</h1>
       <p className="mt-2 text-[14px] leading-6 text-ink-2">Every VCS workspace — marketplace, Academy, corporate and platform administration — requires a real, signed-in account. You'll be taken to our identity provider to sign in securely.</p>
       <Button className="mt-6 w-full" onClick={login}>Continue to sign in</Button>
+      <Button variant="link" className="mt-3" onClick={resetPassword}>Forgot your password?</Button>
       <div className="mt-5 border-t border-line pt-5 text-left">
         <p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3">New here? Create an account</p>
         <Button variant="outline" className="w-full justify-start" leftIcon="user" onClick={() => register('candidate')}>Sign up as Candidate</Button>
@@ -52,6 +53,21 @@ export function AuthUnavailableScreen({ onRetry }: { onRetry: () => void }) {
       <h1 className="text-[22px] font-semibold tracking-tight">Sign-in is temporarily unavailable</h1>
       <p className="mt-2 text-[14px] leading-6 text-ink-2">We couldn't reach the identity provider or the VCS API. No action is needed from you — this is not a sign-out. Please try again in a moment.</p>
       <Button className="mt-6 w-full" onClick={onRetry} leftIcon="refresh">Try again</Button>
+    </Shell>
+  );
+}
+
+/** Keycloak accepted the sign-in; VCS does not admit the account. */
+export function AccountDeniedScreen() {
+  const { deniedReason, logout, retry } = useRealAuth();
+  return (
+    <Shell>
+      <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-error-50 text-error-700"><Icon name="lock" size={26} /></span>
+      <h1 className="text-[22px] font-semibold tracking-tight">You can’t open VCS with this account</h1>
+      <p className="mt-2 text-[14px] leading-6 text-ink-2">{deniedReason}</p>
+      <p className="mt-2 text-[14px] leading-6 text-ink-2">If you think this is a mistake, contact VCS support or your organization’s administrator.</p>
+      <Button className="mt-6 w-full" onClick={logout} leftIcon="logout">Sign out</Button>
+      <Button variant="outline" className="mt-2 w-full" onClick={retry} leftIcon="refresh">Check again</Button>
     </Shell>
   );
 }

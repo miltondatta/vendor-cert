@@ -403,7 +403,47 @@ describe.skipIf(!canRun)(
           .expect(403);
       });
 
-      it('RBAC: the Owner can transfer Academy Owner to someone else', async () => {
+      it('ownership transfer: refused for a non-Owner, a non-member and oneself; an added user is no member until they accept', async () => {
+        const transfer = (token: string, newOwnerUserId: string) =>
+          request(app.getHttpServer())
+            .post(`/api/v1/academies/${academyId}/ownership/transfer`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ newOwnerUserId });
+        const inviteeToken = await authed(`${prefix}-invited@example.com`, `${prefix}-invited-sub`);
+        const invitee = await admin.user.update({
+          where: { email: `${prefix}-invited@example.com` },
+          data: { emailVerifiedAt: new Date() },
+        });
+        await transfer(managerToken, ownerId).expect(403);
+        await transfer(managerToken, managerId).expect(400);
+        await transfer(ownerToken, ownerId).expect(400);
+        await transfer(ownerToken, invitee.id).expect(400);
+
+        const reviewer = await admin.role.findFirstOrThrow({
+          where: { scope: 'academy', name: 'Reviewer', academyId: null },
+        });
+        await request(app.getHttpServer())
+          .post(`/api/v1/academies/${academyId}/members`)
+          .set('Authorization', `Bearer ${ownerToken}`)
+          .send({ userId: invitee.id, roleId: reviewer.id })
+          .expect(201);
+        const asInvitee = (method: 'get' | 'post', path: string) =>
+          request(app.getHttpServer())
+            [method](`/api/v1/${path}`)
+            .set('Authorization', `Bearer ${inviteeToken}`);
+        await asInvitee('get', `academies/${academyId}/profile`).expect(404);
+        await transfer(ownerToken, invitee.id).expect(400);
+
+        const { body } = await asInvitee('get', 'me/invitations').expect(200);
+        expect(body.data).toHaveLength(1);
+        const invitation = `me/invitations/${body.data[0].id}/accept`;
+        await asInvitee('post', invitation).expect(204);
+        await asInvitee('post', invitation).expect(409);
+        const contexts = await asInvitee('get', 'me/contexts').expect(200);
+        expect(contexts.body.data.academies).toEqual([{ academyId, roleNames: ['Reviewer'] }]);
+      });
+
+      it('RBAC: the Owner can make someone else a co-Owner', async () => {
         const ownerRole = await admin.role.findFirstOrThrow({
           where: { scope: 'academy', name: 'Academy Owner', academyId: null },
         });

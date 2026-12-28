@@ -16,3 +16,6 @@ magicpath/_snapshots/
 .claude/
 issue_image/
 .env
+
+# Realm snapshots and assignment reports from `npm run keycloak:authorization`
+backend/.keycloak-authorization/

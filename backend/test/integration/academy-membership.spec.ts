@@ -2,12 +2,11 @@ import { PrismaClient } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AuditService } from '../../src/modules/audit/audit.service';
 import { MembershipService } from '../../src/modules/academies/membership.service';
-import { RoleAssignmentService } from '../../src/modules/identity/role-assignment.service';
-import { UsersService } from '../../src/modules/identity/users.service';
 import { EntitlementsService } from '../../src/modules/subscriptions/entitlements.service';
 import { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
 import { TenantContextService } from '../../src/prisma/tenant-context.service';
 import { TenantPrismaService } from '../../src/prisma/tenant-prisma.service';
+import { identityServices } from '../support/identity';
 
 const canRun = Boolean(process.env.APP_DATABASE_URL && process.env.APP_ADMIN_DATABASE_URL);
 
@@ -32,8 +31,7 @@ describe.skipIf(!canRun)(
     });
     const audit = new AuditService(admin);
     const tenantContext = new TenantContextService(appUser);
-    const users = new UsersService(admin, audit);
-    const roleAssignment = new RoleAssignmentService(admin, tenantContext, audit);
+    const { users, roleAssignment, invitations } = identityServices(admin, tenantContext, audit);
     const entitlements = new EntitlementsService(admin);
     const membership = new MembershipService(
       tenantContext,
@@ -79,7 +77,9 @@ describe.skipIf(!canRun)(
         data: { userId: ownerUserId, roleId: ownerRole.id, academyId, status: 'active' },
       });
 
-      const existing = await raw.user.create({ data: { email: `${prefix}-existing@example.com` } });
+      const existing = await raw.user.create({
+        data: { email: `${prefix}-existing@example.com`, emailVerifiedAt: new Date() },
+      });
       existingUserId = existing.id;
 
       const managerRole = await raw.role.findFirstOrThrow({
@@ -111,7 +111,8 @@ describe.skipIf(!canRun)(
         roleId: managerRoleId,
       });
       expect(member.status).toBe('active');
-      expect(member.invitationStatus).toBe('not_applicable');
+      expect(member.invitationStatus).toBe('invited'); // no silent enrolment
+      expect(member.invitationExpiresAt!.getTime()).toBeGreaterThan(Date.now());
 
       const after = await raw.user.count({ where: { email: `${prefix}-existing@example.com` } });
       expect(after).toBe(1);
@@ -187,9 +188,11 @@ describe.skipIf(!canRun)(
       const stillExists = await raw.user.findUnique({ where: { id: existingUserId } });
       expect(stillExists).not.toBeNull();
 
-      // Revive: the same row comes back active, not a second row.
+      // Revive: the same row comes back as a new invitation, not a second row.
+      await expect(invitations.accept(existingUserId, removed.id)).rejects.toThrow(/not found/i);
       const revived = await membership.add(ownerUserId, academyId, { userId: existingUserId });
-      expect(revived.status).toBe('active');
+      expect(revived.id).toBe(removed.id);
+      expect(revived.invitationStatus).toBe('invited');
       const rowCount = await raw.academyMember.count({
         where: { userId: existingUserId, academyId },
       });

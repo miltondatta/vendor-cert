@@ -126,6 +126,9 @@ describe.skipIf(!canRun)(
       );
       await admin.$executeRawUnsafe(`DELETE FROM academies WHERE name LIKE '${prefix}-%'`);
       await admin.$executeRawUnsafe(
+        `DELETE FROM corporate_employees WHERE corporate_id IN (SELECT id FROM corporate_accounts WHERE legal_name LIKE '${prefix}-%')`,
+      );
+      await admin.$executeRawUnsafe(
         `DELETE FROM corporate_accounts WHERE legal_name LIKE '${prefix}-%'`,
       );
       await admin.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
@@ -237,6 +240,7 @@ describe.skipIf(!canRun)(
       const corpOwnerRole = await admin.role.findFirstOrThrow({
         where: { scope: 'corporate', name: 'Owner', corporateId: null },
       });
+      await admin.corporateEmployee.create({ data: { userId: corpOwnerUser.id, corporateId } });
       await admin.userRole.create({
         data: { userId: corpOwnerUser.id, roleId: corpOwnerRole.id, corporateId, status: 'active' },
       });

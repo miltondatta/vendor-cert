@@ -127,7 +127,7 @@ describe.skipIf(!canRun)(
     });
 
     it(
-      "two concurrent first requests for the same brand-new identity (e.g. a page loading /me and " +
+      'two concurrent first requests for the same brand-new identity (e.g. a page loading /me and ' +
         '/me/contexts together) both succeed, and provision exactly one user row — a real race found ' +
         'live during the Authentication Audit: both calls saw no existing row and both attempted ' +
         'UsersService.create, the second failing the auth_provider_id unique constraint until fixed',
@@ -138,7 +138,9 @@ describe.skipIf(!canRun)(
 
         const [a, b] = await Promise.all([
           request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${token}`),
-          request(app.getHttpServer()).get('/api/v1/me/contexts').set('Authorization', `Bearer ${token}`),
+          request(app.getHttpServer())
+            .get('/api/v1/me/contexts')
+            .set('Authorization', `Bearer ${token}`),
         ]);
         expect(a.status).toBe(200);
         expect(b.status).toBe(200);
@@ -183,6 +185,14 @@ describe.skipIf(!canRun)(
         .expect(200);
       const targetId: string = targetMe.body.data.id;
 
+      // Not a member of Academy A yet, so there is nothing to give a role to.
+      await request(app.getHttpServer())
+        .post(`/api/v1/academies/${academyA}/members/${targetId}/roles`)
+        .set('Authorization', `Bearer ${actorToken}`)
+        .send({ roleId: academyOwnerRoleId })
+        .expect(400);
+      await admin.academyMember.create({ data: { userId: targetId, academyId: academyA } });
+
       // Assigning within Academy A (the actor's own tenant) succeeds.
       const assignResponse = await request(app.getHttpServer())
         .post(`/api/v1/academies/${academyA}/members/${targetId}/roles`)
@@ -226,7 +236,7 @@ describe.skipIf(!canRun)(
     it(
       'POST /auth/logout revokes the refresh token through the public web client, never the ' +
         "confidential API client (Authentication Audit fix — Keycloak's end-session endpoint " +
-        "rejects a refresh token revoked by any client other than the one that issued it)",
+        'rejects a refresh token revoked by any client other than the one that issued it)',
       async () => {
         const webClientId = process.env.KEYCLOAK_WEB_CLIENT_ID;
         if (!webClientId) {

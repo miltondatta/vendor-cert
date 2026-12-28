@@ -1,9 +1,11 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthenticatedUser } from '../../auth/authenticated-user';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { PermissionsService } from '../../auth/permissions.service';
+import type { RequestWithUser } from '../../auth/request-with-user';
 import { RegistrationIntentDto } from './dto/registration-intent.dto';
+import { InvitationsService } from './invitations.service';
 import { UsersService } from './users.service';
 
 /**
@@ -19,6 +21,7 @@ export class MeController {
   constructor(
     private readonly permissions: PermissionsService,
     private readonly users: UsersService,
+    private readonly invitations: InvitationsService,
   ) {}
 
   @Get()
@@ -30,9 +33,12 @@ export class MeController {
   @Post('registration-intent')
   @ApiOperation({
     summary:
-      'Record the caller\'s own signup choice (Candidate / Company-Academy). Self-only, no special permission required, and never grants a role — see RegistrationIntentDto.',
+      "Record the caller's own signup choice (Candidate / Company-Academy). Self-only, no special permission required, and never grants a role — see RegistrationIntentDto.",
   })
-  setRegistrationIntent(@CurrentUser() user: AuthenticatedUser, @Body() dto: RegistrationIntentDto) {
+  setRegistrationIntent(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: RegistrationIntentDto,
+  ) {
     return this.users.setRegistrationType(user.id, dto.type);
   }
 
@@ -41,7 +47,33 @@ export class MeController {
     summary:
       'Every tenant context (platform roles, academies, corporates, candidate) the caller may switch into.',
   })
-  getContexts(@CurrentUser() user: AuthenticatedUser) {
-    return this.permissions.getUserContexts(user.id);
+  getContexts(@Req() request: RequestWithUser) {
+    return this.permissions.getUserContexts(request.user.id, request.authorization);
+  }
+
+  @Get('invitations')
+  @ApiOperation({ summary: "The caller's own open organization invitations." })
+  getInvitations(@CurrentUser() user: AuthenticatedUser) {
+    return this.invitations.listOwn(user.id);
+  }
+
+  @Post('invitations/:invitationId/accept')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Accept an invitation addressed to the caller. Works once.' })
+  acceptInvitation(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('invitationId') invitationId: string,
+  ): Promise<void> {
+    return this.invitations.accept(user.id, invitationId);
+  }
+
+  @Post('invitations/:invitationId/decline')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Decline an invitation addressed to the caller.' })
+  declineInvitation(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('invitationId') invitationId: string,
+  ): Promise<void> {
+    return this.invitations.decline(user.id, invitationId);
   }
 }

@@ -7,7 +7,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['test/e2e/**/*.e2e-spec.ts'],
-    setupFiles: ['test/setup.ts'],
+    setupFiles: ['test/setup.ts', 'test/e2e-keycloak.setup.ts'],
     testTimeout: 20000,
     hookTimeout: 20000,
     // Same reliability cap as vitest.config.ts — see the comment there.

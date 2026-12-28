@@ -1,8 +1,8 @@
 import { PrismaClient } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AuditService } from '../../src/modules/audit/audit.service';
-import { UsersService } from '../../src/modules/identity/users.service';
 import { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
+import { identityServices, systemRoleId } from '../support/identity';
 
 const canRun = Boolean(process.env.APP_ADMIN_DATABASE_URL);
 
@@ -22,7 +22,8 @@ describe.skipIf(!canRun)('Global user status management (integration)', () => {
     datasources: { db: { url: process.env.APP_ADMIN_DATABASE_URL } },
   });
   const audit = new AuditService(admin);
-  const users = new UsersService(admin, audit);
+  // Account status needs no tenant connection.
+  const { users } = identityServices(admin, undefined as never, audit);
 
   const prefix = 'user-admin-it';
   let actorUserId: string;
@@ -35,6 +36,9 @@ describe.skipIf(!canRun)('Global user status management (integration)', () => {
     await raw.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
     const actor = await raw.user.create({ data: { email: `${prefix}-actor@example.com` } });
     actorUserId = actor.id;
+    await raw.userRole.create({
+      data: { userId: actorUserId, roleId: await systemRoleId(raw, 'platform', 'Super Admin') },
+    });
   });
 
   afterAll(async () => {

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpException, Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 
@@ -34,6 +34,33 @@ export class AuditService {
   private readonly logger = new Logger(AuditService.name);
 
   constructor(private readonly admin: AdminPrismaService) {}
+
+  /**
+   * For privileged platform changes: the entry commits or rolls back with
+   * the change itself, and a failure to write it stops the change. Needs an
+   * `AdminPrismaService` transaction; `app_user` cannot insert audit rows.
+   */
+  async recordIn(tx: Prisma.TransactionClient, entry: AuditEntry): Promise<void> {
+    await tx.auditLog.create({
+      data: { ...entry, metadata: entry.metadata as Prisma.InputJsonValue | undefined },
+    });
+  }
+
+  /** Runs a privileged operation and, when it is refused, records who tried it and why it was refused. */
+  async recordingRefusal<T>(entry: AuditEntry, operation: () => Promise<T>): Promise<T> {
+    try {
+      return await operation();
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() < 500) {
+        await this.record({
+          ...entry,
+          action: `${entry.action}.refused`,
+          metadata: { result: 'refused', reason: error.message },
+        });
+      }
+      throw error;
+    }
+  }
 
   async record(entry: AuditEntry): Promise<void> {
     try {

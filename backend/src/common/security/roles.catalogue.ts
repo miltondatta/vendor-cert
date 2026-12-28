@@ -2,6 +2,15 @@ import { RoleScope } from '@prisma/client';
 
 export interface SystemRoleDefinition {
   name: string;
+  /**
+   * The exact Keycloak name this role is assigned under: a realm role for
+   * platform/candidate scope, or the last segment of
+   * `/academies/{id}/{keycloakName}` or `/corporates/{id}/{keycloakName}`.
+   * Explicit rather than derived from `name`, because a display name can
+   * contain `/` ("Instructor / Question Author"), which would corrupt a
+   * group path. See docs/KEYCLOAK_ROLE_GROUP_MAPPING.md.
+   */
+  keycloakName: string;
   scope: RoleScope;
   permissions: readonly string[];
   /** A short note on how this role's permission set was derived, for the seed script's own documentation and the milestone report — not stored in the database. */
@@ -71,6 +80,7 @@ const CORPORATE_ALL = [
 export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
   {
     name: 'Super Admin',
+    keycloakName: 'Super Admin',
     scope: RoleScope.platform,
     permissions: [
       'user.view',
@@ -114,6 +124,7 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
   },
   {
     name: 'Platform Admin',
+    keycloakName: 'Platform Admin',
     scope: RoleScope.platform,
     permissions: [
       'user.view',
@@ -151,12 +162,14 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
   },
   {
     name: 'Template Reviewer',
+    keycloakName: 'Template Reviewer',
     scope: RoleScope.platform,
     permissions: ['certification.template.verify', 'certification.template.publish'],
     note: 'Deliberately excludes certification.template.create — never the drafter and approver of the same template family.',
   },
   {
     name: 'Platform Support',
+    keycloakName: 'Platform Support',
     scope: RoleScope.platform,
     permissions: [
       'user.view',
@@ -170,6 +183,7 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
   },
   {
     name: 'Finance Administrator',
+    keycloakName: 'Finance Administrator',
     scope: RoleScope.platform,
     permissions: ['financial.view', 'financial.manage', 'plan.manage'],
     note: 'No governance permissions outside finance.',
@@ -177,15 +191,22 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
 ];
 
 export const ACADEMY_ROLES: readonly SystemRoleDefinition[] = [
-  { name: 'Academy Owner', scope: RoleScope.academy, permissions: ACADEMY_ALL },
+  {
+    name: 'Academy Owner',
+    keycloakName: 'Owner',
+    scope: RoleScope.academy,
+    permissions: ACADEMY_ALL,
+  },
   {
     name: 'Academy Administrator',
+    keycloakName: 'Administrator',
     scope: RoleScope.academy,
     permissions: ACADEMY_ALL.filter((p) => p !== 'fin.manage'),
     note: 'Excludes fin.manage (billing/payout destination changes) — keeps fin.view.',
   },
   {
     name: 'Academy Manager',
+    keycloakName: 'Manager',
     scope: RoleScope.academy,
     permissions: [
       'team.view',
@@ -210,21 +231,29 @@ export const ACADEMY_ROLES: readonly SystemRoleDefinition[] = [
     ],
     note: "Team + content + org.view (Milestone 05) + certifications (Milestone 06) + result.view (Milestone 10, fits this role's existing reporting/candidate-support remit) + ai.use (Milestone 14 — this role already authors content, so it may also initiate AI-assisted discovery/generation/review/evaluation-assist; it does not hold ai.review, matching the existing Reviewer/Owner-only approval split) — no org.settings and no finance.",
   },
-  { name: 'Question Manager', scope: RoleScope.academy, permissions: ['qb.view', 'qb.manage'] },
+  {
+    name: 'Question Manager',
+    keycloakName: 'Question Manager',
+    scope: RoleScope.academy,
+    permissions: ['qb.view', 'qb.manage'],
+  },
   {
     name: 'Examination Manager',
+    keycloakName: 'Examination Manager',
     scope: RoleScope.academy,
     permissions: ['examination.view', 'exam.manage', 'examination.publish', 'result.view'],
     note: "result.view added Milestone 10 — the natural owner of an exam's own performance visibility; no evaluate/release (those stay with Reviewer/Owner).",
   },
   {
     name: 'Instructor / Question Author',
+    keycloakName: 'Instructor',
     scope: RoleScope.academy,
     permissions: ['qb.view', 'question.view', 'question.create'],
     note: 'No publish/approve permissions.',
   },
   {
     name: 'Reviewer',
+    keycloakName: 'Reviewer',
     scope: RoleScope.academy,
     permissions: [
       'question.view',
@@ -237,47 +266,64 @@ export const ACADEMY_ROLES: readonly SystemRoleDefinition[] = [
     ],
     note: 'RBAC_DESIGN.md §1.2 names "exam.review", which does not exist as a distinct §2 catalogue entry — exam.grade is the nearest real permission, now used exactly that way by ExaminationsService\'s review-decision routes (Milestone 08 §15). The "cannot review own submissions" rule is enforced as a data-level check — actorId !== authorId — in both QuestionsService (Milestone 07 §11) and ExaminationsService (Milestone 08 §15), not by a distinct permission string. question.view/examination.view were added in Milestone 08: without them this role could review.*/exam.grade a submission but never GET it first (every read route is gated by the .view permission, not .review/exam.grade) — a pre-existing gap carried from this role\'s original Milestone 03 seed, found and fixed here (MILESTONE_08_REPORT.md §3). Milestone 10 adds result.view/result.evaluate — the same designated-human-grader persona now also grades candidates\' subjective exam answers and may initiate re-evaluation; result.release (publishing a result to the candidate) deliberately stays Owner/Administrator-only, the same split examination.publish already has relative to exam.grade. Milestone 14 adds ai.review — the same designated-reviewer persona is the natural approver of AI-generated blueprint drafts and AI analysis/quality-review findings; it does not hold ai.use, matching the existing split with content-authoring roles.',
   },
-  { name: 'Finance Manager', scope: RoleScope.academy, permissions: ['fin.view', 'fin.manage'] },
+  {
+    name: 'Finance Manager',
+    keycloakName: 'Finance Manager',
+    scope: RoleScope.academy,
+    permissions: ['fin.view', 'fin.manage'],
+  },
 ];
 
 export const CORPORATE_ROLES: readonly SystemRoleDefinition[] = [
-  { name: 'Owner', scope: RoleScope.corporate, permissions: CORPORATE_ALL },
+  { name: 'Owner', keycloakName: 'Owner', scope: RoleScope.corporate, permissions: CORPORATE_ALL },
   {
     name: 'Admin',
+    keycloakName: 'Admin',
     scope: RoleScope.corporate,
     permissions: CORPORATE_ALL.filter((p) => p !== 'corp.fin.manage'),
     note: 'Excludes corp.fin.manage (billing destination changes) — keeps corp.fin.view.',
   },
   {
     name: 'HR',
+    keycloakName: 'HR',
     scope: RoleScope.corporate,
     permissions: ['corp.emp.view', 'corp.emp.manage', 'corp.dept.manage'],
   },
   {
     name: 'Training Manager',
+    keycloakName: 'Training Manager',
     scope: RoleScope.corporate,
     permissions: ['corp.assign', 'corp.campaign', 'corp.monitor'],
   },
   {
     name: 'Finance',
+    keycloakName: 'Finance',
     scope: RoleScope.corporate,
     permissions: ['corp.fin.view', 'corp.fin.manage'],
   },
   {
     name: 'Department Manager',
+    keycloakName: 'Department Manager',
     scope: RoleScope.corporate,
     permissions: ['corp.emp.view', 'corp.dept.manage'],
     note: 'RBAC_DESIGN.md marks this "scoped: true" (own department only) — enforced at the tenant (academy/corporate) level by RLS in M03; per-department scoping within a corporate account is deferred to the Corporate module milestone.',
   },
-  { name: 'Analyst', scope: RoleScope.corporate, permissions: ['corp.analytics', 'corp.reports'] },
+  {
+    name: 'Analyst',
+    keycloakName: 'Analyst',
+    scope: RoleScope.corporate,
+    permissions: ['corp.analytics', 'corp.reports'],
+  },
   {
     name: 'Employee',
+    keycloakName: 'Employee',
     scope: RoleScope.corporate,
     permissions: [],
     note: "Self only — no org-wide corporate permissions; a corporate_employees row plus the identity itself is what grants visibility into one's own assignments.",
   },
   {
     name: 'Read-only',
+    keycloakName: 'Read-only',
     scope: RoleScope.corporate,
     permissions: ['corp.emp.view', 'corp.fin.view', 'corp.analytics', 'corp.reports'],
   },
@@ -285,6 +331,7 @@ export const CORPORATE_ROLES: readonly SystemRoleDefinition[] = [
 
 export const CANDIDATE_ROLE: SystemRoleDefinition = {
   name: 'Candidate',
+  keycloakName: 'Candidate',
   scope: RoleScope.candidate,
   permissions: ['candidate.profile.manage', 'exam.attempt', 'candidate.purchase.manage'],
   note: 'Milestone 09 populates the permission set RBAC_DESIGN.md §1.3 reserved for "self" (previously empty — see Milestone 03\'s original note on this role). Auto-granted to every user on JIT provisioning (Milestone 03 §9) so the identity is globally unique without waiting for a purchase/entitlement event; in practice every authenticated user already holds this role, so these permissions are declared for architectural consistency with RBAC_DESIGN.md §4 (every route states its required permission) rather than to exclude anyone today — a future milestone may revoke it from a deactivated Candidate profile. Milestone 12 adds candidate.purchase.manage (checkout, own orders/payments/invoices) — the one new permission that milestone needed.',

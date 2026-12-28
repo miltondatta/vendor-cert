@@ -5,7 +5,7 @@
    'authenticated'. */
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { AuthProvider, useRealAuth } from '@/services/auth/AuthProvider';
-import { AuthLoading, AuthUnavailableScreen, SignInScreen } from '@/services/auth/AuthGate';
+import { AccountDeniedScreen, AuthLoading, AuthUnavailableScreen, SignInScreen } from '@/services/auth/AuthGate';
 import { SuperAdminRoles } from '@/services/auth/SuperAdminRoles';
 import { OrganizationApplication } from '@/services/auth/OrganizationApplication';
 import { CALLBACK_PATH } from '@/services/auth/oidc';
@@ -41,7 +41,7 @@ function useApplicationModules(enabled: boolean, me: Me | null, access: Access |
 }
 
 function Gate() {
-  const { status, retry, me, contexts, logout, manageAccount } = useRealAuth();
+  const { status, retry, me, contexts, logout } = useRealAuth();
   const access = useMemo(() => (contexts ? accessFor(contexts) : null), [contexts]);
   const [nudgeSkipped, setNudgeSkipped] = useState(() => sessionStorage.getItem(SKIPPED_ORG_NUDGE_KEY) === '1');
   const onRolesAdminPath = window.location.pathname === SUPER_ADMIN_ROLES_PATH;
@@ -64,6 +64,7 @@ function Gate() {
     return <AuthLoading label={window.location.pathname === CALLBACK_PATH ? 'Completing sign-in…' : 'Checking your session…'} />;
   }
   if (status === 'unavailable') return <AuthUnavailableScreen onRetry={retry} />;
+  if (status === 'denied') return <AccountDeniedScreen />;
   if (status === 'unauthenticated') return <SignInScreen />;
 
   if (onRolesAdminPath) return <SuperAdminRoles />;
@@ -85,7 +86,7 @@ function Gate() {
     return <AuthLoading label={`The application could not be loaded: ${message}`} />;
   }
   const { VcsApp } = modules;
-  return <VcsApp me={me} access={access} signOut={logout} manageAccount={manageAccount} />;
+  return <VcsApp me={me} access={access} signOut={logout} />;
 }
 
 export function AuthenticatedApp() {

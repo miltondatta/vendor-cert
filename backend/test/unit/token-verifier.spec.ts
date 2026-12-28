@@ -61,6 +61,11 @@ describe('TokenVerifierService (unit — local JWKS, no network)', () => {
     await expect(verifier.verify(token)).rejects.toThrow();
   });
 
+  it('rejects a token meant for another API even if this client requested it', async () => {
+    const token = await sign({ sub: 'user-1', audience: 'account', azp: TEST_AUDIENCE });
+    await expect(verifier.verify(token)).rejects.toThrow(/audience/);
+  });
+
   it('rejects a malformed/garbage token', async () => {
     await expect(verifier.verify('not-a-real-jwt')).rejects.toThrow();
   });

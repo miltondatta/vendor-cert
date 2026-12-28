@@ -13,6 +13,8 @@ import type {
 } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { IdentitySyncService } from '../identity/identity-sync.service';
+import { RoleAssignmentService } from '../identity/role-assignment.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { WebhooksDispatchService } from '../integrations/webhooks-dispatch.service';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
@@ -57,6 +59,8 @@ export class AcademiesAdminService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly webhooks: WebhooksDispatchService,
+    private readonly roleAssignment: RoleAssignmentService,
+    private readonly sync: IdentitySyncService,
   ) {}
 
   async register(actorUserId: string, dto: RegisterAcademyDto) {
@@ -187,6 +191,7 @@ export class AcademiesAdminService {
     action: ApplicationDecisionAction,
     dto: ApplicationDecisionDto,
   ) {
+    await this.roleAssignment.assertSuperAdmin(actorUserId);
     if (action === 'reject' && !dto.reason) {
       throw new BadRequestException('A reason is required to reject an application.');
     }
@@ -245,6 +250,13 @@ export class AcademiesAdminService {
         },
       });
     });
+
+    if (action === 'approve' && application.applicantUserId) {
+      await this.sync.push({
+        userId: application.applicantUserId,
+        roles: [{ academyId, roleName: ACADEMY_OWNER_ROLE_NAME }],
+      });
+    }
 
     await this.audit.record({
       actorUserId,
@@ -363,7 +375,12 @@ export class AcademiesAdminService {
         invitationStatus: 'not_applicable',
         joinedAt: new Date(),
       },
-      update: { status: 'active', deletedAt: null },
+      update: {
+        status: 'active',
+        memberKind: 'staff',
+        invitationStatus: 'not_applicable',
+        deletedAt: null,
+      },
     });
 
     const alreadyOwner = await tx.userRole.count({

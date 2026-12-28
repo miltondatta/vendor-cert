@@ -15,7 +15,8 @@ import { AppDetailPage, VerifyDashboard, VerifyListPage } from '@/features/admin
 import { CategoriesPage, DomainsPage, ExplorerPage, IndustriesPage, SubcategoriesPage, TaxHistoryPage, TaxonomyHome } from '@/features/admin/operations/taxonomy';
 import { CasePage, ModHistoryPage, ModerationHome, QueuePage, ReportsPage } from '@/features/admin/operations/moderation';
 import { DashboardPage } from '@/features/admin/core/dashboard';
-import { UserDetailPage, UsersPage } from '@/features/admin/core/users';
+import { UserDetailPage } from '@/features/admin/core/userDetail';
+import { UsersPage } from '@/features/admin/core/users';
 import { CreateOrgPage, OrgDetailPage, OrgsPage } from '@/features/admin/core/orgs';
 import { AUDIT0, PAYOUTS0, PLANS0, REFUNDS0, RULES0, type AuditEvent, type CommissionRule, type Cur, type Payout, type Plan, type Refund } from '@/data/domain/platformFinance';
 import { FinCtx, type FinCtxT, type Settings } from '@/features/admin/finance/kit';
@@ -68,7 +69,8 @@ const NOTIFS_M6: Notif[] = [
 const SECTION_LABEL: Record<string, string> = { 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', verify: 'Academy Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
 const VIEW_LABEL: Record<string, string> = { new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Academy accounts', revenue: 'Revenue report', academies: 'Academy earnings report', commission: 'Commission report', payouts: 'Payout report' };
 const GROUP_OF = (s: string) => (s.startsWith('bp-') ? 'Certification Management' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
-const keyOf = (r: AdminRoute) => JSON.stringify(r);
+/** One user's tabs share a page, so switching tabs does not load the account again. */
+const keyOf = (r: AdminRoute) => JSON.stringify(r.name === 'user' ? { ...r, tab: undefined } : r);
 let seq = 0;
 
 export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; embed?: Embed<AdminRoute> & { /** Sections the account's platform roles include. */ canSee?: (section: string) => boolean } }) => {

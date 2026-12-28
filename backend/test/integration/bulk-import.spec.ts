@@ -1,16 +1,14 @@
 import { PrismaClient } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Job } from 'bullmq';
-import { PermissionsService } from '../../src/auth/permissions.service';
 import { AuditService } from '../../src/modules/audit/audit.service';
-import { RoleAssignmentService } from '../../src/modules/identity/role-assignment.service';
-import { UsersService } from '../../src/modules/identity/users.service';
 import type { BulkImportProcessJobData } from '../../src/modules/platform-administration/bulk-import.constants';
 import { BulkImportProcessor } from '../../src/modules/platform-administration/bulk-import.processor';
 import { BulkImportService } from '../../src/modules/platform-administration/bulk-import.service';
 import { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
 import { TenantContextService } from '../../src/prisma/tenant-context.service';
 import { TenantPrismaService } from '../../src/prisma/tenant-prisma.service';
+import { identityServices } from '../support/identity';
 
 const canRun = Boolean(process.env.APP_DATABASE_URL && process.env.APP_ADMIN_DATABASE_URL);
 
@@ -49,9 +47,7 @@ describe.skipIf(!canRun)(
     });
     const audit = new AuditService(admin);
     const tenantContext = new TenantContextService(tenantPrisma);
-    const permissions = new PermissionsService(tenantContext);
-    const roleAssignment = new RoleAssignmentService(admin, tenantContext, audit);
-    const users = new UsersService(admin, audit);
+    const { users, roleAssignment } = identityServices(admin, tenantContext, audit);
     const processor = new BulkImportProcessor(admin, users, roleAssignment, audit);
 
     const prefix = 'bulk-it';
@@ -59,13 +55,7 @@ describe.skipIf(!canRun)(
     const fakeQueue = {
       add: async (_name: string, data: BulkImportProcessJobData) => queuedJobIds.push(data.jobId),
     };
-    const service = new BulkImportService(
-      admin,
-      audit,
-      permissions,
-      roleAssignment,
-      fakeQueue as never,
-    );
+    const service = new BulkImportService(admin, audit, roleAssignment, fakeQueue as never);
 
     let actorUserId: string;
     let academyId: string;
@@ -84,6 +74,9 @@ describe.skipIf(!canRun)(
       await raw.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%') OR academy_id LIKE '${prefix}-%'`,
       );
+      await raw.$executeRawUnsafe(
+        `DELETE FROM academy_members WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
+      );
       await raw.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
       await raw.$executeRawUnsafe(`DELETE FROM academies WHERE id LIKE '${prefix}-%'`);
 
@@ -99,7 +92,8 @@ describe.skipIf(!canRun)(
         where: { scope: 'academy', name: 'Academy Owner', academyId: null, corporateId: null },
       });
       academyOwnerRoleId = owner.id;
-      // The actor needs team.manage in this academy for an academy-scope row to validate.
+      // The actor needs to be an active Owner of this academy for an academy-scope row to validate.
+      await raw.academyMember.create({ data: { userId: actorUserId, academyId } });
       await raw.userRole.create({
         data: { userId: actorUserId, academyId, roleId: owner.id, status: 'active' },
       });
@@ -114,6 +108,9 @@ describe.skipIf(!canRun)(
       );
       await raw.$executeRawUnsafe(
         `DELETE FROM user_roles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%') OR academy_id = '${academyId}'`,
+      );
+      await raw.$executeRawUnsafe(
+        `DELETE FROM academy_members WHERE user_id IN (SELECT id FROM users WHERE email LIKE '${prefix}-%')`,
       );
       await raw.$executeRawUnsafe(`DELETE FROM users WHERE email LIKE '${prefix}-%'`);
       await raw.$executeRawUnsafe(`DELETE FROM academies WHERE id = '${academyId}'`);

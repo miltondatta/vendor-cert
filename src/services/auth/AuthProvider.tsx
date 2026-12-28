@@ -6,7 +6,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { User } from 'oidc-client-ts';
 import {
-  API_BASE_URL,
   CALLBACK_PATH,
   accountConsoleUrl,
   endSession,
@@ -14,9 +13,11 @@ import {
   handleCallback,
   resetPasswordUrl,
   startLogin,
+  startPasswordChange,
   startRegister,
   userManager,
 } from './oidc';
+import { ApiError, apiGet, apiPost } from './apiClient';
 import { setSignupIntent, takeSignupIntent, type SignupIntentType } from './signupIntent';
 
 export type MeContexts = {
@@ -34,7 +35,7 @@ export type Me = {
   registrationType: SignupIntentType | null;
 };
 
-type Status = 'loading' | 'callback' | 'unauthenticated' | 'unavailable' | 'authenticated';
+type Status = 'loading' | 'callback' | 'unauthenticated' | 'unavailable' | 'denied' | 'authenticated';
 
 type RealAuthCtxT = {
   status: Status;
@@ -45,6 +46,9 @@ type RealAuthCtxT = {
   logout: () => void;
   register: (intent: SignupIntentType) => void;
   resetPassword: () => void;
+  changePassword: () => void;
+  /** Why VCS refused a valid sign-in, when `status` is 'denied'. */
+  deniedReason: string;
   manageAccount: () => void;
   retry: () => void;
 };
@@ -56,35 +60,18 @@ export const useRealAuth = (): RealAuthCtxT => {
   return ctx;
 };
 
-async function fetchJson<T>(path: string, accessToken: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, { headers: { Authorization: `Bearer ${accessToken}` } });
-  if (!res.ok) throw new Error(`${path} responded ${res.status}`);
-  const body = (await res.json()) as { data: T };
-  return body.data;
-}
-
-async function postJson<T>(path: string, accessToken: string, payload: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(`${path} responded ${res.status}`);
-  const body = (await res.json()) as { data: T };
-  return body.data;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('loading');
   const [user, setUser] = useState<User | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const [contexts, setContexts] = useState<MeContexts | null>(null);
+  const [deniedReason, setDeniedReason] = useState('');
   const ran = useRef(false);
 
   const loadContexts = async (u: User) => {
     let [meData, ctxData] = await Promise.all([
-      fetchJson<Me>('/me', u.access_token),
-      fetchJson<MeContexts>('/me/contexts', u.access_token),
+      apiGet<Me>('/me', u.access_token),
+      apiGet<MeContexts>('/me/contexts', u.access_token),
     ]);
     // Recorded at most once per signup choice: takeSignupIntent() clears the
     // stored value as soon as it's read, so a stale intent can never be
@@ -93,14 +80,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const intent = takeSignupIntent();
     if (intent && meData.registrationType !== intent) {
       try {
-        meData = await postJson<Me>('/me/registration-intent', u.access_token, { type: intent });
+        meData = await apiPost<Me>('/me/registration-intent', u.access_token, { type: intent });
       } catch (e) {
         console.error('Recording the signup choice failed (non-fatal):', e);
       }
     }
     setMe(meData);
     setContexts(ctxData);
-    setUser(u);
+    // The calls above may have renewed the token.
+    setUser((await getUser()) ?? u);
     setStatus('authenticated');
   };
 
@@ -120,6 +108,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!u || u.expired) { setStatus('unauthenticated'); return; }
       await loadContexts(u);
     } catch (e) {
+      // Signed in with Keycloak, but VCS does not admit this account
+      // (suspended, deactivated, deleted, unverified email).
+      if (e instanceof ApiError && e.status === 403) {
+        setUser(await getUser());
+        setDeniedReason(e.message);
+        setStatus('denied');
+        return;
+      }
+      if (e instanceof ApiError && e.status === 401) { setStatus('unauthenticated'); return; }
       console.error('Authentication check failed:', e);
       // The identity provider or backend is unreachable — per the
       // Infrastructure Interruption Protocol this must never be treated
@@ -143,10 +140,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onUserLoaded = (u: User) => setUser(u);
     const onSilentRenewError = (e: Error) => console.error('Silent token renewal failed:', e);
+    // Logout clears its own state; this is the session ending elsewhere.
+    const onUserUnloaded = () => { setUser(null); setMe(null); setContexts(null); setStatus('unauthenticated'); };
     userManager.events.addUserLoaded(onUserLoaded);
+    userManager.events.addUserUnloaded(onUserUnloaded);
     userManager.events.addSilentRenewError(onSilentRenewError);
     return () => {
       userManager.events.removeUserLoaded(onUserLoaded);
+      userManager.events.removeUserUnloaded(onUserUnloaded);
       userManager.events.removeSilentRenewError(onSilentRenewError);
     };
   }, []);
@@ -158,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     contexts,
     login: () => { void startLogin(window.location.pathname + window.location.search); },
     logout: () => {
-      if (!user) return;
+      if (!user) { setStatus('unauthenticated'); return; }
       setStatus('loading');
       void endSession(user).finally(() => {
         setUser(null); setMe(null); setContexts(null); setStatus('unauthenticated');
@@ -170,6 +171,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void startRegister(window.location.pathname + window.location.search);
     },
     resetPassword: () => { window.location.href = resetPasswordUrl(); },
+    changePassword: () => { void startPasswordChange(window.location.pathname + window.location.search); },
+    deniedReason,
     manageAccount: () => { window.open(accountConsoleUrl(), '_blank', 'noopener'); },
     retry: () => { void run(); },
   };

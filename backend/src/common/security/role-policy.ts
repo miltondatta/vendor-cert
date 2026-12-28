@@ -1,0 +1,63 @@
+import { RoleScope } from '@prisma/client';
+import { ACADEMY_ROLES, CORPORATE_ROLES, PLATFORM_ROLES } from './roles.catalogue';
+
+export const SUPER_ADMIN = 'Super Admin';
+export const ACADEMY_OWNER = 'Academy Owner';
+export const CORPORATE_OWNER = 'Owner';
+
+type GrantTable = Readonly<Record<string, readonly string[]>>;
+const names = (roles: readonly { name: string }[]): readonly string[] => roles.map((r) => r.name);
+
+/**
+ * Who may grant, revoke or otherwise manage which role. Written out in
+ * full on purpose: delegation is a decision, never something to infer from
+ * a role's name or permissions. A role missing on the left manages nobody.
+ *
+ * role-policy.spec.ts proves that no non-owner row contains a role holding
+ * a permission the grantor lacks. See docs/ROLE_HIERARCHY_ENFORCEMENT.md.
+ */
+export const ROLE_GRANTS: Readonly<Record<RoleScope, GrantTable>> = {
+  [RoleScope.platform]: {
+    [SUPER_ADMIN]: names(PLATFORM_ROLES),
+    'Platform Admin': ['Platform Support'],
+  },
+  [RoleScope.academy]: {
+    [ACADEMY_OWNER]: names(ACADEMY_ROLES),
+    'Academy Administrator': [
+      'Academy Manager',
+      'Question Manager',
+      'Examination Manager',
+      'Instructor / Question Author',
+      'Reviewer',
+    ],
+    'Academy Manager': ['Question Manager', 'Instructor / Question Author'],
+  },
+  [RoleScope.corporate]: {
+    [CORPORATE_OWNER]: names(CORPORATE_ROLES),
+    Admin: ['HR', 'Training Manager', 'Department Manager', 'Analyst', 'Employee', 'Read-only'],
+    HR: ['Department Manager', 'Employee'],
+  },
+  // Granted automatically to everyone; nobody assigns it.
+  [RoleScope.candidate]: {},
+};
+
+export function canGrant(
+  scope: RoleScope,
+  actorRoles: ReadonlySet<string>,
+  roleName: string,
+): boolean {
+  const table = ROLE_GRANTS[scope];
+  return [...actorRoles].some(
+    (actorRole) => Object.hasOwn(table, actorRole) && table[actorRole]!.includes(roleName),
+  );
+}
+
+/** True only when the actor could grant every role the target already holds: nobody acts on a superior, and only the top role acts on its peers. */
+export function canManage(
+  scope: RoleScope,
+  actorRoles: ReadonlySet<string>,
+  targetRoles: ReadonlySet<string>,
+): boolean {
+  const managesAnyone = [...actorRoles].some((role) => Object.hasOwn(ROLE_GRANTS[scope], role));
+  return managesAnyone && [...targetRoles].every((role) => canGrant(scope, actorRoles, role));
+}
