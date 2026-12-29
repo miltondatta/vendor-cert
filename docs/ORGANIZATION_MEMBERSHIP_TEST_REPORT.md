@@ -2,7 +2,7 @@
 
 Run on 2026-12-29 against the existing PostgreSQL, Redis and Mailpit.
 
-**Not tested: the real Keycloak.** This machine has no provisioning client or Keycloak administrator credentials. Group changes were tested with a stand-in that behaves like Keycloak's API. What is left to check is under "Still to do".
+**Real Keycloak: 45 of 45 checks passed** later on 2026-12-29, after the provisioning client was added. The suites below use a stand-in that behaves like Keycloak's API.
 
 ## Results
 
@@ -43,7 +43,7 @@ Existing data was compared before and after all runs: unchanged. Test audit entr
 | 20 | Provisioning failures can be retried | Integration, stand-in |
 | 21 | Audit entries | Integration, end-to-end |
 | 22 | Direct API calls cannot bypass the screens | End-to-end |
-| 23 | Existing workflows | Full regression in three modes. Real Keycloak sign-in was not exercised |
+| 23 | Existing workflows | Full regression in three modes; sign-in on the real Keycloak |
 
 ## Browser check
 
@@ -53,7 +53,9 @@ Not tried in the browser: inviting an address without an account, remove, deacti
 
 Found and fixed: unreadable brand name on the invitations page, a stray scroll bar on the tabs, unclear breadcrumbs.
 
-## Still to do on the real Keycloak
+## Checked on the real Keycloak
+
+With temporary people and the running API and worker, for an Academy and a Corporate. All accounts and groups were removed afterwards.
 
 1. Accept an invitation: the group appears, and a new token lists it in `vcs_groups`.
 2. Suspend and reactivate: the group goes and returns.

@@ -2,6 +2,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Controller, Get, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Queue } from 'bullmq';
+import { RequirePermission } from '../auth/decorators/require-permission.decorator';
 import { DEMO_QUEUE, DemoJobName } from './queue.constants';
 import { QueueHealthService, type QueueHealthSnapshot } from './queue-health.service';
 
@@ -13,6 +14,7 @@ import { QueueHealthService, type QueueHealthSnapshot } from './queue-health.ser
  */
 @ApiTags('diagnostics')
 @Controller('_internal/demo-queue')
+@RequirePermission('integration.manage')
 export class QueueController {
   constructor(
     @InjectQueue(DEMO_QUEUE) private readonly demoQueue: Queue,

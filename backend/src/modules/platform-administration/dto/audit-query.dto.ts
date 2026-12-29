@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsISO8601, IsOptional, IsString } from 'class-validator';
+import { IsISO8601, IsOptional, IsString, Matches } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/pagination/pagination-query.dto';
 
 /** Brief §11 filters: actor, action, target entity/id, academy, date range, correlation id. */
@@ -13,6 +13,11 @@ export class AuditQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
   action?: string;
+
+  @ApiPropertyOptional({ description: 'First part of the action: "user" finds "user.suspend".' })
+  @IsOptional()
+  @Matches(/^[a-z_]{1,50}$/)
+  area?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

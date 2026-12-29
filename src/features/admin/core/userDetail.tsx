@@ -169,13 +169,13 @@ const EVENT: Record<string, string> = {
   'user.delete': 'Account deleted', 'user.restore': 'Account restored', 'user.password.reset': 'Password reset link requested', 'user.password.changed': 'Password changed',
   'user.sessions.revoke': 'Sessions ended', 'identity.sync.confirmed': 'Keycloak confirmed the change', 'identity.sync.deferred': 'Keycloak did not answer; VCS is retrying', 'identity.conflict': 'Sign-in refused: email belongs to this account', 'access.denied.account_status': 'Sign-in refused: account not active', 'auth.logout': 'Signed out',
 };
-const eventLabel = (action: string) => {
+export const eventLabel = (action: string) => {
   const refused = action.endsWith('.refused');
   const base = refused ? action.slice(0, -'.refused'.length) : action;
   const words = base.replace(/[._]/g, ' ');
   return (EVENT[base] ?? words.charAt(0).toUpperCase() + words.slice(1)) + (refused ? ' — refused' : '');
 };
-const eventDetail = (m: AuditEntry['metadata']) => m && [
+export const eventDetail = (m: AuditEntry['metadata']) => m && [
   typeof m.result === 'string' && m.result !== 'success' && m.result !== 'refused' && `Result: ${m.result}`,
   typeof m.previousStatus === 'string' && typeof m.newStatus === 'string' && `${m.previousStatus} → ${m.newStatus}`,
   Array.isArray(m.fields) && `Changed: ${m.fields.join(', ')}`,

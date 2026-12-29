@@ -17,6 +17,7 @@ import { useApi } from '@/services/auth/useApi';
 import { CategoriesPage, DomainsPage, ExplorerPage, IndustriesPage, SubcategoriesPage, TaxHistoryPage, TaxonomyHome } from '@/features/admin/operations/taxonomy';
 import { CasePage, ModHistoryPage, ModerationHome, QueuePage, ReportsPage } from '@/features/admin/operations/moderation';
 import { DashboardPage } from '@/features/admin/core/dashboard';
+import { AuditLogPage } from '@/features/admin/core/audit';
 import { UserDetailPage } from '@/features/admin/core/userDetail';
 import { UsersPage } from '@/features/admin/core/users';
 import { CreateUserPage } from '@/features/admin/core/createUser';
@@ -29,7 +30,7 @@ import { CommissionHome, RulePage, RulesPage, SimulationPage } from '@/features/
 import { AccountPage, AccountsPage, PayoutListPage, PayoutPage, PayoutsHome } from '@/features/admin/finance/payouts';
 import { CommissionReport, PayoutReport, ReportsHome, RevenueReport, AcademyEarningsReport } from '@/features/admin/finance/reports';
 import { BlueprintModule } from '@/features/admin/blueprints/BlueprintModule';
-import { AuditLogs, GeneralSettings, NotificationSettings, PaymentSettings, PricingSettings, SecuritySettings } from '@/features/admin/finance/settings';
+import { GeneralSettings, NotificationSettings, PaymentSettings, PricingSettings, SecuritySettings } from '@/features/admin/finance/settings';
 
 /** Payout statuses still awaiting a Platform Admin decision — what the "Academy Payouts" sidebar badge counts. */
 const PAYOUT_PENDING: ReadonlySet<Payout['status']> = new Set(['Requested', 'Under review', 'On hold']);
@@ -171,7 +172,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
             {r.name === 'ext' && r.section === 'set-pricing' && <PricingSettings />}
             {r.name === 'ext' && r.section === 'set-notify' && <NotificationSettings />}
             {r.name === 'ext' && r.section === 'set-security' && <SecuritySettings />}
-            {r.name === 'ext' && r.section === 'set-audit' && <AuditLogs />}
+            {r.name === 'ext' && r.section === 'set-audit' && <AuditLogPage />}
           </div>
         </AdminShell>
         <ToastViewport toasts={toasts.slice(-3)} dismiss={dismiss} />

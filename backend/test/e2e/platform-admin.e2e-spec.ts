@@ -181,6 +181,36 @@ describe.skipIf(!canRun)(
         .expect(403);
     });
 
+    it('the diagnostic queue endpoint is for platform administrators only', async () => {
+      const path = '/api/v1/_internal/demo-queue/health';
+      await request(app.getHttpServer())
+        .get(path)
+        .set('Authorization', `Bearer ${candidateToken}`)
+        .expect(403);
+      await request(app.getHttpServer())
+        .get(path)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .expect(200);
+    });
+
+    it('the audit log names who acted and filters by kind of event', async () => {
+      const actor = await admin.user.findUniqueOrThrow({
+        where: { email: `${prefix}-super@example.com` },
+      });
+      await admin.auditLog.create({ data: { actorUserId: actor.id, action: 'role.assign' } });
+      await admin.auditLog.create({ data: { actorUserId: actor.id, action: 'user.update' } });
+      const list = (query: string) =>
+        request(app.getHttpServer())
+          .get(`/api/v1/platform-admin/audit-logs?actorUserId=${actor.id}&${query}`)
+          .set('Authorization', `Bearer ${superAdminToken}`);
+      const { body } = await list('area=role').expect(200);
+      const entries = body.data.data as { action: string; actor: { email: string } }[];
+      expect(entries.length).toBeGreaterThan(0);
+      expect(entries.every(({ action }) => action.startsWith('role.'))).toBe(true);
+      expect(entries[0]!.actor.email).toBe(actor.email);
+      await list('area=role%25').expect(400);
+    });
+
     it('Super Admin sees the dashboard overview with real counts', async () => {
       const response = await request(app.getHttpServer())
         .get('/api/v1/platform-admin/dashboard/overview')

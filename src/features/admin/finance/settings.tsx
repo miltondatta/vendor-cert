@@ -1,12 +1,12 @@
 /* VCS · M6 · Module F — Platform configuration (screens 21–27).
    Nothing here is enforced or sent to a provider. Credentials are never displayed — only masked placeholders. */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon, type IconName } from '@/components/icons';
-import { Alert, Badge, Button, Checkbox, Drawer, EmptyState, Field, Modal, MultiSelect, Pagination, RadioGroup, SearchField, Select, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
-import { AdminHeader, ConfirmDialog, DL, LoadError, NoResults, TableSkeleton, useAdmin, useLoading } from '@/features/admin/core/kit';
-import { ModuleTabs, SortTh, cmp, type Sort } from '@/features/admin/operations/kit';
-import { ADMIN_SESSIONS, TODAY, money, type AuditEvent, type Plan } from '@/data/domain/platformFinance';
-import { ChangeReview, PERIODS, PROTO, ReportPreview, Section, useFin, useFinNav, type Change, type FinSection, type PeriodKey, type ReportDoc } from '@/features/admin/finance/kit';
+import { Alert, Badge, Button, Checkbox, EmptyState, Field, Modal, MultiSelect, RadioGroup, Select, TextInput, Textarea, Toggle, cx, focusRing } from '@/components/ui';
+import { AdminHeader, ConfirmDialog, LoadError, TableSkeleton, useAdmin, useLoading } from '@/features/admin/core/kit';
+import { ModuleTabs } from '@/features/admin/operations/kit';
+import { ADMIN_SESSIONS, money, type Plan } from '@/data/domain/platformFinance';
+import { ChangeReview, PROTO, Section, useFin, useFinNav, type Change, type FinSection } from '@/features/admin/finance/kit';
 import { fmtDT } from '@/features/admin/finance/finance';
 
 /* ---------------- shared settings plumbing ---------------- */
@@ -368,69 +368,5 @@ export function SecuritySettings() {
       <ConfirmDialog open={!!end} onClose={() => setEnd(null)} title={`End ${end?.admin}’s session?`} icon="lock" tone="warning" destructive confirmLabel="End session" reason="required" reasonLabel="Reason"
         body={<>{end?.device} · {end?.location}</>} consequences={['The administrator is signed out and must sign in again.', 'Recorded in the audit log.']} onConfirm={(reason) => { setSessions((ss) => ss.filter((s) => s.id !== end!.id)); logAudit({ action: 'Ended admin session', module: 'Security', target: end!.admin, result: 'Success', desc: `${end!.device} session ended.`, reason }); toast({ tone: 'success', title: 'Session ended', body: PROTO }); setEnd(null); }} />
     </PageState>
-  );
-}
-
-/* ================= Screen 26 — audit logs ================= */
-type AK = 'id' | 'at' | 'admin' | 'module';
-const RESULT_TONE = { Success: 'success', Failed: 'error', Denied: 'warning' } as const;
-export function AuditLogs() {
-  const { audit } = useFin();
-  const { dataMode } = useAdmin();
-  const { goFin, rid } = useFinNav();
-  const [q, setQ] = useState('');
-  const [f, setF] = useState({ admin: '', module: '', action: '', result: '', range: 'all' });
-  const [sort, setSort] = useState<Sort<AK>>({ k: 'at', d: -1 });
-  const [page, setPage] = useState(1);
-  const [sel, setSel] = useState<AuditEvent | null>(rid ? audit.find((a) => a.id === rid) ?? null : null);
-  const [doc, setDoc] = useState<ReportDoc | null>(null);
-  const loading = useLoading('audit');
-  useEffect(() => setPage(1), [q, f]);
-  const all = dataMode === 'empty' ? [] : audit;
-  const opts = (k: 'admin' | 'module' | 'action') => [...new Set(all.map((a) => a[k]))].sort().map((v) => ({ value: v, label: v }));
-  const R = f.range === 'all' ? { from: '0', to: '9' } : PERIODS[f.range as PeriodKey];
-  const rows = useMemo(() => all.filter((a) => (!q.trim() || `${a.id} ${a.admin} ${a.action} ${a.target}`.toLowerCase().includes(q.trim().toLowerCase())) && (!f.admin || a.admin === f.admin) && (!f.module || a.module === f.module) && (!f.action || a.action === f.action) && (!f.result || a.result === f.result) && a.at.slice(0, 10) >= R.from && a.at.slice(0, 10) <= R.to).sort(cmp((a) => a[sort.k], sort.d)), [all, q, f, sort]);
-  const fc = Object.entries(f).filter(([k, v]) => (k === 'range' ? v !== 'all' : v)).length;
-  return (
-    <>
-      <AdminHeader title="Audit Logs" description="Read-only record of administrator actions. Entries cannot be edited or deleted." actions={<Button variant="outline" leftIcon="download" onClick={() => setDoc({ title: 'Audit log export', period: f.range === 'all' ? 'All dates' : PERIODS[f.range as PeriodKey].label, filters: Object.entries(f).filter(([k, v]) => v && !(k === 'range' && v === 'all')).map(([k, v]) => `${k}: ${v}`), summary: [{ k: 'Events', v: String(rows.length) }, { k: 'Failed', v: String(rows.filter((r) => r.result === 'Failed').length) }, { k: 'Denied', v: String(rows.filter((r) => r.result === 'Denied').length) }, { k: 'Administrators', v: String(new Set(rows.map((r) => r.admin)).size) }], head: ['Event', 'Administrator', 'Action', 'Module', 'Target', 'Time', 'IP', 'Result'], rows: rows.map((a) => [a.id, a.admin, a.action, a.module, a.target, fmtDT(a.at), a.ip, a.result]), note: 'IP addresses are masked.' })}>Export</Button>} />
-      <SetTabs value="set-audit" />
-      <div className="mb-4 flex items-center gap-2 rounded-card border border-line bg-surface-2 px-4 py-2.5 text-[13px] text-ink-2"><Icon name="lock" size={15} className="text-ink-3" />Immutable log · entries are append-only and visible to platform administrators only.</div>
-      <section className="rounded-card border border-line bg-surface shadow-card">
-        <div className="grid grid-cols-1 gap-3 border-b border-line p-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-          <div className="sm:col-span-2 lg:col-span-3 2xl:col-span-1 2xl:self-end"><SearchField value={q} onChange={setQ} placeholder="Search event, admin or target" /></div>
-          <Field label="Administrator" htmlFor="al-a"><Select id="al-a" value={f.admin} onChange={(admin) => setF({ ...f, admin })} options={[{ value: '', label: 'All administrators' }, ...opts('admin')]} /></Field>
-          <Field label="Module" htmlFor="al-m"><Select id="al-m" value={f.module} onChange={(module) => setF({ ...f, module })} options={[{ value: '', label: 'All modules' }, ...opts('module')]} /></Field>
-          <Field label="Action" htmlFor="al-ac"><Select id="al-ac" value={f.action} onChange={(action) => setF({ ...f, action })} options={[{ value: '', label: 'All actions' }, ...opts('action')]} /></Field>
-          <Field label="Date" htmlFor="al-d"><Select id="al-d" value={f.range} onChange={(range) => setF({ ...f, range })} options={[{ value: 'all', label: 'Any date' }, ...(Object.keys(PERIODS) as PeriodKey[]).map((k) => ({ value: k, label: PERIODS[k].label }))]} /></Field>
-          <Field label="Result" htmlFor="al-r"><Select id="al-r" value={f.result} onChange={(result) => setF({ ...f, result })} options={[{ value: '', label: 'All results' }, ...['Success', 'Failed', 'Denied'].map((v) => ({ value: v, label: v }))]} /></Field>
-        </div>
-        {dataMode === 'error' ? <LoadError what="audit logs" onRetry={() => goFin('set-audit')} /> : loading ? <TableSkeleton />
-          : !all.length ? <EmptyState icon="clipboard" title="No audit events yet" body="Administrator actions appear here as they happen." />
-          : !rows.length ? <NoResults q={q} filtered={fc > 0} onClear={() => { setQ(''); setF({ admin: '', module: '', action: '', result: '', range: 'all' }); }} />
-          : <>
-            <div className="relative hidden overflow-x-auto md:block"><table className="w-full min-w-[1080px]">
-              <thead className="border-b border-line bg-surface-2"><tr><SortTh k="id" label="Event ID" sort={sort} setSort={setSort} /><SortTh k="admin" label="Administrator" sort={sort} setSort={setSort} /><SortTh label="Action" sort={sort} setSort={setSort} /><SortTh k="module" label="Module" sort={sort} setSort={setSort} /><SortTh label="Target" sort={sort} setSort={setSort} /><SortTh k="at" label="Timestamp" sort={sort} setSort={setSort} /><SortTh label="IP address" sort={sort} setSort={setSort} /><SortTh label="Result" sort={sort} setSort={setSort} /></tr></thead>
-              <tbody className="divide-y divide-line">{rows.slice((page - 1) * 15, page * 15).map((a) => (
-                <tr key={a.id} className={cx('cursor-pointer hover:bg-surface-2', sel?.id === a.id && 'bg-brand-50/50')} onClick={() => setSel(a)}>
-                  <td className="px-3 py-2.5"><button onClick={(e) => { e.stopPropagation(); setSel(a); }} className={cx('font-mono text-[12px] text-brand-dark hover:underline cursor-pointer', focusRing)}>{a.id}</button></td>
-                  <td className="whitespace-nowrap px-3 text-[13px]">{a.admin}</td><td className="px-3 text-[13px] font-medium">{a.action}</td><td className="px-3 text-[13px]">{a.module}</td><td className="max-w-[260px] truncate px-3 text-[13px] text-ink-2" title={a.target}>{a.target}</td>
-                  <td className="whitespace-nowrap px-3 text-[13px] tabular">{fmtDT(a.at)}</td><td className="px-3 font-mono text-[12px] text-ink-3">{a.ip}</td><td className="px-3"><Badge tone={RESULT_TONE[a.result]} dot>{a.result}</Badge></td>
-                </tr>))}</tbody></table></div>
-            <ul className="divide-y divide-line md:hidden">{rows.slice((page - 1) * 15, page * 15).map((a) => <li key={a.id}><button onClick={() => setSel(a)} className={cx('w-full p-3 text-start cursor-pointer', focusRing)}><span className="flex items-center justify-between"><span className="font-mono text-[12px] text-ink-3">{a.id}</span><Badge tone={RESULT_TONE[a.result]} dot>{a.result}</Badge></span><span className="mt-1 block text-[14px] font-medium">{a.action}</span><span className="block truncate text-[13px] text-ink-2">{a.target}</span><span className="text-[12px] text-ink-3">{a.admin} · {fmtDT(a.at)}</span></button></li>)}</ul>
-            <div className="border-t border-line"><Pagination page={page} pageCount={Math.max(1, Math.ceil(rows.length / 15))} onPage={setPage} total={rows.length} pageSize={15} /></div>
-          </>}
-      </section>
-      <Drawer open={!!sel} onClose={() => setSel(null)} title={sel?.action ?? ''} description={sel ? `${sel.id} · ${sel.module}` : ''} width="max-w-lg" footer={<Button variant="outline" onClick={() => setSel(null)}>Close</Button>}>
-        {sel && <div className="space-y-5">
-          <div className="flex items-center gap-2"><Badge tone={RESULT_TONE[sel.result]} dot>{sel.result}</Badge><span className="flex items-center gap-1 text-[12px] text-ink-3"><Icon name="lock" size={12} />Read-only</span></div>
-          <p className="text-[14px]">{sel.desc}</p>
-          <DL cols={1} rows={[['Actor', sel.admin], ['Timestamp', fmtDT(sel.at)], ['IP address', <span className="font-mono text-[13px]">{sel.ip}</span>], ['Module', sel.module], ['Related record', sel.target], ...(sel.reason ? [['Reason', sel.reason] as [string, string]] : [])]} />
-          {(sel.before || sel.after) && <div><h3 className="mb-2 text-[13px] font-semibold">Change</h3><div className="grid grid-cols-1 gap-2 sm:grid-cols-2"><div className="rounded-control border border-line bg-surface-2 p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">Before</p><p className="mt-1 text-[13px]">{sel.before ?? '—'}</p></div><div className="rounded-control border border-brand/30 bg-brand-50/50 p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">After</p><p className="mt-1 text-[13px] font-medium">{sel.after ?? '—'}</p></div></div></div>}
-          {sel.at.slice(0, 10) === TODAY && sel.admin !== 'System' && <p className="text-[12px] text-ink-3">Recorded during this session.</p>}
-        </div>}
-      </Drawer>
-      {doc && <ReportPreview doc={doc} onClose={() => setDoc(null)} />}
-    </>
   );
 }

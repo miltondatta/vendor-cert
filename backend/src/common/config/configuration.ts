@@ -54,7 +54,7 @@ export interface AuthConfig {
   issuer?: string;
   /** JWKS endpoint derived from the issuer, used to verify token signatures. */
   jwksUri?: string;
-  /** Expected `aud` claim / `azp` fallback — defaults to KEYCLOAK_CLIENT_ID. */
+  /** Required `aud` claim: KEYCLOAK_CLIENT_ID. */
   audience?: string;
   /** `database` decides from `user_roles`; `shadow` does the same and also logs where Keycloak claims would differ; `keycloak` also requires the token to carry the role. */
   authorizationSource: string;

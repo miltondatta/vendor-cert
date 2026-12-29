@@ -1,10 +1,10 @@
 # User Management Milestone 06: Completion Report
 
-**Status on 2026-12-29: built and tested, waiting for review. The check against the real Keycloak is still open**, because this machine has no provisioning credentials. The milestone should not be called complete before that check. Nothing is committed. Milestone 07 has not been started.
+**Status on 2026-12-29: complete.** Committed as `02048e6`. The check against the real Keycloak passed, 45 of 45.
 
 ## Decisions for you
 
-1. **Provisioning credentials.** Set `KEYCLOAK_PROVISIONING_CLIENT_ID` and `KEYCLOAK_PROVISIONING_CLIENT_SECRET` in `.env`, then run the four checks in the [test report](ORGANIZATION_MEMBERSHIP_TEST_REPORT.md). Until they are set, group changes are not sent to Keycloak and VCS's own record decides access.
+1. **Provisioning credentials.** Done: both values are set, and the checks in the [test report](ORGANIZATION_MEMBERSHIP_TEST_REPORT.md) passed.
 2. **Granting Owner directly.** The older role endpoints still let an Owner make someone an Owner without their acceptance, as decision D4 allowed. The new screens do not. Keep or close it?
 
 ## Delivered

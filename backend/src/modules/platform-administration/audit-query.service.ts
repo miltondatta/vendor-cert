@@ -17,6 +17,7 @@ export class AuditQueryService {
     const where: Record<string, unknown> = {};
     if (query.actorUserId) where.actorUserId = query.actorUserId;
     if (query.action) where.action = query.action;
+    else if (query.area) where.action = { startsWith: `${query.area}.` };
     if (query.targetType) where.targetType = query.targetType;
     if (query.targetId) where.targetId = query.targetId;
     if (query.academyId) where.academyId = query.academyId;
@@ -31,7 +32,17 @@ export class AuditQueryService {
 
     const { skip, take } = paginationArgs(query);
     const [data, total] = await Promise.all([
-      this.admin.auditLog.findMany({ where, skip, take, orderBy: { createdAt: 'desc' } }),
+      this.admin.auditLog.findMany({
+        where,
+        skip,
+        take,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        include: {
+          actor: {
+            select: { id: true, email: true, firstName: true, lastName: true, displayName: true },
+          },
+        },
+      }),
       this.admin.auditLog.count({ where }),
     ]);
     return paginate(data, total, query);

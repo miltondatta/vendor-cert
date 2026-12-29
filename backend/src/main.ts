@@ -43,19 +43,23 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(new ResponseInterceptor());
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Vendor Certification Platform API')
-    .setDescription(
-      'Backend foundation (Milestone 02) plus authentication, RBAC and tenant isolation ' +
-        '(Milestone 03): Keycloak-issued Bearer tokens, Platform/Academy/Corporate/Candidate ' +
-        'roles, and PostgreSQL Row-Level Security. Business-domain endpoints are added in later ' +
-        'milestones; see docs/backend/API_SPECIFICATION.md for the full planned surface.',
-    )
-    .setVersion('0.2.0')
-    .addBearerAuth()
-    .build();
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup(`${apiPrefix}/docs`, app, swaggerDocument);
+  // The full list of endpoints is for developers, not for the public internet.
+  const docs = config.get<string>('app.nodeEnv') !== 'production';
+  if (docs) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Vendor Certification Platform API')
+      .setDescription(
+        'Backend foundation (Milestone 02) plus authentication, RBAC and tenant isolation ' +
+          '(Milestone 03): Keycloak-issued Bearer tokens, Platform/Academy/Corporate/Candidate ' +
+          'roles, and PostgreSQL Row-Level Security. Business-domain endpoints are added in later ' +
+          'milestones; see docs/backend/API_SPECIFICATION.md for the full planned surface.',
+      )
+      .setVersion('0.2.0')
+      .addBearerAuth()
+      .build();
+    const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup(`${apiPrefix}/docs`, app, swaggerDocument);
+  }
 
   app.enableShutdownHooks();
 
@@ -63,7 +67,7 @@ async function bootstrap(): Promise<void> {
   await app.listen(port);
 
   logger.log(`API listening on port ${port} (prefix: /${apiPrefix})`, 'Bootstrap');
-  logger.log(`Swagger docs at /${apiPrefix}/docs`, 'Bootstrap');
+  if (docs) logger.log(`Swagger docs at /${apiPrefix}/docs`, 'Bootstrap');
 }
 
 bootstrap().catch((error) => {

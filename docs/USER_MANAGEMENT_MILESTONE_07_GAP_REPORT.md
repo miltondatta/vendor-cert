@@ -1,6 +1,8 @@
 # User Management Milestone 07: Gap Report
 
-**Date: 2026-12-29. Implementation has not started.** The brief says to stop if an earlier milestone is incomplete. Milestone 06 still lacks its check against the real Keycloak. No code, data or Keycloak setting was changed for this report.
+**Closed on 2026-12-29:** the credentials were added, the Milestone 06 check passed, and Milestone 07 was built. See the [completion report](USER_MANAGEMENT_MILESTONE_07_COMPLETION.md). The text below is the situation before that.
+
+**Implementation has not started.** The brief says to stop if an earlier milestone is incomplete. Milestone 06 still lacks its check against the real Keycloak. No code, data or Keycloak setting was changed for this report.
 
 ## What blocks the start
 

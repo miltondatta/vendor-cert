@@ -62,9 +62,8 @@ export function parseGroupPath(path: unknown): ParsedGroup {
  * AuthorizationContext. Never throws and never falls back to another
  * source: anything missing, malformed or unknown results in *fewer* roles.
  *
- * Roles are honoured only when the token's `aud` names this API.
- * TokenVerifierService still authenticates a token on `azp` alone, which is
- * enough to say who someone is but not to accept role claims from it.
+ * Roles are honoured only when the token's `aud` names this API, which
+ * TokenVerifierService requires as well.
  */
 export function resolveKeycloakAuthorization(
   payload: JWTPayload,
