@@ -95,17 +95,19 @@ describe.skipIf(!canRun)(
     });
 
     it.each(['inactive', 'removed'] as const)('refuses an academy member: %s', async (status) => {
-      const key = { userId_academyId: { userId, academyId } };
+      const key = {
+        userId_academyId_memberKind: { userId, academyId, memberKind: 'staff' as const },
+      };
       await admin.academyMember.update({ where: key, data: { status } });
       expect(await inAcademy()).toMatchObject({ reason: 'membership_inactive', httpStatus: 404 });
       await admin.academyMember.update({ where: key, data: { status: 'active' } });
     });
 
     it('does not treat a candidate roster entry as staff membership', async () => {
-      const key = { userId_academyId: { userId, academyId } };
-      await admin.academyMember.update({ where: key, data: { memberKind: 'candidate' } });
+      const entry = { userId, academyId };
+      await admin.academyMember.updateMany({ where: entry, data: { memberKind: 'candidate' } });
       expect(await inAcademy()).toMatchObject({ reason: 'membership_missing' });
-      await admin.academyMember.update({ where: key, data: { memberKind: 'staff' } });
+      await admin.academyMember.updateMany({ where: entry, data: { memberKind: 'staff' } });
     });
 
     it.each(['invited', 'suspended', 'inactive', 'terminated'] as const)(

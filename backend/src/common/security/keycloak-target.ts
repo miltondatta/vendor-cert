@@ -21,6 +21,15 @@ export const tenantScope = (tenant: Tenant): RoleScope =>
  */
 export type KeycloakTarget = { realmRole: string } | { groupPath: string };
 
+/** Whether a Keycloak group is one of this organization's role groups. */
+export function isCatalogueGroup(tenant: Tenant, groupPath: string): boolean {
+  const roles = tenant.academyId ? ACADEMY_ROLES : CORPORATE_ROLES;
+  return roles.some(({ name }) => {
+    const target = keycloakTarget(tenant, name);
+    return target !== undefined && 'groupPath' in target && target.groupPath === groupPath;
+  });
+}
+
 export function keycloakTarget(tenant: Tenant, roleName: string): KeycloakTarget | undefined {
   const [catalogue, root] = tenant.academyId
     ? [ACADEMY_ROLES, `/academies/${tenant.academyId}`]

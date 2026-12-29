@@ -367,7 +367,9 @@ export class AcademiesAdminService {
     if (!ownerRole) return;
 
     await tx.academyMember.upsert({
-      where: { userId_academyId: { userId: applicantUserId, academyId } },
+      where: {
+        userId_academyId_memberKind: { userId: applicantUserId, academyId, memberKind: 'staff' },
+      },
       create: {
         userId: applicantUserId,
         academyId,

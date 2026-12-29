@@ -62,6 +62,8 @@ if (process.env.E2E_KEYCLOAK === '1') {
   Object.assign(KeycloakProvisioningService.prototype, {
     holds: async (subject: string, target: KeycloakTarget) =>
       (await targetsOf(subject)).some((held) => JSON.stringify(held) === JSON.stringify(target)),
+    groupPaths: async (subject: string) =>
+      (await targetsOf(subject)).flatMap((t) => ('groupPath' in t ? [t.groupPath] : [])),
     isEnabled: async () => true,
     ensure: async () => undefined,
     remove: async () => undefined,

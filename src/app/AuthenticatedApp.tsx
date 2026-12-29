@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { AuthProvider, useRealAuth } from '@/services/auth/AuthProvider';
 import { AccountDeniedScreen, AuthLoading, AuthUnavailableScreen, SignInScreen } from '@/services/auth/AuthGate';
 import { OrganizationApplication } from '@/services/auth/OrganizationApplication';
+import { InvitationsPage } from '@/features/organization-members/InvitationsPage';
+import { INVITATIONS_PATH, keepInvitationToken } from '@/features/organization-members/invitationLink';
 import { CALLBACK_PATH } from '@/services/auth/oidc';
 import { accessFor, type Access } from '@/services/auth/access';
 import type { Me } from '@/services/auth/AuthProvider';
@@ -14,6 +16,7 @@ import type { VcsAppProps } from '@/app/App';
 
 /** The former role screen. Its links now open Role & Permission Management. */
 if (window.location.pathname === '/admin/real-roles') window.history.replaceState(null, '', '/admin/roles');
+keepInvitationToken();
 /** Self-service organization application — see OrganizationApplication.tsx. */
 const ORGANIZATION_APPLICATION_PATH = '/apply/organization';
 const SKIPPED_ORG_NUDGE_KEY = 'vcs.signup.orgNudgeSkipped';
@@ -44,15 +47,17 @@ function Gate() {
   const access = useMemo(() => (contexts ? accessFor(contexts) : null), [contexts]);
   const [nudgeSkipped, setNudgeSkipped] = useState(() => sessionStorage.getItem(SKIPPED_ORG_NUDGE_KEY) === '1');
   const onOrgApplicationPath = window.location.pathname === ORGANIZATION_APPLICATION_PATH;
+  const onInvitationsPath = window.location.pathname === INVITATIONS_PATH;
   const hasNoOrganizationYet = (contexts?.academies.length ?? 0) === 0 && (contexts?.corporates.length ?? 0) === 0;
   const showOrgNudge =
     status === 'authenticated' &&
     me?.registrationType === 'company_academy' &&
     hasNoOrganizationYet &&
     !nudgeSkipped &&
-    !onOrgApplicationPath;
+    !onOrgApplicationPath &&
+    !onInvitationsPath;
   const modules = useApplicationModules(
-    status === 'authenticated' && !onOrgApplicationPath && !showOrgNudge,
+    status === 'authenticated' && !onOrgApplicationPath && !onInvitationsPath && !showOrgNudge,
     me,
     access,
   );
@@ -64,6 +69,7 @@ function Gate() {
   if (status === 'denied') return <AccountDeniedScreen />;
   if (status === 'unauthenticated') return <SignInScreen />;
 
+  if (onInvitationsPath) return <InvitationsPage />;
   if (onOrgApplicationPath) return <OrganizationApplication skipLabel="Back to my workspace" onSkip={() => window.location.assign('/')} />;
   if (showOrgNudge) {
     return (

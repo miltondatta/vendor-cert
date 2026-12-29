@@ -73,15 +73,16 @@ export class KeycloakAuthorizationService {
         ? await tx.academyMember.findFirst({
             // A candidate roster entry is not staff membership.
             where: { userId, academyId, memberKind: 'staff', deletedAt: null },
-            select: { status: true, invitationStatus: true },
+            select: { status: true, invitationStatus: true, provisioningStatus: true },
           })
         : await tx.corporateEmployee.findFirst({
             where: { userId, corporateId, deletedAt: null },
-            select: { status: true, invitationStatus: true },
+            select: { status: true, invitationStatus: true, provisioningStatus: true },
           });
       if (!membership) return 'membership_missing';
       if (
         membership.status !== 'active' ||
+        membership.provisioningStatus === 'pending' ||
         !ACCEPTED.in.some((status) => status === membership.invitationStatus)
       ) {
         return 'membership_inactive';

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { type MiddlewareConsumer, Module, type NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import configuration from './common/config/configuration';
@@ -19,12 +19,14 @@ import { ExaminationsModule } from './modules/examinations/examinations.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { OrganizationMembersModule } from './modules/organization-members/organization-members.module';
 import { PlatformAdministrationModule } from './modules/platform-administration/platform-administration.module';
 import { PlatformGovernanceModule } from './modules/platform-governance/platform-governance.module';
 import { QuestionsModule } from './modules/questions/questions.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QueueModule } from './queue/queue.module';
+import { requestContext } from './common/request-context';
 
 @Module({
   imports: [
@@ -80,6 +82,11 @@ import { QueueModule } from './queue/queue.module';
     AiModule,
     AnalyticsModule,
     IntegrationsModule,
+    OrganizationMembersModule,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(requestContext).forRoutes('*');
+  }
+}

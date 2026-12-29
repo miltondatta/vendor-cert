@@ -1,9 +1,16 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import type { Queue } from 'bullmq';
-import { keycloakTarget, tenantScope } from '../../common/security/keycloak-target';
+import type { Prisma } from '@prisma/client';
+import {
+  isCatalogueGroup,
+  keycloakTarget,
+  tenantScope,
+  type Tenant,
+} from '../../common/security/keycloak-target';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { activeMembers, updateMemberships } from './active-members';
 import {
   IDENTITY_SYNC_QUEUE,
   type IdentityProviderOutcome,
@@ -37,6 +44,7 @@ export class IdentitySyncService {
     try {
       return (await this.run(data)) ? 'confirmed' : 'no_identity';
     } catch (error) {
+      await this.countFailure(data);
       await this.audit.record({
         action: 'identity.sync.deferred',
         targetType: 'user',
@@ -73,7 +81,8 @@ export class IdentitySyncService {
    * Idempotent. One run per person at a time, so two changes cannot
    * interleave their Keycloak calls. False when there is no identity yet.
    */
-  async run({ userId, roles, account, name, endSessions }: IdentitySyncJobData): Promise<boolean> {
+  async run(data: IdentitySyncJobData): Promise<boolean> {
+    const { userId, roles, account, name, endSessions } = data;
     return this.admin.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`vcs:sync:${userId}`}, 0))`;
@@ -83,21 +92,14 @@ export class IdentitySyncService {
         const subject = user.authProviderId;
 
         for (const { roleName, ...tenant } of roles) {
-          const target = keycloakTarget(tenant, roleName);
+          if (tenant.academyId || tenant.corporateId) continue;
+          const target = keycloakTarget({}, roleName);
           if (!target) continue;
-          const recorded = await tx.userRole.count({
-            where: {
-              userId,
-              academyId: tenant.academyId ?? null,
-              corporateId: tenant.corporateId ?? null,
-              status: 'active',
-              deletedAt: null,
-              role: { scope: tenantScope(tenant), name: roleName, type: 'system' },
-            },
-          });
-          if (recorded > 0) await this.keycloak.ensure(subject, target);
+          const recorded = (await this.recordedRoles(tx, userId, {})).includes(roleName);
+          if (recorded) await this.keycloak.ensure(subject, target);
           else await this.keycloak.remove(subject, target);
         }
+        await this.syncOrganizations(tx, userId, subject, organizationsOf(data));
         if (account) {
           await this.keycloak.setEnabled(subject, !user.deletedAt && isUsable(user.status));
         }
@@ -125,6 +127,157 @@ export class IdentitySyncService {
       { timeout: 30_000, maxWait: 5_000 },
     );
   }
+
+  /** Worker process, every minute: memberships Keycloak has not confirmed yet, fewest failures first. */
+  async reconcileMemberships(now = new Date()): Promise<number> {
+    if (!this.keycloak.enabled) return 0;
+    const due = {
+      where: {
+        provisioningStatus: 'pending' as const,
+        // Leave the request that made the change time to finish by itself.
+        provisioningRequestedAt: { lte: new Date(now.getTime() - 60_000) },
+        user: { authProviderId: { not: null } },
+      },
+      orderBy: { provisioningAttempts: 'asc' as const },
+      take: 20,
+    };
+    const rows: (Tenant & { userId: string })[] = [
+      ...(await this.admin.academyMember.findMany({
+        ...due,
+        where: { ...due.where, memberKind: 'staff' },
+        select: { userId: true, academyId: true },
+      })),
+      ...(await this.admin.corporateEmployee.findMany({
+        ...due,
+        select: { userId: true, corporateId: true },
+      })),
+    ];
+    for (const { userId, ...organization } of rows) {
+      const data = { userId, roles: [], organizations: [organization] };
+      try {
+        await this.run(data);
+      } catch (error) {
+        await this.countFailure(data);
+        this.logger.warn({
+          event: 'membership.provisioning.failed',
+          userId,
+          reason: error instanceof Error ? error.name : 'unknown',
+        });
+      }
+    }
+    return rows.length;
+  }
+
+  /**
+   * Makes someone's groups in each organization exactly what VCS calls for:
+   * their recorded roles while they are an active member, otherwise none.
+   * Then confirms the membership, unless it was changed again meanwhile;
+   * that change brings its own run.
+   */
+  private async syncOrganizations(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    subject: string,
+    organizations: Tenant[],
+  ): Promise<void> {
+    if (organizations.length === 0) return;
+    const held = await this.keycloak.groupPaths(subject);
+    for (const tenant of organizations) {
+      const requestedAt = await this.requestedAt(tx, userId, tenant);
+      const member = await activeMembers(tx, tenant, [userId], { includeUnprovisioned: true });
+      const roles = member.size > 0 ? await this.recordedRoles(tx, userId, tenant) : [];
+      const wanted = new Set(
+        roles.flatMap((roleName) => {
+          const target = keycloakTarget(tenant, roleName);
+          return target && 'groupPath' in target ? [target.groupPath] : [];
+        }),
+      );
+      // Additions first, so a changed role never leaves a gap in Keycloak.
+      for (const groupPath of wanted) {
+        if (!held.includes(groupPath)) await this.keycloak.ensure(subject, { groupPath });
+      }
+      for (const groupPath of held) {
+        if (isCatalogueGroup(tenant, groupPath) && !wanted.has(groupPath)) {
+          await this.keycloak.remove(subject, { groupPath });
+        }
+      }
+      if (requestedAt) {
+        await updateMemberships(
+          tx,
+          tenant,
+          userId,
+          { provisioningStatus: 'confirmed' },
+          requestedAt,
+        );
+      }
+    }
+  }
+
+  private async requestedAt(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    { academyId, corporateId }: Tenant,
+  ): Promise<Date | null> {
+    const pending = { userId, provisioningStatus: 'pending' as const };
+    const select = { provisioningRequestedAt: true };
+    const row = academyId
+      ? await tx.academyMember.findFirst({
+          where: { ...pending, academyId, memberKind: 'staff' },
+          select,
+        })
+      : await tx.corporateEmployee.findFirst({ where: { ...pending, corporateId }, select });
+    return row?.provisioningRequestedAt ?? null;
+  }
+
+  private async recordedRoles(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    tenant: Tenant,
+  ): Promise<string[]> {
+    const rows = await tx.userRole.findMany({
+      where: {
+        userId,
+        academyId: tenant.academyId ?? null,
+        corporateId: tenant.corporateId ?? null,
+        status: 'active',
+        deletedAt: null,
+        role: { scope: tenantScope(tenant), type: 'system' },
+      },
+      select: { role: { select: { name: true } } },
+    });
+    return rows.map(({ role }) => role.name);
+  }
+
+  private async countFailure(data: IdentitySyncJobData): Promise<void> {
+    try {
+      for (const tenant of organizationsOf(data)) {
+        const requestedAt = await this.requestedAt(this.admin, data.userId, tenant);
+        if (!requestedAt) continue;
+        await updateMemberships(
+          this.admin,
+          tenant,
+          data.userId,
+          { provisioningAttempts: { increment: 1 } },
+          requestedAt,
+        );
+      }
+    } catch {
+      this.logger.error({ event: 'membership.provisioning.not_counted', userId: data.userId });
+    }
+  }
+}
+
+/** Each organization once. */
+function organizationsOf({ roles, organizations = [] }: IdentitySyncJobData): Tenant[] {
+  const all = [...organizations, ...roles].filter((t) => t.academyId || t.corporateId);
+  return [
+    ...new Map(
+      all.map(({ academyId, corporateId }): [string, Tenant] => [
+        academyId ?? (corporateId as string),
+        academyId ? { academyId } : { corporateId },
+      ]),
+    ).values(),
+  ];
 }
 
 const isUsable = (status: string): boolean => status === 'active' || status === 'pending';

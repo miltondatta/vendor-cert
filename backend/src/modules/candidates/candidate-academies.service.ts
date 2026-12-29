@@ -91,7 +91,13 @@ export class CandidateAcademiesService {
       { userId: actorUserId, academyId },
       async (tx) => {
         const existing = await tx.academyMember.findUnique({
-          where: { userId_academyId: { userId: targetUserId, academyId } },
+          where: {
+            userId_academyId_memberKind: {
+              userId: targetUserId,
+              academyId,
+              memberKind: 'candidate',
+            },
+          },
         });
         if (existing && existing.status !== 'removed') {
           throw new ConflictException('This candidate is already associated with this academy.');
@@ -107,7 +113,13 @@ export class CandidateAcademiesService {
         };
         if (existing) {
           return tx.academyMember.update({
-            where: { userId_academyId: { userId: targetUserId, academyId } },
+            where: {
+              userId_academyId_memberKind: {
+                userId: targetUserId,
+                academyId,
+                memberKind: 'candidate',
+              },
+            },
             data,
           });
         }
@@ -140,7 +152,13 @@ export class CandidateAcademiesService {
       { userId: candidateUserId, academyId },
       async (tx) => {
         const existing = await tx.academyMember.findUnique({
-          where: { userId_academyId: { userId: candidateUserId, academyId } },
+          where: {
+            userId_academyId_memberKind: {
+              userId: candidateUserId,
+              academyId,
+              memberKind: 'candidate',
+            },
+          },
         });
         if (existing && existing.status !== 'removed') {
           throw new ConflictException('You are already associated with this academy.');
@@ -155,7 +173,13 @@ export class CandidateAcademiesService {
         };
         if (existing) {
           return tx.academyMember.update({
-            where: { userId_academyId: { userId: candidateUserId, academyId } },
+            where: {
+              userId_academyId_memberKind: {
+                userId: candidateUserId,
+                academyId,
+                memberKind: 'candidate',
+              },
+            },
             data,
           });
         }
@@ -180,13 +204,25 @@ export class CandidateAcademiesService {
       { userId: candidateUserId, academyId },
       async (tx) => {
         const member = await tx.academyMember.findUnique({
-          where: { userId_academyId: { userId: candidateUserId, academyId } },
+          where: {
+            userId_academyId_memberKind: {
+              userId: candidateUserId,
+              academyId,
+              memberKind: 'candidate',
+            },
+          },
         });
         if (!member || member.memberKind !== 'candidate' || member.status === 'removed') {
           throw new NotFoundException('Academy relationship not found.');
         }
         await tx.academyMember.update({
-          where: { userId_academyId: { userId: candidateUserId, academyId } },
+          where: {
+            userId_academyId_memberKind: {
+              userId: candidateUserId,
+              academyId,
+              memberKind: 'candidate',
+            },
+          },
           data: { status: 'removed', deletedAt: new Date() },
         });
       },
@@ -253,7 +289,13 @@ export class CandidateAcademiesService {
           );
         }
         return tx.academyMember.update({
-          where: { userId_academyId: { userId: candidateUserId, academyId } },
+          where: {
+            userId_academyId_memberKind: {
+              userId: candidateUserId,
+              academyId,
+              memberKind: 'candidate',
+            },
+          },
           data: { status: to },
         });
       },
@@ -303,7 +345,13 @@ export class CandidateAcademiesService {
     candidateUserId: string,
   ): Promise<AcademyMember> {
     const member = await tx.academyMember.findUnique({
-      where: { userId_academyId: { userId: candidateUserId, academyId } },
+      where: {
+        userId_academyId_memberKind: {
+          userId: candidateUserId,
+          academyId,
+          memberKind: 'candidate',
+        },
+      },
     });
     if (!member || member.memberKind !== 'candidate') {
       throw new NotFoundException('Candidate membership not found.');

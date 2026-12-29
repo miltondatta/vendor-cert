@@ -93,7 +93,7 @@ export function DashboardPage() {
                 <thead><tr>{['Name', 'Email', 'Role', 'Status', 'Last active'].map((h) => <th key={h} scope="col" className="px-5 py-2 text-start text-[12px] font-semibold text-ink-3">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-line">{recent.map((m) => (
                   <tr key={m.id} className="hover:bg-surface-2">
-                    <td className="px-5 py-2.5"><button onClick={() => go({ page: 'team', view: 'member', id: m.id })} className={cx('flex items-center gap-2 font-medium hover:text-brand-dark cursor-pointer', focusRing)}><Avatar name={nameOf(m.userId)} size={28} />{nameOf(m.userId)}</button></td>
+                    <td className="px-5 py-2.5"><button onClick={() => go({ page: 'team' })} className={cx('flex items-center gap-2 font-medium hover:text-brand-dark cursor-pointer', focusRing)}><Avatar name={nameOf(m.userId)} size={28} />{nameOf(m.userId)}</button></td>
                     <td className="px-5 text-ink-2">{userById(m.userId).email}</td>
                     <td className="px-5">{c.roleById(m.roleId).name}</td><td className="px-5"><MemberBadge s={m.status} /></td><td className="px-5 text-ink-3">{ago(m.lastActive)}</td>
                   </tr>))}</tbody></table></div>

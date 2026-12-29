@@ -24,7 +24,8 @@ import { ExamDone } from '@/features/examination/finish';
 import { ACTS0, AUDIT0, CAMPAIGNS0, DEPTS0, FARAH_ENT, MEMBERS0, NOTIF_SETTINGS0, NOW, ORDERS0, ORG0, TODAY, addDays, buildInventory, nameOf, productOf, type Act, type Assignment, type Audit, type Campaign, type COrder, type Dept, type Member, type OrgInfo, type Unit } from '@/data/domain/corporate';
 import { CoCtx, CorpShell, PERSONAS, type CartLine, type CoCtxT, type DataMode, type KRoute, type PersonaId } from '@/features/corporate/portal/kit';
 import { Dashboard, MyAssignments, PendingVerification, Register } from '@/features/corporate/portal/home';
-import { BulkImport, DeptDetails, DeptForm, Departments, EmployeeDetails, EmployeeForm, Employees, Roles } from '@/features/corporate/portal/people';
+import { DeptDetails, DeptForm, Departments } from '@/features/corporate/portal/people';
+import { MembersModule, type MembersView } from '@/features/organization-members/MembersModule';
 import { Cart, EntitlementDetails, Entitlements, Finance, InvoicePreview, Market, ProductPage, PurchaseDetails, Purchases } from '@/features/corporate/portal/commerce';
 import { AssignWizard, AssignmentDetails, Assignments, BulkAssign, CampaignDetails, CampaignForm, Campaigns, Monitoring } from '@/features/corporate/portal/assign';
 import { Analytics, ReportConfig, ReportPreview, Reports } from '@/features/corporate/portal/insight';
@@ -118,9 +119,9 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
     const root = { label: org.name, onClick: () => go({ page: 'dashboard' }) };
     if (P === 'dashboard') return [root, { label: 'Dashboard' }];
     const parent = PARENT[P];
-    const detail = P === 'employee' || P === 'employee-edit' ? (members.find((m) => m.id === r.id) ? nameOf(members.find((m) => m.id === r.id)!) : r.id) : P === 'product' ? productOf(r.id ?? '')?.title : P === 'department' ? depts.find((d) => d.id === r.id)?.name : ['purchase', 'entitlement', 'assignment', 'invoice'].includes(P) ? r.id : P === 'campaign' ? campaigns.find((c) => c.id === r.id)?.name : undefined;
+    const detail = P === 'product' ? productOf(r.id ?? '')?.title : P === 'department' ? depts.find((d) => d.id === r.id)?.name : ['purchase', 'entitlement', 'assignment', 'invoice'].includes(P) ? r.id : P === 'campaign' ? campaigns.find((c) => c.id === r.id)?.name : undefined;
     return [root, ...(parent ? [{ label: LABEL[parent], onClick: () => go({ page: parent }) }] : []), { label: detail ?? LABEL[P] ?? P }];
-  }, [r, org, members, depts, campaigns]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [r, org, depts, campaigns]); // eslint-disable-line react-hooks/exhaustive-deps
   const keyOf = `${P}-${r.id ?? ''}-${r.tab ?? ''}-${r.dialog ?? ''}-${P === 'assign' || P === 'import' ? '' : JSON.stringify(r.filter ?? {})}-${persona}-${dataMode}`;
   const cP = croute.page; const focused = ws === 'candidate' && (cP === 'take' || cP === 'exam-done');
   const ckey = `${cP}-${croute.id ?? ''}-${croute.tab ?? ''}-${croute.dialog ?? ''}`;
@@ -132,15 +133,12 @@ export const CorporateHost = ({ embed }: { embed?: CorporateEmbed } = {}) => {
       case 'dashboard': return <Dashboard />;
       case 'my-assignments': return <MyAssignments />;
       case 'pending': return <PendingVerification />;
-      case 'employees': return <Employees />;
-      case 'employee-new': return <EmployeeForm />;
-      case 'employee-edit': return <EmployeeForm id={r.id} />;
-      case 'import': return <BulkImport />;
-      case 'employee': return <EmployeeDetails id={r.id} />;
+      case 'employees': case 'import': case 'employee-new': case 'employee-edit': case 'employee': case 'roles':
+        return <MembersModule kind="corporate" view={P === 'roles' ? 'roles' : P === 'employee' || P === 'employee-edit' ? 'member' : (r.tab as MembersView | undefined) ?? 'members'} id={r.id} adding={P === 'employee-new' || r.dialog === 'invite-admin'} toast={push}
+          go={(view, id) => go(view === 'member' ? { page: 'employee', id } : view === 'roles' ? { page: 'roles' } : { page: 'employees', tab: view === 'members' ? undefined : view })} />;
       case 'departments': return <Departments />;
       case 'dept-new': return <DeptForm id={r.id} />;
       case 'department': return <DeptDetails id={r.id} />;
-      case 'roles': return <Roles />;
       case 'market': return <Market />;
       case 'product': return <ProductPage id={r.id} />;
       case 'cart': return <Cart />;

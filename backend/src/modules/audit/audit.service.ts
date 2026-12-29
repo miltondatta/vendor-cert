@@ -1,5 +1,6 @@
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
+import { sourceIp } from '../../common/request-context';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 
 export interface AuditEntry {
@@ -42,7 +43,7 @@ export class AuditService {
    */
   async recordIn(tx: Prisma.TransactionClient, entry: AuditEntry): Promise<void> {
     await tx.auditLog.create({
-      data: { ...entry, metadata: entry.metadata as Prisma.InputJsonValue | undefined },
+      data: { ...entry, metadata: withSource(entry) },
     });
   }
 
@@ -73,7 +74,7 @@ export class AuditService {
           academyId: entry.academyId,
           corporateId: entry.corporateId,
           correlationId: entry.correlationId,
-          metadata: entry.metadata as Prisma.InputJsonValue | undefined,
+          metadata: withSource(entry),
         },
       });
     } catch (error) {
@@ -82,4 +83,12 @@ export class AuditService {
       this.logger.error(`Failed to record audit event "${entry.action}"`, error as Error);
     }
   }
+}
+
+/** Changes to who may do what in an organization also record where the request came from. */
+const RECORDS_SOURCE = /^(member|role|invitation|ownership)\./;
+
+function withSource({ action, metadata }: AuditEntry): Prisma.InputJsonValue | undefined {
+  const ip = RECORDS_SOURCE.test(action) ? sourceIp() : undefined;
+  return (ip ? { ...metadata, sourceIp: ip } : metadata) as Prisma.InputJsonValue | undefined;
 }

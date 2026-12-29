@@ -42,7 +42,9 @@ export class IdentitySyncProcessor extends WorkerHost implements OnApplicationBo
   }
 
   async process(job: Job<IdentitySyncJobData>): Promise<void> {
-    if (job.name === PROVISIONING_SWEEP) await this.provisioning.reconcile();
-    else await this.sync.run(job.data);
+    if (job.name === PROVISIONING_SWEEP) {
+      await this.provisioning.reconcile();
+      await this.sync.reconcileMemberships();
+    } else await this.sync.run(job.data);
   }
 }

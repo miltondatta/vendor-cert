@@ -10,7 +10,7 @@ import { TenantContextService } from '../../prisma/tenant-context.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { RoleAssignmentService } from '../identity/role-assignment.service';
-import { INVITATION_TTL_MS } from '../identity/invitation.constants';
+import { newInvitationExpiry } from '../identity/invitation.constants';
 import { UsersService } from '../identity/users.service';
 import { EntitlementsService } from '../subscriptions/entitlements.service';
 import { FEATURE_KEYS } from '../subscriptions/feature-keys.catalogue';
@@ -71,7 +71,7 @@ export class MembershipService {
   async getById(actorUserId: string, academyId: string, userId: string) {
     return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
       const member = await tx.academyMember.findUnique({
-        where: { userId_academyId: { userId, academyId } },
+        where: { userId_academyId_memberKind: { userId, academyId, memberKind: 'staff' } },
         include: {
           user: {
             select: { id: true, email: true, firstName: true, lastName: true, status: true },
@@ -102,7 +102,7 @@ export class MembershipService {
         note: dto.note,
         invitationStatus: 'invited',
         invitedByUserId: actorUserId,
-        invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+        invitationExpiresAt: newInvitationExpiry(),
         joinedAt: null,
       }),
     );
@@ -147,7 +147,7 @@ export class MembershipService {
         note: undefined,
         invitationStatus: 'invited',
         invitedByUserId: actorUserId,
-        invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+        invitationExpiresAt: newInvitationExpiry(),
         joinedAt: null,
       }),
     );
@@ -183,8 +183,9 @@ export class MembershipService {
       { userId: actorUserId, academyId },
       async (tx) => {
         await this.requireMember(tx, academyId, userId);
+        await this.roleAssignment.assertCanEditMember(tx, actorUserId, userId, { academyId });
         return tx.academyMember.update({
-          where: { userId_academyId: { userId, academyId } },
+          where: { userId_academyId_memberKind: { userId, academyId, memberKind: 'staff' } },
           data: { ...dto },
         });
       },
@@ -232,12 +233,13 @@ export class MembershipService {
           );
         }
         return tx.academyMember.update({
-          where: { userId_academyId: { userId, academyId } },
+          where: { userId_academyId_memberKind: { userId, academyId, memberKind: 'staff' } },
           data: { status: transition.to },
         });
       },
     );
 
+    await this.roleAssignment.pushMembership(userId, { academyId });
     await this.audit.record({
       actorUserId,
       action: `academy.member.${action}`,
@@ -276,7 +278,7 @@ export class MembershipService {
           throw new BadRequestException('This membership has already been removed.');
         }
         await tx.academyMember.update({
-          where: { userId_academyId: { userId, academyId } },
+          where: { userId_academyId_memberKind: { userId, academyId, memberKind: 'staff' } },
           data: {
             status: 'removed',
             deletedAt: new Date(),
@@ -378,14 +380,14 @@ export class MembershipService {
   ): Promise<AcademyMember> {
     return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
       const existing = await tx.academyMember.findUnique({
-        where: { userId_academyId: { userId, academyId } },
+        where: { userId_academyId_memberKind: { userId, academyId, memberKind: 'staff' } },
       });
       if (existing && existing.status !== 'removed') {
         throw new ConflictException('This user is already a member of this academy.');
       }
       if (existing) {
         return tx.academyMember.update({
-          where: { userId_academyId: { userId, academyId } },
+          where: { userId_academyId_memberKind: { userId, academyId, memberKind: 'staff' } },
           data: { ...data, status: 'active', memberKind: 'staff', deletedAt: null },
         });
       }
@@ -401,7 +403,7 @@ export class MembershipService {
     userId: string,
   ): Promise<AcademyMember> {
     const member = await tx.academyMember.findUnique({
-      where: { userId_academyId: { userId, academyId } },
+      where: { userId_academyId_memberKind: { userId, academyId, memberKind: 'staff' } },
     });
     if (!member || member.memberKind !== 'staff') {
       throw new NotFoundException('Academy member not found.');

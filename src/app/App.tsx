@@ -23,6 +23,8 @@ import { NoAccess, NotFound, RecoveryBanner, ScreenBoundary, WorkspaceLoading } 
 import { AccountSecurity } from '@/app/unified/AccountSecurity';
 import { useRealAuth, type Me } from '@/services/auth/AuthProvider';
 import { apiPost } from '@/services/auth/apiClient';
+import { useApi } from '@/services/auth/useApi';
+import { INVITATIONS_PATH } from '@/features/organization-members/invitationLink';
 import { takePasswordResult } from '@/services/auth/oidc';
 import { nameParts, type Access } from '@/services/auth/access';
 
@@ -101,12 +103,18 @@ export const VcsApp = ({ me, access, signOut }: VcsAppProps) => {
     else if (result) push({ tone: 'error', title: 'Password not changed', body: 'Keycloak could not complete the change. Try again.' });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* ---------- invitations and ownership requests waiting for an answer ---------- */
+  const invitations = useApi<unknown[]>('/me/invitations');
+  const transfers = useApi<unknown[]>('/me/ownership-transfers');
+  const waiting = (invitations.data?.length ?? 0) + (transfers.data?.length ?? 0);
+  useEffect(() => { if (waiting) push({ tone: 'info', title: waiting === 1 ? 'An invitation is waiting for you' : `${waiting} invitations are waiting for you`, body: 'Open “Invitations” in the account menu to answer.' }); }, [waiting]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /* ---------- account menu, the same in every workspace ---------- */
   const mine: WsId[] = [...(['admin', 'academy', 'corporate', 'candidate'] as const).filter((w) => access.profiles[w]), 'public'];
   const unified: UnifiedT = {
     who: name.full, email: me.email, role: ws && ws !== 'public' ? access.roles[ws] : undefined, signOut, manageAccount,
     workspaces: mine.map((w) => ({ id: w, label: WS_LABEL[w], icon: WS_ICON[w], current: ws === w, onSelect: () => navigate(homeOf(w)) })),
-    extra: [],
+    extra: [{ label: waiting ? `Invitations (${waiting})` : 'Invitations', icon: 'mail', onSelect: () => location.assign(INVITATIONS_PATH) }],
   };
   const marketMenu: MenuItem[] = unifyMenu([
     { label: 'Account & security', icon: 'settings', onSelect: manageAccount },

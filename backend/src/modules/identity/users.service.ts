@@ -284,6 +284,7 @@ export class UsersService {
   async createPendingUser(
     actorUserId: string,
     input: { email: string; firstName?: string; lastName?: string },
+    source = 'bulk_import',
   ): Promise<{ user: User; created: boolean }> {
     const email = input.email.trim().toLowerCase();
     const existing = await this.admin.user.findUnique({ where: { email } });
@@ -303,7 +304,7 @@ export class UsersService {
       action: 'user.create',
       targetType: 'user',
       targetId: user.id,
-      metadata: { source: 'bulk_import', email },
+      metadata: { source, email },
     });
     return { user, created: true };
   }

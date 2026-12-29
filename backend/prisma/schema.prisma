@@ -145,9 +145,31 @@ enum BulkImportRowStatus {
 enum MembershipStatus {
   active
   inactive
+  suspended
   removed
 
   @@map("membership_status")
+}
+
+/// Whether Keycloak holds the groups a membership calls for. `pending` gives
+/// no access; the worker retries it. `not_required`: VCS was not connected to
+/// Keycloak administration when the membership last changed.
+enum MembershipProvisioningStatus {
+  not_required
+  pending
+  confirmed
+
+  @@map("membership_provisioning_status")
+}
+
+enum OwnershipTransferStatus {
+  pending
+  completed
+  rejected
+  cancelled
+  expired
+
+  @@map("ownership_transfer_status")
 }
 
 /// Milestone 05 §8. `not_applicable` is used when an existing global user
@@ -331,6 +353,11 @@ model User {
   notificationPreferences              NotificationPreference[]          @relation("NotificationPreferenceOwner")
   webhookSubscriptionsCreated          WebhookSubscription[]             @relation("WebhookSubscriptionCreatedBy")
 
+  academyMembershipsUpdated   AcademyMember[]     @relation("AcademyMembershipUpdater")
+  corporateMembershipsUpdated CorporateEmployee[] @relation("CorporateMembershipUpdater")
+  ownershipTransfersStarted   OwnershipTransfer[] @relation("OwnershipTransferFrom")
+  ownershipTransfersReceived  OwnershipTransfer[] @relation("OwnershipTransferTo")
+
   @@index([deletedAt, status, createdAt])
   @@index([lastActivityAt])
   @@map("users")
@@ -398,6 +425,8 @@ model Academy {
   ledgerEntries              LedgerEntry[]
   blueprintDiscoveryRequests BlueprintDiscoveryRequest[]
   questionGenerationRequests QuestionGenerationRequest[]
+
+  ownershipTransfers OwnershipTransfer[]
 
   @@map("academies")
 }
@@ -813,28 +842,74 @@ model AcademyLegacyIdentity {
 /// `MembershipService.add` revives a `removed` row instead of inserting a
 /// second one, since `@@unique([userId, academyId])` forbids that anyway.
 model AcademyMember {
-  id                  String            @id @default(cuid())
-  userId              String            @map("user_id")
-  academyId           String            @map("academy_id")
-  title               String?
-  note                String?
-  status              MembershipStatus  @default(active)
-  memberKind          AcademyMemberKind @default(staff) @map("member_kind")
-  invitationStatus    InvitationStatus  @default(not_applicable) @map("invitation_status")
-  invitationExpiresAt DateTime?         @map("invitation_expires_at")
-  invitedByUserId     String?           @map("invited_by_user_id")
-  joinedAt            DateTime?         @map("joined_at")
-  createdAt           DateTime          @default(now()) @map("created_at")
-  updatedAt           DateTime          @updatedAt @map("updated_at")
-  deletedAt           DateTime?         @map("deleted_at")
+  id                      String                       @id @default(cuid())
+  userId                  String                       @map("user_id")
+  academyId               String                       @map("academy_id")
+  title                   String?
+  note                    String?
+  status                  MembershipStatus             @default(active)
+  memberKind              AcademyMemberKind            @default(staff) @map("member_kind")
+  invitationStatus        InvitationStatus             @default(not_applicable) @map("invitation_status")
+  invitationExpiresAt     DateTime?                    @map("invitation_expires_at")
+  invitedByUserId         String?                      @map("invited_by_user_id")
+  joinedAt                DateTime?                    @map("joined_at")
+  createdAt               DateTime                     @default(now()) @map("created_at")
+  updatedAt               DateTime                     @updatedAt @map("updated_at")
+  deletedAt               DateTime?                    @map("deleted_at")
+  updatedByUserId         String?                      @map("updated_by_user_id")
+  activatedAt             DateTime?                    @map("activated_at")
+  deactivatedAt           DateTime?                    @map("deactivated_at")
+  statusReason            String?                      @map("status_reason")
+  provisioningStatus      MembershipProvisioningStatus @default(not_required) @map("provisioning_status")
+  provisioningRequestedAt DateTime?                    @map("provisioning_requested_at")
+  provisioningAttempts    Int                          @default(0) @map("provisioning_attempts")
+  /// Given on acceptance, never before.
+  invitationRoleId        String?                      @map("invitation_role_id")
+  /// SHA-256 of the emailed token; the token itself is never stored.
+  invitationTokenHash     String?                      @unique @map("invitation_token_hash")
+  invitationSentAt        DateTime?                    @map("invitation_sent_at")
+  invitationSendCount     Int                          @default(0) @map("invitation_send_count")
 
-  user      User    @relation(fields: [userId], references: [id])
-  academy   Academy @relation(fields: [academyId], references: [id])
-  invitedBy User?   @relation("MembershipInviter", fields: [invitedByUserId], references: [id])
+  user           User    @relation(fields: [userId], references: [id])
+  academy        Academy @relation(fields: [academyId], references: [id])
+  invitedBy      User?   @relation("MembershipInviter", fields: [invitedByUserId], references: [id])
+  updatedBy      User?   @relation("AcademyMembershipUpdater", fields: [updatedByUserId], references: [id])
+  invitationRole Role?   @relation("AcademyMembershipInvitedRole", fields: [invitationRoleId], references: [id])
 
-  @@unique([userId, academyId])
+  @@unique([userId, academyId, memberKind])
   @@index([academyId])
+  @@index([provisioningStatus])
   @@map("academy_members")
+}
+
+/// A request to hand over ownership. Changes nothing until the new Owner
+/// accepts it (OwnershipTransfersService). Partial unique indexes in the
+/// migration allow one open request per organization.
+model OwnershipTransfer {
+  id          String                  @id @default(cuid())
+  academyId   String?                 @map("academy_id")
+  corporateId String?                 @map("corporate_id")
+  fromUserId  String                  @map("from_user_id")
+  toUserId    String                  @map("to_user_id")
+  status      OwnershipTransferStatus @default(pending)
+  reason      String?
+  expiresAt   DateTime                @map("expires_at")
+  /// Failed attempts to complete it, and a code for the last one.
+  attempts    Int                     @default(0)
+  lastError   String?                 @map("last_error")
+  resolvedAt  DateTime?               @map("resolved_at")
+  createdAt   DateTime                @default(now()) @map("created_at")
+  updatedAt   DateTime                @updatedAt @map("updated_at")
+
+  academy   Academy?          @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  corporate CorporateAccount? @relation(fields: [corporateId], references: [id], onDelete: Cascade)
+  from      User              @relation("OwnershipTransferFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to        User              @relation("OwnershipTransferTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@index([academyId])
+  @@index([corporateId])
+  @@index([toUserId, status])
+  @@map("ownership_transfers")
 }
 
 /// Tenant-root stand-in through Milestone 12 — Milestone 13 §4 adds the
@@ -882,6 +957,8 @@ model CorporateAccount {
   campaigns              CorporateCampaign[]
   trainingAssignments    EmployeeTrainingAssignment[]
   entitlementAllocations CorporateEntitlementAllocation[]
+
+  ownershipTransfers OwnershipTransfer[]
 
   @@map("corporate_accounts")
 }
@@ -949,26 +1026,41 @@ model CorporateDepartment {
 /// `User`, since "reporting manager" is itself a corporate employment
 /// fact, not a global identity fact).
 model CorporateEmployee {
-  id                  String           @id @default(cuid())
-  corporateId         String           @map("corporate_id")
-  userId              String           @map("user_id")
-  departmentId        String?          @map("department_id")
-  employeeCode        String?          @map("employee_code")
-  title               String?
-  status              EmployeeStatus   @default(active)
-  invitationStatus    InvitationStatus @default(not_applicable) @map("invitation_status")
-  invitationExpiresAt DateTime?        @map("invitation_expires_at")
-  invitedByUserId     String?          @map("invited_by_user_id")
-  reportsToEmployeeId String?          @map("reports_to_employee_id")
-  joinedAt            DateTime?        @map("joined_at")
-  createdAt           DateTime         @default(now()) @map("created_at")
-  updatedAt           DateTime         @updatedAt @map("updated_at")
-  deletedAt           DateTime?        @map("deleted_at")
+  id                      String                       @id @default(cuid())
+  corporateId             String                       @map("corporate_id")
+  userId                  String                       @map("user_id")
+  departmentId            String?                      @map("department_id")
+  employeeCode            String?                      @map("employee_code")
+  title                   String?
+  status                  EmployeeStatus               @default(active)
+  invitationStatus        InvitationStatus             @default(not_applicable) @map("invitation_status")
+  invitationExpiresAt     DateTime?                    @map("invitation_expires_at")
+  invitedByUserId         String?                      @map("invited_by_user_id")
+  reportsToEmployeeId     String?                      @map("reports_to_employee_id")
+  joinedAt                DateTime?                    @map("joined_at")
+  createdAt               DateTime                     @default(now()) @map("created_at")
+  updatedAt               DateTime                     @updatedAt @map("updated_at")
+  deletedAt               DateTime?                    @map("deleted_at")
+  updatedByUserId         String?                      @map("updated_by_user_id")
+  activatedAt             DateTime?                    @map("activated_at")
+  deactivatedAt           DateTime?                    @map("deactivated_at")
+  statusReason            String?                      @map("status_reason")
+  provisioningStatus      MembershipProvisioningStatus @default(not_required) @map("provisioning_status")
+  provisioningRequestedAt DateTime?                    @map("provisioning_requested_at")
+  provisioningAttempts    Int                          @default(0) @map("provisioning_attempts")
+  /// Given on acceptance, never before.
+  invitationRoleId        String?                      @map("invitation_role_id")
+  /// SHA-256 of the emailed token; the token itself is never stored.
+  invitationTokenHash     String?                      @unique @map("invitation_token_hash")
+  invitationSentAt        DateTime?                    @map("invitation_sent_at")
+  invitationSendCount     Int                          @default(0) @map("invitation_send_count")
 
   corporate               CorporateAccount                  @relation(fields: [corporateId], references: [id])
   user                    User                              @relation(fields: [userId], references: [id])
   department              CorporateDepartment?              @relation(fields: [departmentId], references: [id])
   invitedBy               User?                             @relation("CorporateMembershipInviter", fields: [invitedByUserId], references: [id])
+  updatedBy               User?                             @relation("CorporateMembershipUpdater", fields: [updatedByUserId], references: [id])
+  invitationRole          Role?                             @relation("CorporateMembershipInvitedRole", fields: [invitationRoleId], references: [id])
   reportsTo               CorporateEmployee?                @relation("EmployeeReportsTo", fields: [reportsToEmployeeId], references: [id])
   directReports           CorporateEmployee[]               @relation("EmployeeReportsTo")
   campaignMemberships     CampaignEmployee[]
@@ -980,6 +1072,7 @@ model CorporateEmployee {
   @@index([corporateId])
   @@index([departmentId])
   @@index([reportsToEmployeeId])
+  @@index([provisioningStatus])
   @@map("corporate_employees")
 }
 
@@ -1034,6 +1127,9 @@ model Role {
   rolePermissions  RolePermission[]
   userRoles        UserRole[]
   provisioningJobs UserProvisioningJob[]
+
+  academyInvitations   AcademyMember[]     @relation("AcademyMembershipInvitedRole")
+  corporateInvitations CorporateEmployee[] @relation("CorporateMembershipInvitedRole")
 
   @@unique([scope, name, academyId, corporateId])
   @@map("roles")

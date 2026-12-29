@@ -62,6 +62,9 @@ export class FakeKeycloak {
   async remove(subject: string, target: KeycloakTarget) {
     this.change(subject).delete(this.name(target));
   }
+  async groupPaths(subject: string) {
+    return [...this.of(subject)].filter((name) => name.startsWith('/'));
+  }
   async isEnabled(subject: string) {
     this.of(subject);
     return !this.disabled.has(subject);
@@ -132,7 +135,7 @@ export function identityServices(
 
   const authority = new AssignmentAuthorityService(config, port);
   const sync = new IdentitySyncService(admin, port, audit, queue as never);
-  const invitations = new InvitationsService(admin, authority, audit);
+  const invitations = new InvitationsService(admin, authority, audit, sync, port);
   const users = new UsersService(admin, audit, authority, invitations, sync);
   return {
     keycloak,

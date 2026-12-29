@@ -201,11 +201,10 @@ const MODULE = 'module:';
 function AcademySidebar({ active, onNav, className, ext }: { active: string; onNav: (p: Page) => void; className?: string; ext?: NavExt }) {
   const { route, go } = useV();
   const extOn = ext?.activeKey(route) ?? null;
-  const { org, can, invites, members } = useOrg();
-  const pendingCount = invites.filter((i) => i.status === 'Pending').length + members.filter((m) => m.status === 'Pending').length;
+  const { org } = useOrg();
   const modules = ext?.groups ?? [];
   const groups: NavGroup[] = [
-    { id: 'workspace', label: 'Workspace', items: WORKSPACE.map((w) => ({ ...w, badge: (w.id === 'team' && can('team.view') && pendingCount) || undefined })) },
+    { id: 'workspace', label: 'Workspace', items: WORKSPACE },
     ...modules.map((g) => ({ id: g.title, label: g.title, items: g.items.filter((i) => !i.hidden).map((i) => ({ id: MODULE + i.key, label: i.label, icon: i.icon, badge: i.badge || undefined })) })),
     ...(ext?.future ?? [{ title: 'Other modules', items: FUTURE }]).map((g) => ({ id: `future-${g.title}`, label: g.title, items: g.items.map((f) => ({ id: `future-${f.id}`, label: f.label, icon: f.icon, disabled: true, hint: 'Soon' })) })),
     { id: 'settings', label: 'Settings', items: SETTINGS },

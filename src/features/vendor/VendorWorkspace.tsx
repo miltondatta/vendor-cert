@@ -13,8 +13,7 @@ import { ACTIVITY0, CUSTOM_ROLES0, GLOBAL_USERS, INVITES0, MEMBERS0, NOW, ORGS0,
 import { PageHead, AcademyCtx, AcademyShell, type Account, type DataMode, type NavExt, type NotifPrefs, type VRoute, type AcademyCtxT } from '@/features/vendor/organization/kit';
 import { DashboardPage } from '@/features/vendor/organization/dashboard';
 import { CompletionPage, OrgEdit, OrgOverview, OrgPreviewPage, VerificationPage } from '@/features/vendor/organization/org';
-import { InvitationsPage, MemberList, MemberPage, TeamHome } from '@/features/vendor/organization/team';
-import { AssignPage, HistoryPage, MatrixPage, RoleEditor, RoleList, RolePage, RolesHome } from '@/features/vendor/organization/roles';
+import { MembersModule, type MembersView } from '@/features/organization-members/MembersModule';
 import { AccountSettings, ActivityLog, NOTIF_DEFAULT, NotificationPrefs, WorkspaceSettings } from '@/features/vendor/organization/settings';
 import { BANKS0, IMPORTS0, QACTIVITY0, QUESTIONS0, type Bank, type ImportRec, type QAct, type Question } from '@/data/domain/vendorQuestions';
 import { QGate, QmCtx, useQm, type QmCtxT } from '@/features/vendor/questions/kit';
@@ -305,8 +304,9 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
     if (r.page === 'an') return [Wk, { label: 'Analytics', onClick: () => go({ page: 'an', view: 'sales' }) }, { label: ALABEL[r.view ?? 'sales'] ?? r.view ?? '' }];
     if (r.page === 'em') return [Wk, { label: 'Examination Management', onClick: () => go({ page: 'em', view: 'home' }) }, { label: ELABEL[r.view ?? 'home'] ?? r.view ?? '' }];
     if (r.page === 'qm') return [Wk, { label: 'Question Management', onClick: () => go({ page: 'qm', view: 'home' }) }, { label: QLABEL[r.view ?? 'home'] ?? r.view ?? '' }];
+    const TEAM_LABEL: Record<string, string> = { members: 'Members', member: 'Member', invitations: 'Invitations', ownership: 'Ownership' };
     const L: Record<string, string> = { dashboard: 'Dashboard', org: 'Organization profile', team: 'Team management', roles: 'Roles & permissions', 'ws-settings': 'Workspace settings', account: 'Account settings', notify: 'Notification preferences', activity: 'Activity log' };
-    return r.view ? [Wk, { label: L[r.page], onClick: () => go({ page: r.page }) }, { label: r.view }] : [Wk, { label: L[r.page] }];
+    return r.view ? [Wk, { label: L[r.page], onClick: () => go({ page: r.page }) }, { label: r.page === 'team' ? TEAM_LABEL[r.view] ?? r.view : r.view }] : [Wk, { label: L[r.page] }];
   }, [r, org.name, products, domains]);
   const keyOf = `${r.page}-${r.view ?? ''}-${r.id ?? ''}-${r.dialog ?? ''}-${JSON.stringify(r.filter ?? {})}-${(r.select ?? []).join()}-${orgId}-${persona}-${dataMode}`;
   return (
@@ -326,8 +326,8 @@ export const AcademyHost = ({ embed }: { embed?: Embed<VRoute, Persona> } = {}) 
                   {r.page === 'qm' && <QmRoutes r={r} />}
                   {r.page === 'dashboard' && <DashboardPage />}
                   {r.page === 'org' && ({ edit: <OrgEdit />, preview: <OrgPreviewPage />, verification: <VerificationPage />, completion: <CompletionPage /> }[r.view ?? ''] ?? <OrgOverview />)}
-                  {r.page === 'team' && ({ members: <MemberList />, invitations: <InvitationsPage />, member: <MemberPage id={r.id} /> }[r.view ?? ''] ?? <TeamHome />)}
-                  {r.page === 'roles' && ({ list: <RoleList />, role: <RolePage id={r.id} />, new: <RoleEditor mode="new" id={r.id} />, edit: <RoleEditor mode="edit" id={r.id} />, matrix: <MatrixPage />, assign: <AssignPage />, history: <HistoryPage /> }[r.view ?? ''] ?? <RolesHome />)}
+                  {(r.page === 'team' || r.page === 'roles') && <MembersModule kind="academy" view={r.page === 'roles' ? 'roles' : (r.view as MembersView | undefined) ?? 'members'} id={r.id} adding={r.dialog === 'invite'} toast={push}
+                    go={(view, id) => go(view === 'roles' ? { page: 'roles' } : { page: 'team', view, id })} />}
                   {r.page === 'ws-settings' && <WorkspaceSettings />}
                   {r.page === 'account' && <AccountSettings />}
                   {r.page === 'notify' && <NotificationPrefs />}

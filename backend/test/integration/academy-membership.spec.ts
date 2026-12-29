@@ -144,7 +144,9 @@ describe.skipIf(!canRun)(
       });
 
       const accepted = await raw.academyMember.findUniqueOrThrow({
-        where: { userId_academyId: { userId: pendingUser.id, academyId } },
+        where: {
+          userId_academyId_memberKind: { userId: pendingUser.id, academyId, memberKind: 'staff' },
+        },
       });
       expect(accepted.invitationStatus).toBe('accepted');
       expect(accepted.joinedAt).not.toBeNull();
@@ -175,7 +177,9 @@ describe.skipIf(!canRun)(
       await membership.remove(ownerUserId, academyId, existingUserId, 'no longer needed');
 
       const removed = await raw.academyMember.findUniqueOrThrow({
-        where: { userId_academyId: { userId: existingUserId, academyId } },
+        where: {
+          userId_academyId_memberKind: { userId: existingUserId, academyId, memberKind: 'staff' },
+        },
       });
       expect(removed.status).toBe('removed');
       expect(removed.deletedAt).not.toBeNull();
@@ -208,10 +212,18 @@ describe.skipIf(!canRun)(
       await membership.setStatus(ownerUserId, academyId, existingUserId, 'deactivate');
 
       const inFirst = await raw.academyMember.findUniqueOrThrow({
-        where: { userId_academyId: { userId: existingUserId, academyId } },
+        where: {
+          userId_academyId_memberKind: { userId: existingUserId, academyId, memberKind: 'staff' },
+        },
       });
       const inSecond = await raw.academyMember.findUniqueOrThrow({
-        where: { userId_academyId: { userId: existingUserId, academyId: secondAcademy.id } },
+        where: {
+          userId_academyId_memberKind: {
+            userId: existingUserId,
+            academyId: secondAcademy.id,
+            memberKind: 'staff',
+          },
+        },
       });
       expect(inFirst.status).toBe('inactive');
       expect(inSecond.status).toBe('active');

@@ -105,6 +105,13 @@ export class EnvironmentVariables {
   @IsOptional()
   AUTHORIZATION_SOURCE: string = 'database';
 
+  /** How long an organization invitation, or a request to take over ownership, can be accepted. At most 30 days. */
+  @IsInt()
+  @Min(1)
+  @Max(720)
+  @IsOptional()
+  ORGANIZATION_INVITATION_TTL_HOURS: number = 168;
+
   /** Separate service-account client used only by KeycloakProvisioningService. */
   @IsString()
   @IsOptional()

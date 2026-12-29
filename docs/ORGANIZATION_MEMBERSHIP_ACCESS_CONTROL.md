@@ -6,7 +6,7 @@ Academies and Corporates follow the same rule. It lives in `activeMembers` (`bac
 
 An organization route is open only if the caller, in **that** organization, has:
 
-- a membership that is `active`, not deleted, and accepted or never needing acceptance;
+- a membership that is `active`, not deleted, and accepted or never needing acceptance, and not waiting for Keycloak to confirm it;
 - at least one effective role;
 - the permission the route requires.
 
@@ -34,7 +34,7 @@ Removing or terminating someone ends the membership and deletes all their roles 
 | Property | Behaviour |
 |---|---|
 | Access before acceptance | None |
-| Lifetime | 7 days. Older invitations count from their creation date |
+| Lifetime | 7 days unless configured otherwise. Older invitations count from their creation date |
 | Who can accept | Only the invited account, with a verified email |
 | Reuse | Refused (409) |
 | Withdrawn or declined | Cannot be accepted |
@@ -43,4 +43,4 @@ Removing or terminating someone ends the membership and deletes all their roles 
 - An existing user accepts with `POST /api/v1/me/invitations/:invitationId/accept`, or declines with `…/decline`. `GET /api/v1/me/invitations` lists them.
 - A new person joins at first sign-in, if their email is verified.
 
-**Changed behaviour:** adding an existing user used to give access at once. It now creates an invitation (decision D5). **There is no screen for accepting it yet**, because invitation screens were excluded from this milestone.
+**Changed behaviour:** adding an existing user used to give access at once. It now creates an invitation (decision D5). People accept on `/invitations`, added in Milestone 06: see [Organization Invitation Workflow](ORGANIZATION_INVITATION_WORKFLOW.md).

@@ -26,10 +26,7 @@ The single source is `ROLE_GRANTS` in `backend/src/common/security/role-policy.t
 
 ## Ownership
 
-`POST /api/v1/academies/:academyId/ownership/transfer`
-`POST /api/v1/corporate/:corporateId/ownership/transfer`
-
-Body: `newOwnerUserId`. Success: 204.
+Since Milestone 06 the new Owner must accept: see [Organization Ownership Transfer](ORGANIZATION_OWNERSHIP_TRANSFER.md). The conditions below are checked both when it is requested and when it is accepted.
 
 | Condition | Result |
 |---|---|
@@ -38,7 +35,7 @@ Body: `newOwnerUserId`. Success: 204.
 | New Owner is not an active, accepted member with an active account | 400 |
 | Keycloak cannot confirm the new Owner (when provisioning is on) | Nothing changes |
 
-The former Owner becomes Academy Administrator or Corporate Admin in the same transaction. Several Owners may exist (decision D4); an Owner may also grant Owner to another member. The last active Owner cannot be removed, suspended or demoted.
+The former Owner becomes Academy Administrator or Corporate Admin in the same transaction. Several Owners may exist (decision D4). The older role endpoints still let an Owner make another member an Owner directly, without that person accepting; the member screens do not offer it. The last active Owner cannot be removed, suspended or demoted.
 
 ## Concurrency
 

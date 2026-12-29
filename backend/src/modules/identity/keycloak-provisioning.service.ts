@@ -73,13 +73,19 @@ export class KeycloakProvisioningService {
       const roles = await this.json<Named[]>('GET', `/users/${user}/role-mappings/realm`);
       return roles.some(({ name }) => name === target.realmRole);
     }
+    return (await this.groupPaths(subject)).includes(target.groupPath);
+  }
+
+  /** Every group the account belongs to, by full path. */
+  async groupPaths(subject: string): Promise<string[]> {
+    const paths: string[] = [];
     for (let first = 0; ; first += PAGE) {
       const groups = await this.json<{ path: string }[]>(
         'GET',
-        `/users/${user}/groups?first=${first}&max=${PAGE}`,
+        `/users/${encodeURIComponent(subject)}/groups?first=${first}&max=${PAGE}`,
       );
-      if (groups.some(({ path }) => path === target.groupPath)) return true;
-      if (groups.length < PAGE) return false;
+      paths.push(...groups.map(({ path }) => path));
+      if (groups.length < PAGE) return paths;
     }
   }
 

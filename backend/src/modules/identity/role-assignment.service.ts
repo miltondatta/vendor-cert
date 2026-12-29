@@ -11,9 +11,9 @@ import { ACADEMY_OWNER, canGrant, SUPER_ADMIN } from '../../common/security/role
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { type AuditEntry, AuditService } from '../audit/audit.service';
-import { activeMembers } from './active-members';
+import { activeMembers, requestProvisioning } from './active-members';
 import { AssignmentAuthorityService, ownerRole } from './assignment-authority.service';
-import { INVITATION_TTL_MS } from './invitation.constants';
+import { newInvitationExpiry } from './invitation.constants';
 import type { IdentityProviderOutcome } from './identity-sync.constants';
 import { IdentitySyncService } from './identity-sync.service';
 import { KeycloakProvisioningService } from './keycloak-provisioning.service';
@@ -163,6 +163,7 @@ export class RoleAssignmentService {
       await tx.userRole.create({
         data: { userId: targetUserId, roleId, ...tenant, status: 'active' },
       });
+      await requestProvisioning(tx, tenant, targetUserId, this.keycloak.enabled);
       return true;
     });
     if (!granted) return;
@@ -210,6 +211,7 @@ export class RoleAssignmentService {
       await tx.userRole.deleteMany({
         where: { userId: targetUserId, roleId: found.roleId, ...tenant },
       });
+      await requestProvisioning(tx, tenant, targetUserId, this.keycloak.enabled);
       return found;
     });
 
@@ -227,7 +229,9 @@ export class RoleAssignmentService {
   /**
    * For member lifecycle services: call first, in the transaction that
    * changes the membership. Refuses acting on oneself or a superior and,
-   * when access is being taken away, removing the last Owner.
+   * when access is being taken away, removing the last Owner. Also asks for
+   * the person's Keycloak groups to follow; call `pushMembership` (or
+   * `reportRemoved`) after commit.
    */
   async assertCanChangeMember(
     tx: Tx,
@@ -247,6 +251,27 @@ export class RoleAssignmentService {
     if (losesAccess && targetRoles.has(ownerRole(tenant))) {
       await this.authority.assertAnotherOwner(tx, targetUserId, tenant);
     }
+    await requestProvisioning(tx, tenant, targetUserId, this.keycloak.enabled);
+  }
+
+  /** For changes to a membership that do not affect access. One's own details are fine. */
+  async assertCanEditMember(
+    tx: Tx,
+    actorUserId: string,
+    targetUserId: string,
+    scope: Tenant,
+  ): Promise<void> {
+    if (actorUserId === targetUserId) return;
+    await this.authority.assertCanManage(tx, actorUserId, targetUserId, this.tenantOf(scope));
+  }
+
+  /** Brings someone's groups in one organization into line, after the change has committed. */
+  pushMembership(targetUserId: string, scope: Tenant): Promise<IdentityProviderOutcome> {
+    return this.sync.push({
+      userId: targetUserId,
+      roles: [],
+      organizations: [this.tenantOf(scope)],
+    });
   }
 
   /** Removes every role in one organization, inside the transaction that ends the membership. Call `reportRemoved` after commit. */
@@ -281,6 +306,7 @@ export class RoleAssignmentService {
     await this.sync.push({
       userId: targetUserId,
       roles: roleNames.map((roleName) => ({ ...tenant, roleName })),
+      organizations: [tenant],
     });
   }
 
@@ -290,12 +316,14 @@ export class RoleAssignmentService {
    * lock, so of two simultaneous transfers only one can succeed and there
    * is an Owner at every moment. Where Keycloak is provisioned, the new
    * Owner is confirmed there *before* the commit: if that fails, nothing
-   * changes.
+   * changes. `alongside` runs in the same transaction, so what it writes
+   * stands or falls with the transfer.
    */
   async transferOwnership(
     actorUserId: string,
     newOwnerUserId: string,
     scope: Tenant,
+    alongside?: (tx: Tx) => Promise<void>,
   ): Promise<void> {
     const tenant = this.tenantOf(scope);
     const owner = ownerRole(tenant);
@@ -329,14 +357,7 @@ export class RoleAssignmentService {
         if (!actorRoles.has(owner)) {
           throw new ForbiddenException('Only a current Owner may transfer ownership.');
         }
-        const target = await tx.user.findUnique({ where: { id: newOwnerUserId } });
-        const members = await activeMembers(tx, tenant, [newOwnerUserId]);
-        if (!target || !members.has(newOwnerUserId)) {
-          throw new BadRequestException('The new Owner must be an active member.');
-        }
-        if (target.status !== 'active' || target.deletedAt || !target.authProviderId) {
-          throw new BadRequestException('The new Owner must have an active account.');
-        }
+        const subject = await this.requireSuitableOwner(tx, newOwnerUserId, tenant);
 
         const add = async (userId: string, roleId: string): Promise<void> => {
           const held = await tx.userRole.findFirst({ where: { userId, roleId, ...tenant } });
@@ -348,14 +369,16 @@ export class RoleAssignmentService {
           where: { userId: actorUserId, roleId: ownerRoleId, ...tenant },
         });
         await add(actorUserId, formerRoleId);
+        await requestProvisioning(tx, tenant, actorUserId, this.keycloak.enabled);
+        await alongside?.(tx);
 
         const keycloakRole = keycloakTarget(tenant, owner);
         if (this.keycloak.enabled && keycloakRole) {
-          if (!(await this.keycloak.isEnabled(target.authProviderId))) {
+          if (!(await this.keycloak.isEnabled(subject))) {
             throw new BadRequestException('The new Owner must have an active account.');
           }
           confirmedInKeycloak = true;
-          await this.keycloak.ensure(target.authProviderId, keycloakRole);
+          await this.keycloak.ensure(subject, keycloakRole);
         }
       });
     } catch (error) {
@@ -370,7 +393,7 @@ export class RoleAssignmentService {
       targetType: 'user',
       targetId: newOwnerUserId,
       ...tenant,
-      metadata: { formerOwnerRole },
+      metadata: { formerOwnerUserId: actorUserId, formerOwnerRole },
     });
     await this.sync.push({
       userId: actorUserId,
@@ -379,6 +402,19 @@ export class RoleAssignmentService {
         { ...tenant, roleName: formerOwnerRole },
       ],
     });
+  }
+
+  /** The Keycloak subject of someone who could own this organization right now, or a refusal. */
+  async requireSuitableOwner(tx: Tx, userId: string, tenant: Tenant): Promise<string> {
+    const user = await tx.user.findUnique({ where: { id: userId } });
+    const members = await activeMembers(tx, tenant, [userId]);
+    if (!user || !members.has(userId)) {
+      throw new BadRequestException('The new Owner must be an active member.');
+    }
+    if (user.status !== 'active' || user.deletedAt || !user.authProviderId) {
+      throw new BadRequestException('The new Owner must have an active account.');
+    }
+    return user.authProviderId;
   }
 
   async listTenantRoles(
@@ -429,7 +465,7 @@ export class RoleAssignmentService {
     }
   }
 
-  private assertCanGrant(tenant: Tenant, actorRoles: Set<string>, roleName: string): void {
+  assertCanGrant(tenant: Tenant, actorRoles: Set<string>, roleName: string): void {
     if (canGrant(tenantScope(tenant), actorRoles, roleName)) return;
     if (roleName === ownerRole(tenant) && tenantScope(tenant) !== 'platform') {
       const label = tenant.academyId ? ACADEMY_OWNER : 'Corporate Owner';
@@ -438,7 +474,7 @@ export class RoleAssignmentService {
     throw new ForbiddenException(`Your role does not allow you to grant or revoke "${roleName}".`);
   }
 
-  private async requireTenantRole(tenant: Tenant, roleId: string): Promise<Role> {
+  async requireTenantRole(tenant: Tenant, roleId: string): Promise<Role> {
     const scope = tenantScope(tenant);
     const role = await this.admin.role.findUnique({ where: { id: roleId } });
     if (!role || role.scope !== scope) {
@@ -456,12 +492,12 @@ export class RoleAssignmentService {
     const invitation = {
       invitationStatus: 'invited' as const,
       invitedByUserId: actorUserId,
-      invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+      invitationExpiresAt: newInvitationExpiry(),
     };
     if (tenant.academyId) {
       const { academyId } = tenant;
       const member = await tx.academyMember.findUnique({
-        where: { userId_academyId: { userId, academyId } },
+        where: { userId_academyId_memberKind: { userId, academyId, memberKind: 'staff' } },
       });
       if (member?.memberKind === 'staff' && member.status !== 'removed' && !member.deletedAt)
         return;

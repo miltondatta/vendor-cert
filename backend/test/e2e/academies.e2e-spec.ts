@@ -156,7 +156,9 @@ describe.skipIf(!canRun)(
       expect(ownerAssignment).not.toBeNull();
 
       const memberRow = await admin.academyMember.findUnique({
-        where: { userId_academyId: { userId: applicant.id, academyId } },
+        where: {
+          userId_academyId_memberKind: { userId: applicant.id, academyId, memberKind: 'staff' },
+        },
       });
       expect(memberRow?.status).toBe('active');
 
@@ -369,7 +371,9 @@ describe.skipIf(!canRun)(
         expect(stillGlobal).not.toBeNull();
 
         const memberRow = await admin.academyMember.findUniqueOrThrow({
-          where: { userId_academyId: { userId: staffUserId, academyId } },
+          where: {
+            userId_academyId_memberKind: { userId: staffUserId, academyId, memberKind: 'staff' },
+          },
         });
         expect(memberRow.status).toBe('removed');
       });
@@ -406,7 +410,7 @@ describe.skipIf(!canRun)(
       it('ownership transfer: refused for a non-Owner, a non-member and oneself; an added user is no member until they accept', async () => {
         const transfer = (token: string, newOwnerUserId: string) =>
           request(app.getHttpServer())
-            .post(`/api/v1/academies/${academyId}/ownership/transfer`)
+            .post(`/api/v1/academies/${academyId}/team/ownership/transfer`)
             .set('Authorization', `Bearer ${token}`)
             .send({ newOwnerUserId });
         const inviteeToken = await authed(`${prefix}-invited@example.com`, `${prefix}-invited-sub`);

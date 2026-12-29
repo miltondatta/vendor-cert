@@ -33,6 +33,6 @@ import { InAppNotificationProvider } from './providers/in-app-notification-provi
     NotificationPreferencesService,
     NotificationsService,
   ],
-  exports: [NotificationsService],
+  exports: [NotificationsService, EmailNotificationProvider],
 })
 export class NotificationsModule {}

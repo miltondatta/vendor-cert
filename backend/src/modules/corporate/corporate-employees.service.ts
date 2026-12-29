@@ -10,7 +10,7 @@ import type { PaginationQueryDto } from '../../common/pagination/pagination-quer
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { INVITATION_TTL_MS } from '../identity/invitation.constants';
+import { newInvitationExpiry } from '../identity/invitation.constants';
 import { RoleAssignmentService } from '../identity/role-assignment.service';
 import { EntitlementsService } from '../subscriptions/entitlements.service';
 import { FEATURE_KEYS } from '../subscriptions/feature-keys.catalogue';
@@ -109,7 +109,7 @@ export class CorporateEmployeesService {
         reportsToEmployeeId: dto.reportsToEmployeeId,
         invitationStatus: 'invited',
         invitedByUserId: actorUserId,
-        invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+        invitationExpiresAt: newInvitationExpiry(),
         joinedAt: null,
       }),
     );
@@ -156,7 +156,7 @@ export class CorporateEmployeesService {
         reportsToEmployeeId: undefined,
         invitationStatus: 'invited',
         invitedByUserId: actorUserId,
-        invitationExpiresAt: new Date(Date.now() + INVITATION_TTL_MS),
+        invitationExpiresAt: newInvitationExpiry(),
         joinedAt: null,
       }),
     );
@@ -205,7 +205,8 @@ export class CorporateEmployeesService {
     const updated = await this.tenantContext.withTenantContext(
       { userId: actorUserId, corporateId },
       async (tx) => {
-        await this.requireEmployeeById(tx, corporateId, employeeId);
+        const { userId } = await this.requireEmployeeById(tx, corporateId, employeeId);
+        await this.roleAssignment.assertCanEditMember(tx, actorUserId, userId, { corporateId });
         await this.assertReferences(tx, corporateId, dto);
         return tx.corporateEmployee.update({ where: { id: employeeId }, data: { ...dto } });
       },
@@ -316,6 +317,8 @@ export class CorporateEmployeesService {
         removedRoles,
       );
       await this.releaseEmployeeSeat(corporateId);
+    } else {
+      await this.roleAssignment.pushMembership(updated.userId, { corporateId });
     }
 
     await this.audit.record({
