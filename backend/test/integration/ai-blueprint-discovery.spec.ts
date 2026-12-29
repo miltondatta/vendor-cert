@@ -7,7 +7,7 @@ import { BlueprintDiscoveryProcessor } from '../../src/modules/ai/blueprint-disc
 import { BlueprintDiscoveryService } from '../../src/modules/ai/blueprint-discovery.service';
 import type { CertificationSourcePolicyService } from '../../src/modules/ai/certification-source-policy.service';
 import { DocumentExtractionService } from '../../src/modules/ai/document-extraction.service';
-import { ObjectStorageService } from '../../src/modules/ai/object-storage.service';
+import { ObjectStorageService } from '../../src/modules/storage/object-storage.service';
 import { AiProviderRegistry } from '../../src/modules/ai/provider/ai-provider-registry.service';
 import { SimulatedAiProvider } from '../../src/modules/ai/provider/simulated-ai-provider.service';
 import type { BlueprintDiscoveryRunJobData } from '../../src/modules/ai/ai.constants';

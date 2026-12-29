@@ -53,6 +53,12 @@ export const CERT_TONE: Record<CertApiStatus, Tone> = { draft: 'neutral', active
 export const CERT_LABEL: Record<CertApiStatus, string> = { draft: 'Draft', active: 'Active', inactive: 'Inactive', archived: 'Archived' };
 export const CertStatusBadge = ({ s }: { s: CertApiStatus }) => <Badge tone={CERT_TONE[s]} dot>{CERT_LABEL[s]}</Badge>;
 
+/* ---------------- Certification exam status (real: planned | active | retiring | retired) ---------------- */
+export type ExamApiStatus = 'planned' | 'active' | 'retiring' | 'retired';
+export const EXAM_TONE: Record<ExamApiStatus, Tone> = { planned: 'neutral', active: 'success', retiring: 'warning', retired: 'neutral' };
+export const EXAM_LABEL: Record<ExamApiStatus, string> = { planned: 'Planned', active: 'Active', retiring: 'Retiring', retired: 'Retired' };
+export const ExamStatusBadge = ({ s }: { s: ExamApiStatus }) => <Badge tone={EXAM_TONE[s]} dot>{EXAM_LABEL[s]}</Badge>;
+
 /* ---------------- Blueprint (Examination Template) status ----------------
    Real enum: draft | processing | generated | under_review | approved |
    rejected | failed | archived. */

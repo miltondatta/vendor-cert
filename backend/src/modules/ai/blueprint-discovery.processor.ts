@@ -12,7 +12,7 @@ import { CertificationSourcePolicyService } from './certification-source-policy.
 import type { AiCallResult, BlueprintDiscoveryOutput } from './provider/ai-provider.interface';
 import { AiProviderRegistry } from './provider/ai-provider-registry.service';
 import { DocumentExtractionService } from './document-extraction.service';
-import { ObjectStorageService } from './object-storage.service';
+import { ObjectStorageService } from '../storage/object-storage.service';
 import { FEATURE_KEYS } from '../subscriptions/feature-keys.catalogue';
 import { BLUEPRINT_DISCOVERY_QUEUE, type BlueprintDiscoveryRunJobData } from './ai.constants';
 
@@ -87,7 +87,7 @@ export class BlueprintDiscoveryProcessor extends WorkerHost {
     const correlationId = this.usage.newCorrelationId();
     const call = new ProviderCall(correlationId);
     try {
-      const policy = this.sourcePolicy.policyFor(request.certification.authority?.code);
+      const policy = await this.sourcePolicy.policyFor(request.certification.authority?.code);
       if (policy.processing !== 'automated') {
         throw new UnrecoverableError(`Automated processing is not permitted. ${policy.reason}`);
       }

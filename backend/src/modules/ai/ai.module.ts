@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { QueueModule } from '../../queue/queue.module';
 import { EvaluationModule } from '../evaluation/evaluation.module';
+import { PlatformGovernanceModule } from '../platform-governance/platform-governance.module';
+import { StorageModule } from '../storage/storage.module';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
 import { AiEvaluationSuggestionsController } from './ai-evaluation-suggestions.controller';
 import { AiEvaluationSuggestionsService } from './ai-evaluation-suggestions.service';
@@ -17,7 +19,6 @@ import { BlueprintDiscoveryController } from './blueprint-discovery.controller';
 import { BlueprintDiscoveryService } from './blueprint-discovery.service';
 import { CertificationSourcePolicyService } from './certification-source-policy.service';
 import { DocumentExtractionService } from './document-extraction.service';
-import { ObjectStorageService } from './object-storage.service';
 import { PlatformBlueprintDiscoveryController } from './platform-blueprint-discovery.controller';
 import { AiProviderRegistry } from './provider/ai-provider-registry.service';
 import { SimulatedAiProvider } from './provider/simulated-ai-provider.service';
@@ -34,10 +35,14 @@ import { QuestionGenerationService } from './question-generation.service';
  * `EvaluationModule` is imported for `ManualEvaluationService` (the one
  * real write path for AI-assisted evaluation's final marks);
  * `SubscriptionsModule` for `EntitlementsService` (Milestone 11
- * entitlement enforcement, via `AiUsageService`).
+ * entitlement enforcement, via `AiUsageService`). `PlatformGovernanceModule`
+ * is imported for `AuthoritySourcePoliciesService` — Phase 1's reconciled,
+ * DB-backed replacement for `CertificationSourcePolicyService`'s old
+ * hardcoded policy map. `StorageModule` for `ObjectStorageService`, moved
+ * out of this module in Phase 2 (see its own comment).
  */
 @Module({
-  imports: [QueueModule, EvaluationModule, SubscriptionsModule],
+  imports: [QueueModule, EvaluationModule, SubscriptionsModule, PlatformGovernanceModule, StorageModule],
   controllers: [
     AiPromptTemplatesController,
     BlueprintDiscoveryController,
@@ -51,7 +56,6 @@ import { QuestionGenerationService } from './question-generation.service';
   providers: [
     SimulatedAiProvider,
     AiProviderRegistry,
-    ObjectStorageService,
     DocumentExtractionService,
     CertificationSourcePolicyService,
     AiUsageService,

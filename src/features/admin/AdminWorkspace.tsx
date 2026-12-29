@@ -30,6 +30,7 @@ import { CommissionHome, RulePage, RulesPage, SimulationPage } from '@/features/
 import { AccountPage, AccountsPage, PayoutListPage, PayoutPage, PayoutsHome } from '@/features/admin/finance/payouts';
 import { CommissionReport, PayoutReport, ReportsHome, RevenueReport, AcademyEarningsReport } from '@/features/admin/finance/reports';
 import { BlueprintModule } from '@/features/admin/blueprints/BlueprintModule';
+import { TemplatesModule } from '@/features/admin/certification-templates/TemplatesModule';
 import { GeneralSettings, NotificationSettings, PaymentSettings, PricingSettings, SecuritySettings } from '@/features/admin/finance/settings';
 
 /** Payout statuses still awaiting a Platform Admin decision — what the "Academy Payouts" sidebar badge counts. */
@@ -46,6 +47,8 @@ const buildNavM6 = (pendingApps: number, pendingPayouts: number): NavGroup[] => 
     { id: 'bp-catalog', label: 'Certifications', icon: 'award' },
     { id: 'bp-templates', label: 'Examination Templates', icon: 'layers' },
     { id: 'bp-discovery', label: 'Research Workspace', icon: 'sparkle' },
+    { id: 'tpl-library', label: 'Official Templates', icon: 'file' },
+    { id: 'tpl-verify', label: 'Template Verification', icon: 'badge-check' },
   ] },
   { id: 'finance', label: 'Finance', items: [
     { id: 'fin-home', label: 'Finance Dashboard', icon: 'chart' },
@@ -69,9 +72,9 @@ const NOTIFS_M6: Notif[] = [
   { id: 23, icon: 'percent', tone: 'text-info', title: 'CR-008 overlaps CR-007 for Engineering mock exams', time: 'Yesterday', unread: true },
   ...ADMIN_NOTIFS.slice(0, 2),
 ];
-const SECTION_LABEL: Record<string, string> = { roles: 'Role & Permission Management', 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', verify: 'Organization Applications', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
+const SECTION_LABEL: Record<string, string> = { roles: 'Role & Permission Management', 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', 'tpl-library': 'Official Templates', 'tpl-verify': 'Template Verification', verify: 'Organization Applications', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
 const VIEW_LABEL: Record<string, string> = { matrix: 'Permission matrix', assign: 'Assign roles', role: 'Role', new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Academy accounts', revenue: 'Revenue report', academies: 'Academy earnings report', commission: 'Commission report', payouts: 'Payout report' };
-const GROUP_OF = (s: string) => (s === 'roles' ? 'Platform Administration' : s.startsWith('bp-') ? 'Certification Management' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
+const GROUP_OF = (s: string) => (s === 'roles' ? 'Platform Administration' : s.startsWith('bp-') || s.startsWith('tpl-') ? 'Certification Management' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
 /** One user's tabs share a page, so switching tabs does not load the account again; and picking a person keeps the search. */
 const keyOf = (r: AdminRoute) => JSON.stringify(r.name === 'user' ? { ...r, tab: undefined } : r.name === 'ext' && r.section === 'roles' && r.view === 'assign' ? { ...r, id: undefined, filter: undefined } : r);
 let seq = 0;
@@ -131,7 +134,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
     if (x.name !== 'ext') return { title: '', crumbs: [] };
     const Sx = SECTION_LABEL[x.section] ?? x.section;
     const home = { label: Sx, onClick: () => go({ name: 'ext', section: x.section, view: 'home' }) };
-    const detail: Record<string, [string, string, string]> = { authority: ['Certification Authorities', 'bp-authorities', 'home'], cert: ['Certifications', 'bp-catalog', 'home'], request: ['Examination Templates', 'bp-templates', 'home'], application: ['Organization Applications', 'verify', 'home'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Academy accounts', 'fin-payouts', 'accounts'] };
+    const detail: Record<string, [string, string, string]> = { authority: ['Certification Authorities', 'bp-authorities', 'home'], cert: ['Certifications', 'bp-catalog', 'home'], request: ['Examination Templates', 'bp-templates', 'home'], template: ['Official Templates', 'tpl-library', 'home'], application: ['Organization Applications', 'verify', 'home'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Academy accounts', 'fin-payouts', 'accounts'] };
     const d = x.view ? detail[x.view] : undefined;
     const leaf = x.view === 'application' ? 'Application' : d ? x.id ?? x.view! : x.section === 'roles' && x.view === 'history' ? 'Assignment history' : x.view && x.view !== 'home' ? VIEW_LABEL[x.view] : undefined;
     const mid = d && d[1] === x.section && d[0] !== Sx ? [{ label: d[0], onClick: () => go({ name: 'ext', section: d[1], view: d[2] }) }] : [];
@@ -159,6 +162,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
             {r.name === 'org' && <OrgDetailPage id={r.id} type={r.type ?? 'Academy'} tab={r.tab} dialog={r.dialog} />}
             {r.name === 'org-new' && <CreateOrgPage step={r.step} />}
             {r.name === 'ext' && r.section.startsWith('bp-') && <BlueprintModule section={r.section} view={v} />}
+            {r.name === 'ext' && r.section.startsWith('tpl-') && <TemplatesModule section={r.section} view={v} />}
             {r.name === 'ext' && r.section === 'verify' && (r.view === 'application' && r.id ? <ApplicationPage id={r.id} /> : <ApplicationsPage filter={r.filter} />)}
             {r.name === 'ext' && r.section === 'taxonomy' && ({ industries: <IndustriesPage />, categories: <CategoriesPage />, subcategories: <SubcategoriesPage />, domains: <DomainsPage />, explorer: <ExplorerPage />, history: <TaxHistoryPage /> }[v] ?? <TaxonomyHome />)}
             {r.name === 'ext' && r.section === 'moderation' && ({ queue: <QueuePage />, case: <CasePage />, reports: <ReportsPage />, history: <ModHistoryPage /> }[v] ?? <ModerationHome />)}

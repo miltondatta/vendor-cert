@@ -326,6 +326,16 @@ model User {
   enrollments                          Enrollment[]                        @relation("CandidateEnrollments")
   examinationAttempts                  ExaminationAttempt[]                @relation("CandidateAttempts")
   certificationsCreated                Certification[]                     @relation("CertificationCreatedBy")
+  certificationExamsCreated            CertificationExam[]                 @relation("CertificationExamCreatedBy")
+  sourcePoliciesTermsChecked           AuthoritySourcePolicy[]             @relation("SourcePolicyTermsChecker")
+  certificationTemplatesCreated        CertificationTemplate[]             @relation("CertificationTemplateCreatedBy")
+  templateVersionsAuthored             CertificationTemplateVersion[]      @relation("TemplateVersionAuthor")
+  templateVersionsVerified             CertificationTemplateVersion[]      @relation("TemplateVersionVerifier")
+  templateVersionsPublished            CertificationTemplateVersion[]      @relation("TemplateVersionPublisher")
+  templateFieldsVerified               TemplateFieldRecord[]               @relation("TemplateFieldVerifier")
+  templateFieldEvidenceReviewed        TemplateFieldEvidence[]             @relation("TemplateFieldEvidenceReviewer")
+  templateVersionContributions         TemplateVersionContributor[]        @relation("TemplateVersionContributor")
+  templateReviewsActed                 TemplateReview[]                    @relation("TemplateReviewActor")
   certificationAssociationsCreated     AcademyCertificationAssociation[]   @relation("AssociationCreatedBy")
   questionBanksCreated                 QuestionBank[]                      @relation("QuestionBankCreatedBy")
   questionsAuthored                    Question[]                          @relation("QuestionAuthor")
@@ -431,28 +441,31 @@ model Academy {
   updatedAt               DateTime      @updatedAt @map("updated_at")
   deletedAt               DateTime?     @map("deleted_at")
 
-  legacyIdentities           AcademyLegacyIdentity[]
-  members                    AcademyMember[]
-  roles                      Role[]
-  userRoles                  UserRole[]
-  applications               OrganizationApplication[]
-  settings                   AcademySettings?
-  certifications             Certification[]
-  certificationAssociations  AcademyCertificationAssociation[]
-  questionBanks              QuestionBank[]
-  questions                  Question[]
-  questionImportJobs         QuestionImportJob[]
-  examinations               Examination[]
-  enrollments                Enrollment[]
-  examinationAttempts        ExaminationAttempt[]
-  examinationResults         ExaminationResult[]
-  productsSold               Product[]
-  commissionRules            CommissionRule[]
-  commissionsEarned          Commission[]
-  payouts                    Payout[]
-  ledgerEntries              LedgerEntry[]
-  blueprintDiscoveryRequests BlueprintDiscoveryRequest[]
-  questionGenerationRequests QuestionGenerationRequest[]
+  legacyIdentities              AcademyLegacyIdentity[]
+  members                       AcademyMember[]
+  roles                         Role[]
+  userRoles                     UserRole[]
+  applications                  OrganizationApplication[]
+  settings                      AcademySettings?
+  certifications                Certification[]
+  certificationAssociations     AcademyCertificationAssociation[]
+  certificationExams            CertificationExam[]
+  certificationTemplates        CertificationTemplate[]
+  certificationTemplateVersions CertificationTemplateVersion[]
+  questionBanks                 QuestionBank[]
+  questions                     Question[]
+  questionImportJobs            QuestionImportJob[]
+  examinations                  Examination[]
+  enrollments                   Enrollment[]
+  examinationAttempts           ExaminationAttempt[]
+  examinationResults            ExaminationResult[]
+  productsSold                  Product[]
+  commissionRules               CommissionRule[]
+  commissionsEarned             Commission[]
+  payouts                       Payout[]
+  ledgerEntries                 LedgerEntry[]
+  blueprintDiscoveryRequests    BlueprintDiscoveryRequest[]
+  questionGenerationRequests    QuestionGenerationRequest[]
 
   ownershipTransfers OwnershipTransfer[]
 
@@ -507,7 +520,11 @@ model CertificationAuthority {
   updatedAt       DateTime                     @updatedAt @map("updated_at")
   deletedAt       DateTime?                    @map("deleted_at")
 
-  certifications Certification[]
+  certifications  Certification[]
+  exams           CertificationExam[]
+  sourcePolicy    AuthoritySourcePolicy?
+  sourceDocuments BlueprintSourceDocument[]
+  templates       CertificationTemplate[]
 
   @@map("certification_authorities")
 }
@@ -622,12 +639,461 @@ model Certification {
   employeeTrainingAssignments EmployeeTrainingAssignment[]
   blueprintDiscoveryRequests  BlueprintDiscoveryRequest[]
   blueprintAnalysisRuns       BlueprintAnalysisRun[]
+  exams                       CertificationExam[]
+  certificationTemplates      CertificationTemplate[]
 
   @@index([ownerType])
   @@index([academyId])
   @@index([authorityId])
   @@index([categoryId])
   @@map("certifications")
+}
+
+/// Phase 1 Task 1.2/1.1 — `DATABASE_DESIGN.md` (template design) §3.1:
+/// separates a certification from its exams and their codes (a
+/// certification previously carried at most one exam code on `code`
+/// itself; several exams with different codes/variants/dates were not
+/// representable). Ownership follows the parent `Certification`, so an
+/// Academy's own certification can have exam rows too — `ownerType`,
+/// `academyId` and `authorityId` are denormalized copies of the parent's,
+/// never client-settable, kept consistent by a trigger (same
+/// "copy ownership onto the child row, trigger-checked" shape as
+/// `QuestionBank`/`Question.academyId`) so RLS and the authority-scoped
+/// code-uniqueness index can both work without a join.
+model CertificationExam {
+  id              String                  @id @default(cuid())
+  certificationId String                  @map("certification_id")
+  ownerType       CertificationOwnerType  @map("owner_type")
+  academyId       String?                 @map("academy_id")
+  authorityId     String?                 @map("authority_id")
+  code            String?
+  name            String
+  variantLabel    String?                 @map("variant_label")
+  status          CertificationExamStatus @default(planned)
+  availableFrom   DateTime?               @map("available_from")
+  retiresOn       DateTime?               @map("retires_on")
+  officialExamUrl String?                 @map("official_exam_url")
+  createdByUserId String?                 @map("created_by_user_id")
+  createdAt       DateTime                @default(now()) @map("created_at")
+  updatedAt       DateTime                @updatedAt @map("updated_at")
+
+  certification   Certification             @relation(fields: [certificationId], references: [id])
+  academy         Academy?                  @relation(fields: [academyId], references: [id])
+  authority       CertificationAuthority?   @relation(fields: [authorityId], references: [id])
+  createdBy       User?                     @relation("CertificationExamCreatedBy", fields: [createdByUserId], references: [id])
+  sourceDocuments BlueprintSourceDocument[]
+  templates       CertificationTemplate[]
+
+  @@index([certificationId])
+  @@index([academyId])
+  @@index([authorityId])
+  @@map("certification_exams")
+}
+
+enum CertificationExamStatus {
+  planned
+  active
+  retiring
+  retired
+
+  @@map("certification_exam_status")
+}
+
+/// Phase 1 Task 1.3 — `DATABASE_DESIGN.md` §3.2: an explicit, auditable,
+/// per-authority record of what the platform may do with that authority's
+/// source material, replacing Phase 0's hardcoded
+/// `AUTHORITY_SOURCE_POLICIES` map (`certification-source-policy.service.ts`)
+/// with real admin-managed rows. One row per authority (`@@unique`); an
+/// authority with no row is not "permitted by omission" — the application
+/// falls back to the same manual-only / AI-disabled default Phase 0 already
+/// enforces. Platform-only: no `academyId`, no RLS, and deliberately no
+/// `app_user` grant in the migration at all (Academies cannot read these),
+/// mirroring how `template_field_evidence` will stay platform-only in
+/// Phase 2.
+model AuthoritySourcePolicy {
+  id                   String               @id @default(cuid())
+  authorityId          String               @unique @map("authority_id")
+  webDomain            String?              @map("web_domain")
+  collectionMode       SourceCollectionMode @default(manual_only) @map("collection_mode")
+  aiExtractionMode     SourceAiMode         @default(not_allowed) @map("ai_extraction_mode")
+  aiQuestionGenMode    SourceAiMode         @default(not_allowed) @map("ai_question_gen_mode")
+  monitoringAllowed    Boolean              @default(false) @map("monitoring_allowed")
+  permissionReference  String?              @map("permission_reference")
+  licenceNote          String?              @map("licence_note")
+  termsLink            String?              @map("terms_link")
+  termsCheckedByUserId String?              @map("terms_checked_by_user_id")
+  termsCheckedOn       DateTime?            @map("terms_checked_on")
+  nextCheckDue         DateTime?            @map("next_check_due")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+
+  authority       CertificationAuthority    @relation(fields: [authorityId], references: [id])
+  termsCheckedBy  User?                     @relation("SourcePolicyTermsChecker", fields: [termsCheckedByUserId], references: [id])
+  sourceDocuments BlueprintSourceDocument[]
+
+  @@map("authority_source_policies")
+}
+
+enum SourceCollectionMode {
+  manual_only
+  api
+  approved_fetch
+
+  @@map("source_collection_mode")
+}
+
+enum SourceAiMode {
+  not_allowed
+  allowed
+  with_permission
+
+  @@map("source_ai_mode")
+}
+
+enum CertificationTemplateKind {
+  official
+  academy_custom
+  academy_adapted
+
+  @@map("certification_template_kind")
+}
+
+enum CertificationTemplateStatus {
+  active
+  archived
+
+  @@map("certification_template_status")
+}
+
+enum TemplateVersionStatus {
+  draft
+  in_review
+  changes_requested
+  rejected
+  verified
+  published
+  superseded
+  retired
+  suspended
+
+  @@map("template_version_status")
+}
+
+enum TemplateFieldState {
+  known
+  unknown
+  not_disclosed
+  not_applicable
+  needs_verification
+
+  @@map("template_field_state")
+}
+
+enum TemplateFieldOrigin {
+  official_source
+  ai_extracted
+  platform_recommendation
+  academy_setting
+
+  @@map("template_field_origin")
+}
+
+enum TemplateFieldVerification {
+  unverified
+  verified
+  rejected
+  conflict
+
+  @@map("template_field_verification")
+}
+
+/// `request_changes` covers both a reviewer sending an `in_review` version
+/// back (design doc §6: `in_review -> changes_requested: reviewer`) and a
+/// publisher returning a `verified` one (`verified -> changes_requested:
+/// publisher`, the API design's `POST …/:vid/return`) — both transitions
+/// target the identical `changes_requested` state; only the actor and
+/// their permission differ, not the decision itself.
+enum TemplateReviewDecision {
+  verify
+  request_changes
+  reject
+  publish
+  suspend
+  reinstate
+  retire
+
+  @@map("template_review_decision")
+}
+
+/// Phase 2 Task 2.1/2.2 — `CERTIFICATION_TEMPLATE_TARGET_DATABASE_DESIGN.md`
+/// §3.3: a reusable examination blueprint, not an exam instance or a
+/// candidate attempt. `kind = 'official'` is the only kind this phase ever
+/// writes; `academy_custom`/`academy_adapted` exist so Phase 3B needs no
+/// further destructive migration (`PHASE_2_SCHEMA_DIFFERENCES.md`).
+/// `certificationId`/`authorityId` are copied from the parent
+/// `CertificationExam` at creation for an official template and
+/// trigger-guarded against drift, the same shape `CertificationExam`
+/// itself already uses against `Certification`.
+model CertificationTemplate {
+  id                         String                      @id @default(cuid())
+  kind                       CertificationTemplateKind
+  academyId                  String?                     @map("academy_id")
+  certificationId            String?                     @map("certification_id")
+  certificationExamId        String?                     @map("certification_exam_id")
+  authorityId                String?                     @map("authority_id")
+  title                      String
+  status                     CertificationTemplateStatus @default(active)
+  dismissedOfficialVersionId String?                     @map("dismissed_official_version_id")
+  createdByUserId            String?                     @map("created_by_user_id")
+  createdAt                  DateTime                    @default(now()) @map("created_at")
+  updatedAt                  DateTime                    @updatedAt @map("updated_at")
+
+  academy                  Academy?                       @relation(fields: [academyId], references: [id])
+  certification            Certification?                 @relation(fields: [certificationId], references: [id])
+  certificationExam        CertificationExam?             @relation(fields: [certificationExamId], references: [id])
+  authority                CertificationAuthority?        @relation(fields: [authorityId], references: [id])
+  createdBy                User?                          @relation("CertificationTemplateCreatedBy", fields: [createdByUserId], references: [id])
+  dismissedOfficialVersion CertificationTemplateVersion?  @relation("DismissedOfficialVersion", fields: [dismissedOfficialVersionId], references: [id])
+  versions                 CertificationTemplateVersion[] @relation("TemplateVersions")
+
+  @@index([academyId])
+  @@index([certificationId])
+  @@index([certificationExamId])
+  @@index([authorityId])
+  @@map("certification_templates")
+}
+
+/// §3.4. Content is editable only in `draft`; from `published` on, only
+/// `status`, `effectiveTo`, `lastVerifiedOn` and `nextReviewOn` can still
+/// change (§6) — enforced by a trigger that also binds the administrator
+/// connection, the same pattern `check_examination_version_immutable`
+/// already uses. `verifiedByUserId`/`publishedByUserId` are a convenience
+/// snapshot of the most recent decision of that kind; the full history is
+/// `TemplateReview`. `aiDraftId` is a loose, unenforced reference to
+/// `BlueprintDraftVersion.id` (no FK: Phase 2 never populates it, AI
+/// extraction stays disabled).
+model CertificationTemplateVersion {
+  id                      String                @id @default(cuid())
+  templateId              String                @map("template_id")
+  academyId               String?               @map("academy_id")
+  versionNumber           Int                   @map("version_number")
+  label                   String?
+  supersedesVersionId     String?               @unique @map("supersedes_version_id")
+  copiedFromVersionId     String?               @map("copied_from_version_id")
+  aiDraftId               String?               @map("ai_draft_id")
+  status                  TemplateVersionStatus @default(draft)
+  revisionCounter         Int                   @default(0) @map("revision_counter")
+  changeSummary           String?               @map("change_summary")
+  effectiveFrom           DateTime?             @map("effective_from")
+  effectiveTo             DateTime?             @map("effective_to")
+  lastVerifiedOn          DateTime?             @map("last_verified_on")
+  nextReviewOn            DateTime?             @map("next_review_on")
+  submittedAt             DateTime?             @map("submitted_at")
+  verifiedAt              DateTime?             @map("verified_at")
+  verifiedByUserId        String?               @map("verified_by_user_id")
+  publishedAt             DateTime?             @map("published_at")
+  publishedByUserId       String?               @map("published_by_user_id")
+  totalQuestions          Int?                  @map("total_questions")
+  minQuestions            Int?                  @map("min_questions")
+  maxQuestions            Int?                  @map("max_questions")
+  scoredQuestions         Int?                  @map("scored_questions")
+  unscoredQuestions       Int?                  @map("unscored_questions")
+  durationMinutes         Int?                  @map("duration_minutes")
+  sectionCount            Int?                  @map("section_count")
+  questionTypes           QuestionType[]        @default([]) @map("question_types")
+  deliveryMode            String?               @map("delivery_mode")
+  languages               String[]              @default([])
+  navigationMode          String?               @map("navigation_mode")
+  allowBreaks             Boolean               @default(false) @map("allow_breaks")
+  scoringMethod           String?               @map("scoring_method")
+  passingScore            Decimal?              @map("passing_score") @db.Decimal(6, 2)
+  passingScoreUnit        String?               @map("passing_score_unit")
+  negativeMarkingEnabled  Boolean               @default(false) @map("negative_marking_enabled")
+  negativeMarkingFraction Decimal?              @map("negative_marking_fraction") @db.Decimal(4, 3)
+  partialCreditAllowed    Boolean               @default(false) @map("partial_credit_allowed")
+  frozenSources           Json?                 @map("frozen_sources")
+  createdByUserId         String                @map("created_by_user_id")
+  createdAt               DateTime              @default(now()) @map("created_at")
+  updatedAt               DateTime              @updatedAt @map("updated_at")
+
+  template             CertificationTemplate          @relation("TemplateVersions", fields: [templateId], references: [id])
+  academy              Academy?                       @relation(fields: [academyId], references: [id])
+  supersedesVersion    CertificationTemplateVersion?  @relation("VersionLineage", fields: [supersedesVersionId], references: [id])
+  supersededByVersion  CertificationTemplateVersion?  @relation("VersionLineage")
+  copiedFromVersion    CertificationTemplateVersion?  @relation("VersionCopy", fields: [copiedFromVersionId], references: [id])
+  copiedToVersions     CertificationTemplateVersion[] @relation("VersionCopy")
+  verifiedBy           User?                          @relation("TemplateVersionVerifier", fields: [verifiedByUserId], references: [id])
+  publishedBy          User?                          @relation("TemplateVersionPublisher", fields: [publishedByUserId], references: [id])
+  createdBy            User                           @relation("TemplateVersionAuthor", fields: [createdByUserId], references: [id])
+  dismissedByTemplates CertificationTemplate[]        @relation("DismissedOfficialVersion")
+  domains              TemplateDomain[]
+  sections             TemplateSection[]
+  fieldRecords         TemplateFieldRecord[]
+  contributors         TemplateVersionContributor[]
+  reviews              TemplateReview[]
+
+  @@unique([templateId, versionNumber])
+  @@index([templateId])
+  @@index([academyId])
+  @@index([status])
+  @@map("certification_template_versions")
+}
+
+/// §3.5. `domainKey` stays the same when a domain continues in the next
+/// version, so questions (Phase 3A/3B) can keep their mapping across
+/// versions.
+model TemplateDomain {
+  id                    String   @id @default(cuid())
+  templateVersionId     String   @map("template_version_id")
+  domainKey             String   @map("domain_key")
+  code                  String?
+  name                  String
+  description           String?
+  order                 Int
+  weightPct             Decimal? @map("weight_pct") @db.Decimal(5, 2)
+  weightMinPct          Decimal? @map("weight_min_pct") @db.Decimal(5, 2)
+  weightMaxPct          Decimal? @map("weight_max_pct") @db.Decimal(5, 2)
+  officialQuestionCount Int?     @map("official_question_count")
+  suggestedMockCount    Int?     @map("suggested_mock_count")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  templateVersion CertificationTemplateVersion @relation(fields: [templateVersionId], references: [id])
+  topics          TemplateTopic[]
+
+  @@unique([templateVersionId, domainKey])
+  @@index([templateVersionId])
+  @@map("template_domains")
+}
+
+/// §3.5 "Topics" — what Task 2.4 of the Phase 2 brief calls "objectives".
+/// Kept the design doc's table name; same concept.
+model TemplateTopic {
+  id            String   @id @default(cuid())
+  domainId      String   @map("domain_id")
+  parentTopicId String?  @map("parent_topic_id")
+  code          String?
+  title         String
+  description   String?
+  order         Int
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  domain      TemplateDomain  @relation(fields: [domainId], references: [id])
+  parentTopic TemplateTopic?  @relation("TopicHierarchy", fields: [parentTopicId], references: [id])
+  subTopics   TemplateTopic[] @relation("TopicHierarchy")
+
+  @@index([domainId])
+  @@index([parentTopicId])
+  @@map("template_topics")
+}
+
+/// §3.5.
+model TemplateSection {
+  id                String   @id @default(cuid())
+  templateVersionId String   @map("template_version_id")
+  name              String
+  order             Int
+  durationMinutes   Int?     @map("duration_minutes")
+  questionCount     Int?     @map("question_count")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  templateVersion CertificationTemplateVersion @relation(fields: [templateVersionId], references: [id])
+
+  @@index([templateVersionId])
+  @@map("template_sections")
+}
+
+/// §3.6. When a reviewer confirms an AI-extracted value against the
+/// source, its origin becomes `official_source`; the AI origin stays
+/// visible through `aiConfidence` and the review history.
+model TemplateFieldRecord {
+  id                String                    @id @default(cuid())
+  templateVersionId String                    @map("template_version_id")
+  fieldPath         String                    @map("field_path")
+  state             TemplateFieldState
+  origin            TemplateFieldOrigin
+  verification      TemplateFieldVerification @default(unverified)
+  verifiedByUserId  String?                   @map("verified_by_user_id")
+  verifiedAt        DateTime?                 @map("verified_at")
+  aiConfidence      Decimal?                  @map("ai_confidence") @db.Decimal(4, 3)
+  note              String?
+  createdAt         DateTime                  @default(now()) @map("created_at")
+  updatedAt         DateTime                  @updatedAt @map("updated_at")
+
+  templateVersion CertificationTemplateVersion @relation(fields: [templateVersionId], references: [id])
+  verifiedBy      User?                        @relation("TemplateFieldVerifier", fields: [verifiedByUserId], references: [id])
+  evidence        TemplateFieldEvidence[]
+
+  @@unique([templateVersionId, fieldPath])
+  @@index([templateVersionId])
+  @@map("template_field_records")
+}
+
+/// §3.7. Platform-only: no `app_user` grant at all, the same as
+/// `AuthoritySourcePolicy`. This is also where Task 2.6's "verification
+/// status" for a source document actually lives — a document's standing
+/// is a property of each specific use as evidence (`decision`,
+/// `reviewerUserId`), not a single stored status on the document itself,
+/// since the same document can support one field and contradict another.
+model TemplateFieldEvidence {
+  id               String   @id @default(cuid())
+  fieldRecordId    String   @map("field_record_id")
+  sourceDocumentId String   @map("source_document_id")
+  pageOrSection    String?  @map("page_or_section")
+  quotation        String?
+  quotationFound   Boolean  @default(false) @map("quotation_found")
+  reviewerUserId   String?  @map("reviewer_user_id")
+  decision         String?
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  fieldRecord    TemplateFieldRecord     @relation(fields: [fieldRecordId], references: [id])
+  sourceDocument BlueprintSourceDocument @relation(fields: [sourceDocumentId], references: [id])
+  reviewer       User?                   @relation("TemplateFieldEvidenceReviewer", fields: [reviewerUserId], references: [id])
+
+  @@index([fieldRecordId])
+  @@index([sourceDocumentId])
+  @@map("template_field_evidence")
+}
+
+/// §9/§10 — "Everyone who creates, edits or runs AI extraction for a
+/// version is added to `template_version_contributors` in the same
+/// transaction." Append-only: `UPDATE`/`DELETE` are revoked from every
+/// role in the migration, the same as `AuditLog`.
+model TemplateVersionContributor {
+  id                String   @id @default(cuid())
+  templateVersionId String   @map("template_version_id")
+  userId            String   @map("user_id")
+  role              String?
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  templateVersion CertificationTemplateVersion @relation(fields: [templateVersionId], references: [id])
+  user            User                         @relation("TemplateVersionContributor", fields: [userId], references: [id])
+
+  @@unique([templateVersionId, userId])
+  @@index([templateVersionId])
+  @@map("template_version_contributors")
+}
+
+/// The decision ledger behind the verification queue and version history
+/// screens, and what the database's self-approval trigger checks
+/// transactionally — distinct from the generic cross-module `AuditLog`
+/// entry `AuditService.record()` also writes for the same decision.
+/// Append-only, same as `TemplateVersionContributor`.
+model TemplateReview {
+  id                String                 @id @default(cuid())
+  templateVersionId String                 @map("template_version_id")
+  actorUserId       String                 @map("actor_user_id")
+  decision          TemplateReviewDecision
+  reason            String?
+  createdAt         DateTime               @default(now()) @map("created_at")
+
+  templateVersion CertificationTemplateVersion @relation(fields: [templateVersionId], references: [id])
+  actor           User                         @relation("TemplateReviewActor", fields: [actorUserId], references: [id])
+
+  @@index([templateVersionId])
+  @@map("template_reviews")
 }
 
 /// Milestone 06 §10 — a new entity: no "Academy certification association"
@@ -4468,24 +4934,51 @@ model BlueprintDiscoveryRequest {
 /// the file bytes themselves in Postgres. `extractedText` is populated by
 /// the worker's extraction step (§5.2 step 6), never by the upload request
 /// itself (kept off the request's own critical path).
+///
+/// Phase 1 Task 1.4 — `discoveryRequestId` becomes optional so a document
+/// can be cited directly against an authority/exam for the future official
+/// template library (Phase 2), without first running AI blueprint
+/// discovery on it. `sourceType` already carries the classification this
+/// task asks for (official / Academy-provided / platform reference /
+/// unverified) — reused, not duplicated into a second enum. The added
+/// provenance fields (`title`, `publisher`, `webAddress`, …) are populated
+/// by the uploader by hand; nothing here is inferred or auto-marked
+/// official.
 model BlueprintSourceDocument {
-  id                 String                @id @default(cuid())
-  discoveryRequestId String                @map("discovery_request_id")
-  uploadedByUserId   String                @map("uploaded_by_user_id")
-  fileName           String                @map("file_name")
-  mimeType           String                @map("mime_type")
-  sizeBytes          Int                   @map("size_bytes")
-  storageKey         String                @map("storage_key")
-  sourceType         BlueprintSourceType   @map("source_type")
-  extractionStatus   BlueprintSourceStatus @default(pending) @map("extraction_status")
-  extractedText      String?               @map("extracted_text")
-  extractionError    String?               @map("extraction_error")
-  createdAt          DateTime              @default(now()) @map("created_at")
+  id                  String                @id @default(cuid())
+  discoveryRequestId  String?               @map("discovery_request_id")
+  authorityId         String?               @map("authority_id")
+  certificationExamId String?               @map("certification_exam_id")
+  sourcePolicyId      String?               @map("source_policy_id")
+  uploadedByUserId    String                @map("uploaded_by_user_id")
+  fileName            String                @map("file_name")
+  mimeType            String                @map("mime_type")
+  sizeBytes           Int                   @map("size_bytes")
+  storageKey          String                @map("storage_key")
+  sourceType          BlueprintSourceType   @map("source_type")
+  extractionStatus    BlueprintSourceStatus @default(pending) @map("extraction_status")
+  extractedText       String?               @map("extracted_text")
+  extractionError     String?               @map("extraction_error")
+  title               String?
+  publisher           String?
+  webAddress          String?               @map("web_address")
+  revisionLabel       String?               @map("revision_label")
+  publishedOn         DateTime?             @map("published_on")
+  retrievedAt         DateTime?             @map("retrieved_at")
+  fileHash            String?               @map("file_hash")
+  pageMap             Json?                 @map("page_map")
+  createdAt           DateTime              @default(now()) @map("created_at")
 
-  discoveryRequest BlueprintDiscoveryRequest @relation(fields: [discoveryRequestId], references: [id])
-  uploadedBy       User                      @relation("BlueprintSourceUploader", fields: [uploadedByUserId], references: [id])
+  discoveryRequest      BlueprintDiscoveryRequest? @relation(fields: [discoveryRequestId], references: [id])
+  authority             CertificationAuthority?    @relation(fields: [authorityId], references: [id])
+  certificationExam     CertificationExam?         @relation(fields: [certificationExamId], references: [id])
+  sourcePolicy          AuthoritySourcePolicy?     @relation(fields: [sourcePolicyId], references: [id])
+  uploadedBy            User                       @relation("BlueprintSourceUploader", fields: [uploadedByUserId], references: [id])
+  templateFieldEvidence TemplateFieldEvidence[]
 
   @@index([discoveryRequestId])
+  @@index([authorityId])
+  @@index([certificationExamId])
   @@map("blueprint_source_documents")
 }
 

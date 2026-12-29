@@ -5,13 +5,17 @@ import type { StorageConfig } from '../../common/config/configuration';
 
 /**
  * Milestone 14 — the first real use of this codebase's S3 configuration.
- * `S3_*` has been present in `.env` since Milestone 02, but no prior
- * milestone built a service against it (confirmed by inspection — see
- * MILESTONE_14_REPORT.md §1). This wraps the existing, unmodified `.env`
- * endpoint; it invents no new infrastructure (brief §3 "no duplicate
- * infrastructure provisioning"). Object keys are namespaced under
- * `ai-blueprint-sources/` so this milestone's objects never collide with
- * anything a later milestone stores in the same bucket.
+ * `S3_*` has been present in `.env` since Milestone 02. Wraps the existing,
+ * unmodified `.env` endpoint; it invents no new infrastructure.
+ *
+ * Phase 2 Task 2.1/2.6 — moved out of the `ai` module into its own small
+ * `StorageModule`: `organization-applications` already instantiated this
+ * same class as its own separate provider (proof the class never belonged
+ * to `ai` conceptually), and `certification-templates` now needs it too
+ * for standalone source-document uploads — three independent modules each
+ * holding their own copy of the same stateless client was the real
+ * problem, not a missing feature. `buildKey`'s id parameter is generic
+ * (was `discoveryRequestId`; nothing about it is AI- or discovery-specific).
  */
 @Injectable()
 export class ObjectStorageService {
@@ -32,9 +36,9 @@ export class ObjectStorageService {
     });
   }
 
-  buildKey(discoveryRequestId: string, fileName: string): string {
+  buildKey(scopeId: string, fileName: string): string {
     const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-    return `ai-blueprint-sources/${discoveryRequestId}/${Date.now()}-${safeName}`;
+    return `source-documents/${scopeId}/${Date.now()}-${safeName}`;
   }
 
   async put(key: string, body: Buffer, contentType: string): Promise<void> {

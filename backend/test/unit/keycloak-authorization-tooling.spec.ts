@@ -20,11 +20,11 @@ const empty = (): RealmState => ({
 });
 
 describe('planConfiguration', () => {
-  it('creates 6 realm roles, a default role, both group trees and one mapper', () => {
+  it('creates 7 realm roles, a default role, both group trees and one mapper', () => {
     const { actions, conflicts } = planConfiguration(empty(), organizations);
     const count = (kind: string) => actions.filter((action) => action.kind === kind).length;
     expect(conflicts).toEqual([]);
-    expect(count('create_realm_role')).toBe(6);
+    expect(count('create_realm_role')).toBe(7);
     expect(count('add_default_role')).toBe(1);
     expect(count('create_group')).toBe(2 + (1 + 8) + (1 + 9));
     expect(count('create_group_mapper')).toBe(1);

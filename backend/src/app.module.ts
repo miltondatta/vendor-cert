@@ -12,6 +12,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { IntegrationsModule } from './modules/integrations/integrations.module';
 import { AuditModule } from './modules/audit/audit.module';
 import { CandidatesModule } from './modules/candidates/candidates.module';
+import { CertificationTemplatesModule } from './modules/certification-templates/certification-templates.module';
 import { CommerceModule } from './modules/commerce/commerce.module';
 import { CorporateModule } from './modules/corporate/corporate.module';
 import { EvaluationModule } from './modules/evaluation/evaluation.module';
@@ -85,6 +86,7 @@ import { requestContext } from './common/request-context';
     IntegrationsModule,
     OrganizationMembersModule,
     OrganizationApplicationsModule,
+    CertificationTemplatesModule,
   ],
 })
 export class AppModule implements NestModule {

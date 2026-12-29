@@ -64,6 +64,15 @@ export async function apiPatch<T>(path: string, accessToken: string, payload?: u
   return unwrap<T>(res, path);
 }
 
+export async function apiPut<T>(path: string, accessToken: string, payload?: unknown): Promise<T> {
+  const res = await send(path, accessToken, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: payload !== undefined ? JSON.stringify(payload) : undefined,
+  });
+  return unwrap<T>(res, path);
+}
+
 export async function apiDelete<T>(path: string, accessToken: string, payload?: unknown): Promise<T> {
   const res = await send(path, accessToken, {
     method: 'DELETE',

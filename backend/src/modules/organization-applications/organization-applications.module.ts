@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { SuperAdminGuard } from '../../auth/super-admin.guard';
-import { ObjectStorageService } from '../ai/object-storage.service';
 import { IdentityModule } from '../identity/identity.module';
 import { IntegrationsModule } from '../integrations/integrations.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { StorageModule } from '../storage/storage.module';
 import { ApplicationDocuments } from './application-documents.service';
 import { ApplicationNotifier } from './application-notifier.service';
 import { ApplicationRecords } from './application-records.service';
@@ -15,7 +15,7 @@ import { OrganizationActivationService } from './organization-activation.service
 
 /** Academy and Corporate applications: applying, review, decision and activation (User Management Milestone 07). */
 @Module({
-  imports: [IdentityModule, NotificationsModule, IntegrationsModule],
+  imports: [IdentityModule, NotificationsModule, IntegrationsModule, StorageModule],
   controllers: [MyApplicationsController, ApplicationReviewController],
   providers: [
     ApplicationRecords,
@@ -24,7 +24,6 @@ import { OrganizationActivationService } from './organization-activation.service
     MyApplicationsService,
     ApplicationReviewService,
     OrganizationActivationService,
-    ObjectStorageService,
     SuperAdminGuard,
   ],
 })

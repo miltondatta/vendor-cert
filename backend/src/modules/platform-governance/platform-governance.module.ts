@@ -3,8 +3,12 @@ import { AcademyCertificationAssociationsController } from './academy-certificat
 import { AcademyCertificationAssociationsService } from './academy-certification-associations.service';
 import { AcademyCertificationsController } from './academy-certifications.controller';
 import { AcademyCertificationsService } from './academy-certifications.service';
+import { AuthoritySourcePoliciesController } from './authority-source-policies.controller';
+import { AuthoritySourcePoliciesService } from './authority-source-policies.service';
 import { CertificationAuthoritiesController } from './certification-authorities.controller';
 import { CertificationAuthoritiesService } from './certification-authorities.service';
+import { CertificationExamsController } from './certification-exams.controller';
+import { CertificationExamsService } from './certification-exams.service';
 import { CertificationsController } from './certifications.controller';
 import { CertificationsService } from './certifications.service';
 import { PlatformAdminCertificationsController } from './platform-admin-certifications.controller';
@@ -23,6 +27,13 @@ import { TaxonomyService } from './taxonomy.service';
  * that original scope) stays deferred to its own future milestone, per
  * this brief's own explicit exclusion.
  *
+ * Phase 1 adds `CertificationExamsService` (Task 1.2) and
+ * `AuthoritySourcePoliciesService` (Task 1.3), per
+ * `CERTIFICATION_TEMPLATE_API_AND_MODULE_DESIGN.md` §1's "extend
+ * `platform-governance`, not a new module" decision.
+ * `AuthoritySourcePoliciesService` is exported so `AiModule` can replace
+ * its Phase 0 hardcoded policy map with these DB-backed rows.
+ *
  * `PrismaModule`/`AuditModule` are `@Global()` — no explicit import
  * needed.
  */
@@ -32,6 +43,8 @@ import { TaxonomyService } from './taxonomy.service';
     TaxonomyController,
     CertificationsController,
     PlatformAdminCertificationsController,
+    CertificationExamsController,
+    AuthoritySourcePoliciesController,
     AcademyCertificationsController,
     AcademyCertificationAssociationsController,
   ],
@@ -39,8 +52,11 @@ import { TaxonomyService } from './taxonomy.service';
     CertificationAuthoritiesService,
     TaxonomyService,
     CertificationsService,
+    CertificationExamsService,
+    AuthoritySourcePoliciesService,
     AcademyCertificationsService,
     AcademyCertificationAssociationsService,
   ],
+  exports: [AuthoritySourcePoliciesService],
 })
 export class PlatformGovernanceModule {}

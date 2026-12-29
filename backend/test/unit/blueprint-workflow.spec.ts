@@ -11,13 +11,20 @@ import { BlueprintAnalysisProcessor } from '../../src/modules/ai/blueprint-analy
 import { BlueprintAnalysisService } from '../../src/modules/ai/blueprint-analysis.service';
 import { BlueprintDiscoveryProcessor } from '../../src/modules/ai/blueprint-discovery.processor';
 import { BlueprintDiscoveryService } from '../../src/modules/ai/blueprint-discovery.service';
-import {
-  AUTHORITY_SOURCE_POLICIES,
-  CertificationSourcePolicyService,
-} from '../../src/modules/ai/certification-source-policy.service';
+import { CertificationSourcePolicyService } from '../../src/modules/ai/certification-source-policy.service';
 import { SimulatedAiProvider } from '../../src/modules/ai/provider/simulated-ai-provider.service';
 import { AuditService } from '../../src/modules/audit/audit.service';
-import { blueprintDatabase, type MemoryPrisma, type Row } from '../support/memory-prisma';
+import { AuthoritySourcePoliciesService } from '../../src/modules/platform-governance/authority-source-policies.service';
+import { blueprintDatabase, MemoryPrisma, type Row } from '../support/memory-prisma';
+
+/** The manual-only/AI-disabled default `AuthoritySourcePoliciesService.effectivePolicy*` returns when no row exists. */
+const MANUAL_DEFAULT = {
+  collectionMode: 'manual_only' as const,
+  aiExtractionMode: 'not_allowed' as const,
+  aiQuestionGenMode: 'not_allowed' as const,
+  monitoringAllowed: false,
+  hasExplicitPolicy: false,
+};
 
 const DOMAINS = [{ code: '1', name: 'One', weightPct: 100, inferred: true, objectives: [] }];
 const REASON = 'Approved by mistake.';
@@ -54,7 +61,9 @@ function build(processing: 'automated' | 'manual' = 'automated') {
   };
   const policy =
     processing === 'manual'
-      ? new CertificationSourcePolicyService()
+      ? new CertificationSourcePolicyService({
+          effectivePolicyForCode: async () => MANUAL_DEFAULT,
+        } as never)
       : ({ policyFor: () => ({ processing, reason: '' }) } as never);
   const extraction = { extractText: async (_n: string, b: Buffer) => b.toString() };
   service = new BlueprintDiscoveryService(
@@ -282,22 +291,57 @@ describe('worker', () => {
 });
 
 describe('manual-only sources', () => {
-  it('every certification authority is listed, and all are manual', () => {
-    expect(Object.keys(AUTHORITY_SOURCE_POLICIES).sort()).toEqual([
-      'AWS',
-      'CISCO',
-      'COMPTIA',
-      'EC-COUNCIL',
-      'ISACA',
-      'ISC2',
-      'MICROSOFT',
-      'PEOPLECERT',
-      'PMI',
-    ]);
-    const policy = new CertificationSourcePolicyService();
-    for (const code of [...Object.keys(AUTHORITY_SOURCE_POLICIES), 'NEW', 'constructor', null]) {
-      expect(policy.policyFor(code).processing).toBe('manual');
+  /**
+   * Phase 1 reconciliation: there is no longer a fixed, hand-maintained
+   * list of authorities to check — `authority_source_policies` has no
+   * rows for any of them, and a missing row is manual for *any* code,
+   * known or not, through the real `AuthoritySourcePoliciesService`
+   * (not a stand-in), so this proves the actual reconciled path end to
+   * end: `CertificationSourcePolicyService` -> `AuthoritySourcePoliciesService`
+   * -> the database.
+   */
+  it('a missing policy is manual for any authority, including ones never seen before', async () => {
+    const policyDb = new MemoryPrisma({
+      certificationAuthority: {},
+      authoritySourcePolicy: {},
+      auditLog: {},
+    });
+    policyDb.tables.certificationAuthority!.push({
+      id: 'pmi',
+      code: 'PMI',
+      status: 'active',
+      deletedAt: null,
+    });
+    const policies = new AuthoritySourcePoliciesService(
+      policyDb as never,
+      new AuditService(policyDb as never),
+    );
+    const policy = new CertificationSourcePolicyService(policies);
+    for (const code of ['PMI', 'AWS', 'CISCO', 'NEW', 'constructor', null]) {
+      await expect(policy.policyFor(code)).resolves.toMatchObject({ processing: 'manual' });
     }
+  });
+
+  it('a documented, audited policy permits automated extraction', async () => {
+    const policyDb = new MemoryPrisma({
+      certificationAuthority: {},
+      authoritySourcePolicy: {},
+      auditLog: {},
+    });
+    policyDb.tables.certificationAuthority!.push({
+      id: 'pmi',
+      code: 'PMI',
+      status: 'active',
+      deletedAt: null,
+    });
+    const policies = new AuthoritySourcePoliciesService(
+      policyDb as never,
+      new AuditService(policyDb as never),
+    );
+    await policies.upsert('platform-admin', 'pmi', { aiExtractionMode: 'with_permission' });
+    const policy = new CertificationSourcePolicyService(policies);
+    await expect(policy.policyFor('PMI')).resolves.toMatchObject({ processing: 'automated' });
+    expect(policyDb.tables.auditLog).toHaveLength(1);
   });
 
   it('discovery is refused before a job, quota or provider is touched', async () => {

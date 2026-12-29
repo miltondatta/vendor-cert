@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { AuthoritySourcePoliciesService } from '../platform-governance/authority-source-policies.service';
 
 export type SourceProcessing = 'manual' | 'automated';
 
@@ -8,41 +9,41 @@ export interface CertificationSourcePolicy {
   reason: string;
 }
 
-const MANUAL_UNTIL_PERMITTED: CertificationSourcePolicy = {
-  processing: 'manual',
-  reason:
-    'No documented permission to process this authority’s material automatically. Sources are read and entered by a person.',
-};
-
 /**
- * Which processing each Certification Authority's material may receive, keyed
- * by `certification_authorities.code`. Every authority is listed on purpose:
- * changing one is an explicit, reviewed edit, documented in
- * docs/CERTIFICATION_SOURCE_PROCESSING_POLICY.md.
+ * Phase 1 Task 1.3 reconciliation — this used to be Phase 0's own
+ * hardcoded `AUTHORITY_SOURCE_POLICIES` map (every authority listed by
+ * hand, changed only by a reviewed code edit). It now reads
+ * `authority_source_policies` (`AuthoritySourcePoliciesService`,
+ * `platform-governance`) instead: the same manual-only/AI-disabled
+ * default when no row exists, but a documented permission is now an
+ * audited database row an authorized Platform Admin enters through the
+ * admin screen, not a code change. `aiExtractionMode` — not
+ * `collectionMode` — decides `processing`: this service answers "may AI
+ * read this source," which is what blueprint discovery/analysis actually
+ * gate on; `collectionMode` is about how the source document itself was
+ * obtained, a separate question Task 1.4's source-document metadata
+ * covers.
  */
-export const AUTHORITY_SOURCE_POLICIES: Readonly<Record<string, CertificationSourcePolicy>> = {
-  PMI: MANUAL_UNTIL_PERMITTED,
-  CISCO: MANUAL_UNTIL_PERMITTED,
-  AWS: MANUAL_UNTIL_PERMITTED,
-  MICROSOFT: MANUAL_UNTIL_PERMITTED,
-  ISACA: MANUAL_UNTIL_PERMITTED,
-  COMPTIA: MANUAL_UNTIL_PERMITTED,
-  PEOPLECERT: MANUAL_UNTIL_PERMITTED,
-  ISC2: MANUAL_UNTIL_PERMITTED,
-  'EC-COUNCIL': MANUAL_UNTIL_PERMITTED,
-};
-
-/** Any other authority, and an Academy's own certification without one. */
-export const DEFAULT_SOURCE_POLICY: CertificationSourcePolicy = {
-  processing: 'manual',
-  reason: 'Automated processing is switched off. Sources are read and entered by a person.',
-};
-
 @Injectable()
 export class CertificationSourcePolicyService {
-  policyFor(authorityCode: string | null | undefined): CertificationSourcePolicy {
-    return authorityCode && Object.hasOwn(AUTHORITY_SOURCE_POLICIES, authorityCode)
-      ? AUTHORITY_SOURCE_POLICIES[authorityCode]!
-      : DEFAULT_SOURCE_POLICY;
+  constructor(private readonly policies: AuthoritySourcePoliciesService) {}
+
+  async policyFor(authorityCode: string | null | undefined): Promise<CertificationSourcePolicy> {
+    const effective = await this.policies.effectivePolicyForCode(authorityCode);
+    if (effective.aiExtractionMode === 'not_allowed') {
+      return {
+        processing: 'manual',
+        reason: effective.hasExplicitPolicy
+          ? 'This authority’s source policy does not permit automated extraction.'
+          : 'No documented permission to process this authority’s material automatically. Sources are read and entered by a person.',
+      };
+    }
+    return {
+      processing: 'automated',
+      reason:
+        effective.aiExtractionMode === 'with_permission'
+          ? 'Automated extraction is permitted under this authority’s recorded permission.'
+          : 'Automated extraction is permitted for this authority.',
+    };
   }
 }

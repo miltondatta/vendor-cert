@@ -13,7 +13,7 @@ const CORPORATE_PROFILE: [role: string, profile: string][] = [
   ['Owner', 'owner'], ['Admin', 'admin'], ['HR', 'hr'], ['Training Manager', 'training'], ['Finance', 'finance'],
   ['Department Manager', 'dept'], ['Analyst', 'analyst'], ['Read-only', 'readonly'], ['Employee', 'employee'],
 ];
-const PLATFORM_ORDER = ['Super Admin', 'Platform Admin', 'Finance Administrator', 'Template Reviewer', 'Platform Support'];
+const PLATFORM_ORDER = ['Super Admin', 'Platform Admin', 'Finance Administrator', 'Template Reviewer', 'Template Publisher', 'Platform Support'];
 
 /** Admin sections per platform role, following backend/src/common/security/roles.catalogue.ts. */
 const FINANCE_SECTION = /^(fin-|set-payment$|set-pricing$)/;
@@ -21,7 +21,8 @@ const ADMIN_SECTIONS: Record<string, (section: string) => boolean> = {
   'Super Admin': () => true,
   'Platform Admin': (s) => !FINANCE_SECTION.test(s),
   'Finance Administrator': (s) => FINANCE_SECTION.test(s),
-  'Template Reviewer': (s) => s === 'bp-templates',
+  'Template Reviewer': (s) => s === 'bp-templates' || s === 'tpl-library' || s === 'tpl-verify',
+  'Template Publisher': (s) => s === 'tpl-library' || s === 'tpl-verify',
   'Platform Support': (s) => ['dashboard', 'users', 'orgs', 'set-audit'].includes(s),
 };
 

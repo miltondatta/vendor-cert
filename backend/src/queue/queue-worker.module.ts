@@ -16,7 +16,6 @@ import { BlueprintAnalysisProcessor } from '../modules/ai/blueprint-analysis.pro
 import { BlueprintDiscoveryProcessor } from '../modules/ai/blueprint-discovery.processor';
 import { CertificationSourcePolicyService } from '../modules/ai/certification-source-policy.service';
 import { DocumentExtractionService } from '../modules/ai/document-extraction.service';
-import { ObjectStorageService } from '../modules/ai/object-storage.service';
 import { AiProviderRegistry } from '../modules/ai/provider/ai-provider-registry.service';
 import { SimulatedAiProvider } from '../modules/ai/provider/simulated-ai-provider.service';
 import { QuestionGenerationProcessor } from '../modules/ai/question-generation.processor';
@@ -43,6 +42,8 @@ import { EmployeeImportProcessor } from '../modules/corporate/employee-import.pr
 import { EMPLOYEE_IMPORT_QUEUE } from '../modules/corporate/employee-import.constants';
 import { IdentitySyncProcessor } from '../modules/identity/identity-sync.processor';
 import { IdentityCoreModule } from '../modules/identity/identity-core.module';
+import { PlatformGovernanceModule } from '../modules/platform-governance/platform-governance.module';
+import { StorageModule } from '../modules/storage/storage.module';
 import { BulkImportProcessor } from '../modules/platform-administration/bulk-import.processor';
 import { BULK_IMPORT_QUEUE } from '../modules/platform-administration/bulk-import.constants';
 import { DuplicateDetectionService } from '../modules/questions/duplicate-detection.service';
@@ -199,6 +200,8 @@ import { DEMO_QUEUE } from './queue.constants';
     PrismaModule,
     AuditModule,
     IdentityCoreModule,
+    PlatformGovernanceModule,
+    StorageModule,
   ],
   providers: [
     DemoProcessor,
@@ -207,7 +210,6 @@ import { DEMO_QUEUE } from './queue.constants';
     EmployeeImportProcessor,
     SimulatedAiProvider,
     AiProviderRegistry,
-    ObjectStorageService,
     CertificationSourcePolicyService,
     DocumentExtractionService,
     AiUsageService,

@@ -180,6 +180,15 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
     note: 'Deliberately excludes certification.template.create and .publish: author, verifier and publisher of a template are three different people (separation-of-duties.ts).',
   },
   {
+    name: 'Template Publisher',
+    keycloakName: 'Template Publisher',
+    scope: RoleScope.platform,
+    category: 'Publication',
+    description: 'Publishes, suspends, reinstates and retires certification templates, but cannot draft or verify them.',
+    permissions: ['certification.template.view', 'certification.template.publish'],
+    note: 'Phase 2 Task 2.9 — the third, previously-missing role the strict three-person rule needs: author (Platform Admin), verifier (Template Reviewer), publisher (this role), always three different people. Deliberately excludes .create and .verify for the same reason Template Reviewer excludes .create and .publish. Until someone is actually granted this role in Keycloak, only Super Admin can publish — and `assertMayPublishOfficialTemplate` still forbids a Super Admin who also authored or verified a version from publishing it, so publication stays blocked until a distinct third person is appointed. No override exists for this.',
+  },
+  {
     name: 'Platform Support',
     keycloakName: 'Platform Support',
     scope: RoleScope.platform,

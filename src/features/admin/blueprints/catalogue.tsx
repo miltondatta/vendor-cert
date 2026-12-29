@@ -8,7 +8,7 @@ import { Alert } from '@/components/ui';
 import { ActivityList, AdminHeader, ConfirmDialog, DL, IdText, LoadError, Panel, TableSkeleton, useAdmin } from '@/features/admin/core/kit';
 import { apiGet, apiPatch, apiPost } from '@/services/auth/apiClient';
 import { useRealAuth } from '@/services/auth/AuthProvider';
-import { BLUEPRINT_LABEL, BLUEPRINT_TONE, BpTabs, CERT_LABEL, CertStatusBadge, type CertApiStatus, useBpNav } from './kit';
+import { BLUEPRINT_LABEL, BLUEPRINT_TONE, BpTabs, CERT_LABEL, CertStatusBadge, type CertApiStatus, ExamStatusBadge, type ExamApiStatus, useBpNav } from './kit';
 
 export type Authority = { id: string; name: string; shortName: string | null; status: 'active' | 'inactive' };
 export type Certification = {
@@ -21,6 +21,96 @@ type Paginated<T> = { data: T[]; pagination: { page: number; pageSize: number; t
 type Category = { id: string; name: string };
 type DiscoveryRequest = { id: string; status: string; certificationId: string };
 type AuditEntry = { id: string; action: string; createdAt: string; actorUserId: string | null; metadata: unknown };
+type CertificationExam = {
+  id: string; certificationId: string; name: string; code: string | null; variantLabel: string | null;
+  status: ExamApiStatus; availableFrom: string | null; retiresOn: string | null; officialExamUrl: string | null;
+};
+
+function ExamDialog({ certificationId, token, onClose, onSaved }: { certificationId: string; token: string; onClose: () => void; onSaved: (e: CertificationExam) => void }) {
+  const [d, setD] = useState({ name: '', code: '', variantLabel: '', officialExamUrl: '' });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    if (!d.name.trim()) { setError('Enter a name.'); return; }
+    setSaving(true); setError(null);
+    try {
+      const saved = await apiPost<CertificationExam>(`/platform-admin/certifications/${certificationId}/exams`, token, {
+        name: d.name.trim(), code: d.code.trim() || undefined, variantLabel: d.variantLabel.trim() || undefined,
+        officialExamUrl: d.officialExamUrl.trim() || undefined,
+      });
+      onSaved(saved);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not create the exam.');
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <Modal open onClose={onClose} size="md" icon="layers" title="Create exam" description="Starts as planned; activate it once it is ready to be referenced."
+      footer={<><Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button><Button onClick={save} disabled={saving}>{saving ? 'Creating…' : 'Create exam'}</Button></>}>
+      {error && <div className="mb-3"><Alert tone="error" title="Could not create">{error}</Alert></div>}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field label="Exam name" htmlFor="ef-n" required className="sm:col-span-2"><TextInput id="ef-n" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} /></Field>
+        <Field label="Exam code" htmlFor="ef-c" optional hint="e.g. 200-301."><TextInput id="ef-c" value={d.code} onChange={(e) => setD({ ...d, code: e.target.value })} /></Field>
+        <Field label="Variant" htmlFor="ef-v" optional hint="e.g. Core 1."><TextInput id="ef-v" value={d.variantLabel} onChange={(e) => setD({ ...d, variantLabel: e.target.value })} /></Field>
+        <Field label="Official exam page" htmlFor="ef-u" optional className="sm:col-span-2"><TextInput id="ef-u" value={d.officialExamUrl} placeholder="https://" onChange={(e) => setD({ ...d, officialExamUrl: e.target.value })} /></Field>
+      </div>
+    </Modal>
+  );
+}
+
+function ExamsPanel({ certificationId, token }: { certificationId: string; token: string }) {
+  const { toast } = useAdmin();
+  const [exams, setExams] = useState<CertificationExam[]>([]);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [creating, setCreating] = useState(false);
+
+  const load = () => {
+    setState('loading');
+    apiGet<Paginated<CertificationExam>>(`/platform-admin/certifications/${certificationId}/exams?pageSize=100`, token)
+      .then((r) => { setExams(r.data); setState('ready'); })
+      .catch(() => setState('error'));
+  };
+  useEffect(() => { if (token) load(); }, [token, certificationId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const nextAction: Partial<Record<ExamApiStatus, { action: string; label: string }>> = {
+    planned: { action: 'activate', label: 'Activate' },
+    active: { action: 'start-retiring', label: 'Start retiring' },
+    retiring: { action: 'retire', label: 'Retire' },
+  };
+  const run = (examId: string, action: string) => {
+    apiPost<CertificationExam>(`/platform-admin/certifications/${certificationId}/exams/${examId}/${action}`, token)
+      .then(() => { toast({ tone: 'success', title: 'Exam updated' }); load(); })
+      .catch((e) => toast({ tone: 'error', title: 'Not changed', body: e instanceof Error ? e.message : String(e) }));
+  };
+
+  return (
+    <Panel title="Exams" pad={false} actions={<Button size="sm" leftIcon="plus" onClick={() => setCreating(true)}>Add exam</Button>}>
+      {state === 'loading' ? <TableSkeleton cols={3} /> : state === 'error' ? <LoadError what="exams" onRetry={load} /> : exams.length === 0 ? (
+        <EmptyState icon="layers" title="No exams recorded yet" body="A certification can hold several exams, each with its own code and dates." />
+      ) : (
+        <ul className="divide-y divide-line">{exams.map((e) => {
+          const next = nextAction[e.status];
+          return (
+            <li key={e.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-[13px]">
+              <span className="min-w-0 flex-1">
+                <span className="font-semibold text-ink">{e.name}</span>
+                {e.variantLabel && <span className="ml-1.5 text-ink-3">({e.variantLabel})</span>}
+                <span className="block text-[12px] text-ink-3">{e.code ?? 'No code recorded'}</span>
+              </span>
+              <ExamStatusBadge s={e.status} />
+              {next && <Button size="sm" variant="outline" onClick={() => run(e.id, next.action)}>{next.label}</Button>}
+            </li>
+          );
+        })}</ul>
+      )}
+      {creating && (
+        <ExamDialog certificationId={certificationId} token={token} onClose={() => setCreating(false)}
+          onSaved={() => { toast({ tone: 'success', title: 'Exam created' }); setCreating(false); load(); }} />
+      )}
+    </Panel>
+  );
+}
 
 const STATUSES: CertApiStatus[] = ['draft', 'active', 'inactive', 'archived'];
 const Link = ({ href }: { href: string | null }) => href ? <a href={href} target="_blank" rel="noreferrer" className="break-all text-brand-dark hover:underline">{href.replace(/^https?:\/\//, '')}</a> : <span className="text-ink-3">—</span>;
@@ -205,6 +295,7 @@ export function CertificationPage() {
           )}
         </Panel>
         <div className="flex flex-col gap-5">
+          <ExamsPanel certificationId={c.id} token={token} />
           <Panel title="Details">
             <DL cols={1} rows={[
               ['Certification authority', authority ? <button key="a" onClick={() => goBp('bp-authorities', 'authority', { id: authority.id })} className={cx('text-start text-brand-dark hover:underline cursor-pointer', focusRing)}>{authority.name}</button> : '—'],

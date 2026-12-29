@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import type { OrganizationApplicationDocument } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
-import { ObjectStorageService } from '../ai/object-storage.service';
+import { ObjectStorageService } from '../storage/object-storage.service';
 import type { DocumentCategory } from './application-policy';
 import { type Application, ApplicationRecords } from './application-records.service';
 

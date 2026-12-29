@@ -1,0 +1,33 @@
+import { Module } from '@nestjs/common';
+import { StorageModule } from '../storage/storage.module';
+import { AcademyCertificationTemplatesController } from './academy-certification-templates.controller';
+import { OfficialTemplatesService } from './official-templates.service';
+import { PlatformCertificationTemplatesController } from './platform-certification-templates.controller';
+import { TemplateCatalogueService } from './template-catalogue.service';
+import { TemplateSharedQueries } from './template-shared-queries.service';
+import { TemplateSourceEvidenceService } from './template-source-evidence.service';
+import { TemplateValidationService } from './template-validation.service';
+import { TemplateWorkflowService } from './template-workflow.service';
+
+/**
+ * Task 2.1 — the Official Certification Template Library module. Does not
+ * import `ExaminationsModule` or `AiModule` (API design doc §1's module
+ * dependency diagram draws no `certification-templates -> examinations`
+ * or `-> ai` edge until a later phase); only `StorageModule` for
+ * `ObjectStorageService` (Task 2.6's standalone source-document uploads).
+ * `PrismaModule`/`AuditModule` are `@Global()` — no explicit import needed
+ * (same note `platform-governance.module.ts`/`examinations.module.ts` carry).
+ */
+@Module({
+  imports: [StorageModule],
+  controllers: [PlatformCertificationTemplatesController, AcademyCertificationTemplatesController],
+  providers: [
+    OfficialTemplatesService,
+    TemplateWorkflowService,
+    TemplateValidationService,
+    TemplateSourceEvidenceService,
+    TemplateCatalogueService,
+    TemplateSharedQueries,
+  ],
+})
+export class CertificationTemplatesModule {}

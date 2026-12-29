@@ -31,7 +31,7 @@ import type {
   BlueprintReviewDecisionDto,
   UploadBlueprintSourceDto,
 } from './dto/blueprint-discovery.dto';
-import { ObjectStorageService } from './object-storage.service';
+import { ObjectStorageService } from '../storage/object-storage.service';
 
 type Db = Prisma.TransactionClient | AdminPrismaService;
 type Version = LockedDiscoveryRequest['versions'][number];
@@ -141,7 +141,7 @@ export class BlueprintDiscoveryService {
     return {
       ...request,
       certification,
-      sourcePolicy: this.sourcePolicy.policyFor(certification?.authority?.code),
+      sourcePolicy: await this.sourcePolicy.policyFor(certification?.authority?.code),
       versions: request.versions.map((version) => ({
         ...version,
         result: readBlueprintResult(version),
@@ -272,7 +272,7 @@ export class BlueprintDiscoveryService {
       const request = await this.load(ctx, requestId);
       assertCanRun(request);
       const certification = (await this.certificationsOf([request])).get(request.certificationId);
-      const policy = this.sourcePolicy.policyFor(certification?.authority?.code);
+      const policy = await this.sourcePolicy.policyFor(certification?.authority?.code);
       if (policy.processing !== 'automated') {
         throw new ConflictException(
           `Automated discovery is not permitted for this certification. ${policy.reason}`,

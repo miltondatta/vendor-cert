@@ -89,6 +89,7 @@ export class MemoryPrisma {
       findFirstOrThrow: async (args: Row) => orThrow(await first(args)),
       findUniqueOrThrow: async (args: Row) => orThrow(await first(args)),
       findMany: async (args: Row = {}) => find(args.where).map((row) => load(row, args)),
+      count: async (args: Row = {}) => find(args.where).length,
       create: async ({ data }: Row) => {
         guard();
         const row: Row = { id: randomUUID() };
@@ -107,6 +108,13 @@ export class MemoryPrisma {
         const rows = find(where);
         for (const row of rows) assign(row, structuredClone(data));
         return { count: rows.length };
+      },
+      deleteMany: async (args: Row = {}) => {
+        guard();
+        const toRemove = new Set(find(args.where));
+        const before = this.tables[name]!.length;
+        this.tables[name] = this.tables[name]!.filter((row) => !toRemove.has(row));
+        return { count: before - this.tables[name]!.length };
       },
     };
   }

@@ -21,12 +21,13 @@ const resolve = (claims: Record<string, unknown>) =>
 const nothing = { platformRoles: new Set(), isCandidate: false };
 
 describe('Keycloak role mapping', () => {
-  it('uses the approved names for all 23 roles', () => {
+  it('uses the approved names for all 24 roles', () => {
     const names = (roles: readonly { keycloakName: string }[]) => roles.map((r) => r.keycloakName);
     expect(names(PLATFORM_ROLES)).toEqual([
       'Super Admin',
       'Platform Admin',
       'Template Reviewer',
+      'Template Publisher',
       'Platform Support',
       'Finance Administrator',
     ]);

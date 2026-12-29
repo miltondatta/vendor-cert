@@ -55,7 +55,7 @@ export class BlueprintAnalysisProcessor extends WorkerHost {
     };
 
     try {
-      const policy = this.sourcePolicy.policyFor(run.certification.authority?.code);
+      const policy = await this.sourcePolicy.policyFor(run.certification.authority?.code);
       if (policy.processing !== 'automated') {
         throw new UnrecoverableError(`Automated processing is not permitted. ${policy.reason}`);
       }

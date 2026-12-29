@@ -4,9 +4,9 @@
    and /:id/certifications, create/edit via POST and PATCH, lifecycle via
    /:id/activate and /:id/deactivate. */
 import { useEffect, useState } from 'react';
-import { Alert, Button, EmptyState, Field, Modal, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
+import { Alert, Button, Checkbox, EmptyState, Field, Modal, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { AdminHeader, ConfirmDialog, DL, IdText, LoadError, Panel, TableSkeleton, useAdmin } from '@/features/admin/core/kit';
-import { apiGet, apiPatch, apiPost } from '@/services/auth/apiClient';
+import { apiGet, apiPatch, apiPost, apiPut } from '@/services/auth/apiClient';
 import { useRealAuth } from '@/services/auth/AuthProvider';
 import { AuthorityStatusBadge, BpTabs, CertStatusBadge, type AuthorityApiStatus, useBpNav } from './kit';
 
@@ -18,6 +18,98 @@ type Authority = {
 };
 type Paginated<T> = { data: T[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } };
 type CertSummary = { id: string; name: string; code: string | null; status: string };
+
+type CollectionMode = 'manual_only' | 'api' | 'approved_fetch';
+type AiMode = 'not_allowed' | 'allowed' | 'with_permission';
+type SourcePolicy = {
+  id: string; authorityId: string; webDomain: string | null; collectionMode: CollectionMode;
+  aiExtractionMode: AiMode; aiQuestionGenMode: AiMode; monitoringAllowed: boolean;
+  permissionReference: string | null; licenceNote: string | null; termsLink: string | null;
+  termsCheckedOn: string | null; nextCheckDue: string | null;
+};
+type EffectivePolicy = { collectionMode: CollectionMode; aiExtractionMode: AiMode; aiQuestionGenMode: AiMode; monitoringAllowed: boolean; hasExplicitPolicy: boolean };
+const COLLECTION_LABEL: Record<CollectionMode, string> = { manual_only: 'Manual only', api: 'API', approved_fetch: 'Approved fetch' };
+const AI_LABEL: Record<AiMode, string> = { not_allowed: 'Not allowed', allowed: 'Allowed', with_permission: 'With permission' };
+
+function SourcePolicyDialog({ policy, token, authorityId, onClose, onSaved }: {
+  policy: SourcePolicy | null; token: string; authorityId: string; onClose: () => void; onSaved: (p: SourcePolicy) => void;
+}) {
+  const [d, setD] = useState({
+    webDomain: policy?.webDomain ?? '', collectionMode: policy?.collectionMode ?? 'manual_only',
+    aiExtractionMode: policy?.aiExtractionMode ?? 'not_allowed', aiQuestionGenMode: policy?.aiQuestionGenMode ?? 'not_allowed',
+    monitoringAllowed: policy?.monitoringAllowed ?? false, permissionReference: policy?.permissionReference ?? '',
+    licenceNote: policy?.licenceNote ?? '', termsLink: policy?.termsLink ?? '',
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    setSaving(true); setError(null);
+    try {
+      const saved = await apiPut<SourcePolicy>(`/platform-admin/certification-authorities/${authorityId}/source-policy`, token, {
+        webDomain: d.webDomain.trim() || undefined, collectionMode: d.collectionMode, aiExtractionMode: d.aiExtractionMode,
+        aiQuestionGenMode: d.aiQuestionGenMode, monitoringAllowed: d.monitoringAllowed,
+        permissionReference: d.permissionReference.trim() || undefined, licenceNote: d.licenceNote.trim() || undefined,
+        termsLink: d.termsLink.trim() || undefined,
+      });
+      onSaved(saved);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save the source policy.');
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <Modal open onClose={onClose} size="lg" icon="shield" title="Source policy" description="What the platform may do with this authority's material. A missing policy never means permission."
+      footer={<><Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button><Button onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save policy'}</Button></>}>
+      {error && <div className="mb-3"><Alert tone="error" title="Could not save">{error}</Alert></div>}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field label="Collection mode" htmlFor="sp-c" required><Select id="sp-c" options={(Object.keys(COLLECTION_LABEL) as CollectionMode[]).map((m) => ({ value: m, label: COLLECTION_LABEL[m] }))} value={d.collectionMode} onChange={(x) => setD({ ...d, collectionMode: x as CollectionMode })} /></Field>
+        <Field label="Web domain" htmlFor="sp-w" optional><TextInput id="sp-w" value={d.webDomain} onChange={(e) => setD({ ...d, webDomain: e.target.value })} /></Field>
+        <Field label="AI extraction" htmlFor="sp-e" required><Select id="sp-e" options={(Object.keys(AI_LABEL) as AiMode[]).map((m) => ({ value: m, label: AI_LABEL[m] }))} value={d.aiExtractionMode} onChange={(x) => setD({ ...d, aiExtractionMode: x as AiMode })} /></Field>
+        <Field label="AI question generation" htmlFor="sp-q" required><Select id="sp-q" options={(Object.keys(AI_LABEL) as AiMode[]).map((m) => ({ value: m, label: AI_LABEL[m] }))} value={d.aiQuestionGenMode} onChange={(x) => setD({ ...d, aiQuestionGenMode: x as AiMode })} /></Field>
+        <div className="sm:col-span-2"><Checkbox checked={d.monitoringAllowed} onChange={(v) => setD({ ...d, monitoringAllowed: v })} label="Monitoring allowed" description="The platform may periodically check this authority's published material for changes." /></div>
+        <Field label="Permission on record" htmlFor="sp-r" optional hint="What was granted, by whom and when." className="sm:col-span-2"><Textarea id="sp-r" rows={2} value={d.permissionReference} onChange={(e) => setD({ ...d, permissionReference: e.target.value })} /></Field>
+        <Field label="Licence note" htmlFor="sp-l" optional className="sm:col-span-2"><Textarea id="sp-l" rows={2} value={d.licenceNote} onChange={(e) => setD({ ...d, licenceNote: e.target.value })} /></Field>
+        <Field label="Terms link" htmlFor="sp-t" optional className="sm:col-span-2"><TextInput id="sp-t" value={d.termsLink} placeholder="https://" onChange={(e) => setD({ ...d, termsLink: e.target.value })} /></Field>
+      </div>
+    </Modal>
+  );
+}
+
+function SourcePolicyPanel({ authorityId, token }: { authorityId: string; token: string }) {
+  const { toast } = useAdmin();
+  const [policy, setPolicy] = useState<SourcePolicy | null>(null);
+  const [effective, setEffective] = useState<EffectivePolicy | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [editing, setEditing] = useState(false);
+
+  const load = () => {
+    setState('loading');
+    apiGet<{ policy: SourcePolicy | null; effective: EffectivePolicy }>(`/platform-admin/certification-authorities/${authorityId}/source-policy`, token)
+      .then((r) => { setPolicy(r.policy); setEffective(r.effective); setState('ready'); })
+      .catch(() => setState('error'));
+  };
+  useEffect(() => { if (token) load(); }, [token, authorityId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <Panel title="Source policy" actions={<Button size="sm" variant="outline" leftIcon="edit" onClick={() => setEditing(true)}>Edit</Button>}>
+      {state === 'loading' ? <TableSkeleton cols={1} /> : state === 'error' || !effective ? <LoadError what="the source policy" onRetry={load} /> : (
+        <>
+          {!effective.hasExplicitPolicy && <div className="mb-3"><Alert tone="warning" title="No policy on record">Manual-only, AI-disabled default in force. A missing policy never means permission.</Alert></div>}
+          <DL cols={1} rows={[
+            ['Collection mode', COLLECTION_LABEL[effective.collectionMode]], ['AI extraction', AI_LABEL[effective.aiExtractionMode]],
+            ['AI question generation', AI_LABEL[effective.aiQuestionGenMode]], ['Monitoring allowed', effective.monitoringAllowed ? 'Yes' : 'No'],
+            ['Permission on record', policy?.permissionReference ?? 'None'],
+          ]} />
+        </>
+      )}
+      {editing && (
+        <SourcePolicyDialog policy={policy} token={token} authorityId={authorityId} onClose={() => setEditing(false)}
+          onSaved={() => { toast({ tone: 'success', title: 'Source policy saved' }); setEditing(false); load(); }} />
+      )}
+    </Panel>
+  );
+}
 
 const TYPES = ['professional_body', 'technology_vendor', 'certification_body', 'standards_org'] as const;
 const TYPE_LABEL: Record<(typeof TYPES)[number], string> = { professional_body: 'Professional body', technology_vendor: 'Technology vendor', certification_body: 'Certification body', standards_org: 'Standards organization' };
@@ -175,14 +267,17 @@ export function AuthorityPage() {
             ))}</ul>
           )}
         </Panel>
-        <Panel title="Details">
-          <DL cols={1} rows={[
-            ['Code', a.code], ['Short name', a.shortName ?? '—'], ['Type', a.type ? TYPE_LABEL[a.type as (typeof TYPES)[number]] ?? a.type : '—'],
-            ['Country', a.country ?? '—'], ['Official website', a.officialWebsite ? <a key="w" href={a.officialWebsite} target="_blank" rel="noreferrer" className="text-brand-dark hover:underline">{a.officialWebsite.replace(/^https?:\/\//, '')}</a> : '—'],
-            ['Contact email', a.contactEmail ?? '—'], ['Contact phone', a.contactPhone ?? '—'],
-            ['Created', a.createdAt?.replace('T', ' ').slice(0, 16) ?? '—'], ['Last updated', a.updatedAt?.replace('T', ' ').slice(0, 16) ?? '—'],
-          ]} />
-        </Panel>
+        <div className="flex flex-col gap-5">
+          <Panel title="Details">
+            <DL cols={1} rows={[
+              ['Code', a.code], ['Short name', a.shortName ?? '—'], ['Type', a.type ? TYPE_LABEL[a.type as (typeof TYPES)[number]] ?? a.type : '—'],
+              ['Country', a.country ?? '—'], ['Official website', a.officialWebsite ? <a key="w" href={a.officialWebsite} target="_blank" rel="noreferrer" className="text-brand-dark hover:underline">{a.officialWebsite.replace(/^https?:\/\//, '')}</a> : '—'],
+              ['Contact email', a.contactEmail ?? '—'], ['Contact phone', a.contactPhone ?? '—'],
+              ['Created', a.createdAt?.replace('T', ' ').slice(0, 16) ?? '—'], ['Last updated', a.updatedAt?.replace('T', ' ').slice(0, 16) ?? '—'],
+            ]} />
+          </Panel>
+          <SourcePolicyPanel authorityId={a.id} token={token} />
+        </div>
       </div>
       {dlg === 'edit' && <AuthorityDialog token={token} authority={a} onClose={() => setDlg(null)} onSaved={() => { toast({ tone: 'success', title: 'Authority saved' }); setDlg(null); load(); }} />}
       <ConfirmDialog open={dlg === 'status'} onClose={() => setDlg(null)}

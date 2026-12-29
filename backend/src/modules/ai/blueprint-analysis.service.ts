@@ -84,7 +84,7 @@ export class BlueprintAnalysisService {
         );
       }
       const blueprintVersionId = await this.versionToAnalyze(ctx, dto);
-      const policy = this.sourcePolicy.policyFor(certification.authority?.code);
+      const policy = await this.sourcePolicy.policyFor(certification.authority?.code);
       if (policy.processing !== 'automated') {
         throw new ConflictException(
           `Automated analysis is not permitted for this certification. ${policy.reason}`,

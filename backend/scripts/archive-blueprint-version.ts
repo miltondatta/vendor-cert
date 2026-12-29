@@ -20,6 +20,7 @@ import { AiUsageService } from '../src/modules/ai/ai-usage.service';
 import { BlueprintDiscoveryService } from '../src/modules/ai/blueprint-discovery.service';
 import { CertificationSourcePolicyService } from '../src/modules/ai/certification-source-policy.service';
 import { AuditService } from '../src/modules/audit/audit.service';
+import { AuthoritySourcePoliciesService } from '../src/modules/platform-governance/authority-source-policies.service';
 import { AdminPrismaService } from '../src/prisma/admin-prisma.service';
 
 loadDotenv({ path: path.resolve(__dirname, '../.env') });
@@ -71,14 +72,15 @@ async function main(): Promise<void> {
       throw new Error('This person may not archive templates (certification.template.verify).');
     }
 
+    const audit = new AuditService(admin);
     const service = new BlueprintDiscoveryService(
       admin,
       unused,
-      new AuditService(admin),
+      audit,
       new AiUsageService(admin, unused),
       unused,
       unused,
-      new CertificationSourcePolicyService(),
+      new CertificationSourcePolicyService(new AuthoritySourcePoliciesService(admin, audit)),
     );
     const ctx = { actorUserId, via: 'scripts/archive-blueprint-version.ts' };
     const show = async () => {
