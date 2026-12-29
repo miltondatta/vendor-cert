@@ -1,6 +1,8 @@
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import type { Job, Queue } from 'bullmq';
+import { NotificationsService } from '../notifications/notifications.service';
+import { OrganizationActivationService } from '../organization-applications/organization-activation.service';
 import {
   IDENTITY_SYNC_QUEUE,
   type IdentitySyncJobData,
@@ -14,7 +16,8 @@ const SWEEP_EVERY_MS = 60_000;
 /**
  * Worker process only. Retries what IdentitySyncService could not finish (a
  * throw schedules the next attempt), and once a minute continues account
- * creations that stopped halfway. Those keep their own state in PostgreSQL.
+ * creations, memberships and organization activations that stopped halfway.
+ * Those keep their own state in PostgreSQL.
  */
 @Processor(IDENTITY_SYNC_QUEUE)
 export class IdentitySyncProcessor extends WorkerHost implements OnApplicationBootstrap {
@@ -23,6 +26,8 @@ export class IdentitySyncProcessor extends WorkerHost implements OnApplicationBo
   constructor(
     private readonly sync: IdentitySyncService,
     private readonly provisioning: UserProvisioningService,
+    private readonly activation: OrganizationActivationService,
+    private readonly notifications: NotificationsService,
     @InjectQueue(IDENTITY_SYNC_QUEUE) private readonly queue: Queue,
   ) {
     super();
@@ -45,6 +50,9 @@ export class IdentitySyncProcessor extends WorkerHost implements OnApplicationBo
     if (job.name === PROVISIONING_SWEEP) {
       await this.provisioning.reconcile();
       await this.sync.reconcileMemberships();
+      // After the memberships: an organization opens once its Owner's is confirmed.
+      await this.activation.reconcile();
+      await this.notifications.requeueStranded();
     } else await this.sync.run(job.data);
   }
 }

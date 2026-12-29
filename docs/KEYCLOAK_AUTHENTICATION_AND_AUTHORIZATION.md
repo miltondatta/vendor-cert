@@ -32,12 +32,11 @@ Two choices, both ending in one real Keycloak account (`src/services/auth/AuthGa
   step: the choice is recorded against the account
   (`POST /me/registration-intent`, `registrationType` column on `User`) and
   the user is offered (skippably) a real self-service organization
-  application (`POST /academies/apply` or `POST /corporate/apply`,
-  `src/services/auth/OrganizationApplication.tsx`). **The choice itself
+  application (`/me/organization-applications`, see
+  `ORGANIZATION_APPLICATION_APPROVAL.md`). **The choice itself
   grants nothing** — the new account still only ever holds `Candidate`
-  until a real Platform Admin reviews and approves the application through
-  the existing, unchanged `platform-admin/academies` /
-  `platform-admin/corporate` endpoints, at which point the existing
+  until a Super Admin reviews and approves the application through
+  `platform-admin/organization-applications`, at which point the existing
   `bootstrapOwner` logic (already built, Milestone 05) makes the applicant
   Academy Owner / Corporate Owner. Verified live end to end this session,
   including the real approval step — see

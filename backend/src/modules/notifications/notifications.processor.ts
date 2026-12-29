@@ -5,6 +5,7 @@ import { NotificationChannel } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { NotificationProviderError } from './notification-provider.interface';
 import { NotificationProviderRegistry } from './notification-provider-registry.service';
+import { DEFAULT_TEMPLATES } from './default-templates';
 import { NotificationTemplatesService } from './notification-templates.service';
 import { renderNotificationTemplate } from './notification-template-renderer';
 import {
@@ -46,6 +47,8 @@ export class NotificationsProcessor extends WorkerHost {
       this.logger.warn(`Notification event ${eventId} no longer exists; skipping.`);
       return;
     }
+    // Queued a second time by requeueStranded while the first job was waiting.
+    if (event.status === 'sent' || event.status === 'delivered') return;
 
     await this.admin.notificationEvent.update({
       where: { id: eventId },
@@ -70,11 +73,15 @@ export class NotificationsProcessor extends WorkerHost {
         })
       : await this.templates.resolveCurrentVersion(event.eventType, event.channel);
     const payload = (event.payload as Record<string, unknown> | null) ?? {};
-    const body = templateVersion
-      ? renderNotificationTemplate(templateVersion.bodyTemplate, payload)
+    const standard = templateVersion ? undefined : DEFAULT_TEMPLATES[event.eventType];
+    const bodyTemplate = templateVersion?.bodyTemplate ?? standard?.body;
+    const subjectTemplate = templateVersion?.subjectTemplate ?? standard?.subject;
+    const body = bodyTemplate
+      ? renderNotificationTemplate(bodyTemplate, payload)
       : `Event: ${event.eventType}\n${JSON.stringify(payload)}`;
-    const subject = templateVersion?.subjectTemplate
-      ? renderNotificationTemplate(templateVersion.subjectTemplate, payload)
+    const subject = subjectTemplate
+      ? // Values can be free text; a line break would forge a mail header.
+        renderNotificationTemplate(subjectTemplate, payload).replace(/[\r\n]+/g, ' ')
       : event.channel === NotificationChannel.email
         ? `Notification: ${event.eventType}`
         : undefined;

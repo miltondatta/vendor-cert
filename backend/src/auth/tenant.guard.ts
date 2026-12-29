@@ -72,10 +72,8 @@ export class TenantGuard implements CanActivate {
     // A refusal here never reaches PermissionGuard, so it is compared here.
     const refused =
       !isMember ||
-      academyStatus === 'suspended' ||
-      academyStatus === 'terminated' ||
-      corporateStatus === 'suspended' ||
-      corporateStatus === 'terminated';
+      (academyStatus !== undefined && academyStatus !== 'active') ||
+      (corporateStatus !== undefined && corporateStatus !== 'active');
     const permission = this.reflector.getAllAndOverride<string>(REQUIRED_PERMISSION_KEY, [
       context.getHandler(),
       context.getClass(),
@@ -102,32 +100,33 @@ export class TenantGuard implements CanActivate {
     }
 
     // Milestone 04 §9 ("the Academy's status is considered during
-    // authorization"): a suspended/terminated academy's own members can no
-    // longer use it for normal operations, even though their membership
+    // authorization"): members can use
+    // an academy only while it is active: not while it waits for approval or
+    // activation, and not once it is suspended or terminated. They cannot use it for normal operations, even though their membership
     // row itself still exists and is not touched by this (global user
     // suspension and academy suspension are independent operations —
     // brief §6). Platform Admin routes never reach this far: they are all
     // `@AllowCrossTenant()`, which returns above before any of this runs.
-    if (academyStatus === 'suspended' || academyStatus === 'terminated') {
+    if (academyStatus !== undefined && academyStatus !== 'active') {
       await this.audit.record({
         actorUserId: userId,
         action: 'access.denied.academy_status',
         academyId,
         metadata: { status: academyStatus },
       });
-      throw new ForbiddenException(`This academy is currently ${academyStatus}.`);
+      throw new ForbiddenException(notOpen('academy', academyStatus));
     }
 
     // Milestone 13 §4 — same reasoning as the academy-status check above,
     // mirrored for the Corporate tenant kind.
-    if (corporateStatus === 'suspended' || corporateStatus === 'terminated') {
+    if (corporateStatus !== undefined && corporateStatus !== 'active') {
       await this.audit.record({
         actorUserId: userId,
         action: 'access.denied.corporate_status',
         corporateId,
         metadata: { status: corporateStatus },
       });
-      throw new ForbiddenException(`This corporate workspace is currently ${corporateStatus}.`);
+      throw new ForbiddenException(notOpen('corporate workspace', corporateStatus));
     }
 
     return true;
@@ -144,3 +143,8 @@ export class TenantGuard implements CanActivate {
     }));
   }
 }
+
+const notOpen = (what: string, status: string): string =>
+  status.startsWith('pending')
+    ? `This ${what} is not open yet.`
+    : `This ${what} is currently ${status}.`;

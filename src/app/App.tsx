@@ -114,11 +114,11 @@ export const VcsApp = ({ me, access, signOut }: VcsAppProps) => {
   const unified: UnifiedT = {
     who: name.full, email: me.email, role: ws && ws !== 'public' ? access.roles[ws] : undefined, signOut, manageAccount,
     workspaces: mine.map((w) => ({ id: w, label: WS_LABEL[w], icon: WS_ICON[w], current: ws === w, onSelect: () => navigate(homeOf(w)) })),
-    extra: [{ label: waiting ? `Invitations (${waiting})` : 'Invitations', icon: 'mail', onSelect: () => location.assign(INVITATIONS_PATH) }],
+    extra: [{ label: waiting ? `Invitations (${waiting})` : 'Invitations', icon: 'mail', onSelect: () => location.assign(INVITATIONS_PATH) },
+      { label: 'Register an organization', icon: 'building', onSelect: () => location.assign(APPLY_PATH) }],
   };
   const marketMenu: MenuItem[] = unifyMenu([
     { label: 'Account & security', icon: 'settings', onSelect: manageAccount },
-    ...(access.profiles.admin ? [] : [{ label: 'Register an organization', icon: 'building' as const, onSelect: () => location.assign(APPLY_PATH) }]),
   ], unified);
 
   /* ---------- the current workspace ---------- */

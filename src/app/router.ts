@@ -38,7 +38,8 @@ export const TABLES: Record<Exclude<WsId, 'public'> | 'market' | 'auth', Entry[]
     ['/admin/organizations/new', { name: 'org-new' }], ['/admin/organizations/:id', { name: 'org' }], ['/admin/organizations', { name: 'orgs' }],
     ...ext('/admin/authorities', 'bp-authorities'), ...ext('/admin/examination-templates', 'bp-templates'),
     ...ext('/admin/certifications/discovery', 'bp-discovery'), ...ext('/admin/certifications', 'bp-catalog'),
-    ...ext('/admin/academies', 'verify'), ...ext('/admin/taxonomy', 'taxonomy'), ...ext('/admin/moderation', 'moderation'),
+    // The second address keeps old links working.
+    ...ext('/admin/applications', 'verify'), ...ext('/admin/academies', 'verify'), ...ext('/admin/taxonomy', 'taxonomy'), ...ext('/admin/moderation', 'moderation'),
     ...ext('/admin/finance/transactions', 'fin-tx'), ...ext('/admin/finance/commission', 'fin-commission'), ...ext('/admin/finance/payouts', 'fin-payouts'),
     ...ext('/admin/finance/reports', 'fin-reports'), ...ext('/admin/finance', 'fin-home'),
     ...ext('/admin/settings/payment', 'set-payment'), ...ext('/admin/settings/pricing', 'set-pricing'), ...ext('/admin/settings/notifications', 'set-notify'),

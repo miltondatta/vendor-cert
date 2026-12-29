@@ -125,76 +125,6 @@ describe.skipIf(!canRun)(
       await owner.$disconnect();
     });
 
-    it('approving an application with an applicantUserId bootstraps that applicant as Academy Owner (closes the lockout gap)', async () => {
-      const applicantToken = await authed(
-        `${prefix}-applicant@example.com`,
-        `${prefix}-applicant-sub`,
-      );
-      const applicant = await admin.user.findUniqueOrThrow({
-        where: { email: `${prefix}-applicant@example.com` },
-      });
-
-      const registerRes = await request(app.getHttpServer())
-        .post('/api/v1/platform-admin/academies')
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({ name: `${prefix}-Academy Bootstrap`, applicantUserId: applicant.id })
-        .expect(201);
-      const academyId = registerRes.body.data.academy.id;
-
-      await request(app.getHttpServer())
-        .post(`/api/v1/platform-admin/academies/${academyId}/approve`)
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({})
-        .expect(201);
-
-      const ownerRole = await admin.role.findFirstOrThrow({
-        where: { scope: 'academy', name: 'Academy Owner', academyId: null },
-      });
-      const ownerAssignment = await admin.userRole.findFirst({
-        where: { userId: applicant.id, academyId, roleId: ownerRole.id, status: 'active' },
-      });
-      expect(ownerAssignment).not.toBeNull();
-
-      const memberRow = await admin.academyMember.findUnique({
-        where: {
-          userId_academyId_memberKind: { userId: applicant.id, academyId, memberKind: 'staff' },
-        },
-      });
-      expect(memberRow?.status).toBe('active');
-
-      // The newly bootstrapped Owner can now reach their own academy at all
-      // (previously nobody could) and self-activate it (brief §12) — still
-      // "pending" at this point, approval alone never activates.
-      const status = await request(app.getHttpServer())
-        .get(`/api/v1/academies/${academyId}/onboarding/status`)
-        .set('Authorization', `Bearer ${applicantToken}`)
-        .expect(200);
-      expect(status.body.data.academyStatus).toBe('pending');
-
-      const activated = await request(app.getHttpServer())
-        .post(`/api/v1/academies/${academyId}/onboarding/activate`)
-        .set('Authorization', `Bearer ${applicantToken}`)
-        .send({})
-        .expect(201);
-      expect(activated.body.data.status).toBe('active');
-
-      // A suspended academy blocks every ordinary member route outright
-      // (TenantGuard, Milestone 04 §9) — including this self-service
-      // activate endpoint, so a suspended academy can never be
-      // self-un-suspended via this path at all. onboarding.service.ts's
-      // own narrower precondition is defense-in-depth for the same rule.
-      await request(app.getHttpServer())
-        .post(`/api/v1/platform-admin/academies/${academyId}/suspend`)
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({ reason: 'test' })
-        .expect(201);
-      await request(app.getHttpServer())
-        .post(`/api/v1/academies/${academyId}/onboarding/activate`)
-        .set('Authorization', `Bearer ${applicantToken}`)
-        .send({})
-        .expect(403);
-    });
-
     describe('established academy', () => {
       let academyId: string;
       let ownerToken: string;
@@ -204,22 +134,10 @@ describe.skipIf(!canRun)(
       let staffUserId: string;
 
       beforeAll(async () => {
-        const registerRes = await request(app.getHttpServer())
-          .post('/api/v1/platform-admin/academies')
-          .set('Authorization', `Bearer ${superAdminToken}`)
-          .send({ name: `${prefix}-Academy Main` })
-          .expect(201);
-        academyId = registerRes.body.data.academy.id;
-        await request(app.getHttpServer())
-          .post(`/api/v1/platform-admin/academies/${academyId}/approve`)
-          .set('Authorization', `Bearer ${superAdminToken}`)
-          .send({})
-          .expect(201);
-        await request(app.getHttpServer())
-          .post(`/api/v1/platform-admin/academies/${academyId}/activate`)
-          .set('Authorization', `Bearer ${superAdminToken}`)
-          .send({})
-          .expect(201);
+        const academy = await admin.academy.create({
+          data: { name: `${prefix}-Academy Main`, status: 'active' },
+        });
+        academyId = academy.id;
 
         ownerToken = await authed(`${prefix}-owner@example.com`, `${prefix}-owner-sub`);
         const owner = await admin.user.findUniqueOrThrow({
@@ -483,22 +401,9 @@ describe.skipIf(!canRun)(
 
       beforeAll(async () => {
         for (const label of ['A', 'B'] as const) {
-          const res = await request(app.getHttpServer())
-            .post('/api/v1/platform-admin/academies')
-            .set('Authorization', `Bearer ${superAdminToken}`)
-            .send({ name: `${prefix}-Academy Isolation ${label}` })
-            .expect(201);
-          const id = res.body.data.academy.id;
-          await request(app.getHttpServer())
-            .post(`/api/v1/platform-admin/academies/${id}/approve`)
-            .set('Authorization', `Bearer ${superAdminToken}`)
-            .send({})
-            .expect(201);
-          await request(app.getHttpServer())
-            .post(`/api/v1/platform-admin/academies/${id}/activate`)
-            .set('Authorization', `Bearer ${superAdminToken}`)
-            .send({})
-            .expect(201);
+          const { id } = await admin.academy.create({
+            data: { name: `${prefix}-Academy Isolation ${label}`, status: 'active' },
+          });
           if (label === 'A') academyAId = id;
           else academyBId = id;
         }

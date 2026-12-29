@@ -39,7 +39,7 @@ export function SignInScreen() {
         <p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-ink-3">New here? Create an account</p>
         <Button variant="outline" className="w-full justify-start" leftIcon="user" onClick={() => register('candidate')}>Sign up as Candidate</Button>
         <Button variant="outline" className="mt-2 w-full justify-start" leftIcon="building" onClick={() => register('company_academy')}>Sign up as Company / Academy</Button>
-        <p className="mt-2 text-[12px] leading-5 text-ink-3">Either way you create one real account with Keycloak. Choosing Company/Academy lets you apply to register your organization afterward — it does not grant Academy or Corporate access by itself; a Platform Admin still reviews and approves every organization.</p>
+        <p className="mt-2 text-[12px] leading-5 text-ink-3">Either way you create one real account with Keycloak. Choosing Company/Academy lets you apply to register your organization afterward — it does not grant Academy or Corporate access by itself; a Super Admin still reviews and approves every organization.</p>
       </div>
       <p className="mt-5 text-[12px] text-ink-3">Sign-in and account creation are handled by Keycloak, VCS's identity provider — VCS never sees or stores your password.</p>
     </Shell>

@@ -46,8 +46,8 @@ export class DashboardService {
       this.admin.academy.count({ where: { status: 'suspended' } }),
       this.admin.academy.count({ where: { status: 'rejected' } }),
       this.admin.academy.count({ where: { status: 'terminated' } }),
-      this.admin.academyApplication.count({
-        where: { status: { in: ['pending_review', 'under_review', 'more_info_required'] } },
+      this.admin.organizationApplication.count({
+        where: { status: { in: ['pending_review', 'under_review', 'resubmitted'] } },
       }),
       this.admin.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 10 }),
     ]);
@@ -69,8 +69,9 @@ export class DashboardService {
         suspended: suspendedAcademies,
         rejected: rejectedAcademies,
         terminated: terminatedAcademies,
-        pendingApplications,
       },
+      /** Academy and Corporate, waiting for a reviewer. */
+      pendingApplications,
       recentActivity,
     };
   }

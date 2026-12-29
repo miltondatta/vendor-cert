@@ -7,6 +7,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['test/e2e/**/*.e2e-spec.ts'],
+    globalSetup: ['test/queue-isolation.setup.ts'],
     setupFiles: ['test/setup.ts', 'test/e2e-keycloak.setup.ts'],
     testTimeout: 20000,
     hookTimeout: 20000,

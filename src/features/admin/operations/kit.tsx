@@ -5,18 +5,16 @@ import { Icon, type IconName } from '@/components/icons';
 import { Badge, Skeleton, cx, focusRing, type Tone } from '@/components/ui';
 import { TabStrip, useAdmin } from '@/features/admin/core/kit';
 import { fmtD } from '@/data/domain/admin';
-import type { AppStatus, Application, CaseStatus, DocStatus, ModCase, ModEvent, Outcome, Priority, Report, ReportStatus, TaxChange, TaxItem, TaxStatus } from '@/data/domain/adminOperations';
+import type { CaseStatus, ModCase, ModEvent, Outcome, Priority, Report, ReportStatus, TaxChange, TaxItem, TaxStatus } from '@/data/domain/adminOperations';
 
 /* ---------------- state ---------------- */
 export type OpsCtxT = {
-  apps: Application[]; setApps: (f: (a: Application[]) => Application[]) => void;
   tax: TaxItem[]; setTax: (f: (t: TaxItem[]) => TaxItem[]) => void; taxHistory: TaxChange[]; logTax: (c: Omit<TaxChange, 'id' | 'at' | 'admin'>) => void;
   cases: ModCase[]; setCases: (f: (c: ModCase[]) => ModCase[]) => void; reports: Report[]; setReports: (f: (r: Report[]) => Report[]) => void;
   modHistory: ModEvent[]; logMod: (e: Omit<ModEvent, 'id' | 'at' | 'moderator'>) => void;
 };
 export const OpsCtx = createContext<OpsCtxT | null>(null);
 export const useOps = () => useContext(OpsCtx)!;
-export const updateApp = (setApps: OpsCtxT['setApps'], id: string, f: (a: Application) => Application) => setApps((as) => as.map((a) => (a.id === id ? f(a) : a)));
 
 /* ---------------- routing ---------------- */
 export type Section = 'verify' | 'taxonomy' | 'moderation';
@@ -29,16 +27,12 @@ export function useOpsNav() {
 }
 
 /* ---------------- status vocabulary ---------------- */
-export const APP_TONE: Record<AppStatus, Tone> = { 'Pending review': 'warning', 'Under review': 'info', 'More information required': 'brand', Approved: 'success', Rejected: 'error' };
-export const APP_ICON: Record<AppStatus, IconName> = { 'Pending review': 'clock', 'Under review': 'eye', 'More information required': 'message', Approved: 'check-circle', Rejected: 'x-circle' };
-export const AppBadge = ({ s }: { s: AppStatus }) => <Badge tone={APP_TONE[s]} dot>{s}</Badge>;
 export const PRIORITY_TONE: Record<Priority, Tone> = { Normal: 'neutral', High: 'warning', Urgent: 'error' };
 export const PriorityTag = ({ p }: { p: Priority }) => (
   <span className={cx('inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-medium', p === 'Urgent' ? 'text-error-700' : p === 'High' ? 'text-warning-700' : 'text-ink-3')}>
     <Icon name={p === 'Normal' ? 'minus' : 'arrow-up'} size={12} strokeWidth={p === 'Urgent' ? 2.75 : 2} />{p}
   </span>
 );
-export const DOC_TONE: Record<DocStatus, Tone> = { Verified: 'success', 'Pending check': 'neutral', Missing: 'error', 'Needs replacement': 'warning' };
 export const CASE_TONE: Record<CaseStatus, Tone> = { Pending: 'warning', 'Under review': 'info', Resolved: 'success' };
 export const CaseBadge = ({ c }: { c: Pick<ModCase, 'status' | 'outcome' | 'escalated'> }) => (
   <span className="inline-flex flex-wrap items-center gap-1">
@@ -102,11 +96,5 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
   );
 }
 
-/* ---------------- filter select (compact, labelled) ---------------- */
+/* ---------------- shared text ---------------- */
 export const PROTO_NOTE = 'Prototype — no real record changed.';
-export const daysUntil = (iso: string | null) => (iso ? Math.round((Date.parse(iso) - Date.parse('2026-12-18')) / 864e5) : null);
-export const DueText = ({ iso }: { iso: string | null }) => {
-  const d = daysUntil(iso);
-  if (d == null) return <span className="text-ink-3">—</span>;
-  return <span className={cx('whitespace-nowrap tabular', d < 0 ? 'font-medium text-error-700' : d <= 2 ? 'font-medium text-warning-700' : 'text-ink-2')}>{d < 0 ? `${-d} d overdue` : d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : `${fmtD(iso)}`}</span>;
-};

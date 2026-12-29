@@ -29,6 +29,7 @@ export const MANDATORY_NOTIFICATION_EVENT_PREFIXES = [
   'corporate.approved',
   'corporate.suspended',
   'corporate.terminated',
+  'organization_application.',
 ];
 
 export const MAX_NOTIFICATION_ATTEMPTS = 5;

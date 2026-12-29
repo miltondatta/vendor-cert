@@ -302,6 +302,9 @@ existing `user.view`/`academy.view`. Four new permission strings this milestone 
   `academyId`/`corporateId`+`roleId` is validated against the **actor's own** authorization to
   assign that role in that tenant (never a Platform Admin blanket grant); a row naming the
   Candidate role is rejected (granted automatically).
+- **Replaced in User Management Milestone 07:** registering, deciding and `activate` after approval now
+  work through `organization-applications`, for both kinds; see
+  `docs/ORGANIZATION_APPLICATION_API.md`. The next entry describes the original version.
 - `POST /academies` (register — creates `Academy(pending)` + `AcademyApplication(pending_review)`
   in one transaction), `GET /academies`, `GET /academies/pending`, `GET /academies/:academyId`,
   `GET /academies/:academyId/history` (`academy.manage`/`academy.view`/`academy.approve`);
@@ -345,7 +348,8 @@ permission, mirroring the `team.view`/`team.manage` split).
   `/members/:userId/roles` from Milestone 03 (`AcademyRolesController`), not duplicated here.
 - `GET /settings` (`org.view`), `PATCH /settings` (`org.settings`) — lazily created with column
   defaults on first access; RLS-protected (see below).
-- `GET /onboarding/{status,missing-fields}` (`org.view`); `PATCH /onboarding`, `POST
+- **Removed in User Management Milestone 07** (see `docs/ORGANIZATION_APPLICATION_API.md`):
+  `GET /onboarding/{status,missing-fields}` (`org.view`); `PATCH /onboarding`, `POST
   /onboarding/submit`, `POST /onboarding/activate` (`org.settings`) — reuses Milestone 04's
   application/approval workflow and `AcademiesAdminService.setAcademyStatus` for the actual
   activation transition; self-service activation is narrower than that shared method (it refuses a

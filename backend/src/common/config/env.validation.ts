@@ -136,6 +136,10 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
+  QUEUE_PREFIX?: string;
+
+  @IsString()
+  @IsOptional()
   S3_ENDPOINT?: string;
 
   @IsString()

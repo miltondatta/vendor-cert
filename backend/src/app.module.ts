@@ -19,6 +19,7 @@ import { ExaminationsModule } from './modules/examinations/examinations.module';
 import { FinanceModule } from './modules/finance/finance.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { OrganizationApplicationsModule } from './modules/organization-applications/organization-applications.module';
 import { OrganizationMembersModule } from './modules/organization-members/organization-members.module';
 import { PlatformAdministrationModule } from './modules/platform-administration/platform-administration.module';
 import { PlatformGovernanceModule } from './modules/platform-governance/platform-governance.module';
@@ -83,6 +84,7 @@ import { requestContext } from './common/request-context';
     AnalyticsModule,
     IntegrationsModule,
     OrganizationMembersModule,
+    OrganizationApplicationsModule,
   ],
 })
 export class AppModule implements NestModule {

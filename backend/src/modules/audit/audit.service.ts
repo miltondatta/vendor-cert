@@ -86,7 +86,7 @@ export class AuditService {
 }
 
 /** Changes to who may do what in an organization also record where the request came from. */
-const RECORDS_SOURCE = /^(member|role|invitation|ownership)\./;
+const RECORDS_SOURCE = /^(member|role|invitation|ownership|application)\./;
 
 function withSource({ action, metadata }: AuditEntry): Prisma.InputJsonValue | undefined {
   const ip = RECORDS_SOURCE.test(action) ? sourceIp() : undefined;

@@ -13,7 +13,7 @@ export type OrgTab = 'overview' | 'members' | 'application' | 'activity';
 export type UserDialog = 'edit' | 'activate' | 'deactivate' | 'suspend' | 'reactivate' | 'delete' | 'restore' | 'reset_password' | 'revoke_sessions';
 /** Account states as the backend names them, plus soft-deleted. */
 export type UserStatusKey = 'active' | 'pending' | 'suspended' | 'inactive' | 'deleted';
-export type OrgDialog = 'edit' | 'mark_under_review' | 'approve' | 'reject' | 'request_information' | 'activate' | 'suspend' | 'terminate' | 'reactivate';
+export type OrgDialog = 'edit' | 'activate' | 'suspend' | 'terminate' | 'reactivate';
 export type UserFilters = { q: string; status: UserStatusKey | ''; registered: string; registrationType: string; platformRole: string; membership: '' | 'academy' | 'corporate' | 'none'; organizationId: string; sort: string };
 export type OrgFilters = { q: string; type: 'Academy' | 'Corporate' | ''; status: string[] };
 export type AdminRoute =
@@ -52,7 +52,7 @@ export function useLoading(key: string) {
 
 /* ---------------- status vocabulary (one place, used everywhere) ---------------- */
 export const ACCOUNT_TONE: Record<AccountStatus, Tone> = { Active: 'success', Pending: 'warning', Suspended: 'error', Inactive: 'neutral' };
-export const ORG_TONE: Record<OrgStatus, Tone> = { Active: 'success', Pending: 'warning', Suspended: 'error', Rejected: 'neutral', Inactive: 'neutral', Terminated: 'neutral' };
+export const ORG_TONE: Record<OrgStatus, Tone> = { Active: 'success', Pending: 'warning', Suspended: 'error', Rejected: 'neutral', Withdrawn: 'neutral', Inactive: 'neutral', Terminated: 'neutral' };
 export const MEMBER_TONE: Record<MemberStatus, Tone> = { Active: 'success', Invited: 'info', 'Pending approval': 'warning', Suspended: 'error' };
 /** Global account status: solid dot badge. */
 export const AccountBadge = ({ s }: { s: AccountStatus }) => <Badge tone={ACCOUNT_TONE[s]} dot>{s}</Badge>;

@@ -7,6 +7,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['test/unit/**/*.spec.ts', 'test/integration/**/*.spec.ts'],
+    globalSetup: ['test/queue-isolation.setup.ts'],
     setupFiles: ['test/setup.ts'],
     testTimeout: 10000,
     hookTimeout: 10000,

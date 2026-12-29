@@ -49,6 +49,12 @@ export async function apiPostForm<T>(path: string, accessToken: string, form: Fo
   return unwrap<T>(res, path);
 }
 
+/** A file, with the access token in the request: there is no address that works without one. */
+export async function apiDownload(path: string, accessToken: string): Promise<Blob> {
+  const res = await send(path, accessToken);
+  return res.ok ? res.blob() : unwrap<never>(res, path);
+}
+
 export async function apiPatch<T>(path: string, accessToken: string, payload?: unknown): Promise<T> {
   const res = await send(path, accessToken, {
     method: 'PATCH',

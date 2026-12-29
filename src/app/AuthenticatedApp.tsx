@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { AuthProvider, useRealAuth } from '@/services/auth/AuthProvider';
 import { AccountDeniedScreen, AuthLoading, AuthUnavailableScreen, SignInScreen } from '@/services/auth/AuthGate';
-import { OrganizationApplication } from '@/services/auth/OrganizationApplication';
+import { ApplicantPortal } from '@/features/organization-applications/ApplicantPortal';
 import { InvitationsPage } from '@/features/organization-members/InvitationsPage';
 import { INVITATIONS_PATH, keepInvitationToken } from '@/features/organization-members/invitationLink';
 import { CALLBACK_PATH } from '@/services/auth/oidc';
@@ -17,7 +17,7 @@ import type { VcsAppProps } from '@/app/App';
 /** The former role screen. Its links now open Role & Permission Management. */
 if (window.location.pathname === '/admin/real-roles') window.history.replaceState(null, '', '/admin/roles');
 keepInvitationToken();
-/** Self-service organization application — see OrganizationApplication.tsx. */
+/** Applying for an organization, and following the application. */
 const ORGANIZATION_APPLICATION_PATH = '/apply/organization';
 const SKIPPED_ORG_NUDGE_KEY = 'vcs.signup.orgNudgeSkipped';
 
@@ -70,11 +70,12 @@ function Gate() {
   if (status === 'unauthenticated') return <SignInScreen />;
 
   if (onInvitationsPath) return <InvitationsPage />;
-  if (onOrgApplicationPath) return <OrganizationApplication skipLabel="Back to my workspace" onSkip={() => window.location.assign('/')} />;
+  if (onOrgApplicationPath) return <ApplicantPortal leaveLabel="Back to VCS" onLeave={() => window.location.assign('/')} />;
   if (showOrgNudge) {
     return (
-      <OrganizationApplication
-        onSkip={() => {
+      <ApplicantPortal
+        leaveLabel="Skip for now — continue as Candidate"
+        onLeave={() => {
           sessionStorage.setItem(SKIPPED_ORG_NUDGE_KEY, '1');
           setNudgeSkipped(true);
         }}

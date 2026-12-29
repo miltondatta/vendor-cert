@@ -60,6 +60,9 @@ import {
 } from '../modules/notifications/notifications.constants';
 import { EmailNotificationProvider } from '../modules/notifications/providers/email-notification-provider.service';
 import { InAppNotificationProvider } from '../modules/notifications/providers/in-app-notification-provider.service';
+import { ApplicationNotifier } from '../modules/organization-applications/application-notifier.service';
+import { ApplicationRecords } from '../modules/organization-applications/application-records.service';
+import { OrganizationActivationService } from '../modules/organization-applications/organization-activation.service';
 import { WebhooksProcessor } from '../modules/integrations/webhooks.processor';
 import { WebhooksDispatchService } from '../modules/integrations/webhooks-dispatch.service';
 import { MAX_WEBHOOK_ATTEMPTS, WEBHOOKS_QUEUE } from '../modules/integrations/webhooks.constants';
@@ -86,6 +89,7 @@ import { DEMO_QUEUE } from './queue.constants';
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
+        prefix: config.get<string>('redis.queuePrefix'),
         connection: {
           host: config.get<string>('redis.host'),
           port: config.get<number>('redis.port'),
@@ -242,6 +246,9 @@ import { DEMO_QUEUE } from './queue.constants';
     OrderFulfillmentService,
     CorporateEntitlementAllocationService,
     CommerceQueueProcessor,
+    ApplicationRecords,
+    ApplicationNotifier,
+    OrganizationActivationService,
     IdentitySyncProcessor,
   ],
 })

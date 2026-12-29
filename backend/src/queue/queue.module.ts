@@ -37,6 +37,7 @@ import { DEMO_QUEUE } from './queue.constants';
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
+        prefix: config.get<string>('redis.queuePrefix'),
         connection: {
           host: config.get<string>('redis.host'),
           port: config.get<number>('redis.port'),

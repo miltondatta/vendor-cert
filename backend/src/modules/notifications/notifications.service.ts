@@ -1,7 +1,7 @@
 import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import type { Queue } from 'bullmq';
-import { NotificationChannel, type Prisma } from '@prisma/client';
+import { NotificationChannel, type NotificationEvent, type Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { TenantContextService } from '../../prisma/tenant-context.service';
@@ -47,6 +47,8 @@ function isMandatory(eventType: string): boolean {
  */
 @Injectable()
 export class NotificationsService {
+  private readonly logger = new Logger(NotificationsService.name);
+
   constructor(
     private readonly admin: AdminPrismaService,
     private readonly tenantContext: TenantContextService,
@@ -56,12 +58,27 @@ export class NotificationsService {
   ) {}
 
   async send(params: SendNotificationParams) {
+    const events = await this.record(this.admin, params);
+    for (const { id } of events) await this.queue.add(NotificationJobName.Deliver, { eventId: id });
+    return events;
+  }
+
+  /**
+   * Only writes the notifications. Pass the transaction of the change they
+   * report, so that neither exists without the other, and call `deliver`
+   * after it commits. What does not reach the queue then is picked up by
+   * `requeueStranded`.
+   */
+  async record(
+    tx: Prisma.TransactionClient,
+    params: SendNotificationParams,
+  ): Promise<NotificationEvent[]> {
     const channels = params.channels ?? [NotificationChannel.in_app];
     const eventCategory = params.eventCategory ?? params.eventType.split('.')[0]!;
     const mandatory = isMandatory(params.eventType);
     const correlationId = randomUUID();
 
-    const created = [];
+    const created: NotificationEvent[] = [];
     for (const channel of channels) {
       if (!mandatory || channel !== NotificationChannel.in_app) {
         const enabled = await this.preferences.resolve(
@@ -72,7 +89,7 @@ export class NotificationsService {
         if (enabled === false) continue;
       }
 
-      const event = await this.admin.notificationEvent.create({
+      const event = await tx.notificationEvent.create({
         data: {
           recipientUserId: params.recipientUserId,
           corporateId: params.corporateId,
@@ -86,10 +103,44 @@ export class NotificationsService {
           status: 'pending',
         },
       });
-      await this.queue.add(NotificationJobName.Deliver, { eventId: event.id });
       created.push(event);
     }
     return created;
+  }
+
+  /** Never throws: a decision stands whether or not its notifications can be queued now. */
+  async deliver(events: readonly { id: string }[]): Promise<void> {
+    for (const { id } of events) {
+      try {
+        await this.queue.add(NotificationJobName.Deliver, { eventId: id });
+      } catch {
+        this.logger.error({ event: 'notification.not_queued', eventId: id });
+      }
+    }
+  }
+
+  /** Worker process, every minute: recorded, but never handed to the queue. */
+  async requeueStranded(now = new Date()): Promise<number> {
+    const minutesAgo = (n: number) => new Date(now.getTime() - n * 60_000);
+    const stranded = await this.admin.notificationEvent.findMany({
+      where: {
+        status: 'pending',
+        attempts: 0,
+        createdAt: { lte: minutesAgo(5), gte: minutesAgo(3 * 24 * 60) },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: 50,
+      select: { id: true },
+    });
+    for (const { id } of stranded) {
+      // The same job id each minute, so a slow queue does not collect copies.
+      await this.queue.add(
+        NotificationJobName.Deliver,
+        { eventId: id },
+        { jobId: `stranded-${id}` },
+      );
+    }
+    return stranded.length;
   }
 
   /** The recipient's own notification feed — routed through `TenantContextService` so `notification_events_select` RLS enforces (not just filters) that it only ever returns events addressed to the caller. */

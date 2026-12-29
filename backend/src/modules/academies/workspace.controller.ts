@@ -21,7 +21,7 @@ export class WorkspaceController {
 
   @Get('status')
   @RequirePermission('org.view')
-  @ApiOperation({ summary: 'Academy and onboarding-application status.' })
+  @ApiOperation({ summary: 'Academy status.' })
   status(@Param('academyId') academyId: string) {
     return this.workspace.status(academyId);
   }

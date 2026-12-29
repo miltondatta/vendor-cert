@@ -8,7 +8,6 @@ import { SensitiveWrite } from '../../common/rate-limit/sensitive-write.decorato
 import { StatusReasonDto } from '../../common/dto/status-reason.dto';
 import { PaginationQueryDto } from '../../common/pagination/pagination-query.dto';
 import { CorporateWorkspaceService } from './corporate-workspace.service';
-import { RegisterCorporateDto } from './dto/register-corporate.dto';
 
 /**
  * Brief §4. Mirrors `AcademiesAdminController` exactly — platform
@@ -41,28 +40,6 @@ export class CorporateAdminController {
   @ApiOperation({ summary: 'Administrative audit history for this corporate workspace.' })
   history(@Param('corporateId') corporateId: string) {
     return this.workspace.history(corporateId);
-  }
-
-  @Post()
-  @RequirePermission('corporate.manage')
-  @SensitiveWrite()
-  @ApiOperation({ summary: 'Register a new corporate workspace (admin-initiated).' })
-  register(@Body() dto: RegisterCorporateDto, @CurrentUser() actor: AuthenticatedUser) {
-    return this.workspace.register(actor.id, dto);
-  }
-
-  @Post(':corporateId/approve')
-  @RequirePermission('corporate.approve')
-  @SensitiveWrite()
-  @ApiOperation({
-    summary: 'pending_approval → active, bootstrapping the primary admin as Corporate Owner.',
-  })
-  approve(
-    @Param('corporateId') corporateId: string,
-    @Body() dto: StatusReasonDto,
-    @CurrentUser() actor: AuthenticatedUser,
-  ) {
-    return this.workspace.setStatus(actor.id, corporateId, 'approve', dto.reason);
   }
 
   @Post(':corporateId/activate')

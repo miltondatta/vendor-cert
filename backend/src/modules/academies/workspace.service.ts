@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
-import { OnboardingService } from './onboarding.service';
 import { SettingsService } from './settings.service';
 
 /**
@@ -17,7 +16,6 @@ export class WorkspaceService {
     private readonly tenantContext: TenantContextService,
     private readonly tenantPrisma: TenantPrismaService,
     private readonly settings: SettingsService,
-    private readonly onboarding: OnboardingService,
   ) {}
 
   async summary(actorUserId: string, academyId: string) {
@@ -37,7 +35,9 @@ export class WorkspaceService {
   }
 
   async status(academyId: string) {
-    return this.onboarding.status(academyId);
+    const academy = await this.tenantPrisma.academy.findUnique({ where: { id: academyId } });
+    if (!academy) throw new NotFoundException('Academy not found.');
+    return { academyStatus: academy.status };
   }
 
   async membershipSummary(actorUserId: string, academyId: string) {

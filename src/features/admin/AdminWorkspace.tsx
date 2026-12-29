@@ -5,13 +5,15 @@
    records already recorded elsewhere; they do not take money or call a payment processor directly. */
 import { useEffect, useRef, useState } from 'react';
 import { useKeep, type Embed } from '@/app/unified/embed';
-import { ToastViewport, cx, focusRing, useToasts } from '@/components/ui';
+import { ToastViewport, cx, useToasts } from '@/components/ui';
 import { ACTIVITY0, ADMIN, type Activity } from '@/data/domain/admin';
-import { ADMIN_NOTIFS, AdminCtx, AdminShell, NAV, orgById, type AdminCtxT, type AdminRoute, type DataMode } from '@/features/admin/core/kit';
+import { ADMIN_NOTIFS, AdminCtx, AdminShell, NAV, type AdminCtxT, type AdminRoute, type DataMode } from '@/features/admin/core/kit';
 import type { NavGroup, Notif } from '@/layouts/AppShell';
-import { APPS0, CASES0, MOD_HISTORY0, ORGS_M5, REPORTS0, TAX0, TAX_HISTORY0, USERS_M5, type Application, type ModEvent, type TaxChange } from '@/data/domain/adminOperations';
+import { CASES0, MOD_HISTORY0, ORGS_M5, REPORTS0, TAX0, TAX_HISTORY0, USERS_M5, type ModEvent, type TaxChange } from '@/data/domain/adminOperations';
 import { OpsCtx, type OpsCtxT } from '@/features/admin/operations/kit';
-import { AppDetailPage, VerifyDashboard, VerifyListPage } from '@/features/admin/operations/verify';
+import { ApplicationPage, ApplicationsPage } from '@/features/organization-applications/review';
+import { REVIEW, type QueueSummary } from '@/features/organization-applications/api';
+import { useApi } from '@/services/auth/useApi';
 import { CategoriesPage, DomainsPage, ExplorerPage, IndustriesPage, SubcategoriesPage, TaxHistoryPage, TaxonomyHome } from '@/features/admin/operations/taxonomy';
 import { CasePage, ModHistoryPage, ModerationHome, QueuePage, ReportsPage } from '@/features/admin/operations/moderation';
 import { DashboardPage } from '@/features/admin/core/dashboard';
@@ -29,14 +31,12 @@ import { CommissionReport, PayoutReport, ReportsHome, RevenueReport, AcademyEarn
 import { BlueprintModule } from '@/features/admin/blueprints/BlueprintModule';
 import { AuditLogs, GeneralSettings, NotificationSettings, PaymentSettings, PricingSettings, SecuritySettings } from '@/features/admin/finance/settings';
 
-/** Academy-application statuses still awaiting a Platform Admin decision — what the "Academy Verification" sidebar badge counts. */
-const APP_PENDING: ReadonlySet<Application['status']> = new Set(['Pending review', 'Under review', 'More information required']);
 /** Payout statuses still awaiting a Platform Admin decision — what the "Academy Payouts" sidebar badge counts. */
 const PAYOUT_PENDING: ReadonlySet<Payout['status']> = new Set(['Requested', 'Under review', 'On hold']);
 const buildNavM6 = (pendingApps: number, pendingPayouts: number): NavGroup[] => [
   NAV[0],
   { id: 'ops', label: 'Platform Operations', items: [
-    { id: 'verify', label: 'Academy Verification', icon: 'clipboard', ...(pendingApps ? { badge: pendingApps } : {}) },
+    { id: 'verify', label: 'Applications', icon: 'clipboard', ...(pendingApps ? { badge: pendingApps } : {}) },
     { id: 'taxonomy', label: 'Industry & Taxonomy', icon: 'tags' },
     { id: 'moderation', label: 'Content Moderation', icon: 'flag' },
   ] },
@@ -68,7 +68,7 @@ const NOTIFS_M6: Notif[] = [
   { id: 23, icon: 'percent', tone: 'text-info', title: 'CR-008 overlaps CR-007 for Engineering mock exams', time: 'Yesterday', unread: true },
   ...ADMIN_NOTIFS.slice(0, 2),
 ];
-const SECTION_LABEL: Record<string, string> = { roles: 'Role & Permission Management', 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', verify: 'Academy Verification', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
+const SECTION_LABEL: Record<string, string> = { roles: 'Role & Permission Management', 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', verify: 'Organization Applications', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
 const VIEW_LABEL: Record<string, string> = { matrix: 'Permission matrix', assign: 'Assign roles', role: 'Role', new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Academy accounts', revenue: 'Revenue report', academies: 'Academy earnings report', commission: 'Commission report', payouts: 'Payout report' };
 const GROUP_OF = (s: string) => (s === 'roles' ? 'Platform Administration' : s.startsWith('bp-') ? 'Certification Management' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
 /** One user's tabs share a page, so switching tabs does not load the account again; and picking a person keeps the search. */
@@ -80,7 +80,6 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
   const route = embed ? embed.route : route0; const setRoute = embed ? embed.setRoute : setRoute0;
   const [users, setUsersRaw] = useKeep('users', USERS_M5);
   const [orgs, setOrgsRaw] = useKeep('orgs', ORGS_M5);
-  const [apps, setApps] = useKeep<Application[]>('apps', APPS0);
   const [tax, setTax] = useKeep('tax', TAX0);
   const [taxHistory, setTaxHistory] = useKeep<TaxChange[]>('taxHistory', TAX_HISTORY0);
   const [cases, setCases] = useKeep('cases', CASES0);
@@ -105,33 +104,17 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
     nowStamp, dataMode, denied: false,
   };
   const ops: OpsCtxT = {
-    apps, setApps, tax, setTax, taxHistory, logTax: (c) => setTaxHistory((h) => [{ ...c, id: `tc${++seq}`, at: nowStamp(), admin: ADMIN.name }, ...h]),
+    tax, setTax, taxHistory, logTax: (c) => setTaxHistory((h) => [{ ...c, id: `tc${++seq}`, at: nowStamp(), admin: ADMIN.name }, ...h]),
     cases, setCases, reports, setReports, modHistory, logMod: (e) => setModHistory((h) => [{ ...e, id: `me${++seq}`, at: nowStamp(), moderator: ADMIN.name }, ...h]),
   };
   const fin: FinCtxT = {
     rules, setRules, refunds, setRefunds, payouts, setPayouts, plans, setPlans, settings, setSettings, cur, setCur, audit,
     logAudit: (e) => setAudit((xs) => [{ ...e, id: `AUD-${90413 + ++seq}`, at: nowStamp(), admin: ADMIN.name, ip: '203.0.113.••' }, ...xs]),
   };
-  /* Two-way link with Milestone 4 (unchanged from Milestone 5). */
-  useEffect(() => {
-    setApps((as) => {
-      let changed = false;
-      const next = as.map((a) => {
-        if (a.status === 'Approved' || a.status === 'Rejected') return a;
-        const v = orgById(orgs, a.orgId)?.verification.status;
-        if (v !== 'Verified' && v !== 'Rejected') return a;
-        changed = true;
-        const status = v === 'Verified' ? 'Approved' as const : 'Rejected' as const;
-        return { ...a, status, decided: '2026-12-18', reviewer: a.reviewer ?? ADMIN.name, history: [{ id: `sync${++seq}`, at: nowStamp(), actor: ADMIN.name, kind: 'decision' as const, text: `${status === 'Approved' ? 'Approved' : 'Rejected'} from Organization Management` }, ...a.history] };
-      });
-      return changed ? next : as;
-    });
-  }, [orgs]);
   const r = route;
   /* 'user'/'org' titles are generic rather than looked up by name: `r.id` is a
      real database id now, never one of the demo `users`/`orgs` records below
-     (those stay only for the still-demo Academy Verification module's own
-     linkage, in the sync effect above). Each detail page sets its own real
+     (those stay only for the modules that still use sample data). Each detail page sets its own real
      page heading once it has fetched the record. */
   const UM = { label: 'User Management', onClick: () => go({ name: 'users' }) }, OM = { label: 'Organization Management', onClick: () => go({ name: 'orgs' }) };
   const head: { title: string; crumbs: { label: string; onClick?: () => void }[] } =
@@ -147,14 +130,18 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
     if (x.name !== 'ext') return { title: '', crumbs: [] };
     const Sx = SECTION_LABEL[x.section] ?? x.section;
     const home = { label: Sx, onClick: () => go({ name: 'ext', section: x.section, view: 'home' }) };
-    const detail: Record<string, [string, string, string]> = { authority: ['Certification Authorities', 'bp-authorities', 'home'], cert: ['Certifications', 'bp-catalog', 'home'], request: ['Examination Templates', 'bp-templates', 'home'], app: ['Applications', 'verify', 'list'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Academy accounts', 'fin-payouts', 'accounts'] };
+    const detail: Record<string, [string, string, string]> = { authority: ['Certification Authorities', 'bp-authorities', 'home'], cert: ['Certifications', 'bp-catalog', 'home'], request: ['Examination Templates', 'bp-templates', 'home'], application: ['Organization Applications', 'verify', 'home'], case: ['Moderation queue', 'moderation', 'queue'], tx: ['Transactions', 'fin-tx', 'list'], rule: ['Commission rules', 'fin-commission', 'rules'], payout: ['Payout requests', 'fin-payouts', 'list'], account: ['Academy accounts', 'fin-payouts', 'accounts'] };
     const d = x.view ? detail[x.view] : undefined;
-    const leaf = d ? x.id ?? x.view! : x.section === 'roles' && x.view === 'history' ? 'Assignment history' : x.view && x.view !== 'home' ? VIEW_LABEL[x.view] : undefined;
+    const leaf = x.view === 'application' ? 'Application' : d ? x.id ?? x.view! : x.section === 'roles' && x.view === 'history' ? 'Assignment history' : x.view && x.view !== 'home' ? VIEW_LABEL[x.view] : undefined;
     const mid = d && d[1] === x.section && d[0] !== Sx ? [{ label: d[0], onClick: () => go({ name: 'ext', section: d[1], view: d[2] }) }] : [];
     return { title: leaf ? `${Sx} · ${leaf}` : Sx, crumbs: [{ label: GROUP_OF(x.section) }, ...(leaf ? [home, ...mid, { label: leaf }] : [{ label: Sx }])] };
   }
   const v = r.name === 'ext' ? r.view ?? '' : '';
-  const navM6 = buildNavM6(apps.filter((a) => APP_PENDING.has(a.status)).length, payouts.filter((p) => PAYOUT_PENDING.has(p.status)).length);
+  // What waits for a reviewer. Read again whenever another page opens.
+  const queue = useApi<QueueSummary>(!embed?.canSee || embed.canSee('verify') ? `${REVIEW}/summary` : null);
+  const waiting = (['pending_review', 'resubmitted', 'under_review'] as const).reduce((n, s) => n + (queue.data?.byStatus[s] ?? 0), 0);
+  useEffect(() => { void queue.reload(); }, [keyOf(r)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const navM6 = buildNavM6(waiting, payouts.filter((p) => PAYOUT_PENDING.has(p.status)).length);
   return (
     <AdminCtx.Provider value={ctx}>
     <OpsCtx.Provider value={ops}>
@@ -171,7 +158,7 @@ export const AdminHost = ({ initialRoute, embed }: { initialRoute?: AdminRoute; 
             {r.name === 'org' && <OrgDetailPage id={r.id} type={r.type ?? 'Academy'} tab={r.tab} dialog={r.dialog} />}
             {r.name === 'org-new' && <CreateOrgPage step={r.step} />}
             {r.name === 'ext' && r.section.startsWith('bp-') && <BlueprintModule section={r.section} view={v} />}
-            {r.name === 'ext' && r.section === 'verify' && (r.view === 'list' ? <VerifyListPage /> : r.view === 'app' ? <AppDetailPage /> : <VerifyDashboard />)}
+            {r.name === 'ext' && r.section === 'verify' && (r.view === 'application' && r.id ? <ApplicationPage id={r.id} /> : <ApplicationsPage filter={r.filter} />)}
             {r.name === 'ext' && r.section === 'taxonomy' && ({ industries: <IndustriesPage />, categories: <CategoriesPage />, subcategories: <SubcategoriesPage />, domains: <DomainsPage />, explorer: <ExplorerPage />, history: <TaxHistoryPage /> }[v] ?? <TaxonomyHome />)}
             {r.name === 'ext' && r.section === 'moderation' && ({ queue: <QueuePage />, case: <CasePage />, reports: <ReportsPage />, history: <ModHistoryPage /> }[v] ?? <ModerationHome />)}
             {r.name === 'ext' && r.section === 'fin-home' && <FinanceHome />}

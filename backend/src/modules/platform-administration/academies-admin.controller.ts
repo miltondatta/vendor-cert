@@ -6,9 +6,7 @@ import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { RequirePermission } from '../../auth/decorators/require-permission.decorator';
 import { SensitiveWrite } from '../../common/rate-limit/sensitive-write.decorator';
 import { AcademiesAdminService } from './academies-admin.service';
-import { ApplicationDecisionDto } from './dto/application-decision.dto';
 import { ListAcademiesQueryDto } from './dto/list-academies-query.dto';
-import { RegisterAcademyDto } from './dto/register-academy.dto';
 import { StatusReasonDto } from '../../common/dto/status-reason.dto';
 
 /**
@@ -32,18 +30,9 @@ export class AcademiesAdminController {
     return this.academies.list(query);
   }
 
-  @Get('pending')
-  @RequirePermission('academy.approve')
-  @ApiOperation({
-    summary: 'Applications awaiting a decision (pending_review/under_review/more_info_required).',
-  })
-  pending(@Query() query: ListAcademiesQueryDto) {
-    return this.academies.pendingApplications(query);
-  }
-
   @Get(':academyId')
   @RequirePermission('academy.view')
-  @ApiOperation({ summary: 'Academy detail, with its application(s) and documents.' })
+  @ApiOperation({ summary: 'Academy detail, with the status of its application(s).' })
   getById(@Param('academyId') academyId: string) {
     return this.academies.getById(academyId);
   }
@@ -51,76 +40,16 @@ export class AcademiesAdminController {
   @Get(':academyId/history')
   @RequirePermission('academy.view')
   @ApiOperation({
-    summary: 'Combined application-review timeline and administrative audit history.',
+    summary: 'Audit entries of this academy and its application(s).',
   })
   history(@Param('academyId') academyId: string) {
     return this.academies.history(academyId);
   }
 
-  @Post()
-  @RequirePermission('academy.manage')
-  @SensitiveWrite()
-  @ApiOperation({ summary: 'Register a new academy + its application (admin-initiated).' })
-  register(@Body() dto: RegisterAcademyDto, @CurrentUser() actor: AuthenticatedUser) {
-    return this.academies.register(actor.id, dto);
-  }
-
-  @Post(':academyId/mark-under-review')
-  @RequirePermission('academy.approve')
-  @SensitiveWrite()
-  @ApiOperation({ summary: 'pending_review → under_review (claims the application for review).' })
-  markUnderReview(
-    @Param('academyId') academyId: string,
-    @Body() dto: ApplicationDecisionDto,
-    @CurrentUser() actor: AuthenticatedUser,
-  ) {
-    return this.academies.decide(actor.id, academyId, 'mark_under_review', dto);
-  }
-
-  @Post(':academyId/approve')
-  @RequirePermission('academy.approve')
-  @SensitiveWrite()
-  @ApiOperation({
-    summary: 'Approve the application. Does not itself activate the academy — see /activate.',
-  })
-  approve(
-    @Param('academyId') academyId: string,
-    @Body() dto: ApplicationDecisionDto,
-    @CurrentUser() actor: AuthenticatedUser,
-  ) {
-    return this.academies.decide(actor.id, academyId, 'approve', dto);
-  }
-
-  @Post(':academyId/reject')
-  @RequirePermission('academy.approve')
-  @SensitiveWrite()
-  @ApiOperation({
-    summary: 'Reject the application (reason required). Also sets the academy itself to rejected.',
-  })
-  reject(
-    @Param('academyId') academyId: string,
-    @Body() dto: ApplicationDecisionDto,
-    @CurrentUser() actor: AuthenticatedUser,
-  ) {
-    return this.academies.decide(actor.id, academyId, 'reject', dto);
-  }
-
-  @Post(':academyId/request-information')
-  @RequirePermission('academy.approve')
-  @SensitiveWrite()
-  @ApiOperation({ summary: 'Send the application back for more information.' })
-  requestInformation(
-    @Param('academyId') academyId: string,
-    @Body() dto: ApplicationDecisionDto,
-    @CurrentUser() actor: AuthenticatedUser,
-  ) {
-    return this.academies.decide(actor.id, academyId, 'request_information', dto);
-  }
-
   @Post(':academyId/activate')
   @RequirePermission('academy.activate')
   @SensitiveWrite()
-  @ApiOperation({ summary: 'pending (with an approved application) or suspended → active.' })
+  @ApiOperation({ summary: 'suspended → active.' })
   activate(
     @Param('academyId') academyId: string,
     @Body() dto: StatusReasonDto,

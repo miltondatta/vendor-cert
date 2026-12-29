@@ -18,6 +18,7 @@ export interface RedisConfig {
   host: string;
   port: number;
   password?: string;
+  queuePrefix: string;
 }
 
 export interface KeycloakConfig {
@@ -103,6 +104,9 @@ export default (): Configuration => ({
     host: process.env.REDIS_HOST ?? 'localhost',
     port: parseInt(process.env.REDIS_PORT ?? '6379', 10),
     password: process.env.REDIS_PASSWORD || undefined,
+    // BullMQ's own default. Test runs use another one, so that a running
+    // worker does not take their jobs.
+    queuePrefix: process.env.QUEUE_PREFIX || 'bull',
   },
   keycloak: {
     url: process.env.KEYCLOAK_URL,

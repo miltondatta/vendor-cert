@@ -84,19 +84,43 @@ enum AcademyStatus {
   suspended
   rejected
   terminated
+  /// The applicant withdrew before a decision.
+  withdrawn
 
   @@map("academy_status")
 }
 
 /// DATABASE_DESIGN.md §3, `academy_applications.status` column, verbatim.
-enum AcademyApplicationStatus {
+/// `pending_review` is "Submitted" and `more_info_required` is "Information
+/// requested" on every screen. Allowed changes: application-policy.ts.
+enum OrganizationApplicationStatus {
+  draft
   pending_review
   under_review
   more_info_required
+  resubmitted
   approved
   rejected
+  withdrawn
 
   @@map("academy_application_status")
+}
+
+enum OrganizationKind {
+  academy
+  corporate
+
+  @@map("organization_kind")
+}
+
+/// What is left to do after approval. `pending`: approved, but the
+/// organization stays closed until its Owner is in place in Keycloak.
+enum ApplicationActivationStatus {
+  not_started
+  pending
+  completed
+
+  @@map("application_activation_status")
 }
 
 /// DATABASE_DESIGN.md §3, `academy_application_documents.status` column,
@@ -286,72 +310,76 @@ model User {
   userRoles                            UserRole[]
   academyMembers                       AcademyMember[]
   corporateEmployees                   CorporateEmployee[]
-  managedDepartments                   CorporateDepartment[]             @relation("DepartmentManager")
+  managedDepartments                   CorporateDepartment[]               @relation("DepartmentManager")
   sessions                             UserSession[]
-  auditLogsAsActor                     AuditLog[]                        @relation("AuditActor")
-  academyApplicationsSubmitted         AcademyApplication[]              @relation("ApplicationApplicant")
-  academyApplicationsReviewed          AcademyApplication[]              @relation("ApplicationReviewer")
-  academyApplicationEvents             AcademyApplicationEvent[]
+  auditLogsAsActor                     AuditLog[]                          @relation("AuditActor")
+  applicationsSubmitted                OrganizationApplication[]           @relation("ApplicationApplicant")
+  applicationsReviewed                 OrganizationApplication[]           @relation("ApplicationReviewer")
+  applicationsDecided                  OrganizationApplication[]           @relation("ApplicationDecider")
+  applicationDocumentsUploaded         OrganizationApplicationDocument[]   @relation("ApplicationDocumentUploader")
+  applicationDocumentsReviewed         OrganizationApplicationDocument[]   @relation("ApplicationDocumentReviewer")
+  applicationSubmissions               OrganizationApplicationSubmission[]
+  academyApplicationEvents             OrganizationApplicationEvent[]
   bulkImportJobs                       BulkImportJob[]
-  academyMembershipsInvited            AcademyMember[]                   @relation("MembershipInviter")
+  academyMembershipsInvited            AcademyMember[]                     @relation("MembershipInviter")
   candidateProfile                     CandidateProfile?
-  enrollments                          Enrollment[]                      @relation("CandidateEnrollments")
-  examinationAttempts                  ExaminationAttempt[]              @relation("CandidateAttempts")
-  certificationsCreated                Certification[]                   @relation("CertificationCreatedBy")
-  certificationAssociationsCreated     AcademyCertificationAssociation[] @relation("AssociationCreatedBy")
-  questionBanksCreated                 QuestionBank[]                    @relation("QuestionBankCreatedBy")
-  questionsAuthored                    Question[]                        @relation("QuestionAuthor")
-  questionsReviewing                   Question[]                        @relation("QuestionReviewer")
-  questionVersionsAuthored             QuestionVersion[]                 @relation("QuestionVersionAuthor")
-  questionVersionsReviewed             QuestionVersion[]                 @relation("QuestionVersionReviewer")
-  questionReviewActions                QuestionReview[]                  @relation("QuestionReviewActor")
-  questionImportJobsCreated            QuestionImportJob[]               @relation("QuestionImportCreatedBy")
-  examinationsAuthored                 Examination[]                     @relation("ExaminationAuthor")
-  examinationsReviewing                Examination[]                     @relation("ExaminationReviewer")
-  examinationVersionsAuthored          ExaminationVersion[]              @relation("ExaminationVersionAuthor")
-  examinationVersionsReviewed          ExaminationVersion[]              @relation("ExaminationVersionReviewer")
-  examinationReviewActions             ExaminationReview[]               @relation("ExaminationReviewActor")
-  examinationResults                   ExaminationResult[]               @relation("ResultCandidate")
-  reEvaluationRequestsMade             ReEvaluationRequest[]             @relation("ReEvaluationRequestedBy")
-  resultReleaseActions                 ResultReleaseEvent[]              @relation("ResultReleaseActor")
-  criterionMarksAwarded                CriterionMark[]                   @relation("CriterionMarkEvaluator")
-  resultQuestionsEvaluated             ResultQuestion[]                  @relation("ResultQuestionEvaluator")
-  subscriptionPlansCreated             SubscriptionPlan[]                @relation("SubscriptionPlanCreatedBy")
-  subscriptionPlanVersionsCreated      SubscriptionPlanVersion[]         @relation("SubscriptionPlanVersionCreatedBy")
-  subscriptionsCreated                 Subscription[]                    @relation("SubscriptionCreatedBy")
-  subscriptionHistoryActions           SubscriptionHistory[]             @relation("SubscriptionHistoryActor")
-  entitlementOverridesCreated          SubscriberEntitlementOverride[]   @relation("EntitlementOverrideCreatedBy")
-  entitlementOverridesRevoked          SubscriberEntitlementOverride[]   @relation("EntitlementOverrideRevokedBy")
-  productsCreated                      Product[]                         @relation("ProductCreatedBy")
-  ordersPlaced                         Order[]                           @relation("OrderPlacedBy")
-  couponsCreated                       Coupon[]                          @relation("CouponCreatedBy")
-  commissionRulesCreated               CommissionRule[]                  @relation("CommissionRuleCreatedBy")
-  refundsRequested                     Refund[]                          @relation("RefundRequestedBy")
-  refundsApproved                      Refund[]                          @relation("RefundApprovedBy")
-  payoutsRequested                     Payout[]                          @relation("PayoutRequestedBy")
-  payoutsApproved                      Payout[]                          @relation("PayoutApprovedBy")
-  reconciliationRecordsResolved        ReconciliationRecord[]            @relation("ReconciliationRecordResolvedBy")
-  corporateAccountsAdministered        CorporateAccount[]                @relation("CorporatePrimaryAdmin")
-  corporateMembershipsInvited          CorporateEmployee[]               @relation("CorporateMembershipInviter")
-  corporateCampaignsOwned              CorporateCampaign[]               @relation("CorporateCampaignOwner")
-  trainingAssignmentsCreated           EmployeeTrainingAssignment[]      @relation("TrainingAssignmentAssignedBy")
-  employeeImportJobsCreated            EmployeeImportJob[]               @relation("EmployeeImportCreatedBy")
-  entitlementConsumptionActions        CorporateEntitlementConsumption[] @relation("EntitlementConsumptionActor")
-  notificationEventsReceived           NotificationEvent[]               @relation("NotificationRecipient")
-  aiPromptTemplateVersionsAuthored     AiPromptTemplateVersion[]         @relation("AiPromptTemplateAuthor")
-  aiGenerationJobsRequested            AiGenerationJob[]                 @relation("AiGenerationJobRequester")
-  aiUsageRecordsRequested              AiUsageRecord[]                   @relation("AiUsageRequester")
-  blueprintDiscoveryRequestsMade       BlueprintDiscoveryRequest[]       @relation("BlueprintDiscoveryRequester")
-  blueprintSourcesUploaded             BlueprintSourceDocument[]         @relation("BlueprintSourceUploader")
-  blueprintVersionsReviewed            BlueprintDraftVersion[]           @relation("BlueprintVersionReviewer")
-  blueprintAnalysisRunsRequested       BlueprintAnalysisRun[]            @relation("BlueprintAnalysisRequester")
-  questionGenerationRequestsMade       QuestionGenerationRequest[]       @relation("QuestionGenRequester")
-  aiQualityReviewsRequested            AiQualityReview[]                 @relation("AiQualityReviewRequester")
-  aiEvalSuggestionsRequested           AiEvaluationSuggestion[]          @relation("AiEvalSuggestionRequester")
-  aiEvalSuggestionsReviewed            AiEvaluationSuggestion[]          @relation("AiEvalSuggestionReviewer")
-  notificationTemplateVersionsAuthored NotificationTemplateVersion[]     @relation("NotificationTemplateAuthor")
-  notificationPreferences              NotificationPreference[]          @relation("NotificationPreferenceOwner")
-  webhookSubscriptionsCreated          WebhookSubscription[]             @relation("WebhookSubscriptionCreatedBy")
+  enrollments                          Enrollment[]                        @relation("CandidateEnrollments")
+  examinationAttempts                  ExaminationAttempt[]                @relation("CandidateAttempts")
+  certificationsCreated                Certification[]                     @relation("CertificationCreatedBy")
+  certificationAssociationsCreated     AcademyCertificationAssociation[]   @relation("AssociationCreatedBy")
+  questionBanksCreated                 QuestionBank[]                      @relation("QuestionBankCreatedBy")
+  questionsAuthored                    Question[]                          @relation("QuestionAuthor")
+  questionsReviewing                   Question[]                          @relation("QuestionReviewer")
+  questionVersionsAuthored             QuestionVersion[]                   @relation("QuestionVersionAuthor")
+  questionVersionsReviewed             QuestionVersion[]                   @relation("QuestionVersionReviewer")
+  questionReviewActions                QuestionReview[]                    @relation("QuestionReviewActor")
+  questionImportJobsCreated            QuestionImportJob[]                 @relation("QuestionImportCreatedBy")
+  examinationsAuthored                 Examination[]                       @relation("ExaminationAuthor")
+  examinationsReviewing                Examination[]                       @relation("ExaminationReviewer")
+  examinationVersionsAuthored          ExaminationVersion[]                @relation("ExaminationVersionAuthor")
+  examinationVersionsReviewed          ExaminationVersion[]                @relation("ExaminationVersionReviewer")
+  examinationReviewActions             ExaminationReview[]                 @relation("ExaminationReviewActor")
+  examinationResults                   ExaminationResult[]                 @relation("ResultCandidate")
+  reEvaluationRequestsMade             ReEvaluationRequest[]               @relation("ReEvaluationRequestedBy")
+  resultReleaseActions                 ResultReleaseEvent[]                @relation("ResultReleaseActor")
+  criterionMarksAwarded                CriterionMark[]                     @relation("CriterionMarkEvaluator")
+  resultQuestionsEvaluated             ResultQuestion[]                    @relation("ResultQuestionEvaluator")
+  subscriptionPlansCreated             SubscriptionPlan[]                  @relation("SubscriptionPlanCreatedBy")
+  subscriptionPlanVersionsCreated      SubscriptionPlanVersion[]           @relation("SubscriptionPlanVersionCreatedBy")
+  subscriptionsCreated                 Subscription[]                      @relation("SubscriptionCreatedBy")
+  subscriptionHistoryActions           SubscriptionHistory[]               @relation("SubscriptionHistoryActor")
+  entitlementOverridesCreated          SubscriberEntitlementOverride[]     @relation("EntitlementOverrideCreatedBy")
+  entitlementOverridesRevoked          SubscriberEntitlementOverride[]     @relation("EntitlementOverrideRevokedBy")
+  productsCreated                      Product[]                           @relation("ProductCreatedBy")
+  ordersPlaced                         Order[]                             @relation("OrderPlacedBy")
+  couponsCreated                       Coupon[]                            @relation("CouponCreatedBy")
+  commissionRulesCreated               CommissionRule[]                    @relation("CommissionRuleCreatedBy")
+  refundsRequested                     Refund[]                            @relation("RefundRequestedBy")
+  refundsApproved                      Refund[]                            @relation("RefundApprovedBy")
+  payoutsRequested                     Payout[]                            @relation("PayoutRequestedBy")
+  payoutsApproved                      Payout[]                            @relation("PayoutApprovedBy")
+  reconciliationRecordsResolved        ReconciliationRecord[]              @relation("ReconciliationRecordResolvedBy")
+  corporateAccountsAdministered        CorporateAccount[]                  @relation("CorporatePrimaryAdmin")
+  corporateMembershipsInvited          CorporateEmployee[]                 @relation("CorporateMembershipInviter")
+  corporateCampaignsOwned              CorporateCampaign[]                 @relation("CorporateCampaignOwner")
+  trainingAssignmentsCreated           EmployeeTrainingAssignment[]        @relation("TrainingAssignmentAssignedBy")
+  employeeImportJobsCreated            EmployeeImportJob[]                 @relation("EmployeeImportCreatedBy")
+  entitlementConsumptionActions        CorporateEntitlementConsumption[]   @relation("EntitlementConsumptionActor")
+  notificationEventsReceived           NotificationEvent[]                 @relation("NotificationRecipient")
+  aiPromptTemplateVersionsAuthored     AiPromptTemplateVersion[]           @relation("AiPromptTemplateAuthor")
+  aiGenerationJobsRequested            AiGenerationJob[]                   @relation("AiGenerationJobRequester")
+  aiUsageRecordsRequested              AiUsageRecord[]                     @relation("AiUsageRequester")
+  blueprintDiscoveryRequestsMade       BlueprintDiscoveryRequest[]         @relation("BlueprintDiscoveryRequester")
+  blueprintSourcesUploaded             BlueprintSourceDocument[]           @relation("BlueprintSourceUploader")
+  blueprintVersionsReviewed            BlueprintDraftVersion[]             @relation("BlueprintVersionReviewer")
+  blueprintAnalysisRunsRequested       BlueprintAnalysisRun[]              @relation("BlueprintAnalysisRequester")
+  questionGenerationRequestsMade       QuestionGenerationRequest[]         @relation("QuestionGenRequester")
+  aiQualityReviewsRequested            AiQualityReview[]                   @relation("AiQualityReviewRequester")
+  aiEvalSuggestionsRequested           AiEvaluationSuggestion[]            @relation("AiEvalSuggestionRequester")
+  aiEvalSuggestionsReviewed            AiEvaluationSuggestion[]            @relation("AiEvalSuggestionReviewer")
+  notificationTemplateVersionsAuthored NotificationTemplateVersion[]       @relation("NotificationTemplateAuthor")
+  notificationPreferences              NotificationPreference[]            @relation("NotificationPreferenceOwner")
+  webhookSubscriptionsCreated          WebhookSubscription[]               @relation("WebhookSubscriptionCreatedBy")
 
   academyMembershipsUpdated   AcademyMember[]     @relation("AcademyMembershipUpdater")
   corporateMembershipsUpdated CorporateEmployee[] @relation("CorporateMembershipUpdater")
@@ -407,7 +435,7 @@ model Academy {
   members                    AcademyMember[]
   roles                      Role[]
   userRoles                  UserRole[]
-  applications               AcademyApplication[]
+  applications               OrganizationApplication[]
   settings                   AcademySettings?
   certifications             Certification[]
   certificationAssociations  AcademyCertificationAssociation[]
@@ -436,7 +464,7 @@ model Academy {
 /// longer settings wish-list (operational/security/branding preferences
 /// with no fixed column shape of their own) goes into `preferences` —
 /// the same "structured-but-flexible `Json` column" pattern already used
-/// for `AcademyApplication.checklist` and `ExaminationVersion.config`
+/// for `OrganizationApplication.checklist` and `ExaminationVersion.config`
 /// elsewhere in this schema, not a new convention. RLS-protected (a
 /// genuinely tenant-owned table, unlike `academies` itself — see the RLS
 /// migration for this model).
@@ -637,91 +665,138 @@ model AcademyCertificationAssociation {
   @@map("academy_certification_associations")
 }
 
-/// DATABASE_DESIGN.md §3 — registration → approval workflow (Workflow A),
-/// separate from `academies` itself (an academy's stable identity) so a
-/// future re-application does not overwrite the academy's own row. All
-/// contact/registration-specific fields the brief's §8 CSV/registration
-/// payload asks for live here, not on `Academy`, matching the design doc's
-/// column split. `applicantUserId` is nullable, unlike the design doc's
-/// required FK: Milestone 04 is an admin-initiated registration flow (no
-/// self-service applicant portal yet — that is Academy Management's own
-/// future milestone), so the contact person does not necessarily have a
-/// platform `User` row yet.
-model AcademyApplication {
-  id                String                   @id @default(cuid())
-  academyId         String                   @map("academy_id")
-  applicantUserId   String?                  @map("applicant_user_id")
-  reviewerUserId    String?                  @map("reviewer_user_id")
-  status            AcademyApplicationStatus @default(pending_review)
-  academyType       String?                  @map("academy_type")
-  contactName       String?                  @map("contact_name")
-  contactEmail      String?                  @map("contact_email")
-  contactPhone      String?                  @map("contact_phone")
-  addressLine       String?                  @map("address_line")
-  country           String?
-  website           String?
-  registrationNotes String?                  @map("registration_notes")
-  priority          String?
-  checklist         Json?
-  deadline          DateTime?
-  decisionReason    String?                  @map("decision_reason")
-  submittedAt       DateTime                 @default(now()) @map("submitted_at")
-  decidedAt         DateTime?                @map("decided_at")
-  createdAt         DateTime                 @default(now()) @map("created_at")
-  updatedAt         DateTime                 @updatedAt @map("updated_at")
+/// A request to register an Academy or a Corporate, from draft to decision.
+/// The tables kept their Academy names when Corporate was added. The
+/// organization itself is created, closed, when the application is first
+/// submitted; until then neither `academyId` nor `corporateId` is set.
+model OrganizationApplication {
+  id                      String                        @id @default(cuid())
+  reference               String                        @unique
+  kind                    OrganizationKind
+  academyId               String?                       @map("academy_id")
+  corporateId             String?                       @map("corporate_id")
+  applicantUserId         String?                       @map("applicant_user_id")
+  reviewerUserId          String?                       @map("reviewer_user_id")
+  status                  OrganizationApplicationStatus @default(pending_review)
+  /// Number of submissions so far. A decision names the version it is about.
+  version                 Int                           @default(0)
+  organizationName        String                        @map("organization_name")
+  organizationCode        String?                       @map("organization_code")
+  academyType             String?                       @map("academy_type")
+  organizationSize        String?                       @map("organization_size")
+  contactName             String?                       @map("contact_name")
+  contactEmail            String?                       @map("contact_email")
+  contactPhone            String?                       @map("contact_phone")
+  addressLine             String?                       @map("address_line")
+  city                    String?
+  region                  String?
+  country                 String?
+  postalCode              String?                       @map("postal_code")
+  website                 String?
+  businessRegistrationRef String?                       @map("business_registration_ref")
+  taxIdRef                String?                       @map("tax_id_ref")
+  registrationNotes       String?                       @map("registration_notes")
+  priority                String?
+  checklist               Json?
+  deadline                DateTime?
+  reviewStartedAt         DateTime?                     @map("review_started_at")
+  decidedByUserId         String?                       @map("decided_by_user_id")
+  /// Shown to the applicant. Internal remarks are events with `internal`.
+  decisionReason          String?                       @map("decision_reason")
+  submittedAt             DateTime?                     @map("submitted_at")
+  decidedAt               DateTime?                     @map("decided_at")
+  withdrawnAt             DateTime?                     @map("withdrawn_at")
+  activationStatus        ApplicationActivationStatus   @default(not_started) @map("activation_status")
+  activationAttempts      Int                           @default(0) @map("activation_attempts")
+  /// A code from organization-activation.service.ts, never a raw error.
+  activationError         String?                       @map("activation_error")
+  activatedAt             DateTime?                     @map("activated_at")
+  createdAt               DateTime                      @default(now()) @map("created_at")
+  updatedAt               DateTime                      @updatedAt @map("updated_at")
 
-  academy   Academy                      @relation(fields: [academyId], references: [id])
-  applicant User?                        @relation("ApplicationApplicant", fields: [applicantUserId], references: [id])
-  reviewer  User?                        @relation("ApplicationReviewer", fields: [reviewerUserId], references: [id])
-  documents AcademyApplicationDocument[]
-  events    AcademyApplicationEvent[]
+  academy     Academy?                            @relation(fields: [academyId], references: [id], onDelete: Restrict)
+  corporate   CorporateAccount?                   @relation(fields: [corporateId], references: [id], onDelete: Restrict)
+  applicant   User?                               @relation("ApplicationApplicant", fields: [applicantUserId], references: [id])
+  reviewer    User?                               @relation("ApplicationReviewer", fields: [reviewerUserId], references: [id])
+  decidedBy   User?                               @relation("ApplicationDecider", fields: [decidedByUserId], references: [id])
+  documents   OrganizationApplicationDocument[]
+  events      OrganizationApplicationEvent[]
+  submissions OrganizationApplicationSubmission[]
 
   @@index([academyId])
+  @@index([corporateId])
+  @@index([applicantUserId])
   @@index([status])
+  @@index([activationStatus])
   @@map("academy_applications")
 }
 
-/// DATABASE_DESIGN.md §3 — supporting document *references* only (brief
-/// §8: no document-storage infrastructure is implemented here; `storageKey`
-/// is a placeholder for whatever key the future storage interface issues).
-model AcademyApplicationDocument {
-  id            String                @id @default(cuid())
-  applicationId String                @map("application_id")
-  name          String
-  category      String?
-  storageKey    String?               @map("storage_key")
-  status        AcademyDocumentStatus @default(pending_check)
-  pages         Int?
-  createdAt     DateTime              @default(now()) @map("created_at")
-  updatedAt     DateTime              @updatedAt @map("updated_at")
+/// The file is in private object storage. `storageKey` never leaves the backend.
+model OrganizationApplicationDocument {
+  id                 String                @id @default(cuid())
+  applicationId      String                @map("application_id")
+  name               String
+  category           String?
+  storageKey         String?               @map("storage_key")
+  contentType        String?               @map("content_type")
+  sizeBytes          Int?                  @map("size_bytes")
+  status             AcademyDocumentStatus @default(pending_check)
+  pages              Int?
+  uploadedByUserId   String?               @map("uploaded_by_user_id")
+  /// The first submission that contained it; null until submitted.
+  submittedInVersion Int?                  @map("submitted_in_version")
+  /// Replaced or removed by the applicant. The row and the file are kept.
+  supersededAt       DateTime?             @map("superseded_at")
+  reviewedByUserId   String?               @map("reviewed_by_user_id")
+  reviewedAt         DateTime?             @map("reviewed_at")
+  reviewNote         String?               @map("review_note")
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @updatedAt @map("updated_at")
 
-  application AcademyApplication @relation(fields: [applicationId], references: [id])
+  application OrganizationApplication @relation(fields: [applicationId], references: [id])
+  uploadedBy  User?                   @relation("ApplicationDocumentUploader", fields: [uploadedByUserId], references: [id])
+  reviewedBy  User?                   @relation("ApplicationDocumentReviewer", fields: [reviewedByUserId], references: [id])
 
   @@index([applicationId])
   @@map("academy_application_documents")
 }
 
-/// DATABASE_DESIGN.md §3 — the application's own review timeline ("is the
-/// audit record" per that table's own Audit column). Narrower in purpose
-/// than Milestone 03's platform-wide `AuditLog`: this is the business
-/// workflow history shown in one application's own detail view;
-/// `AuditLog` (unchanged, reused per brief §11) remains the single
-/// platform-wide security/administrative audit trail. Writing both for a
-/// decision is not "a second competing audit system" — they answer
-/// different questions for different callers (see MILESTONE_04_REPORT.md).
-model AcademyApplicationEvent {
-  id            String   @id @default(cuid())
-  applicationId String   @map("application_id")
-  actorUserId   String?  @map("actor_user_id")
-  kind          String
-  text          String?
-  at            DateTime @default(now())
+/// The application's own timeline. `internal` entries are for reviewers and
+/// are never returned to the applicant. AuditLog stays the audit trail.
+model OrganizationApplicationEvent {
+  id             String                         @id @default(cuid())
+  applicationId  String                         @map("application_id")
+  actorUserId    String?                        @map("actor_user_id")
+  kind           String
+  text           String?
+  internal       Boolean                        @default(false)
+  previousStatus OrganizationApplicationStatus? @map("previous_status")
+  newStatus      OrganizationApplicationStatus? @map("new_status")
+  at             DateTime                       @default(now())
 
-  application AcademyApplication @relation(fields: [applicationId], references: [id])
-  actor       User?              @relation(fields: [actorUserId], references: [id])
+  application OrganizationApplication @relation(fields: [applicationId], references: [id])
+  actor       User?                   @relation(fields: [actorUserId], references: [id])
 
   @@index([applicationId])
   @@map("academy_application_events")
+}
+
+/// Exactly what was submitted, each time. Never updated.
+model OrganizationApplicationSubmission {
+  id                String   @id @default(cuid())
+  applicationId     String   @map("application_id")
+  version           Int
+  data              Json
+  documents         Json
+  message           String?
+  submittedByUserId String   @map("submitted_by_user_id")
+  submittedAt       DateTime @default(now()) @map("submitted_at")
+
+  application OrganizationApplication @relation(fields: [applicationId], references: [id])
+  submittedBy User                    @relation(fields: [submittedByUserId], references: [id])
+
+  @@unique([applicationId, version])
+  @@map("academy_application_submissions")
 }
 
 /// Platform Admin bulk user import (brief §7). Not tenant-owned — a single
@@ -959,6 +1034,7 @@ model CorporateAccount {
   entitlementAllocations CorporateEntitlementAllocation[]
 
   ownershipTransfers OwnershipTransfer[]
+  applications       OrganizationApplication[]
 
   @@map("corporate_accounts")
 }
@@ -1083,6 +1159,9 @@ enum CorporateAccountStatus {
   suspended
   inactive
   terminated
+  rejected
+  /// The applicant withdrew before a decision.
+  withdrawn
 
   @@map("corporate_account_status")
 }

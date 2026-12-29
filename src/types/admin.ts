@@ -4,7 +4,7 @@ export type UserType = 'Candidate' | 'Academy Member' | 'Corporate Member' | 'Pl
 export type AccountStatus = 'Active' | 'Pending' | 'Suspended' | 'Inactive';
 export type MemberStatus = 'Active' | 'Invited' | 'Pending approval' | 'Suspended';
 export type OrgType = 'Academy' | 'Corporate';
-export type OrgStatus = 'Active' | 'Pending' | 'Suspended' | 'Rejected' | 'Inactive' | 'Terminated';
+export type OrgStatus = 'Active' | 'Pending' | 'Suspended' | 'Rejected' | 'Withdrawn' | 'Inactive' | 'Terminated';
 export type Membership = { orgId: string; role: string; status: MemberStatus; joined: string };
 export type AdminUser = {
   id: string; first: string; last: string; email: string; phone: string; country: string;

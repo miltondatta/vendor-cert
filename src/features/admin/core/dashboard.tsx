@@ -12,10 +12,12 @@ import { AdminHeader, LoadError, useAdmin, type AdminRoute } from '@/features/ad
 
 type Overview = {
   users: { total: number; active: number; inactive: number; suspended: number; pending: number; recentlyRegistered: number };
-  academies: { total: number; pending: number; active: number; suspended: number; rejected: number; terminated: number; pendingApplications: number };
+  academies: { total: number; pending: number; active: number; suspended: number; rejected: number; terminated: number };
+  /** Academy and Corporate applications waiting for a reviewer. */
+  pendingApplications: number;
   recentActivity: { id: string; action: string; targetType: string | null; targetId: string | null; createdAt: string }[];
 };
-type CorporateSummary = { pagination: { total: number }; data: { id: string; legalName: string; status: string }[] };
+type CorporateSummary = { pagination: { total: number } };
 
 const fmtWhen = (iso: string) => {
   const d = new Date(iso);
@@ -62,14 +64,13 @@ export function DashboardPage() {
   const isInitialLoading = state === 'loading' && !overview;
 
   const totalOrgs = (overview?.academies.total ?? 0) + (corporate?.pagination.total ?? 0);
-  const pendingCorporate = corporate?.data.filter((c) => c.status === 'pending_approval') ?? [];
   const kpis: { label: string; v: number; icon: IconName; to: AdminRoute }[] = overview ? [
     { label: 'Total registered users', v: overview.users.total, icon: 'users', to: { name: 'users' } },
     { label: 'Active users', v: overview.users.active, icon: 'user', to: { name: 'users', filter: { status: 'active' } } },
     { label: 'Pending user accounts', v: overview.users.pending, icon: 'mail', to: { name: 'users', filter: { status: 'pending' } } },
     { label: 'Total organizations', v: totalOrgs, icon: 'building', to: { name: 'orgs' } },
     { label: 'Active Academies', v: overview.academies.active, icon: 'store', to: { name: 'orgs', filter: { type: 'Academy', status: ['Active'] } } },
-    { label: 'Pending Academy applications', v: overview.academies.pendingApplications, icon: 'clipboard', to: { name: 'orgs', filter: { type: 'Academy', status: ['Pending'] } } },
+    { label: 'Applications to review', v: overview.pendingApplications, icon: 'clipboard', to: { name: 'ext', section: 'verify' } },
     { label: 'Corporate organizations', v: corporate?.pagination.total ?? 0, icon: 'briefcase', to: { name: 'orgs', filter: { type: 'Corporate' } } },
     { label: 'Suspended accounts', v: overview.users.suspended, icon: 'lock', to: { name: 'users', filter: { status: 'suspended' } } },
   ] : [];
@@ -120,12 +121,8 @@ export function DashboardPage() {
           <header className="border-b border-line px-5 py-3"><h2 className="text-h3 font-semibold">Pending actions</h2></header>
           <div className="divide-y divide-line">
             <button onClick={() => go({ name: 'ext', section: 'verify' })} className={cx('flex w-full items-center justify-between px-5 py-4 text-start hover:bg-surface-2 cursor-pointer', focusRing)}>
-              <span className="text-[13px] font-semibold">Academy applications</span>
-              {isInitialLoading ? <Skeleton className="h-5 w-6" /> : <Badge tone={overview?.academies.pendingApplications ? 'warning' : 'neutral'}>{overview?.academies.pendingApplications ?? 0}</Badge>}
-            </button>
-            <button onClick={() => go({ name: 'orgs', filter: { type: 'Corporate' } })} className={cx('flex w-full items-center justify-between px-5 py-4 text-start hover:bg-surface-2 cursor-pointer', focusRing)}>
-              <span className="text-[13px] font-semibold">Organization reviews</span>
-              {isInitialLoading ? <Skeleton className="h-5 w-6" /> : <Badge tone={pendingCorporate.length ? 'warning' : 'neutral'}>{pendingCorporate.length}</Badge>}
+              <span className="text-[13px] font-semibold">Organization applications</span>
+              {isInitialLoading ? <Skeleton className="h-5 w-6" /> : <Badge tone={overview?.pendingApplications ? 'warning' : 'neutral'}>{overview?.pendingApplications ?? 0}</Badge>}
             </button>
             <button onClick={() => go({ name: 'users' })} className={cx('flex w-full items-center justify-between px-5 py-4 text-start hover:bg-surface-2 cursor-pointer', focusRing)}>
               <span className="text-[13px] font-semibold">Accounts requiring attention</span>

@@ -18,9 +18,9 @@ realm/clients described in the file above:
 - One new, additive Prisma migration
   (`20261226084111_add_user_registration_type`): a nullable
   `registration_type` enum column on `users`. No Keycloak-side change.
-- Two new backend endpoints with no new permission model:
-  `POST /me/registration-intent` (self-only), `POST /academies/apply` and
-  `POST /corporate/apply` (any authenticated user). All three require only
+- Backend endpoints with no new permission model:
+  `POST /me/registration-intent` (self-only) and
+  `/me/organization-applications` (any authenticated user). Both require only
   a valid Keycloak-issued access token, exactly like every other endpoint —
   see `KEYCLOAK_AUTHENTICATION_AND_AUTHORIZATION.md` §2 for what they do.
 

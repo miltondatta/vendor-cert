@@ -22,7 +22,7 @@ const ADMIN_SECTIONS: Record<string, (section: string) => boolean> = {
   'Platform Admin': (s) => !FINANCE_SECTION.test(s),
   'Finance Administrator': (s) => FINANCE_SECTION.test(s),
   'Template Reviewer': (s) => s.startsWith('bp-'),
-  'Platform Support': (s) => ['dashboard', 'users', 'orgs', 'verify', 'set-audit'].includes(s),
+  'Platform Support': (s) => ['dashboard', 'users', 'orgs', 'set-audit'].includes(s),
 };
 
 export type Access = {

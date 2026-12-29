@@ -190,33 +190,10 @@ describe.skipIf(!canRun)(
       expect(response.body.data.academies).toBeDefined();
     });
 
-    it('full academy lifecycle via HTTP: register → approve → activate → suspend → terminate, cross-tenant throughout', async () => {
-      const registerRes = await request(app.getHttpServer())
-        .post('/api/v1/platform-admin/academies')
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({ name: `${prefix}-Academy HTTP` })
-        .expect(201);
-      const academyId = registerRes.body.data.academy.id;
-      expect(registerRes.body.data.academy.status).toBe('pending');
-
-      await request(app.getHttpServer())
-        .post(`/api/v1/platform-admin/academies/${academyId}/approve`)
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({})
-        .expect(201);
-
-      const afterApprove = await request(app.getHttpServer())
-        .get(`/api/v1/platform-admin/academies/${academyId}`)
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .expect(200);
-      expect(afterApprove.body.data.status).toBe('pending');
-
-      const activated = await request(app.getHttpServer())
-        .post(`/api/v1/platform-admin/academies/${academyId}/activate`)
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({})
-        .expect(201);
-      expect(activated.body.data.status).toBe('active');
+    it('academy lifecycle via HTTP: suspend → activate → suspend → terminate, cross-tenant throughout', async () => {
+      const { id: academyId } = await admin.academy.create({
+        data: { name: `${prefix}-Academy HTTP`, status: 'active' },
+      });
 
       const suspended = await request(app.getHttpServer())
         .post(`/api/v1/platform-admin/academies/${academyId}/suspend`)
@@ -224,6 +201,13 @@ describe.skipIf(!canRun)(
         .send({ reason: 'investigation' })
         .expect(201);
       expect(suspended.body.data.status).toBe('suspended');
+
+      const activated = await request(app.getHttpServer())
+        .post(`/api/v1/platform-admin/academies/${academyId}/activate`)
+        .set('Authorization', `Bearer ${superAdminToken}`)
+        .send()
+        .expect(201);
+      expect(activated.body.data.status).toBe('active');
 
       const terminated = await request(app.getHttpServer())
         .post(`/api/v1/platform-admin/academies/${academyId}/terminate`)
@@ -236,8 +220,7 @@ describe.skipIf(!canRun)(
         .get(`/api/v1/platform-admin/academies/${academyId}/history`)
         .set('Authorization', `Bearer ${superAdminToken}`)
         .expect(200);
-      expect(history.body.data.applicationEvents.length).toBeGreaterThan(0);
-      expect(history.body.data.auditEntries.length).toBeGreaterThan(0);
+      expect(history.body.data).toHaveLength(3);
     });
 
     /**
@@ -248,17 +231,7 @@ describe.skipIf(!canRun)(
      * Part C's webhook dispatch pipeline really observes a pre-existing
      * business event fired by completely different, pre-Milestone-15 code,
      * not just in the unit/integration tests that construct
-     * `WebhooksDispatchService` directly. (`approve` is deliberately not
-     * exercised here: `decide()`'s own notification/webhook dispatch is
-     * gated on `application.applicantUserId`, and the per-owner notification
-     * loop in `setAcademyStatus` sends nothing when an academy has no
-     * owner — both correct, since there is no one to notify when a
-     * Platform Admin registers an academy directly rather than through a
-     * real self-service application or a bootstrapped owner, the same path
-     * this file's own academy-registration helper uses; the notification
-     * pipeline itself is already proven live in
-     * test/integration/notifications.spec.ts and this file's own earlier
-     * academy-lifecycle test.) No worker process runs in this e2e suite
+     * `WebhooksDispatchService` directly. No worker process runs in this e2e suite
      * (same precedent as the bulk-import test above), so only enqueue-time
      * state is asserted: a `webhook_deliveries` row per matched event,
      * never whether delivery itself later succeeds.
@@ -275,23 +248,9 @@ describe.skipIf(!canRun)(
       expect(subRes.body.data.secret).toMatch(/^[0-9a-f]{64}$/);
       const subscriptionId = subRes.body.data.id;
 
-      const registerRes = await request(app.getHttpServer())
-        .post('/api/v1/platform-admin/academies')
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({ name: `${prefix}-Academy Journey` })
-        .expect(201);
-      const academyId = registerRes.body.data.academy.id;
-
-      await request(app.getHttpServer())
-        .post(`/api/v1/platform-admin/academies/${academyId}/approve`)
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({})
-        .expect(201);
-      await request(app.getHttpServer())
-        .post(`/api/v1/platform-admin/academies/${academyId}/activate`)
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({})
-        .expect(201);
+      const { id: academyId } = await admin.academy.create({
+        data: { name: `${prefix}-Academy Journey`, status: 'active' },
+      });
       await request(app.getHttpServer())
         .post(`/api/v1/platform-admin/academies/${academyId}/suspend`)
         .set('Authorization', `Bearer ${superAdminToken}`)
@@ -316,23 +275,9 @@ describe.skipIf(!canRun)(
     });
 
     it('a suspended academy blocks its own member from ordinary academy routes (TenantGuard), but never blocks the platform-admin cross-tenant route', async () => {
-      const registerRes = await request(app.getHttpServer())
-        .post('/api/v1/platform-admin/academies')
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({ name: `${prefix}-Academy Suspend Check` })
-        .expect(201);
-      const academyId = registerRes.body.data.academy.id;
-      await request(app.getHttpServer())
-        .post(`/api/v1/platform-admin/academies/${academyId}/approve`)
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({})
-        .expect(201);
-      await request(app.getHttpServer())
-        .post(`/api/v1/platform-admin/academies/${academyId}/activate`)
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({})
-        .expect(201);
-
+      const { id: academyId } = await admin.academy.create({
+        data: { name: `${prefix}-Academy Suspend Check`, status: 'active' },
+      });
       const ownerToken = await authed(`${prefix}-owner@example.com`, `${prefix}-owner-sub`);
       const ownerUser = await admin.user.findUniqueOrThrow({
         where: { email: `${prefix}-owner@example.com` },
@@ -406,7 +351,7 @@ describe.skipIf(!canRun)(
       await me().expect(401);
     });
 
-    it('a Platform Admin cannot suspend, edit, sign out or demote a Super Admin, nor approve an academy', async () => {
+    it('a Platform Admin cannot suspend, edit, sign out or demote a Super Admin', async () => {
       const token = await authed(`${prefix}-pa@example.com`, `${prefix}-pa-sub`);
       const actor = await admin.user.findUniqueOrThrow({
         where: { email: `${prefix}-pa@example.com` },
@@ -436,14 +381,6 @@ describe.skipIf(!canRun)(
       await call('post', `platform/users/${actor.id}/roles`, {
         roleId: target.userRoles[0]!.roleId,
       }).expect(403);
-
-      const registered = await request(app.getHttpServer())
-        .post('/api/v1/platform-admin/academies')
-        .set('Authorization', `Bearer ${superAdminToken}`)
-        .send({ name: `${prefix}-Academy PA` })
-        .expect(201);
-      const { id } = registered.body.data.academy;
-      await call('post', `platform-admin/academies/${id}/approve`).expect(403);
     });
 
     describe('Platform users and roles', () => {
