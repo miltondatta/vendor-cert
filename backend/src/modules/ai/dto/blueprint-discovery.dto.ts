@@ -31,7 +31,7 @@ export class BlueprintReviewDecisionDto {
 }
 
 export class ArchiveBlueprintVersionDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Why the version is archived. Refused when missing.' })
   @IsOptional()
   @IsString()
   @MaxLength(2000)

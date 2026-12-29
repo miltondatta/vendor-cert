@@ -23,10 +23,15 @@ import {
   UploadBlueprintSourceDto,
 } from './dto/blueprint-discovery.dto';
 
-/** Milestone 14 §5/§14 — platform-owned certification blueprint discovery, gated entirely by `certification.manage` (the platform-level counterpart to `ai.use`/`ai.review` — no Academy membership applies to a platform-owned certification). */
+/**
+ * Milestone 14 §5/§14 — platform-owned certification blueprint discovery (no
+ * Academy membership applies to a platform-owned certification). Reading,
+ * drafting and verifying are separate permissions; who prepared a version is
+ * checked again in the service. Nothing here publishes a template.
+ */
 @ApiTags('platform-admin-ai-blueprint-discovery')
 @Controller('platform-admin/ai/blueprint-discovery')
-@RequirePermission('certification.manage')
+@RequirePermission('certification.template.view')
 export class PlatformBlueprintDiscoveryController {
   constructor(private readonly discovery: BlueprintDiscoveryService) {}
 
@@ -37,6 +42,7 @@ export class PlatformBlueprintDiscoveryController {
   }
 
   @Post()
+  @RequirePermission('certification.template.create')
   @SensitiveWrite()
   @ApiOperation({ summary: 'Create a discovery request for a platform-owned certification.' })
   create(@Body() dto: CreateBlueprintDiscoveryRequestDto, @CurrentUser() actor: AuthenticatedUser) {
@@ -50,6 +56,7 @@ export class PlatformBlueprintDiscoveryController {
   }
 
   @Post(':requestId/sources')
+  @RequirePermission('certification.template.create')
   @SensitiveWrite()
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Upload one source document.' })
@@ -67,13 +74,23 @@ export class PlatformBlueprintDiscoveryController {
   }
 
   @Post(':requestId/start')
+  @RequirePermission('certification.template.create')
   @SensitiveWrite()
   @ApiOperation({ summary: 'Validate sources and enqueue the discovery job.' })
   start(@Param('requestId') requestId: string, @CurrentUser() actor: AuthenticatedUser) {
     return this.discovery.start({ actorUserId: actor.id }, requestId);
   }
 
+  @Post(':requestId/regenerate')
+  @RequirePermission('certification.template.create')
+  @SensitiveWrite()
+  @ApiOperation({ summary: 'Re-run discovery, producing a new draft version.' })
+  regenerate(@Param('requestId') requestId: string, @CurrentUser() actor: AuthenticatedUser) {
+    return this.discovery.requestRegeneration({ actorUserId: actor.id }, requestId);
+  }
+
   @Post(':requestId/versions/:versionId/submit-for-review')
+  @RequirePermission('certification.template.create')
   @SensitiveWrite()
   @ApiOperation({ summary: 'Move a generated draft version into the review queue.' })
   submitForReview(
@@ -85,6 +102,7 @@ export class PlatformBlueprintDiscoveryController {
   }
 
   @Post(':requestId/versions/:versionId/review')
+  @RequirePermission('certification.template.verify')
   @SensitiveWrite()
   @ApiOperation({ summary: 'Approve or reject a draft version under review.' })
   review(
@@ -97,6 +115,7 @@ export class PlatformBlueprintDiscoveryController {
   }
 
   @Post(':requestId/versions/:versionId/archive')
+  @RequirePermission('certification.template.verify')
   @SensitiveWrite()
   @ApiOperation({ summary: 'Archive a previously approved draft version.' })
   archive(

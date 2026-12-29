@@ -1,9 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type {
   Prisma,
   Question,
@@ -12,6 +7,10 @@ import type {
   QuestionVersion,
 } from '@prisma/client';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
+import {
+  assertIndependentReviewer,
+  unreviewedAuthors,
+} from '../../common/security/separation-of-duties';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { AuditService } from '../audit/audit.service';
@@ -448,14 +447,28 @@ export class QuestionsService {
     fromStatus: QuestionStatus,
     kind: QuestionReviewKind,
   ) {
-    const result = await this.run(ctx, async (tx) => {
+    const entry = {
+      actorUserId: ctx.actorUserId,
+      action: `question.${kind}`,
+      targetType: 'question',
+      targetId: id,
+      academyId: ctx.academyId,
+      metadata: { note: dto.note },
+    };
+    const decide = async (tx: Db) => {
       const question = await this.requireOwn(tx, ctx, id);
-      if (question.authorId === ctx.actorUserId) {
-        throw new ForbiddenException('An author may not review their own submission.');
-      }
       const version = await tx.questionVersion.findUniqueOrThrow({
         where: { id: question.currentVersionId! },
       });
+      const history = await tx.questionVersion.findMany({
+        where: { questionId: id },
+        select: { id: true, previousVersionId: true, authorId: true, status: true },
+      });
+      assertIndependentReviewer(ctx.actorUserId, [
+        question.authorId,
+        version.authorId,
+        ...unreviewedAuthors(history, version.id),
+      ]);
       if (version.status !== fromStatus) {
         throw new BadRequestException(
           `Cannot act on a version whose status is "${version.status}", not "${fromStatus}".`,
@@ -479,16 +492,10 @@ export class QuestionsService {
         dto.note,
       );
       return updated;
-    });
+    };
+    const result = await this.audit.recordingRefusal(entry, () => this.run(ctx, decide));
 
-    await this.audit.record({
-      actorUserId: ctx.actorUserId,
-      action: `question.${kind}`,
-      targetType: 'question',
-      targetId: id,
-      academyId: ctx.academyId,
-      metadata: { note: dto.note },
-    });
+    await this.audit.record(entry);
     return result;
   }
 

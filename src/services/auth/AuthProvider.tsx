@@ -22,6 +22,8 @@ import { setSignupIntent, takeSignupIntent, type SignupIntentType } from './sign
 
 export type MeContexts = {
   platformRoles: string[];
+  /** What those roles allow. Decides what a screen offers; the backend checks every request itself. */
+  platformPermissions?: string[];
   academies: { academyId: string; roleNames: string[] }[];
   corporates: { corporateId: string; roleNames: string[] }[];
   isCandidate: boolean;

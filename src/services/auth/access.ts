@@ -21,7 +21,7 @@ const ADMIN_SECTIONS: Record<string, (section: string) => boolean> = {
   'Super Admin': () => true,
   'Platform Admin': (s) => !FINANCE_SECTION.test(s),
   'Finance Administrator': (s) => FINANCE_SECTION.test(s),
-  'Template Reviewer': (s) => s.startsWith('bp-'),
+  'Template Reviewer': (s) => s === 'bp-templates',
   'Platform Support': (s) => ['dashboard', 'users', 'orgs', 'set-audit'].includes(s),
 };
 

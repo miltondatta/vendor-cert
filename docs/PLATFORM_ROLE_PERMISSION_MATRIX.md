@@ -8,8 +8,8 @@ Generated from `backend/src/common/security/roles.catalogue.ts` and `permissions
 
 | Role | Category | Keycloak role | Protected | Permissions |
 |---|---|---|---|---|
-| Super Admin | Administration | Super Admin | Yes | 36 |
-| Platform Admin | Administration | Platform Admin | Yes | 30 |
+| Super Admin | Administration | Super Admin | Yes | 37 |
+| Platform Admin | Administration | Platform Admin | Yes | 32 |
 | Template Reviewer | Review | Template Reviewer | No | 2 |
 | Platform Support | Support | Platform Support | No | 6 |
 | Finance Administrator | Finance | Finance Administrator | Yes | 3 |
@@ -46,9 +46,10 @@ Generated from `backend/src/common/security/roles.catalogue.ts` and `permissions
 | **Certifications** | | | | | | |
 | `certification.manage` | ✓ | ✓ |  |  |  |  |
 | **Certification templates** | | | | | | |
-| `certification.template.create` | ✓ |  |  |  |  |  |
+| `certification.template.view` | ✓ | ✓ | ✓ |  |  |  |
+| `certification.template.create` | ✓ | ✓ |  |  |  |  |
 | `certification.template.verify` | ✓ |  | ✓ |  |  |  |
-| `certification.template.publish` | ✓ |  | ✓ |  |  |  |
+| `certification.template.publish` | ✓ |  |  |  |  |  |
 | **Question banks** | | | | | | |
 | `question_bank.manage` | ✓ | ✓ |  |  |  |  |
 | **Questions** | | | | | | |

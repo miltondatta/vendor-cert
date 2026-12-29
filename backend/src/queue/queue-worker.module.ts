@@ -14,6 +14,7 @@ import {
 } from '../modules/ai/ai.constants';
 import { BlueprintAnalysisProcessor } from '../modules/ai/blueprint-analysis.processor';
 import { BlueprintDiscoveryProcessor } from '../modules/ai/blueprint-discovery.processor';
+import { CertificationSourcePolicyService } from '../modules/ai/certification-source-policy.service';
 import { DocumentExtractionService } from '../modules/ai/document-extraction.service';
 import { ObjectStorageService } from '../modules/ai/object-storage.service';
 import { AiProviderRegistry } from '../modules/ai/provider/ai-provider-registry.service';
@@ -207,6 +208,7 @@ import { DEMO_QUEUE } from './queue.constants';
     SimulatedAiProvider,
     AiProviderRegistry,
     ObjectStorageService,
+    CertificationSourcePolicyService,
     DocumentExtractionService,
     AiUsageService,
     BlueprintDiscoveryProcessor,

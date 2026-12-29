@@ -1,15 +1,27 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
-import type { Job } from 'bullmq';
-import { AiTaskType, AiUsageStatus, BlueprintStatus } from '@prisma/client';
+import { UnrecoverableError, type Job } from 'bullmq';
+import { AiJobStatus, AiTaskType, AiUsageStatus, BlueprintStatus, Prisma } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { isFinalAttempt, ProviderCall } from './ai-job-attempt';
 import { AiUsageService } from './ai-usage.service';
+import { lockDiscoveryRequest } from './blueprint-request-lock';
+import { readBlueprintResult } from './blueprint-result.contract';
+import { CertificationSourcePolicyService } from './certification-source-policy.service';
+import type { AiCallResult, BlueprintDiscoveryOutput } from './provider/ai-provider.interface';
 import { AiProviderRegistry } from './provider/ai-provider-registry.service';
 import { DocumentExtractionService } from './document-extraction.service';
 import { ObjectStorageService } from './object-storage.service';
 import { FEATURE_KEYS } from '../subscriptions/feature-keys.catalogue';
 import { BLUEPRINT_DISCOVERY_QUEUE, type BlueprintDiscoveryRunJobData } from './ai.constants';
+
+type LoadedRequest = Prisma.BlueprintDiscoveryRequestGetPayload<{
+  include: {
+    sources: true;
+    certification: { include: { authority: { select: { code: true; name: true } } } };
+  };
+}>;
 
 /**
  * Milestone 14 §5.2 steps 5–11 — the worker-process-only consumer that
@@ -22,6 +34,11 @@ import { BLUEPRINT_DISCOVERY_QUEUE, type BlueprintDiscoveryRunJobData } from './
  * from); the request's own `academyId` is read from the row itself and
  * carried through to every record this job writes, so RLS still protects
  * reads of the result.
+ *
+ * A failure is thrown to the queue, which retries as its configuration says.
+ * A retry cannot add a second version: the version, the request's status, the
+ * usage record and the job's completion commit together, and a job that is
+ * already completed is not run again.
  */
 @Processor(BLUEPRINT_DISCOVERY_QUEUE)
 export class BlueprintDiscoveryProcessor extends WorkerHost {
@@ -34,6 +51,7 @@ export class BlueprintDiscoveryProcessor extends WorkerHost {
     private readonly extraction: DocumentExtractionService,
     private readonly storage: ObjectStorageService,
     private readonly audit: AuditService,
+    private readonly sourcePolicy: CertificationSourcePolicyService,
   ) {
     super();
   }
@@ -42,7 +60,10 @@ export class BlueprintDiscoveryProcessor extends WorkerHost {
     const { discoveryRequestId, generationJobId } = job.data;
     const request = await this.admin.blueprintDiscoveryRequest.findUnique({
       where: { id: discoveryRequestId },
-      include: { sources: true, certification: true },
+      include: {
+        sources: true,
+        certification: { include: { authority: { select: { code: true, name: true } } } },
+      },
     });
     if (!request) {
       this.logger.warn(
@@ -50,118 +71,214 @@ export class BlueprintDiscoveryProcessor extends WorkerHost {
       );
       return;
     }
+    const generationJob = await this.admin.aiGenerationJob.findUniqueOrThrow({
+      where: { id: generationJobId },
+    });
+    if (generationJob.status === AiJobStatus.completed) return;
+    if (
+      generationJob.status === AiJobStatus.failed ||
+      request.status !== BlueprintStatus.processing
+    ) {
+      throw new UnrecoverableError(
+        `Blueprint discovery job ${generationJobId} is over; the request must be started again.`,
+      );
+    }
 
-    await this.usage.markRunning(generationJobId);
     const correlationId = this.usage.newCorrelationId();
-
+    const call = new ProviderCall(correlationId);
     try {
-      const sourceTexts: { fileName: string; text: string }[] = [];
-      for (const source of request.sources) {
-        try {
-          const buffer = await this.storage.get(source.storageKey);
-          const text = await this.extraction.extractText(source.fileName, buffer);
-          await this.admin.blueprintSourceDocument.update({
-            where: { id: source.id },
-            data: { extractionStatus: 'processed', extractedText: text },
-          });
-          sourceTexts.push({ fileName: source.fileName, text });
-        } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown extraction error';
-          await this.admin.blueprintSourceDocument.update({
-            where: { id: source.id },
-            data: { extractionStatus: 'failed', extractionError: message },
-          });
-          this.logger.warn(`Extraction failed for source ${source.id}: ${message}`);
-        }
+      const policy = this.sourcePolicy.policyFor(request.certification.authority?.code);
+      if (policy.processing !== 'automated') {
+        throw new UnrecoverableError(`Automated processing is not permitted. ${policy.reason}`);
+      }
+      await this.usage.markRunning(generationJobId);
+      const sourceTexts = await this.extractSources(request);
+      const result = await call.run(
+        this.registry.resolve(AiTaskType.blueprint_discovery),
+        (provider, model) =>
+          provider.discoverBlueprint(
+            {
+              certificationName: request.certification.name,
+              certificationCode: request.certification.code,
+              authorityName: request.certification.authority?.name,
+              sourceTexts,
+            },
+            model,
+            correlationId,
+          ),
+      );
+      await this.saveVersion(request, generationJobId, result);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Blueprint discovery job ${generationJobId} failed: ${message}`);
+      try {
+        await this.recordFailure(
+          request,
+          generationJobId,
+          call,
+          message,
+          isFinalAttempt(job, error),
+        );
+      } catch (recordError) {
+        this.logger.error(
+          `Could not record the failure of job ${generationJobId}`,
+          recordError as Error,
+        );
+      }
+      throw error;
+    }
+  }
+
+  /** A document that cannot be read is marked and left out; storage that cannot be reached fails the attempt. */
+  private async extractSources(
+    request: LoadedRequest,
+  ): Promise<{ fileName: string; text: string }[]> {
+    const sourceTexts: { fileName: string; text: string }[] = [];
+    for (const source of request.sources) {
+      const buffer = await this.storage.get(source.storageKey);
+      let text: string;
+      try {
+        text = await this.extraction.extractText(source.fileName, buffer);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown extraction error';
+        await this.admin.blueprintSourceDocument.update({
+          where: { id: source.id },
+          data: { extractionStatus: 'failed', extractionError: message },
+        });
+        this.logger.warn(`Extraction failed for source ${source.id}: ${message}`);
+        continue;
+      }
+      await this.admin.blueprintSourceDocument.update({
+        where: { id: source.id },
+        data: { extractionStatus: 'processed', extractedText: text, extractionError: null },
+      });
+      sourceTexts.push({ fileName: source.fileName, text });
+    }
+    if (sourceTexts.length === 0) {
+      throw new Error('None of the source documents could be read.');
+    }
+    return sourceTexts;
+  }
+
+  private async saveVersion(
+    request: LoadedRequest,
+    generationJobId: string,
+    { output, metadata }: AiCallResult<BlueprintDiscoveryOutput>,
+  ): Promise<void> {
+    const result = readBlueprintResult(output);
+    if (result.state === 'invalid') {
+      throw new Error(`The provider returned an unusable result: ${result.issues.join(' ')}`);
+    }
+
+    await this.admin.$transaction(async (tx) => {
+      const current = await lockDiscoveryRequest(tx, {
+        id: request.id,
+        academyId: request.academyId,
+      });
+      // The same job delivered twice: the other delivery has already finished it.
+      if (current?.versions.some((v) => v.generationJobId === generationJobId)) return;
+      if (current?.status !== BlueprintStatus.processing) {
+        throw new UnrecoverableError('The request is no longer waiting for this result.');
       }
 
-      const { provider, model } = this.registry.resolve(AiTaskType.blueprint_discovery);
-      const result = await provider.discoverBlueprint(
-        {
-          certificationName: request.certification.name,
-          certificationCode: request.certification.code,
-          sourceTexts,
-        },
-        model,
-        correlationId,
-      );
-
-      const lastVersion = await this.admin.blueprintDraftVersion.findFirst({
-        where: { discoveryRequestId },
-        orderBy: { versionNumber: 'desc' },
-      });
-      const versionNumber = (lastVersion?.versionNumber ?? 0) + 1;
-
-      const version = await this.admin.blueprintDraftVersion.create({
+      const versionNumber = (current.versions[0]?.versionNumber ?? 0) + 1;
+      const version = await tx.blueprintDraftVersion.create({
         data: {
-          discoveryRequestId,
+          discoveryRequestId: request.id,
           versionNumber,
           status: BlueprintStatus.generated,
-          domains: result.output.domains as never,
-          flags: result.output.flags as never,
-          weightingComplete: result.output.weightingComplete,
-          weightingTotal: result.output.weightingTotal,
-          providerName: result.metadata.provider,
-          modelName: result.metadata.model,
+          domains: result.domains as unknown as Prisma.InputJsonValue,
+          flags: result.flags as unknown as Prisma.InputJsonValue,
+          weightingComplete: result.weightingComplete,
+          weightingTotal: result.weightingTotal,
+          providerName: metadata.provider,
+          modelName: metadata.model,
           generationJobId,
         },
       });
-
-      await this.admin.blueprintDiscoveryRequest.update({
-        where: { id: discoveryRequestId },
+      await tx.blueprintDiscoveryRequest.update({
+        where: { id: request.id },
         data: { status: BlueprintStatus.generated },
       });
-
-      await this.usage.recordUsage({
-        jobId: generationJobId,
-        taskType: AiTaskType.blueprint_discovery,
-        requestingUserId: request.requestedByUserId,
-        academyId: request.academyId,
-        metadata: result.metadata,
-        status: AiUsageStatus.succeeded,
-        relatedRecordType: 'blueprint_draft_version',
-        relatedRecordId: version.id,
-      });
-      await this.usage.markCompleted(generationJobId, { versionId: version.id, versionNumber });
-
-      await this.audit.record({
+      await this.usage.recordUsage(
+        {
+          jobId: generationJobId,
+          taskType: AiTaskType.blueprint_discovery,
+          requestingUserId: request.requestedByUserId,
+          academyId: request.academyId,
+          metadata,
+          status: AiUsageStatus.succeeded,
+          relatedRecordType: 'blueprint_draft_version',
+          relatedRecordId: version.id,
+        },
+        tx,
+      );
+      await this.usage.markCompleted(generationJobId, { versionId: version.id, versionNumber }, tx);
+      await this.audit.recordIn(tx, {
         actorUserId: request.requestedByUserId,
         academyId: request.academyId ?? undefined,
         action: 'blueprint_discovery.process',
         targetType: 'blueprint_draft_version',
         targetId: version.id,
-        metadata: { discoveryRequestId, versionNumber },
+        metadata: { discoveryRequestId: request.id, versionNumber, provider: metadata.provider },
       });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      this.logger.error(`Blueprint discovery job ${generationJobId} failed: ${message}`);
-      await this.admin.blueprintDiscoveryRequest.update({
-        where: { id: discoveryRequestId },
+    });
+  }
+
+  private async recordFailure(
+    request: LoadedRequest,
+    generationJobId: string,
+    call: ProviderCall,
+    message: string,
+    final: boolean,
+  ): Promise<void> {
+    const usage = {
+      jobId: generationJobId,
+      taskType: AiTaskType.blueprint_discovery,
+      requestingUserId: request.requestedByUserId,
+      academyId: request.academyId,
+      metadata: call.failedMetadata(),
+      status: AiUsageStatus.failed,
+      failureReason: message,
+    };
+    if (!final) {
+      if (call.happened) await this.usage.recordUsage(usage);
+      await this.usage.markRetrying(generationJobId, message);
+      return;
+    }
+
+    const ended = await this.admin.$transaction(async (tx) => {
+      const current = await lockDiscoveryRequest(tx, {
+        id: request.id,
+        academyId: request.academyId,
+      });
+      if (
+        current?.status !== BlueprintStatus.processing ||
+        current.versions.some((v) => v.generationJobId === generationJobId)
+      ) {
+        return false;
+      }
+      await tx.blueprintDiscoveryRequest.update({
+        where: { id: request.id },
         data: { status: BlueprintStatus.failed },
       });
-      await this.usage.markFailed(generationJobId, message);
-      await this.usage.recordUsage({
-        jobId: generationJobId,
-        taskType: AiTaskType.blueprint_discovery,
-        requestingUserId: request.requestedByUserId,
-        academyId: request.academyId,
-        metadata: {
-          provider: 'simulated',
-          model: 'simulated-v1',
-          tokensPrompt: null,
-          tokensCompletion: null,
-          durationMs: 0,
-          correlationId,
-        },
-        status: AiUsageStatus.failed,
-        failureReason: message,
+      await this.usage.recordUsage(usage, tx);
+      await this.usage.markFailed(generationJobId, message, tx);
+      await this.audit.recordIn(tx, {
+        actorUserId: request.requestedByUserId,
+        academyId: request.academyId ?? undefined,
+        action: 'blueprint_discovery.fail',
+        targetType: 'blueprint_discovery_request',
+        targetId: request.id,
+        metadata: { generationJobId, reason: message },
       });
-      if (request.academyId) {
-        await this.usage.releaseAcademyFeature(
-          request.academyId,
-          FEATURE_KEYS.AI_BLUEPRINT_DISCOVERY,
-        );
-      }
+      return true;
+    });
+    if (ended && request.academyId) {
+      await this.usage.releaseAcademyFeature(
+        request.academyId,
+        FEATURE_KEYS.AI_BLUEPRINT_DISCOVERY,
+      );
     }
   }
 }

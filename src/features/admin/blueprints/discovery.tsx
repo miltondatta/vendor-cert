@@ -11,6 +11,7 @@ import { apiGet, apiPost } from '@/services/auth/apiClient';
 import { useRealAuth } from '@/services/auth/AuthProvider';
 import type { Authority, Certification } from './catalogue';
 import { BpTabs, BlueprintStatusBadge, type BlueprintApiStatus, useBpNav } from './kit';
+import { errorText } from './workflow';
 
 type DiscoveryRequest = { id: string; certificationId: string; status: BlueprintApiStatus; createdAt: string; sources?: unknown[] };
 
@@ -40,7 +41,7 @@ export function DiscoveryHome() {
 
   return (
     <>
-      <AdminHeader title="Research Workspace" description="Start AI Blueprint Discovery for a certification: upload the authority's own documentation, then let the discovery job propose a structured domain breakdown for review." actions={<Button leftIcon="plus" onClick={() => goBp('bp-discovery', 'new')}>Research a certification</Button>} />
+      <AdminHeader title="Research Workspace" description="Open a research request for a certification and collect its source documents. Sources are processed by a person: automated research is switched off for every authority." actions={<Button leftIcon="plus" onClick={() => goBp('bp-discovery', 'new')}>Research a certification</Button>} />
       <BpTabs value="bp-discovery" />
       {state === 'loading' ? <TableSkeleton cols={3} /> : state === 'error' ? <LoadError what="research workspace" onRetry={load} /> : (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
@@ -98,7 +99,7 @@ export function NewResearchPage() {
     setCreating(true);
     apiPost<{ id: string }>('/platform-admin/ai/blueprint-discovery', token, { certificationId })
       .then((r) => { toast({ tone: 'success', title: 'Research request created' }); goBp('bp-templates', 'request', { id: r.id }); })
-      .catch((e) => { toast({ tone: 'error', title: 'Could not create the request', body: e instanceof Error ? e.message : String(e) }); setCreating(false); });
+      .catch((e) => { toast({ tone: 'error', title: 'Could not create the request', body: errorText(e) }); setCreating(false); });
   };
 
   return (

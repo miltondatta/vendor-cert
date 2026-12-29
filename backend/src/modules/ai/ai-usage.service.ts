@@ -1,9 +1,18 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { AiJobStatus, AiTaskType, AiUsageStatus, SubscriberType } from '@prisma/client';
+import {
+  AiJobStatus,
+  AiTaskType,
+  AiUsageStatus,
+  type Prisma,
+  SubscriberType,
+} from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import type { AiCallMetadata } from './provider/ai-provider.interface';
 import { EntitlementsService } from '../subscriptions/entitlements.service';
+
+/** Pass a transaction to commit the write together with the change it describes. */
+type Db = Prisma.TransactionClient | AdminPrismaService;
 
 export interface CreateJobParams {
   taskType: AiTaskType;
@@ -37,8 +46,8 @@ export class AiUsageService {
     return randomUUID();
   }
 
-  async createJob(params: CreateJobParams) {
-    return this.admin.aiGenerationJob.create({
+  async createJob(params: CreateJobParams, db: Db = this.admin) {
+    return db.aiGenerationJob.create({
       data: {
         taskType: params.taskType,
         status: AiJobStatus.pending,
@@ -58,8 +67,8 @@ export class AiUsageService {
     });
   }
 
-  async markCompleted(jobId: string, resultSummary: Record<string, unknown>) {
-    await this.admin.aiGenerationJob.update({
+  async markCompleted(jobId: string, resultSummary: Record<string, unknown>, db: Db = this.admin) {
+    await db.aiGenerationJob.update({
       where: { id: jobId },
       data: {
         status: AiJobStatus.completed,
@@ -69,10 +78,18 @@ export class AiUsageService {
     });
   }
 
-  async markFailed(jobId: string, errorMessage: string) {
-    const job = await this.admin.aiGenerationJob.findUnique({ where: { id: jobId } });
-    const attemptCount = (job?.attemptCount ?? 0) + 1;
+  /** This attempt failed and the queue will run the job again. */
+  async markRetrying(jobId: string, errorMessage: string) {
     await this.admin.aiGenerationJob.update({
+      where: { id: jobId },
+      data: { status: AiJobStatus.pending, errorMessage, attemptCount: { increment: 1 } },
+    });
+  }
+
+  async markFailed(jobId: string, errorMessage: string, db: Db = this.admin) {
+    const job = await db.aiGenerationJob.findUnique({ where: { id: jobId } });
+    const attemptCount = (job?.attemptCount ?? 0) + 1;
+    await db.aiGenerationJob.update({
       where: { id: jobId },
       data: {
         status: AiJobStatus.failed,
@@ -84,19 +101,22 @@ export class AiUsageService {
   }
 
   /** Brief §4.3/§12 — one usage ledger row per AI call, success or failure; never invents token/cost figures. */
-  async recordUsage(params: {
-    jobId: string;
-    taskType: AiTaskType;
-    requestingUserId: string;
-    academyId?: string | null;
-    corporateId?: string | null;
-    metadata: AiCallMetadata;
-    status: AiUsageStatus;
-    failureReason?: string;
-    relatedRecordType?: string;
-    relatedRecordId?: string;
-  }) {
-    await this.admin.aiUsageRecord.create({
+  async recordUsage(
+    params: {
+      jobId: string;
+      taskType: AiTaskType;
+      requestingUserId: string;
+      academyId?: string | null;
+      corporateId?: string | null;
+      metadata: AiCallMetadata;
+      status: AiUsageStatus;
+      failureReason?: string;
+      relatedRecordType?: string;
+      relatedRecordId?: string;
+    },
+    db: Db = this.admin,
+  ) {
+    await db.aiUsageRecord.create({
       data: {
         jobId: params.jobId,
         taskType: params.taskType,

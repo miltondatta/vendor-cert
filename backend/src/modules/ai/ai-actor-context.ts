@@ -2,4 +2,6 @@
 export interface AiActorContext {
   actorUserId: string;
   academyId?: string;
+  /** Set when an operator runs the operation outside the API; recorded in the audit entry. */
+  via?: string;
 }

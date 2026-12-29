@@ -15,6 +15,7 @@ import { BlueprintAnalysisController } from './blueprint-analysis.controller';
 import { BlueprintAnalysisService } from './blueprint-analysis.service';
 import { BlueprintDiscoveryController } from './blueprint-discovery.controller';
 import { BlueprintDiscoveryService } from './blueprint-discovery.service';
+import { CertificationSourcePolicyService } from './certification-source-policy.service';
 import { DocumentExtractionService } from './document-extraction.service';
 import { ObjectStorageService } from './object-storage.service';
 import { PlatformBlueprintDiscoveryController } from './platform-blueprint-discovery.controller';
@@ -52,6 +53,7 @@ import { QuestionGenerationService } from './question-generation.service';
     AiProviderRegistry,
     ObjectStorageService,
     DocumentExtractionService,
+    CertificationSourcePolicyService,
     AiUsageService,
     AiUsageAdminService,
     AiPromptTemplatesService,

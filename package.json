@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "validate:data": "node scripts/validate-demo-data.mjs",
     "validate:workflows": "node scripts/validate-workflows.mjs",
+    "validate:blueprints": "node scripts/validate-blueprint-ui.mjs",
     "prototype:setup": "cd magicpath/_preview && npm install && npm run sync",
     "prototype:sync": "cd magicpath/_preview && npm run sync",
     "prototype:dev": "cd magicpath/_preview && npm run dev",

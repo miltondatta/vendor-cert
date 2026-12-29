@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import type {
   Examination,
   ExaminationReviewKind,
@@ -6,6 +6,10 @@ import type {
   Prisma,
 } from '@prisma/client';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
+import {
+  assertIndependentReviewer,
+  unreviewedAuthors,
+} from '../../common/security/separation-of-duties';
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { AuditService } from '../audit/audit.service';
 import { requireExamination, type Db } from './examination-access';
@@ -319,16 +323,30 @@ export class ExaminationsService {
     toStatus: ExaminationVersionStatus,
     kind: ExaminationReviewKind,
   ) {
-    const result = await this.run(actorUserId, academyId, async (tx) => {
+    const entry = {
+      actorUserId,
+      action: `examination.${kind}`,
+      targetType: 'examination',
+      targetId: id,
+      academyId,
+      metadata: { note: dto.note },
+    };
+    const decide = async (tx: Db) => {
       const examination = await this.requireOwn(tx, academyId, id);
-      if (examination.authorId === actorUserId) {
-        throw new ForbiddenException('An author may not review their own submission.');
-      }
       if (!examination.currentVersionId)
         throw new BadRequestException('This examination has no blueprint.');
       const version = await tx.examinationVersion.findUniqueOrThrow({
         where: { id: examination.currentVersionId },
       });
+      const history = await tx.examinationVersion.findMany({
+        where: { examinationId: id },
+        select: { id: true, previousVersionId: true, authorId: true, status: true },
+      });
+      assertIndependentReviewer(actorUserId, [
+        examination.authorId,
+        version.authorId,
+        ...unreviewedAuthors(history, version.id),
+      ]);
       if (version.status !== 'in_review') {
         throw new BadRequestException(
           `Cannot act on a blueprint whose status is "${version.status}", not "in_review".`,
@@ -349,16 +367,12 @@ export class ExaminationsService {
         dto.note,
       );
       return tx.examination.findUniqueOrThrow({ where: { id } });
-    });
+    };
+    const result = await this.audit.recordingRefusal(entry, () =>
+      this.run(actorUserId, academyId, decide),
+    );
 
-    await this.audit.record({
-      actorUserId,
-      action: `examination.${kind}`,
-      targetType: 'examination',
-      targetId: id,
-      academyId,
-      metadata: { note: dto.note },
-    });
+    await this.audit.record(entry);
     return result;
   }
 

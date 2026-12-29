@@ -8,6 +8,8 @@ import { Icon, type IconName } from '@/components/icons';
 import { Badge, type Tone } from '@/components/ui';
 import { useAdmin } from '@/features/admin/core/kit';
 import { ModuleTabs } from '@/features/admin/operations/kit';
+import { accessFor } from '@/services/auth/access';
+import { useRealAuth } from '@/services/auth/AuthProvider';
 
 /* ---------------- routing ---------------- */
 export type BpSection = 'bp-authorities' | 'bp-catalog' | 'bp-templates' | 'bp-discovery';
@@ -21,17 +23,19 @@ export function useBpNav() {
 
 export function BpTabs({ value }: { value: BpSection }) {
   const { goBp } = useBpNav();
+  const { contexts } = useRealAuth();
+  const canSee = contexts ? accessFor(contexts).canSeeAdminSection : () => false;
   return (
     <ModuleTabs
       label="Certification management"
       value={value}
       onChange={(v) => goBp(v)}
-      tabs={[
+      tabs={([
         { value: 'bp-authorities', label: 'Authorities', icon: 'landmark' },
         { value: 'bp-catalog', label: 'Certifications', icon: 'award' },
         { value: 'bp-templates', label: 'Examination templates', icon: 'layers' },
         { value: 'bp-discovery', label: 'Research workspace', icon: 'sparkle' },
-      ]}
+      ] as { value: BpSection; label: string; icon: IconName }[]).filter((t) => t.value === value || canSee(t.value))}
     />
   );
 }

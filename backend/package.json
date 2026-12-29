@@ -18,6 +18,7 @@
     "lint:fix": "eslint \"{src,test,scripts,prisma}/**/*.ts\" --fix",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --config vitest.config.ts",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:watch": "vitest --config vitest.config.ts",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "test:e2e:keycloak": "node -e \"process.env.E2E_KEYCLOAK='1';process.exit(require('child_process').spawnSync('npm run test:e2e',{stdio:'inherit',shell:true}).status)\"",

@@ -201,6 +201,12 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     scope: RoleScope.platform,
   },
   {
+    id: 'certification.template.view',
+    category: 'Certification templates',
+    label: 'View certification templates, drafts included',
+    scope: RoleScope.platform,
+  },
+  {
     id: 'certification.template.create',
     category: 'Certification templates',
     label: 'Create certification template drafts',

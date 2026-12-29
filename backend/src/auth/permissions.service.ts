@@ -91,6 +91,7 @@ export class PermissionsService {
     context?: AuthorizationContext,
   ): Promise<{
     platformRoles: string[];
+    platformPermissions: string[];
     academies: { academyId: string; roleNames: string[] }[];
     corporates: { corporateId: string; roleNames: string[] }[];
     isCandidate: boolean;
@@ -118,8 +119,10 @@ export class PermissionsService {
       const roleNames = await rolesIn({ corporateId });
       if (roleNames.length > 0) corporates.push({ corporateId, roleNames });
     }
+    const platformRoles = await rolesIn({});
     return {
-      platformRoles: await rolesIn({}),
+      platformRoles,
+      platformPermissions: [...this.resolution.permissionsOf('platform', platformRoles)],
       academies,
       corporates,
       isCandidate: (await rolesIn({ candidate: true })).length > 0,

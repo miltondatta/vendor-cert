@@ -5,6 +5,7 @@ import { AuditService } from '../../src/modules/audit/audit.service';
 import { AiUsageService } from '../../src/modules/ai/ai-usage.service';
 import { BlueprintDiscoveryProcessor } from '../../src/modules/ai/blueprint-discovery.processor';
 import { BlueprintDiscoveryService } from '../../src/modules/ai/blueprint-discovery.service';
+import type { CertificationSourcePolicyService } from '../../src/modules/ai/certification-source-policy.service';
 import { DocumentExtractionService } from '../../src/modules/ai/document-extraction.service';
 import { ObjectStorageService } from '../../src/modules/ai/object-storage.service';
 import { AiProviderRegistry } from '../../src/modules/ai/provider/ai-provider-registry.service';
@@ -94,6 +95,10 @@ describe.skipIf(!canRun)(
     const registry = new AiProviderRegistry(fakeAiConfig(), simulated);
 
     const prefix = 'ai-bp-it';
+    // Every real certification is manual-only; this test's own one may be processed.
+    const sourcePolicy = {
+      policyFor: () => ({ processing: 'automated', reason: '' }),
+    } as unknown as CertificationSourcePolicyService;
     const queuedJobs: BlueprintDiscoveryRunJobData[] = [];
     const fakeQueue = {
       add: async (_name: string, data: BlueprintDiscoveryRunJobData) => queuedJobs.push(data),
@@ -106,6 +111,7 @@ describe.skipIf(!canRun)(
       usage,
       storage,
       fakeQueue as never,
+      sourcePolicy,
     );
     const processor = new BlueprintDiscoveryProcessor(
       admin,
@@ -114,9 +120,11 @@ describe.skipIf(!canRun)(
       extraction,
       storage,
       audit,
+      sourcePolicy,
     );
 
     let actorUserId: string;
+    let reviewerUserId: string;
     let academyAId: string;
     let academyBId: string;
     let certificationId: string;
@@ -149,6 +157,9 @@ describe.skipIf(!canRun)(
 
       const actor = await raw.user.create({ data: { email: `${prefix}-actor@example.com` } });
       actorUserId = actor.id;
+      reviewerUserId = (
+        await raw.user.create({ data: { email: `${prefix}-reviewer@example.com` } })
+      ).id;
 
       const academyA = await raw.academy.create({
         data: { id: `${prefix}-academy-a`, name: 'A', status: 'active' },
@@ -292,9 +303,14 @@ describe.skipIf(!canRun)(
       );
       const versionId = current.versions[0]!.id;
       await expect(
-        service.reviewDecision({ actorUserId, academyId: academyAId }, requestId, versionId, {
-          decision: 'approve',
-        }),
+        service.reviewDecision(
+          { actorUserId: reviewerUserId, academyId: academyAId },
+          requestId,
+          versionId,
+          {
+            decision: 'approve',
+          },
+        ),
       ).rejects.toThrow(/cannot approve\/reject/i);
     });
 
@@ -313,8 +329,14 @@ describe.skipIf(!canRun)(
       expect(submitted.status).toBe('under_review');
       expect(submitted.currentVersionId).toBeNull();
 
+      await expect(
+        service.reviewDecision({ actorUserId, academyId: academyAId }, requestId, versionId, {
+          decision: 'approve',
+        }),
+      ).rejects.toThrow(/you prepared this version/i);
+
       const approved = await service.reviewDecision(
-        { actorUserId, academyId: academyAId },
+        { actorUserId: reviewerUserId, academyId: academyAId },
         requestId,
         versionId,
         { decision: 'approve', note: 'Looks correct.' },
@@ -331,9 +353,14 @@ describe.skipIf(!canRun)(
       const versionId = current.currentVersionId as string;
 
       await expect(
-        service.reviewDecision({ actorUserId, academyId: academyAId }, requestId, versionId, {
-          decision: 'reject',
-        }),
+        service.reviewDecision(
+          { actorUserId: reviewerUserId, academyId: academyAId },
+          requestId,
+          versionId,
+          {
+            decision: 'reject',
+          },
+        ),
       ).rejects.toThrow(/cannot approve\/reject/i);
 
       const archived = await service.archiveVersion(
@@ -345,6 +372,8 @@ describe.skipIf(!canRun)(
         },
       );
       expect(archived.versions[0]!.status).toBe('archived');
+      expect(archived.status).toBe('archived');
+      expect(archived.currentVersionId).toBeNull();
     });
   },
 );
