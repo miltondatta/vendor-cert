@@ -13,7 +13,7 @@ import { ModuleTabs } from '@/features/admin/operations/kit';
 import { accessFor } from '@/services/auth/access';
 import { useRealAuth } from '@/services/auth/AuthProvider';
 
-export type TplSection = 'tpl-library' | 'tpl-verify';
+export type TplSection = 'tpl-library' | 'tpl-verify' | 'tpl-reviews' | 'tpl-reports' | 'tpl-sources';
 export function useTplNav() {
   const { go, route } = useAdmin();
   const r = route.name === 'ext' ? route : null;
@@ -34,6 +34,9 @@ export function TplTabs({ value }: { value: TplSection }) {
       tabs={([
         { value: 'tpl-library', label: 'Template Library', icon: 'layers' },
         { value: 'tpl-verify', label: 'Verification queue', icon: 'badge-check' },
+        { value: 'tpl-reviews', label: 'Template Reviews', icon: 'clock' },
+        { value: 'tpl-reports', label: 'Change Reports', icon: 'flag' },
+        { value: 'tpl-sources', label: 'Source Monitoring', icon: 'globe' },
       ] as { value: TplSection; label: string; icon: IconName }[]).filter((t) => t.value === value || canSee(t.value))}
     />
   );
@@ -92,7 +95,7 @@ export type VersionContent = {
 export type TemplateVersion = VersionContent & {
   id: string; templateId: string; versionNumber: number; label: string | null; status: TplVersionStatus;
   revisionCounter: number; changeSummary: string | null;
-  effectiveFrom: string | null; effectiveTo: string | null; lastVerifiedOn: string | null;
+  effectiveFrom: string | null; effectiveTo: string | null; lastVerifiedOn: string | null; nextReviewOn: string | null;
   submittedAt: string | null; verifiedAt: string | null; verifiedByUserId: string | null;
   publishedAt: string | null; publishedByUserId: string | null; copiedFromVersionId: string | null;
 };

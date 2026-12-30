@@ -336,6 +336,9 @@ model User {
   templateFieldEvidenceReviewed        TemplateFieldEvidence[]             @relation("TemplateFieldEvidenceReviewer")
   templateVersionContributions         TemplateVersionContributor[]        @relation("TemplateVersionContributor")
   templateReviewsActed                 TemplateReview[]                    @relation("TemplateReviewActor")
+  templateChangeReportsFiled           TemplateChangeReport[]              @relation("TemplateChangeReportReporter")
+  templateChangeReportsReviewed        TemplateChangeReport[]              @relation("TemplateChangeReportReviewer")
+  sourceReviewTasksAssigned            SourceReviewTask[]                  @relation("SourceReviewTaskReviewer")
   certificationAssociationsCreated     AcademyCertificationAssociation[]   @relation("AssociationCreatedBy")
   questionBanksCreated                 QuestionBank[]                      @relation("QuestionBankCreatedBy")
   questionsAuthored                    Question[]                          @relation("QuestionAuthor")
@@ -466,6 +469,7 @@ model Academy {
   ledgerEntries                 LedgerEntry[]
   blueprintDiscoveryRequests    BlueprintDiscoveryRequest[]
   questionGenerationRequests    QuestionGenerationRequest[]
+  templateChangeReports         TemplateChangeReport[]
 
   ownershipTransfers OwnershipTransfer[]
 
@@ -524,6 +528,7 @@ model CertificationAuthority {
   exams           CertificationExam[]
   sourcePolicy    AuthoritySourcePolicy?
   sourceDocuments BlueprintSourceDocument[]
+  sourceChecks    SourceCheck[]
   templates       CertificationTemplate[]
 
   @@map("certification_authorities")
@@ -724,12 +729,22 @@ model AuthoritySourcePolicy {
   termsCheckedByUserId String?              @map("terms_checked_by_user_id")
   termsCheckedOn       DateTime?            @map("terms_checked_on")
   nextCheckDue         DateTime?            @map("next_check_due")
+  // Phase 5B §3 — the authorization gate for automated *monitoring* specifically
+  // (distinct from `aiExtractionMode`, which gates AI reading a source, not a scheduled
+  // fetch of it). `monitoringAllowed` alone was Phase 1's placeholder for this; these five
+  // fields are what the gate actually checks before any request leaves the platform.
+  monitoringSourceUrl      String?   @map("monitoring_source_url")
+  monitoringFrequencyHours Int?      @map("monitoring_frequency_hours")
+  processingRegion         String?   @map("processing_region")
+  contentStorageAllowed    Boolean   @default(false) @map("content_storage_allowed")
+  policyExpiresOn          DateTime? @map("policy_expires_on")
   createdAt            DateTime             @default(now()) @map("created_at")
   updatedAt            DateTime             @updatedAt @map("updated_at")
 
   authority       CertificationAuthority    @relation(fields: [authorityId], references: [id])
   termsCheckedBy  User?                     @relation("SourcePolicyTermsChecker", fields: [termsCheckedByUserId], references: [id])
   sourceDocuments BlueprintSourceDocument[]
+  sourceChecks    SourceCheck[]
 
   @@map("authority_source_policies")
 }
@@ -821,6 +836,16 @@ enum TemplateReviewDecision {
   suspend
   reinstate
   retire
+  /// Phase 5A — a scheduled human review of a published version found it
+  /// still accurate, or found a change is needed (`changeRequired` on the
+  /// same row says which; a new draft, if any, is a separate, ordinary
+  /// `createVersion` call, never automatic).
+  review_confirmed
+  /// Phase 5A — a Platform Administrator sets or reschedules a published
+  /// version's `nextReviewOn`, outside of completing a review. Kept
+  /// distinct from `review_confirmed` so the review history still shows
+  /// which of the two happened.
+  schedule_review
 
   @@map("template_review_decision")
 }
@@ -857,6 +882,8 @@ model CertificationTemplate {
   dismissedOfficialVersion CertificationTemplateVersion?  @relation("DismissedOfficialVersion", fields: [dismissedOfficialVersionId], references: [id])
   versions                 CertificationTemplateVersion[] @relation("TemplateVersions")
   examinationSources       ExaminationTemplateSource[]
+  changeReports            TemplateChangeReport[]
+  sourceReviewTasks        SourceReviewTask[]
 
   @@index([academyId])
   @@index([certificationId])
@@ -938,6 +965,9 @@ model CertificationTemplateVersion {
   reviews              TemplateReview[]
   examinationSources   ExaminationTemplateSource[]
   officialSources      ExaminationTemplateSource[]    @relation("OfficialSourceVersion")
+  changeReports        TemplateChangeReport[]          @relation("TemplateChangeReportVersion")
+  changeReportDrafts   TemplateChangeReport[]          @relation("TemplateChangeReportDraft")
+  sourceReviewTaskDrafts SourceReviewTask[]             @relation("SourceReviewTaskDraft")
 
   @@unique([templateId, versionNumber])
   @@index([copiedFromVersionId])
@@ -1095,6 +1125,13 @@ model TemplateReview {
   actorUserId       String                 @map("actor_user_id")
   decision          TemplateReviewDecision
   reason            String?
+  /// Phase 5A — only on `review_confirmed`/`schedule_review`: whether this
+  /// decision found that a change is needed, and the review date it set
+  /// (also mirrored onto `CertificationTemplateVersion.nextReviewOn`, so a
+  /// later `schedule_review`/`review_confirmed` row is what the §5
+  /// "preserve previous review dates in the history" requirement reads).
+  changeRequired    Boolean?               @map("change_required")
+  nextReviewOn      DateTime?              @map("next_review_on")
   createdAt         DateTime               @default(now()) @map("created_at")
 
   templateVersion CertificationTemplateVersion @relation(fields: [templateVersionId], references: [id])
@@ -1102,6 +1139,162 @@ model TemplateReview {
 
   @@index([templateVersionId])
   @@map("template_reviews")
+}
+
+enum TemplateChangeReportCategory {
+  requirement_changed
+  exam_structure_changed
+  retirement_suspected
+  inconsistency
+  incorrect_value
+
+  @@map("template_change_report_category")
+}
+
+enum TemplateChangeReportStatus {
+  submitted
+  clarification_requested
+  accepted
+  rejected
+  draft_created
+  closed
+
+  @@map("template_change_report_status")
+}
+
+/// Phase 5A §9 — an Academy's suspicion that something about a published
+/// official template no longer matches the real exam. Never itself changes
+/// an official template (security doc §11/§5 reuse rule): it is read
+/// evidence for a Platform Administrator, who may start an ordinary draft
+/// (`resultingVersionId`) from it if the suspicion holds up. Core fields
+/// (what was reported, by whom, about what) are immutable once written —
+/// enforced by a trigger, the same shape as `check_academy_template` — only
+/// the platform's own review columns ever change after that.
+model TemplateChangeReport {
+  id                 String                        @id @default(cuid())
+  templateId         String                        @map("template_id")
+  templateVersionId  String                        @map("template_version_id")
+  academyId          String                        @map("academy_id")
+  reportedByUserId   String                        @map("reported_by_user_id")
+  category           TemplateChangeReportCategory
+  description        String
+  referenceNote      String?                       @map("reference_note")
+  documentName       String?                       @map("document_name")
+  documentMimeType   String?                       @map("document_mime_type")
+  documentSizeBytes  Int?                          @map("document_size_bytes")
+  documentStorageKey String?                       @map("document_storage_key")
+  status             TemplateChangeReportStatus    @default(submitted)
+  reviewerUserId     String?                       @map("reviewer_user_id")
+  reviewNote         String?                       @map("review_note")
+  resultingVersionId String?                       @map("resulting_version_id")
+  createdAt          DateTime                      @default(now()) @map("created_at")
+  updatedAt          DateTime                      @updatedAt @map("updated_at")
+
+  template         CertificationTemplate        @relation(fields: [templateId], references: [id])
+  templateVersion  CertificationTemplateVersion @relation("TemplateChangeReportVersion", fields: [templateVersionId], references: [id])
+  academy          Academy                       @relation(fields: [academyId], references: [id])
+  reportedBy       User                          @relation("TemplateChangeReportReporter", fields: [reportedByUserId], references: [id])
+  reviewer         User?                         @relation("TemplateChangeReportReviewer", fields: [reviewerUserId], references: [id])
+  resultingVersion CertificationTemplateVersion? @relation("TemplateChangeReportDraft", fields: [resultingVersionId], references: [id])
+  linkedSourceReviewTasks SourceReviewTask[]
+
+  @@index([templateId])
+  @@index([academyId])
+  @@index([status])
+  @@map("template_change_reports")
+}
+
+enum SourceCheckResult {
+  unchanged
+  possible_change
+  unavailable
+  access_denied
+  invalid_response
+  policy_expired
+  monitoring_disabled
+
+  @@map("source_check_result")
+}
+
+/// Phase 5B §7 — one record of one attempt to check one authorized source,
+/// written by the monitoring worker or a Platform Admin's manual "check now".
+/// Platform-only (no `app_user` grant at all, mirroring
+/// `authority_source_policies`): Academies have no reason to see this.
+/// `fingerprint` is only ever populated when the policy in force at the time
+/// of the check (`methodUsed`/`sourceUrlChecked` are a snapshot of that, not
+/// a live join, so a later policy edit never rewrites history) had
+/// `contentStorageAllowed` — §8 forbids storing compared content otherwise,
+/// which also means a change can never be *detected* for such a source, only
+/// its availability checked. `dedupeKey` (authority + calendar day) is
+/// enforced by a unique index so a worker retry of the same day's job can
+/// never create a second row for it.
+model SourceCheck {
+  id               String            @id @default(cuid())
+  authorityId      String            @map("authority_id")
+  policyId         String            @map("policy_id")
+  checkedAt        DateTime          @default(now()) @map("checked_at")
+  result           SourceCheckResult
+  httpStatus       Int?              @map("http_status")
+  sourceUrlChecked String            @map("source_url_checked")
+  methodUsed       SourceCollectionMode @map("method_used")
+  fingerprint      String?
+  errorSummary     String?           @map("error_summary")
+  dedupeKey        String            @unique @map("dedupe_key")
+  createdAt        DateTime          @default(now()) @map("created_at")
+
+  authority  CertificationAuthority @relation(fields: [authorityId], references: [id])
+  policy     AuthoritySourcePolicy  @relation(fields: [policyId], references: [id])
+  reviewTasks SourceReviewTask[]
+
+  @@index([authorityId, checkedAt])
+  @@index([result])
+  @@map("source_checks")
+}
+
+enum SourceReviewTaskStatus {
+  open
+  relevant
+  irrelevant
+  investigating
+  draft_started
+  closed
+
+  @@map("source_review_task_status")
+}
+
+/// Phase 5B §9/§10 — created only when a `SourceCheck` comes back
+/// `possible_change`; one per currently active official template under that
+/// source's authority, since a policy is authority-wide and the platform
+/// cannot assume which of an authority's templates a detected difference
+/// actually concerns. A reviewer triages each one (`relevant`/`irrelevant`/
+/// `investigating`), may start an ordinary new draft from it
+/// (`resultingVersionId`, through the existing `createVersion` workflow —
+/// never a direct edit) or associate it with an existing Academy
+/// `TemplateChangeReport` it corroborates. Platform-only, same as
+/// `SourceCheck`: never exposed to an Academy, and never discloses one
+/// Academy's report to another even when linked.
+model SourceReviewTask {
+  id                 String                 @id @default(cuid())
+  sourceCheckId      String                 @map("source_check_id")
+  templateId         String                 @map("template_id")
+  status             SourceReviewTaskStatus @default(open)
+  reviewerUserId     String?                @map("reviewer_user_id")
+  reviewNote         String?                @map("review_note")
+  linkedChangeReportId String?              @map("linked_change_report_id")
+  resultingVersionId String?                @map("resulting_version_id")
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+
+  sourceCheck        SourceCheck            @relation(fields: [sourceCheckId], references: [id])
+  template            CertificationTemplate @relation(fields: [templateId], references: [id])
+  reviewer             User?                @relation("SourceReviewTaskReviewer", fields: [reviewerUserId], references: [id])
+  linkedChangeReport TemplateChangeReport?  @relation(fields: [linkedChangeReportId], references: [id])
+  resultingVersion   CertificationTemplateVersion? @relation("SourceReviewTaskDraft", fields: [resultingVersionId], references: [id])
+
+  @@index([sourceCheckId])
+  @@index([templateId])
+  @@index([status])
+  @@map("source_review_tasks")
 }
 
 /// Milestone 06 §10 — a new entity: no "Academy certification association"
@@ -4611,6 +4804,11 @@ model NotificationEvent {
   attempts        Int                     @default(0)
   lastError       String?                 @map("last_error")
   correlationId   String?                 @map("correlation_id")
+  /// Phase 5A §6 — set only by the review-reminder sweep, one deterministic
+  /// value per (recipient, kind, version, review date), so a rerun of the
+  /// idempotent daily job is always a safe no-op instead of a second
+  /// notification. Every other caller leaves this null.
+  dedupeKey       String?                 @unique @map("dedupe_key")
   createdAt       DateTime                @default(now()) @map("created_at")
   sentAt          DateTime?               @map("sent_at")
   deliveredAt     DateTime?               @map("delivered_at")

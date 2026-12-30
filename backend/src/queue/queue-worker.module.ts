@@ -73,6 +73,13 @@ import { SubscriptionLifecycleTriggerService } from '../modules/subscriptions/su
 import { SubscriptionsAdminService } from '../modules/subscriptions/subscriptions-admin.service';
 import { SUBSCRIPTION_LIFECYCLE_QUEUE } from '../modules/subscriptions/subscription-lifecycle.constants';
 import { EntitlementsService } from '../modules/subscriptions/entitlements.service';
+import { TemplateReviewReminderProcessor } from '../modules/certification-templates/template-review-reminder.processor';
+import { TemplateReviewReminderService } from '../modules/certification-templates/template-review-reminder.service';
+import { TEMPLATE_REVIEW_REMINDER_QUEUE } from '../modules/certification-templates/template-review-reminder.constants';
+import { TemplateSharedQueries } from '../modules/certification-templates/template-shared-queries.service';
+import { SourceMonitoringProcessor } from '../modules/certification-templates/source-monitoring.processor';
+import { SourceMonitoringService } from '../modules/certification-templates/source-monitoring.service';
+import { SOURCE_MONITORING_QUEUE } from '../modules/certification-templates/source-monitoring.constants';
 import { PrismaModule } from '../prisma/prisma.module';
 import { DemoProcessor } from './demo.processor';
 import { DEMO_QUEUE } from './queue.constants';
@@ -196,6 +203,8 @@ import { DEMO_QUEUE } from './queue.constants';
           removeOnFail: 500,
         },
       },
+      { name: TEMPLATE_REVIEW_REMINDER_QUEUE, defaultJobOptions: { attempts: 1 } },
+      { name: SOURCE_MONITORING_QUEUE, defaultJobOptions: { attempts: 1 } },
     ),
     PrismaModule,
     AuditModule,
@@ -254,6 +263,11 @@ import { DEMO_QUEUE } from './queue.constants';
     ApplicationNotifier,
     OrganizationActivationService,
     IdentitySyncProcessor,
+    TemplateSharedQueries,
+    TemplateReviewReminderService,
+    TemplateReviewReminderProcessor,
+    SourceMonitoringService,
+    SourceMonitoringProcessor,
   ],
 })
 export class QueueWorkerModule {}

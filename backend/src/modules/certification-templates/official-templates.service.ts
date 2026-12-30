@@ -21,6 +21,7 @@ import {
 } from './template-content';
 import { TemplateSharedQueries } from './template-shared-queries.service';
 import { documentView } from './template-source-evidence.service';
+import { usageOf } from './template-usage';
 
 const RELEASED = ['published', 'superseded', 'retired', 'suspended'];
 
@@ -153,6 +154,35 @@ export class OfficialTemplatesService {
       createdAt: e.createdAt,
       metadata: e.metadata ?? null,
     }));
+  }
+
+  /**
+   * Phase 5A §10 — what retiring this version would affect, shown before a
+   * Platform Administrator confirms it: the existing examinations and
+   * adapted templates that rest on it, by Academy. This is read-only:
+   * nothing here is changed, an existing examination keeps its frozen
+   * snapshot whatever happens next, and only a *new* examination can no
+   * longer be started from a version once it is retired.
+   */
+  async retirementImpact(templateId: string, versionId: string) {
+    await this.shared.getTemplateOrThrow(templateId);
+    const version = await this.shared.getVersionOrThrow(templateId, versionId);
+    const usage = await this.admin.$transaction((tx) => usageOf(tx, [versionId]));
+    const academyIds = [...new Set(usage.map((u) => u.academyId))];
+    const academies = await this.admin.academy.findMany({ where: { id: { in: academyIds } } });
+    return {
+      versionStatus: version.status,
+      affectedAcademies: academyIds.length,
+      existingExaminations: usage.filter((u) => u.kind === 'examination').length,
+      adaptedTemplates: usage.filter((u) => u.kind === 'template').length,
+      byAcademy: academyIds.map((id) => ({
+        academyId: id,
+        academyName: academies.find((a) => a.id === id)?.name ?? '',
+        examinations: usage.filter((u) => u.academyId === id && u.kind === 'examination').length,
+        templates: usage.filter((u) => u.academyId === id && u.kind === 'template').length,
+      })),
+      note: 'Existing examinations and their results keep this version’s frozen content and are not changed by a retirement. A new examination can no longer be started from this version once it is retired; an existing one can still be started from a later version.',
+    };
   }
 
   async create(

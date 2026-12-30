@@ -4,7 +4,7 @@
    and /:id/certifications, create/edit via POST and PATCH, lifecycle via
    /:id/activate and /:id/deactivate. */
 import { useEffect, useState } from 'react';
-import { Alert, Button, Checkbox, EmptyState, Field, Modal, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
+import { Alert, Badge, Button, Checkbox, DatePicker, EmptyState, Field, Modal, SearchField, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { AdminHeader, ConfirmDialog, DL, IdText, LoadError, Panel, TableSkeleton, useAdmin } from '@/features/admin/core/kit';
 import { apiGet, apiPatch, apiPost, apiPut } from '@/services/auth/apiClient';
 import { useRealAuth } from '@/services/auth/AuthProvider';
@@ -26,6 +26,9 @@ type SourcePolicy = {
   aiExtractionMode: AiMode; aiQuestionGenMode: AiMode; monitoringAllowed: boolean;
   permissionReference: string | null; licenceNote: string | null; termsLink: string | null;
   termsCheckedOn: string | null; nextCheckDue: string | null;
+  /** Phase 5B §3/§6 — the monitoring-specific half of the authorization gate. */
+  monitoringSourceUrl: string | null; monitoringFrequencyHours: number | null;
+  processingRegion: string | null; contentStorageAllowed: boolean; policyExpiresOn: string | null;
 };
 type EffectivePolicy = { collectionMode: CollectionMode; aiExtractionMode: AiMode; aiQuestionGenMode: AiMode; monitoringAllowed: boolean; hasExplicitPolicy: boolean };
 const COLLECTION_LABEL: Record<CollectionMode, string> = { manual_only: 'Manual only', api: 'API', approved_fetch: 'Approved fetch' };
@@ -39,10 +42,17 @@ function SourcePolicyDialog({ policy, token, authorityId, onClose, onSaved }: {
     aiExtractionMode: policy?.aiExtractionMode ?? 'not_allowed', aiQuestionGenMode: policy?.aiQuestionGenMode ?? 'not_allowed',
     monitoringAllowed: policy?.monitoringAllowed ?? false, permissionReference: policy?.permissionReference ?? '',
     licenceNote: policy?.licenceNote ?? '', termsLink: policy?.termsLink ?? '',
+    monitoringSourceUrl: policy?.monitoringSourceUrl ?? '', monitoringFrequencyHours: policy?.monitoringFrequencyHours?.toString() ?? '',
+    processingRegion: policy?.processingRegion ?? '', contentStorageAllowed: policy?.contentStorageAllowed ?? false,
+    policyExpiresOn: policy?.policyExpiresOn?.slice(0, 10) ?? '',
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
+    if (d.monitoringAllowed && d.monitoringSourceUrl.trim() && !/^https:\/\//i.test(d.monitoringSourceUrl.trim())) {
+      setError('The monitoring source URL must start with https://.');
+      return;
+    }
     setSaving(true); setError(null);
     try {
       const saved = await apiPut<SourcePolicy>(`/platform-admin/certification-authorities/${authorityId}/source-policy`, token, {
@@ -50,6 +60,10 @@ function SourcePolicyDialog({ policy, token, authorityId, onClose, onSaved }: {
         aiQuestionGenMode: d.aiQuestionGenMode, monitoringAllowed: d.monitoringAllowed,
         permissionReference: d.permissionReference.trim() || undefined, licenceNote: d.licenceNote.trim() || undefined,
         termsLink: d.termsLink.trim() || undefined,
+        monitoringSourceUrl: d.monitoringSourceUrl.trim() || undefined,
+        monitoringFrequencyHours: d.monitoringFrequencyHours ? Number(d.monitoringFrequencyHours) : undefined,
+        processingRegion: d.processingRegion.trim() || undefined, contentStorageAllowed: d.contentStorageAllowed,
+        policyExpiresOn: d.policyExpiresOn || undefined,
       });
       onSaved(saved);
     } catch (e) {
@@ -71,6 +85,12 @@ function SourcePolicyDialog({ policy, token, authorityId, onClose, onSaved }: {
         <Field label="Permission on record" htmlFor="sp-r" optional hint="What was granted, by whom and when." className="sm:col-span-2"><Textarea id="sp-r" rows={2} value={d.permissionReference} onChange={(e) => setD({ ...d, permissionReference: e.target.value })} /></Field>
         <Field label="Licence note" htmlFor="sp-l" optional className="sm:col-span-2"><Textarea id="sp-l" rows={2} value={d.licenceNote} onChange={(e) => setD({ ...d, licenceNote: e.target.value })} /></Field>
         <Field label="Terms link" htmlFor="sp-t" optional className="sm:col-span-2"><TextInput id="sp-t" value={d.termsLink} placeholder="https://" onChange={(e) => setD({ ...d, termsLink: e.target.value })} /></Field>
+        <div className="sm:col-span-2 border-t border-line pt-3"><p className="mb-2 text-[12px] font-medium text-ink-3">Monitoring (Phase 5B)</p></div>
+        <Field label="Monitoring source URL" htmlFor="sp-msu" optional hint="The exact page checked. Must start with https://." className="sm:col-span-2"><TextInput id="sp-msu" value={d.monitoringSourceUrl} placeholder="https://" onChange={(e) => setD({ ...d, monitoringSourceUrl: e.target.value })} /></Field>
+        <Field label="Check frequency (hours)" htmlFor="sp-mf" optional><TextInput id="sp-mf" type="number" min={1} value={d.monitoringFrequencyHours} onChange={(e) => setD({ ...d, monitoringFrequencyHours: e.target.value })} /></Field>
+        <Field label="Processing region" htmlFor="sp-pr" optional><TextInput id="sp-pr" value={d.processingRegion} onChange={(e) => setD({ ...d, processingRegion: e.target.value })} /></Field>
+        <div className="sm:col-span-2"><Checkbox checked={d.contentStorageAllowed} onChange={(v) => setD({ ...d, contentStorageAllowed: v })} label="Content storage allowed" description="A fingerprint of the source may be kept to detect a change later. Without this, a check can only confirm the source is reachable." /></div>
+        <Field label="Authorization expires on" htmlFor="sp-exp" optional hint="Past this date, monitoring is disabled regardless of the setting above." className="sm:col-span-2"><DatePicker id="sp-exp" value={d.policyExpiresOn ? new Date(d.policyExpiresOn) : null} onChange={(v) => setD({ ...d, policyExpiresOn: v.toISOString().slice(0, 10) })} /></Field>
       </div>
     </Modal>
   );
@@ -100,7 +120,17 @@ function SourcePolicyPanel({ authorityId, token }: { authorityId: string; token:
             ['Collection mode', COLLECTION_LABEL[effective.collectionMode]], ['AI extraction', AI_LABEL[effective.aiExtractionMode]],
             ['AI question generation', AI_LABEL[effective.aiQuestionGenMode]], ['Monitoring allowed', effective.monitoringAllowed ? 'Yes' : 'No'],
             ['Permission on record', policy?.permissionReference ?? 'None'],
+            ['Monitoring source URL', policy?.monitoringSourceUrl ?? '—'],
+            ['Check frequency', policy?.monitoringFrequencyHours ? `Every ${policy.monitoringFrequencyHours}h` : '—'],
+            ['Content storage allowed', policy?.contentStorageAllowed ? 'Yes' : 'No'],
+            ['Authorization expires', policy?.policyExpiresOn?.slice(0, 10) ?? 'No expiry set'],
           ]} />
+          {effective.monitoringAllowed && !policy?.monitoringSourceUrl && (
+            <div className="mt-3"><Alert tone="warning" title="Monitoring is allowed but not yet fully configured">A source URL and check frequency are also required before any check can run.</Alert></div>
+          )}
+          {policy?.policyExpiresOn && new Date(policy.policyExpiresOn) < new Date() && (
+            <div className="mt-3"><Badge tone="error">Authorization expired {policy.policyExpiresOn.slice(0, 10)}</Badge></div>
+          )}
         </>
       )}
       {editing && (

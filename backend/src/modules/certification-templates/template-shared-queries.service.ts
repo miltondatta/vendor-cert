@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { CertificationTemplate, CertificationTemplateVersion, Prisma } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
+import { PLATFORM_ROLES } from '../../common/security/roles.catalogue';
 import { structureOf } from './template-fields';
 
 export type Db = Prisma.TransactionClient | AdminPrismaService;
@@ -169,6 +170,25 @@ export class TemplateSharedQueries {
         .filter((e) => e.fieldRecordId === record.id)
         .map((e) => ({ ...e, document: documentOf.get(e.sourceDocumentId) })),
     }));
+  }
+
+  /** Every active platform account holding a system role with this permission. */
+  async holdersOf(permission: string): Promise<string[]> {
+    const roles = new Set(
+      PLATFORM_ROLES.filter((r) => r.permissions.includes(permission)).map((r) => r.name),
+    );
+    const rows = await this.admin.userRole.findMany({
+      where: {
+        status: 'active',
+        deletedAt: null,
+        academyId: null,
+        corporateId: null,
+        role: { scope: 'platform', type: 'system' },
+        user: { status: 'active', deletedAt: null },
+      },
+      include: { role: true },
+    });
+    return [...new Set(rows.filter((r) => roles.has(r.role.name)).map((r) => r.userId))];
   }
 
   /** Names for the user ids shown next to decisions. */

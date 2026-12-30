@@ -90,6 +90,7 @@ export class AuthoritySourcePoliciesService {
       ...dto,
       termsCheckedOn: dto.termsCheckedOn ? new Date(dto.termsCheckedOn) : undefined,
       nextCheckDue: dto.nextCheckDue ? new Date(dto.nextCheckDue) : undefined,
+      policyExpiresOn: dto.policyExpiresOn ? new Date(dto.policyExpiresOn) : undefined,
     };
 
     const policy = existing

@@ -21,8 +21,8 @@ const ADMIN_SECTIONS: Record<string, (section: string) => boolean> = {
   'Super Admin': () => true,
   'Platform Admin': (s) => !FINANCE_SECTION.test(s),
   'Finance Administrator': (s) => FINANCE_SECTION.test(s),
-  'Template Reviewer': (s) => s === 'bp-templates' || s === 'tpl-library' || s === 'tpl-verify',
-  'Template Publisher': (s) => s === 'tpl-library' || s === 'tpl-verify',
+  'Template Reviewer': (s) => s === 'bp-templates' || s === 'tpl-library' || s === 'tpl-verify' || s === 'tpl-reviews' || s === 'tpl-reports' || s === 'tpl-sources',
+  'Template Publisher': (s) => s === 'tpl-library' || s === 'tpl-verify' || s === 'tpl-reviews',
   'Platform Support': (s) => ['dashboard', 'users', 'orgs', 'set-audit'].includes(s),
 };
 

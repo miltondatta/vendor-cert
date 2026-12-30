@@ -37,6 +37,11 @@ function buildDb(): MemoryPrisma {
     templateFieldEvidence: {},
     templateVersionContributor: {},
     templateReview: {},
+    templateChangeReport: {},
+    examinationTemplateSource: {},
+    examinationVersion: {},
+    examination: {},
+    academy: {},
     blueprintSourceDocument: {},
     certification: {},
     certificationExam: {},
@@ -806,5 +811,70 @@ describe('platform views', () => {
     expect((await templates.compare(t, v, next.id)).changedFields).toEqual([
       { field: 'durationMinutes', from: null, to: 60 },
     ]);
+  });
+});
+
+describe('Phase 5A — review dates and periodic review', () => {
+  it('sets a review date on a published version, and keeps every earlier one in history', async () => {
+    const { t, v } = await published();
+    await workflow.scheduleReview('admin', t, v, new Date('2027-06-01'));
+    expect(row(v).nextReviewOn).toEqual(new Date('2027-06-01'));
+    await workflow.scheduleReview('admin', t, v, new Date('2027-09-01'));
+    expect(row(v).nextReviewOn).toEqual(new Date('2027-09-01'));
+    const history = table('templateReview').filter(
+      (r) => r.templateVersionId === v && r.decision === 'schedule_review',
+    );
+    expect(history.map((r) => r.nextReviewOn)).toEqual([
+      new Date('2027-06-01'),
+      new Date('2027-09-01'),
+    ]);
+  });
+  it('refuses a review date on a draft or retired version', async () => {
+    const { t, v } = await verified();
+    await expect(workflow.scheduleReview('admin', t, v, new Date())).rejects.toThrow();
+  });
+  it('recording "no change needed" bumps the last-verified date and never touches published content', async () => {
+    const { t, v } = await published();
+    const before = row(v).title;
+    await workflow.completeReview('admin', t, v, {
+      changeRequired: false,
+      nextReviewOn: '2027-06-01',
+      notes: 'Still matches the authority’s outline.',
+    });
+    const after = row(v);
+    expect(after.status).toBe('published');
+    expect(after.title).toBe(before);
+    expect(after.lastVerifiedOn).toBeInstanceOf(Date);
+    expect(after.nextReviewOn).toEqual(new Date('2027-06-01'));
+    const entry = table('templateReview').find((r) => r.decision === 'review_confirmed');
+    expect(entry).toMatchObject({ changeRequired: false, actorUserId: 'admin' });
+    expect(actions()).toContain('certification_template_version.review_confirmed');
+  });
+  it('recording "change needed" sets the next review date but does not count as a fresh verification', async () => {
+    const { t, v } = await published();
+    const before = row(v).lastVerifiedOn;
+    await workflow.completeReview('admin', t, v, {
+      changeRequired: true,
+      nextReviewOn: '2027-03-01',
+      notes: 'The authority changed the duration; a new draft is needed.',
+    });
+    const after = row(v);
+    expect(after.status).toBe('published');
+    expect(after.lastVerifiedOn).toEqual(before);
+    expect(after.nextReviewOn).toEqual(new Date('2027-03-01'));
+    const entry = table('templateReview').find((r) => r.decision === 'review_confirmed');
+    expect(entry).toMatchObject({ changeRequired: true });
+  });
+  it('a suspended version can still get a review date and a completed review', async () => {
+    const { t, v } = await published();
+    await workflow.suspend('admin', t, v, 'Checking something with the authority.');
+    await expect(
+      workflow.scheduleReview('admin', t, v, new Date('2027-06-01')),
+    ).resolves.toMatchObject({ status: 'suspended' });
+  });
+  it('shows what retiring a version would affect, without changing anything', async () => {
+    const { t, v } = await published();
+    const impact = await templates.retirementImpact(t, v);
+    expect(impact).toMatchObject({ versionStatus: 'published', affectedAcademies: 0 });
   });
 });

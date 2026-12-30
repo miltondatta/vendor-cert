@@ -83,4 +83,63 @@ export const DEFAULT_TEMPLATES: Readonly<Record<string, DefaultTemplate>> = {
     'Existing examinations and drafts can go on, and nothing in them was changed. No new examination can be made from the official template.',
     'See what is affected:\n{{link}}',
   ),
+  'certification_template.review_upcoming': applicant(
+    'Review coming up: “{{template}}” ({{authority}})',
+    '“{{template}}” version {{version}}, for {{certification}}, is due for review on {{nextReviewOn}}.',
+    '{{requiredAction}}',
+    'Open it here:\n{{link}}',
+  ),
+  'certification_template.review_due_today': applicant(
+    'Review due today: “{{template}}” ({{authority}})',
+    '“{{template}}” version {{version}}, for {{certification}}, is due for review today, {{nextReviewOn}}.',
+    '{{requiredAction}}',
+    'Open it here:\n{{link}}',
+  ),
+  'certification_template.review_overdue': applicant(
+    'Overdue for review: “{{template}}” ({{authority}})',
+    '“{{template}}” version {{version}}, for {{certification}}, was due for review on {{nextReviewOn}} and is now overdue.',
+    '{{requiredAction}}',
+    'Open it here:\n{{link}}',
+  ),
+  'certification_template_change_report.submitted': applicant(
+    'New change report: “{{template}}”',
+    'An Academy reported a possible issue with the official template “{{template}}”.',
+    'Open the queue to review it:\n{{link}}',
+  ),
+  'certification_template_change_report.clarification_requested': applicant(
+    'More detail needed: your report on “{{template}}”',
+    'The platform needs more detail on your change report for “{{template}}” before it can decide.',
+    '{{reviewNote}}',
+    'Open your report here:\n{{link}}',
+  ),
+  'certification_template_change_report.accepted': applicant(
+    'Accepted for investigation: your report on “{{template}}”',
+    'Your change report on “{{template}}” has been accepted for investigation.',
+    '{{reviewNote}}',
+    'Open your report here:\n{{link}}',
+  ),
+  'certification_template_change_report.rejected': applicant(
+    'Decision on your report on “{{template}}”',
+    'Your change report on “{{template}}” was reviewed and not accepted.',
+    '{{reviewNote}}',
+    'Open your report here:\n{{link}}',
+  ),
+  'certification_template_change_report.draft_created': applicant(
+    'A draft was started from your report on “{{template}}”',
+    'Your change report on “{{template}}” led to a new draft version of the official template.',
+    '{{reviewNote}}',
+    'Open your report here:\n{{link}}',
+  ),
+  'certification_template_change_report.closed': applicant(
+    'Closed: your report on “{{template}}”',
+    'Your change report on “{{template}}” has been closed.',
+    '{{reviewNote}}',
+    'Open your report here:\n{{link}}',
+  ),
+  'source_review_task.created': applicant(
+    'Possible source change: “{{authority}}”',
+    'A monitored source for {{authority}} may have changed. This does not mean the certification itself has changed — a person still needs to look.',
+    'Affected template: “{{template}}”.',
+    'Open the review task here:\n{{link}}',
+  ),
 };

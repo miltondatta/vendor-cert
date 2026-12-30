@@ -23,6 +23,8 @@ import { WEBHOOKS_QUEUE } from './modules/integrations/webhooks.constants';
 import { BULK_IMPORT_QUEUE } from './modules/platform-administration/bulk-import.constants';
 import { QUESTION_IMPORT_QUEUE } from './modules/questions/question-import.constants';
 import { SUBSCRIPTION_LIFECYCLE_QUEUE } from './modules/subscriptions/subscription-lifecycle.constants';
+import { TEMPLATE_REVIEW_REMINDER_QUEUE } from './modules/certification-templates/template-review-reminder.constants';
+import { SOURCE_MONITORING_QUEUE } from './modules/certification-templates/source-monitoring.constants';
 import { QueueWorkerModule } from './queue/queue-worker.module';
 import { DEMO_QUEUE } from './queue/queue.constants';
 
@@ -70,6 +72,8 @@ async function bootstrap(): Promise<void> {
     NOTIFICATIONS_QUEUE,
     WEBHOOKS_QUEUE,
     IDENTITY_SYNC_QUEUE,
+    TEMPLATE_REVIEW_REMINDER_QUEUE,
+    SOURCE_MONITORING_QUEUE,
   ];
   logger.log(
     `Worker process started — listening on queues: ${queues.join(', ')}`,

@@ -1,6 +1,6 @@
 /* Official certification templates as an Academy sees them: published versions only, read-only. Real backend data. */
 import { useState } from 'react';
-import { Alert, Button, EmptyState, ErrorState, Pagination, Select, cx, focusRing } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, ErrorState, Field, Modal, Pagination, Select, Textarea, cx, focusRing, type Tone } from '@/components/ui';
 import { TableSkeleton } from '@/features/admin/core/kit';
 import type { Paginated, TemplateDomain, TemplateSection, VersionContent } from '@/features/admin/certification-templates/kit';
 import { StructureView, type FieldOrigins } from '@/features/admin/certification-templates/structure';
@@ -10,7 +10,7 @@ import { useOrganization } from '@/features/organization-members/api';
 import { useEm } from '@/features/vendor/examinations/kit';
 import { PageHead, Panel } from '@/features/vendor/organization/kit';
 import { useRealAuth } from '@/services/auth/AuthProvider';
-import { ApiError } from '@/services/auth/apiClient';
+import { ApiError, apiPostForm } from '@/services/auth/apiClient';
 import { useApi } from '@/services/auth/useApi';
 
 type Identity = { id: string; code: string | null; title: string; authorityName: string | null; certificationName: string | null; examName: string | null; examCode: string | null };
@@ -35,7 +35,8 @@ export function OfficialTemplates({ id }: { id?: string }) {
   if (!data) return <>{!id && head}{error ? <ErrorState title="We couldn’t load your organizations" body={error.message} onRetry={() => void reload()} /> : <TableSkeleton />}</>;
   if (!organization) return <>{head}<EmptyState icon="building" title="No active Academy" body="You have no active membership in an Academy." /></>;
   const path = `/academies/${organization.id}/exam-templates`;
-  if (id) return <Detail key={`${path}/${id}`} path={`${path}/${encodeURIComponent(id)}`} onUse={permissions.includes('examination.create') ? () => go({ page: 'em', view: 'new', filter: { template: id } }) : undefined}
+  if (id) return <Detail key={`${path}/${id}`} path={`${path}/${encodeURIComponent(id)}`} academyId={organization.id} canReport={permissions.includes('exam.manage')}
+    onUse={permissions.includes('examination.create') ? () => go({ page: 'em', view: 'new', filter: { template: id } }) : undefined}
     onAdapt={permissions.includes('exam.manage') ? (t) => go({ page: 'em', view: 'templates', filter: { adapt: id, version: t.version.id } }) : undefined} back={{ label: 'Official templates', onClick: () => go({ page: 'em', view: 'official' }) }} />;
   return (
     <>
@@ -71,20 +72,83 @@ export const TemplateRows = ({ rows, open }: { rows: TemplateRow[]; open: (id: s
   ))}</ul>
 );
 
-function Detail({ path, back, onUse, onAdapt }: { path: string; onUse?: () => void; onAdapt?: (t: PublishedTemplate) => void; back: { label: string; onClick: () => void } }) {
+function Detail({ path, back, onUse, onAdapt, academyId, canReport }: { path: string; onUse?: () => void; onAdapt?: (t: PublishedTemplate) => void; back: { label: string; onClick: () => void }; academyId?: string; canReport?: boolean }) {
   const found = useApi<PublishedTemplate>(path);
-  if (found.data) return <PublishedTemplateView template={found.data} back={back} onUse={onUse} onAdapt={onAdapt && (() => onAdapt(found.data!))} />;
+  if (found.data) return <PublishedTemplateView template={found.data} back={back} onUse={onUse} onAdapt={onAdapt && (() => onAdapt(found.data!))} academyId={academyId} canReport={canReport} />;
   const missing = found.error instanceof ApiError && found.error.status === 404;
   return <><PageHead title="Official template" back={back} />{missing ? <EmptyState icon="layers" title="This template is not available" body="It isn’t published at the moment." /> : loadState('this template', found)}</>;
 }
 
-export function PublishedTemplateView({ template: t, back, onUse, onAdapt }: { template: PublishedTemplate; onUse?: () => void; onAdapt?: () => void; back: { label: string; onClick: () => void } }) {
+export function PublishedTemplateView({ template: t, back, onUse, onAdapt, academyId, canReport }: { template: PublishedTemplate; onUse?: () => void; onAdapt?: () => void; back: { label: string; onClick: () => void }; academyId?: string; canReport?: boolean }) {
   const v = t.version;
+  const [reporting, setReporting] = useState(false);
   return (
     <>
-      <PageHead title={t.title} back={back} description={[t.code, examOf(t), `Version ${v.versionNumber}`, v.lastVerifiedOn && `last verified ${v.lastVerifiedOn.slice(0, 10)}`].filter(Boolean).join(' · ')} actions={<>{onAdapt && <Button variant="outline" leftIcon="copy" onClick={onAdapt}>Adapt for your Academy</Button>}{onUse && <Button leftIcon="plus" onClick={onUse}>Create examination</Button>}</>} />
+      <PageHead title={t.title} back={back} description={[t.code, examOf(t), `Version ${v.versionNumber}`, v.lastVerifiedOn && `last verified ${v.lastVerifiedOn.slice(0, 10)}`].filter(Boolean).join(' · ')}
+        actions={<>{canReport && academyId && !t.kind && <Button variant="outline" leftIcon="flag" onClick={() => setReporting(true)}>Report a change</Button>}{onAdapt && <Button variant="outline" leftIcon="copy" onClick={onAdapt}>Adapt for your Academy</Button>}{onUse && <Button leftIcon="plus" onClick={onUse}>Create examination</Button>}</>} />
       <PublishedTemplateContent template={t} />
+      {academyId && !t.kind && <MyChangeReports academyId={academyId} templateId={t.id} />}
+      {reporting && academyId && <ReportChangeDialog academyId={academyId} templateVersionId={v.id} onClose={() => setReporting(false)} />}
     </>
+  );
+}
+
+const CR_CATEGORY_LABEL: Record<string, string> = {
+  requirement_changed: 'A requirement seems to have changed', exam_structure_changed: 'The exam code or structure seems to have changed',
+  retirement_suspected: 'This exam may have been retired', inconsistency: 'Something here looks inconsistent', incorrect_value: 'A value looks incorrect or outdated',
+};
+const CR_STATUS_LABEL: Record<string, string> = { submitted: 'Submitted', clarification_requested: 'More detail requested', accepted: 'Accepted', rejected: 'Rejected', draft_created: 'Draft started', closed: 'Closed' };
+const CR_STATUS_TONE: Record<string, Tone> = { submitted: 'warning', clarification_requested: 'info', accepted: 'brand', rejected: 'error', draft_created: 'success', closed: 'neutral' };
+type MyReport = { id: string; category: string; categoryLabel: string; description: string; status: string; reviewNote: string | null; createdAt: string };
+
+function MyChangeReports({ academyId, templateId }: { academyId: string; templateId: string }) {
+  const list = useApi<Paginated<MyReport>>(`/academies/${academyId}/exam-templates/change-reports?templateId=${templateId}&page=1&pageSize=10`);
+  if (!list.data?.data.length) return null;
+  return (
+    <Panel className="mt-5" title="Your reports on this template" pad={false}>
+      <ul className="divide-y divide-line">{list.data.data.map((r) => (
+        <li key={r.id} className="px-5 py-3 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2"><span className="font-medium text-ink">{CR_CATEGORY_LABEL[r.category] ?? r.categoryLabel}</span><Badge tone={CR_STATUS_TONE[r.status] ?? 'neutral'}>{CR_STATUS_LABEL[r.status] ?? r.status}</Badge></div>
+          <p className="mt-0.5 text-ink-2">{r.description}</p>
+          {r.reviewNote && <p className="mt-0.5 text-ink-3">Platform: {r.reviewNote}</p>}
+        </li>
+      ))}</ul>
+    </Panel>
+  );
+}
+
+function ReportChangeDialog({ academyId, templateVersionId, onClose }: { academyId: string; templateVersionId: string; onClose: () => void }) {
+  const [category, setCategory] = useState<string | null>(null);
+  const [description, setDescription] = useState('');
+  const [referenceNote, setReferenceNote] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { user } = useRealAuth();
+  const token = user?.access_token ?? '';
+  const save = async () => {
+    if (!category || description.trim().length < 10) { setError('Choose a category and describe the issue (at least 10 characters).'); return; }
+    setBusy(true); setError(null);
+    const form = new FormData();
+    form.append('templateVersionId', templateVersionId);
+    form.append('category', category);
+    form.append('description', description.trim());
+    if (referenceNote.trim()) form.append('referenceNote', referenceNote.trim());
+    if (file) form.append('file', file);
+    try { await apiPostForm(`/academies/${academyId}/exam-templates/change-reports`, token, form); onClose(); }
+    catch (e) { setError(e instanceof Error ? e.message : 'The request failed.'); setBusy(false); }
+  };
+  return (
+    <Modal open onClose={onClose} size="lg" icon="flag" title="Report a change" description="This tells the platform a published official template may be out of date. It never changes the template itself, and the platform decides what to do next."
+      footer={<><Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button><Button onClick={save} loading={busy}>Submit</Button></>}>
+      {error && <div className="mb-3"><Alert tone="error" title="Not submitted">{error}</Alert></div>}
+      <div className="flex flex-col gap-3">
+        <Field label="What did you notice?" htmlFor="rc-category" required><Select id="rc-category" value={category} onChange={setCategory} placeholder="Choose…" options={Object.entries(CR_CATEGORY_LABEL).map(([value, label]) => ({ value, label }))} /></Field>
+        <Field label="Description" htmlFor="rc-desc" required hint="At least 10 characters."><Textarea id="rc-desc" rows={4} maxLength={4000} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+        <Field label="Reference or link" htmlFor="rc-ref" optional><Textarea id="rc-ref" rows={2} maxLength={2000} value={referenceNote} onChange={(e) => setReferenceNote(e.target.value)} /></Field>
+        <Field label="Supporting document" htmlFor="rc-file" optional hint="PDF, PNG or JPEG, up to 10 MB."><input id="rc-file" type="file" accept=".pdf,.png,.jpg,.jpeg" className="text-[13px]" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
+      </div>
+    </Modal>
   );
 }
 /** Everything in one version, without a page around it: read-only. */

@@ -23,10 +23,12 @@ import { SensitiveWrite } from '../../common/rate-limit/sensitive-write.decorato
 import { BLUEPRINT_SOURCE_MAX_FILE_BYTES } from '../ai/ai.constants';
 import { CreateSourceDocumentDto } from './dto/create-source-document.dto';
 import { sendDocument } from '../organization-applications/my-applications.controller';
+import { CompleteReviewDto } from './dto/complete-review.dto';
 import { CreateTemplateDto } from './dto/create-template.dto';
 import { CreateVersionDto } from './dto/create-version.dto';
 import { FieldDecisionDto } from './dto/field-decision.dto';
 import { SetFieldValueDto } from './dto/set-field-value.dto';
+import { SetReviewDateDto } from './dto/set-review-date.dto';
 import { TemplateQueryDto } from './dto/template-query.dto';
 import { UpdateTemplateVersionDto } from './dto/update-template-version.dto';
 import { WorkflowActionDto } from './dto/workflow-action.dto';
@@ -342,6 +344,41 @@ export class PlatformCertificationTemplatesController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.workflow.retire(actor.id, id, versionId, dto.reason);
+  }
+
+  @Get(':id/versions/:versionId/retirement-impact')
+  @RequirePermission('certification.template.view')
+  @ApiOperation({
+    summary: 'What retiring this version would affect: existing examinations and adapted templates, by Academy.',
+  })
+  retirementImpact(@Param('id') id: string, @Param('versionId') versionId: string) {
+    return this.templates.retirementImpact(id, versionId);
+  }
+
+  @Put(':id/versions/:versionId/review-date')
+  @RequirePermission('certification.template.verify')
+  @SensitiveWrite()
+  @ApiOperation({ summary: 'Phase 5A §5 — set or reschedule this published version’s next review date.' })
+  setReviewDate(
+    @Param('id') id: string,
+    @Param('versionId') versionId: string,
+    @Body() dto: SetReviewDateDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.workflow.scheduleReview(actor.id, id, versionId, new Date(dto.nextReviewOn));
+  }
+
+  @Post(':id/versions/:versionId/review')
+  @RequirePermission('certification.template.verify')
+  @SensitiveWrite()
+  @ApiOperation({ summary: 'Phase 5A §8 — record a completed human review of this published version.' })
+  completeReview(
+    @Param('id') id: string,
+    @Param('versionId') versionId: string,
+    @Body() dto: CompleteReviewDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.workflow.completeReview(actor.id, id, versionId, dto);
   }
 
   @Post(':id/archive')

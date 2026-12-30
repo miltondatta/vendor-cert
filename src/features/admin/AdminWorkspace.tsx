@@ -49,6 +49,9 @@ const buildNavM6 = (pendingApps: number, pendingPayouts: number): NavGroup[] => 
     { id: 'bp-discovery', label: 'Research Workspace', icon: 'sparkle' },
     { id: 'tpl-library', label: 'Official Templates', icon: 'file' },
     { id: 'tpl-verify', label: 'Template Verification', icon: 'badge-check' },
+    { id: 'tpl-reviews', label: 'Template Reviews', icon: 'clock' },
+    { id: 'tpl-reports', label: 'Change Reports', icon: 'flag' },
+    { id: 'tpl-sources', label: 'Source Monitoring', icon: 'globe' },
   ] },
   { id: 'finance', label: 'Finance', items: [
     { id: 'fin-home', label: 'Finance Dashboard', icon: 'chart' },
@@ -72,7 +75,7 @@ const NOTIFS_M6: Notif[] = [
   { id: 23, icon: 'percent', tone: 'text-info', title: 'CR-008 overlaps CR-007 for Engineering mock exams', time: 'Yesterday', unread: true },
   ...ADMIN_NOTIFS.slice(0, 2),
 ];
-const SECTION_LABEL: Record<string, string> = { roles: 'Role & Permission Management', 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', 'tpl-library': 'Official Templates', 'tpl-verify': 'Template Verification', verify: 'Organization Applications', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
+const SECTION_LABEL: Record<string, string> = { roles: 'Role & Permission Management', 'bp-authorities': 'Certification Authorities', 'bp-catalog': 'Certifications', 'bp-templates': 'Examination Templates', 'bp-discovery': 'Research Workspace', 'tpl-library': 'Official Templates', 'tpl-verify': 'Template Verification', 'tpl-reviews': 'Template Reviews', 'tpl-reports': 'Change Reports', 'tpl-sources': 'Source Monitoring', verify: 'Organization Applications', taxonomy: 'Industry & Taxonomy', moderation: 'Content Moderation', 'fin-home': 'Finance Dashboard', 'fin-tx': 'Transactions', 'fin-commission': 'Commission Management', 'fin-payouts': 'Academy Payouts', 'fin-reports': 'Financial Reports', 'set-general': 'General Settings', 'set-payment': 'Payment Settings', 'set-pricing': 'Subscription & Pricing', 'set-notify': 'Notification Settings', 'set-security': 'Security Settings', 'set-audit': 'Audit Logs' };
 const VIEW_LABEL: Record<string, string> = { matrix: 'Permission matrix', assign: 'Assign roles', role: 'Role', new: 'New research', list: 'List', industries: 'Industries', categories: 'Categories', subcategories: 'Subcategories', domains: 'Certification domains', explorer: 'Hierarchy explorer', history: 'Change history', queue: 'Moderation queue', reports: 'Reported content', refunds: 'Refunds', rules: 'Commission rules', simulate: 'Simulation', accounts: 'Academy accounts', revenue: 'Revenue report', academies: 'Academy earnings report', commission: 'Commission report', payouts: 'Payout report' };
 const GROUP_OF = (s: string) => (s === 'roles' ? 'Platform Administration' : s.startsWith('bp-') || s.startsWith('tpl-') ? 'Certification Management' : s.startsWith('fin-') ? 'Finance' : s.startsWith('set-') ? 'Platform Configuration' : 'Platform Operations');
 /** One user's tabs share a page, so switching tabs does not load the account again; and picking a person keeps the search. */

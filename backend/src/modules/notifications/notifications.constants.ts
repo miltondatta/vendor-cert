@@ -32,6 +32,8 @@ export const MANDATORY_NOTIFICATION_EVENT_PREFIXES = [
   'organization_application.',
   // An Academy must learn that a template it uses was withdrawn for a legal or accuracy problem.
   'certification_template.suspended',
+  // Phase 5A §6 — overdue governance information must never be silently suppressed.
+  'certification_template.review_overdue',
 ];
 
 export const MAX_NOTIFICATION_ATTEMPTS = 5;

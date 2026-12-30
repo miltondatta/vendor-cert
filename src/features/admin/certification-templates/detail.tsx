@@ -2,9 +2,9 @@
    publication workflow. Real backend only. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { IconName } from '@/components/icons';
-import { Alert, Badge, Button, EmptyState, Tabs, cx, focusRing } from '@/components/ui';
+import { Alert, Badge, Button, DatePicker, EmptyState, Field, Modal, RadioGroup, Tabs, Textarea, cx, focusRing } from '@/components/ui';
 import { AdminHeader, ConfirmDialog, DL, LoadError, Panel, TableSkeleton, useAdmin } from '@/features/admin/core/kit';
-import { ApiError, apiGet, apiPost } from '@/services/auth/apiClient';
+import { ApiError, apiGet, apiPost, apiPut } from '@/services/auth/apiClient';
 import { useRealAuth } from '@/services/auth/AuthProvider';
 import { useApi } from '@/services/auth/useApi';
 import { EvidencePanel } from './evidence';
@@ -47,6 +47,8 @@ function TemplatePage({ id }: { id: string }) {
   const [failed, setFailed] = useState<string | null>(null);
   const [tab, setTab] = useState('structure');
   const [asking, setAsking] = useState<TplAction | null>(null);
+  const [reviewAction, setReviewAction] = useState<'set-date' | 'complete' | null>(null);
+  const [retireImpact, setRetireImpact] = useState<RetirementImpact | null>(null);
 
   const versions = template.data?.versions ?? [];
   const versionId = versions.some((v) => v.id === chosen) ? chosen : versions[0]?.id ?? null;
@@ -65,6 +67,11 @@ function TemplatePage({ id }: { id: string }) {
   };
   useEffect(() => { void loadVersion(); }, [versionId]); // eslint-disable-line react-hooks/exhaustive-deps
   const refresh = () => { void template.reload(); void loadVersion(); };
+  useEffect(() => {
+    setRetireImpact(null);
+    if (asking !== 'retire' || !versionId || !token) return;
+    void apiGet<RetirementImpact>(`${base}/versions/${versionId}/retirement-impact`, token).then(setRetireImpact).catch(() => undefined);
+  }, [asking, versionId, token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const back = { label: 'Template Library', onClick: () => goTpl('tpl-library') };
   const t = template.data;
@@ -165,14 +172,72 @@ function TemplatePage({ id }: { id: string }) {
               ] as [string, ReactNode][])} />
             </Panel>
           )}
+          {version && (version.status === 'published' || version.status === 'suspended') && viewer.permissions.includes('certification.template.verify') && (
+            <Panel title="Review">
+              <DL cols={1} rows={[
+                ['Next review', version.nextReviewOn ? when(version.nextReviewOn) : 'Not set'],
+                ['Last verified', version.lastVerifiedOn ? when(version.lastVerifiedOn) : '—'],
+              ]} />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" onClick={() => setReviewAction('set-date')}>Set review date</Button>
+                <Button size="sm" onClick={() => setReviewAction('complete')}>Record review</Button>
+              </div>
+            </Panel>
+          )}
         </div>
       </div>
 
       {spec && asking && (
         <ConfirmDialog open onClose={() => setAsking(null)} title={spec.label} icon={spec.icon ?? 'alert'} tone={spec.destructive ? 'error' : spec.reason ? 'warning' : 'info'} confirmLabel={spec.label}
-          destructive={spec.destructive} reason={spec.reason ? 'required' : undefined} body={spec.question} consequences={spec.consequences} onConfirm={perform} />
+          destructive={spec.destructive} reason={spec.reason ? 'required' : undefined} body={spec.question}
+          consequences={asking === 'retire' ? [...spec.consequences, retireImpact ? impactLine(retireImpact) : 'Checking what this affects…'] : spec.consequences}
+          onConfirm={perform} />
+      )}
+      {reviewAction && version && (
+        <ReviewDialog base={base} token={token} versionId={version.id} kind={reviewAction} onClose={() => setReviewAction(null)}
+          onSaved={() => { toast({ tone: 'success', title: reviewAction === 'set-date' ? 'Review date set' : 'Review recorded' }); setReviewAction(null); refresh(); }} />
       )}
     </>
+  );
+}
+
+type RetirementImpact = { versionStatus: string; affectedAcademies: number; existingExaminations: number; adaptedTemplates: number };
+const impactLine = (i: RetirementImpact) => i.affectedAcademies === 0
+  ? 'No Academy currently uses this version.'
+  : `${i.affectedAcademies} ${i.affectedAcademies === 1 ? 'Academy uses' : 'Academies use'} this version: ${i.existingExaminations} existing examination${i.existingExaminations === 1 ? '' : 's'} and ${i.adaptedTemplates} adapted template${i.adaptedTemplates === 1 ? '' : 's'}. Their content is frozen and stays exactly as it is.`;
+
+function ReviewDialog({ base, token, versionId, kind, onClose, onSaved }: { base: string; token: string; versionId: string; kind: 'set-date' | 'complete'; onClose: () => void; onSaved: () => void }) {
+  const [date, setDate] = useState<Date | null>(null);
+  const [changeRequired, setChangeRequired] = useState('no');
+  const [notes, setNotes] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    if (!date) { setError('Choose a next review date.'); return; }
+    setBusy(true); setError(null);
+    const nextReviewOn = date.toISOString();
+    try {
+      if (kind === 'set-date') await apiPut(`${base}/versions/${versionId}/review-date`, token, { nextReviewOn });
+      else await apiPost(`${base}/versions/${versionId}/review`, token, { changeRequired: changeRequired === 'yes', nextReviewOn, notes: notes.trim() || undefined });
+      onSaved();
+    } catch (e) { setError(e instanceof Error ? e.message : 'The request failed.'); setBusy(false); }
+  };
+  return (
+    <Modal open onClose={onClose} icon="clock" title={kind === 'set-date' ? 'Set the review date' : 'Record a review'}
+      description={kind === 'set-date' ? 'When this version is next due for a check against the authority’s current requirements.' : 'The published version is never changed by recording a review. If something changed, start a new draft from the Versions panel afterward.'}
+      footer={<><Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button><Button onClick={save} loading={busy}>Save</Button></>}>
+      <div className="flex flex-col gap-3">
+        {error && <Alert tone="error" title="Not saved">{error}</Alert>}
+        {kind === 'complete' && (
+          <Field label="Does anything need to change?" htmlFor="rv-change" required>
+            <RadioGroup name="rv-change" value={changeRequired} onChange={setChangeRequired} inline
+              options={[{ value: 'no', label: 'No — it still matches the authority' }, { value: 'yes', label: 'Yes — a new draft is needed' }]} />
+          </Field>
+        )}
+        <Field label="Next review date" htmlFor="rv-date" required><DatePicker id="rv-date" value={date} onChange={setDate} /></Field>
+        {kind === 'complete' && <Field label="Notes" htmlFor="rv-notes" optional><Textarea id="rv-notes" rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>}
+      </div>
+    </Modal>
   );
 }
 

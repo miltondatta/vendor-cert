@@ -216,11 +216,9 @@ describe('what the migration created', () => {
     expect(
       await names(`SELECT table_name n FROM information_schema.tables WHERE table_name IN ${list}`),
     ).toEqual(TABLES);
-    expect(
-      await names(
-        `SELECT typname n FROM pg_type WHERE typtype = 'e' AND typname ~ '^(certification_template_|template_)'`,
-      ),
-    ).toEqual([
+    // Scoped by name, not by prefix: Phase 5A added its own `template_change_report_*`
+    // enums, which a prefix match on `template_` would otherwise also pick up here.
+    const ENUMS = [
       'certification_template_kind',
       'certification_template_status',
       'template_field_origin',
@@ -228,7 +226,10 @@ describe('what the migration created', () => {
       'template_field_verification',
       'template_review_decision',
       'template_version_status',
-    ]);
+    ];
+    expect(
+      await names(`SELECT typname n FROM pg_type WHERE typtype = 'e' AND typname IN ('${ENUMS.join("','")}')`),
+    ).toEqual(ENUMS);
     const triggers = await names(
       `SELECT tgname n FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
        WHERE NOT tgisinternal AND tgenabled = 'O' AND c.relname IN ${list}`,

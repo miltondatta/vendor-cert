@@ -9,11 +9,17 @@ import { PermissionGuard } from '../../src/auth/permission.guard';
 import { PermissionResolutionService } from '../../src/auth/permission-resolution.service';
 import { PermissionsService } from '../../src/auth/permissions.service';
 import { AuditService } from '../../src/modules/audit/audit.service';
+import { AcademyChangeReportsService } from '../../src/modules/certification-templates/academy-change-reports.service';
 import { AcademyTemplatesService } from '../../src/modules/certification-templates/academy-templates.service';
 import { CertificationTemplatesModule } from '../../src/modules/certification-templates/certification-templates.module';
 import { OfficialTemplatesService } from '../../src/modules/certification-templates/official-templates.service';
+import { PlatformChangeReportsService } from '../../src/modules/certification-templates/platform-change-reports.service';
+import { SourceMonitoringDashboardService } from '../../src/modules/certification-templates/source-monitoring-dashboard.service';
+import { SourceMonitoringService } from '../../src/modules/certification-templates/source-monitoring.service';
+import { SourceReviewTasksService } from '../../src/modules/certification-templates/source-review-tasks.service';
 import { TemplateCatalogueService } from '../../src/modules/certification-templates/template-catalogue.service';
 import { TemplateNotifier } from '../../src/modules/certification-templates/template-notifier.service';
+import { TemplateReviewMonitoringService } from '../../src/modules/certification-templates/template-review-monitoring.service';
 import { TemplateSourceEvidenceService } from '../../src/modules/certification-templates/template-source-evidence.service';
 import { TemplateUpdatesService } from '../../src/modules/certification-templates/template-updates.service';
 import { TemplateWorkflowService } from '../../src/modules/certification-templates/template-workflow.service';
@@ -59,6 +65,54 @@ const ROUTES: [
   ['post', `${V}/retire`, 'retire', 'publish'],
   ['post', '/t/archive', 'archive', 'publish'],
   ['post', '/t/restore', 'restore', 'publish'],
+  ['get', `${V}/retirement-impact`, 'retirementImpact', 'view'],
+  ['put', `${V}/review-date`, 'scheduleReview', 'verify'],
+  ['post', `${V}/review`, 'completeReview', 'verify'],
+];
+/** Phase 5A §7 — the Platform Admin review monitoring dashboard. */
+const REVIEW_ROUTES: [verb: 'get', path: string, method: string, needs: string][] = [
+  ['get', '', 'dashboard', 'verify'],
+];
+/** Phase 5A §9 — the Platform Admin queue over Academy change reports. */
+const CHANGE_REPORT_ROUTES: [
+  verb: 'get' | 'post',
+  path: string,
+  method: string,
+  needs: string,
+][] = [
+  ['get', '', 'list', 'verify'],
+  ['get', '/r', 'getById', 'verify'],
+  ['post', '/r/request-clarification', 'requestClarification', 'verify'],
+  ['post', '/r/accept', 'accept', 'verify'],
+  ['post', '/r/reject', 'reject', 'verify'],
+  ['post', '/r/close', 'close', 'verify'],
+  ['post', '/r/create-draft', 'createDraft', 'create'],
+];
+/** Phase 5A §6/§9 — an Academy's own change reports. */
+const ACADEMY_CHANGE_REPORT_ROUTES: [verb: 'get' | 'post', path: string, manage: boolean][] = [
+  ['get', '/exam-templates/change-reports', false],
+  ['get', '/exam-templates/change-reports/r', false],
+  ['post', '/exam-templates/change-reports', true],
+];
+/** Phase 5B §9/§10/§11 — source-monitoring dashboard, manual check-now and the review-task queue. */
+const SOURCE_MONITORING_ROUTES: [
+  verb: 'get' | 'post',
+  path: string,
+  method: string,
+  needs: string,
+][] = [
+  ['get', '/summary', 'summary', 'verify'],
+  ['get', '/sources', 'sources', 'verify'],
+  ['get', '/checks', 'listChecks', 'verify'],
+  ['post', '/authorities/a/check-now', 'checkOne', 'authority_manage'],
+  ['get', '/review-tasks', 'list', 'verify'],
+  ['get', '/review-tasks/r', 'getById', 'verify'],
+  ['post', '/review-tasks/r/mark-relevant', 'markRelevant', 'verify'],
+  ['post', '/review-tasks/r/mark-irrelevant', 'markIrrelevant', 'verify'],
+  ['post', '/review-tasks/r/mark-investigating', 'markInvestigating', 'verify'],
+  ['post', '/review-tasks/r/close', 'close', 'verify'],
+  ['post', '/review-tasks/r/link-change-report', 'linkChangeReport', 'verify'],
+  ['post', '/review-tasks/r/create-draft', 'createDraft', 'create'],
 ];
 /** Phase 3B: an Academy's own templates. */
 const OWN_ROUTES: [verb: 'get' | 'post' | 'patch', path: string, manage: boolean, body?: object][] =
@@ -80,8 +134,8 @@ const OWN_ROUTES: [verb: 'get' | 'post' | 'patch', path: string, manage: boolean
     ['post', '/my-templates/t/dismiss-update', true, { versionId: 'v' }],
   ];
 const ALLOWED: Record<string, string[]> = {
-  'Super Admin': ['view', 'create', 'verify', 'publish'],
-  'Platform Admin': ['view', 'create'],
+  'Super Admin': ['view', 'create', 'verify', 'publish', 'authority_manage'],
+  'Platform Admin': ['view', 'create', 'authority_manage'],
   'Template Reviewer': ['view', 'verify'],
   'Template Publisher': ['view', 'publish'],
   'Platform Support': [],
@@ -117,6 +171,21 @@ describe('certification templates: who may call what', () => {
       .split(' ')
       .map((m) => [m, async (...args: unknown[]) => (ownCall(...args), {})]),
   );
+  const reviewService = Object.fromEntries(
+    REVIEW_ROUTES.map((r) => [r[2], vi.fn(() => ({}))]),
+  );
+  const changeReportService = Object.fromEntries(
+    CHANGE_REPORT_ROUTES.map((r) => [r[2], vi.fn(() => ({}))]),
+  );
+  const sourceMonitoringService = Object.fromEntries(
+    SOURCE_MONITORING_ROUTES.map((r) => [r[2], vi.fn(() => ({}))]),
+  );
+  const academyReportCall = vi.fn();
+  const academyReportService = {
+    listMine: async (...args: unknown[]) => (academyReportCall(...args), {}),
+    getMine: async (...args: unknown[]) => (academyReportCall(...args), {}),
+    submit: async (...args: unknown[]) => (academyReportCall(...args), {}),
+  };
 
   beforeAll(async () => {
     const globals = [
@@ -167,6 +236,19 @@ describe('certification templates: who may call what', () => {
     for (const token of [AcademyTemplatesService, TemplateUpdatesService]) {
       builder = builder.overrideProvider(token).useValue(own);
     }
+    builder = builder
+      .overrideProvider(TemplateReviewMonitoringService)
+      .useValue(reviewService)
+      .overrideProvider(PlatformChangeReportsService)
+      .useValue(changeReportService)
+      .overrideProvider(AcademyChangeReportsService)
+      .useValue(academyReportService)
+      .overrideProvider(SourceMonitoringDashboardService)
+      .useValue(sourceMonitoringService)
+      .overrideProvider(SourceMonitoringService)
+      .useValue(sourceMonitoringService)
+      .overrideProvider(SourceReviewTasksService)
+      .useValue(sourceMonitoringService);
     app = (await builder.compile()).createNestApplication();
     app.useGlobalPipes(
       new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
@@ -189,6 +271,9 @@ describe('certification templates: who may call what', () => {
     updateVersion: { revision: 0 },
     setFieldValue: { state: 'unknown' },
     fieldDecision: { fieldPath: 'domains', verification: 'verified' },
+    scheduleReview: { nextReviewOn: '2027-01-01T00:00:00.000Z' },
+    completeReview: { changeRequired: false, nextReviewOn: '2027-01-01T00:00:00.000Z' },
+    linkChangeReport: { changeReportId: 'r' },
   };
 
   it.each(Object.keys(ALLOWED))('%s', async (name) => {
@@ -216,6 +301,65 @@ describe('certification templates: who may call what', () => {
     }
     const refused = ROUTES.filter((r) => !ALLOWED[name]!.includes(r[3]));
     expect(audit.record).toHaveBeenCalledTimes(refused.length);
+  });
+
+  it.each(Object.keys(ALLOWED))('template review dashboard: %s', async (name) => {
+    platformRole = name;
+    for (const [verb, path, method, needs] of REVIEW_ROUTES) {
+      const response = await request(app.getHttpServer())[verb](
+        `/platform-admin/certification-template-reviews${path}`,
+      );
+      const allowed = ALLOWED[name]!.includes(needs);
+      expect(response.status === 403).toBe(!allowed);
+      expect(reviewService[method]!.mock.calls.length).toBe(allowed ? 1 : 0);
+    }
+  });
+
+  it.each(Object.keys(ALLOWED))('change-report queue: %s', async (name) => {
+    platformRole = name;
+    for (const [verb, path, method, needs] of CHANGE_REPORT_ROUTES) {
+      const call = request(app.getHttpServer())[verb](
+        `/platform-admin/certification-templates/change-reports${path}`,
+      );
+      const response = verb === 'get' ? await call : await call.send({});
+      const allowed = ALLOWED[name]!.includes(needs);
+      expect(response.status === 403).toBe(!allowed);
+      expect(changeReportService[method]!.mock.calls.length).toBe(allowed ? 1 : 0);
+    }
+  });
+
+  it.each(Object.keys(ALLOWED))('source monitoring and review tasks: %s', async (name) => {
+    platformRole = name;
+    for (const [verb, path, method, needs] of SOURCE_MONITORING_ROUTES) {
+      const call = request(app.getHttpServer())[verb](`/platform-admin/source-monitoring${path}`);
+      const response = verb === 'get' ? await call : await call.send(bodies[method] ?? {});
+      const allowed = ALLOWED[name]!.includes(needs);
+      expect(response.status === 403).toBe(!allowed);
+      expect(sourceMonitoringService[method]!.mock.calls.length).toBe(allowed ? 1 : 0);
+    }
+  });
+
+  it.each([
+    ['Academy Owner', true, true],
+    ['Academy Administrator', true, true],
+    ['Examination Manager', true, true],
+    ['Reviewer', true, false],
+    ['Finance Manager', false, false],
+    ['Candidate', false, false],
+  ])('an Academy’s own change reports: %s', async (role, view, manage) => {
+    academyRoles = { mine: role };
+    for (const [verb, path, managing] of ACADEMY_CHANGE_REPORT_ROUTES) {
+      academyReportCall.mockClear();
+      const send = (academy: string) =>
+        request(app.getHttpServer())[verb](`/academies/${academy}${path}`).send(
+          managing ? { templateVersionId: 'v', category: 'incorrect_value', description: 'A problem.' } : {},
+        );
+      const { status } = await send('mine');
+      const allowed = managing ? manage : view;
+      expect(status === 403).toBe(!allowed);
+      expect(academyReportCall).toHaveBeenCalledTimes(allowed ? 1 : 0);
+      expect((await send('other')).status).toBe(403);
+    }
   });
 
   it('an Academy role opens the catalogue of its own Academy only, and nothing of the platform’s', async () => {

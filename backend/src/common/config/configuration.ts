@@ -76,6 +76,23 @@ export interface AiConfig {
   models: Record<string, string>;
 }
 
+/**
+ * Phase 5A §6/§7 — how far ahead an "upcoming review" reminder and the
+ * monitoring dashboard's "approaching" bucket look, and how recent a
+ * review must be to still count as "recently reviewed". Configurable
+ * through `.env`, per the brief's "reminder schedule must be configurable"
+ * requirement, never hardcoded in the scheduler or the dashboard query.
+ */
+export interface TemplateReviewConfig {
+  upcomingDays: number;
+  recentDays: number;
+}
+
+/** Phase 5B §5/§7 — how often the worker's own sweep tick runs. Each authorized source is still gated separately by its own `monitoringFrequencyHours`; this is only how often the sweep looks for one that is due. */
+export interface SourceMonitoringConfig {
+  sweepIntervalHours: number;
+}
+
 export interface Configuration {
   app: AppConfig;
   database: DatabaseConfig;
@@ -85,6 +102,8 @@ export interface Configuration {
   storage: StorageConfig;
   smtp: SmtpConfig;
   ai: AiConfig;
+  templateReview: TemplateReviewConfig;
+  sourceMonitoring: SourceMonitoringConfig;
 }
 
 export default (): Configuration => ({
@@ -160,5 +179,12 @@ export default (): Configuration => ({
       evaluation_assist:
         process.env.AI_MODEL_EVALUATION_ASSIST ?? process.env.AI_MODEL_DEFAULT ?? 'simulated-v1',
     },
+  },
+  templateReview: {
+    upcomingDays: parseInt(process.env.TEMPLATE_REVIEW_UPCOMING_DAYS ?? '30', 10),
+    recentDays: parseInt(process.env.TEMPLATE_REVIEW_RECENT_DAYS ?? '30', 10),
+  },
+  sourceMonitoring: {
+    sweepIntervalHours: parseInt(process.env.SOURCE_MONITORING_SWEEP_INTERVAL_HOURS ?? '6', 10),
   },
 });

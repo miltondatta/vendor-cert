@@ -27,6 +27,14 @@ export interface SendNotificationParams {
   referenceId?: string;
   academyId?: string;
   corporateId?: string;
+  /**
+   * One logical key per (recipient, event); a channel suffix is added
+   * automatically. A second `record`/`send` with the same key is a no-op —
+   * the unique index on `notification_events.dedupe_key` rejects the
+   * insert before it is ever queued. Only an idempotent sweep (Phase 5A
+   * §6) sets this; every other caller leaves it unset.
+   */
+  dedupeKey?: string;
 }
 
 function isMandatory(eventType: string): boolean {
@@ -89,21 +97,27 @@ export class NotificationsService {
         if (enabled === false) continue;
       }
 
-      const event = await tx.notificationEvent.create({
-        data: {
-          recipientUserId: params.recipientUserId,
-          corporateId: params.corporateId,
-          academyId: params.academyId,
-          eventType: params.eventType,
-          channel,
-          payload: params.payload as Prisma.InputJsonValue | undefined,
-          referenceType: params.referenceType,
-          referenceId: params.referenceId,
-          correlationId,
-          status: 'pending',
-        },
-      });
-      created.push(event);
+      try {
+        const event = await tx.notificationEvent.create({
+          data: {
+            recipientUserId: params.recipientUserId,
+            corporateId: params.corporateId,
+            academyId: params.academyId,
+            eventType: params.eventType,
+            channel,
+            payload: params.payload as Prisma.InputJsonValue | undefined,
+            referenceType: params.referenceType,
+            referenceId: params.referenceId,
+            correlationId,
+            status: 'pending',
+            dedupeKey: params.dedupeKey ? `${params.dedupeKey}:${channel}` : undefined,
+          },
+        });
+        created.push(event);
+      } catch (error) {
+        // Unique violation on dedupe_key: this exact reminder already exists. Safe no-op.
+        if (!params.dedupeKey || (error as { code?: string }).code !== 'P2002') throw error;
+      }
     }
     return created;
   }

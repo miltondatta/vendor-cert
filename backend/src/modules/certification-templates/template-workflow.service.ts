@@ -12,13 +12,13 @@ import type {
   TemplateVersionStatus,
 } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
-import { PLATFORM_ROLES } from '../../common/security/roles.catalogue';
 import {
   assertIndependentReviewer,
   assertMayPublishOfficialTemplate,
 } from '../../common/security/separation-of-duties';
 import { AuditService } from '../audit/audit.service';
 import { AuthoritySourcePoliciesService } from '../platform-governance/authority-source-policies.service';
+import type { CompleteReviewDto } from './dto/complete-review.dto';
 import type { FieldDecisionDto } from './dto/field-decision.dto';
 import {
   type Db,
@@ -35,6 +35,15 @@ import { TemplateValidationService } from './template-validation.service';
 const REVIEWER_CONFLICT =
   'You worked on this version, so another template reviewer must decide on it.';
 
+/** §5/§8 — a review date can be set or recorded while Academies can still see the version. */
+const REVIEWABLE: readonly TemplateVersionStatus[] = ['published', 'suspended'];
+
+/** Only §5/§8 (`schedule_review`/`review_confirmed`) ever set these. */
+interface ReviewFields {
+  changeRequired?: boolean;
+  nextReviewOn?: Date;
+}
+
 interface Transition {
   /** Audit action, and the decision recorded in `template_reviews` where the step is one. */
   name: string;
@@ -42,6 +51,7 @@ interface Transition {
   from: readonly TemplateVersionStatus[];
   reason?: string;
   reasonRequired?: string;
+  reviewFields?: ReviewFields;
   /** What the Academies that use the template are told. */
   notice?: Exclude<TemplateNotice, 'unavailable'>;
   /** Runs under the lock. Returns the columns to write. */
@@ -311,6 +321,38 @@ export class TemplateWorkflowService {
     });
   }
 
+  /** §5 — sets or reschedules a published version's next review date, without completing a review. */
+  scheduleReview(actorUserId: string, templateId: string, versionId: string, nextReviewOn: Date) {
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'schedule_review',
+      decision: 'schedule_review',
+      from: REVIEWABLE,
+      reviewFields: { nextReviewOn },
+      apply: async () => ({ nextReviewOn }),
+    });
+  }
+
+  /**
+   * §8 — a human review of a published version: confirms it is still
+   * accurate, or finds that a change is needed. Never republishes or
+   * otherwise touches the version's content; when a change is needed, the
+   * reviewer starts an ordinary new draft afterward (`createVersion`), a
+   * separate call this method does not make on its own.
+   */
+  completeReview(actorUserId: string, templateId: string, versionId: string, dto: CompleteReviewDto) {
+    const nextReviewOn = new Date(dto.nextReviewOn);
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'review_confirmed',
+      decision: 'review_confirmed',
+      from: REVIEWABLE,
+      reason: dto.notes,
+      reviewFields: { changeRequired: dto.changeRequired, nextReviewOn },
+      // Only a review that found nothing to change re-affirms accuracy; one that
+      // found a change leaves lastVerifiedOn as the last date it was actually accurate.
+      apply: async () => ({ nextReviewOn, ...(dto.changeRequired ? {} : { lastVerifiedOn: new Date() }) }),
+    });
+  }
+
   private async step(
     actorUserId: string,
     templateId: string,
@@ -345,7 +387,13 @@ export class TemplateWorkflowService {
         // Before the status: the database accepts a new status only with its decision on record.
         if (decision) {
           await tx.templateReview.create({
-            data: { templateVersionId: versionId, actorUserId, decision, reason },
+            data: {
+              templateVersionId: versionId,
+              actorUserId,
+              decision,
+              reason,
+              ...transition.reviewFields,
+            },
           });
         }
         const moved = await tx.certificationTemplateVersion.updateMany({
@@ -466,8 +514,8 @@ export class TemplateWorkflowService {
     const [authors, verifiers, canVerify, canPublish] = await Promise.all([
       this.shared.contributorIds(version.id),
       this.shared.verifierIds(version),
-      this.holdersOf('certification.template.verify'),
-      this.holdersOf('certification.template.publish'),
+      this.shared.holdersOf('certification.template.verify'),
+      this.shared.holdersOf('certification.template.publish'),
     ]);
     const eligibleReviewers = canVerify.filter((id) => !authors.has(id)).length;
     const publishers = canPublish.filter((id) => !authors.has(id) && !verifiers.has(id));
@@ -498,24 +546,6 @@ export class TemplateWorkflowService {
       youMayReview: !authors.has(actorUserId),
       youMayPublish: !authors.has(actorUserId) && !verifiers.has(actorUserId),
     };
-  }
-
-  private async holdersOf(permission: string): Promise<string[]> {
-    const roles = new Set(
-      PLATFORM_ROLES.filter((r) => r.permissions.includes(permission)).map((r) => r.name),
-    );
-    const rows = await this.admin.userRole.findMany({
-      where: {
-        status: 'active',
-        deletedAt: null,
-        academyId: null,
-        corporateId: null,
-        role: { scope: 'platform', type: 'system' },
-        user: { status: 'active', deletedAt: null },
-      },
-      include: { role: true },
-    });
-    return [...new Set(rows.filter((r) => roles.has(r.role.name)).map((r) => r.userId))];
   }
 
   /** The sources and field states Academies may see, frozen at publication. No quotations and no staff. */
