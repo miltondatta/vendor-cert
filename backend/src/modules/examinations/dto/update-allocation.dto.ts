@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsArray, IsInt, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
 
 /**
  * A manual allocation's own mutable fields, or a pool rule's `drawCount` —
@@ -12,8 +12,9 @@ import { IsArray, IsInt, IsNumber, IsOptional, IsString, Min } from 'class-valid
 export class UpdateAllocationDto {
   @ApiPropertyOptional()
   @IsOptional()
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(9999.99)
   marks?: number;
 
   @ApiPropertyOptional()
@@ -46,7 +47,8 @@ export class UpdateAllocationDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(9999.99)
   marksPerQuestion?: number;
 }

@@ -5,12 +5,14 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsNotEmpty,
   IsNumber,
   IsObject,
   IsOptional,
   IsString,
-  Min,
+  Max,
   MaxLength,
+  Min,
 } from 'class-validator';
 
 /**
@@ -22,6 +24,7 @@ import {
 export class CreateSectionDto {
   @ApiProperty()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(255)
   name!: string;
 
@@ -48,8 +51,9 @@ export class CreateSectionDto {
   questionCount!: number;
 
   @ApiProperty()
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(99999.99)
   marks!: number;
 
   @ApiPropertyOptional({
@@ -70,10 +74,19 @@ export class CreateSectionDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  durationMinutes?: number;
+  durationMinutes?: number | null;
 
   @ApiPropertyOptional({ default: true })
   @IsOptional()
   @IsBoolean()
   mandatory?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Pass mark of this section, in marks. Reported per section; null means none.',
+  })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(9999.99)
+  passingThreshold?: number | null;
 }

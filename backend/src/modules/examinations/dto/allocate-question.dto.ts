@@ -7,6 +7,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Max,
   Min,
   ValidateIf,
 } from 'class-validator';
@@ -50,8 +51,9 @@ export class AllocateQuestionDto {
     description: 'Required for manual; the per-drawn-question mark for rule_based.',
   })
   @ValidateIf((o) => o.selectionMethod === 'manual')
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(9999.99)
   marks?: number;
 
   @ApiPropertyOptional()
@@ -114,7 +116,8 @@ export class AllocateQuestionDto {
     description: 'Required for rule_based: the marks each question drawn by this rule is worth.',
   })
   @ValidateIf((o) => o.selectionMethod === 'rule_based')
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
+  @Max(9999.99)
   marksPerQuestion?: number;
 }

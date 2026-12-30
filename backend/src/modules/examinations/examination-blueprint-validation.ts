@@ -1,4 +1,5 @@
 import type { QuestionDifficulty, QuestionType } from '@prisma/client';
+import { configErrors, type ExaminationConfig } from './examination-config';
 
 /**
  * Milestone 08 §12 — pure, DB-free structural validation of a blueprint.
@@ -19,6 +20,7 @@ export interface BlueprintValidationSection {
   durationMinutes: number | null;
   difficultyDistribution: Partial<Record<QuestionDifficulty, number>> | null;
   questionTypeRestrictions: QuestionType[];
+  passingThreshold?: number | null;
 }
 
 export interface BlueprintValidationAllocation {
@@ -26,6 +28,7 @@ export interface BlueprintValidationAllocation {
   marks: number;
   difficulty: QuestionDifficulty | null;
   type: QuestionType;
+  domainTag?: string | null;
 }
 
 export interface BlueprintValidationPool {
@@ -34,6 +37,8 @@ export interface BlueprintValidationPool {
   drawCount: number;
   marksPerQuestion: number;
   eligibleCount: number;
+  label?: string | null;
+  domainTags?: string[];
 }
 
 export interface BlueprintValidationInput {
@@ -45,6 +50,8 @@ export interface BlueprintValidationInput {
   sections: BlueprintValidationSection[];
   allocations: BlueprintValidationAllocation[];
   pools: BlueprintValidationPool[];
+  config?: ExaminationConfig;
+  now?: Date;
 }
 
 export interface BlueprintValidationResult {
@@ -64,6 +71,8 @@ export interface BlueprintValidationResult {
   };
 }
 
+const cents = (marks: number): number => Math.round(marks * 100);
+
 export function validateBlueprint(input: BlueprintValidationInput): BlueprintValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -79,7 +88,7 @@ export function validateBlueprint(input: BlueprintValidationInput): BlueprintVal
       `Section question counts sum to ${targetSectionQuestionSum}, but the blueprint targets ${input.version.totalQuestions}.`,
     );
   }
-  if (targetSectionMarksSum !== input.version.totalMarks) {
+  if (cents(targetSectionMarksSum) !== cents(input.version.totalMarks)) {
     errors.push(
       `Section marks sum to ${targetSectionMarksSum}, but the blueprint targets ${input.version.totalMarks}.`,
     );
@@ -98,7 +107,7 @@ export function validateBlueprint(input: BlueprintValidationInput): BlueprintVal
         drawCount: pool.drawCount,
       });
       errors.push(
-        `Pool ${pool.id} requires ${pool.drawCount} eligible questions but only ${pool.eligibleCount} are available.`,
+        `Pool ${pool.label ? `"${pool.label}"` : pool.id} requires ${pool.drawCount} eligible questions but only ${pool.eligibleCount} are available.`,
       );
     }
   }
@@ -121,6 +130,20 @@ export function validateBlueprint(input: BlueprintValidationInput): BlueprintVal
       errors.push(
         `Section "${section.name}" targets ${section.questionCount} questions but has ${allocated} allocated.`,
       );
+    }
+
+    const allocatedMarks =
+      input.allocations.filter((a) => a.sectionId === section.id).reduce((s, a) => s + a.marks, 0) +
+      input.pools
+        .filter((p) => p.sectionId === section.id)
+        .reduce((s, p) => s + p.drawCount * p.marksPerQuestion, 0);
+    if (allocated === section.questionCount && cents(allocatedMarks) !== cents(section.marks)) {
+      errors.push(
+        `Section "${section.name}" is worth ${section.marks} marks, but its questions add up to ${cents(allocatedMarks) / 100}.`,
+      );
+    }
+    if (section.passingThreshold && section.passingThreshold > section.marks) {
+      errors.push(`The pass mark of section "${section.name}" is higher than its marks.`);
     }
 
     if (section.questionTypeRestrictions.length > 0) {
@@ -150,6 +173,19 @@ export function validateBlueprint(input: BlueprintValidationInput): BlueprintVal
     }
   }
 
+  if (input.config) {
+    errors.push(...configErrors(input.config));
+    const { availabilityEnd, enrollmentDeadline, evaluationMethod, domainWeights } = input.config;
+    const now = input.now ?? new Date();
+    if (availabilityEnd && availabilityEnd <= now) errors.push('The end date is in the past.');
+    if (enrollmentDeadline && enrollmentDeadline <= now) {
+      errors.push('The enrolment deadline is in the past.');
+    }
+    if (evaluationMethod === 'weighted_domain') {
+      errors.push(...domainErrors(input, Object.keys(domainWeights ?? {})));
+    }
+  }
+
   if (!input.sections.length) {
     errors.push('The blueprint has no sections.');
   }
@@ -170,4 +206,34 @@ export function validateBlueprint(input: BlueprintValidationInput): BlueprintVal
       duplicateQuestionIds: [],
     },
   };
+}
+
+/**
+ * With weighted scoring a question outside every weighted domain would not
+ * count, and a weighted domain without questions would count as zero. A pool
+ * therefore draws from one domain, so that it is known in advance.
+ */
+function domainErrors(input: BlueprintValidationInput, weighted: string[]): string[] {
+  const errors: string[] = [];
+  const covered = new Set<string>();
+  const outside = input.allocations.filter(
+    ({ domainTag }) => !domainTag || !weighted.includes(domainTag),
+  ).length;
+  if (outside > 0) {
+    errors.push(`${outside} selected question(s) belong to no domain that has a weight.`);
+  }
+  for (const { domainTag } of input.allocations) if (domainTag) covered.add(domainTag);
+  for (const pool of input.pools) {
+    const [domain, ...others] = pool.domainTags ?? [];
+    if (domain && !others.length && weighted.includes(domain)) covered.add(domain);
+    else {
+      errors.push(
+        `Pool ${pool.label ? `"${pool.label}"` : pool.id} must draw from exactly one domain that has a weight.`,
+      );
+    }
+  }
+  for (const domain of weighted) {
+    if (!covered.has(domain)) errors.push(`Domain "${domain}" has a weight but no questions.`);
+  }
+  return errors;
 }

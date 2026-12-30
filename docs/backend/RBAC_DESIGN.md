@@ -28,7 +28,7 @@ All five are implemented from the start (Decision 3 confirms, not merely recomme
 | Academy Administrator | "Organization Administrator"→"Academy Admin" | Most, excluding billing/payout destination changes |
 | Academy Manager | implied by `team.manage` scoping | Team + content, no finance |
 | Question Manager | `qb.*` category | `qb.view`, `qb.manage` |
-| Examination Manager | `exam.*` category, `v-exam` persona | `exam.view`, `exam.manage`, `exam.publish` |
+| Examination Manager | `exam.*` category, `v-exam` persona | `examination.view`, `examination.create`, `exam.manage`, `examination.publish`; cannot review (`exam.grade`) |
 | Instructor / Question Author | subset of `qb.*` | `qb.view`, `question.create`, no publish/approve |
 | Reviewer | `v-review` persona | `question.review`, `exam.review` — **cannot** review own submissions |
 | Finance Manager | `fin.*` category | `fin.view`, `fin.manage` |

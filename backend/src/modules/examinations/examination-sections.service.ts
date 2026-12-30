@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { AuditService } from '../audit/audit.service';
-import { assertVersionEditable, requireVersion } from './examination-access';
+import { openForEditing, requireVersion, touchVersion, type Db } from './examination-access';
 import type { CreateSectionDto } from './dto/create-section.dto';
 import type { UpdateSectionDto } from './dto/update-section.dto';
 
@@ -35,46 +35,36 @@ export class ExaminationSectionsService {
     blueprintId: string,
     dto: CreateSectionDto,
   ) {
-    const result = await this.tenantContext.withTenantContext(
-      { userId: actorUserId, academyId },
-      async (tx) => {
-        const version = await requireVersion(tx, academyId, examinationId, blueprintId);
-        assertVersionEditable(version);
-        const existing = await tx.examinationSection.findFirst({
-          where: { examinationVersionId: blueprintId, sequence: dto.sequence },
-        });
-        if (existing) {
-          throw new BadRequestException(
-            `Sequence ${dto.sequence} is already used by another section.`,
-          );
-        }
-        return tx.examinationSection.create({
-          data: {
-            examinationVersionId: blueprintId,
-            name: dto.name,
-            description: dto.description,
-            domainTag: dto.domainTag,
-            sequence: dto.sequence,
-            questionCount: dto.questionCount,
-            marks: dto.marks,
-            difficultyDistribution: dto.difficultyDistribution,
-            questionTypeRestrictions: dto.questionTypeRestrictions ?? [],
-            durationMinutes: dto.durationMinutes,
-            mandatory: dto.mandatory ?? true,
-          },
-        });
-      },
-    );
-
-    await this.audit.record({
-      actorUserId,
-      action: 'examination.section.create',
-      targetType: 'examination_section',
-      targetId: result.id,
-      academyId,
-      metadata: { examinationId, blueprintId },
+    return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
+      await openForEditing(tx, academyId, examinationId, blueprintId);
+      await this.assertSequenceFree(tx, blueprintId, dto.sequence);
+      const created = await tx.examinationSection.create({
+        data: {
+          examinationVersionId: blueprintId,
+          name: dto.name,
+          description: dto.description,
+          domainTag: dto.domainTag,
+          sequence: dto.sequence,
+          questionCount: dto.questionCount,
+          marks: dto.marks,
+          difficultyDistribution: dto.difficultyDistribution,
+          questionTypeRestrictions: dto.questionTypeRestrictions ?? [],
+          durationMinutes: dto.durationMinutes,
+          mandatory: dto.mandatory ?? true,
+          passingThreshold: dto.passingThreshold,
+        },
+      });
+      await this.changed(
+        tx,
+        'create',
+        actorUserId,
+        academyId,
+        examinationId,
+        blueprintId,
+        created.id,
+      );
+      return created;
     });
-    return result;
   }
 
   async update(
@@ -85,42 +75,42 @@ export class ExaminationSectionsService {
     sectionId: string,
     dto: UpdateSectionDto,
   ) {
-    const result = await this.tenantContext.withTenantContext(
-      { userId: actorUserId, academyId },
-      async (tx) => {
-        const version = await requireVersion(tx, academyId, examinationId, blueprintId);
-        assertVersionEditable(version);
-        const section = await tx.examinationSection.findFirst({
-          where: { id: sectionId, examinationVersionId: blueprintId },
-        });
-        if (!section) throw new NotFoundException('Section not found.');
-        return tx.examinationSection.update({
-          where: { id: sectionId },
-          data: {
-            name: dto.name,
-            description: dto.description,
-            domainTag: dto.domainTag,
-            sequence: dto.sequence,
-            questionCount: dto.questionCount,
-            marks: dto.marks,
-            difficultyDistribution: dto.difficultyDistribution,
-            questionTypeRestrictions: dto.questionTypeRestrictions,
-            durationMinutes: dto.durationMinutes,
-            mandatory: dto.mandatory,
-          },
-        });
-      },
-    );
-
-    await this.audit.record({
-      actorUserId,
-      action: 'examination.section.update',
-      targetType: 'examination_section',
-      targetId: sectionId,
-      academyId,
-      metadata: { examinationId, blueprintId },
+    return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
+      await openForEditing(tx, academyId, examinationId, blueprintId);
+      const section = await tx.examinationSection.findFirst({
+        where: { id: sectionId, examinationVersionId: blueprintId },
+      });
+      if (!section) throw new NotFoundException('Section not found.');
+      if (dto.sequence !== undefined && dto.sequence !== section.sequence) {
+        await this.assertSequenceFree(tx, blueprintId, dto.sequence);
+      }
+      const updated = await tx.examinationSection.update({
+        where: { id: sectionId },
+        data: {
+          name: dto.name,
+          description: dto.description,
+          domainTag: dto.domainTag,
+          sequence: dto.sequence,
+          questionCount: dto.questionCount,
+          marks: dto.marks,
+          difficultyDistribution: dto.difficultyDistribution,
+          questionTypeRestrictions: dto.questionTypeRestrictions,
+          durationMinutes: dto.durationMinutes,
+          mandatory: dto.mandatory,
+          passingThreshold: dto.passingThreshold,
+        },
+      });
+      await this.changed(
+        tx,
+        'update',
+        actorUserId,
+        academyId,
+        examinationId,
+        blueprintId,
+        sectionId,
+      );
+      return updated;
     });
-    return result;
   }
 
   async remove(
@@ -131,25 +121,50 @@ export class ExaminationSectionsService {
     sectionId: string,
   ) {
     await this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
-      const version = await requireVersion(tx, academyId, examinationId, blueprintId);
-      assertVersionEditable(version);
+      await openForEditing(tx, academyId, examinationId, blueprintId);
       const section = await tx.examinationSection.findFirst({
         where: { id: sectionId, examinationVersionId: blueprintId },
       });
       if (!section) throw new NotFoundException('Section not found.');
-      const allocationCount = await tx.examinationQuestion.count({ where: { sectionId } });
-      const poolCount = await tx.examinationQuestionPool.count({ where: { sectionId } });
-      if (allocationCount > 0 || poolCount > 0) {
-        throw new BadRequestException(
-          'Cannot remove a section that still has question allocations or pools — remove those first.',
-        );
-      }
+      // Its choice of questions belongs to the section; the questions stay in their banks.
+      await tx.examinationQuestion.deleteMany({ where: { sectionId } });
+      await tx.examinationQuestionPool.deleteMany({ where: { sectionId } });
       await tx.examinationSection.delete({ where: { id: sectionId } });
+      await this.changed(
+        tx,
+        'delete',
+        actorUserId,
+        academyId,
+        examinationId,
+        blueprintId,
+        sectionId,
+      );
     });
+  }
 
-    await this.audit.record({
+  private async assertSequenceFree(tx: Db, blueprintId: string, sequence: number): Promise<void> {
+    const taken = await tx.examinationSection.findFirst({
+      where: { examinationVersionId: blueprintId, sequence },
+    });
+    if (taken) {
+      throw new BadRequestException(`Sequence ${sequence} is already used by another section.`);
+    }
+  }
+
+  /** Before the change commits: who changed the content decides who may review it. */
+  private async changed(
+    tx: Db,
+    what: 'create' | 'update' | 'delete',
+    actorUserId: string,
+    academyId: string,
+    examinationId: string,
+    blueprintId: string,
+    sectionId: string,
+  ): Promise<void> {
+    await touchVersion(tx, blueprintId);
+    await this.audit.recordOrFail({
       actorUserId,
-      action: 'examination.section.delete',
+      action: `examination.section.${what}`,
       targetType: 'examination_section',
       targetId: sectionId,
       academyId,

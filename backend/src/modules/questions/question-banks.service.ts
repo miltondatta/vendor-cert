@@ -62,7 +62,16 @@ export class QuestionBanksService {
         ];
       }
       const [data, total] = await Promise.all([
-        tx.questionBank.findMany({ where, skip, take, orderBy: { createdAt: 'desc' } }),
+        tx.questionBank.findMany({
+          where,
+          skip,
+          take,
+          orderBy: { createdAt: 'desc' },
+          include: {
+            certification: { select: { id: true, name: true } },
+            _count: { select: { questions: { where: { deletedAt: null } } } },
+          },
+        }),
         tx.questionBank.count({ where }),
       ]);
       return paginate(data, total, query);

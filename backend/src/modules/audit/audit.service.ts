@@ -47,6 +47,15 @@ export class AuditService {
     });
   }
 
+  /**
+   * For a change that a later decision depends on, such as who may review
+   * it: call it before the change commits, and a failure to write the entry
+   * stops the change.
+   */
+  async recordOrFail(entry: AuditEntry): Promise<void> {
+    await this.recordIn(this.admin, entry);
+  }
+
   /** Runs a privileged operation and, when it is refused, records who tried it and why it was refused. */
   async recordingRefusal<T>(entry: AuditEntry, operation: () => Promise<T>): Promise<T> {
     try {

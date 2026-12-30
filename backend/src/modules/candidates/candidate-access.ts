@@ -105,11 +105,10 @@ export async function requirePublishedExamination(
     where: { id: examinationId, deletedAt: null },
   });
   if (!examination) throw new NotFoundException('Examination not found.');
-  if (!examination.currentVersionId) {
-    throw new BadRequestException('This examination has no published version available.');
-  }
+  // Not `currentVersionId`: that is the version being worked on, and starting
+  // a new one must not take the published one away from candidates.
   const version = await tx.examinationVersion.findFirst({
-    where: { id: examination.currentVersionId, examinationId },
+    where: { examinationId, status: 'published' },
   });
   if (!version)
     throw new BadRequestException('This examination has no published version available.');

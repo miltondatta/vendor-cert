@@ -5,7 +5,10 @@ import { Avatar, Badge, Button, EmptyState, Skeleton, cx, focusRing } from '@/co
 import { TableSkeleton } from '@/features/admin/core/kit';
 import { Timeline, type TimelineItem } from '@/features/admin/operations/kit';
 import { customersOf, txnsOf } from '@/data/domain/vendorFinance';
-import { EmCtx } from '@/features/vendor/examinations/kit';
+import type { Summary } from '@/features/academy-exams/api';
+import { useAnyAcademyCan } from '@/features/academy-exams/common';
+import { useOrganization } from '@/features/organization-members/api';
+import { useApi } from '@/services/auth/useApi';
 import { MkCtx } from '@/features/vendor/commerce/kit';
 import { TODAY, taxName, userById, type ActKind } from '@/data/domain/vendorIdentity';
 import { MemberBadge, OrgMark, PageHead, Panel, VBadge, VLoadError, ago, fmtD, nameOf, useLoading, useOrg } from '@/features/vendor/organization/kit';
@@ -30,8 +33,11 @@ export function DashboardPage() {
   const { org, members, invites, can, go, toast, myRole, dataMode } = c;
   const loading = useLoading(`dash-${org.id}`);
   const has = dataMode !== 'empty';
-  const allExams = useContext(EmCtx)?.exams, allProducts = useContext(MkCtx)?.products;
-  const exams = has ? (allExams ?? []).filter((e) => e.orgId === org.id) : [];
+  const allProducts = useContext(MkCtx)?.products;
+  const mayExams = useAnyAcademyCan()('examination.view');
+  const { organization } = useOrganization('academy');
+  const examsPath = mayExams && organization ? `/academies/${organization.id}/examinations/summary` : null;
+  const stages = useApi<Summary>(examsPath);
   const products = has ? (allProducts ?? []).filter((p) => p.orgId === org.id && !p.archived && p.listing.status === 'Published').length : 0;
   const customers = has ? customersOf(txnsOf(org.id)).length : 0;
   const active = members.filter((m) => m.status === 'Active');
@@ -75,8 +81,8 @@ export function DashboardPage() {
         <Kpi loading={loading} label="Active team members" value={active.length} icon="check-circle" onClick={() => go({ page: 'team', view: 'members', filter: { status: 'Active' } })} hint={`${members.length - active.length} pending or suspended`} />
         <Kpi loading={loading} label="Pending invitations" value={pendingInv.length} icon="mail" onClick={() => go({ page: 'team', view: 'invitations', filter: { status: 'Pending' } })} hint={pendingInv.length ? `Next expires ${fmtD([...pendingInv].sort((a, b) => (a.expires < b.expires ? -1 : 1))[0].expires)}` : 'None waiting'} />
         <Kpi loading={loading} label="Pending actions" value={pendingActions} icon="inbox" onClick={() => go({ page: 'dashboard', filter: { focus: 'actions' } })} hint="Approvals, expiring invites, profile" />
-        <Kpi loading={loading} label="Published exams" value={exams.filter((e) => e.status === 'Published').length} icon="clipboard" hint="In Examination Management" onClick={can('exam.view') ? () => go({ page: 'em', view: 'list', filter: { status: 'Published' } }) : undefined} />
-        <Kpi loading={loading} label="Draft exams" value={exams.filter((e) => e.status === 'Draft').length} icon="edit" hint="Not submitted for review yet" onClick={can('exam.view') ? () => go({ page: 'em', view: 'list', filter: { status: 'Draft' } }) : undefined} />
+        <Kpi loading={!!examsPath && !stages.data && !stages.error} label="Published exams" value={stages.data?.stages.published ?? '–'} icon="clipboard" hint={stages.error ? 'Could not be loaded' : 'In Examination Management'} onClick={examsPath ? () => go({ page: 'em', view: 'list', filter: { stage: 'published' } }) : undefined} />
+        <Kpi loading={!!examsPath && !stages.data && !stages.error} label="Draft exams" value={stages.data?.stages.draft ?? '–'} icon="edit" hint={stages.error ? 'Could not be loaded' : 'Not submitted for review yet'} onClick={examsPath ? () => go({ page: 'em', view: 'list', filter: { stage: 'draft' } }) : undefined} />
         <Kpi loading={loading} label="Published marketplace products" value={products} icon="store" hint="In Products & Marketplace" onClick={can('mkt.view') ? () => go({ page: 'mk', view: 'listing-list' }) : undefined} />
         <Kpi loading={loading} label="Customers" value={customers} icon="grad-cap" hint="From sample transactions" onClick={can('an.view') && can('fin.dash') ? () => go({ page: 'an', view: 'customers' }) : undefined} />
       </div>

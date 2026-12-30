@@ -192,6 +192,31 @@ Design exercise only — nothing in this document is implemented (business rule 
 | `/examinations/:id/availability` | PUT | Scheduling, access windows, eligibility | `exam.manage` |
 | `/examinations/:id/validate` | POST | Run the blocking validation checklist (no-publish-with-errors, §8 security note) | `exam.manage` |
 
+**As implemented (Phase 3A).** These paths replace the planned examination rows in this document. All start with `/academies/:academyId/examinations`; `V` stands for `/:id/blueprints/:versionId`. Every request is checked for permission in that Academy, and every query is limited to it.
+
+| Path | Method | Purpose | Permission |
+|---|---|---|---|
+| `/` | GET | List: `page`, `pageSize`, `q`, `stage`, `examinationType` | `examination.view` |
+| `/summary` | GET | Number of examinations per stage | `examination.view` |
+| `/:id`, `/:id/preview`, `/:id/history`, `/:id/review-readiness` | GET | Detail, preview, history, and whether someone can review it | `examination.view` |
+| `/options` | GET | Certifications and scoring methods to choose from | `examination.create` |
+| `/` | POST | Create with the settings of version 1 (`blueprint`) | `examination.create` |
+| `/:id` | PATCH | Change the details of a draft | `exam.manage` |
+| `/:id/submit-review`, `/:id/withdraw-review` | POST | Submit, take back | `exam.manage` |
+| `/:id/approve`, `/:id/reject`, `/:id/request-revision` | POST | Review decision | `exam.grade` |
+| `/:id/publish`, `/:id/unpublish` | POST | Publish, withdraw for good | `examination.publish` |
+| `/:id/dates` | PATCH | End date and enrolment deadline of the published version | `examination.publish` |
+| `/:id/deactivate`, `/:id/activate`, `/:id/archive` | POST | Suspend, resume, archive | `exam.manage` |
+| `/:id/blueprints`, `V`, `V/validation` | GET | Versions, one version, completeness check | `examination.view` |
+| `/:id/blueprints`, `V/clone` | POST | New version, empty or copied | `exam.manage` |
+| `V` | PATCH | Change the settings | `exam.manage` |
+| `V/sections`, `V/questions` | GET | Sections; chosen questions and draw rules | `examination.view` |
+| `V/sections`, `V/sections/:sectionId` | POST, PATCH, DELETE | Edit sections | `exam.manage` |
+| `V/questions/available`, `V/questions/sources` | GET | Published questions and banks to choose from | `exam.manage` |
+| `V/questions`, `V/questions/bulk`, `V/questions/:allocationId` | POST, PATCH, DELETE | Edit chosen questions and draw rules | `exam.manage` |
+
+`expectedUpdatedAt` in a change or decision refers to the state the person saw. If someone changed it since, the answer is 409.
+
 ## 12. Candidate Management
 
 | Endpoint | Method | Purpose | Permission |

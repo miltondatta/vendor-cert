@@ -1,10 +1,11 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthenticatedUser } from '../../auth/authenticated-user';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { RequirePermission } from '../../auth/decorators/require-permission.decorator';
 import { SensitiveWrite } from '../../common/rate-limit/sensitive-write.decorator';
 import { AllocateQuestionDto } from './dto/allocate-question.dto';
+import { AllocateQuestionsDto, AvailableQuestionsQueryDto } from './dto/question-choice.dto';
 import { UpdateAllocationDto } from './dto/update-allocation.dto';
 import { ExaminationAllocationsService } from './examination-allocations.service';
 import { ExaminationBlueprintsService } from './examination-blueprints.service';
@@ -34,6 +35,47 @@ export class ExaminationAllocationsController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.allocations.list(actor.id, academyId, examinationId, blueprintId);
+  }
+
+  @Get('available')
+  @RequirePermission('exam.manage')
+  @ApiOperation({
+    summary: 'Published questions of this Academy, and shared ones, that can still be added.',
+  })
+  available(
+    @Param('academyId') academyId: string,
+    @Param('examinationId') examinationId: string,
+    @Param('blueprintId') blueprintId: string,
+    @Query() query: AvailableQuestionsQueryDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.allocations.available(actor.id, academyId, examinationId, blueprintId, query);
+  }
+
+  @Get('sources')
+  @RequirePermission('exam.manage')
+  @ApiOperation({ summary: 'The question banks and domains to choose questions from.' })
+  sources(
+    @Param('academyId') academyId: string,
+    @Param('examinationId') examinationId: string,
+    @Param('blueprintId') blueprintId: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.allocations.sources(actor.id, academyId, examinationId, blueprintId);
+  }
+
+  @Post('bulk')
+  @RequirePermission('exam.manage')
+  @SensitiveWrite()
+  @ApiOperation({ summary: 'Add several chosen questions to a section; all or none.' })
+  createMany(
+    @Param('academyId') academyId: string,
+    @Param('examinationId') examinationId: string,
+    @Param('blueprintId') blueprintId: string,
+    @Body() dto: AllocateQuestionsDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.allocations.createMany(actor.id, academyId, examinationId, blueprintId, dto);
   }
 
   @Post()

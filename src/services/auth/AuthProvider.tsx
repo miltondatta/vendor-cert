@@ -24,7 +24,7 @@ export type MeContexts = {
   platformRoles: string[];
   /** What those roles allow. Decides what a screen offers; the backend checks every request itself. */
   platformPermissions?: string[];
-  academies: { academyId: string; roleNames: string[] }[];
+  academies: { academyId: string; roleNames: string[]; /** As with platformPermissions. */ permissions?: string[] }[];
   corporates: { corporateId: string; roleNames: string[] }[];
   isCandidate: boolean;
 };

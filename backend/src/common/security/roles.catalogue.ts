@@ -184,7 +184,8 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
     keycloakName: 'Template Publisher',
     scope: RoleScope.platform,
     category: 'Publication',
-    description: 'Publishes, suspends, reinstates and retires certification templates, but cannot draft or verify them.',
+    description:
+      'Publishes, suspends, reinstates and retires certification templates, but cannot draft or verify them.',
     permissions: ['certification.template.view', 'certification.template.publish'],
     note: 'Phase 2 Task 2.9 — the third, previously-missing role the strict three-person rule needs: author (Platform Admin), verifier (Template Reviewer), publisher (this role), always three different people. Deliberately excludes .create and .verify for the same reason Template Reviewer excludes .create and .publish. Until someone is actually granted this role in Keycloak, only Super Admin can publish — and `assertMayPublishOfficialTemplate` still forbids a Super Admin who also authored or verified a version from publishing it, so publication stays blocked until a distinct third person is appointed. No override exists for this.',
   },
@@ -266,8 +267,14 @@ export const ACADEMY_ROLES: readonly SystemRoleDefinition[] = [
     name: 'Examination Manager',
     keycloakName: 'Examination Manager',
     scope: RoleScope.academy,
-    permissions: ['examination.view', 'exam.manage', 'examination.publish', 'result.view'],
-    note: "result.view added Milestone 10 — the natural owner of an exam's own performance visibility; no evaluate/release (those stay with Reviewer/Owner).",
+    permissions: [
+      'examination.view',
+      'examination.create',
+      'exam.manage',
+      'examination.publish',
+      'result.view',
+    ],
+    note: "result.view added Milestone 10 — the natural owner of an exam's own performance visibility; no evaluate/release (those stay with Reviewer/Owner). examination.create added in Phase 3A (Q8): this role creates examinations and publishes them once somebody else has approved them. It picks questions through the examination's own endpoints, so it needs no question permission.",
   },
   {
     name: 'Instructor / Question Author',

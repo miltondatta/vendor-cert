@@ -19,8 +19,12 @@ import { AuthoritySourcePoliciesService } from '../../src/modules/platform-gover
  * deleted, so each run uses its own ids instead of cleaning up.
  */
 type Tx = Prisma.TransactionClient;
+/** `minimal` leaves the source excerpt out of Prisma's messages, where these tests would find their own text. */
 const connect = (name: string) =>
-  new PrismaClient({ datasources: { db: { url: testDatabaseUrl(process.env[name], name) } } });
+  new PrismaClient({
+    datasources: { db: { url: testDatabaseUrl(process.env[name], name) } },
+    errorFormat: 'minimal',
+  });
 const owner = connect('DATABASE_URL');
 const admin = connect('APP_ADMIN_DATABASE_URL');
 const app = connect('APP_DATABASE_URL');
@@ -270,10 +274,13 @@ describe('ownership', () => {
     const create = (over: object) => (tx: Tx) =>
       tx.certificationTemplate.create({ data: { ...data, ...over } });
     await accepted(admin, create({}));
-    const refusal = /certification_templates|constraint/;
-    await refused(admin, create({ certificationId: who('cert-2') }), refusal);
-    await refused(admin, create({ certificationExamId: null }), refusal);
-    await refused(admin, create({ academyId: who('academy-a') }), refusal);
+    await refused(admin, create({ certificationId: who('cert-2') }), /certification_id must match/);
+    await refused(admin, create({ certificationExamId: null }), /needs a certification exam/);
+    await refused(
+      admin,
+      create({ academyId: who('academy-a') }),
+      /certification_templates_kind_owner_chk/,
+    );
     await refused(
       admin,
       async (tx) => {
@@ -296,7 +303,7 @@ describe('ownership', () => {
             createdByUserId: AUTHOR,
           },
         }),
-      /academy/i,
+      /academy_id must match the template's academy_id/,
     );
   });
 });
@@ -384,22 +391,35 @@ describe('content is locked from submission', () => {
         tx.templateFieldRecord.update({ where: { id: field.id }, data });
       const setEvidence = (data: Prisma.TemplateFieldEvidenceUpdateInput) => (tx: Tx) =>
         tx.templateFieldEvidence.update({ where: { id: cite.id }, data });
-      const message = /template_field_(records|evidence)/;
-      await refused(admin, setField({ state: 'unknown' }), message);
-      await refused(admin, setField({ origin: 'platform_recommendation' }), message);
-      await refused(admin, setEvidence({ quotation: 'x' }), message);
+      const fieldLocked =
+        status === 'in_review'
+          ? /only the reviewer's decision may change/
+          : /field records are locked/;
+      const evidenceLocked = /evidence of a submitted version is immutable/;
+      await refused(admin, setField({ state: 'unknown' }), fieldLocked);
+      await refused(admin, setField({ origin: 'platform_recommendation' }), fieldLocked);
+      await refused(admin, setEvidence({ quotation: 'x' }), evidenceLocked);
       await refused(
         admin,
         (tx) => tx.templateFieldEvidence.delete({ where: { id: cite.id } }),
-        message,
+        evidenceLocked,
       );
-      await refused(admin, (tx) => tx.templateFieldRecord.delete({ where: { id: field.id } }), /./);
-      const decide =
-        status === 'in_review'
-          ? accepted
-          : (...a: [PrismaClient, (tx: Tx) => Promise<unknown>]) => refused(...a, message);
-      await decide(admin, setField({ verification: 'rejected', note: 'SYNTHETIC' }));
-      await decide(admin, setEvidence({ decision: 'rejected' }));
+      await refused(
+        admin,
+        (tx) => tx.templateFieldRecord.delete({ where: { id: field.id } }),
+        /cannot be deleted once submitted/,
+      );
+      const [setDecision, setCiteDecision] = [
+        setField({ verification: 'rejected', note: 'SYNTHETIC' }),
+        setEvidence({ decision: 'rejected' }),
+      ];
+      if (status === 'in_review') {
+        await accepted(admin, setDecision);
+        await accepted(admin, setCiteDecision);
+      } else {
+        await refused(admin, setDecision, fieldLocked);
+        await refused(admin, setCiteDecision, evidenceLocked);
+      }
     }
   });
 });
@@ -408,18 +428,34 @@ describe('three separate people, inside the database', () => {
   it('a contributor can record no decision on the version', async () => {
     const review1 = await inReview();
     for (const decision of ['verify', 'reject', 'request_changes']) {
-      await refused(admin, review(review1.v, AUTHOR, decision), /contributor/);
+      await refused(
+        admin,
+        review(review1.v, AUTHOR, decision),
+        /a contributor to this version may not/,
+      );
       await accepted(admin, review(review1.v, REVIEWER, decision));
     }
     const ready = await verified();
-    await refused(admin, review(ready.v, AUTHOR, 'publish'), /contributor/);
-    await refused(admin, review(ready.v, REVIEWER, 'publish'), /verifier/);
+    await refused(
+      admin,
+      review(ready.v, AUTHOR, 'publish'),
+      /a contributor to this version may not/,
+    );
+    await refused(
+      admin,
+      review(ready.v, REVIEWER, 'publish'),
+      /a verifier of a version may not publish/,
+    );
     await accepted(admin, review(ready.v, PUBLISHER, 'publish'));
   });
   it('someone who decided only a field cannot publish', async () => {
     const ids = await inReview();
     await verify(ids, OTHER, REVIEWER);
-    await refused(admin, review(ids.v, OTHER, 'publish'), /verifier/);
+    await refused(
+      admin,
+      review(ids.v, OTHER, 'publish'),
+      /a verifier of a version may not publish/,
+    );
     await expect(workflow.publish(OTHER, ids.t, ids.v)).rejects.toThrow(/verifying/);
   });
   it('a status cannot change without its decision, by any account', async () => {
@@ -458,9 +494,17 @@ describe('three separate people, inside the database', () => {
   it('whoever suspended a version cannot reinstate it; someone independent can', async () => {
     const { t, v } = await published();
     await workflow.suspend(PUBLISHER, t, v, 'SYNTHETIC reason');
-    await refused(admin, review(v, PUBLISHER, 'reinstate'), /suspended/);
-    await refused(admin, review(v, AUTHOR, 'reinstate'), /contributor/);
-    await refused(admin, review(v, REVIEWER, 'reinstate'), /verifier/);
+    await refused(
+      admin,
+      review(v, PUBLISHER, 'reinstate'),
+      /who suspended a version may not reinstate/,
+    );
+    await refused(admin, review(v, AUTHOR, 'reinstate'), /a contributor to this version may not/);
+    await refused(
+      admin,
+      review(v, REVIEWER, 'reinstate'),
+      /a verifier of a version may not publish/,
+    );
     await expect(workflow.reinstate(OTHER, t, v)).resolves.toMatchObject({ status: 'published' });
   });
   it('decisions and contributors are never changed or removed, and carry their real time', async () => {
@@ -489,23 +533,40 @@ describe('three separate people, inside the database', () => {
 describe('lifecycle', () => {
   const ALL =
     'draft in_review changes_requested rejected verified published superseded retired suspended';
-  it('refuses every step that is not in the lifecycle', async () => {
-    const free: Record<string, string[]> = { draft: ['in_review'], published: ['superseded'] };
-    for (const [from, make] of [
-      ['draft', draft],
-      ['in_review', inReview],
-      ['verified', verified],
-      ['published', published],
-    ] as const) {
-      const { v } = await make();
-      for (const to of ALL.split(' ').filter((s) => s !== from && !free[from]?.includes(s))) {
-        await refused(
-          admin,
-          setVersion(v, { status: to as never }),
-          /cannot go from|needs a recorded/,
-        );
-      }
+  /** Every other status is refused: the step does not exist, or it needs a decision that was not made. */
+  const refusesTheRest = async (v: string, from: string, without: string[] = []) => {
+    expect((await version(v)).status).toBe(from);
+    for (const to of ALL.split(' ').filter((s) => s !== from && !without.includes(s))) {
+      const steps = DECIDED[from]?.includes(to) ? /needs a recorded/ : /cannot go from/;
+      await refused(admin, setVersion(v, { status: to as never }), steps);
     }
+    for (const to of without) await accepted(admin, setVersion(v, { status: to as never }));
+  };
+  const DECIDED: Record<string, string[]> = {
+    in_review: ['verified', 'rejected', 'changes_requested'],
+    verified: ['changes_requested', 'published'],
+    published: ['suspended', 'retired'],
+    suspended: ['published', 'retired'],
+    superseded: ['retired'],
+  };
+  it('refuses every other step before publication', async () => {
+    await refusesTheRest((await draft()).v, 'draft', ['in_review']);
+    const first = await inReview();
+    await refusesTheRest(first.v, 'in_review');
+    await workflow.reject(REVIEWER, first.t, first.v, 'SYNTHETIC reason');
+    await refusesTheRest(first.v, 'rejected');
+    const second = await verified();
+    await refusesTheRest(second.v, 'verified');
+    await workflow.returnVerified(PUBLISHER, second.t, second.v, 'SYNTHETIC reason');
+    await refusesTheRest(second.v, 'changes_requested', ['draft']);
+  });
+  it('refuses every other step after publication', async () => {
+    const { t, v } = await published();
+    await refusesTheRest(v, 'published', ['superseded']);
+    await workflow.suspend(PUBLISHER, t, v, 'SYNTHETIC reason');
+    await refusesTheRest(v, 'suspended');
+    await workflow.retire(PUBLISHER, t, v, 'SYNTHETIC reason');
+    await refusesTheRest(v, 'retired');
   });
   it('a version starts as a draft', async () => {
     const { t } = await draft();
@@ -536,16 +597,11 @@ describe('lifecycle', () => {
       status: 'published',
       supersedesVersionId: ids.v,
     });
-    expect((await version(ids.v)).status).toBe('superseded');
+    await refusesTheRest(ids.v, 'superseded');
     await workflow.retire(PUBLISHER, second.t, second.v, 'SYNTHETIC reason');
     expect((await version(second.v)).status).toBe('retired');
     const actions = (await templates.history(second.t, second.v)).map((h) => h.action);
     expect(actions).toContain('certification_template_version.publish');
-  });
-  it('a rejected version stays rejected', async () => {
-    const { t, v } = await inReview();
-    await workflow.reject(REVIEWER, t, v, 'SYNTHETIC reason');
-    await refused(admin, setVersion(v, { status: 'draft' }), /cannot go from/);
   });
   it('requests at the same time: one publication, and different version numbers', async () => {
     const { t, v } = await verified();

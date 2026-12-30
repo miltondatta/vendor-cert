@@ -111,7 +111,7 @@ describe.each(['examination', 'question'] as const)('%s review', (kind) => {
         db.$transaction(fn),
     };
     const audit = new AuditService(db as never);
-    const exams = new ExaminationsService(tenant as never, audit, {} as never);
+    const exams = new ExaminationsService(tenant as never, audit, {} as never, db as never);
     const questions = new QuestionsService(
       db as never,
       tenant as never,

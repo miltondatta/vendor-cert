@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { Prisma } from '@prisma/client';
 
 export type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Relations = Record<string, (row: Row) => Row | Row[] | null | undefined>;
@@ -6,8 +7,15 @@ type Relations = Record<string, (row: Row) => Row | Row[] | null | undefined>;
 const isPlain = (v: unknown): v is Row =>
   typeof v === 'object' && v !== null && !Array.isArray(v) && !(v instanceof Date);
 
+const same = (a: unknown, b: unknown): boolean =>
+  a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : (a ?? null) === b;
+
+/** Prisma's marker for a database NULL in a JSON column is stored as null. */
+const plainData = (data: Row): Row =>
+  Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === Prisma.DbNull ? null : v]));
+
 /**
- * The few Prisma calls the AI module makes, over arrays. Transactions run one
+ * The few Prisma calls the AI and examination modules make, over arrays. Transactions run one
  * after another and roll back when they throw — what the row lock and
  * PostgreSQL do for the real ones. It says nothing about SQL, grants,
  * triggers or row-level security; those need the integration tests.
@@ -16,6 +24,8 @@ export class MemoryPrisma {
   tables: Record<string, Row[]> = {};
   /** Set to make every write to a table fail. */
   broken = new Set<string>();
+  /** Tables whose rows get `createdAt` and a new `updatedAt` on every write, as in the schema. */
+  stamped = new Set<string>();
   private queue: Promise<unknown> = Promise.resolve();
   [model: string]: any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -43,28 +53,55 @@ export class MemoryPrisma {
   }
 
   private model(name: string, relations: Relations) {
+    const valueMatches = (value: unknown, want: unknown, where: string): boolean => {
+      if (want === undefined) return true;
+      if (!isPlain(want)) return same(value, want);
+      if ('in' in want) return want.in.includes(value);
+      if ('notIn' in want) return !want.notIn.includes(value);
+      if ('not' in want) return !same(value, want.not);
+      if ('path' in want) return (value as Row | null)?.[want.path[0]] === want.equals;
+      if ('hasSome' in want)
+        return want.hasSome.some((v: unknown) => (value as unknown[]).includes(v));
+      throw new Error(`Unsupported filter on ${where}`);
+    };
     const matches = (row: Row, where: Row = {}): boolean =>
-      Object.entries(where).every(([key, want]) => {
+      Object.entries(where).every(([key, wanted]) => {
+        let want = wanted;
         if (want === undefined) return true;
+        if (key === 'OR') return (want as Row[]).some((w) => matches(row, w));
+        if (key === 'NOT') return !matches(row, want as Row);
+        if (key === 'AND') return (want as Row[]).every((w) => matches(row, w));
+        if (relations[key] && isPlain(want) && 'is' in want) want = want.is;
         if (relations[key]) {
           const related = relations[key](row);
           return (
-            isPlain(related) && Object.entries(want).every(([k, v]) => (related as Row)[k] === v)
+            isPlain(related) &&
+            Object.entries(want as Row).every(([k, v]) => valueMatches((related as Row)[k], v, k))
           );
         }
-        if (!isPlain(want)) return (row[key] ?? null) === want;
-        if ('in' in want) return want.in.includes(row[key]);
-        if ('notIn' in want) return !want.notIn.includes(row[key]);
-        if ('not' in want) return (row[key] ?? null) !== want.not;
-        throw new Error(`Unsupported filter on ${name}.${key}`);
+        return valueMatches(row[key], want, `${name}.${key}`);
       });
     const find = (where?: Row) => this.tables[name]!.filter((row) => matches(row, where));
     const load = (row: Row | undefined, args: Row = {}): Row | null => {
       if (!row) return null;
       const copy = structuredClone(row);
       for (const key of Object.keys({ ...args.include, ...args.select })) {
-        if (key === '_count') copy._count = { versions: relations.versions!(row)!.length };
-        else if (relations[key]) copy[key] = structuredClone(relations[key](row) ?? null);
+        if (key === '_count') {
+          const counted: string[] = Object.keys((args.include ?? args.select)._count.select);
+          copy._count = Object.fromEntries(
+            counted.map((relation) => [relation, relations[relation]!(row)!.length]),
+          );
+        } else if (relations[key]) {
+          const related = relations[key](row) ?? null;
+          const only = { ...args.include, ...args.select }[key]?.where as Row | undefined;
+          copy[key] = structuredClone(
+            Array.isArray(related) && only
+              ? related.filter((r) =>
+                  Object.entries(only).every(([k, v]) => valueMatches(r[k], v, k)),
+                )
+              : related,
+          );
+        }
       }
       return copy;
     };
@@ -82,32 +119,64 @@ export class MemoryPrisma {
       if (value === null) throw new Error(`${name}: not found`);
       return value;
     };
-    const first = async (args: Row = {}) => load(find(args.where)[0], args);
+    const ordered = (args: Row): Row[] => {
+      const rows = find(args.where);
+      const [key, direction] = isPlain(args.orderBy) ? Object.entries(args.orderBy)[0]! : [];
+      if (!key) return rows;
+      const sign = direction === 'desc' ? -1 : 1;
+      return [...rows].sort((a, b) => (a[key] < b[key] ? -sign : a[key] > b[key] ? sign : 0));
+    };
+    const stamp = (row: Row, data: Row) => {
+      if (!this.stamped.has(name)) return;
+      row.createdAt ??= new Date();
+      if (data.updatedAt) return;
+      row.updatedAt = new Date(Math.max(Date.now(), (row.updatedAt?.getTime() ?? 0) + 1));
+    };
+    const insert = (data: Row): Row => {
+      const row: Row = { id: randomUUID() };
+      assign(row, structuredClone(plainData(data)));
+      stamp(row, data);
+      this.tables[name]!.push(row);
+      return row;
+    };
+    const first = async (args: Row = {}) => load(ordered(args)[0], args);
     return {
       findFirst: first,
       findUnique: first,
       findFirstOrThrow: async (args: Row) => orThrow(await first(args)),
       findUniqueOrThrow: async (args: Row) => orThrow(await first(args)),
-      findMany: async (args: Row = {}) => find(args.where).map((row) => load(row, args)),
+      findMany: async (args: Row = {}) => ordered(args).map((row) => load(row, args)),
       count: async (args: Row = {}) => find(args.where).length,
       create: async ({ data }: Row) => {
         guard();
-        const row: Row = { id: randomUUID() };
-        assign(row, structuredClone(data));
-        this.tables[name]!.push(row);
-        return structuredClone(row);
+        return structuredClone(insert(data));
+      },
+      createMany: async ({ data }: Row) => {
+        guard();
+        for (const row of data) insert(row);
+        return { count: data.length };
       },
       update: async ({ where, data }: Row) => {
         guard();
         const row = orThrow(find(where)[0] ?? null);
-        assign(row, structuredClone(data));
+        assign(row, structuredClone(plainData(data)));
+        stamp(row, data);
         return structuredClone(row);
       },
       updateMany: async ({ where, data }: Row) => {
         guard();
         const rows = find(where);
-        for (const row of rows) assign(row, structuredClone(data));
+        for (const row of rows) {
+          assign(row, structuredClone(plainData(data)));
+          stamp(row, data);
+        }
         return { count: rows.length };
+      },
+      delete: async ({ where }: Row) => {
+        guard();
+        const row = orThrow(find(where)[0] ?? null);
+        this.tables[name] = this.tables[name]!.filter((other) => other !== row);
+        return structuredClone(row);
       },
       deleteMany: async (args: Row = {}) => {
         guard();

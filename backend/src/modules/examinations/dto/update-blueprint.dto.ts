@@ -1,5 +1,5 @@
 import { ApiPropertyOptional, PartialType } from '@nestjs/swagger';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsDateString, IsOptional, IsString, MaxLength } from 'class-validator';
 import { CreateBlueprintDto } from './create-blueprint.dto';
 
 export class UpdateBlueprintDto extends PartialType(CreateBlueprintDto) {
@@ -8,4 +8,12 @@ export class UpdateBlueprintDto extends PartialType(CreateBlueprintDto) {
   @IsString()
   @MaxLength(1000)
   revisionReason?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'The `updatedAt` that was on screen. A later change by someone else is refused with 409.',
+  })
+  @IsOptional()
+  @IsDateString()
+  expectedUpdatedAt?: string;
 }

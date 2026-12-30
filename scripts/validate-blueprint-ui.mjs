@@ -1,4 +1,4 @@
-/* Checks the administration screen's blueprint result view, the official template views and their workflow rules in Node, with the real components.
+/* Checks the administration screen's blueprint result view, the official template views, the Academy's examination and question screens and their rules in Node, with the real components.
    No browser, backend or saved data is involved. Usage (repository root):  npm run validate:blueprints */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -44,7 +44,8 @@ const { PublishedTemplateView } = await import('@/features/vendor/examinations/o
 const { TABLES } = await import('@/app/router');
 const { EXAM_API_STATUS } = await import('@/features/vendor/examinations/apiStatus');
 const { CERT_LABEL } = await import('@/features/admin/blueprints/kit');
-export const m = { createElement, renderToStaticMarkup, BlueprintResultView, workflow, ApiError, accessFor, structure, rules, kit, PublishedTemplateView, TABLES, EXAM_API_STATUS, CERT_LABEL };
+const ax = { ...(await import('@/features/academy-exams/api')), ...(await import('@/features/academy-exams/common')), ...(await import('@/features/academy-exams/settings')), ...(await import('@/features/academy-exams/questions')), ...(await import('@/features/academy-exams/exams')) };
+export const m = { createElement, renderToStaticMarkup, BlueprintResultView, workflow, ApiError, accessFor, structure, rules, kit, PublishedTemplateView, TABLES, EXAM_API_STATUS, CERT_LABEL, ax };
 `);
 const out = path.join(dir, 'out.mjs');
 await esbuild.build({
@@ -141,6 +142,71 @@ check('both administration pages have an address', paths.includes('/admin/offici
 const publisherAccess = m.accessFor({ platformRoles: ['Template Publisher'], academies: [], corporates: [], isCandidate: false });
 check('a Template Publisher lands on a page they can open', publisherAccess.home === '/admin/official-templates' && publisherAccess.canSeeAdminSection('tpl-library') && !publisherAccess.canSeeAdminSection('bp-templates'));
 check('an inactive examination is shown as Suspended; other inactive records are not', m.EXAM_API_STATUS.inactive.label === 'Suspended' && Object.keys(m.EXAM_API_STATUS).join() === 'draft,active,inactive,archived' && m.CERT_LABEL.inactive === 'Inactive');
+
+/* ---- Academy examinations and questions ---- */
+const { ax } = m;
+const can = (...permissions) => (p) => permissions.includes(p);
+const MANAGER = can('examination.view', 'examination.create', 'exam.manage', 'examination.publish');
+const REVIEWER = can('examination.view', 'exam.grade', 'question.view', 'question.review');
+const OWNER = (p) => MANAGER(p) || REVIEWER(p);
+const VIEWER = can('examination.view');
+const exam = (status, version, live = version === 'published') => ({ status, currentVersion: version && { status: version }, publishedVersion: live ? { status: 'published' } : null });
+const offers = (e, who) => ax.examActions(e, who).sort().join();
+for (const [name, e, manager, reviewer] of [
+  ['draft', exam('draft', 'draft'), 'archive,submit-review', ''],
+  ['returned', exam('draft', 'changes_requested'), 'archive,submit-review', ''],
+  ['under review', exam('draft', 'in_review'), 'archive,withdraw-review', 'approve,reject,request-revision'],
+  ['approved', exam('draft', 'approved'), 'archive,publish', ''],
+  ['rejected', exam('draft', 'rejected'), 'archive,new-version', ''],
+  ['published', exam('active', 'published'), 'archive,dates,deactivate,new-version,unpublish', ''],
+  ['published, with a new draft', exam('active', 'draft', true), 'archive,dates,deactivate,submit-review,unpublish', ''],
+  ['suspended', exam('inactive', 'published'), 'activate,archive,dates,new-version,unpublish', ''],
+  ['withdrawn', exam('inactive', 'superseded'), 'archive,new-version', ''],
+  ['archived', exam('archived', 'archived'), '', ''],
+]) {
+  check(`examination ${name}: a manager is offered ${manager || 'nothing'}`, offers(e, MANAGER) === manager, offers(e, MANAGER));
+  check(`examination ${name}: a reviewer is offered ${reviewer || 'nothing'}`, offers(e, REVIEWER) === reviewer, offers(e, REVIEWER));
+  check(`examination ${name}: someone who may only look is offered nothing`, offers(e, VIEWER) === '');
+}
+check('only a draft or returned version can be edited, and never an archived examination', ['draft', 'in_review', 'changes_requested', 'approved', 'published', 'rejected', 'superseded'].filter((v) => ax.isEditable(exam('draft', v), OWNER)).join() === 'draft,changes_requested' && !ax.isEditable(exam('archived', 'draft'), OWNER) && !ax.isEditable(exam('draft', 'draft'), REVIEWER));
+check('a suspended examination is called Suspended; an inactive question bank is not', ax.STAGE.suspended.label === 'Suspended' && ax.BANK_STATUS.inactive.label === 'Inactive');
+const alone = html(ax.ReviewNotice, { r: { independentReviewers: 0, publishers: 1, actorPreparedThis: true, actorMayReview: false, blockedReason: 'Nobody else can review it.' }, deciding: true });
+check('an Academy with one member is told why nothing can be approved', has(alone, 'This examination can’t be approved yet', 'Nobody else can review it.'), alone.slice(0, 120));
+
+const settings = { ...ax.emptySettings(), totalQuestions: '2', totalMarks: '10', totalDurationMinutes: '30', passingThreshold: '60' };
+const wrong = (change) => Object.keys(ax.settingsErrors({ ...settings, ...change })).join();
+check('complete settings are accepted', wrong({}) === '');
+for (const [name, change, field] of [
+  ['no duration', { totalDurationMinutes: '' }, 'totalDurationMinutes'], ['half a question', { totalQuestions: '1.5' }, 'totalQuestions'], ['more than 100 percent', { passingThreshold: '101' }, 'passingThreshold'],
+  ['more than all marks', { passingThresholdType: 'marks', passingThreshold: '11' }, 'passingThreshold'], ['weights that are not 100', { evaluationMethod: 'weighted_domain', weights: [{ domain: 'A', weight: '90' }] }, 'weights'],
+  ['the same domain twice', { evaluationMethod: 'weighted_domain', weights: [{ domain: 'A', weight: '50' }, { domain: 'A ', weight: '50' }] }, 'weights'], ['negative marking without its size', { negativeMarkingEnabled: true }, 'negativeMarkingFraction'],
+  ['an end before the start', { availabilityStart: '2031-01-02T00:00', availabilityEnd: '2031-01-01T00:00' }, 'availabilityEnd'], ['a deadline after the end', { availabilityEnd: '2031-01-01T00:00', enrollmentDeadline: '2031-01-02T00:00' }, 'enrollmentDeadline'],
+]) check(`settings: ${name} is refused next to the field`, wrong(change) === field, wrong(change));
+const stored = { totalQuestions: 2, totalMarks: '10.00', totalDurationMinutes: 30, passingThreshold: '60.00', passingThresholdType: 'percentage', negativeMarkingEnabled: true, negativeMarkingFraction: '0.250', allowPartialCredit: true, maxAttempts: 3, randomizeQuestionOrder: true, randomizeOptionOrder: false, availabilityStart: null, availabilityEnd: '2031-05-06T07:08:00.000Z', enrollmentDeadline: null, instructions: 'Read' };
+const resent = ax.settingsBody(ax.settingsOf(stored, { method: 'weighted_domain', domainWeights: { A: 40, B: 60 } }));
+check('saving unchanged settings loses nothing', JSON.stringify(resent) === JSON.stringify({ totalQuestions: 2, totalMarks: 10, totalDurationMinutes: 30, passingThreshold: 60, passingThresholdType: 'percentage', evaluationMethod: 'weighted_domain', domainWeights: { A: 40, B: 60 }, negativeMarkingEnabled: true, negativeMarkingFraction: 0.25, allowPartialCredit: true, maxAttempts: 3, randomizeQuestionOrder: true, randomizeOptionOrder: false, availabilityStart: null, availabilityEnd: '2031-05-06T07:08:00.000Z', enrollmentDeadline: null, instructions: 'Read' }), JSON.stringify(resent));
+const form = html(ax.SettingsFields, { f: settings, set() {}, errors: {} });
+check('exactly the two scoring methods that exist are offered', (form.match(/name="s-method"/g) ?? []).length === 2 && has(form, 'Pass or fail on the total score', 'Weighted by domain'), form.slice(0, 120));
+
+const QUESTIONS = {
+  single_choice: { options: [{ label: 'a', correct: true }, { label: 'b', correct: false }] }, multiple_select: { options: [{ label: 'a', correct: true }, { label: 'b', correct: true }] }, true_false: { correctAnswer: false },
+  fill_blank: { answers: 'x\ny' }, short_answer: { rubric: 'guide' }, scenario: { scenario: 'story', options: [] }, matching: { pairs: [{ left: 'a', right: 'b' }, { left: 'c', right: 'd' }] },
+  ordering: { options: [{ label: 'first' }, { label: 'second' }] }, case_study: { scenario: 'story', parts: ['one', 'two'], text: '' },
+};
+check('every question type can be written', Object.keys(ax.QUESTION_TYPE).sort().join() === Object.keys(QUESTIONS).sort().join());
+for (const [type, values] of Object.entries(QUESTIONS)) {
+  const f = { ...ax.emptyQuestion(), text: 'Ask', type, ...values };
+  const body = ax.questionBody(f);
+  const { text, options, correctAnswer, acceptedAnswers, rubric, subQuestions, scenarioContent } = body;
+  const again = ax.questionBody(ax.questionFormOf({ type, domainTag: '', currentVersion: { content: { text, options, correctAnswer, acceptedAnswers, rubric, subQuestions }, scenarioContent, marks: '1.00', difficulty: 'medium', tags: [] } }));
+  check(`${type}: a complete question passes and survives editing`, Object.keys(ax.questionErrors(f)).length === 0 && JSON.stringify(again) === JSON.stringify(body), JSON.stringify([ax.questionErrors(f), again]));
+  check(`${type}: an empty one is refused, the form and the answer open`, Object.keys(ax.questionErrors({ ...ax.emptyQuestion(), type })).length > 0 && ![html(ax.QuestionFields, { f, set() {}, errors: {} }), html(ax.Answer, { q: { type }, v: { content: body, scenarioContent: scenarioContent ?? null } })].some((h) => h.startsWith('CRASH')));
+}
+const asked = (status, who) => ax.questionActions(status, who).sort().join();
+check('a question reviewer decides, an author does not', asked('in_review', REVIEWER) === 'approve,reject,request-revision' && asked('in_review', can('question.update')) === 'archive' && asked('draft', can('question.create')) === '');
+const log = html(ax.Entries, { items: [{ id: '1', kind: 'dates_changed', createdAt: '2030-01-01T00:00:00Z', actor: { id: 'p', name: 'Sample Person' }, note: 'More time', versionNumberAtAction: null, changes: { availabilityEnd: { from: null, to: '2031-01-01T00:00:00.000Z' } } }] });
+check('history shows who changed which date, from and to, and why', has(log, 'Dates changed', 'Sample Person', 'More time', 'End', 'Not set', '2031'), log.slice(0, 120));
+check('the screens say that an official template cannot be linked', has(html(ax.TemplateNotice, { onBrowse() {} }), 'can’t be linked yet'));
 
 console.log(`\n${failed} failed`);
 process.exit(failed ? 1 : 0);

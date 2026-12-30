@@ -1,10 +1,17 @@
+import { randomInt } from 'node:crypto';
 import { BadRequestException, Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
+import {
+  Prisma,
+  type ExaminationEvaluationRule,
+  type ExaminationQuestionPool,
+  type ExaminationVersion,
+} from '@prisma/client';
 import { TenantContextService } from '../../prisma/tenant-context.service';
 import { AuditService } from '../audit/audit.service';
 import {
-  assertVersionEditable,
   countEligiblePoolCandidates,
+  lockExamination,
+  openForEditing,
   requireExamination,
   requireVersion,
 } from './examination-access';
@@ -15,10 +22,100 @@ import {
   type BlueprintValidationResult,
   type BlueprintValidationSection,
 } from './examination-blueprint-validation';
+import { configErrors, type ExaminationConfig } from './examination-config';
 import type { CreateBlueprintDto } from './dto/create-blueprint.dto';
 import type { UpdateBlueprintDto } from './dto/update-blueprint.dto';
 
 type Tx = Prisma.TransactionClient;
+
+const REVIEWED = ['published', 'superseded'];
+const IN_WORK = ['draft', 'in_review', 'changes_requested'];
+
+const date = (value: string | null | undefined): Date | null | undefined =>
+  typeof value === 'string' ? new Date(value) : value;
+
+/** The columns of a version that a request may set. */
+function versionData(dto: UpdateBlueprintDto) {
+  return {
+    totalQuestions: dto.totalQuestions,
+    totalMarks: dto.totalMarks,
+    totalDurationMinutes: dto.totalDurationMinutes,
+    passingThreshold: dto.passingThreshold,
+    passingThresholdType: dto.passingThresholdType,
+    difficulty: dto.difficulty,
+    randomizeQuestionOrder: dto.randomizeQuestionOrder,
+    randomizeOptionOrder: dto.randomizeOptionOrder,
+    maxAttempts: dto.maxAttempts,
+    retakeEligible: dto.retakeEligible,
+    attemptPolicyNote: dto.attemptPolicyNote,
+    allowPartialCredit: dto.allowPartialCredit,
+    instructions: dto.instructions,
+    negativeMarkingEnabled: dto.negativeMarkingEnabled,
+    negativeMarkingFraction: dto.negativeMarkingFraction,
+    availabilityStart: date(dto.availabilityStart),
+    availabilityEnd: date(dto.availabilityEnd),
+    enrollmentDeadline: date(dto.enrollmentDeadline),
+  };
+}
+
+const CLEARABLE = new Set([
+  'maxAttempts',
+  'negativeMarkingFraction',
+  'availabilityStart',
+  'availabilityEnd',
+  'enrollmentDeadline',
+]);
+
+function assertNoNulls(dto: object): void {
+  const empty = Object.entries(dto).filter(([key, v]) => v === null && !CLEARABLE.has(key));
+  if (empty.length) {
+    throw new BadRequestException(`${empty.map(([key]) => key).join(', ')} cannot be null.`);
+  }
+}
+
+function configOf(
+  version: Pick<
+    ExaminationVersion,
+    | 'totalMarks'
+    | 'passingThreshold'
+    | 'passingThresholdType'
+    | 'negativeMarkingEnabled'
+    | 'negativeMarkingFraction'
+    | 'availabilityStart'
+    | 'availabilityEnd'
+    | 'enrollmentDeadline'
+  >,
+  rule: Pick<ExaminationEvaluationRule, 'method' | 'domainWeights'> | null,
+): ExaminationConfig {
+  return {
+    totalMarks: Number(version.totalMarks),
+    passingThreshold: Number(version.passingThreshold),
+    passingThresholdType: version.passingThresholdType,
+    negativeMarkingEnabled: version.negativeMarkingEnabled,
+    negativeMarkingFraction:
+      version.negativeMarkingFraction === null ? null : Number(version.negativeMarkingFraction),
+    availabilityStart: version.availabilityStart,
+    availabilityEnd: version.availabilityEnd,
+    enrollmentDeadline: version.enrollmentDeadline,
+    evaluationMethod: rule?.method ?? 'simple_pass_fail',
+    domainWeights: (rule?.domainWeights as Record<string, number> | null) ?? null,
+  };
+}
+
+function assertConfig(config: ExaminationConfig): void {
+  const errors = configErrors(config);
+  if (errors.length) throw new BadRequestException(errors.join(' '));
+}
+
+/** Every order equally likely (Fisher–Yates). */
+export function shuffled<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = randomInt(i + 1);
+    [result[i], result[j]] = [result[j]!, result[i]!];
+  }
+  return result;
+}
 
 /**
  * Milestone 08 §9/§16/§18 — "the blueprint" is `ExaminationVersion`, not a
@@ -75,42 +172,11 @@ export class ExaminationBlueprintsService {
     const result = await this.tenantContext.withTenantContext(
       { userId: actorUserId, academyId },
       async (tx) => {
-        await requireExamination(tx, academyId, examinationId);
-        const existingCount = await tx.examinationVersion.count({ where: { examinationId } });
-        if (existingCount > 0) {
-          throw new BadRequestException(
-            'This examination already has a blueprint — use PATCH to edit it, or clone to start a new revision.',
-          );
+        const examination = await lockExamination(tx, academyId, examinationId);
+        if (examination.status === 'archived') {
+          throw new BadRequestException('This examination is archived and cannot be changed.');
         }
-        const version = await tx.examinationVersion.create({
-          data: {
-            examinationId,
-            versionNumber: 1,
-            authorId: actorUserId,
-            status: 'draft',
-            totalQuestions: dto.totalQuestions,
-            totalMarks: dto.totalMarks,
-            totalDurationMinutes: dto.totalDurationMinutes,
-            passingThreshold: dto.passingThreshold,
-            passingThresholdType: dto.passingThresholdType,
-            difficulty: dto.difficulty ?? 'mixed',
-            randomizeQuestionOrder: dto.randomizeQuestionOrder ?? false,
-            randomizeOptionOrder: dto.randomizeOptionOrder ?? false,
-            maxAttempts: dto.maxAttempts,
-            retakeEligible: dto.retakeEligible ?? true,
-            attemptPolicyNote: dto.attemptPolicyNote,
-            allowPartialCredit: dto.allowPartialCredit ?? false,
-            instructions: dto.instructions,
-          },
-        });
-        await tx.examinationEvaluationRule.create({
-          data: { examinationVersionId: version.id, method: 'simple_pass_fail' },
-        });
-        await tx.examination.update({
-          where: { id: examinationId },
-          data: { currentVersionId: version.id },
-        });
-        return version;
+        return this.createFirst(tx, actorUserId, examinationId, dto);
       },
     );
 
@@ -125,6 +191,57 @@ export class ExaminationBlueprintsService {
     return result;
   }
 
+  /** Version 1, inside the caller's transaction. */
+  async createFirst(
+    tx: Tx,
+    actorUserId: string,
+    examinationId: string,
+    dto: CreateBlueprintDto,
+  ): Promise<ExaminationVersion> {
+    if ((await tx.examinationVersion.count({ where: { examinationId } })) > 0) {
+      throw new BadRequestException(
+        'This examination already has a blueprint — use PATCH to edit it, or clone to start a new revision.',
+      );
+    }
+    assertNoNulls(dto);
+    const method = dto.evaluationMethod ?? 'simple_pass_fail';
+    const domainWeights = method === 'weighted_domain' ? (dto.domainWeights ?? null) : null;
+    assertConfig({
+      totalMarks: dto.totalMarks,
+      passingThreshold: dto.passingThreshold,
+      passingThresholdType: dto.passingThresholdType,
+      negativeMarkingEnabled: dto.negativeMarkingEnabled ?? false,
+      negativeMarkingFraction: dto.negativeMarkingFraction ?? null,
+      availabilityStart: date(dto.availabilityStart) ?? null,
+      availabilityEnd: date(dto.availabilityEnd) ?? null,
+      enrollmentDeadline: date(dto.enrollmentDeadline) ?? null,
+      evaluationMethod: method,
+      domainWeights,
+    });
+    const version = await tx.examinationVersion.create({
+      data: {
+        ...versionData(dto),
+        totalQuestions: dto.totalQuestions,
+        totalMarks: dto.totalMarks,
+        totalDurationMinutes: dto.totalDurationMinutes,
+        passingThreshold: dto.passingThreshold,
+        passingThresholdType: dto.passingThresholdType,
+        examinationId,
+        versionNumber: 1,
+        authorId: actorUserId,
+        status: 'draft',
+      },
+    });
+    await tx.examinationEvaluationRule.create({
+      data: { examinationVersionId: version.id, method, domainWeights: domainWeights ?? undefined },
+    });
+    await tx.examination.update({
+      where: { id: examinationId },
+      data: { currentVersionId: version.id },
+    });
+    return version;
+  }
+
   async update(
     actorUserId: string,
     academyId: string,
@@ -132,44 +249,59 @@ export class ExaminationBlueprintsService {
     blueprintId: string,
     dto: UpdateBlueprintDto,
   ) {
-    const result = await this.tenantContext.withTenantContext(
-      { userId: actorUserId, academyId },
-      async (tx) => {
-        const version = await requireVersion(tx, academyId, examinationId, blueprintId);
-        assertVersionEditable(version);
-        return tx.examinationVersion.update({
-          where: { id: blueprintId },
-          data: {
-            totalQuestions: dto.totalQuestions,
-            totalMarks: dto.totalMarks,
-            totalDurationMinutes: dto.totalDurationMinutes,
-            passingThreshold: dto.passingThreshold,
-            passingThresholdType: dto.passingThresholdType,
-            difficulty: dto.difficulty,
-            randomizeQuestionOrder: dto.randomizeQuestionOrder,
-            randomizeOptionOrder: dto.randomizeOptionOrder,
-            maxAttempts: dto.maxAttempts,
-            retakeEligible: dto.retakeEligible,
-            attemptPolicyNote: dto.attemptPolicyNote,
-            allowPartialCredit: dto.allowPartialCredit,
-            instructions: dto.instructions,
-            revisionReason: dto.revisionReason,
-          },
-        });
-      },
-    );
-
-    await this.audit.record({
-      actorUserId,
-      action: 'examination.blueprint.update',
-      targetType: 'examination_version',
-      targetId: blueprintId,
-      academyId,
-      metadata: { examinationId },
+    return this.tenantContext.withTenantContext({ userId: actorUserId, academyId }, async (tx) => {
+      await openForEditing(tx, academyId, examinationId, blueprintId, dto.expectedUpdatedAt);
+      assertNoNulls(dto);
+      const updated = await tx.examinationVersion.update({
+        where: { id: blueprintId },
+        data: { ...versionData(dto), revisionReason: dto.revisionReason },
+      });
+      let rule = await tx.examinationEvaluationRule.findUnique({
+        where: { examinationVersionId: blueprintId },
+      });
+      if (dto.evaluationMethod !== undefined || dto.domainWeights !== undefined) {
+        const method = dto.evaluationMethod ?? rule?.method ?? 'simple_pass_fail';
+        const weights = (dto.domainWeights ?? rule?.domainWeights ?? null) as Record<
+          string,
+          number
+        > | null;
+        const data = {
+          method,
+          domainWeights: method === 'weighted_domain' && weights ? weights : Prisma.DbNull,
+        };
+        rule = rule
+          ? await tx.examinationEvaluationRule.update({
+              where: { examinationVersionId: blueprintId },
+              data,
+            })
+          : await tx.examinationEvaluationRule.create({
+              data: { ...data, examinationVersionId: blueprintId },
+            });
+      }
+      // Checked on what is stored now, so a change to one setting is checked against the others.
+      assertConfig(configOf(updated, rule));
+      await this.audit.recordOrFail({
+        actorUserId,
+        action: 'examination.blueprint.update',
+        targetType: 'examination_version',
+        targetId: blueprintId,
+        academyId,
+        metadata: {
+          examinationId,
+          blueprintId,
+          fields: Object.keys(dto).filter((key) => key !== 'expectedUpdatedAt'),
+        },
+      });
+      return { ...updated, evaluationRule: rule };
     });
-    return result;
   }
 
+  /**
+   * Starts a new version from an existing one. The content comes from the
+   * latest version or from one that passed review: work that was never
+   * approved, and is no longer in the line of versions, stays out, because
+   * its author could otherwise approve it.
+   */
   async clone(
     actorUserId: string,
     academyId: string,
@@ -180,23 +312,43 @@ export class ExaminationBlueprintsService {
     const result = await this.tenantContext.withTenantContext(
       { userId: actorUserId, academyId },
       async (tx) => {
+        const examination = await lockExamination(tx, academyId, examinationId);
         const source = await requireVersion(tx, academyId, examinationId, blueprintId);
-        const [sections, examQuestions, pools, evaluationRule, maxVersion] = await Promise.all([
+        if (examination.status === 'archived') {
+          throw new BadRequestException('This examination is archived and cannot be changed.');
+        }
+        const versions = await tx.examinationVersion.findMany({
+          where: { examinationId },
+          select: { id: true, versionNumber: true, status: true },
+        });
+        const latest = versions.reduce((a, b) => (b.versionNumber > a.versionNumber ? b : a));
+        const inWork = versions.find((version) => IN_WORK.includes(version.status));
+        if (inWork) {
+          throw new BadRequestException(
+            `Version ${inWork.versionNumber} is still in work. Finish it before starting another one.`,
+          );
+        }
+        if (source.id !== latest.id && !REVIEWED.includes(source.status)) {
+          throw new BadRequestException(
+            'Start from the latest version or from one that was published.',
+          );
+        }
+
+        const [sections, allocations, pools, evaluationRule] = await Promise.all([
           tx.examinationSection.findMany({ where: { examinationVersionId: blueprintId } }),
-          tx.examinationQuestion.findMany({ where: { examinationVersionId: blueprintId } }),
+          // Questions that a pool drew are left out: the copied pool draws again at publication.
+          tx.examinationQuestion.findMany({
+            where: { examinationVersionId: blueprintId, selectionMethod: 'manual' },
+          }),
           tx.examinationQuestionPool.findMany({ where: { examinationVersionId: blueprintId } }),
           tx.examinationEvaluationRule.findUnique({ where: { examinationVersionId: blueprintId } }),
-          tx.examinationVersion.aggregate({
-            where: { examinationId },
-            _max: { versionNumber: true },
-          }),
         ]);
 
         const next = await tx.examinationVersion.create({
           data: {
             examinationId,
-            versionNumber: (maxVersion._max.versionNumber ?? 0) + 1,
-            previousVersionId: source.id,
+            versionNumber: latest.versionNumber + 1,
+            previousVersionId: latest.id,
             authorId: actorUserId,
             status: 'draft',
             totalQuestions: source.totalQuestions,
@@ -212,6 +364,11 @@ export class ExaminationBlueprintsService {
             attemptPolicyNote: source.attemptPolicyNote,
             allowPartialCredit: source.allowPartialCredit,
             instructions: source.instructions,
+            negativeMarkingEnabled: source.negativeMarkingEnabled,
+            negativeMarkingFraction: source.negativeMarkingFraction,
+            availabilityStart: source.availabilityStart,
+            availabilityEnd: source.availabilityEnd,
+            enrollmentDeadline: source.enrollmentDeadline,
             revisionReason: revisionReason ?? `Cloned from version ${source.versionNumber}.`,
           },
         });
@@ -231,27 +388,42 @@ export class ExaminationBlueprintsService {
               questionTypeRestrictions: section.questionTypeRestrictions,
               durationMinutes: section.durationMinutes,
               mandatory: section.mandatory,
+              passingThreshold: section.passingThreshold,
             },
           });
           sectionIdMap.set(section.id, copy.id);
         }
-        for (const eq of examQuestions) {
-          await tx.examinationQuestion.create({
-            data: {
+
+        // A question may have been revised or withdrawn since: take what is published now.
+        const published = new Map(
+          (
+            await tx.questionVersion.findMany({
+              where: {
+                questionId: { in: allocations.map((a) => a.questionId) },
+                status: 'published',
+              },
+              select: { id: true, questionId: true },
+            })
+          ).map((version) => [version.questionId, version.id]),
+        );
+        const kept = allocations.filter((a) => published.has(a.questionId));
+        if (kept.length) {
+          await tx.examinationQuestion.createMany({
+            data: kept.map((a) => ({
               examinationVersionId: next.id,
-              sectionId: sectionIdMap.get(eq.sectionId)!,
-              questionId: eq.questionId,
-              questionVersionId: eq.questionVersionId,
-              marks: eq.marks,
-              domainTag: eq.domainTag,
-              sequence: eq.sequence,
-              selectionMethod: eq.selectionMethod,
-            },
+              sectionId: sectionIdMap.get(a.sectionId)!,
+              questionId: a.questionId,
+              questionVersionId: published.get(a.questionId)!,
+              marks: a.marks,
+              domainTag: a.domainTag,
+              sequence: a.sequence,
+              selectionMethod: 'manual' as const,
+            })),
           });
         }
-        for (const pool of pools) {
-          await tx.examinationQuestionPool.create({
-            data: {
+        if (pools.length) {
+          await tx.examinationQuestionPool.createMany({
+            data: pools.map((pool) => ({
               examinationVersionId: next.id,
               sectionId: sectionIdMap.get(pool.sectionId)!,
               label: pool.label,
@@ -263,7 +435,7 @@ export class ExaminationBlueprintsService {
               drawCount: pool.drawCount,
               marksPerQuestion: pool.marksPerQuestion,
               method: pool.method,
-            },
+            })),
           });
         }
         await tx.examinationEvaluationRule.create({
@@ -274,18 +446,13 @@ export class ExaminationBlueprintsService {
             grades: evaluationRule?.grades ?? undefined,
           },
         });
-        // currentVersionId tracks the latest authored version (what
-        // preview/getById/the review workflow act on — brief §17's "render
-        // ... before publishing"), not necessarily the one actively
-        // publishing/serving; the examination's own operational status
-        // (active/inactive/archived) is untouched here — a clone must not
-        // un-publish an already-active examination still serving its prior
-        // published version.
+        // currentVersionId is the version being worked on. A published
+        // version keeps being delivered until this one replaces it.
         await tx.examination.update({
           where: { id: examinationId },
           data: { currentVersionId: next.id },
         });
-        return next;
+        return { ...next, unavailableQuestions: allocations.length - kept.length };
       },
     );
 
@@ -312,14 +479,14 @@ export class ExaminationBlueprintsService {
     );
   }
 
-  private async computeValidation(
+  async computeValidation(
     tx: Tx,
     academyId: string,
     examinationId: string,
     blueprintId: string,
   ): Promise<BlueprintValidationResult> {
     const version = await requireVersion(tx, academyId, examinationId, blueprintId);
-    const [sectionsRaw, allocationsRaw, poolsRaw] = await Promise.all([
+    const [sectionsRaw, allocationsRaw, poolsRaw, rule] = await Promise.all([
       tx.examinationSection.findMany({ where: { examinationVersionId: blueprintId } }),
       tx.examinationQuestion.findMany({
         where: { examinationVersionId: blueprintId },
@@ -329,7 +496,9 @@ export class ExaminationBlueprintsService {
         },
       }),
       tx.examinationQuestionPool.findMany({ where: { examinationVersionId: blueprintId } }),
+      tx.examinationEvaluationRule.findUnique({ where: { examinationVersionId: blueprintId } }),
     ]);
+    const allowedTypes = new Map(sectionsRaw.map((s) => [s.id, s.questionTypeRestrictions]));
 
     const sections: BlueprintValidationSection[] = sectionsRaw.map((s) => ({
       id: s.id,
@@ -339,18 +508,28 @@ export class ExaminationBlueprintsService {
       durationMinutes: s.durationMinutes,
       difficultyDistribution: (s.difficultyDistribution as never) ?? null,
       questionTypeRestrictions: s.questionTypeRestrictions,
+      passingThreshold: s.passingThreshold ? Number(s.passingThreshold) : null,
     }));
     const allocations: BlueprintValidationAllocation[] = allocationsRaw.map((a) => ({
       sectionId: a.sectionId,
       marks: Number(a.marks),
       difficulty: a.questionVersion.difficulty,
       type: a.question.type,
+      domainTag: a.domainTag,
     }));
     const pools: BlueprintValidationPool[] = [];
     for (const pool of poolsRaw) {
-      const eligible = await countEligiblePoolCandidates(tx, academyId, pool, blueprintId);
+      const eligible = await countEligiblePoolCandidates(
+        tx,
+        academyId,
+        pool,
+        blueprintId,
+        allowedTypes.get(pool.sectionId),
+      );
       pools.push({
         id: pool.id,
+        label: pool.label,
+        domainTags: pool.domainTags,
         sectionId: pool.sectionId,
         drawCount: pool.drawCount,
         marksPerQuestion: Number(pool.marksPerQuestion),
@@ -367,6 +546,7 @@ export class ExaminationBlueprintsService {
       sections,
       allocations,
       pools,
+      config: configOf(version, rule),
     });
   }
 
@@ -394,47 +574,7 @@ export class ExaminationBlueprintsService {
     const pools = await tx.examinationQuestionPool.findMany({
       where: { examinationVersionId: blueprintId },
     });
-    for (const pool of pools) {
-      const eligibleIds = await countEligiblePoolCandidates(tx, academyId, pool, blueprintId);
-      const shuffled = [...eligibleIds].sort(() => Math.random() - 0.5);
-      const drawn = shuffled.slice(0, pool.drawCount);
-      if (drawn.length < pool.drawCount) {
-        // Re-checked live (not just the pre-flight validate() pass above):
-        // two pools can overlap on the same eligible candidates, so an
-        // earlier pool's resolution can starve a later one even when each
-        // pool looked individually satisfiable — a known limitation
-        // (MILESTONE_08_REPORT.md §8), guarded against here rather than
-        // silently publishing an incomplete exam.
-        throw new BadRequestException(
-          `Pool ${pool.id} could only resolve ${drawn.length} of its required ${pool.drawCount} questions (likely overlapping with another pool's draw) — cannot publish.`,
-        );
-      }
-      const resolvedVersionIds: string[] = [];
-      let sequence = 0;
-      for (const questionId of drawn) {
-        const question = await tx.question.findUniqueOrThrow({ where: { id: questionId } });
-        const versionId = question.currentVersionId!;
-        resolvedVersionIds.push(versionId);
-        await tx.examinationQuestion.create({
-          data: {
-            examinationVersionId: blueprintId,
-            sectionId: pool.sectionId,
-            questionId,
-            questionVersionId: versionId,
-            marks: pool.marksPerQuestion,
-            selectionMethod: 'rule_based',
-            sequence: sequence++,
-          },
-        });
-      }
-      await tx.examinationQuestionPoolPin.create({
-        data: {
-          poolId: pool.id,
-          pinKey: `publish-${blueprintId}`,
-          questionVersionIds: resolvedVersionIds,
-        },
-      });
-    }
+    for (const pool of pools) await this.resolvePool(tx, academyId, blueprintId, pool);
 
     const [sections, examQuestions, evaluationRule] = await Promise.all([
       tx.examinationSection.findMany({
@@ -445,5 +585,61 @@ export class ExaminationBlueprintsService {
       tx.examinationEvaluationRule.findUnique({ where: { examinationVersionId: blueprintId } }),
     ]);
     return { sections, examQuestions, evaluationRule, resolvedAt: new Date().toISOString() };
+  }
+
+  /** Turns a draw rule into the questions of this version, and records which it drew. */
+  private async resolvePool(
+    tx: Tx,
+    academyId: string,
+    blueprintId: string,
+    pool: ExaminationQuestionPool,
+  ): Promise<void> {
+    const section = await tx.examinationSection.findUniqueOrThrow({
+      where: { id: pool.sectionId },
+    });
+    const eligible = await countEligiblePoolCandidates(
+      tx,
+      academyId,
+      pool,
+      blueprintId,
+      section.questionTypeRestrictions,
+    );
+    const drawn = shuffled(eligible).slice(0, pool.drawCount);
+    if (drawn.length < pool.drawCount) {
+      // Counted again here because pools can overlap: an earlier one may
+      // have taken questions that the check above counted for this one.
+      throw new BadRequestException(
+        `Pool ${pool.label ? `"${pool.label}"` : pool.id} found only ${drawn.length} of its ${pool.drawCount} questions, probably because another pool draws from the same ones. Nothing was published.`,
+      );
+    }
+    const questions = new Map(
+      (await tx.question.findMany({ where: { id: { in: drawn } } })).map((q) => [q.id, q]),
+    );
+    const chosen = drawn.map((id) => questions.get(id)!);
+    const last = await tx.examinationQuestion.findFirst({
+      where: { sectionId: pool.sectionId },
+      orderBy: { sequence: 'desc' },
+      select: { sequence: true },
+    });
+    const start = last ? last.sequence + 1 : 0;
+    await tx.examinationQuestion.createMany({
+      data: chosen.map((question, index) => ({
+        examinationVersionId: blueprintId,
+        sectionId: pool.sectionId,
+        questionId: question.id,
+        questionVersionId: question.currentVersionId!,
+        marks: pool.marksPerQuestion,
+        domainTag: question.domainTag ?? section.domainTag,
+        selectionMethod: 'rule_based' as const,
+        sequence: start + index,
+      })),
+    });
+    await tx.examinationQuestionPoolPin.create({
+      data: {
+        poolId: pool.id,
+        pinKey: `publish-${blueprintId}`,
+        questionVersionIds: chosen.map((question) => question.currentVersionId!),
+      },
+    });
   }
 }

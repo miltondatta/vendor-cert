@@ -13,13 +13,19 @@ describe('suspending an examination', () => {
   const exam = () => db.tables.examination![0]!;
 
   beforeEach(() => {
-    db = new MemoryPrisma({ examination: {}, auditLog: {} });
+    db = new MemoryPrisma({ examination: {}, examinationVersion: {}, auditLog: {} });
+    db.tables.examinationVersion!.push({ id: 'v', examinationId: 'e', status: 'published' });
     db.tables.examination!.push({ id: 'e', academyId: 'a', deletedAt: null, status: 'active' });
     const tenant = {
       withTenantContext: (_c: unknown, fn: (tx: MemoryPrisma) => Promise<unknown>) =>
         db.$transaction(fn),
     };
-    exams = new ExaminationsService(tenant as never, new AuditService(db as never), {} as never);
+    exams = new ExaminationsService(
+      tenant as never,
+      new AuditService(db as never),
+      {} as never,
+      db as never,
+    );
   });
 
   it('uses the existing status', () => {
@@ -39,6 +45,12 @@ describe('suspending an examination', () => {
     exam().status = status;
     await expect(exams.deactivate('u', 'a', 'e')).rejects.toThrow(BadRequestException);
     expect(exam().status).toBe(status);
+  });
+  it('cannot resume one whose published version was withdrawn', async () => {
+    exam().status = 'inactive';
+    db.tables.examinationVersion![0]!.status = 'superseded';
+    await expect(exams.activate('u', 'a', 'e')).rejects.toThrow(BadRequestException);
+    expect(exam().status).toBe('inactive');
   });
   it('candidates cannot take a suspended examination', () => {
     const version = {

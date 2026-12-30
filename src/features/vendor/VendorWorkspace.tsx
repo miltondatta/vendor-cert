@@ -1,7 +1,8 @@
 /* VCS · Academy workspace — Finance & Analytics.
    Reached only after a real Keycloak sign-in with an Academy role (see src/app/App.tsx);
    which Academy and which person is read from the backend's real roles for the account.
-   Business data (exams, products, orders, payouts, reports…) is still sample data held in
+   Question banks, questions and examinations are real (src/features/academy-exams).
+   Other business data (products, orders, payouts, reports…) is still sample data held in
    browser storage, not the backend's — see src/app/App.tsx's own header comment. No payment,
    refund, payout, transfer or report export is real here, because none of it is real anywhere
    yet: this reconciles records already recorded in that same sample ledger. */
@@ -17,26 +18,13 @@ import { MembersModule, type MembersView } from '@/features/organization-members
 import { AccountSettings, ActivityLog, NOTIF_DEFAULT, NotificationPrefs, WorkspaceSettings } from '@/features/vendor/organization/settings';
 import { BANKS0, IMPORTS0, QACTIVITY0, QUESTIONS0, type Bank, type ImportRec, type QAct, type Question } from '@/data/domain/vendorQuestions';
 import { QGate, QmCtx, useQm, type QmCtxT } from '@/features/vendor/questions/kit';
-import { BankDetails, BankForm, BankList, QmDashboard } from '@/features/vendor/questions/home';
-import { AllQuestions, ComparePage, QuestionDetails, RestorePage, VersionsPage } from '@/features/vendor/questions/questions';
-import { PreviewPage, QuestionEditor, TypeSelect } from '@/features/vendor/questions/editor';
 import { ExportPage, ImportCenter, ImportHistory, ImportWizard, TemplatesPage } from '@/features/vendor/questions/io';
-import { ReviewDashboard, ReviewHistory, ReviewQueue, ReviewWorkspace } from '@/features/vendor/questions/review';
 import { AnalyticsPage, QualityPage, UsagePage } from '@/features/vendor/questions/analytics';
 import { EACT0, EXAMS0, type EAct, type Exam } from '@/data/domain/vendorExaminations';
-import { EGate, EmCtx, useEm, type EmCtxT } from '@/features/vendor/examinations/kit';
-import { EvalSettingsPage, ExamDashboard, ExamDetails, ExamList, TemplatesPage as ExamTemplates } from '@/features/vendor/examinations/home';
-import { OfficialTemplates } from '@/features/vendor/examinations/officialTemplates';
-import { BlueprintStep } from '@/features/vendor/examinations/standard';
-import { StandardCreate } from '@/features/vendor/examinations/standardCreate';
-import { DomainsStep } from '@/features/vendor/examinations/domains';
-import { BankStep, SummaryStep } from '@/features/vendor/examinations/questionIntegration';
-import { isBlueprintExam } from '@/services/examCreation';
-import { ecur as ecurOf } from '@/data/domain/vendorExaminations';
-import { BasicStep as EBasic, PoolStep, RandomStep, RulesStep, SectionsStep, SelectStep, SnapshotStep, StructureStep, WizardIntro } from '@/features/vendor/examinations/wizard';
-import { EvalStep, ScoringStep } from '@/features/vendor/examinations/evaluation';
-import { AccessStep, AttemptsStep, AvailabilityStep, EligibilityStep, ExamPreview, SimSummary, SubmitStep, ValidateStep } from '@/features/vendor/examinations/availability';
-import { ExamCompare, ExamReviewDashboard, ExamReviewHistory, ExamReviewQueue, ExamReviewWorkspace, ExamVersions, NewVersionPage, PublishPage } from '@/features/vendor/examinations/review';
+import { EmCtx, type EmCtxT } from '@/features/vendor/examinations/kit';
+import { SampleOnly, useAnyAcademyCan } from '@/features/academy-exams/common';
+import { ExamScreens } from '@/features/academy-exams/exams';
+import { QuestionScreens } from '@/features/academy-exams/questions';
 import { DOMAINS0, DOMAIN_EVENTS0, MACT0, PRODUCTS0, PROMOS0, STOREFRONT0, WHITELABEL0, type DEvent, type Domain, type MAct, type Product, type Promo, type Storefront, type WhiteLabel } from '@/data/domain/vendorCommerce';
 import { MGate, MkCtx, useMk, type MkCtxT } from '@/features/vendor/commerce/kit';
 import { BasicStep, ExamSelection, PreviewStep, ProductDashboard, ProductDetails, ProductExamStep, ProductList, TypeStep } from '@/features/vendor/commerce/products';
@@ -66,21 +54,21 @@ const PERSONAS: { id: Persona; userId: string; label: string; hint: string }[] =
 ];
 
 /* ---------------- navigation ---------------- */
-const QSEC: Record<string, string> = { home: 'qb', banks: 'qb', 'bank-new': 'qb', bank: 'qb', 'bank-edit': 'qb', questions: 'all', question: 'all', edit: 'all', preview: 'all', versions: 'all', compare: 'all', restore: 'all', new: 'create', create: 'create', import: 'io', templates: 'io', 'import-upload': 'io', 'import-history': 'io', export: 'io', review: 'review', 'review-queue': 'review', 'review-ws': 'review', 'review-history': 'review', analytics: 'an', quality: 'an', usage: 'an' };
-const ESEC: Record<string, string> = { home: 'e-home', list: 'e-list', exam: 'e-list', edit: 'e-list', preview: 'e-list', sim: 'e-list', versions: 'e-list', compare: 'e-list', 'new-version': 'e-list', publish: 'e-list', new: 'e-new', standard: 'e-new', blueprint: 'e-new', templates: 'e-tpl', official: 'e-official', 'eval-settings': 'e-eval', review: 'e-rev', 'review-queue': 'e-rev', 'review-ws': 'e-rev', 'review-history': 'e-rev' };
+const QSEC: Record<string, string> = { home: 'qb', bank: 'qb', questions: 'all', question: 'all', edit: 'all', new: 'create', review: 'review', import: 'io', templates: 'io', 'import-upload': 'io', 'import-history': 'io', export: 'io', analytics: 'an', quality: 'an', usage: 'an' };
+const ESEC: Record<string, string> = { home: 'e-home', list: 'e-list', exam: 'e-list', new: 'e-new', official: 'e-official', review: 'e-rev' };
 const MSEC: Record<string, string> = { home: 'm-home', list: 'm-list', product: 'm-list', edit: 'm-list', new: 'm-new', pricing: 'm-price', 'price-history': 'm-price', discount: 'm-price', listings: 'm-listings', 'listing-list': 'm-listings', 'listing-edit': 'm-listings', 'listing-review': 'm-listings', 'listing-publish': 'm-listings', promotions: 'm-promo', promo: 'm-promo', 'promo-new': 'm-promo' };
 const WSEC: Record<string, string> = { 'sf-home': 'w-sf', 'sf-builder': 'w-sf', 'sf-nav': 'w-sf', 'sf-content': 'w-sf', 'sf-brand': 'w-brand', 'wl-theme': 'w-brand', domains: 'w-dom', 'domain-add': 'w-dom', 'domain-dns': 'w-dom', domain: 'w-dom', 'domain-history': 'w-dom', 'sf-preview': 'w-prev', 'wl-preview': 'w-prev' };
 const FSEC: Record<string, string> = { home: 'f-home', transactions: 'f-tx', orders: 'f-orders', order: 'f-orders', customers: 'f-orders', earnings: 'f-earn', 'earnings-history': 'f-earn', commission: 'f-com', 'commission-history': 'f-com', 'commission-txn': 'f-com', payouts: 'f-pay', payout: 'f-pay', 'payout-request': 'f-pay', refunds: 'f-ref', refund: 'f-ref' };
 const ASEC: Record<string, string> = { sales: 'a-sales', breakdown: 'a-sales', products: 'a-prod', product: 'a-prod', compare: 'a-prod', exams: 'a-exam', customers: 'a-cust', reports: 'a-rep', 'report-new': 'a-rep', report: 'a-rep' };
 const FLABEL: Record<string, string> = { transactions: 'Transactions', orders: 'Orders', order: 'Order details', customers: 'Customer purchase history', earnings: 'Earnings', 'earnings-history': 'Earnings history', commission: 'Commission breakdown', 'commission-history': 'Commission history', 'commission-txn': 'Commission details', payouts: 'Payouts', payout: 'Payout details', 'payout-request': 'Request payout', refunds: 'Refunds & disputes', refund: 'Refund details' };
 const ALABEL: Record<string, string> = { sales: 'Sales analytics', breakdown: 'Sales breakdown', products: 'Product performance', product: 'Product details', compare: 'Product comparison', exams: 'Exam performance', customers: 'Customer analytics', reports: 'Reports', 'report-new': 'Configure report', report: 'Report preview' };
-const QLABEL: Record<string, string> = { home: 'Dashboard', banks: 'Question banks', questions: 'All questions', new: 'Create question', import: 'Import', review: 'Review', analytics: 'Analytics' };
-const ELABEL: Record<string, string> = { home: 'Dashboard', list: 'All examinations', new: 'Create examination', standard: 'Standard Certification', blueprint: 'Standard Certification', templates: 'Exam templates', official: 'Official templates', 'eval-settings': 'Evaluation settings', review: 'Exam review' };
+const QLABEL: Record<string, string> = { home: 'Question bank', bank: 'Question bank', questions: 'All questions', question: 'Question', edit: 'Edit question', new: 'Create question', import: 'Import', review: 'Review queue', analytics: 'Analytics' };
+const ELABEL: Record<string, string> = { home: 'Dashboard', list: 'All examinations', exam: 'Examination', new: 'Create examination', official: 'Official templates', review: 'Exam review queue' };
 const MLABEL: Record<string, string> = { list: 'All products', new: 'Create product', edit: 'Edit product', pricing: 'Pricing & discounts', 'price-history': 'Pricing history', discount: 'Discount configuration', listings: 'Marketplace listings', 'listing-list': 'All listings', 'listing-edit': 'Listing editor', 'listing-review': 'Listing review', 'listing-publish': 'Publish listing', promotions: 'Promotions', promo: 'Promotion performance', 'promo-new': 'Create promotion' };
 const WLABEL: Record<string, string> = { 'wl-home': 'White-Label', 'wl-setup': 'Portal setup', 'wl-identity': 'Portal identity', 'wl-theme': 'Portal theme', 'wl-features': 'Features & navigation', 'wl-domain': 'Portal domain', 'wl-legal': 'Legal & support', 'wl-preview': 'Portal preview', 'wl-checklist': 'Publication checklist', 'wl-publish': 'Publish portal', 'wl-versions': 'Version history', 'sf-home': 'Storefront', 'sf-builder': 'Storefront builder', 'sf-brand': 'Storefront branding', 'sf-nav': 'Storefront navigation', 'sf-content': 'Storefront content', 'sf-preview': 'Storefront preview', domains: 'Custom domains', 'domain-add': 'Add domain', 'domain-dns': 'DNS configuration', domain: 'Domain status', 'domain-history': 'Domain history' };
 function useNav(): NavExt {
   const { can } = useQm();
-  const em = useEm();
+  const may = useAnyAcademyCan();
   const mk = useMk();
   const { can: oc } = useOrg();
   const fv = (view: string): VRoute => ({ page: 'fin', view });
@@ -108,22 +96,20 @@ function useNav(): NavExt {
   const pendingL = mk.products.filter((p) => p.listing.status === 'Changes Requested' || p.listing.status === 'Approved').length;
   return {
     groups: [
-      ...(can.view ? [{ title: 'Question Management', items: [
-        { key: 'qb', label: 'Question Bank', icon: 'book' as const, route: q('home') },
-        { key: 'all', label: 'All Questions', icon: 'list' as const, route: q('questions') },
-        { key: 'create', label: 'Create Question', icon: 'plus' as const, route: q('new'), hidden: !can.create },
+      ...(may('qb.view') || may('question.view') ? [{ title: 'Question Management', items: [
+        { key: 'qb', label: 'Question Bank', icon: 'book' as const, route: q('home'), hidden: !may('qb.view') },
+        { key: 'all', label: 'All Questions', icon: 'list' as const, route: q('questions'), hidden: !may('question.view') },
+        { key: 'create', label: 'Create Question', icon: 'plus' as const, route: q('new'), hidden: !may('question.create') },
         { key: 'io', label: 'Import Questions', icon: 'upload' as const, route: q('import'), hidden: !can.io },
-        { key: 'review', label: 'Review Queue', icon: 'inbox' as const, route: q('review'), hidden: !can.approve },
-        { key: 'an', label: 'Question Analytics', icon: 'chart' as const, route: q('analytics') },
+        { key: 'review', label: 'Review Queue', icon: 'inbox' as const, route: q('review'), hidden: !may('question.review') },
+        { key: 'an', label: 'Question Analytics', icon: 'chart' as const, route: q('analytics'), hidden: !can.view },
       ] }] : []),
-      ...(em.can.view ? [{ title: 'Examination Management', items: [
+      ...(may('examination.view') ? [{ title: 'Examination Management', items: [
         { key: 'e-home', label: 'Exam Dashboard', icon: 'dashboard' as const, route: e('home') },
         { key: 'e-list', label: 'All Examinations', icon: 'clipboard' as const, route: e('list') },
-        { key: 'e-new', label: 'Create Examination', icon: 'plus' as const, route: e('new'), hidden: !em.can.create },
-        { key: 'e-tpl', label: 'Exam Templates', icon: 'layers' as const, route: e('templates') },
+        { key: 'e-new', label: 'Create Examination', icon: 'plus' as const, route: e('new'), hidden: !may('examination.create') },
         { key: 'e-official', label: 'Official Templates', icon: 'badge-check' as const, route: e('official') },
-        { key: 'e-eval', label: 'Evaluation Settings', icon: 'sliders' as const, route: e('eval-settings') },
-        { key: 'e-rev', label: 'Exam Review Queue', icon: 'inbox' as const, route: e('review'), hidden: !em.can.publish },
+        { key: 'e-rev', label: 'Exam Review Queue', icon: 'inbox' as const, route: e('review'), hidden: !may('exam.grade') },
       ] }] : []),
       ...(mk.can.view ? [{ title: 'Marketplace', items: [
         { key: 'm-home', label: 'Product Dashboard', icon: 'dashboard' as const, route: m('home') },
@@ -148,38 +134,20 @@ function useNav(): NavExt {
   };
 }
 
+/** Question import and analytics are not connected to the backend yet; everything else is. */
 function QmRoutes({ r }: { r: VRoute }) {
-  const v = r.view ?? 'home';
-  const M: Record<string, ReactNode> = {
-    home: <QmDashboard />, banks: <BankList />, 'bank-new': <BankForm mode="new" />, 'bank-edit': <BankForm mode="edit" id={r.id} />, bank: <BankDetails id={r.id} />,
-    questions: <AllQuestions />, question: <QuestionDetails id={r.id} />, versions: <VersionsPage id={r.id} />, compare: <ComparePage id={r.id} />, restore: <RestorePage id={r.id} />,
-    new: <TypeSelect />, create: <QuestionEditor mode="create" />, edit: <QuestionEditor mode="edit" id={r.id} />, preview: <PreviewPage id={r.id} />,
+  const { go, toast } = useOrg();
+  const SAMPLE: Record<string, ReactNode> = {
     import: <ImportCenter />, templates: <TemplatesPage />, 'import-upload': <ImportWizard />, 'import-history': <ImportHistory />, export: <ExportPage />,
-    review: <ReviewDashboard />, 'review-queue': <ReviewQueue />, 'review-ws': <ReviewWorkspace id={r.id} />, 'review-history': <ReviewHistory />,
     analytics: <AnalyticsPage />, quality: <QualityPage />, usage: <UsagePage />,
   };
-  // Every question screen needs “View question bank”; write actions keep their own gates inside the screens.
-  return <QGate need="view" what="view the question bank">{M[v] ?? <QmDashboard />}</QGate>;
-}
-function ExamEdit({ r }: { r: VRoute }) {
-  const { examById, go } = useEm();
-  const e = examById(r.id);
-  if (!e) return <PageHead title="Examination not found" description="It doesn’t exist or belongs to another organization." back={{ label: 'All examinations', onClick: () => go({ page: 'em', view: 'list' }) }} />;
-  const S: Record<string, ReactNode> = {
-    basic: <EBasic e={e} />, blueprint: <BlueprintStep e={e} />, structure: <StructureStep e={e} />, rules: <RulesStep e={e} />, domains: <DomainsStep e={e} />, pool: isBlueprintExam(ecurOf(e).cfg) ? <BankStep e={e} /> : <PoolStep e={e} />, summary: <SummaryStep e={e} />, select: <SelectStep e={e} />, random: <RandomStep e={e} />, sections: <SectionsStep e={e} />, snapshot: <SnapshotStep e={e} />,
-    eval: <EvalStep e={e} />, scoring: <ScoringStep e={e} />, availability: <AvailabilityStep e={e} />, attempts: <AttemptsStep e={e} />, access: <AccessStep e={e} />, eligibility: <EligibilityStep e={e} />, validate: <ValidateStep e={e} />, submit: <SubmitStep e={e} />,
-  };
-  return <>{S[r.filter?.step ?? 'basic'] ?? S.basic}</>;
+  const sample = SAMPLE[r.view ?? ''];
+  if (!sample) return <QuestionScreens route={r} go={go} toast={toast} />;
+  return <SampleOnly what="This page still shows sample questions. It neither reads nor changes the questions of your Academy."><QGate need="view" what="view the question bank">{sample}</QGate></SampleOnly>;
 }
 function EmRoutes({ r }: { r: VRoute }) {
-  const v = r.view ?? 'home';
-  const M: Record<string, ReactNode> = {
-    home: <ExamDashboard />, list: <ExamList />, exam: <ExamDetails id={r.id} />, templates: <ExamTemplates />, official: <OfficialTemplates id={r.id} />, 'eval-settings': <EvalSettingsPage />,
-    new: <EGate need="create" what="create examinations"><WizardIntro /></EGate>, standard: <EGate need="create" what="create examinations"><StandardCreate /></EGate>, blueprint: <EGate need="create" what="create examinations"><StandardCreate /></EGate>, edit: <ExamEdit r={r} />, preview: <ExamPreview id={r.id} />, sim: <SimSummary id={r.id} />,
-    review: <ExamReviewDashboard />, 'review-queue': <ExamReviewQueue />, 'review-ws': <ExamReviewWorkspace id={r.id} />, 'review-history': <ExamReviewHistory />,
-    publish: <PublishPage id={r.id} />, versions: <ExamVersions id={r.id} />, compare: <ExamCompare id={r.id} />, 'new-version': <NewVersionPage id={r.id} />,
-  };
-  return <EGate need="view" what="view examinations">{M[v] ?? <ExamDashboard />}</EGate>;
+  const { go, toast } = useOrg();
+  return <ExamScreens route={r} go={go} toast={toast} />;
 }
 
 /** Product wizard steps (exam, basic, type, pricing, preview) for one product. */

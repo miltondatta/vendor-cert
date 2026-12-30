@@ -1,9 +1,10 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import type {
   Examination,
   ExaminationQuestionPool,
   ExaminationVersion,
   Prisma,
+  QuestionType,
 } from '@prisma/client';
 
 /**
@@ -45,13 +46,67 @@ export async function requireVersion(
   return version;
 }
 
-/** Mirrors the DB trigger's own lock condition, for a clean app-level error instead of a raw Postgres exception. */
-export function assertVersionEditable(version: ExaminationVersion): void {
-  if (['published', 'superseded', 'archived'].includes(version.status)) {
-    throw new BadRequestException(
-      `This blueprint's version is "${version.status}" and can no longer be edited — clone it to start a new revision.`,
+/** The states whose content may change. From submission on it is what was reviewed. */
+export const EDITABLE: readonly ExaminationVersion['status'][] = ['draft', 'changes_requested'];
+
+export function assertVersionEditable(version: Pick<ExaminationVersion, 'status'>): void {
+  if (EDITABLE.includes(version.status)) return;
+  throw new BadRequestException(
+    version.status === 'in_review'
+      ? 'This version is being reviewed and cannot be changed. Withdraw it from review first.'
+      : `This version is "${version.status}" and can no longer be changed. Start a new version instead.`,
+  );
+}
+
+/**
+ * Reads the examination and holds it until the transaction ends, so that
+ * two people cannot change, review or publish it at the same moment.
+ */
+export async function lockExamination(
+  tx: Db,
+  academyId: string,
+  examinationId: string,
+): Promise<Examination> {
+  await tx.$queryRaw`SELECT id FROM examinations WHERE id = ${examinationId} AND academy_id = ${academyId} FOR UPDATE`;
+  return requireExamination(tx, academyId, examinationId);
+}
+
+/** Refuses a change that was prepared on an older state than the stored one. */
+export function assertUnchanged(row: { updatedAt: Date }, expectedUpdatedAt?: string): void {
+  if (expectedUpdatedAt && new Date(expectedUpdatedAt).getTime() !== row.updatedAt.getTime()) {
+    throw new ConflictException(
+      'Someone else changed this examination in the meantime. Reload it and try again.',
     );
   }
+}
+
+/** The start of every change to an examination's content. */
+export async function openForEditing(
+  tx: Db,
+  academyId: string,
+  examinationId: string,
+  versionId: string,
+  expectedUpdatedAt?: string,
+): Promise<ExaminationVersion> {
+  const examination = await lockExamination(tx, academyId, examinationId);
+  const version = await requireVersion(tx, academyId, examinationId, versionId);
+  if (examination.status === 'archived') {
+    throw new BadRequestException('This examination is archived and cannot be changed.');
+  }
+  assertVersionEditable(version);
+  if (examination.currentVersionId !== versionId) {
+    throw new BadRequestException('Only the latest version can be changed.');
+  }
+  assertUnchanged(version, expectedUpdatedAt);
+  return version;
+}
+
+/** A change to sections or questions is a change to the version: whoever has the old state open is told. */
+export async function touchVersion(tx: Db, versionId: string): Promise<void> {
+  await tx.examinationVersion.update({
+    where: { id: versionId },
+    data: { updatedAt: new Date() },
+  });
 }
 
 /**
@@ -65,7 +120,13 @@ export async function countEligiblePoolCandidates(
   academyId: string,
   pool: Pick<ExaminationQuestionPool, 'bankIds' | 'domainTags' | 'difficulties' | 'types' | 'tags'>,
   examinationVersionId: string,
+  /** The types the section allows; empty means any. */
+  allowedTypes: QuestionType[] = [],
 ): Promise<string[]> {
+  const types = pool.types.length
+    ? pool.types.filter((type) => !allowedTypes.length || allowedTypes.includes(type))
+    : allowedTypes;
+  if (pool.types.length && !types.length) return [];
   const alreadyAllocated = await tx.examinationQuestion.findMany({
     where: { examinationVersionId },
     select: { questionId: true },
@@ -78,7 +139,7 @@ export async function countEligiblePoolCandidates(
     deletedAt: null,
     OR: [{ academyId }, { academyId: null }],
     ...(excludeIds.length ? { id: { notIn: excludeIds } } : {}),
-    ...(pool.types.length ? { type: { in: pool.types } } : {}),
+    ...(types.length ? { type: { in: types } } : {}),
     ...(pool.domainTags.length ? { domainTag: { in: pool.domainTags } } : {}),
   };
   const currentVersionFilters: Record<string, unknown> = {};

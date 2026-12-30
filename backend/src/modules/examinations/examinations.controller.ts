@@ -4,9 +4,10 @@ import type { AuthenticatedUser } from '../../auth/authenticated-user';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { RequirePermission } from '../../auth/decorators/require-permission.decorator';
 import { SensitiveWrite } from '../../common/rate-limit/sensitive-write.decorator';
-import type { ReviewActionDto } from '../questions/dto/review-action.dto';
+import { ChangeDatesDto } from './dto/change-dates.dto';
 import { CreateExaminationDto } from './dto/create-examination.dto';
 import { ExaminationQueryDto } from './dto/examination-query.dto';
+import { ExaminationReviewActionDto } from './dto/examination-review-action.dto';
 import { UpdateExaminationDto } from './dto/update-examination.dto';
 import { ExaminationsService } from './examinations.service';
 
@@ -48,6 +49,24 @@ export class ExaminationsController {
     return this.examinations.pendingReviews(actor.id, academyId, query);
   }
 
+  @Get('summary')
+  @RequirePermission('examination.view')
+  @ApiOperation({
+    summary: 'How many examinations are in each state.',
+  })
+  summary(@Param('academyId') academyId: string, @CurrentUser() actor: AuthenticatedUser) {
+    return this.examinations.summary(actor.id, academyId);
+  }
+
+  @Get('options')
+  @RequirePermission('examination.create')
+  @ApiOperation({
+    summary: 'The certifications and evaluation methods a new examination can use.',
+  })
+  options(@Param('academyId') academyId: string, @CurrentUser() actor: AuthenticatedUser) {
+    return this.examinations.options(actor.id, academyId);
+  }
+
   @Get(':examinationId')
   @RequirePermission('examination.view')
   @ApiOperation({ summary: 'One examination, with its current blueprint summary.' })
@@ -81,6 +100,19 @@ export class ExaminationsController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.examinations.history(actor.id, academyId, examinationId);
+  }
+
+  @Get(':examinationId/review-readiness')
+  @RequirePermission('examination.view')
+  @ApiOperation({
+    summary: 'Whether somebody independent can review the current version, and why not.',
+  })
+  reviewReadiness(
+    @Param('academyId') academyId: string,
+    @Param('examinationId') examinationId: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.examinations.reviewReadiness(actor.id, academyId, examinationId);
   }
 
   @Post()
@@ -160,6 +192,20 @@ export class ExaminationsController {
     return this.examinations.submitForReview(actor.id, academyId, examinationId);
   }
 
+  @Post(':examinationId/withdraw-review')
+  @RequirePermission('exam.manage')
+  @SensitiveWrite()
+  @ApiOperation({
+    summary: 'Current version: in_review → draft.',
+  })
+  withdrawFromReview(
+    @Param('academyId') academyId: string,
+    @Param('examinationId') examinationId: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.examinations.withdrawFromReview(actor.id, academyId, examinationId);
+  }
+
   @Post(':examinationId/approve')
   @RequirePermission('exam.grade')
   @SensitiveWrite()
@@ -169,7 +215,7 @@ export class ExaminationsController {
   approve(
     @Param('academyId') academyId: string,
     @Param('examinationId') examinationId: string,
-    @Body() dto: ReviewActionDto,
+    @Body() dto: ExaminationReviewActionDto,
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.examinations.approve(actor.id, academyId, examinationId, dto);
@@ -182,7 +228,7 @@ export class ExaminationsController {
   reject(
     @Param('academyId') academyId: string,
     @Param('examinationId') examinationId: string,
-    @Body() dto: ReviewActionDto,
+    @Body() dto: ExaminationReviewActionDto,
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.examinations.reject(actor.id, academyId, examinationId, dto);
@@ -195,14 +241,14 @@ export class ExaminationsController {
   requestRevision(
     @Param('academyId') academyId: string,
     @Param('examinationId') examinationId: string,
-    @Body() dto: ReviewActionDto,
+    @Body() dto: ExaminationReviewActionDto,
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.examinations.requestRevision(actor.id, academyId, examinationId, dto);
   }
 
   @Post(':examinationId/publish')
-  @RequirePermission('exam.grade')
+  @RequirePermission('examination.publish')
   @SensitiveWrite()
   @ApiOperation({
     summary:
@@ -217,10 +263,11 @@ export class ExaminationsController {
   }
 
   @Post(':examinationId/unpublish')
-  @RequirePermission('exam.grade')
+  @RequirePermission('examination.publish')
   @SensitiveWrite()
   @ApiOperation({
-    summary: 'published → approved; the examination becomes "inactive" (brief §12).',
+    summary:
+      'Withdraws the published version for good (published → superseded); the examination becomes "inactive".',
   })
   unpublish(
     @Param('academyId') academyId: string,
@@ -228,5 +275,20 @@ export class ExaminationsController {
     @CurrentUser() actor: AuthenticatedUser,
   ) {
     return this.examinations.unpublish(actor.id, academyId, examinationId);
+  }
+
+  @Patch(':examinationId/dates')
+  @RequirePermission('examination.publish')
+  @SensitiveWrite()
+  @ApiOperation({
+    summary: 'Published examination: change its end date and enrolment deadline, and nothing else.',
+  })
+  changeDates(
+    @Param('academyId') academyId: string,
+    @Param('examinationId') examinationId: string,
+    @Body() dto: ChangeDatesDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.examinations.changeDates(actor.id, academyId, examinationId, dto);
   }
 }

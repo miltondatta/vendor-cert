@@ -82,6 +82,8 @@ export class QuestionsService {
         currentVersionFilters.OR = [
           { title: { contains: query.q, mode: 'insensitive' } },
           { scenarioContent: { contains: query.q, mode: 'insensitive' } },
+          // Prisma cannot ignore case inside a JSON column.
+          { content: { path: ['text'], string_contains: query.q } },
         ];
       }
       if (Object.keys(currentVersionFilters).length) {
@@ -212,7 +214,7 @@ export class QuestionsService {
           authorId: ctx.actorUserId,
           type: dto.type,
           status: 'draft',
-          domainTag: dto.domainTag,
+          domainTag: dto.domainTag || null,
         },
       });
 
@@ -279,7 +281,14 @@ export class QuestionsService {
       const text = this.primaryText(merged);
       const hash = text ? this.dup.hash(text) : null;
 
-      if (current.status === 'draft') {
+      // The domain belongs to the question, not to a version. Examinations
+      // keep the domain they copied when the question was added.
+      if (dto.domainTag !== undefined) {
+        await tx.question.update({ where: { id }, data: { domainTag: dto.domainTag || null } });
+      }
+
+      // Someone else's draft becomes a new version, so that both people count as its authors at review.
+      if (current.status === 'draft' && current.authorId === ctx.actorUserId) {
         // Milestone 07 §10.4: a draft that was never published may be
         // edited in place — nothing historical to protect yet.
         await tx.questionOption.deleteMany({ where: { questionVersionId: current.id } });

@@ -92,7 +92,7 @@ export class PermissionsService {
   ): Promise<{
     platformRoles: string[];
     platformPermissions: string[];
-    academies: { academyId: string; roleNames: string[] }[];
+    academies: { academyId: string; roleNames: string[]; permissions: string[] }[];
     corporates: { corporateId: string; roleNames: string[] }[];
     isCandidate: boolean;
   }> {
@@ -109,10 +109,13 @@ export class PermissionsService {
       ...(await this.getEffectiveRoles(userId, scope, context)),
     ];
 
-    const academies: { academyId: string; roleNames: string[] }[] = [];
+    const academies: { academyId: string; roleNames: string[]; permissions: string[] }[] = [];
     for (const academyId of idsOf(rows.map((row) => row.academyId))) {
       const roleNames = await rolesIn({ academyId });
-      if (roleNames.length > 0) academies.push({ academyId, roleNames });
+      if (roleNames.length > 0) {
+        const permissions = [...this.resolution.permissionsOf('academy', roleNames)];
+        academies.push({ academyId, roleNames, permissions });
+      }
     }
     const corporates: { corporateId: string; roleNames: string[] }[] = [];
     for (const corporateId of idsOf(rows.map((row) => row.corporateId))) {

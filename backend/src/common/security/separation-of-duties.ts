@@ -58,21 +58,24 @@ interface VersionLink {
 const REVIEWED = new Set(['approved', 'published', 'superseded']);
 
 /**
- * The authors whose work in `versionId` nobody else has approved yet: its own
- * author, and those of the versions it was copied from, back to the last one
- * that passed review. Without the copied ones, an author could have a
- * colleague clone their version and then approve it.
+ * The versions whose content nobody else has approved yet: `versionId`, and
+ * those it was copied from, back to the last one that passed review. Without
+ * the copied ones, an author could have a colleague clone their version and
+ * then approve it.
  */
-export function unreviewedAuthors(versions: VersionLink[], versionId: string): Set<string> {
+export function unreviewedVersions<T extends VersionLink>(versions: T[], versionId: string): T[] {
   const byId = new Map(versions.map((version) => [version.id, version]));
-  const authors = new Set<string>();
-  const seen = new Set<string>();
+  const found = new Set<T>();
   let version = byId.get(versionId);
-  while (version && !seen.has(version.id)) {
-    seen.add(version.id);
-    authors.add(version.authorId);
+  while (version && !found.has(version)) {
+    found.add(version);
     const previous = version.previousVersionId ? byId.get(version.previousVersionId) : undefined;
     version = previous && !REVIEWED.has(previous.status) ? previous : undefined;
   }
-  return authors;
+  return [...found];
+}
+
+/** The authors of those versions. */
+export function unreviewedAuthors(versions: VersionLink[], versionId: string): Set<string> {
+  return new Set(unreviewedVersions(versions, versionId).map((version) => version.authorId));
 }

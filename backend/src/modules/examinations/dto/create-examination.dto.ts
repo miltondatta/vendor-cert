@@ -1,6 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ExaminationType } from '@prisma/client';
-import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
+import { CreateBlueprintDto } from './create-blueprint.dto';
 
 /**
  * Milestone 08 §7. `academyId`/`authorId`/`status` are never accepted here —
@@ -16,6 +25,7 @@ export class CreateExaminationDto {
 
   @ApiProperty()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(255)
   name!: string;
 
@@ -40,4 +50,10 @@ export class CreateExaminationDto {
   @IsString()
   @MaxLength(16)
   language?: string;
+
+  @ApiPropertyOptional({ type: CreateBlueprintDto, description: 'The settings of version 1.' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateBlueprintDto)
+  blueprint?: CreateBlueprintDto;
 }

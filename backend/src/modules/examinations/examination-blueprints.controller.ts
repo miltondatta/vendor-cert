@@ -101,6 +101,18 @@ export class ExaminationBlueprintsController {
     );
   }
 
+  @Get(':blueprintId/validation')
+  @RequirePermission('examination.view')
+  @ApiOperation({ summary: 'Whether this version is complete enough to be reviewed.' })
+  validation(
+    @Param('academyId') academyId: string,
+    @Param('examinationId') examinationId: string,
+    @Param('blueprintId') blueprintId: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.blueprints.validate(actor.id, academyId, examinationId, blueprintId);
+  }
+
   @Post(':blueprintId/validate')
   @RequirePermission('examination.view')
   @ApiOperation({ summary: 'Structural validation — never mutates anything (brief §12).' })
