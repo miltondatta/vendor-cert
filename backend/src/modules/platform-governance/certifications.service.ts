@@ -3,12 +3,17 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { Certification, CertificationStatus } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
 import { AuditService } from '../audit/audit.service';
+import {
+  NOTICE_TRANSACTION,
+  TemplateNotifier,
+} from '../certification-templates/template-notifier.service';
 import type { CertificationQueryDto } from './dto/certification-query.dto';
 import type { CreateCertificationDto } from './dto/create-certification.dto';
 import type { UpdateCertificationDto } from './dto/update-certification.dto';
@@ -41,6 +46,8 @@ export class CertificationsService {
     private readonly admin: AdminPrismaService,
     private readonly tenantPrisma: TenantPrismaService,
     private readonly audit: AuditService,
+    /** Not in the worker process, which changes no status. */
+    @Optional() private readonly notifier?: TemplateNotifier,
   ) {}
 
   async list(query: CertificationQueryDto, options: { forPublic: boolean }) {
@@ -175,10 +182,21 @@ export class CertificationsService {
       );
     }
 
-    const updated = await this.admin.certification.update({
-      where: { id },
-      data: { status: transition.to },
-    });
+    const [updated, notices] = await this.admin.$transaction(async (tx) => {
+      // Only from the state read above: two requests at once are one change, reported once.
+      const { count } = await tx.certification.updateMany({
+        where: { id, status: certification.status },
+        data: { status: transition.to },
+      });
+      if (count !== 1) throw new ConflictException('The status has changed. Reload and try again.');
+      const updated = await tx.certification.findUniqueOrThrow({ where: { id } });
+      const notices =
+        certification.status === 'active' &&
+        transition.to !== 'active' &&
+        (await this.notifier?.catalogueClosed(tx, { certificationId: id }));
+      return [updated, notices || []] as const;
+    }, NOTICE_TRANSACTION);
+    await this.notifier?.deliver(notices);
     await this.audit.record({
       actorUserId,
       action: `certification.${action}`,

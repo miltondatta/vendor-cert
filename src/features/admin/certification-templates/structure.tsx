@@ -53,6 +53,7 @@ export function StructureView({ version, domains, sections, fields }: { version:
               <div className="flex items-start gap-3"><span className="min-w-0 flex-1 font-semibold text-ink">{d.code && `${d.code} · `}{d.name}</span><span className="tabular text-ink-2">{weightText(d)}</span></div>
               {d.description && <p className="mt-1 text-ink-2">{d.description}</p>}
               {d.officialQuestionCount != null && <p className="mt-1 text-ink-3">{d.officialQuestionCount} questions</p>}
+              {d.suggestedMockCount != null && <p className="mt-1 text-ink-3">{d.suggestedMockCount} questions suggested for a practice exam, not an official number</p>}
               {d.topics.length > 0 && <TopicList topics={d.topics} />}
             </li>
           ))}</ol>
@@ -114,11 +115,14 @@ export const editDomain = (d: TemplateDomain): EditDomain => ({
   domainKey: d.domainKey, suggestedMockCount: d.suggestedMockCount, code: text(d.code), name: d.name, description: text(d.description), weightPct: text(d.weightPct), weightMinPct: text(d.weightMinPct),
   weightMaxPct: text(d.weightMaxPct), officialQuestionCount: text(d.officialQuestionCount), topics: d.topics.map(editTopic),
 });
-export const editConfiguration = (v: TemplateVersionDetail): Text => ({
+export const editConfiguration = (v: Omit<EditableVersion, 'domains' | 'sections'>): Text => ({
   ...Object.fromEntries([...NUMBERS, ...TEXTS].map((k) => [k, text(v[k])])), ...Object.fromEntries(FLAGS.map((k) => [k, flagText(v[k])])), languages: v.languages.join(', '),
 });
 
-export function StructureEditor({ version, base, token, onSaved }: { version: TemplateVersionDetail; base: string; token: string; onSaved: () => void }) {
+/** What the editor needs of a version. */
+type EditableVersion = VersionContent & Pick<TemplateVersionDetail, 'id' | 'status' | 'revisionCounter' | 'changeSummary' | 'domains' | 'sections'>;
+/** `own`: a template of an Academy. It has no evidence, and only suggests numbers of questions. */
+export function StructureEditor({ version, base, token, onSaved, own }: { version: EditableVersion; base: string; token: string; onSaved: () => void; own?: boolean }) {
   const [cfg, setCfg] = useState<Text>(() => editConfiguration(version));
   const [types, setTypes] = useState(version.questionTypes);
   const [domains, setDomains] = useState(() => version.domains.map(editDomain));
@@ -148,7 +152,7 @@ export function StructureEditor({ version, base, token, onSaved }: { version: Te
     <div className="flex flex-col gap-5">
       {version.status === 'changes_requested' && <Alert tone="info" title="Saving reopens this version as a draft">Submit it again when it is ready.</Alert>}
       <Panel title="Exam configuration">
-        <p className="mb-4 text-[13px] text-ink-3">Leave a value empty when it isn’t known. On the Evidence tab, say where each value comes from or why it is missing.</p>
+        <p className="mb-4 text-[13px] text-ink-3">{own ? 'Leave a value empty when it isn’t decided. Whatever you change is marked as your Academy’s own.' : 'Leave a value empty when it isn’t known. On the Evidence tab, say where each value comes from or why it is missing.'}</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {input('totalQuestions', 'Total questions')}{input('minQuestions', 'Minimum questions')}{input('maxQuestions', 'Maximum questions')}
           {input('scoredQuestions', 'Scored questions')}{input('unscoredQuestions', 'Unscored questions')}{input('totalMarks', 'Total marks')}
@@ -160,7 +164,7 @@ export function StructureEditor({ version, base, token, onSaved }: { version: Te
         </div>
       </Panel>
       <Panel title="Domains and objectives" pad={false} actions={<Button size="sm" variant="outline" leftIcon="plus" onClick={() => setDomains((all) => [...all, { domainKey: nextKey(all.map((d) => d.domainKey)), suggestedMockCount: null, code: '', name: '', description: '', weightPct: '', weightMinPct: '', weightMaxPct: '', officialQuestionCount: '', topics: [] }])}>Add domain</Button>}>
-        {domains.length === 0 ? <EmptyState icon="target" title="No domains yet" body="A template needs at least one domain before it can be submitted." /> : (
+        {domains.length === 0 ? <EmptyState icon="target" title="No domains yet" body={own ? 'Add them if the examination is divided by subject. Their names must match the domains of your questions.' : 'A template needs at least one domain before it can be submitted.'} /> : (
           <ol className="divide-y divide-line">{domains.map((d, i) => (
             <li key={d.domainKey} className="flex flex-col gap-3 px-5 py-4">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
@@ -169,7 +173,8 @@ export function StructureEditor({ version, base, token, onSaved }: { version: Te
                 <TextInput aria-label="Weight in percent" type="number" min={0} max={100} step="any" placeholder="Weight %" value={d.weightPct} onChange={(e) => patchDomain(i, { weightPct: e.target.value })} />
                 <TextInput aria-label="Minimum weight in percent" type="number" min={0} max={100} step="any" placeholder="or min %" value={d.weightMinPct} onChange={(e) => patchDomain(i, { weightMinPct: e.target.value })} />
                 <TextInput aria-label="Maximum weight in percent" type="number" min={0} max={100} step="any" placeholder="max %" value={d.weightMaxPct} onChange={(e) => patchDomain(i, { weightMaxPct: e.target.value })} />
-                <TextInput aria-label="Number of questions" type="number" min={0} placeholder="Questions" value={d.officialQuestionCount} onChange={(e) => patchDomain(i, { officialQuestionCount: e.target.value })} />
+                {own ? <TextInput aria-label="Suggested number of questions" type="number" min={0} placeholder="Questions" value={text(d.suggestedMockCount)} onChange={(e) => patchDomain(i, { suggestedMockCount: num(e.target.value) })} />
+                  : <TextInput aria-label="Number of questions" type="number" min={0} placeholder="Questions" value={d.officialQuestionCount} onChange={(e) => patchDomain(i, { officialQuestionCount: e.target.value })} />}
                 <div className="col-span-2 flex justify-end gap-1">
                   <Button size="sm" variant="ghost" disabled={i === 0} onClick={() => setDomains((all) => { const next = [...all]; [next[i - 1], next[i]] = [next[i]!, next[i - 1]!]; return next; })}>Move up</Button>
                   <Button size="sm" variant="ghost" leftIcon="trash" onClick={() => setDomains((all) => all.filter((_, k) => k !== i))}>Remove</Button>
@@ -193,7 +198,7 @@ export function StructureEditor({ version, base, token, onSaved }: { version: Te
           ))}</ol>
         )}
       </Panel>
-      <Panel title="About this version"><Field label="What changed" htmlFor="cf-change" hint="Academies see this once the version is published."><Textarea id="cf-change" rows={2} maxLength={2000} value={cfg.changeSummary} onChange={(e) => setCfg({ ...cfg, changeSummary: e.target.value })} /></Field></Panel>
+      <Panel title="About this version"><Field label="What changed" htmlFor="cf-change" hint={own ? 'Your colleagues see this next to the version.' : 'Academies see this once the version is published.'}><Textarea id="cf-change" rows={2} maxLength={2000} value={cfg.changeSummary} onChange={(e) => setCfg({ ...cfg, changeSummary: e.target.value })} /></Field></Panel>
       {error && <Alert tone="error" title="Not saved">{error}</Alert>}
       <div><Button onClick={save} loading={saving}>Save structure</Button></div>
     </div>

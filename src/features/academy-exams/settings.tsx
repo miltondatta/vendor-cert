@@ -8,10 +8,10 @@ const METHODS: Options['evaluationMethods'] = [
   { value: 'simple_pass_fail', label: 'Pass or fail on the total score', description: 'All marks are added up and compared with the pass mark.' },
   { value: 'weighted_domain', label: 'Weighted by domain', description: 'Each domain gives a percentage. The final percentage combines them by the weight of each domain.' },
 ];
-type Props = { f: SettingsForm; set: (f: SettingsForm) => void; errors: Errors; methods?: Options['evaluationMethods']; locked?: boolean };
-export function SettingsFields({ f, set, errors, methods = METHODS, locked }: Props) {
+type Props = { f: SettingsForm; set: (f: SettingsForm) => void; errors: Errors; methods?: Options['evaluationMethods']; locked?: boolean; /** Totals that follow from the domains and are not entered here. */ fixed?: readonly string[] };
+export function SettingsFields({ f, set, errors, methods = METHODS, locked, fixed = [] }: Props) {
   const input = (k: 'totalQuestions' | 'totalMarks' | 'totalDurationMinutes' | 'passingThreshold' | 'maxAttempts' | 'negativeMarkingFraction', step = '1') =>
-    <TextInput id={`s-${k}`} type="number" min={0} step={step} invalid={!!errors[k]} value={f[k]} onChange={(e) => set({ ...f, [k]: e.target.value })} />;
+    <TextInput id={`s-${k}`} type="number" min={0} step={step} disabled={fixed.includes(k)} invalid={!!errors[k]} value={f[k]} onChange={(e) => set({ ...f, [k]: e.target.value })} />;
   const date = (k: 'availabilityStart' | 'availabilityEnd' | 'enrollmentDeadline') =>
     <TextInput id={`s-${k}`} type="datetime-local" invalid={!!errors[k]} value={f[k]} onChange={(e) => set({ ...f, [k]: e.target.value })} />;
   const weights = f.weights.reduce((sum, w) => sum + (Number(w.weight) || 0), 0);

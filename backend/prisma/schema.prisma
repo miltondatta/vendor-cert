@@ -856,6 +856,7 @@ model CertificationTemplate {
   createdBy                User?                          @relation("CertificationTemplateCreatedBy", fields: [createdByUserId], references: [id])
   dismissedOfficialVersion CertificationTemplateVersion?  @relation("DismissedOfficialVersion", fields: [dismissedOfficialVersionId], references: [id])
   versions                 CertificationTemplateVersion[] @relation("TemplateVersions")
+  examinationSources       ExaminationTemplateSource[]
 
   @@index([academyId])
   @@index([certificationId])
@@ -935,8 +936,11 @@ model CertificationTemplateVersion {
   fieldRecords         TemplateFieldRecord[]
   contributors         TemplateVersionContributor[]
   reviews              TemplateReview[]
+  examinationSources   ExaminationTemplateSource[]
+  officialSources      ExaminationTemplateSource[]    @relation("OfficialSourceVersion")
 
   @@unique([templateId, versionNumber])
+  @@index([copiedFromVersionId])
   @@index([templateId])
   @@index([academyId])
   @@index([status])
@@ -2374,6 +2378,7 @@ model ExaminationVersion {
   examQuestions        ExaminationQuestion[]
   pools                ExaminationQuestionPool[]
   evaluationRule       ExaminationEvaluationRule?
+  templateSource       ExaminationTemplateSource?
   enrollments          Enrollment[]
   attempts             ExaminationAttempt[]
   results              ExaminationResult[]
@@ -2525,6 +2530,30 @@ model ExaminationEvaluationRule {
   version ExaminationVersion @relation(fields: [examinationVersionId], references: [id])
 
   @@map("examination_evaluation_rules")
+}
+
+/// The official template version an examination version was created from, and
+/// a copy of it as it was then. Written once; no account can change it.
+/// Not to be confused with `ExaminationVersion.officialBlueprintSnapshot`,
+/// which is the examination's own content at publication.
+model ExaminationTemplateSource {
+  examinationVersionId      String   @id @map("examination_version_id")
+  templateId                String   @map("template_id")
+  templateVersionId         String   @map("template_version_id")
+  templateSnapshot          Json     @map("template_snapshot")
+  /// Only when `templateVersionId` is an Academy's adapted version: the official version it is based on.
+  officialTemplateVersionId String?  @map("official_template_version_id")
+  createdAt                 DateTime @default(now()) @map("created_at")
+
+  version         ExaminationVersion            @relation(fields: [examinationVersionId], references: [id])
+  template        CertificationTemplate         @relation(fields: [templateId], references: [id])
+  templateVersion CertificationTemplateVersion  @relation(fields: [templateVersionId], references: [id])
+  officialVersion CertificationTemplateVersion? @relation("OfficialSourceVersion", fields: [officialTemplateVersionId], references: [id])
+
+  @@index([templateId])
+  @@index([templateVersionId])
+  @@index([officialTemplateVersionId])
+  @@map("examination_template_sources")
 }
 
 /// Milestone 08 §15 — append-only review timeline, mirrors

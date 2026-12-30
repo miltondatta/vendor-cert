@@ -44,8 +44,10 @@ const { PublishedTemplateView } = await import('@/features/vendor/examinations/o
 const { TABLES } = await import('@/app/router');
 const { EXAM_API_STATUS } = await import('@/features/vendor/examinations/apiStatus');
 const { CERT_LABEL } = await import('@/features/admin/blueprints/kit');
-const ax = { ...(await import('@/features/academy-exams/api')), ...(await import('@/features/academy-exams/common')), ...(await import('@/features/academy-exams/settings')), ...(await import('@/features/academy-exams/questions')), ...(await import('@/features/academy-exams/exams')) };
-export const m = { createElement, renderToStaticMarkup, BlueprintResultView, workflow, ApiError, accessFor, structure, rules, kit, PublishedTemplateView, TABLES, EXAM_API_STATUS, CERT_LABEL, ax };
+const ax = { ...(await import('@/features/academy-exams/api')), ...(await import('@/features/academy-exams/common')), ...(await import('@/features/academy-exams/settings')), ...(await import('@/features/academy-exams/questions')), ...(await import('@/features/academy-exams/exams')), ...(await import('@/features/academy-exams/templates')), ...(await import('@/features/academy-exams/allocation')), ...(await import('@/features/academy-exams/changes')), ...(await import('@/features/academy-exams/mine')), ...(await import('@/features/examination/independence')) };
+const { Disclaimer } = await import('@/features/candidate/portal/kit');
+const { OfficialNote } = await import('@/features/examination/start');
+export const m = { createElement, renderToStaticMarkup, BlueprintResultView, workflow, ApiError, accessFor, structure, rules, kit, PublishedTemplateView, TABLES, EXAM_API_STATUS, CERT_LABEL, ax, Disclaimer, OfficialNote };
 `);
 const out = path.join(dir, 'out.mjs');
 await esbuild.build({
@@ -206,7 +208,74 @@ const asked = (status, who) => ax.questionActions(status, who).sort().join();
 check('a question reviewer decides, an author does not', asked('in_review', REVIEWER) === 'approve,reject,request-revision' && asked('in_review', can('question.update')) === 'archive' && asked('draft', can('question.create')) === '');
 const log = html(ax.Entries, { items: [{ id: '1', kind: 'dates_changed', createdAt: '2030-01-01T00:00:00Z', actor: { id: 'p', name: 'Sample Person' }, note: 'More time', versionNumberAtAction: null, changes: { availabilityEnd: { from: null, to: '2031-01-01T00:00:00.000Z' } } }] });
 check('history shows who changed which date, from and to, and why', has(log, 'Dates changed', 'Sample Person', 'More time', 'End', 'Not set', '2031'), log.slice(0, 120));
-check('the screens say that an official template cannot be linked', has(html(ax.TemplateNotice, { onBrowse() {} }), 'can’t be linked yet'));
+
+/* ---- official templates in examinations ---- */
+const usable = { id: 'v2', versionNumber: 2, label: null, effectiveFrom: null, effectiveTo: null, selectable: true, notSelectableReason: null };
+const pick = html(ax.ChooseVersion, { versions: [usable], onUse() {} });
+check('no version is chosen beforehand, and nothing can be used until one is', has(pick, 'Version 2', 'Use this version') && !/checked/.test(pick) && /<button[^>]*disabled/.test(pick), pick.slice(0, 200));
+const unusable = html(ax.ChooseVersion, { versions: [{ ...usable, selectable: false, notSelectableReason: 'The certification exam has been retired.' }], onUse() {} });
+check('a version that cannot be used says why and offers no button', has(unusable, 'The certification exam has been retired.') && !unusable.includes('Use this version'));
+check('no template at all, and no match, are two different messages', has(html(ax.NoTemplates, { filtered: false, onClear() {}, onOwn() {} }), 'No official template is available yet', 'Use own settings') && has(html(ax.NoTemplates, { filtered: true, onClear() {}, onOwn() {} }), 'No template matches'));
+const start = html(ax.StartFrom, { value: 'own', onTemplate() {}, onOwn() {} });
+check('creation offers an official template or own settings', has(start, 'An official template', 'Our own settings'));
+const plan = {
+  template: { ...published, certificationId: 'c' }, origins: { totalQuestions: 'official', totalMarks: 'platform', totalDurationMinutes: 'official', domainWeights: 'official', evaluationMethod: 'platform' },
+  settings: { totalQuestions: 60, totalMarks: 100, totalDurationMinutes: 90, evaluationMethod: 'weighted_domain', domainWeights: { B: 60, A: 40 }, negativeMarkingEnabled: true, negativeMarkingFraction: 0.25 },
+  notTransferred: [{ label: 'Pass mark', value: '700 scaled', reason: 'Decide on your own.' }], missing: [{ key: 'passingThreshold', label: 'Pass mark' }],
+};
+const filled = ax.settingsFromPlan(plan);
+check('the form takes the template’s values and leaves the rest empty', filled.totalQuestions === '60' && filled.weights.length === 2 && filled.negativeMarkingFraction === '0.25' && filled.passingThreshold === '' && 'passingThreshold' in ax.settingsErrors(filled), JSON.stringify(filled));
+const originOf = (form) => Object.fromEntries(ax.planRows(plan, form).map((r) => [r.key, r.origin]));
+check('unchanged values keep their origin; a missing one is the Academy’s', JSON.stringify([originOf(filled).totalQuestions, originOf(filled).totalMarks, originOf(filled).domainWeights, originOf(filled).passingThreshold]) === '["official","platform","official","academy"]', JSON.stringify(originOf(filled)));
+check('a changed value is no longer official', originOf({ ...filled, totalDurationMinutes: '45' }).totalDurationMinutes === 'academy' && originOf({ ...filled, weights: [{ domain: 'A', weight: '50' }, { domain: 'B', weight: '50' }] }).domainWeights === 'academy');
+const planned = html(ax.PlanPanel, { plan, f: { ...filled, totalDurationMinutes: '45' } });
+check('the creation screen names template, version, authority, origins and what is missing', has(planned, 'Sample template', 'Sample Authority', 'Official', 'From the template, not official', 'Changed by your Academy', '45 minutes', '90 minutes', 'Enter these yourself: pass mark', '700 scaled'), planned.slice(0, 200));
+const row = { key: 'totalDurationMinutes', label: 'Duration', value: '45 minutes', templateValue: '90 minutes', origin: 'academy' };
+const kept = html(ax.LinkedView, { s: { linked: true, templateId: 't', templateVersionId: 'v2', takenAt: '2030-01-01T00:00:00Z', currentStatus: 'superseded', template: published, settings: [row], notTransferred: [] } });
+check('an examination shows its template version, and that a newer one exists', has(kept, 'Sample template', 'Changed by your Academy', 'This examination keeps the version it was based on.') && !/<input/.test(kept), kept.slice(0, 200));
+check('an examination without a template says so', has(html(ax.LinkedView, { s: { linked: false } }), 'Not based on a template.'));
+check('the template page offers an examination only to those who may create one', html(m.PublishedTemplateView, { template: published, back: { label: 'Back', onClick() {} }, onUse() {} }).includes('Create examination') && !academy.includes('Create examination'));
+
+/* ---- templates of the Academy ---- */
+const nothing = ax.emptyAllocation();
+const short = ax.formFor(plan, { ...nothing, format: 'short' }, { ...filled, instructions: 'Kept' });
+check('a short examination starts without the totals of the full one, and keeps what was written', short.totalQuestions === '' && short.totalMarks === '' && short.totalDurationMinutes === '' && short.instructions === 'Kept' && short.evaluationMethod === 'weighted_domain', JSON.stringify(short));
+check('back to full: the template’s values are there again', ax.formFor(plan, nothing, short).totalQuestions === '60');
+check('empty fields are not sent as zero', !['totalQuestions', 'totalMarks', 'totalDurationMinutes', 'passingThreshold'].some((k) => k in ax.choicesBody({ ...nothing, format: 'short' }, short).settings));
+const byDomain = { ...nothing, format: 'domain', rows: { A: '2', B: '' }, each: '5' };
+const chosenBody = ax.choicesBody(byDomain, { ...short, totalMarks: '99' });
+check('by domain: only the chosen domains are sent, and totals that follow are not', JSON.stringify(chosenBody.allocation) === '[{"domain":"A","questions":2}]' && chosenBody.marksPerQuestion === 5 && !('totalMarks' in chosenBody.settings) && !('totalQuestions' in chosenBody.settings) && !('drawFromBankIds' in chosenBody), JSON.stringify(chosenBody));
+const checked = { valid: false, errors: ['“A” needs 2 questions, but only 1 can be used. 1 are missing.'], missing: [{ key: 'totalDurationMinutes', label: 'Duration' }], settings: { totalQuestions: 2, totalMarks: 10 }, domains: [{ domain: 'A', questions: 2, marks: 10, eligible: 1, missing: 1 }, { domain: 'B', questions: null, marks: null, eligible: 4, missing: 0 }], banks: [{ id: 'b', name: 'Sample bank', shared: true }], suggestion: { basis: 'ranges', rows: [{ domain: 'A', questions: 1 }, { domain: 'B', questions: 1 }] } };
+const table = html(ax.AllocationPanel, { x: byDomain, set() {}, domains: ['A', 'B'], check: checked, busy: false, error: '' });
+check('the table shows needed, usable and missing questions, and the totals', has(table, 'Can be used', '1 missing', 'Total') && has(table, 'It is a suggestion, not an official requirement.', 'That is an estimate.'), table.slice(0, 200));
+const verdict = html(ax.CheckPanel, { check: checked, busy: false });
+check('what is in the way is said before anything is saved', has(verdict, '1 question missing', 'Still to enter: duration', '1 are missing'), verdict);
+check('a complete plan shows questions, marks and time', has(html(ax.CheckPanel, { check: { ...checked, valid: true, errors: [], missing: [], domains: [], settings: { totalQuestions: 2, totalMarks: 10, totalDurationMinutes: 5 } }, busy: false }), '2 questions, 10 marks, 5 minutes'));
+check('without domains, an examination by domain cannot be chosen', /disabled/.test(html(ax.FormatPanel, { x: nothing, set() {}, domains: [], own: false })) && !/disabled/.test(html(ax.FormatPanel, { x: nothing, set() {}, domains: ['A'], own: false })));
+const source = { templateId: 't', title: 'Sample official', versionId: 'v1', versionNumber: 1, status: 'superseded', notSelectableReason: null, newerVersion: { id: 'v2', versionNumber: 2 }, dismissed: false };
+const mine = { id: 'm', title: 'Sample own', kind: 'academy_adapted', status: 'active', certificationName: 'C', authorityName: null, updatedAt: '2030-01-01T00:00:00Z', official: source, publishedVersion: { id: 'x', versionNumber: 3 }, draftVersion: null, totalQuestions: 5, durationMinutes: null };
+const owned = html(ax.OwnTable, { rows: [mine, { ...mine, id: 'n', title: 'Sample custom', kind: 'academy_custom', official: null, publishedVersion: null }], open() {} });
+check('own templates show their owner, kind, official source and version', has(owned, 'Owned by your Academy', 'Adapted from official', 'Sample official', 'Version 1', 'Official version 2 available', 'Custom', 'Not published'), owned.slice(0, 200));
+check('a custom template is never called official', !/official/i.test(html(ax.Labels, { t: { kind: 'academy_custom', status: 'active' } })));
+check('a dismissed reminder is gone, a suspension is not', ax.sourceNote({ ...source, dismissed: true }) === null && ax.sourceNote({ ...source, dismissed: true, status: 'suspended' }).label.includes('suspended'));
+const acts = (t, who) => ax.ownActions(t, who).join();
+const has1 = (...statuses) => ({ status: 'active', versions: statuses.map((status) => ({ status })) });
+check('own template actions follow the version and the role', acts(has1('draft'), MANAGER) === 'publish,rename,archive' && acts(has1('published'), MANAGER) === 'create,version,rename,archive' && acts(has1('draft', 'published'), MANAGER) === 'create,publish,rename,archive' && acts({ status: 'archived', versions: [] }, MANAGER) === 'restore' && acts(has1('published'), VIEWER) === '', acts(has1('published'), MANAGER));
+const side = (name, over = {}) => ({ name, weightPct: '40', weightMinPct: null, weightMaxPct: null, officialQuestionCount: null, suggestedMockCount: null, topics: 1, ...over });
+const official = { state: 'known', origin: 'official_source', verification: 'verified' };
+const diff = { fields: [{ field: 'durationMinutes', label: 'Exam duration', from: 60, to: 75, fromOrigin: { state: 'known', origin: 'academy_setting' }, toOrigin: official }, { field: 'totalMarks', label: 'Total marks', from: null, to: 10, fromOrigin: { state: 'not_disclosed', origin: 'official_source' }, toOrigin: official }], domains: { added: [side('New')], removed: [side('Old')], changed: [{ from: side('Same'), to: side('Same', { weightPct: '50' }) }], fromOrigin: official, toOrigin: official }, sections: null };
+const compared = html(ax.ChangesView, { c: diff, from: 'Version 1', to: 'Version 2' });
+check('a comparison names added, removed and changed, with the origin of each value', has(compared, 'Added', 'Removed', 'Changed', '60', '75', 'Not stated', 'Domain: New', 'Domain: Old', '40%', '50%', m.kit.ORIGIN_LABEL.academy_setting, 'Verified against an official source', m.kit.FIELD_STATE_LABEL.not_disclosed), compared.slice(0, 200));
+const nobody = { go() {}, can: () => false };
+const impact = (status, who = nobody) => html(ax.ImpactView, { a: who, i: { templateId: 't', title: 'T', authorityName: null, certificationName: null, newest: { id: 'v2', versionNumber: 2, status: 'published', changeSummary: 'Longer', effectiveFrom: null, selectable: true, notSelectableReason: null }, used: [{ id: 'v1', versionNumber: 1, status, notSelectableReason: null, usedBy: [{ kind: 'examination', id: 'e', name: 'Sample exam', status: 'active' }], changes: diff }] } });
+for (const status of ['superseded', 'suspended', 'retired']) check(`${status}: says what it means for existing and for new examinations`, has(impact(status), 'What you have:', 'New examinations:', ax.IMPACT[status].existing, ax.IMPACT[status].fresh, 'Sample exam', 'Nothing of yours changes on its own.'));
+check('only those who may are offered a template or examination from the newer version', !impact('superseded').includes('Adapt version 2') && has(impact('superseded', { go() {}, can: () => true }), 'Adapt version 2', 'Create examination from version 2'));
+const note = (over = {}) => ({ id: 'n', eventType: 'certification_template.retired', createdAt: '', academyId: 'mine', channel: 'in_app', payload: { templateId: 't' }, ...over });
+check('notices: only of this Academy and about templates, each once', ax.templateNotices([note(), note({ channel: 'email' }), note({ academyId: 'other' }), note({ eventType: 'member.invited' })], 'mine').length === 1);
+const ownEditor = html(StructureEditor, { own: true, version: { ...version, status: 'draft' }, base: '', token: '', onSaved() {} });
+check('the Academy’s editor suggests numbers and does not state official ones', ownEditor.includes('Suggested number of questions') && !ownEditor.includes('aria-label="Number of questions"') && !ownEditor.includes('Evidence tab'), ownEditor.slice(0, 200));
+check('the same independence notice for Academies and candidates', [ax.IndependenceNotice, m.Disclaimer, m.OfficialNote].every((n) => has(html(n, {}), ax.INDEPENDENCE)) && ['practice and simulation', 'training and preparation', 'not the certification authority', 'doesn’t award an official certification', 'only from the authority'].every((x) => ax.INDEPENDENCE.includes(x)));
+check('own templates and updates have an address', m.TABLES.academy.some(([path]) => path.startsWith('/academy/examinations')));
 
 console.log(`\n${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -9,23 +9,32 @@ import { ApiError } from '@/services/auth/apiClient';
 import { useApi } from '@/services/auth/useApi';
 import {
   EXAM_TYPE, HISTORY, STAGE, VERSION_STATUS, choices, dateErrors, emptySettings, examActions, fromLocal, isEditable, num, passMark, plural, settingsBody, settingsErrors, settingsOf, toLocal, when,
-  type Certification, type Errors, type Exam, type ExamAction, type ExamRow, type ExamType, type HistoryEntry, type Options, type Paginated, type Readiness, type Stage, type Summary, type Validation, type Version, type VersionDetail,
+  type Certification, type Errors, type Exam, type ExamAction, type ExamRow, type ExamType, type HistoryEntry, type Options, type Paginated, type Readiness, type SettingsForm, type Stage, type Summary, type Validation, type Version, type VersionDetail,
 } from '@/features/academy-exams/api';
 import { AcademyScreen, ConfirmAction, Facts, Figure, RowTitle, StatusBadge, Table, query, useChange, type Academy, type Confirmation, type ScreenProps } from '@/features/academy-exams/common';
 import { SettingsFields } from '@/features/academy-exams/settings';
 import { QuestionsTab } from '@/features/academy-exams/selection';
+import { AllocationPanel, CheckPanel, FormatPanel, choicesBody, emptyAllocation, useCheck, usesDomains, type Allocation } from '@/features/academy-exams/allocation';
+import { Updates, templateNotices, type Notice } from '@/features/academy-exams/changes';
+import { MyTemplates, OwnPicker, TitleDialog } from '@/features/academy-exams/mine';
+import { IndependenceNotice } from '@/features/examination/independence';
+import { PlanPanel, StartFrom, TemplateOfVersion, TemplatePicker, settingsFromPlan, type TemplatePlan } from '@/features/academy-exams/templates';
 
 const PAGE = 20;
 const TABS = ['overview', 'settings', 'questions', 'review', 'history'] as const;
 type Tab = (typeof TABS)[number];
-export function ExamScreens(p: ScreenProps) {
+/** Who offers what is said below every examination screen. */
+export const ExamScreens = (p: ScreenProps) => <><Screens {...p} /><IndependenceNotice className="mt-8 border-t border-line pt-4" /></>;
+function Screens(p: ScreenProps) {
   const { view = 'home', id } = p.route;
   if (view === 'official') return <OfficialTemplates id={id} />;
   return (
     <AcademyScreen {...p} need={view === 'new' ? 'examination.create' : 'examination.view'} what={view === 'new' ? 'create examinations' : 'see examinations'}>
       {(a) => view === 'list' ? <ExamList a={a} stage={p.route.filter?.stage as Stage} />
-        : view === 'new' ? <NewExam a={a} />
+        : view === 'new' ? <NewExam key={JSON.stringify(p.route.filter ?? {})} a={a} from={p.route.filter ?? {}} />
         : view === 'review' ? <ReviewQueue a={a} />
+        : view === 'templates' ? <MyTemplates key={JSON.stringify([id, p.route.filter?.adapt])} a={a} id={id} filter={p.route.filter} />
+        : view === 'updates' ? <Updates a={a} id={id} />
         : view === 'exam' && id ? <ExamPage key={id} a={a} id={id} tab={(TABS as readonly string[]).includes(p.route.filter?.tab ?? '') ? (p.route.filter!.tab as Tab) : 'overview'} />
         : <Home a={a} />}
     </AcademyScreen>
@@ -39,12 +48,16 @@ const certOf = (c: Certification) => [c.authority?.name, c.name].filter(Boolean)
 function Home({ a }: { a: Academy }) {
   const summary = useApi<Summary>(`${a.path}/examinations/summary`);
   const recent = useApi<Paginated<ExamRow>>(`${a.path}/examinations?pageSize=5`);
+  const news = useApi<Paginated<Notice>>('/me/notifications?pageSize=50');
+  const since = Date.now() - 30 * 86_400_000;
+  const fresh = templateNotices(news.data?.data ?? [], a.id).filter((n) => Date.parse(n.createdAt) > since);
   const s = summary.data;
   return (
     <>
       <PageHead title="Exam dashboard" description="The examinations of your Academy and where each one stands." actions={<NewButton a={a} />} />
       {loadState('the figures', summary) ?? <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{(['draft', 'under_review', 'changes_requested', 'approved', 'published', 'suspended', 'rejected', 'archived'] as Stage[]).map((k) => <Figure key={k} label={STAGE[k].label} value={s!.stages[k]} onClick={() => a.go({ page: 'em', view: 'list', filter: { stage: k } })} />)}</div>}
       {!!s?.awaitingReview && a.can('exam.grade') && <div className="mt-5"><Alert tone="info" title={`${plural(s.awaitingReview, 'examination')} waiting for review`} action={<Button size="sm" variant="outline" onClick={() => a.go({ page: 'em', view: 'review' })}>Open review queue</Button>} /></div>}
+      {fresh.length > 0 && <div className="mt-5"><Alert tone="info" title={`${plural(fresh.length, 'update')} to official templates you use, in the last 30 days`} action={<Button size="sm" variant="outline" onClick={() => a.go({ page: 'em', view: 'updates' })}>See updates</Button>} /></div>}
       <Panel className="mt-5" title="Newest examinations" pad={false} actions={<Button size="sm" variant="ghost" rightIcon="arrow-right" onClick={() => a.go({ page: 'em', view: 'list' })}>All examinations</Button>}>
         {loadState('the examinations', recent) ?? (recent.data!.data.length ? <ExamTable a={a} rows={recent.data!.data} /> : <EmptyState icon="clipboard" title="No examinations yet" body="Create the first one. It starts as a draft that only your Academy sees." action={<NewButton a={a} />} />)}
       </Panel>
@@ -115,12 +128,75 @@ const detailBody = (d: Details) => ({ name: d.name.trim(), code: d.code.trim(), 
 const Problems = ({ errors, failed }: { errors: Errors; failed: string }) => (
   <>{Object.keys(errors).length > 0 && <Alert tone="error" title="Some fields need attention">{Object.values(errors).join(' ')}</Alert>}{failed && <Alert tone="error" title="Not saved">{failed}</Alert>}</>
 );
-/** Said plainly instead of a control that could not work: examinations have no place to store a template yet. */
-export const TemplateNotice = ({ onBrowse }: { onBrowse: () => void }) => (
-  <Alert tone="info" title="Official templates can’t be linked yet" action={<Button size="sm" variant="outline" onClick={onBrowse}>View official templates</Button>}>An examination can’t be based on an official template yet. Enter the settings yourself. They are your Academy’s own and are not shown as official requirements.</Alert>
-);
-
-function NewExam({ a }: { a: Academy }) {
+/** Which step is open stands in the address, so that Back and a shared link work. */
+function NewExam({ a, from }: { a: Academy; from: Record<string, string> }) {
+  if (from.template && from.version) return <FromTemplate a={a} template={from.template} version={from.version} own={!!from.own} />;
+  if (from.from === 'mine') return <OwnPicker a={a} />;
+  if (from.template || from.from === 'template') return <TemplatePicker a={a} id={from.template} />;
+  return <OwnSettings a={a} />;
+}
+function FromTemplate({ a, template, version, own }: { a: Academy; template: string; version: string; own: boolean }) {
+  const plan = useApi<TemplatePlan>(`${a.path}/examinations/from-template/${encodeURIComponent(template)}/versions/${encodeURIComponent(version)}`);
+  const back = own ? { label: 'Choose another template', onClick: () => a.go({ page: 'em', view: 'new', filter: { from: 'mine' } }) } : { label: 'Choose another version', onClick: () => a.go({ page: 'em', view: 'new', filter: { template } }) };
+  if (plan.data) return <TemplateForm a={a} plan={plan.data} back={back} />;
+  const refused = plan.error instanceof ApiError && [404, 409].includes(plan.error.status);
+  return <><PageHead title="Create examination" back={back} />{refused ? <EmptyState icon="layers" title="This version can’t be used" body={plan.error!.message} action={<Button variant="outline" onClick={() => a.go({ page: 'em', view: 'new', filter: { from: own ? 'mine' : 'template' } })}>Choose a template</Button>} /> : loadState('this template version', plan)}</>;
+}
+/** The form for another kind of examination. What belongs to the full length is emptied, never guessed. */
+export function formFor(plan: TemplatePlan, x: Allocation, kept: SettingsForm): SettingsForm {
+  const f = { ...kept, ...settingsFromPlan(plan) };
+  for (const k of ['maxAttempts', 'randomizeQuestionOrder', 'randomizeOptionOrder', 'availabilityStart', 'availabilityEnd', 'enrollmentDeadline', 'instructions'] as const) Object.assign(f, { [k]: kept[k] });
+  if (x.format !== 'full') Object.assign(f, { totalQuestions: '', totalMarks: '', totalDurationMinutes: '', ...(f.passingThresholdType === 'marks' ? { passingThreshold: '', passingThresholdType: 'percentage' } : {}) });
+  // Weights would name domains that this examination may leave out. They stay in the form and can be switched on again.
+  if (usesDomains(x)) f.evaluationMethod = 'simple_pass_fail';
+  return f;
+}
+function TemplateForm({ a, plan, back }: { a: Academy; plan: TemplatePlan; back: { label: string; onClick: () => void } }) {
+  const t = plan.template;
+  const domains = t.domains.map((d) => d.name.trim());
+  const [d, setD] = useState<Details>({ name: '', code: '', description: '', examinationType: 'mock', language: 'en' });
+  const [f, setF] = useState(() => settingsFromPlan(plan));
+  const [x, setX] = useState(emptyAllocation);
+  const [errors, setErrors] = useState<Errors>({});
+  const { busy, error, run } = useChange();
+  const allocated = usesDomains(x);
+  const chosen = { templateId: t.id, templateVersionId: t.version.id, ...choicesBody(x, f) };
+  const { check, busy: checking, error: unchecked } = useCheck(a, chosen);
+  // With domains, the totals follow from them.
+  const shown: SettingsForm = allocated && check ? { ...f, totalQuestions: check.errors.length && !check.domains.some((r) => r.questions) ? '' : num(check.settings.totalQuestions), totalMarks: x.each.trim() ? num(check.settings.totalMarks) : f.totalMarks } : f;
+  const change = (next: Allocation) => {
+    if (next.format !== x.format || usesDomains(next) !== allocated) setF(formFor(plan, next, f));
+    setX(next);
+  };
+  const save = async () => {
+    const found = { ...detailErrors(d), ...settingsErrors(shown) };
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    await run(async () => {
+      const made = await a.send<{ id: string }>('post', `${a.path}/examinations/from-template`, { ...detailBody(d), ...chosen });
+      a.toast({ tone: 'success', title: 'Examination created as a draft', body: `It is based on version ${t.version.versionNumber} of the template. ${chosen.drawFromBankIds ? 'Its questions are drawn when it is published.' : 'Now add its questions.'}` }); open(a, made.id, 'questions');
+    });
+  };
+  const blocked = checking || !check?.valid || (allocated && x.draw && !x.banks.length);
+  return (
+    <>
+      <PageHead title="Create examination" back={back} description="The template has filled in the settings. Check them, change what your Academy does differently, and save a draft." />
+      <div className="space-y-5">
+        <FormatPanel x={x} set={change} domains={domains} own={!!t.kind} />
+        <PlanPanel plan={plan} f={shown} />
+        {allocated && <AllocationPanel x={x} set={change} domains={domains} check={check} busy={checking} error={unchecked} />}
+        <Panel title="About the examination"><DetailFields d={d} set={setD} errors={errors} /></Panel>
+        {allocated && !!plan.settings.domainWeights && f.evaluationMethod === 'simple_pass_fail' && <Alert tone="info" title="Weighted scoring is off">The weights of the template hold for all its domains together. You can turn weighted scoring on below if every domain you use has a weight and they add up to 100%.</Alert>}
+        <SettingsFields f={shown} set={setF} errors={errors} fixed={allocated ? ['totalQuestions', ...(x.each.trim() ? ['totalMarks'] : [])] : undefined} />
+        <Problems errors={errors} failed={error} />
+        {!allocated && unchecked && <Alert tone="error" title="Couldn’t check the settings">{unchecked}</Alert>}
+        <CheckPanel check={check} busy={checking} />
+        <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => a.go({ page: 'em', view: 'list' })}>Cancel</Button><Button loading={busy} disabled={blocked} onClick={() => void save()}>Create draft</Button></div>
+      </div>
+    </>
+  );
+}
+function OwnSettings({ a }: { a: Academy }) {
   const options = useApi<Options>(`${a.path}/examinations/options`);
   const [d, setD] = useState<Details>({ name: '', code: '', description: '', examinationType: 'mock', language: 'en' });
   const [authority, setAuthority] = useState('');
@@ -148,12 +224,12 @@ function NewExam({ a }: { a: Academy }) {
     <>
       {head}
       <div className="space-y-5">
+        <StartFrom value="own" onTemplate={() => a.go({ page: 'em', view: 'new', filter: { from: 'template' } })} onMine={() => a.go({ page: 'em', view: 'new', filter: { from: 'mine' } })} onOwn={() => undefined} />
         <Panel title="Certification">
           {all.length ? <div className="grid gap-4 md:grid-cols-2">
             <Field label="Authority" htmlFor="x-auth" optional hint="Narrows the list of certifications."><Select id="x-auth" value={authority} onChange={(v) => { setAuthority(v); if (v && chosen?.authority?.id !== v) setCertification(''); }} options={[{ value: '', label: 'All authorities' }, ...authorities.map(([value, label]) => ({ value, label }))]} /></Field>
             <Field label="Certification" htmlFor="x-cert" required error={errors.certification} hint="This can’t be changed later."><Select id="x-cert" value={certification || null} onChange={setCertification} invalid={!!errors.certification} options={shown.map((c) => ({ value: c.id, label: c.name, hint: c.authority?.name }))} /></Field>
           </div> : <EmptyState compact icon="badge-check" title="No certification available" body="The platform has no active certification, and your Academy has none of its own." />}
-          <div className="mt-4"><TemplateNotice onBrowse={() => a.go({ page: 'em', view: 'official' })} /></div>
         </Panel>
         <Panel title="About the examination"><DetailFields d={d} set={setD} errors={errors} /></Panel>
         <SettingsFields f={f} set={setF} errors={errors} methods={options.data.evaluationMethods} />
@@ -186,7 +262,7 @@ function ExamPage({ a, id, tab }: { a: Academy; id: string; tab: Tab }) {
   const found = useApi<Exam>(path);
   const e = found.data; const version = e?.currentVersion;
   const readiness = useApi<Readiness>(version && ['draft', 'changes_requested', 'in_review'].includes(version.status) ? `${path}/review-readiness` : null);
-  const [asking, setAsking] = useState<ExamAction | null>(null);
+  const [asking, setAsking] = useState<ExamAction | 'template' | null>(null);
   const [changed, setChanged] = useState(0);
   const back = { label: 'All examinations', onClick: () => a.go({ page: 'em', view: 'list' }) };
   if (!e) {
@@ -215,7 +291,7 @@ function ExamPage({ a, id, tab }: { a: Academy; id: string; tab: Tab }) {
     <>
       <PageHead title={e.name} back={back} meta={<StatusBadge s={STAGE[e.stage]} />} description={[certOf(e.certification), e.code, version && `version ${version.versionNumber}`].filter(Boolean).join(' · ')} actions={<>
         {MAIN.filter((x) => actions.includes(x)).map((x) => <Button key={x} variant={['submit-review', 'approve', 'publish', 'activate'].includes(x) ? 'primary' : 'outline'} disabled={!!blocked(x)} onClick={() => setAsking(x)}>{ACTION_LABEL(x)}</Button>)}
-        {actions.some((x) => !MAIN.includes(x)) && <Menu trigger={({ toggle, open: on }) => <Button variant="outline" rightIcon="chevron-down" aria-haspopup="menu" aria-expanded={on} onClick={toggle}>More</Button>} items={actions.filter((x) => !MAIN.includes(x)).map((x) => ({ label: ACTION_LABEL(x), danger: true, onSelect: () => setAsking(x) }))} />}</>} />
+        {(actions.some((x) => !MAIN.includes(x)) || (version && a.can('exam.manage'))) && <Menu trigger={({ toggle, open: on }) => <Button variant="outline" rightIcon="chevron-down" aria-haspopup="menu" aria-expanded={on} onClick={toggle}>More</Button>} items={[...(version && a.can('exam.manage') ? [{ label: 'Save as template', onSelect: () => setAsking('template') }] : []), ...actions.filter((x) => !MAIN.includes(x)).map((x) => ({ label: ACTION_LABEL(x), danger: true, onSelect: () => setAsking(x) }))]} />}</>} />
       <div className="mb-5 space-y-3">
         {found.error && <Alert tone="warning" title="Couldn’t refresh" action={<Button size="sm" variant="outline" onClick={() => void found.reload()}>Try again</Button>}>{found.error.message}</Alert>}
         {readiness.data && <ReviewNotice r={readiness.data} deciding={deciding} />}
@@ -225,13 +301,17 @@ function ExamPage({ a, id, tab }: { a: Academy; id: string; tab: Tab }) {
       </div>
       <Tabs value={tab} onChange={go} tabs={[{ value: 'overview', label: 'Overview' }, { value: 'settings', label: 'Settings' }, { value: 'questions', label: 'Sections and questions' }, { value: 'review', label: 'Review' }, { value: 'history', label: 'History' }]} />
       <div className="mt-5" key={`${tab}-${changed}`}>
-        {tab === 'overview' && <Overview e={e} />}
+        {tab === 'overview' && <div className="space-y-5"><Overview e={e} />{version && <TemplateOfVersion path={`${path}/blueprints/${version.id}`} onCompare={(t) => a.go({ page: 'em', view: 'updates', id: t })} />}</div>}
         {tab === 'settings' && (version ? <SettingsTab a={a} e={e} version={version} path={path} onSaved={refresh} /> : <NoVersion />)}
         {tab === 'questions' && (version ? <QuestionsTab a={a} path={`${path}/blueprints/${version.id}`} version={version} editable={isEditable(e, a.can)} onChanged={() => void found.reload()} /> : <NoVersion />)}
         {tab === 'review' && (version ? <ReviewTab path={path} version={version} /> : <NoVersion />)}
         {tab === 'history' && <HistoryTab path={path} />}
       </div>
-      {asking && asking !== 'dates' && <ConfirmAction c={{ ...CONFIRM[asking], blocked: blocked(asking) }} onClose={() => setAsking(null)} onConfirm={(note) => confirm(asking, note)} />}
+      {asking === 'template' && version && <TitleDialog heading="Save as template" label="Save template" initial={e.name} onClose={() => setAsking(null)} onSave={async (title) => {
+        const made = await a.send<{ id: string; notIncluded: string[] }>('post', `${path}/blueprints/${version.id}/save-as-template`, { title });
+        a.toast({ tone: 'success', title: 'Template saved as a draft', body: 'Check it and publish it to use it for new examinations.' }); a.go({ page: 'em', view: 'templates', id: made.id });
+      }}><p>A new template of your Academy gets the settings, sections and domains of version {version.versionNumber}. The examination stays as it is.</p><p className="text-[13px] text-ink-3">Not included: questions and question banks, dates, instructions, attempts, and anything about candidates or results.</p></TitleDialog>}
+      {asking && asking !== 'dates' && asking !== 'template' && <ConfirmAction c={{ ...CONFIRM[asking], blocked: blocked(asking) }} onClose={() => setAsking(null)} onConfirm={(note) => confirm(asking, note)} />}
       {asking === 'dates' && e.publishedVersion && <DatesDialog a={a} path={path} v={e.publishedVersion} onClose={() => setAsking(null)} onDone={refresh} />}
     </>
   );
@@ -248,7 +328,7 @@ function Overview({ e }: { e: Exam }) {
   const v = e.currentVersion;
   return (
     <div className="grid gap-5 xl:grid-cols-2">
-      <Panel title="Examination"><Facts rows={[['Certification', e.certification.name], ['Authority', e.certification.authority?.name ?? 'Not recorded'], ['Type', EXAM_TYPE[e.examinationType]], ['Language', e.language], ['Created by', e.author?.name ?? 'Unknown'], ['Reviewed by', e.reviewer?.name ?? 'Not reviewed'], ['Official template', 'Not linked']]} />{e.description && <p className="mt-4 whitespace-pre-wrap text-[14px] text-ink-2">{e.description}</p>}</Panel>
+      <Panel title="Examination"><Facts rows={[['Certification', e.certification.name], ['Authority', e.certification.authority?.name ?? 'Not recorded'], ['Type', EXAM_TYPE[e.examinationType]], ['Language', e.language], ['Created by', e.author?.name ?? 'Unknown'], ['Reviewed by', e.reviewer?.name ?? 'Not reviewed']]} />{e.description && <p className="mt-4 whitespace-pre-wrap text-[14px] text-ink-2">{e.description}</p>}</Panel>
       {v && <Panel title={`Version ${v.versionNumber}`} actions={<StatusBadge s={VERSION_STATUS[v.status]} />}><Facts rows={[['Questions', v.totalQuestions], ['Total marks', num(v.totalMarks)], ['Duration', `${v.totalDurationMinutes} minutes`], ['Pass mark', passMark(v)], ['Attempts', v.maxAttempts ?? 'No limit'], ...datesOf(v)]} />{v.instructions && <><p className="mt-4 text-[12px] text-ink-3">Instructions</p><p className="whitespace-pre-wrap text-[14px] text-ink-2">{v.instructions}</p></>}</Panel>}
     </div>
   );

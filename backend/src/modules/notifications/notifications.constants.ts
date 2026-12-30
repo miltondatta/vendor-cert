@@ -30,6 +30,8 @@ export const MANDATORY_NOTIFICATION_EVENT_PREFIXES = [
   'corporate.suspended',
   'corporate.terminated',
   'organization_application.',
+  // An Academy must learn that a template it uses was withdrawn for a legal or accuracy problem.
+  'certification_template.suspended',
 ];
 
 export const MAX_NOTIFICATION_ATTEMPTS = 5;

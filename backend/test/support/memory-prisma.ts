@@ -60,6 +60,10 @@ export class MemoryPrisma {
       if ('notIn' in want) return !want.notIn.includes(value);
       if ('not' in want) return !same(value, want.not);
       if ('path' in want) return (value as Row | null)?.[want.path[0]] === want.equals;
+      if ('contains' in want)
+        return String(value ?? '')
+          .toLowerCase()
+          .includes(String(want.contains).toLowerCase());
       if ('hasSome' in want)
         return want.hasSome.some((v: unknown) => (value as unknown[]).includes(v));
       throw new Error(`Unsupported filter on ${where}`);

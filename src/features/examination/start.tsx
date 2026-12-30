@@ -1,4 +1,5 @@
 /* VCS · M13 · Exam start screen (information, rules, simulated readiness, checklist, confirmation) and resume screens. */
+import { IndependenceNotice } from '@/features/examination/independence';
 import { MockIdentityPanel } from '@/features/examination/mock';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
@@ -9,7 +10,7 @@ import { NoEntitlement, startBlock, windowState } from '@/features/candidate/por
 import { NAV_TEXT, PROD_NOTE, profileByEnt, timeWords, type Profile } from '@/data/domain/examProfiles';
 import { addSec, clockOf, hms, newAttemptId, newSession, useEx, type Session } from '@/features/examination/engine';
 
-export const OfficialNote = ({ className }: { className?: string }) => <p className={cx('flex items-start gap-1.5 text-[12px] text-ink-3', className)}><Icon name="info" size={13} className="mt-0.5 shrink-0" />This is a VCS mock examination for practice. It isn’t an official certification exam and doesn’t award a certification.</p>;
+export const OfficialNote = IndependenceNotice;
 function Rule({ ok, label, detail }: { ok: boolean | null; label: string; detail: ReactNode }) {
   const icon: IconName = ok == null ? 'info' : ok ? 'check-circle' : 'x-circle';
   return <li className="flex items-start gap-3 border-b border-line/70 py-2.5 last:border-0"><Icon name={icon} size={16} className={cx('mt-0.5 shrink-0', ok == null ? 'text-info-700' : ok ? 'text-success-700' : 'text-ink-3')} /><div className="min-w-0"><p className="text-[14px] font-medium">{label}<span className="sr-only">: {ok == null ? 'information' : ok ? 'yes' : 'no'}</span></p><p className="text-[13px] text-ink-2">{detail}</p></div></li>;

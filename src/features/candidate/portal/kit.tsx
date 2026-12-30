@@ -1,4 +1,5 @@
 /* VCS · M12 · Candidate Portal kit — context, shell (shared VCS sidebar + top bar), workspace switcher and shared pieces. */
+import { IndependenceNotice } from '@/features/examination/independence';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Breadcrumb, Button, EmptyState, ErrorState, IconButton, Menu, Skeleton, cx, focusRing, type Tone } from '@/components/ui';
@@ -63,7 +64,7 @@ export const Panel = ({ title, actions, children, className, pad = true }: { tit
 );
 export const SampleTag = ({ label = 'Sample data' }: { label?: string }) => <Badge tone="warning">{label}</Badge>;
 export const MockLabel = () => <Badge tone="info"><Icon name="clipboard" size={11} className="me-1" />Mock / practice exam</Badge>;
-export const Disclaimer = ({ className }: { className?: string }) => <p className={cx('flex items-start gap-1.5 text-[12px] text-ink-3', className)}><Icon name="info" size={13} className="mt-0.5 shrink-0" />Independent practice exams by marketplace Academies. VCS doesn’t award certifications, and practice results don’t guarantee an official exam result.</p>;
+export const Disclaimer = IndependenceNotice;
 export const ReadinessDisclaimer = () => <div role="note" className="flex items-start gap-2 rounded-control border border-warning/30 bg-warning-50 px-3 py-2.5 text-[13px] text-warning-700"><Icon name="alert" size={15} className="mt-0.5 shrink-0" /><p>{READINESS_DISCLAIMER}</p></div>;
 export function LoadError({ what }: { what: string }) { const { toast } = useCp(); return <ErrorState title={`We couldn’t load ${what}`} body="The candidate service didn’t respond. Nothing was changed. Try again in a moment." code="CND-503" onRetry={() => toast({ tone: 'info', title: 'Retrying…' })} />; }
 

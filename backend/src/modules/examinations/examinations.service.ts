@@ -21,7 +21,8 @@ import {
 } from './examination-access';
 import { ExaminationBlueprintsService } from './examination-blueprints.service';
 import { EVALUATION_METHODS, scheduleErrors } from './examination-config';
-import { preparedBy, staffWith } from './examination-review-policy';
+import { staffWith } from '../identity/staff-with';
+import { preparedBy } from './examination-review-policy';
 import type { ChangeDatesDto } from './dto/change-dates.dto';
 import type { CreateExaminationDto } from './dto/create-examination.dto';
 import type { ExaminationQueryDto, ExaminationStage } from './dto/examination-query.dto';
@@ -404,33 +405,9 @@ export class ExaminationsService {
   }
 
   async create(actorUserId: string, academyId: string, dto: CreateExaminationDto) {
-    const result = await this.run(actorUserId, academyId, async (tx) => {
-      const certification = await tx.certification.findFirst({
-        where: { id: dto.certificationId, ...this.usableCertification(academyId) },
-      });
-      if (!certification) throw new BadRequestException('certificationId does not exist.');
-      const examination = await tx.examination.create({
-        data: {
-          academyId,
-          certificationId: dto.certificationId,
-          authorId: actorUserId,
-          name: dto.name,
-          code: dto.code,
-          description: dto.description,
-          examinationType: dto.examinationType,
-          language: dto.language ?? 'en',
-          status: 'draft',
-        },
-      });
-      if (!dto.blueprint) return examination;
-      const version = await this.blueprints.createFirst(
-        tx,
-        actorUserId,
-        examination.id,
-        dto.blueprint,
-      );
-      return { ...examination, currentVersionId: version.id };
-    });
+    const result = await this.run(actorUserId, academyId, (tx) =>
+      this.createIn(tx, actorUserId, academyId, dto),
+    );
 
     await this.audit.record({
       actorUserId,
@@ -441,6 +418,35 @@ export class ExaminationsService {
       metadata: { certificationId: dto.certificationId },
     });
     return result;
+  }
+
+  /** The draft and its first version, inside the caller's transaction. */
+  async createIn(tx: Db, actorUserId: string, academyId: string, dto: CreateExaminationDto) {
+    const certification = await tx.certification.findFirst({
+      where: { id: dto.certificationId, ...this.usableCertification(academyId) },
+    });
+    if (!certification) throw new BadRequestException('certificationId does not exist.');
+    const examination = await tx.examination.create({
+      data: {
+        academyId,
+        certificationId: dto.certificationId,
+        authorId: actorUserId,
+        name: dto.name,
+        code: dto.code,
+        description: dto.description,
+        examinationType: dto.examinationType,
+        language: dto.language ?? 'en',
+        status: 'draft',
+      },
+    });
+    if (!dto.blueprint) return examination;
+    const version = await this.blueprints.createFirst(
+      tx,
+      actorUserId,
+      examination.id,
+      dto.blueprint,
+    );
+    return { ...examination, currentVersionId: version.id };
   }
 
   /**

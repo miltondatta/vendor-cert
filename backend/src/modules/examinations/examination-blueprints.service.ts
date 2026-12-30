@@ -373,6 +373,22 @@ export class ExaminationBlueprintsService {
           },
         });
 
+        // The new version keeps the template it came from, exactly as it was chosen.
+        const template = await tx.examinationTemplateSource.findUnique({
+          where: { examinationVersionId: blueprintId },
+        });
+        if (template) {
+          await tx.examinationTemplateSource.create({
+            data: {
+              examinationVersionId: next.id,
+              templateId: template.templateId,
+              templateVersionId: template.templateVersionId,
+              templateSnapshot: template.templateSnapshot as Prisma.InputJsonValue,
+              officialTemplateVersionId: template.officialTemplateVersionId,
+            },
+          });
+        }
+
         const sectionIdMap = new Map<string, string>();
         for (const section of sections) {
           const copy = await tx.examinationSection.create({
@@ -537,7 +553,7 @@ export class ExaminationBlueprintsService {
       });
     }
 
-    return validateBlueprint({
+    const result = validateBlueprint({
       version: {
         totalQuestions: version.totalQuestions,
         totalMarks: Number(version.totalMarks),
@@ -548,6 +564,63 @@ export class ExaminationBlueprintsService {
       pools,
       config: configOf(version, rule),
     });
+    const template = await this.templateFindings(tx, blueprintId, sectionsRaw, allocations, pools);
+    const errors = [...result.errors, ...template.errors];
+    return {
+      ...result,
+      valid: errors.length === 0,
+      errors,
+      warnings: [...result.warnings, ...template.warnings],
+    };
+  }
+
+  /**
+   * Only for a version made from a template. Its sections by domain hold
+   * questions of that domain and no other. And while the platform has the
+   * official version suspended, nothing based on it goes any further
+   * (decision Q13); a retired one only gives a warning.
+   */
+  private async templateFindings(
+    tx: Tx,
+    blueprintId: string,
+    sections: { id: string; name: string; domainTag: string | null }[],
+    allocations: BlueprintValidationAllocation[],
+    pools: BlueprintValidationPool[],
+  ): Promise<{ errors: string[]; warnings: string[] }> {
+    const errors: string[] = [];
+    const warnings: string[] = [];
+    const source = await tx.examinationTemplateSource.findUnique({
+      where: { examinationVersionId: blueprintId },
+    });
+    if (!source) return { errors, warnings };
+    for (const { id, name, domainTag } of sections) {
+      if (!domainTag) continue;
+      const others = allocations.filter((a) => a.sectionId === id && a.domainTag !== domainTag);
+      if (others.length) {
+        errors.push(
+          `Section "${name}" is for the domain "${domainTag}", but ${others.length} of its questions belong to another domain.`,
+        );
+      }
+      const open = pools.filter(
+        (p) => p.sectionId === id && (p.domainTags ?? []).join() !== domainTag,
+      );
+      if (open.length) {
+        errors.push(`Section "${name}" must draw only from the domain "${domainTag}".`);
+      }
+    }
+    const official = await tx.certificationTemplateVersion.findFirst({
+      where: { id: source.officialTemplateVersionId ?? source.templateVersionId },
+    });
+    if (official?.status === 'suspended') {
+      errors.push(
+        'The platform has suspended the official template version behind this examination. It can go on once that version is available again.',
+      );
+    } else if (official?.status === 'retired') {
+      warnings.push(
+        'The official template version behind this examination has been retired. Check whether it still matches the exam.',
+      );
+    }
+    return { errors, warnings };
   }
 
   /**

@@ -60,6 +60,8 @@ let evidence: TemplateSourceEvidenceService;
 let catalogue: TemplateCatalogueService;
 let storage: Record<'buildKey' | 'put' | 'get', ReturnType<typeof vi.fn>>;
 const validation = new TemplateValidationService();
+/** Notices have their own tests: academy-templates.spec.ts. */
+const silent = { versionChanged: async () => [], deliver: async () => undefined } as never;
 
 const table = (name: string) => db.tables[name]!;
 const actions = () => table('auditLog').map((a) => a.action);
@@ -110,7 +112,7 @@ beforeEach(() => {
   const shared = new TemplateSharedQueries(db as never);
   const policies = new AuthoritySourcePoliciesService(db as never, audit);
   templates = new OfficialTemplatesService(db as never, audit, shared);
-  workflow = new TemplateWorkflowService(db as never, audit, shared, validation, policies);
+  workflow = new TemplateWorkflowService(db as never, audit, shared, validation, policies, silent);
   storage = {
     buildKey: vi.fn((id: string, name: string) => `source-documents/${id}/${name}`),
     put: vi.fn(),

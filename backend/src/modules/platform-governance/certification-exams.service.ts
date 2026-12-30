@@ -3,12 +3,17 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { CertificationExam, CertificationExamStatus } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
 import { AuditService } from '../audit/audit.service';
+import {
+  NOTICE_TRANSACTION,
+  TemplateNotifier,
+} from '../certification-templates/template-notifier.service';
 import type { CertificationExamQueryDto } from './dto/certification-exam-query.dto';
 import type { CreateCertificationExamDto } from './dto/create-certification-exam.dto';
 import type { UpdateCertificationExamDto } from './dto/update-certification-exam.dto';
@@ -32,6 +37,8 @@ export class CertificationExamsService {
     private readonly admin: AdminPrismaService,
     private readonly tenantPrisma: TenantPrismaService,
     private readonly audit: AuditService,
+    /** Not in the worker process, which changes no status. */
+    @Optional() private readonly notifier?: TemplateNotifier,
   ) {}
 
   async list(certificationId: string, query: CertificationExamQueryDto) {
@@ -149,10 +156,20 @@ export class CertificationExamsService {
       );
     }
 
-    const updated = await this.admin.certificationExam.update({
-      where: { id: examId },
-      data: { status: transition.to },
-    });
+    const [updated, notices] = await this.admin.$transaction(async (tx) => {
+      // Only from the state read above: two requests at once are one change, reported once.
+      const { count } = await tx.certificationExam.updateMany({
+        where: { id: examId, status: exam.status },
+        data: { status: transition.to },
+      });
+      if (count !== 1) throw new ConflictException('The status has changed. Reload and try again.');
+      const updated = await tx.certificationExam.findUniqueOrThrow({ where: { id: examId } });
+      const notices =
+        transition.to === 'retired' &&
+        (await this.notifier?.catalogueClosed(tx, { certificationExamId: examId }));
+      return [updated, notices || []] as const;
+    }, NOTICE_TRANSACTION);
+    await this.notifier?.deliver(notices);
     await this.audit.record({
       actorUserId,
       action: `certification_exam.${action}`,

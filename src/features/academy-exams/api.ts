@@ -82,6 +82,8 @@ export const choices = <K extends string>(labels: Record<K, string | { label: st
   (Object.entries(labels) as [K, string | { label: string }][]).map(([value, l]) => ({ value, label: typeof l === 'string' ? l : l.label }));
 
 /* ---------------- numbers and dates ---------------- */
+/** The scoring methods, as the backend names them. */
+export const EVALUATION: Record<Method, string> = { simple_pass_fail: 'Pass or fail on the total score', weighted_domain: 'Weighted by domain' };
 export const num = (n: Num | null | undefined) => (n == null ? '' : String(Number(n)));
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Not set');

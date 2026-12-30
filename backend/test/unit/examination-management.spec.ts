@@ -52,6 +52,7 @@ describe('Academy examinations', () => {
       examinationQuestionPool: {},
       examinationQuestionPoolPin: {},
       examinationEvaluationRule: {},
+      examinationTemplateSource: {},
       examinationReview: { actor: (row) => by('user', row.actorId) },
       auditLog: { actor: (row) => by('user', row.actorUserId) },
       certification: {},

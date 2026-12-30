@@ -3,12 +3,17 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { CertificationAuthority } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
 import { AuditService } from '../audit/audit.service';
+import {
+  NOTICE_TRANSACTION,
+  TemplateNotifier,
+} from '../certification-templates/template-notifier.service';
 import type { AuthorityQueryDto } from './dto/authority-query.dto';
 import type { CreateAuthorityDto } from './dto/create-authority.dto';
 import type { UpdateAuthorityDto } from './dto/update-authority.dto';
@@ -32,6 +37,8 @@ export class CertificationAuthoritiesService {
     private readonly admin: AdminPrismaService,
     private readonly tenantPrisma: TenantPrismaService,
     private readonly audit: AuditService,
+    /** Not in the worker process, which changes no status. */
+    @Optional() private readonly notifier?: TemplateNotifier,
   ) {}
 
   async list(query: AuthorityQueryDto) {
@@ -119,10 +126,19 @@ export class CertificationAuthoritiesService {
     if (authority.status === target) {
       throw new BadRequestException(`This authority is already ${target}.`);
     }
-    const updated = await this.admin.certificationAuthority.update({
-      where: { id },
-      data: { status: target },
-    });
+    const [updated, notices] = await this.admin.$transaction(async (tx) => {
+      // Only from the state read above: two requests at once are one change, reported once.
+      const { count } = await tx.certificationAuthority.updateMany({
+        where: { id, status: authority.status },
+        data: { status: target },
+      });
+      if (count !== 1) throw new ConflictException('The status has changed. Reload and try again.');
+      const updated = await tx.certificationAuthority.findUniqueOrThrow({ where: { id } });
+      const notices =
+        target === 'inactive' && (await this.notifier?.catalogueClosed(tx, { authorityId: id }));
+      return [updated, notices || []] as const;
+    }, NOTICE_TRANSACTION);
+    await this.notifier?.deliver(notices);
     await this.audit.record({
       actorUserId,
       action: `certification_authority.${action}`,

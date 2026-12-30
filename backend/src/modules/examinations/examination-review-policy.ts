@@ -1,7 +1,5 @@
 import type { Examination, ExaminationVersion } from '@prisma/client';
 import { unreviewedVersions } from '../../common/security/separation-of-duties';
-import { ACADEMY_ROLES } from '../../common/security/roles.catalogue';
-import { activeMembers } from '../identity/active-members';
 import type { Db } from './examination-access';
 
 /**
@@ -34,28 +32,4 @@ export async function preparedBy(
     ...open.map((v) => v.authorId),
     ...changes.flatMap(({ actorUserId }) => actorUserId ?? []),
   ]);
-}
-
-/** The active staff of this Academy whose role includes the permission. */
-export async function staffWith(
-  tx: Db,
-  academyId: string,
-  permission: 'exam.grade' | 'examination.publish',
-): Promise<string[]> {
-  const roles = ACADEMY_ROLES.filter((role) =>
-    (role.permissions as readonly string[]).includes(permission),
-  ).map((role) => role.name);
-  const rows = await tx.userRole.findMany({
-    where: {
-      academyId,
-      status: 'active',
-      deletedAt: null,
-      role: { scope: 'academy', type: 'system', name: { in: roles } },
-      user: { status: 'active', deletedAt: null },
-    },
-    select: { userId: true },
-  });
-  const ids = [...new Set(rows.map((row) => row.userId))];
-  const members = await activeMembers(tx, { academyId }, ids);
-  return ids.filter((id) => members.has(id));
 }

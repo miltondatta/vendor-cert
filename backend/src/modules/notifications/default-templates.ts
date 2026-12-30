@@ -59,4 +59,28 @@ export const DEFAULT_TEMPLATES: Readonly<Record<string, DefaultTemplate>> = {
     'Application {{reference}} was approved, but the Owner’s access could not be set up yet, so the organization is still closed. VCS keeps trying.',
     'See the details or try again here:\n{{link}}',
   ),
+  'certification_template.new_version': applicant(
+    'New version of “{{template}}”',
+    'Version {{version}} of the official template “{{template}}” has been published. {{academy}} uses an earlier version of it.',
+    'Nothing of yours was changed: your examinations and your own templates stay as they are, with the version they were made from. New examinations from the official template use version {{version}}.',
+    'Compare the versions and decide whether to use the new one:\n{{link}}',
+  ),
+  'certification_template.suspended': applicant(
+    'Suspended: version {{version}} of “{{template}}”',
+    'The platform has suspended version {{version}} of the official template “{{template}}”, which {{academy}} uses.',
+    'Published examinations go on, and nothing in them was changed. Until the version is available again, no new examination can be made from it or from a template adapted from it, and a draft based on it cannot be submitted for review or published.',
+    'See what is affected:\n{{link}}',
+  ),
+  'certification_template.retired': applicant(
+    'Retired: version {{version}} of “{{template}}”',
+    'Version {{version}} of the official template “{{template}}”, which {{academy}} uses, has been retired.',
+    'Existing examinations and drafts can go on, and nothing in them was changed. No new examination can be made from this version. Check whether your examinations and adapted templates still match the exam.',
+    'See what is affected:\n{{link}}',
+  ),
+  'certification_template.unavailable': applicant(
+    '“{{template}}” can no longer be used for new examinations',
+    'The exam, certification or authority behind the official template “{{template}}” is no longer active. {{academy}} uses this template.',
+    'Existing examinations and drafts can go on, and nothing in them was changed. No new examination can be made from the official template.',
+    'See what is affected:\n{{link}}',
+  ),
 };

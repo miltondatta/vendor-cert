@@ -12,9 +12,12 @@ import { AuditService } from '../../src/modules/audit/audit.service';
 import { ExaminationAllocationsService } from '../../src/modules/examinations/examination-allocations.service';
 import { ExaminationBlueprintsService } from '../../src/modules/examinations/examination-blueprints.service';
 import { ExaminationSectionsService } from '../../src/modules/examinations/examination-sections.service';
+import { ExaminationTemplatesService } from '../../src/modules/examinations/examination-templates.service';
 import { ExaminationsModule } from '../../src/modules/examinations/examinations.module';
 import { ExaminationsService } from '../../src/modules/examinations/examinations.service';
 import { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
+import { NotificationsModule } from '../../src/modules/notifications/notifications.module';
+import { NotificationsService } from '../../src/modules/notifications/notifications.service';
 import { TenantContextService } from '../../src/prisma/tenant-context.service';
 import { TenantPrismaService } from '../../src/prisma/tenant-prisma.service';
 
@@ -27,6 +30,12 @@ const BLUEPRINT = {
   passingThresholdType: 'percentage',
 };
 const EXAM = { certificationId: 'c', name: 'E', examinationType: 'mock', blueprint: BLUEPRINT };
+const FROM_TEMPLATE = {
+  templateId: 't',
+  templateVersionId: 'tv',
+  name: 'E',
+  examinationType: 'mock',
+};
 const V = '/e/blueprints/v';
 const ROUTES: [
   verb: 'get' | 'post' | 'patch' | 'delete',
@@ -49,6 +58,11 @@ const ROUTES: [
   ['get', `${V}/questions`, 'view'],
   ['get', '/options', 'create'],
   ['post', '', 'create', EXAM],
+  ['get', '/from-template/t/versions/tv', 'create'],
+  ['post', '/from-template', 'create', FROM_TEMPLATE],
+  ['post', '/from-template/plan', 'create', { templateId: 't', templateVersionId: 'tv' }],
+  ['get', `${V}/template`, 'view'],
+  ['post', `${V}/save-as-template`, 'manage', { title: 'T' }],
   ['patch', '/e', 'manage', { name: 'N' }],
   ['post', '/e/activate', 'manage'],
   ['post', '/e/deactivate', 'manage'],
@@ -134,11 +148,19 @@ describe('Academy examinations: who may call what', () => {
     @Global()
     @Module({ providers: globals, exports: globals.map((g) => g.provide) })
     class Globals {}
+    // Its queue would connect to Redis.
+    @Module({
+      providers: [{ provide: NotificationsService, useValue: {} }],
+      exports: [NotificationsService],
+    })
+    class NoNotifications {}
 
     let builder = Test.createTestingModule({
       imports: [Globals, ExaminationsModule],
       providers: [{ provide: APP_GUARD, useClass: PermissionGuard }],
-    });
+    })
+      .overrideModule(NotificationsModule)
+      .useModule(NoNotifications);
     // Resolves every dependency of the real module first: a missing import fails here.
     await builder.compile();
     for (const token of [
@@ -146,6 +168,7 @@ describe('Academy examinations: who may call what', () => {
       ExaminationBlueprintsService,
       ExaminationSectionsService,
       ExaminationAllocationsService,
+      ExaminationTemplatesService,
     ]) {
       builder = builder.overrideProvider(token).useValue(service);
     }
@@ -189,8 +212,49 @@ describe('Academy examinations: who may call what', () => {
     expect(called).not.toHaveBeenCalled();
   });
 
+  it.each(['patch', 'post', 'delete'] as const)(
+    'no %s on a template snapshot exists',
+    async (verb) => {
+      roles = { mine: 'Academy Owner' };
+      expect((await send(verb, `${V}/template`)).status).toBe(404);
+    },
+  );
+
   it.each<[string, 'post' | 'patch', string, object]>([
     ['another Academy', 'post', '', { ...EXAM, academyId: 'other' }],
+    [
+      'a template without its version',
+      'post',
+      '/from-template',
+      { ...FROM_TEMPLATE, templateVersionId: undefined },
+    ],
+    [
+      'an empty template version',
+      'post',
+      '/from-template',
+      { ...FROM_TEMPLATE, templateVersionId: '' },
+    ],
+    ['template content', 'post', '/from-template', { ...FROM_TEMPLATE, templateSnapshot: {} }],
+    [
+      'another certification than the template’s',
+      'post',
+      '/from-template',
+      { ...FROM_TEMPLATE, certificationId: 'c' },
+    ],
+    [
+      'another Academy with a template',
+      'post',
+      '/from-template',
+      { ...FROM_TEMPLATE, academyId: 'other' },
+    ],
+    ['a changed snapshot', 'patch', V, { templateSnapshot: {} }],
+    ['a changed template version', 'patch', V, { templateVersionId: 'x' }],
+    [
+      'a wrong own value',
+      'post',
+      '/from-template',
+      { ...FROM_TEMPLATE, settings: { totalQuestions: 0 } },
+    ],
     ['a status', 'patch', '/e', { status: 'active' }],
     ['the certification of an existing examination', 'patch', '/e', { certificationId: 'x' }],
     ['a version status', 'patch', V, { status: 'published' }],

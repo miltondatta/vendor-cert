@@ -201,6 +201,11 @@ Design exercise only — nothing in this document is implemented (business rule 
 | `/:id`, `/:id/preview`, `/:id/history`, `/:id/review-readiness` | GET | Detail, preview, history, and whether someone can review it | `examination.view` |
 | `/options` | GET | Certifications and scoring methods to choose from | `examination.create` |
 | `/` | POST | Create with the settings of version 1 (`blueprint`) | `examination.create` |
+| `/from-template/:templateId/versions/:templateVersionId` | GET | What a draft from exactly this template version (official, or the Academy’s own) starts with, the origin of each value, what is not taken over and what is missing | `examination.create` |
+| `/from-template` | POST | Create a draft from exactly this version: `templateId`, `templateVersionId`, the details, and the Academy’s own `settings`; optionally `format` (`full`, `short`, `domain`), `allocation` (`domain` with `questions` or `marks`), `marksPerQuestion`, `drawFromBankIds` | `examination.create` |
+| `/from-template/plan` | POST | The same choices without creating anything: questions needed, usable and missing per domain, totals, `errors`, `valid`, usable `banks` | `examination.create` |
+| `V/save-as-template` | POST | Save the settings and structure of a version as a new template draft of the Academy (`title`); `notIncluded` names what is left out | `exam.manage` |
+| `V/template` | GET | The template snapshot of a version and the origin of each setting, or `{ "linked": false }` | `examination.view` |
 | `/:id` | PATCH | Change the details of a draft | `exam.manage` |
 | `/:id/submit-review`, `/:id/withdraw-review` | POST | Submit, take back | `exam.manage` |
 | `/:id/approve`, `/:id/reject`, `/:id/request-revision` | POST | Review decision | `exam.grade` |
@@ -216,6 +221,26 @@ Design exercise only — nothing in this document is implemented (business rule 
 | `V/questions`, `V/questions/bulk`, `V/questions/:allocationId` | POST, PATCH, DELETE | Edit chosen questions and draw rules | `exam.manage` |
 
 `expectedUpdatedAt` in a change or decision refers to the state the person saw. If someone changed it since, the answer is 409.
+
+Official templates are read at `/academies/:academyId/exam-templates` (`examination.view`): `/` lists published templates (`page`, `pageSize`, `q`, `authorityId`, `certificationId`, `categoryId`, `domain`), `/filters` gives the choices for these filters, and `/:id` gives one template with its structure and its selectable `versions`. A version that is unknown, unreleased or of another template is answered with 404. One that was replaced, suspended, withdrawn or is not in effect is answered with 409 and the reason, and never exchanged for a newer one. The server reads the template itself; template content in a request is refused. No endpoint changes a snapshot. `/:id/impact` compares the versions the Academy uses with the newest one and lists its examinations and templates based on them.
+
+**Templates of the Academy (Phase 3B).** All paths start with `/academies/:academyId/my-templates`. A template of another Academy is answered with 404. The owner, the kind and the official source are never accepted from a request and never change. Every change is audited.
+
+| Path | Method | Purpose | Permission |
+|---|---|---|---|
+| `/` | GET | List: `page`, `pageSize`, `q`, `kind` (`academy_custom`, `academy_adapted`), `status`, `certificationId` | `examination.view` |
+| `/` | POST | Start a custom template: `title`, `certificationId` | `exam.manage` |
+| `/adapt` | POST | Copy a published official version: `title`, `templateId`, `templateVersionId` | `exam.manage` |
+| `/:id`, `/:id/history`, `/:id/comparison` | GET | Detail with versions; history; comparison with the official source and its newest version | `examination.view` |
+| `/:id` | PATCH | Rename | `exam.manage` |
+| `/:id/archive`, `/:id/restore` | POST | Archive (optional `reason`), restore | `exam.manage` |
+| `/:id/dismiss-update` | POST | No further reminder of one newer official version (`versionId`) | `exam.manage` |
+| `/:id/versions` | POST | New draft copied from a version (`fromVersionId`) | `exam.manage` |
+| `/:id/versions/:versionId` | GET | One version with the origin of each value, and what prevents publication | `examination.view` |
+| `/:id/versions/:versionId` | PATCH | Change a draft | `exam.manage` |
+| `/:id/versions/:versionId/publish` | POST | Publish a draft; the version published before is superseded | `exam.manage` |
+
+Notifications: `certification_template.new_version`, `.suspended`, `.retired` and `.unavailable` go to the staff of Academies that use the version, once for each event.
 
 ## 12. Candidate Management
 

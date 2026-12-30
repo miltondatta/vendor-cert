@@ -25,6 +25,11 @@ import {
   type LockedVersion,
   TemplateSharedQueries,
 } from './template-shared-queries.service';
+import {
+  NOTICE_TRANSACTION,
+  type TemplateNotice,
+  TemplateNotifier,
+} from './template-notifier.service';
 import { TemplateValidationService } from './template-validation.service';
 
 const REVIEWER_CONFLICT =
@@ -37,6 +42,8 @@ interface Transition {
   from: readonly TemplateVersionStatus[];
   reason?: string;
   reasonRequired?: string;
+  /** What the Academies that use the template are told. */
+  notice?: Exclude<TemplateNotice, 'unavailable'>;
   /** Runs under the lock. Returns the columns to write. */
   apply: (
     tx: Prisma.TransactionClient,
@@ -61,6 +68,7 @@ export class TemplateWorkflowService {
     private readonly shared: TemplateSharedQueries,
     private readonly validation: TemplateValidationService,
     private readonly policies: AuthoritySourcePoliciesService,
+    private readonly notifier: TemplateNotifier,
   ) {}
 
   /** What prevents this version's next step, and who may take it. */
@@ -220,6 +228,7 @@ export class TemplateWorkflowService {
     return this.step(actorUserId, templateId, versionId, {
       name: 'publish',
       decision: 'publish',
+      notice: 'new_version',
       from: ['verified'],
       apply: async (tx, locked) => {
         await this.assertPublisher(tx, actorUserId, locked.version);
@@ -251,6 +260,7 @@ export class TemplateWorkflowService {
     return this.step(actorUserId, templateId, versionId, {
       name: 'suspend',
       decision: 'suspend',
+      notice: 'suspended',
       from: ['published'],
       reason,
       reasonRequired: 'A reason is required to suspend a published version.',
@@ -290,6 +300,7 @@ export class TemplateWorkflowService {
     return this.step(actorUserId, templateId, versionId, {
       name: 'retire',
       decision: 'retire',
+      notice: 'retired',
       from: ['published', 'superseded', 'suspended'],
       reason,
       reasonRequired: 'A reason is required to retire a version.',
@@ -319,7 +330,7 @@ export class TemplateWorkflowService {
       if (transition.reasonRequired && !reason) {
         throw new BadRequestException(transition.reasonRequired);
       }
-      return this.admin.$transaction(async (tx) => {
+      const { changed, events } = await this.admin.$transaction(async (tx) => {
         const locked = await this.shared.lockVersion(tx, templateId, versionId);
         const { version } = locked;
         if (locked.template.status === 'archived') {
@@ -350,8 +361,13 @@ export class TemplateWorkflowService {
           ...entry,
           metadata: { ...entry.metadata, from: version.status, to: data.status },
         });
-        return this.shared.getVersionOrThrow(templateId, versionId, tx);
-      });
+        const events = transition.notice
+          ? await this.notifier.versionChanged(tx, transition.notice, templateId, versionId)
+          : [];
+        return { changed: await this.shared.getVersionOrThrow(templateId, versionId, tx), events };
+      }, NOTICE_TRANSACTION);
+      await this.notifier.deliver(events);
+      return changed;
     });
   }
 

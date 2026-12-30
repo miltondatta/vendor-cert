@@ -45,6 +45,7 @@ const workflow = new TemplateWorkflowService(
   shared,
   new TemplateValidationService(),
   policies,
+  { versionChanged: async () => [], deliver: async () => undefined } as never,
 );
 const storage = { buildKey: () => `synthetic/${randomUUID()}`, put: async () => undefined };
 const evidence = new TemplateSourceEvidenceService(
@@ -211,7 +212,7 @@ describe('what the migration created', () => {
     (await owner.$queryRawUnsafe<{ n: string }[]>(sql)).map((r) => r.n).sort();
   const list = `('${TABLES.join("','")}')`;
 
-  it('nine tables, seven enums, twelve triggers and five policies', async () => {
+  it('nine tables, seven enums, fourteen triggers and the policies', async () => {
     expect(
       await names(`SELECT table_name n FROM information_schema.tables WHERE table_name IN ${list}`),
     ).toEqual(TABLES);
@@ -232,10 +233,23 @@ describe('what the migration created', () => {
       `SELECT tgname n FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
        WHERE NOT tgisinternal AND tgenabled = 'O' AND c.relname IN ${list}`,
     );
-    expect(triggers).toHaveLength(12);
+    expect(triggers).toHaveLength(14);
+    // The two of Phase 3B, for the templates of Academies.
+    expect(triggers.filter((n) => n.endsWith('_academy_chk'))).toEqual([
+      'certification_template_versions_academy_chk',
+      'certification_templates_academy_chk',
+    ]);
     const visible = TABLES.filter((t) => !/evidence|records|reviews|contributors/.test(t));
-    expect(await names(`SELECT tablename n FROM pg_policies WHERE tablename IN ${list}`)).toEqual(
-      visible,
+    // Reading for each, and writing for Academies: content is replaced, the rest is never deleted.
+    expect(
+      await names(`SELECT tablename || ' ' || cmd n FROM pg_policies WHERE tablename IN ${list}`),
+    ).toEqual(
+      visible
+        .flatMap((t) => {
+          const write = t.startsWith('template_') ? ['DELETE', 'INSERT'] : ['INSERT', 'UPDATE'];
+          return ['SELECT', ...write].map((cmd) => `${t} ${cmd}`);
+        })
+        .sort(),
     );
     expect(
       await names(
@@ -255,9 +269,19 @@ describe('what the migration created', () => {
     for (const t of TABLES) {
       const history = /reviews|contributors/.test(t);
       expected[`app_admin ${t}`] = history ? 'INSERT,SELECT' : 'DELETE,INSERT,SELECT,UPDATE';
-      if (!history && !/evidence|records/.test(t)) expected[`app_user ${t}`] = 'SELECT';
+      if (!history && !/evidence|records/.test(t))
+        expected[`app_user ${t}`] = 'DELETE,INSERT,SELECT';
     }
+    expected['app_user certification_templates'] = 'INSERT,SELECT';
+    expected['app_user certification_template_versions'] = 'INSERT,SELECT,UPDATE';
     expect(actual).toEqual(expected);
+    // Of a template itself, an Academy's connection can change these columns only.
+    expect(
+      await names(
+        `SELECT column_name::text n FROM information_schema.column_privileges
+         WHERE table_name = 'certification_templates' AND grantee = 'app_user' AND privilege_type = 'UPDATE'`,
+      ),
+    ).toEqual(['dismissed_official_version_id', 'status', 'title', 'updated_at']);
   });
 });
 
@@ -648,9 +672,9 @@ describe('what an Academy’s connection can reach', () => {
       sections: [{ questionCount: 10 }],
     });
     const seen = JSON.stringify(found);
-    for (const hidden of [AUTHOR, REVIEWER, PUBLISHER, 'SYNTHETIC quotation', 'synthetic/']) {
-      expect(seen).not.toContain(hidden);
-    }
+    for (const hidden of ['SYNTHETIC quotation', 'synthetic/']) expect(seen).not.toContain(hidden);
+    // As whole values: the id of the authority, which is shown, begins like the author's.
+    for (const person of [AUTHOR, REVIEWER, PUBLISHER]) expect(seen).not.toContain(`"${person}"`);
     const list = await catalogue.listPublished({ pageSize: 100 });
     expect(list.data.map((x) => x.id)).toContain(t);
     await as(null, async (tx) => {
@@ -669,27 +693,47 @@ describe('what an Academy’s connection can reach', () => {
     ];
     for (const read of reads) await refused(app, read, DENIED);
   });
-  it('and it can write to no template table', async () => {
+  it('and it can change nothing official, with or without an Academy', async () => {
     const { t, v } = await published();
     const where = { templateVersionId: v };
-    const writes: ((tx: Tx) => Promise<unknown>)[] = [
+    const content = () =>
+      Promise.all([
+        admin.certificationTemplate.findUnique({ where: { id: t } }),
+        version(v),
+        admin.templateDomain.findMany({ where, include: { topics: true } }),
+        admin.templateSection.findMany({ where }),
+      ]);
+    const before = await content();
+    // Academies may write rows of their own, so these run, but reach no official row.
+    const reachNothing: ((tx: Tx) => Promise<number>)[] = [
       (tx) => tx.$executeRaw`UPDATE certification_templates SET title = 'x' WHERE id = ${t}`,
       (tx) =>
         tx.$executeRaw`UPDATE certification_template_versions SET label = 'x' WHERE id = ${v}`,
+      async (tx) => (await tx.templateDomain.deleteMany({ where })).count,
+      async (tx) => (await tx.templateSection.deleteMany({ where })).count,
+      (tx) =>
+        tx.$executeRaw`DELETE FROM template_topics WHERE domain_id IN (SELECT id FROM template_domains WHERE template_version_id = ${v})`,
+    ];
+    for (const academy of [null, who('academy-a')]) {
+      for (const write of reachNothing) expect(await as(academy, write)).toBe(0);
+    }
+    expect(await content()).toEqual(before);
+
+    const denied: ((tx: Tx) => Promise<unknown>)[] = [
+      (tx) => tx.$executeRaw`UPDATE certification_templates SET kind = 'official' WHERE id = ${t}`,
       (tx) => tx.$executeRaw`DELETE FROM certification_templates WHERE id = ${t}`,
-      (tx) => tx.templateDomain.deleteMany({ where }),
-      (tx) => tx.templateSection.deleteMany({ where }),
+      (tx) => tx.$executeRaw`DELETE FROM certification_template_versions WHERE id = ${v}`,
       (tx) => tx.$executeRaw`UPDATE template_topics SET title = 'x'`,
       (tx) => review(v, OTHER, 'suspend')(tx),
     ];
-    for (const write of writes) await refused(app, write, DENIED);
+    for (const write of denied) await refused(app, write, DENIED);
   });
   it('an Academy’s own template is hidden from every other Academy', async () => {
-    // Phase 3B will write such rows. This only checks that the rule is already right.
     const own = await admin.certificationTemplate.create({
       data: {
         kind: 'academy_custom',
         academyId: who('academy-a'),
+        certificationId: who('cert'),
         title: 'SYNTHETIC own',
         createdByUserId: AUTHOR,
         versions: {
