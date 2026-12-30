@@ -77,7 +77,7 @@ describe('source_checks / source_review_tasks — grants', () => {
 
 describe('source_checks.dedupe_key — the scheduled sweep’s idempotency, enforced by a real unique index', () => {
   it('a second scheduled check for the same authority on the same day is a true no-op, not a second row', async () => {
-    await policies.upsert('system', authorityId, {
+    await policies.upsert(ANN, authorityId, {
       monitoringAllowed: true,
       collectionMode: 'approved_fetch',
       monitoringSourceUrl: 'https://authority.example.test/outline',
@@ -99,7 +99,7 @@ describe('fetchSourceForMonitoring — the real SSRF guard, run through the full
     const loopbackAuthority = await admin.certificationAuthority.create({
       data: { id: id('authority-loopback'), code: id('authority-loopback'), name: 'SYNTHETIC loopback authority' },
     });
-    await policies.upsert('system', loopbackAuthority.id, {
+    await policies.upsert(ANN, loopbackAuthority.id, {
       monitoringAllowed: true,
       collectionMode: 'approved_fetch',
       monitoringSourceUrl: 'https://127.0.0.1:1/never-reached',
