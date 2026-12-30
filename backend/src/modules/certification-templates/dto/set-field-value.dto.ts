@@ -1,28 +1,37 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { TemplateFieldState } from '@prisma/client';
-import { IsBoolean, IsEnum, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
+import { IsEnum, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
 /**
- * Task 2.10 "Associate source evidence" — `PUT …/:vid/fields/:path/evidence`
- * (`certification.template.create`, author-only, draft-only). Upserts the
- * field's declared state and, when the state is `known`, the evidence that
- * supports it. `unknown`/`not_disclosed`/`not_applicable` take no evidence
- * (design doc §9: "have no value" — nothing to cite) and `evidence` must
- * then be left out; a `known` value should normally have one, or
- * publication will be blocked later (§3's "What blocks publication").
+ * Task 2.10 — `PUT …/:vid/fields/:path/evidence`. Declares where a field's
+ * value comes from, or why it has none. A `known` official value needs an
+ * official document; a value the platform proposes itself is recorded as
+ * `platform_recommendation` and stays marked as such. `ai_extracted` and
+ * `academy_setting` cannot be entered by hand.
  */
 export class SetFieldValueDto {
   @ApiProperty({ enum: TemplateFieldState })
   @IsEnum(TemplateFieldState)
   state!: TemplateFieldState;
 
+  @ApiPropertyOptional({
+    enum: ['official_source', 'platform_recommendation'],
+    default: 'official_source',
+  })
+  @IsOptional()
+  @IsIn(['official_source', 'platform_recommendation'])
+  origin?: 'official_source' | 'platform_recommendation';
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(2000)
   note?: string;
 
-  @ApiPropertyOptional({ description: 'Required when state is "known".' })
-  @ValidateIf((o: SetFieldValueDto) => o.state === TemplateFieldState.known)
+  @ApiPropertyOptional({
+    description: 'Adds this document as evidence. Needed once for a known official value.',
+  })
+  @IsOptional()
   @IsString()
   sourceDocumentId?: string;
 
@@ -32,13 +41,9 @@ export class SetFieldValueDto {
   @MaxLength(100)
   pageOrSection?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'A short quotation. Only platform staff see it.' })
   @IsOptional()
   @IsString()
+  @MaxLength(1000)
   quotation?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsBoolean()
-  quotationFound?: boolean;
 }

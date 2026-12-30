@@ -75,39 +75,73 @@ export const FieldVerificationBadge = ({ v }: { v: TplFieldVerification }) => {
 };
 
 export type TemplateSummary = {
-  id: string; kind: string; title: string; status: 'active' | 'archived';
-  academyId: string | null; certificationId: string | null; certificationExamId: string | null; authorityId: string | null;
-  createdAt: string; updatedAt: string;
+  id: string; code: string | null; title: string; status: 'active' | 'archived'; createdAt: string; updatedAt: string;
 };
-export type TemplateVersion = {
+export type VersionSummary = { id: string; versionNumber: number; status: TplVersionStatus; submittedAt: string | null };
+export type TemplateRow = TemplateSummary & { versions: VersionSummary[] };
+export type Paginated<T> = { data: T[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } };
+
+/** The structure and exam configuration of a version; null means no value was entered. */
+export type VersionContent = {
+  totalQuestions: number | null; totalMarks: number | null; minQuestions: number | null; maxQuestions: number | null;
+  scoredQuestions: number | null; unscoredQuestions: number | null; durationMinutes: number | null; sectionCount: number | null;
+  questionTypes: string[]; deliveryMode: string | null; languages: string[]; navigationMode: string | null; allowBreaks: boolean | null;
+  scoringMethod: string | null; passingScore: string | null; passingScoreUnit: string | null;
+  negativeMarkingEnabled: boolean | null; negativeMarkingFraction: string | null; partialCreditAllowed: boolean | null;
+};
+export type TemplateVersion = VersionContent & {
   id: string; templateId: string; versionNumber: number; label: string | null; status: TplVersionStatus;
   revisionCounter: number; changeSummary: string | null;
-  effectiveFrom: string | null; effectiveTo: string | null; lastVerifiedOn: string | null; nextReviewOn: string | null;
+  effectiveFrom: string | null; effectiveTo: string | null; lastVerifiedOn: string | null;
   submittedAt: string | null; verifiedAt: string | null; verifiedByUserId: string | null;
-  publishedAt: string | null; publishedByUserId: string | null;
-  totalQuestions: number | null; minQuestions: number | null; maxQuestions: number | null;
-  scoredQuestions: number | null; unscoredQuestions: number | null; durationMinutes: number | null; sectionCount: number | null;
-  questionTypes: string[]; deliveryMode: string | null; languages: string[]; navigationMode: string | null; allowBreaks: boolean;
-  scoringMethod: string | null; passingScore: string | null; passingScoreUnit: string | null;
-  negativeMarkingEnabled: boolean; negativeMarkingFraction: string | null; partialCreditAllowed: boolean;
-  supersedesVersionId: string | null; copiedFromVersionId: string | null; createdByUserId: string;
+  publishedAt: string | null; publishedByUserId: string | null; copiedFromVersionId: string | null;
 };
+export type TemplateDetail = TemplateSummary & {
+  authorityName: string | null; certificationName: string | null; examName: string | null; examCode: string | null; versions: TemplateVersion[];
+};
+export type SubTopic = { id?: string; code: string | null; title: string; description: string | null; order: number };
+export type Topic = SubTopic & { children: SubTopic[] };
 export type TemplateDomain = {
   id: string; domainKey: string; code: string | null; name: string; description: string | null; order: number;
   weightPct: string | null; weightMinPct: string | null; weightMaxPct: string | null;
-  officialQuestionCount: number | null; suggestedMockCount: number | null;
-  topics: { id: string; code: string | null; title: string; description: string | null; order: number }[];
+  officialQuestionCount: number | null; suggestedMockCount: number | null; topics: Topic[];
 };
 export type TemplateSection = { id: string; name: string; order: number; durationMinutes: number | null; questionCount: number | null };
-export type TemplateFieldEvidence = { id: string; sourceDocumentId: string; pageOrSection: string | null; quotation: string | null; quotationFound: boolean; decision: string | null };
-export type TemplateFieldRecord = {
+export type SourceDocument = {
+  id: string; fileName: string; sizeBytes: number; sourceType: string; title: string | null; publisher: string | null;
+  webAddress: string | null; revisionLabel: string | null; publishedOn: string | null;
+};
+export type FieldEvidence = { id: string; pageOrSection: string | null; quotation: string | null; decision: 'accepted' | 'rejected' | null; document: SourceDocument | null };
+export type FieldRecord = {
   id: string; fieldPath: string; state: TplFieldState; origin: string; verification: TplFieldVerification;
-  verifiedByUserId: string | null; verifiedAt: string | null; note: string | null; evidence: TemplateFieldEvidence[];
+  verifiedByUserId: string | null; verifiedAt: string | null; note: string | null; evidence: FieldEvidence[];
 };
-export type TemplateReview = { id: string; actorUserId: string; decision: string; reason: string | null; createdAt: string };
-export type TemplateContributor = { id: string; userId: string; role: string | null };
 export type TemplateVersionDetail = TemplateVersion & {
-  domains: TemplateDomain[]; sections: TemplateSection[]; fieldRecords: TemplateFieldRecord[];
-  contributors: TemplateContributor[]; reviews: TemplateReview[];
+  domains: TemplateDomain[]; sections: TemplateSection[]; fieldRecords: FieldRecord[];
+  contributors: { id: string; userId: string; role: string | null }[];
+  reviews: { id: string; actorUserId: string; decision: string; reason: string | null; createdAt: string }[];
+  /** Names for the user ids above. */
+  people: Record<string, string>;
 };
-export type SourceDocument = { id: string; fileName: string; mimeType: string; sizeBytes: number; sourceType: string; title: string | null };
+export type Readiness = {
+  blockers: string[];
+  governance: { eligibleReviewers: number; eligiblePublishers: number; messages: string[]; youMayReview: boolean; youMayPublish: boolean };
+};
+
+/** The declarable fields, by the names of backend/src/modules/certification-templates/template-fields.ts. */
+export const FIELD_LABEL: Record<string, string> = {
+  totalQuestions: 'Total questions', totalMarks: 'Total marks', minQuestions: 'Minimum questions', maxQuestions: 'Maximum questions',
+  scoredQuestions: 'Scored questions', unscoredQuestions: 'Unscored questions', durationMinutes: 'Exam duration', questionTypes: 'Question types',
+  deliveryMode: 'Delivery mode', languages: 'Languages', navigationMode: 'Navigation', allowBreaks: 'Breaks', scoringMethod: 'Scoring method',
+  passingScore: 'Passing score', negativeMarkingEnabled: 'Negative marking', partialCreditAllowed: 'Partial credit',
+  domains: 'Domains, weights and objectives', sections: 'Sections',
+};
+export const fieldLabel = (path: string) => FIELD_LABEL[path] ?? path;
+export const ORIGIN_LABEL: Record<string, string> = {
+  official_source: 'Official source', platform_recommendation: 'Platform recommendation, not official', ai_extracted: 'Extracted by AI', academy_setting: 'Academy setting',
+};
+export const QUESTION_TYPE_LABEL: Record<string, string> = {
+  single_choice: 'Single choice', multiple_select: 'Multiple select', true_false: 'True or false', fill_blank: 'Fill in the blank', short_answer: 'Short answer',
+  scenario: 'Scenario', matching: 'Matching', ordering: 'Ordering', case_study: 'Case study',
+};
+export const when = (iso: string | null | undefined) => (iso ? iso.replace('T', ' ').slice(0, 16) : '—');

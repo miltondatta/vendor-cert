@@ -1,0 +1,91 @@
+/* Official certification templates as an Academy sees them: published versions only, read-only. Real backend data. */
+import { useState } from 'react';
+import { Alert, EmptyState, ErrorState, Pagination, Select, cx, focusRing } from '@/components/ui';
+import { TableSkeleton } from '@/features/admin/core/kit';
+import type { Paginated, TemplateDomain, TemplateSection, VersionContent } from '@/features/admin/certification-templates/kit';
+import { StructureView, type FieldOrigins } from '@/features/admin/certification-templates/structure';
+import { SOURCE_TYPE_LABEL, type SourceType } from '@/features/admin/blueprints/workflow';
+import { loadState } from '@/features/organization-members/MembersModule';
+import { useOrganization } from '@/features/organization-members/api';
+import { useEm } from '@/features/vendor/examinations/kit';
+import { PageHead, Panel } from '@/features/vendor/organization/kit';
+import { ApiError } from '@/services/auth/apiClient';
+import { useApi } from '@/services/auth/useApi';
+
+type Identity = { id: string; code: string | null; title: string; authorityName: string | null; certificationName: string | null; examName: string | null; examCode: string | null };
+type Row = Identity & { versionNumber: number; effectiveFrom: string | null; totalQuestions: number | null; durationMinutes: number | null };
+type Source = { title: string; publisher: string | null; webAddress: string | null; revisionLabel: string | null; publishedOn: string | null; retrievedOn: string | null; sourceType: string };
+export type PublishedTemplate = Identity & {
+  independenceNotice: string; domains: TemplateDomain[]; sections: TemplateSection[];
+  version: VersionContent & { versionNumber: number; changeSummary: string | null; effectiveFrom: string | null; lastVerifiedOn: string | null; fields: FieldOrigins; sources: Source[] };
+};
+const PAGE = 20;
+const examOf = (t: Identity) => [t.authorityName, t.certificationName, t.examName && `${t.examName}${t.examCode ? ` (${t.examCode})` : ''}`].filter(Boolean).join(' · ');
+const web = (address: string | null) => (address && /^https?:\/\//i.test(address) ? address : null);
+
+export function OfficialTemplates({ id }: { id?: string }) {
+  const { go } = useEm();
+  const { choices, organization, choose, data, error, reload } = useOrganization('academy');
+  const head = <PageHead title="Official templates" description="Verified descriptions of certification exams, published by the platform. You can view them here." />;
+  if (!data) return <>{!id && head}{error ? <ErrorState title="We couldn’t load your organizations" body={error.message} onRetry={() => void reload()} /> : <TableSkeleton />}</>;
+  if (!organization) return <>{head}<EmptyState icon="building" title="No active Academy" body="You have no active membership in an Academy." /></>;
+  const path = `/academies/${organization.id}/exam-templates`;
+  if (id) return <Detail key={`${path}/${id}`} path={`${path}/${encodeURIComponent(id)}`} back={{ label: 'Official templates', onClick: () => go({ page: 'em', view: 'official' }) }} />;
+  return (
+    <>
+      {head}
+      {choices.length > 1 && <div className="mb-4 max-w-sm"><Select id="ot-org" value={organization.id} onChange={choose} options={choices.map((o) => ({ value: o.id, label: o.name }))} /></div>}
+      <List key={path} path={path} open={(t) => go({ page: 'em', view: 'official', id: t })} />
+    </>
+  );
+}
+
+function List({ path, open }: { path: string; open: (id: string) => void }) {
+  const [page, setPage] = useState(1);
+  const list = useApi<Paginated<Row>>(`${path}?page=${page}&pageSize=${PAGE}`);
+  if (!list.data) return <>{loadState('official templates', list)}</>;
+  const total = list.data.pagination.total;
+  if (!total) return <EmptyState icon="layers" title="No official templates published yet" body="Templates appear here once the platform has verified and published them." />;
+  return (
+    <Panel pad={false}>
+      <ul className="divide-y divide-line">{list.data.data.map((t) => (
+        <li key={t.id}>
+          <button onClick={() => open(t.id)} className={cx('flex w-full flex-wrap items-center gap-3 px-5 py-3.5 text-start cursor-pointer hover:bg-surface-2', focusRing)}>
+            <span className="min-w-0 flex-1"><span className="block font-semibold text-ink">{t.title}</span><span className="text-[13px] text-ink-3">{examOf(t)}</span></span>
+            <span className="text-[13px] text-ink-3">{[t.totalQuestions != null && `${t.totalQuestions} questions`, t.durationMinutes != null && `${t.durationMinutes} minutes`, `Version ${t.versionNumber}`].filter(Boolean).join(' · ')}</span>
+          </button>
+        </li>
+      ))}</ul>
+      {total > PAGE && <Pagination page={page} pageCount={Math.ceil(total / PAGE)} total={total} pageSize={PAGE} onPage={setPage} />}
+    </Panel>
+  );
+}
+
+function Detail({ path, back }: { path: string; back: { label: string; onClick: () => void } }) {
+  const found = useApi<PublishedTemplate>(path);
+  if (found.data) return <PublishedTemplateView template={found.data} back={back} />;
+  const missing = found.error instanceof ApiError && found.error.status === 404;
+  return <><PageHead title="Official template" back={back} />{missing ? <EmptyState icon="layers" title="This template is not available" body="It isn’t published at the moment." /> : loadState('this template', found)}</>;
+}
+
+export function PublishedTemplateView({ template: t, back }: { template: PublishedTemplate; back: { label: string; onClick: () => void } }) {
+  const v = t.version;
+  return (
+    <>
+      <PageHead title={t.title} back={back} description={[t.code, examOf(t), `Version ${v.versionNumber}`, v.lastVerifiedOn && `last verified ${v.lastVerifiedOn.slice(0, 10)}`].filter(Boolean).join(' · ')} />
+      <div className="flex flex-col gap-5">
+        <Alert tone="info" title="Independent description">{t.independenceNotice}</Alert>
+        {v.changeSummary && <Panel title="What changed in this version"><p className="text-[13px] text-ink-2">{v.changeSummary}</p></Panel>}
+        <StructureView version={v} domains={t.domains} sections={t.sections} fields={v.fields} />
+        <Panel title="Sources" pad={false}>
+          {v.sources.length === 0 ? <p className="px-5 py-4 text-[13px] text-ink-3">No source documents are cited.</p> : (
+            <ul className="divide-y divide-line">{v.sources.map((s, i) => {
+              const link = web(s.webAddress);
+              return <li key={i} className="px-5 py-3 text-[13px]">{link ? <a href={link} target="_blank" rel="noopener noreferrer" className={cx('font-medium text-brand-dark hover:underline', focusRing)}>{s.title}</a> : <span className="font-medium text-ink">{s.title}</span>}<p className="text-ink-3">{[SOURCE_TYPE_LABEL[s.sourceType as SourceType] ?? s.sourceType, s.publisher, s.revisionLabel, s.publishedOn && `published ${s.publishedOn}`, s.retrievedOn && `retrieved ${s.retrievedOn}`].filter(Boolean).join(' · ')}</p></li>;
+            })}</ul>
+          )}
+        </Panel>
+      </div>
+    </>
+  );
+}

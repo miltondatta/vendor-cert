@@ -1,4 +1,4 @@
-/* Checks the administration screen's blueprint result view and its workflow rules in Node, with the real components.
+/* Checks the administration screen's blueprint result view, the official template views and their workflow rules in Node, with the real components.
    No browser, backend or saved data is involved. Usage (repository root):  npm run validate:blueprints */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -37,7 +37,14 @@ const { BlueprintResultView } = await import('@/features/admin/blueprints/result
 const workflow = await import('@/features/admin/blueprints/workflow');
 const { ApiError } = await import('@/services/auth/apiClient');
 const { accessFor } = await import('@/services/auth/access');
-export const m = { createElement, renderToStaticMarkup, BlueprintResultView, workflow, ApiError, accessFor };
+const structure = await import('@/features/admin/certification-templates/structure');
+const rules = await import('@/features/admin/certification-templates/rules');
+const kit = await import('@/features/admin/certification-templates/kit');
+const { PublishedTemplateView } = await import('@/features/vendor/examinations/officialTemplates');
+const { TABLES } = await import('@/app/router');
+const { EXAM_API_STATUS } = await import('@/features/vendor/examinations/apiStatus');
+const { CERT_LABEL } = await import('@/features/admin/blueprints/kit');
+export const m = { createElement, renderToStaticMarkup, BlueprintResultView, workflow, ApiError, accessFor, structure, rules, kit, PublishedTemplateView, TABLES, EXAM_API_STATUS, CERT_LABEL };
 `);
 const out = path.join(dir, 'out.mjs');
 await esbuild.build({
@@ -88,6 +95,52 @@ check('a missing permission is explained', !errorText(new m.ApiError('Missing pe
 check('a state refusal keeps the backend’s explanation', errorText(new m.ApiError('Discovery is already running.', 409)) === 'Discovery is already running.');
 const access = m.accessFor({ platformRoles: ['Template Reviewer'], academies: [], corporates: [], isCandidate: false });
 check('a Template Reviewer opens templates only', access.canSeeAdminSection('bp-templates') && !access.canSeeAdminSection('bp-catalog') && access.home === '/admin/examination-templates');
+
+/* ---- official templates ---- */
+const T = (x) => `certification.template.${x}`;
+const PEOPLE = { author: ['view', 'create'], reviewer: ['view', 'verify'], publisher: ['view', 'publish'], superAdmin: ['view', 'create', 'verify', 'publish'] };
+const ready = (over = {}) => ({ blockers: [], governance: { eligibleReviewers: 1, eligiblePublishers: 1, messages: [], youMayReview: true, youMayPublish: true, ...over } });
+const offered = (who, status, readiness = ready(), template = { status: 'active', versions: [{ status }] }) => m.rules.actionsFor(template, status, readiness, { userId: who, permissions: PEOPLE[who].map(T) });
+const names = (list, usable = false) => list.filter((a) => !usable || !a.blocked).map((a) => a.action).sort().join();
+const expected = {
+  author: { draft: 'submit', in_review: '', changes_requested: '', verified: 'new-version', published: 'new-version' },
+  reviewer: { draft: '', in_review: 'reject,request-changes,verify', verified: '', published: '', suspended: '' },
+  publisher: { in_review: '', verified: 'publish,return', published: 'retire,suspend', suspended: 'reinstate,retire', superseded: 'archive,retire', retired: 'archive' },
+};
+for (const [who, byStatus] of Object.entries(expected)) for (const [status, actions] of Object.entries(byStatus)) check(`template ${status}, ${who}: ${actions || 'nothing'} offered`, names(offered(who, status)) === actions, names(offered(who, status)));
+const involved = ready({ youMayReview: false, youMayPublish: false });
+check('an author with every permission can decide nothing on their own version', names(offered('superAdmin', 'in_review', involved), true) === '');
+check('nor publish or return it, and the reason is given', offered('superAdmin', 'verified', involved).filter((a) => ['publish', 'return'].includes(a.action)).every((a) => a.blocked));
+check('blockers and an unfinished check keep the button off', offered('author', 'draft', { ...ready(), blockers: ['x'] })[0].blocked && offered('author', 'draft', null)[0].blocked);
+check('an archived template can only be restored', names(offered('superAdmin', 'draft', ready(), { status: 'archived', versions: [] })) === 'restore');
+check('a returned version can be edited by an author, not by a reviewer', m.rules.isEditable('active', 'changes_requested', { permissions: PEOPLE.author.map(T) }) && !m.rules.isEditable('active', 'changes_requested', { permissions: PEOPLE.reviewer.map(T) }));
+
+const { StructureView, StructureEditor, structureBody, editDomain, editConfiguration, nextKey } = m.structure;
+const content = { totalQuestions: 60, totalMarks: null, minQuestions: null, maxQuestions: null, scoredQuestions: null, unscoredQuestions: null, durationMinutes: 90, sectionCount: null, questionTypes: ['single_choice'], deliveryMode: null, languages: ['English'], navigationMode: null, allowBreaks: null, scoringMethod: null, passingScore: null, passingScoreUnit: null, negativeMarkingEnabled: false, negativeMarkingFraction: null, partialCreditAllowed: null };
+const domain = { id: 'd', domainKey: 'k1', code: '1', name: 'Sample domain', description: 'About it', order: 0, weightPct: null, weightMinPct: '10', weightMaxPct: '20', officialQuestionCount: 6, suggestedMockCount: 3, topics: [{ id: 't', code: '1.1', title: 'Sample objective', description: 'Kept', order: 0, children: [{ id: 'c', code: null, title: 'Sample sub-objective', description: null, order: 0 }] }] };
+const section = { id: 's', name: 'Part one', order: 0, durationMinutes: 45, questionCount: 30 };
+const fields = { totalQuestions: { state: 'known', origin: 'official_source', verification: 'verified' }, durationMinutes: { state: 'known', origin: 'platform_recommendation', verification: 'verified' }, passingScore: { state: 'not_disclosed', origin: 'official_source', verification: 'verified' }, domains: { state: 'known', origin: 'official_source', verification: 'unverified' } };
+const html = (type, props) => { try { return m.renderToStaticMarkup(m.createElement(type, props)); } catch (e) { return `CRASH ${e.message}`; } };
+const has = (h, ...parts) => parts.every((p) => h.includes(escaped(p)));
+const view = html(StructureView, { version: content, domains: [domain], sections: [section], fields });
+check('structure: domain, weight range, objective, sub-objective and section are shown', has(view, 'Sample domain', '10–20%', 'Sample objective', 'Sample sub-objective', 'Part one', '30 questions'), view.slice(0, 120));
+check('verified, recommended, undisclosed, unverified and undeclared values are told apart', has(view, 'Verified against an official source', 'Platform recommendation, not official', m.kit.FIELD_STATE_LABEL.not_disclosed, 'Official source, not verified yet', 'Origin not declared'));
+const version = { ...content, id: 'v', status: 'changes_requested', revisionCounter: 0, changeSummary: null, domains: [domain], sections: [section] };
+const body = structureBody(editConfiguration(version), version.questionTypes, version.domains.map(editDomain), [{ name: 'Part one', durationMinutes: '45', questionCount: '30' }]);
+const [sent] = body.domains;
+check('saving an unchanged form loses nothing', sent.domainKey === 'k1' && sent.description === 'About it' && sent.weightMinPct === 10 && sent.suggestedMockCount === 3 && sent.topics[0].description === 'Kept' && sent.topics[0].children[0].title === 'Sample sub-objective' && body.totalQuestions === 60 && body.negativeMarkingEnabled === false && body.sections[0].questionCount === 30, JSON.stringify(body));
+check('an empty value is sent as “no value”, not as zero or no', body.passingScore === null && body.allowBreaks === null && body.totalMarks === null);
+check('a new domain never takes a used key', nextKey(['domain-2']) === 'domain-3' && nextKey(['domain-1', 'domain-3']) === 'domain-4');
+const editor = html(StructureEditor, { version, base: '', token: '', onSaved() {} });
+check('the editor opens with everything in it', has(editor, 'Sample domain', 'Sample objective', 'Sample sub-objective', 'Saving reopens this version as a draft'), editor.slice(0, 120));
+const published = { id: 't', code: 'S-1', title: 'Sample template', authorityName: 'Sample Authority', certificationName: null, examName: null, examCode: null, independenceNotice: 'Not endorsed.', domains: [domain], sections: [], version: { ...content, versionNumber: 2, changeSummary: null, effectiveFrom: null, lastVerifiedOn: '2026-01-02', fields, sources: [{ title: 'Outline', publisher: 'P', webAddress: 'javascript:alert(1)', revisionLabel: null, publishedOn: null, retrievedOn: '2026-01-01', sourceType: 'official' }, { title: 'Page', publisher: null, webAddress: 'https://example.test/x', revisionLabel: null, publishedOn: null, retrievedOn: null, sourceType: 'official' }] } };
+const academy = html(m.PublishedTemplateView, { template: published, back: { label: 'Back', onClick() {} } });
+check('Academy view: structure, notice and sources, only web links, nothing to edit', has(academy, 'Sample template', 'Not endorsed.', 'Sample objective', 'Outline', 'https://example.test/x') && !academy.includes('javascript:') && !/<input|<textarea/.test(academy), academy.slice(0, 120));
+const paths = m.TABLES.admin.map(([path, r]) => `${path} ${r.section}`);
+check('both administration pages have an address', paths.includes('/admin/official-templates tpl-library') && paths.includes('/admin/template-verification tpl-verify'));
+const publisherAccess = m.accessFor({ platformRoles: ['Template Publisher'], academies: [], corporates: [], isCandidate: false });
+check('a Template Publisher lands on a page they can open', publisherAccess.home === '/admin/official-templates' && publisherAccess.canSeeAdminSection('tpl-library') && !publisherAccess.canSeeAdminSection('bp-templates'));
+check('an inactive examination is shown as Suspended; other inactive records are not', m.EXAM_API_STATUS.inactive.label === 'Suspended' && Object.keys(m.EXAM_API_STATUS).join() === 'draft,active,inactive,archived' && m.CERT_LABEL.inactive === 'Inactive');
 
 console.log(`\n${failed} failed`);
 process.exit(failed ? 1 : 0);

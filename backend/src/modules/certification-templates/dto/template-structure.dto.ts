@@ -1,101 +1,98 @@
-import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsInt,
-  IsNumber,
+  IsNotEmpty,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
+import { OptionalInt, OptionalNumber, OptionalText } from './nullable.decorators';
 
-/** Task 2.4 — what the brief calls an "objective"; `template_topics` in the design doc. */
-export class TemplateTopicInputDto {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  code?: string;
+/** One level below an objective. */
+export class TemplateSubTopicInputDto {
+  @OptionalText(100)
+  code?: string | null;
 
   @ApiProperty()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(500)
   title!: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  description?: string;
+  @OptionalText(2000)
+  description?: string | null;
 
   @ApiProperty()
   @IsInt()
   @Min(0)
+  @Max(10_000)
   order!: number;
 }
 
-/** Task 2.4 — a domain and its weight. `domainKey` is stable across versions so a later phase's questions can keep their mapping. */
+/** Task 2.4 — an objective (`template_topics` in the design doc) with its sub-objectives. */
+export class TemplateTopicInputDto extends TemplateSubTopicInputDto {
+  @ApiPropertyOptional({ type: [TemplateSubTopicInputDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => TemplateSubTopicInputDto)
+  children?: TemplateSubTopicInputDto[];
+}
+
+/** Task 2.4 — a domain and its weight, exact or as a range. */
 export class TemplateDomainInputDto {
-  @ApiProperty({ description: 'Stable across versions of the same template.' })
+  @ApiProperty({
+    description: 'Stable across versions of the same template, so questions keep their mapping.',
+  })
   @IsString()
+  @IsNotEmpty()
   @MaxLength(100)
   domainKey!: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  code?: string;
+  @OptionalText(100)
+  code?: string | null;
 
   @ApiProperty()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(255)
   name!: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  description?: string;
+  @OptionalText(2000)
+  description?: string | null;
 
   @ApiProperty()
   @IsInt()
   @Min(0)
+  @Max(10_000)
   order!: number;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsNumber()
-  @Min(0)
-  weightPct?: number;
+  @OptionalNumber(100)
+  weightPct?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsNumber()
-  @Min(0)
-  weightMinPct?: number;
+  @OptionalNumber(100)
+  weightMinPct?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsNumber()
-  @Min(0)
-  weightMaxPct?: number;
+  @OptionalNumber(100)
+  weightMaxPct?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  officialQuestionCount?: number;
+  @OptionalInt()
+  officialQuestionCount?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  suggestedMockCount?: number;
+  @OptionalInt()
+  suggestedMockCount?: number | null;
 
   @ApiPropertyOptional({ type: [TemplateTopicInputDto] })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => TemplateTopicInputDto)
   topics?: TemplateTopicInputDto[];
@@ -105,23 +102,19 @@ export class TemplateDomainInputDto {
 export class TemplateSectionInputDto {
   @ApiProperty()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(255)
   name!: string;
 
   @ApiProperty()
   @IsInt()
   @Min(0)
+  @Max(10_000)
   order!: number;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  durationMinutes?: number;
+  @OptionalInt()
+  durationMinutes?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  questionCount?: number;
+  @OptionalInt()
+  questionCount?: number | null;
 }

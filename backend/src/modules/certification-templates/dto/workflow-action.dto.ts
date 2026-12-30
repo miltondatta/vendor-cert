@@ -1,10 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
 
-/** A reason for reject / request-changes / suspend / return. Required by the service where the decision needs one; optional here so one DTO fits every action. */
+/** Why something is returned, rejected, suspended, retired or archived. The service requires it for each. */
 export class WorkflowActionDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(2000)
   reason?: string;
 }

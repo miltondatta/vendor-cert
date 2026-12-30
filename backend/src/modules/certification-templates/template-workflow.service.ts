@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  HttpException,
+  Injectable,
+} from '@nestjs/common';
 import type {
   CertificationTemplateVersion,
   Prisma,
@@ -6,27 +12,46 @@ import type {
   TemplateVersionStatus,
 } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
+import { PLATFORM_ROLES } from '../../common/security/roles.catalogue';
 import {
   assertIndependentReviewer,
   assertMayPublishOfficialTemplate,
 } from '../../common/security/separation-of-duties';
 import { AuditService } from '../audit/audit.service';
+import { AuthoritySourcePoliciesService } from '../platform-governance/authority-source-policies.service';
 import type { FieldDecisionDto } from './dto/field-decision.dto';
-import { TemplateSharedQueries } from './template-shared-queries.service';
+import {
+  type Db,
+  type LockedVersion,
+  TemplateSharedQueries,
+} from './template-shared-queries.service';
 import { TemplateValidationService } from './template-validation.service';
 
-const IN_REVIEW_OR_VERIFIED = ['in_review', 'verified'] as const;
+const REVIEWER_CONFLICT =
+  'You worked on this version, so another template reviewer must decide on it.';
+
+interface Transition {
+  /** Audit action, and the decision recorded in `template_reviews` where the step is one. */
+  name: string;
+  decision?: TemplateReviewDecision;
+  from: readonly TemplateVersionStatus[];
+  reason?: string;
+  reasonRequired?: string;
+  /** Runs under the lock. Returns the columns to write. */
+  apply: (
+    tx: Prisma.TransactionClient,
+    locked: LockedVersion,
+  ) => Promise<Prisma.CertificationTemplateVersionUncheckedUpdateManyInput>;
+}
 
 /**
- * Task 2.7/2.8 — the only place a `CertificationTemplateVersion.status`
- * changes. Every transition writes its expected starting status into the
- * database condition ("A status change includes the expected current
- * status in its database condition" — API design doc §2), so two
- * concurrent attempts cannot both succeed; the loser gets a 409. Identity
- * checks reuse Phase 0's `separation-of-duties.ts` rather than
- * reimplementing them — `template_reviews_separation_of_duty_chk`
- * (migration trigger) is the unconditional backstop if this service is
- * ever bypassed.
+ * Task 2.7/2.8 — the only place that decides a version's status (editing a
+ * returned version reopens it as a draft, see `lockForEditing`). Each step
+ * runs in one transaction that locks the template, checks state and identity
+ * again, records the decision, then moves the status with its expected
+ * starting status in the condition: two attempts at once cannot both succeed.
+ * Refused attempts are audited. The migration's triggers check the same
+ * order, decisions and identities for every connection.
  */
 @Injectable()
 export class TemplateWorkflowService {
@@ -35,48 +60,41 @@ export class TemplateWorkflowService {
     private readonly audit: AuditService,
     private readonly shared: TemplateSharedQueries,
     private readonly validation: TemplateValidationService,
+    private readonly policies: AuthoritySourcePoliciesService,
   ) {}
 
-  async blockers(templateId: string, versionId: string): Promise<string[]> {
-    await this.shared.getTemplateOrThrow(templateId);
+  /** What prevents this version's next step, and who may take it. */
+  async readiness(actorUserId: string, templateId: string, versionId: string) {
+    const template = await this.shared.getTemplateOrThrow(templateId);
     const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    const [domains, sections, fieldRecords] = await Promise.all([
-      this.admin.templateDomain.findMany({ where: { templateVersionId: versionId } }),
-      this.admin.templateSection.findMany({ where: { templateVersionId: versionId } }),
-      this.admin.templateFieldRecord.findMany({ where: { templateVersionId: versionId } }),
-    ]);
-    const reviewBlockers = await this.fieldReviewBlockers(fieldRecords);
-    return [
-      ...this.validation.structuralBlockers(version, domains, sections),
-      ...reviewBlockers,
-    ];
+    return {
+      blockers: await this.blockers(this.admin, { template, version }),
+      governance: await this.governance(actorUserId, version),
+    };
   }
 
-  async submit(actorUserId: string, templateId: string, versionId: string): Promise<CertificationTemplateVersion> {
-    await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    if (version.status !== 'draft') {
-      throw new ConflictException(`Cannot submit a version whose status is "${version.status}".`);
-    }
-    const blockers = await this.blockers(templateId, versionId);
-    const structuralOnly = blockers.filter((b) => !b.includes('reviewer'));
-    if (structuralOnly.length > 0) {
-      throw new ConflictException({ message: 'This version is not ready to submit.', blockers: structuralOnly });
-    }
-
-    return this.admin.$transaction(async (tx) => {
-      const updated = await this.transitionOrThrow(tx, versionId, ['draft'], {
-        status: 'in_review',
-        submittedAt: new Date(),
-      });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template_version.submit',
-        targetType: 'certification_template_version',
-        targetId: versionId,
-        metadata: { templateId },
-      });
-      return updated;
+  submit(actorUserId: string, templateId: string, versionId: string) {
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'submit',
+      from: ['draft'],
+      apply: async (tx, locked) => {
+        await this.assertNoBlockers(tx, locked, 'This version is not ready to submit.');
+        // Whoever submits stands behind the content, so they count as an author.
+        await this.shared.addContributor(tx, versionId, actorUserId, 'submitter');
+        // Values may have changed since an earlier review: every field is decided anew.
+        const fields = await tx.templateFieldRecord.findMany({
+          where: { templateVersionId: versionId },
+        });
+        await tx.templateFieldRecord.updateMany({
+          where: { templateVersionId: versionId },
+          data: { verification: 'unverified', verifiedByUserId: null, verifiedAt: null },
+        });
+        await tx.templateFieldEvidence.updateMany({
+          where: { fieldRecordId: { in: fields.map((f) => f.id) } },
+          data: { decision: null, reviewerUserId: null },
+        });
+        return { status: 'in_review', submittedAt: new Date() };
+      },
     });
   }
 
@@ -86,306 +104,442 @@ export class TemplateWorkflowService {
     versionId: string,
     dto: FieldDecisionDto,
   ) {
-    await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    if (version.status !== 'in_review') {
-      throw new ConflictException('Fields can only be decided while a version is in review.');
-    }
-    const contributors = await this.shared.contributorIds(versionId);
-    assertIndependentReviewer(actorUserId, contributors);
-
-    const field = await this.admin.templateFieldRecord.findFirst({
-      where: { templateVersionId: versionId, fieldPath: dto.fieldPath },
-    });
-    if (!field) {
-      throw new BadRequestException(`No field "${dto.fieldPath}" exists on this version.`);
-    }
-
-    return this.admin.$transaction(async (tx) => {
-      const updated = await tx.templateFieldRecord.update({
-        where: { id: field.id },
-        data: {
-          verification: dto.verification,
-          origin: dto.origin ?? field.origin,
-          note: dto.note ?? field.note,
-          verifiedByUserId: actorUserId,
-          verifiedAt: new Date(),
-        },
-      });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template_field.decide',
-        targetType: 'template_field_record',
-        targetId: field.id,
-        metadata: { templateId, versionId, fieldPath: dto.fieldPath, verification: dto.verification },
-      });
-      return updated;
-    });
-  }
-
-  async verify(actorUserId: string, templateId: string, versionId: string) {
-    await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    if (version.status !== 'in_review') {
-      throw new ConflictException(`Cannot verify a version whose status is "${version.status}".`);
-    }
-    const contributors = await this.shared.contributorIds(versionId);
-    assertIndependentReviewer(actorUserId, contributors);
-
-    const blockers = await this.blockers(templateId, versionId);
-    if (blockers.length > 0) {
-      throw new ConflictException({ message: 'This version cannot be verified yet.', blockers });
-    }
-
-    return this.admin.$transaction(async (tx) => {
-      const now = new Date();
-      const updated = await this.transitionOrThrow(tx, versionId, ['in_review'], {
-        status: 'verified',
-        verifiedAt: now,
-        verifiedByUserId: actorUserId,
-        lastVerifiedOn: now,
-      });
-      await tx.templateReview.create({
-        data: { templateVersionId: versionId, actorUserId, decision: 'verify' as TemplateReviewDecision },
-      });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template_version.verify',
-        targetType: 'certification_template_version',
-        targetId: versionId,
-        metadata: { templateId },
-      });
-      return updated;
-    });
-  }
-
-  async requestChanges(actorUserId: string, templateId: string, versionId: string, reason?: string) {
-    if (!reason) throw new BadRequestException('A reason is required to request changes.');
-    await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    if (!IN_REVIEW_OR_VERIFIED.includes(version.status as 'in_review' | 'verified')) {
-      throw new ConflictException(`Cannot request changes on a version whose status is "${version.status}".`);
-    }
-    const contributors = await this.shared.contributorIds(versionId);
-    assertIndependentReviewer(actorUserId, contributors);
-
-    return this.admin.$transaction(async (tx) => {
-      const updated = await this.transitionOrThrow(tx, versionId, [...IN_REVIEW_OR_VERIFIED], {
-        status: 'changes_requested',
-        verifiedAt: null,
-        verifiedByUserId: null,
-      });
-      await tx.templateReview.create({
-        data: { templateVersionId: versionId, actorUserId, decision: 'request_changes', reason },
-      });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template_version.request_changes',
-        targetType: 'certification_template_version',
-        targetId: versionId,
-        metadata: { templateId, reason },
-      });
-      return updated;
-    });
-  }
-
-  async reject(actorUserId: string, templateId: string, versionId: string, reason?: string) {
-    if (!reason) throw new BadRequestException('A reason is required to reject a version.');
-    await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    if (version.status !== 'in_review') {
-      throw new ConflictException(`Cannot reject a version whose status is "${version.status}".`);
-    }
-    const contributors = await this.shared.contributorIds(versionId);
-    assertIndependentReviewer(actorUserId, contributors);
-
-    return this.admin.$transaction(async (tx) => {
-      const updated = await this.transitionOrThrow(tx, versionId, ['in_review'], { status: 'rejected' });
-      await tx.templateReview.create({
-        data: { templateVersionId: versionId, actorUserId, decision: 'reject', reason },
-      });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template_version.reject',
-        targetType: 'certification_template_version',
-        targetId: versionId,
-        metadata: { templateId, reason },
-      });
-      return updated;
-    });
-  }
-
-  async publish(actorUserId: string, templateId: string, versionId: string) {
-    const template = await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    if (version.status !== 'verified') {
-      throw new ConflictException(`Cannot publish a version whose status is "${version.status}".`);
-    }
-    const contributors = await this.shared.contributorIds(versionId);
-    assertMayPublishOfficialTemplate({
+    const entry = {
       actorUserId,
-      preparedByUserIds: contributors,
-      verifiedByUserId: version.verifiedByUserId,
-    });
-
-    const blockers = await this.blockers(templateId, versionId);
-    if (blockers.length > 0) {
-      throw new ConflictException({ message: 'This version cannot be published yet.', blockers });
-    }
-    if (template.certificationExamId) {
-      const exam = await this.admin.certificationExam.findFirst({
-        where: { id: template.certificationExamId },
-      });
-      if (exam && exam.status !== 'active') {
-        throw new ConflictException('The certification exam is not active.');
-      }
-    }
-    if (template.authorityId) {
-      const authority = await this.admin.certificationAuthority.findFirst({
-        where: { id: template.authorityId },
-      });
-      if (authority && authority.status !== 'active') {
-        throw new ConflictException('The certification authority is not active.');
-      }
-    }
-
-    return this.admin.$transaction(async (tx) => {
-      const now = new Date();
-      const currentlyPublished = await tx.certificationTemplateVersion.findFirst({
-        where: { templateId, status: 'published' },
-      });
-      if (currentlyPublished) {
-        await tx.certificationTemplateVersion.update({
-          where: { id: currentlyPublished.id },
-          data: { status: 'superseded', effectiveTo: now },
+      action: 'certification_template_field.decide',
+      targetType: 'certification_template_version',
+      targetId: versionId,
+      metadata: { templateId, fieldPath: dto.fieldPath, verification: dto.verification },
+    };
+    return this.audit.recordingRefusal(entry, () =>
+      this.admin.$transaction(async (tx) => {
+        const { version } = await this.shared.lockVersion(tx, templateId, versionId);
+        if (version.status !== 'in_review') {
+          throw new ConflictException('Fields can only be decided while a version is in review.');
+        }
+        assertIndependentReviewer(
+          actorUserId,
+          await this.shared.contributorIds(versionId, tx),
+          REVIEWER_CONFLICT,
+        );
+        if (dto.verification !== 'verified' && !dto.note?.trim()) {
+          throw new BadRequestException('Say what is wrong with this field.');
+        }
+        const field = await tx.templateFieldRecord.findFirst({
+          where: { templateVersionId: versionId, fieldPath: dto.fieldPath },
         });
-      }
-      const updated = await this.transitionOrThrow(tx, versionId, ['verified'], {
-        status: 'published',
-        publishedAt: now,
-        publishedByUserId: actorUserId,
-        effectiveFrom: now,
-        supersedesVersionId: currentlyPublished?.id ?? null,
-      });
-      await tx.templateReview.create({
-        data: { templateVersionId: versionId, actorUserId, decision: 'publish' },
-      });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template_version.publish',
-        targetType: 'certification_template_version',
-        targetId: versionId,
-        metadata: { templateId, supersedesVersionId: currentlyPublished?.id ?? null },
-      });
-      return updated;
-    });
-  }
-
-  async suspend(actorUserId: string, templateId: string, versionId: string, reason?: string) {
-    if (!reason) throw new BadRequestException('A reason is required to suspend a published version.');
-    await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    if (version.status !== 'published') {
-      throw new ConflictException(`Cannot suspend a version whose status is "${version.status}".`);
-    }
-
-    return this.admin.$transaction(async (tx) => {
-      const updated = await this.transitionOrThrow(tx, versionId, ['published'], { status: 'suspended' });
-      await tx.templateReview.create({
-        data: { templateVersionId: versionId, actorUserId, decision: 'suspend', reason },
-      });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template_version.suspend',
-        targetType: 'certification_template_version',
-        targetId: versionId,
-        metadata: { templateId, reason },
-      });
-      return updated;
-    });
-  }
-
-  async reinstate(actorUserId: string, templateId: string, versionId: string) {
-    await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    if (version.status !== 'suspended') {
-      throw new ConflictException(`Cannot reinstate a version whose status is "${version.status}".`);
-    }
-
-    return this.admin.$transaction(async (tx) => {
-      const updated = await this.transitionOrThrow(tx, versionId, ['suspended'], { status: 'published' });
-      await tx.templateReview.create({
-        data: { templateVersionId: versionId, actorUserId, decision: 'reinstate' },
-      });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template_version.reinstate',
-        targetType: 'certification_template_version',
-        targetId: versionId,
-        metadata: { templateId },
-      });
-      return updated;
-    });
-  }
-
-  async retire(actorUserId: string, templateId: string, versionId: string, reason?: string) {
-    await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    const retirable = ['published', 'superseded', 'suspended'] as const;
-    if (!(retirable as readonly string[]).includes(version.status)) {
-      throw new ConflictException(`Cannot retire a version whose status is "${version.status}".`);
-    }
-
-    return this.admin.$transaction(async (tx) => {
-      const updated = await this.transitionOrThrow(tx, versionId, retirable, {
-        status: 'retired',
-        effectiveTo: version.effectiveTo ?? new Date(),
-      });
-      await tx.templateReview.create({
-        data: { templateVersionId: versionId, actorUserId, decision: 'retire', reason },
-      });
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template_version.retire',
-        targetType: 'certification_template_version',
-        targetId: versionId,
-        metadata: { templateId, reason },
-      });
-      return updated;
-    });
-  }
-
-  private async fieldReviewBlockers(
-    fieldRecords: { id: string; fieldPath: string; state: string; verification: string }[],
-  ): Promise<string[]> {
-    if (fieldRecords.length === 0) return [];
-    const ids = fieldRecords.map((f) => f.id);
-    const evidence = await this.admin.templateFieldEvidence.findMany({
-      where: { fieldRecordId: { in: ids } },
-    });
-    return this.validation.reviewBlockers(
-      fieldRecords.map((f) => ({
-        ...f,
-        hasAcceptedEvidence: evidence.some(
-          (e) => e.fieldRecordId === f.id && e.decision !== 'rejected',
-        ),
-      })),
+        if (!field) {
+          throw new BadRequestException(`No field "${dto.fieldPath}" exists on this version.`);
+        }
+        const updated = await tx.templateFieldRecord.update({
+          where: { id: field.id },
+          data: {
+            verification: dto.verification,
+            note: dto.note ?? field.note,
+            verifiedByUserId: actorUserId,
+            verifiedAt: new Date(),
+          },
+        });
+        await tx.templateFieldEvidence.updateMany({
+          where: { fieldRecordId: field.id },
+          data: {
+            decision: dto.verification === 'verified' ? 'accepted' : 'rejected',
+            reviewerUserId: actorUserId,
+          },
+        });
+        await this.audit.recordIn(tx, entry);
+        return updated;
+      }),
     );
   }
 
-  private async transitionOrThrow(
-    tx: Prisma.TransactionClient,
-    versionId: string,
-    fromStatuses: readonly TemplateVersionStatus[],
-    data: Record<string, unknown>,
-  ): Promise<CertificationTemplateVersion> {
-    const result = await tx.certificationTemplateVersion.updateMany({
-      where: { id: versionId, status: { in: [...fromStatuses] } },
-      data,
+  verify(actorUserId: string, templateId: string, versionId: string) {
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'verify',
+      decision: 'verify',
+      from: ['in_review'],
+      apply: async (tx, locked) => {
+        await this.assertReviewer(tx, actorUserId, versionId);
+        await this.assertNoBlockers(tx, locked, 'This version cannot be verified yet.');
+        const now = new Date();
+        return {
+          status: 'verified',
+          verifiedAt: now,
+          verifiedByUserId: actorUserId,
+          lastVerifiedOn: now,
+        };
+      },
     });
-    if (result.count !== 1) {
-      throw new ConflictException('This version changed since you last read it. Reload and try again.');
+  }
+
+  /** The reviewer sends a version back while it is in review. */
+  requestChanges(actorUserId: string, templateId: string, versionId: string, reason?: string) {
+    return this.sendBack(actorUserId, templateId, versionId, 'in_review', reason);
+  }
+
+  /** The publisher sends a verified version back. Its verification no longer counts. */
+  returnVerified(actorUserId: string, templateId: string, versionId: string, reason?: string) {
+    return this.sendBack(actorUserId, templateId, versionId, 'verified', reason);
+  }
+
+  private sendBack(
+    actorUserId: string,
+    templateId: string,
+    versionId: string,
+    from: TemplateVersionStatus,
+    reason?: string,
+  ) {
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'request_changes',
+      decision: 'request_changes',
+      from: [from],
+      reason,
+      reasonRequired: 'A reason is required to request changes.',
+      apply: async (tx) => {
+        await this.assertReviewer(tx, actorUserId, versionId);
+        return { status: 'changes_requested', verifiedAt: null, verifiedByUserId: null };
+      },
+    });
+  }
+
+  reject(actorUserId: string, templateId: string, versionId: string, reason?: string) {
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'reject',
+      decision: 'reject',
+      from: ['in_review'],
+      reason,
+      reasonRequired: 'A reason is required to reject a version.',
+      apply: async (tx) => {
+        await this.assertReviewer(tx, actorUserId, versionId);
+        return { status: 'rejected' };
+      },
+    });
+  }
+
+  publish(actorUserId: string, templateId: string, versionId: string) {
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'publish',
+      decision: 'publish',
+      from: ['verified'],
+      apply: async (tx, locked) => {
+        await this.assertPublisher(tx, actorUserId, locked.version);
+        await this.assertNoBlockers(tx, locked, 'This version cannot be published yet.');
+
+        const now = new Date();
+        const current = await tx.certificationTemplateVersion.findFirst({
+          where: { templateId, status: 'published' },
+        });
+        if (current) {
+          await tx.certificationTemplateVersion.update({
+            where: { id: current.id },
+            data: { status: 'superseded', effectiveTo: now },
+          });
+        }
+        return {
+          status: 'published',
+          publishedAt: now,
+          publishedByUserId: actorUserId,
+          effectiveFrom: now,
+          supersedesVersionId: current?.id ?? null,
+          ...(await this.releasedView(tx, versionId)),
+        };
+      },
+    });
+  }
+
+  suspend(actorUserId: string, templateId: string, versionId: string, reason?: string) {
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'suspend',
+      decision: 'suspend',
+      from: ['published'],
+      reason,
+      reasonRequired: 'A reason is required to suspend a published version.',
+      apply: async () => ({ status: 'suspended' }),
+    });
+  }
+
+  /** Puts a suspended version back in front of Academies, so it takes the same independence as publishing. */
+  reinstate(actorUserId: string, templateId: string, versionId: string) {
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'reinstate',
+      decision: 'reinstate',
+      from: ['suspended'],
+      apply: async (tx, locked) => {
+        await this.assertPublisher(tx, actorUserId, locked.version);
+        if ((await this.suspendedBy(versionId, tx)) === actorUserId) {
+          throw new ForbiddenException(
+            'You suspended this version, so another publisher must reinstate it.',
+          );
+        }
+        const blockers = await this.catalogueBlockers(tx, locked);
+        if (blockers.length > 0) throw refusal('This version cannot be reinstated.', blockers);
+        const current = await tx.certificationTemplateVersion.findFirst({
+          where: { templateId, status: 'published' },
+        });
+        if (current) {
+          throw new ConflictException(
+            `Version ${current.versionNumber} is published. Only one version can be published at a time.`,
+          );
+        }
+        return { status: 'published' };
+      },
+    });
+  }
+
+  retire(actorUserId: string, templateId: string, versionId: string, reason?: string) {
+    return this.step(actorUserId, templateId, versionId, {
+      name: 'retire',
+      decision: 'retire',
+      from: ['published', 'superseded', 'suspended'],
+      reason,
+      reasonRequired: 'A reason is required to retire a version.',
+      apply: async (_tx, { version }) => ({
+        status: 'retired',
+        effectiveTo: version.effectiveTo ?? new Date(),
+      }),
+    });
+  }
+
+  private async step(
+    actorUserId: string,
+    templateId: string,
+    versionId: string,
+    transition: Transition,
+  ): Promise<CertificationTemplateVersion> {
+    const { name, decision, from } = transition;
+    const reason = transition.reason?.trim() || undefined;
+    const entry = {
+      actorUserId,
+      action: `certification_template_version.${name}`,
+      targetType: 'certification_template_version',
+      targetId: versionId,
+      metadata: { templateId, ...(reason && { reason }) },
+    };
+    return this.audit.recordingRefusal(entry, async () => {
+      if (transition.reasonRequired && !reason) {
+        throw new BadRequestException(transition.reasonRequired);
+      }
+      return this.admin.$transaction(async (tx) => {
+        const locked = await this.shared.lockVersion(tx, templateId, versionId);
+        const { version } = locked;
+        if (locked.template.status === 'archived') {
+          throw new ConflictException('This template is archived. Restore it first.');
+        }
+        if (!from.includes(version.status)) {
+          throw new ConflictException(
+            `This is not possible while the version’s status is "${version.status}".`,
+          );
+        }
+        const data = await transition.apply(tx, locked);
+        // Before the status: the database accepts a new status only with its decision on record.
+        if (decision) {
+          await tx.templateReview.create({
+            data: { templateVersionId: versionId, actorUserId, decision, reason },
+          });
+        }
+        const moved = await tx.certificationTemplateVersion.updateMany({
+          where: { id: versionId, status: version.status },
+          data,
+        });
+        if (moved.count !== 1) {
+          throw new ConflictException(
+            'This version changed since you last read it. Reload and try again.',
+          );
+        }
+        await this.audit.recordIn(tx, {
+          ...entry,
+          metadata: { ...entry.metadata, from: version.status, to: data.status },
+        });
+        return this.shared.getVersionOrThrow(templateId, versionId, tx);
+      });
+    });
+  }
+
+  private async assertReviewer(tx: Db, actorUserId: string, versionId: string): Promise<void> {
+    assertIndependentReviewer(
+      actorUserId,
+      await this.shared.contributorIds(versionId, tx),
+      REVIEWER_CONFLICT,
+    );
+  }
+
+  private async assertPublisher(
+    db: Db,
+    actorUserId: string,
+    version: CertificationTemplateVersion,
+  ): Promise<void> {
+    assertMayPublishOfficialTemplate({
+      actorUserId,
+      preparedByUserIds: await this.shared.contributorIds(version.id, db),
+      verifiedByUserId: version.verifiedByUserId,
+    });
+    if ((await this.shared.verifierIds(version, db)).has(actorUserId)) {
+      throw new ForbiddenException(
+        'You took part in verifying this version. Another publisher must do this.',
+      );
     }
-    return tx.certificationTemplateVersion.findFirst({ where: { id: versionId } }) as Promise<CertificationTemplateVersion>;
+  }
+
+  private async suspendedBy(versionId: string, db: Db): Promise<string | undefined> {
+    const rows = await db.templateReview.findMany({
+      where: { templateVersionId: versionId, decision: 'suspend' },
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.at(-1)?.actorUserId;
+  }
+
+  private async assertNoBlockers(db: Db, locked: LockedVersion, message: string): Promise<void> {
+    const blockers = await this.blockers(db, locked);
+    if (blockers.length > 0) throw refusal(message, blockers);
+  }
+
+  private async blockers(db: Db, { template, version }: LockedVersion): Promise<string[]> {
+    const editing = version.status === 'draft' || version.status === 'changes_requested';
+    if (!editing && version.status !== 'in_review' && version.status !== 'verified') return [];
+    const [{ domains, sections }, records, policy] = await Promise.all([
+      this.shared.structure(version.id, db),
+      this.shared.fields(version.id, db),
+      this.policies.effectivePolicy(template.authorityId),
+    ]);
+    const fields = records.map((f) => ({
+      ...f,
+      evidence: f.evidence.map((e) => ({
+        sourceType: e.document?.sourceType,
+        decision: e.decision ?? null,
+      })),
+    }));
+    return [
+      ...this.validation.structuralBlockers(version, domains, sections),
+      ...this.validation.declarationBlockers(
+        version,
+        domains,
+        sections,
+        fields,
+        policy.aiExtractionMode !== 'not_allowed',
+      ),
+      ...(editing ? [] : this.validation.reviewBlockers(fields)),
+      ...(version.status === 'verified'
+        ? await this.catalogueBlockers(db, { template, version })
+        : []),
+    ];
+  }
+
+  private async catalogueBlockers(db: Db, { template }: LockedVersion): Promise<string[]> {
+    const [exam, authority] = await Promise.all([
+      template.certificationExamId
+        ? db.certificationExam.findFirst({ where: { id: template.certificationExamId } })
+        : null,
+      template.authorityId
+        ? db.certificationAuthority.findFirst({ where: { id: template.authorityId } })
+        : null,
+    ]);
+    return [
+      ...(exam?.status === 'active' ? [] : ['The certification exam is not active.']),
+      ...(!template.authorityId || authority?.status === 'active'
+        ? []
+        : ['The certification authority is not active.']),
+    ];
+  }
+
+  /**
+   * Whether three different people are available. Counts accounts with a
+   * recorded role that allows the step and that took no conflicting part; the
+   * actor's own permission is still checked on the request itself.
+   */
+  private async governance(actorUserId: string, version: CertificationTemplateVersion) {
+    const [authors, verifiers, canVerify, canPublish] = await Promise.all([
+      this.shared.contributorIds(version.id),
+      this.shared.verifierIds(version),
+      this.holdersOf('certification.template.verify'),
+      this.holdersOf('certification.template.publish'),
+    ]);
+    const eligibleReviewers = canVerify.filter((id) => !authors.has(id)).length;
+    const publishers = canPublish.filter((id) => !authors.has(id) && !verifiers.has(id));
+
+    const messages: string[] = [];
+    if (['draft', 'changes_requested', 'in_review'].includes(version.status)) {
+      if (eligibleReviewers === 0) {
+        messages.push(
+          'No independent template reviewer is available. A Super Admin must give the Template Reviewer role to someone who did not work on this version.',
+        );
+      }
+      const pairs = canVerify.some((v) => !authors.has(v) && publishers.some((p) => p !== v));
+      if (eligibleReviewers > 0 && !pairs) {
+        messages.push(
+          'Publication will stay blocked: it needs a third person with the Template Publisher role, other than the author and the verifier.',
+        );
+      }
+    } else if (version.status === 'verified' && publishers.length === 0) {
+      messages.push(
+        'Publication is blocked: no publisher is available who neither worked on nor verified this version. A Super Admin must give the Template Publisher role to a third person.',
+      );
+    }
+
+    return {
+      eligibleReviewers,
+      eligiblePublishers: publishers.length,
+      messages,
+      youMayReview: !authors.has(actorUserId),
+      youMayPublish: !authors.has(actorUserId) && !verifiers.has(actorUserId),
+    };
+  }
+
+  private async holdersOf(permission: string): Promise<string[]> {
+    const roles = new Set(
+      PLATFORM_ROLES.filter((r) => r.permissions.includes(permission)).map((r) => r.name),
+    );
+    const rows = await this.admin.userRole.findMany({
+      where: {
+        status: 'active',
+        deletedAt: null,
+        academyId: null,
+        corporateId: null,
+        role: { scope: 'platform', type: 'system' },
+        user: { status: 'active', deletedAt: null },
+      },
+      include: { role: true },
+    });
+    return [...new Set(rows.filter((r) => roles.has(r.role.name)).map((r) => r.userId))];
+  }
+
+  /** The sources and field states Academies may see, frozen at publication. No quotations and no staff. */
+  private async releasedView(tx: Db, versionId: string) {
+    const fields = await this.shared.fields(versionId, tx);
+    const documents = new Map(
+      fields.flatMap((f) => f.evidence).map((e) => [e.sourceDocumentId, e.document]),
+    );
+    const day = (date: Date | null | undefined) => date?.toISOString().slice(0, 10) ?? null;
+    return {
+      frozenSources: [...documents.values()].flatMap((d) =>
+        d
+          ? [
+              {
+                title: d.title ?? d.fileName,
+                publisher: d.publisher ?? null,
+                webAddress: d.webAddress ?? null,
+                revisionLabel: d.revisionLabel ?? null,
+                publishedOn: day(d.publishedOn),
+                retrievedOn: day(d.retrievedAt),
+                sourceType: d.sourceType,
+              },
+            ]
+          : [],
+      ),
+      frozenFields: Object.fromEntries(
+        fields.map((f) => [
+          f.fieldPath,
+          {
+            state: f.state,
+            origin: f.origin,
+            verification: f.verification,
+            verifiedOn: day(f.verifiedAt),
+          },
+        ]),
+      ),
+    };
   }
 }
+
+/** The reasons go into the message too, so the audit entry and a simple client both have them. */
+const refusal = (message: string, blockers: string[]): HttpException =>
+  new ConflictException({ message: `${message} ${blockers.join(' ')}`, blockers });

@@ -1,151 +1,107 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { QuestionType } from '@prisma/client';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
-  IsBoolean,
   IsEnum,
   IsInt,
-  IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
+import { OptionalFlag, OptionalInt, OptionalNumber, OptionalText } from './nullable.decorators';
 import { TemplateDomainInputDto, TemplateSectionInputDto } from './template-structure.dto';
 
 /**
- * Task 2.3/2.4/2.5 — "Edit values and structure"
- * (`PATCH /platform-admin/certification-templates/:id/versions/:vid`).
- * Only reachable while the version is `draft` (the database's own
- * immutability trigger is the final word on this, not just this DTO).
- * `domains`/`sections`, when present, replace the version's whole set —
- * the simplest semantics that still satisfies "a submitted version cannot
- * be modified in place" without needing per-row CRUD endpoints Task 2.10
- * never actually asks for.
+ * Task 2.3–2.5 — edits a draft, or reopens a returned version. A value left
+ * out is unchanged and null clears it: a template must be able to say "no
+ * value" instead of zero. `domains` and `sections`, when present, replace the
+ * version's whole set.
  */
 export class UpdateTemplateVersionDto {
-  @ApiPropertyOptional({
-    description: 'The version`s current revisionCounter — optimistic concurrency.',
-  })
+  @ApiProperty({ description: 'The revisionCounter this edit is based on.' })
   @IsInt()
   @Min(0)
   revision!: number;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  label?: string;
+  @OptionalText(100)
+  label?: string | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  changeSummary?: string;
+  @OptionalText(2000)
+  changeSummary?: string | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  totalQuestions?: number;
+  @OptionalInt()
+  totalQuestions?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  minQuestions?: number;
+  @OptionalInt()
+  totalMarks?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  maxQuestions?: number;
+  @OptionalInt()
+  minQuestions?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  scoredQuestions?: number;
+  @OptionalInt()
+  maxQuestions?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  unscoredQuestions?: number;
+  @OptionalInt()
+  scoredQuestions?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  durationMinutes?: number;
+  @OptionalInt()
+  unscoredQuestions?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  sectionCount?: number;
+  @OptionalInt(1)
+  durationMinutes?: number | null;
+
+  @OptionalInt()
+  sectionCount?: number | null;
 
   @ApiPropertyOptional({ enum: QuestionType, isArray: true })
   @IsOptional()
   @IsArray()
   @IsEnum(QuestionType, { each: true })
-  questionTypes?: QuestionType[];
+  questionTypes?: QuestionType[] | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  deliveryMode?: string;
+  @OptionalText(100)
+  deliveryMode?: string | null;
 
   @ApiPropertyOptional({ type: [String] })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(100)
   @IsString({ each: true })
-  languages?: string[];
+  @MaxLength(100, { each: true })
+  languages?: string[] | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  navigationMode?: string;
+  @OptionalText(100)
+  navigationMode?: string | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsBoolean()
-  allowBreaks?: boolean;
+  @OptionalFlag()
+  allowBreaks?: boolean | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  scoringMethod?: string;
+  @OptionalText(100)
+  scoringMethod?: string | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsNumber()
-  @Min(0)
-  passingScore?: number;
+  @OptionalNumber(9999.99)
+  passingScore?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  passingScoreUnit?: string;
+  @OptionalText(50)
+  passingScoreUnit?: string | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsBoolean()
-  negativeMarkingEnabled?: boolean;
+  @OptionalFlag()
+  negativeMarkingEnabled?: boolean | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsNumber()
-  @Min(0)
-  negativeMarkingFraction?: number;
+  @OptionalNumber(1, 3)
+  negativeMarkingFraction?: number | null;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsBoolean()
-  partialCreditAllowed?: boolean;
+  @OptionalFlag()
+  partialCreditAllowed?: boolean | null;
 
   @ApiPropertyOptional({ type: [TemplateDomainInputDto] })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(100)
   @ValidateNested({ each: true })
   @Type(() => TemplateDomainInputDto)
   domains?: TemplateDomainInputDto[];
@@ -153,6 +109,7 @@ export class UpdateTemplateVersionDto {
   @ApiPropertyOptional({ type: [TemplateSectionInputDto] })
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(100)
   @ValidateNested({ each: true })
   @Type(() => TemplateSectionInputDto)
   sections?: TemplateSectionInputDto[];

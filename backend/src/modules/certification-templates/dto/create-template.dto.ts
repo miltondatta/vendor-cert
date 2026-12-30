@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString, MaxLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 /**
  * Phase 2 Task 2.2 — `CERTIFICATION_TEMPLATE_API_AND_MODULE_DESIGN.md` §3.2:
@@ -16,8 +16,15 @@ import { IsString, MaxLength } from 'class-validator';
 export class CreateTemplateDto {
   @ApiProperty()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(255)
   title!: string;
+
+  @ApiPropertyOptional({ description: 'A short code, unique among official templates.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  code?: string;
 
   @ApiProperty({ description: 'The certification exam this official template is for.' })
   @IsString()

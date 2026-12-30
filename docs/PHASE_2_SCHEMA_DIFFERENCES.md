@@ -16,7 +16,7 @@ duplicate existing concepts.").
   `CertificationExam` already uses against `Certification`. `academy_custom`/`academy_adapted` columns and
   the check constraint tying `kind` to `academy_id` exist now so Phase 3B needs no further destructive
   migration, but nothing this phase ever writes a non-`official` row.
-  Partial unique index: one official template per exam (`WHERE kind = 'official'`).
+  Partial unique indexes: one official template per exam, and one per `code` (optional short code).
 - **`certification_template_versions`** — lineage (`template_id`, `academy_id` copied from the template and
   trigger-guarded, `version_number`, `label`, `supersedes_version_id`, `copied_from_version_id`), status
   (`draft` → `in_review` → `changes_requested`/`rejected`/`verified` → `published` →
@@ -24,8 +24,10 @@ duplicate existing concepts.").
   the brief's own plain "Draft → Submitted → Verified → Published" list, since the design doc is more
   precise about what a reviewer/publisher can do and the brief's states map onto it one for one:
   Submitted = `in_review`, Returned for revision = `changes_requested`), a `revision_counter` for optimistic
-  concurrency, size/time/format/scoring fields per §3.4, and a `frozen_sources` JSON snapshot of source
-  titles/links/dates Academies may see. `question_types` reuses the existing `QuestionType` enum rather
+  concurrency, size/time/format/scoring fields per §3.4, and `total_marks`, and two JSON snapshots written only by publishing: `frozen_sources` (source
+  titles/links/dates) and `frozen_fields` (state, origin and verification of each declared field). Yes/no
+  fields such as `allow_breaks` are nullable: "not known" is not "no". Partial unique index: one published
+  version per template. `question_types` reuses the existing `QuestionType` enum rather
   than a new one. `ai_draft_id` is a loose, unenforced reference to `BlueprintDraftVersion.id` (no FK) —
   Phase 2 never populates it (AI extraction stays disabled); an FK would require a Phase-2 dependency on
   the `ai` module's tables for a field nothing writes yet.
@@ -59,9 +61,8 @@ Phase 3A/3B per §4 of the design doc).
 ## Row-level security
 
 - `certification_templates`: `app_user` gets `SELECT` only (never a write grant — there is no Academy
-  write path for an official template), filtered to `kind = 'official' AND status = 'active'`. This is
-  template-level visibility only (title, which exam it is for); it does not by itself expose any draft
-  content — see the next point.
+  write path for an official template), filtered to active official templates that have a
+  released version, so that not even the title of unpublished work is visible.
 - `certification_template_versions`, `template_domains`, `template_topics`, `template_sections`:
   `app_user` `SELECT` only, filtered to `status IN ('published','superseded','retired','suspended')`
   (`template_domains`/`template_topics`/`template_sections` via an `EXISTS` to their parent version, the
@@ -81,11 +82,16 @@ Phase 3A/3B per §4 of the design doc).
   is guarded, and so are the four structure child tables (block insert/update/delete once the parent
   version is released) — the same pattern `examination_sections_immutability_chk` already uses against
   `examination_versions`.
-- `template_reviews` self-approval guard: a row may not name a reviewer/publisher who is already a
-  contributor of that version, nor (for a `publish` decision) a publisher who is the same person as the
-  version's own verifier — the database-level backstop behind
-  `assertMayPublishOfficialTemplate`/`assertIndependentReviewer` (`separation-of-duties.ts`, already
-  written in Phase 0 for exactly this).
+- Child rows (domains, topics, sections, field records, evidence) check both the old and the new parent, so
+  a row cannot be moved out of a locked version. While in review, only the reviewer's decision columns on
+  fields and evidence can change.
+- `template_reviews`: a contributor may not verify, return, reject, publish or reinstate; anyone who took
+  part in verifying (including an earlier round, or a single field) may not publish or reinstate; whoever
+  suspended a version may not reinstate it. The trigger sets the time of the decision itself.
+- Status order: an official version starts as a draft and only follows the lifecycle's transitions. Every
+  transition that is a decision needs the matching `template_reviews` row to be the latest one, so the
+  service inserts the decision before it changes the status. This binds the administrator connection too.
+- `template_reviews` and `template_version_contributors` refuse every update and delete.
 
 ## Migration naming
 

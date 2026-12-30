@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { PlatformGovernanceModule } from '../platform-governance/platform-governance.module';
 import { StorageModule } from '../storage/storage.module';
 import { AcademyCertificationTemplatesController } from './academy-certification-templates.controller';
 import { OfficialTemplatesService } from './official-templates.service';
@@ -14,12 +15,13 @@ import { TemplateWorkflowService } from './template-workflow.service';
  * import `ExaminationsModule` or `AiModule` (API design doc §1's module
  * dependency diagram draws no `certification-templates -> examinations`
  * or `-> ai` edge until a later phase); only `StorageModule` for
- * `ObjectStorageService` (Task 2.6's standalone source-document uploads).
+ * source-document uploads and `PlatformGovernanceModule` for the source
+ * policies that apply to them.
  * `PrismaModule`/`AuditModule` are `@Global()` — no explicit import needed
  * (same note `platform-governance.module.ts`/`examinations.module.ts` carry).
  */
 @Module({
-  imports: [StorageModule],
+  imports: [StorageModule, PlatformGovernanceModule],
   controllers: [PlatformCertificationTemplatesController, AcademyCertificationTemplatesController],
   providers: [
     OfficialTemplatesService,

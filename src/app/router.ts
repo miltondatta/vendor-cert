@@ -37,6 +37,7 @@ export const TABLES: Record<Exclude<WsId, 'public'> | 'market' | 'auth', Entry[]
     ['/admin/users/:id', { name: 'user' }], ['/admin/users', { name: 'users' }], ...ext('/admin/roles', 'roles', 'home'),
     ['/admin/organizations/new', { name: 'org-new' }], ['/admin/organizations/:id', { name: 'org' }], ['/admin/organizations', { name: 'orgs' }],
     ...ext('/admin/authorities', 'bp-authorities'), ...ext('/admin/examination-templates', 'bp-templates'),
+    ...ext('/admin/official-templates', 'tpl-library'), ...ext('/admin/template-verification', 'tpl-verify'),
     ...ext('/admin/certifications/discovery', 'bp-discovery'), ...ext('/admin/certifications', 'bp-catalog'),
     // The second address keeps old links working.
     ...ext('/admin/applications', 'verify'), ...ext('/admin/academies', 'verify'), ...ext('/admin/taxonomy', 'taxonomy'), ...ext('/admin/moderation', 'moderation'),

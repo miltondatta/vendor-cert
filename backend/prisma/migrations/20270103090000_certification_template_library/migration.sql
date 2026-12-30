@@ -39,6 +39,7 @@ CREATE TABLE "certification_templates" (
     "certification_id" TEXT,
     "certification_exam_id" TEXT,
     "authority_id" TEXT,
+    "code" TEXT,
     "title" TEXT NOT NULL,
     "status" "certification_template_status" NOT NULL DEFAULT 'active',
     "dismissed_official_version_id" TEXT,
@@ -72,6 +73,7 @@ CREATE TABLE "certification_template_versions" (
     "published_at" TIMESTAMP(3),
     "published_by_user_id" TEXT,
     "total_questions" INTEGER,
+    "total_marks" INTEGER,
     "min_questions" INTEGER,
     "max_questions" INTEGER,
     "scored_questions" INTEGER,
@@ -82,14 +84,15 @@ CREATE TABLE "certification_template_versions" (
     "delivery_mode" TEXT,
     "languages" TEXT[] DEFAULT ARRAY[]::TEXT[],
     "navigation_mode" TEXT,
-    "allow_breaks" BOOLEAN NOT NULL DEFAULT false,
+    "allow_breaks" BOOLEAN,
     "scoring_method" TEXT,
     "passing_score" DECIMAL(6,2),
     "passing_score_unit" TEXT,
-    "negative_marking_enabled" BOOLEAN NOT NULL DEFAULT false,
+    "negative_marking_enabled" BOOLEAN,
     "negative_marking_fraction" DECIMAL(4,3),
-    "partial_credit_allowed" BOOLEAN NOT NULL DEFAULT false,
+    "partial_credit_allowed" BOOLEAN,
     "frozen_sources" JSONB,
+    "frozen_fields" JSONB,
     "created_by_user_id" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -283,6 +286,16 @@ CREATE UNIQUE INDEX "certification_templates_official_exam_key"
   ON "certification_templates" ("certification_exam_id")
   WHERE "kind" = 'official' AND "certification_exam_id" IS NOT NULL;
 
+-- Template codes are optional, and unique among official templates.
+CREATE UNIQUE INDEX "certification_templates_official_code_key"
+  ON "certification_templates" ("code")
+  WHERE "kind" = 'official' AND "code" IS NOT NULL;
+
+-- "Two published versions of one template never overlap" (design doc §6).
+CREATE UNIQUE INDEX "certification_template_versions_one_published_key"
+  ON "certification_template_versions" ("template_id")
+  WHERE "status" = 'published';
+
 -- Ties kind to owner: official has no academy, the other two kinds need one.
 ALTER TABLE "certification_templates" ADD CONSTRAINT "certification_templates_kind_owner_chk" CHECK (
   ("kind" = 'official' AND "academy_id" IS NULL)
@@ -343,19 +356,27 @@ CREATE TRIGGER certification_template_versions_academy_consistency_chk
 --    it." (design doc §6) — content freezes the moment status leaves
 --    draft, not only once published; from published/superseded/retired/
 --    suspended on, even the transition bookkeeping columns freeze except
---    status, effective_to, last_verified_on, next_review_on. These
+--    status, effective_to, last_verified_on, next_review_on. The act of
+--    publishing itself writes three columns once: which version it replaces
+--    and the frozen sources and field states Academies may see. These
 --    triggers bind the administrator connection too, the same as
 --    check_examination_version_immutable (20261225062524).
 -- ---------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION template_version_status_of(p_version_id TEXT)
+RETURNS template_version_status AS $$
+  SELECT status FROM certification_template_versions WHERE id = p_version_id;
+$$ LANGUAGE sql STABLE;
 
 CREATE OR REPLACE FUNCTION check_template_version_immutable()
 RETURNS TRIGGER AS $$
 DECLARE
   content_changed BOOLEAN;
+  publication_changed BOOLEAN;
 BEGIN
   IF TG_OP = 'DELETE' THEN
-    IF OLD.status IN ('published', 'superseded', 'retired', 'suspended') THEN
-      RAISE EXCEPTION 'certification_template_versions: a released version cannot be deleted';
+    IF OLD.status <> 'draft' THEN
+      RAISE EXCEPTION 'certification_template_versions: only a draft can be deleted';
     END IF;
     RETURN OLD;
   END IF;
@@ -365,11 +386,11 @@ BEGIN
     NEW.academy_id IS DISTINCT FROM OLD.academy_id OR
     NEW.version_number IS DISTINCT FROM OLD.version_number OR
     NEW.label IS DISTINCT FROM OLD.label OR
-    NEW.supersedes_version_id IS DISTINCT FROM OLD.supersedes_version_id OR
     NEW.copied_from_version_id IS DISTINCT FROM OLD.copied_from_version_id OR
     NEW.ai_draft_id IS DISTINCT FROM OLD.ai_draft_id OR
     NEW.change_summary IS DISTINCT FROM OLD.change_summary OR
     NEW.total_questions IS DISTINCT FROM OLD.total_questions OR
+    NEW.total_marks IS DISTINCT FROM OLD.total_marks OR
     NEW.min_questions IS DISTINCT FROM OLD.min_questions OR
     NEW.max_questions IS DISTINCT FROM OLD.max_questions OR
     NEW.scored_questions IS DISTINCT FROM OLD.scored_questions OR
@@ -387,13 +408,18 @@ BEGIN
     NEW.negative_marking_enabled IS DISTINCT FROM OLD.negative_marking_enabled OR
     NEW.negative_marking_fraction IS DISTINCT FROM OLD.negative_marking_fraction OR
     NEW.partial_credit_allowed IS DISTINCT FROM OLD.partial_credit_allowed OR
-    NEW.frozen_sources IS DISTINCT FROM OLD.frozen_sources OR
     NEW.created_by_user_id IS DISTINCT FROM OLD.created_by_user_id OR
     NEW.revision_counter IS DISTINCT FROM OLD.revision_counter
+  );
+  publication_changed := (
+    NEW.supersedes_version_id IS DISTINCT FROM OLD.supersedes_version_id OR
+    NEW.frozen_sources IS DISTINCT FROM OLD.frozen_sources OR
+    NEW.frozen_fields IS DISTINCT FROM OLD.frozen_fields
   );
 
   IF OLD.status IN ('published', 'superseded', 'retired', 'suspended') AND (
     content_changed OR
+    publication_changed OR
     NEW.effective_from IS DISTINCT FROM OLD.effective_from OR
     NEW.submitted_at IS DISTINCT FROM OLD.submitted_at OR
     NEW.verified_at IS DISTINCT FROM OLD.verified_at OR
@@ -404,8 +430,12 @@ BEGIN
     RAISE EXCEPTION 'certification_template_versions: a released version is immutable except status, effective_to, last_verified_on and next_review_on';
   END IF;
 
-  IF OLD.status NOT IN ('draft', 'published', 'superseded', 'retired', 'suspended') AND content_changed THEN
-    RAISE EXCEPTION 'certification_template_versions: a submitted version''s content is immutable; create a new draft instead';
+  IF OLD.status <> 'draft' AND content_changed THEN
+    RAISE EXCEPTION 'certification_template_versions: a submitted version''s content is immutable';
+  END IF;
+
+  IF publication_changed AND NEW.status <> 'published' THEN
+    RAISE EXCEPTION 'certification_template_versions: the replaced version, sources and field states are recorded only by publishing';
   END IF;
 
   RETURN NEW;
@@ -416,79 +446,86 @@ CREATE TRIGGER certification_template_versions_immutability_chk
   BEFORE UPDATE OR DELETE ON certification_template_versions
   FOR EACH ROW EXECUTE FUNCTION check_template_version_immutable();
 
-CREATE OR REPLACE FUNCTION check_template_domain_immutable()
+CREATE OR REPLACE FUNCTION check_template_domains_immutable()
 RETURNS TRIGGER AS $$
-DECLARE
-  v_status template_version_status;
 BEGIN
-  SELECT status INTO v_status FROM certification_template_versions WHERE id = COALESCE(NEW.template_version_id, OLD.template_version_id);
-  IF v_status <> 'draft' THEN
+  -- Both sides are checked, so a row cannot be moved out of a locked version either.
+  IF TG_OP <> 'INSERT' AND template_version_status_of(OLD.template_version_id) <> 'draft' THEN
     RAISE EXCEPTION 'template_domains: domains of a submitted version are immutable';
   END IF;
-  RETURN COALESCE(NEW, OLD);
+  IF TG_OP <> 'DELETE' AND template_version_status_of(NEW.template_version_id) <> 'draft' THEN
+    RAISE EXCEPTION 'template_domains: domains of a submitted version are immutable';
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER template_domains_immutability_chk
   BEFORE INSERT OR UPDATE OR DELETE ON template_domains
-  FOR EACH ROW EXECUTE FUNCTION check_template_domain_immutable();
+  FOR EACH ROW EXECUTE FUNCTION check_template_domains_immutable();
 
-CREATE OR REPLACE FUNCTION check_template_topic_immutable()
+CREATE OR REPLACE FUNCTION check_template_topics_immutable()
 RETURNS TRIGGER AS $$
-DECLARE
-  v_status template_version_status;
 BEGIN
-  SELECT v.status INTO v_status
-    FROM template_domains d JOIN certification_template_versions v ON v.id = d.template_version_id
-    WHERE d.id = COALESCE(NEW.domain_id, OLD.domain_id);
-  IF v_status <> 'draft' THEN
+  -- Both sides are checked, so a row cannot be moved out of a locked version either.
+  IF TG_OP <> 'INSERT' AND template_version_status_of((SELECT template_version_id FROM template_domains WHERE id = OLD.domain_id)) <> 'draft' THEN
     RAISE EXCEPTION 'template_topics: topics of a submitted version are immutable';
   END IF;
-  RETURN COALESCE(NEW, OLD);
+  IF TG_OP <> 'DELETE' AND template_version_status_of((SELECT template_version_id FROM template_domains WHERE id = NEW.domain_id)) <> 'draft' THEN
+    RAISE EXCEPTION 'template_topics: topics of a submitted version are immutable';
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER template_topics_immutability_chk
   BEFORE INSERT OR UPDATE OR DELETE ON template_topics
-  FOR EACH ROW EXECUTE FUNCTION check_template_topic_immutable();
+  FOR EACH ROW EXECUTE FUNCTION check_template_topics_immutable();
 
-CREATE OR REPLACE FUNCTION check_template_section_immutable()
+CREATE OR REPLACE FUNCTION check_template_sections_immutable()
 RETURNS TRIGGER AS $$
-DECLARE
-  v_status template_version_status;
 BEGIN
-  SELECT status INTO v_status FROM certification_template_versions WHERE id = COALESCE(NEW.template_version_id, OLD.template_version_id);
-  IF v_status <> 'draft' THEN
+  -- Both sides are checked, so a row cannot be moved out of a locked version either.
+  IF TG_OP <> 'INSERT' AND template_version_status_of(OLD.template_version_id) <> 'draft' THEN
     RAISE EXCEPTION 'template_sections: sections of a submitted version are immutable';
   END IF;
-  RETURN COALESCE(NEW, OLD);
+  IF TG_OP <> 'DELETE' AND template_version_status_of(NEW.template_version_id) <> 'draft' THEN
+    RAISE EXCEPTION 'template_sections: sections of a submitted version are immutable';
+  END IF;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER template_sections_immutability_chk
   BEFORE INSERT OR UPDATE OR DELETE ON template_sections
-  FOR EACH ROW EXECUTE FUNCTION check_template_section_immutable();
+  FOR EACH ROW EXECUTE FUNCTION check_template_sections_immutable();
 
--- template_field_records is a hybrid: fieldPath/state/aiConfidence are
--- author content (locked once submitted); verification/verifiedBy/
--- verifiedAt/note/origin are the reviewer's decision, still open while
--- in_review (design doc §3.6: "when a reviewer confirms an AI-extracted
--- value... its origin becomes official_source"), and frozen from
--- 'verified' on, same as everything else.
+-- template_field_records is a hybrid: fieldPath/state/origin/aiConfidence
+-- are author content (locked once submitted); verification/verifiedBy/
+-- verifiedAt/note are the reviewer's decision, still open while
+-- in_review, and frozen from 'verified' on, same as everything else.
 CREATE OR REPLACE FUNCTION check_template_field_record_immutable()
 RETURNS TRIGGER AS $$
 DECLARE
   v_status template_version_status;
 BEGIN
-  v_status := (SELECT status FROM certification_template_versions WHERE id = COALESCE(NEW.template_version_id, OLD.template_version_id));
-
   IF TG_OP = 'DELETE' THEN
-    IF v_status <> 'draft' THEN
+    IF template_version_status_of(OLD.template_version_id) <> 'draft' THEN
       RAISE EXCEPTION 'template_field_records: a field record cannot be deleted once submitted';
     END IF;
     RETURN OLD;
   END IF;
 
+  v_status := template_version_status_of(NEW.template_version_id);
   IF TG_OP = 'INSERT' THEN
     IF v_status <> 'draft' THEN
       RAISE EXCEPTION 'template_field_records: a field record can only be created while the version is a draft';
@@ -496,14 +533,16 @@ BEGIN
     RETURN NEW;
   END IF;
 
+  IF NEW.template_version_id IS DISTINCT FROM OLD.template_version_id THEN
+    RAISE EXCEPTION 'template_field_records: a field record cannot move to another version';
+  END IF;
   IF v_status NOT IN ('draft', 'in_review') THEN
     RAISE EXCEPTION 'template_field_records: field records are locked once a version is verified or later';
   END IF;
-
   IF v_status = 'in_review' AND (
-    NEW.template_version_id IS DISTINCT FROM OLD.template_version_id OR
     NEW.field_path IS DISTINCT FROM OLD.field_path OR
     NEW.state IS DISTINCT FROM OLD.state OR
+    NEW.origin IS DISTINCT FROM OLD.origin OR
     NEW.ai_confidence IS DISTINCT FROM OLD.ai_confidence
   ) THEN
     RAISE EXCEPTION 'template_field_records: only the reviewer''s decision may change while in review';
@@ -517,18 +556,38 @@ CREATE TRIGGER template_field_records_immutability_chk
   BEFORE INSERT OR UPDATE OR DELETE ON template_field_records
   FOR EACH ROW EXECUTE FUNCTION check_template_field_record_immutable();
 
+-- Evidence is the author's until submission; while in review only the
+-- reviewer's own two columns (decision, reviewer_user_id) may change.
 CREATE OR REPLACE FUNCTION check_template_field_evidence_immutable()
 RETURNS TRIGGER AS $$
 DECLARE
   v_status template_version_status;
 BEGIN
-  SELECT v.status INTO v_status
-    FROM template_field_records r JOIN certification_template_versions v ON v.id = r.template_version_id
-    WHERE r.id = COALESCE(NEW.field_record_id, OLD.field_record_id);
+  SELECT template_version_status_of(r.template_version_id) INTO v_status
+    FROM template_field_records r
+    WHERE r.id = CASE WHEN TG_OP = 'INSERT' THEN NEW.field_record_id ELSE OLD.field_record_id END;
+
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.field_record_id IS DISTINCT FROM OLD.field_record_id THEN
+      RAISE EXCEPTION 'template_field_evidence: evidence cannot move to another field';
+    END IF;
+    IF v_status = 'in_review' AND
+      NEW.source_document_id IS NOT DISTINCT FROM OLD.source_document_id AND
+      NEW.page_or_section IS NOT DISTINCT FROM OLD.page_or_section AND
+      NEW.quotation IS NOT DISTINCT FROM OLD.quotation AND
+      NEW.quotation_found IS NOT DISTINCT FROM OLD.quotation_found
+    THEN
+      RETURN NEW;
+    END IF;
+  END IF;
+
   IF v_status <> 'draft' THEN
     RAISE EXCEPTION 'template_field_evidence: evidence of a submitted version is immutable';
   END IF;
-  RETURN COALESCE(NEW, OLD);
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
@@ -537,41 +596,84 @@ CREATE TRIGGER template_field_evidence_immutability_chk
   FOR EACH ROW EXECUTE FUNCTION check_template_field_evidence_immutable();
 
 -- ---------------------------------------------------------------------------
--- 5. template_reviews: the database-level backstop behind
---    separation-of-duties.ts's assertIndependentReviewer /
---    assertMayPublishOfficialTemplate (Phase 0, already written for
---    exactly this). Checked here too so an application bug cannot let a
---    contributor review or publish their own version, or a verifier
---    publish what they verified (Q1 strict, security doc §4).
+-- 5. Governance: the database-level backstop behind
+--    separation-of-duties.ts. A decision row is checked when it is added,
+--    and a version can only change status in the allowed order and with the
+--    matching decision as its latest one — so neither an application bug nor
+--    a direct UPDATE can publish a version without a separate author,
+--    verifier and publisher (Q1 strict, security doc §4). Super Admins and
+--    the administrator connection are bound as well.
 -- ---------------------------------------------------------------------------
+
+-- Everyone who took part in verifying: any round of review, and every field decision.
+CREATE OR REPLACE FUNCTION template_version_verified_by(p_version_id TEXT, p_user_id TEXT)
+RETURNS BOOLEAN AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM certification_template_versions
+    WHERE id = p_version_id AND verified_by_user_id = p_user_id
+  ) OR EXISTS (
+    SELECT 1 FROM template_reviews
+    WHERE template_version_id = p_version_id AND actor_user_id = p_user_id AND decision = 'verify'
+  ) OR EXISTS (
+    SELECT 1 FROM template_field_records
+    WHERE template_version_id = p_version_id AND verified_by_user_id = p_user_id
+  );
+$$ LANGUAGE sql STABLE;
 
 CREATE OR REPLACE FUNCTION check_template_review_separation_of_duty()
 RETURNS TRIGGER AS $$
 DECLARE
-  v_is_contributor BOOLEAN;
+  v_status template_version_status;
   v_verifier_user_id TEXT;
+  v_suspended_by TEXT;
 BEGIN
-  IF NEW.decision IN ('verify', 'reject', 'request_changes', 'publish') THEN
-    SELECT EXISTS (
-      SELECT 1 FROM template_version_contributors
-      WHERE template_version_id = NEW.template_version_id AND user_id = NEW.actor_user_id
-    ) INTO v_is_contributor;
-    IF v_is_contributor THEN
-      RAISE EXCEPTION 'template_reviews: a contributor to this version may not review or publish it';
-    END IF;
+  SELECT status, verified_by_user_id INTO v_status, v_verifier_user_id
+    FROM certification_template_versions WHERE id = NEW.template_version_id;
+
+  IF NOT (
+    (NEW.decision IN ('verify', 'reject') AND v_status = 'in_review') OR
+    (NEW.decision = 'request_changes' AND v_status IN ('in_review', 'verified')) OR
+    (NEW.decision = 'publish' AND v_status = 'verified') OR
+    (NEW.decision = 'suspend' AND v_status = 'published') OR
+    (NEW.decision = 'reinstate' AND v_status = 'suspended') OR
+    (NEW.decision = 'retire' AND v_status IN ('published', 'superseded', 'suspended'))
+  ) THEN
+    RAISE EXCEPTION 'template_reviews: decision % is not possible while the version is %', NEW.decision, v_status;
   END IF;
 
-  IF NEW.decision = 'publish' THEN
-    SELECT verified_by_user_id INTO v_verifier_user_id
-      FROM certification_template_versions WHERE id = NEW.template_version_id;
+  IF NEW.decision IN ('verify', 'reject', 'request_changes', 'publish', 'reinstate') AND EXISTS (
+    SELECT 1 FROM template_version_contributors
+    WHERE template_version_id = NEW.template_version_id AND user_id = NEW.actor_user_id
+  ) THEN
+    RAISE EXCEPTION 'template_reviews: a contributor to this version may not review or publish it';
+  END IF;
+
+  IF NEW.decision IN ('publish', 'reinstate') THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM template_version_contributors WHERE template_version_id = NEW.template_version_id
+    ) THEN
+      RAISE EXCEPTION 'template_reviews: the author of this version is not recorded';
+    END IF;
     IF v_verifier_user_id IS NULL THEN
       RAISE EXCEPTION 'template_reviews: this version has not been verified';
     END IF;
-    IF v_verifier_user_id = NEW.actor_user_id THEN
-      RAISE EXCEPTION 'template_reviews: the verifier of a version may not publish it';
+    IF template_version_verified_by(NEW.template_version_id, NEW.actor_user_id) THEN
+      RAISE EXCEPTION 'template_reviews: a verifier of a version may not publish it';
     END IF;
   END IF;
 
+  IF NEW.decision = 'reinstate' THEN
+    SELECT actor_user_id INTO v_suspended_by FROM template_reviews
+      WHERE template_version_id = NEW.template_version_id AND decision = 'suspend'
+      ORDER BY created_at DESC, id DESC LIMIT 1;
+    IF v_suspended_by = NEW.actor_user_id THEN
+      RAISE EXCEPTION 'template_reviews: the person who suspended a version may not reinstate it';
+    END IF;
+  END IF;
+
+  -- The time of the decision itself, not of the transaction's start: decisions on one
+  -- version are made one after another, and the latest one decides its status below.
+  NEW.created_at := clock_timestamp() AT TIME ZONE 'UTC';
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
@@ -579,6 +681,92 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER template_reviews_separation_of_duty_chk
   BEFORE INSERT ON template_reviews
   FOR EACH ROW EXECUTE FUNCTION check_template_review_separation_of_duty();
+
+-- Academy versions follow a shorter path that Phase 3B defines; nothing writes one yet.
+CREATE OR REPLACE FUNCTION check_template_version_status()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_needed template_review_decision;
+  v_decision template_review_decision;
+  v_actor TEXT;
+BEGIN
+  IF NEW.academy_id IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status <> 'draft' THEN
+      RAISE EXCEPTION 'certification_template_versions: a version starts as a draft';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.status = OLD.status THEN
+    IF NEW.submitted_at IS DISTINCT FROM OLD.submitted_at OR
+      NEW.verified_at IS DISTINCT FROM OLD.verified_at OR
+      NEW.verified_by_user_id IS DISTINCT FROM OLD.verified_by_user_id OR
+      NEW.published_at IS DISTINCT FROM OLD.published_at OR
+      NEW.published_by_user_id IS DISTINCT FROM OLD.published_by_user_id
+    THEN
+      RAISE EXCEPTION 'certification_template_versions: decisions are recorded only by a change of status';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  -- The three steps that need no decision.
+  IF (OLD.status = 'draft' AND NEW.status = 'in_review')
+    OR (OLD.status = 'changes_requested' AND NEW.status = 'draft')
+    OR (OLD.status = 'published' AND NEW.status = 'superseded')
+  THEN
+    RETURN NEW;
+  END IF;
+
+  v_needed := CASE
+    WHEN OLD.status = 'in_review' AND NEW.status = 'verified' THEN 'verify'
+    WHEN OLD.status = 'in_review' AND NEW.status = 'rejected' THEN 'reject'
+    WHEN OLD.status IN ('in_review', 'verified') AND NEW.status = 'changes_requested' THEN 'request_changes'
+    WHEN OLD.status = 'verified' AND NEW.status = 'published' THEN 'publish'
+    WHEN OLD.status = 'published' AND NEW.status = 'suspended' THEN 'suspend'
+    WHEN OLD.status = 'suspended' AND NEW.status = 'published' THEN 'reinstate'
+    WHEN OLD.status IN ('published', 'superseded', 'suspended') AND NEW.status = 'retired' THEN 'retire'
+  END::template_review_decision;
+  IF v_needed IS NULL THEN
+    RAISE EXCEPTION 'certification_template_versions: a version cannot go from % to %', OLD.status, NEW.status;
+  END IF;
+
+  SELECT decision, actor_user_id INTO v_decision, v_actor FROM template_reviews
+    WHERE template_version_id = NEW.id ORDER BY created_at DESC, id DESC LIMIT 1;
+  IF v_decision IS DISTINCT FROM v_needed THEN
+    RAISE EXCEPTION 'certification_template_versions: % needs a recorded % decision', NEW.status, v_needed;
+  END IF;
+  IF (v_needed = 'verify' AND NEW.verified_by_user_id IS DISTINCT FROM v_actor)
+    OR (v_needed = 'publish' AND NEW.published_by_user_id IS DISTINCT FROM v_actor)
+  THEN
+    RAISE EXCEPTION 'certification_template_versions: the recorded person is not the one who decided';
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER certification_template_versions_status_chk
+  BEFORE INSERT OR UPDATE ON certification_template_versions
+  FOR EACH ROW EXECUTE FUNCTION check_template_version_status();
+
+-- Decisions and contributors are history: added, never changed or removed.
+CREATE OR REPLACE FUNCTION refuse_template_history_change()
+RETURNS TRIGGER AS $$
+BEGIN
+  RAISE EXCEPTION '%: rows can only be added', TG_TABLE_NAME;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER template_reviews_append_only_chk
+  BEFORE UPDATE OR DELETE ON template_reviews
+  FOR EACH ROW EXECUTE FUNCTION refuse_template_history_change();
+CREATE TRIGGER template_version_contributors_append_only_chk
+  BEFORE UPDATE OR DELETE ON template_version_contributors
+  FOR EACH ROW EXECUTE FUNCTION refuse_template_history_change();
 
 -- ---------------------------------------------------------------------------
 -- 6. Grants. Official templates have no Academy write path at all (design
@@ -614,8 +802,14 @@ REVOKE UPDATE, DELETE ON template_version_contributors, template_reviews FROM ap
 
 ALTER TABLE certification_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE certification_templates FORCE ROW LEVEL SECURITY;
+-- An official template exists for an Academy only once a version was released:
+-- otherwise the title alone would reveal unpublished work.
 CREATE POLICY certification_templates_tenant_isolation ON certification_templates FOR SELECT USING (
-  (kind = 'official' AND status = 'active')
+  (kind = 'official' AND status = 'active' AND EXISTS (
+    SELECT 1 FROM certification_template_versions v
+    WHERE v.template_id = certification_templates.id
+      AND v.status IN ('published', 'superseded', 'retired', 'suspended')
+  ))
   OR (academy_id IS NOT NULL AND academy_id = current_setting('app.current_academy_id', true))
 );
 

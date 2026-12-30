@@ -1,13 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { TemplateFieldOrigin, TemplateFieldVerification } from '@prisma/client';
-import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
 /**
- * Task 2.7/2.8 — `POST …/:vid/field-decisions` (`certification.template.verify`,
- * reviewer-only, only while `in_review`). "A reviewer does not correct
- * values" (security doc §3) — `origin` may only move to `official_source`,
- * confirming what the author already entered against the source; the
- * reviewer never supplies a replacement value here.
+ * Task 2.7/2.8 — `POST …/:vid/field-decisions`. "A reviewer does not correct
+ * values" (security doc §3): they confirm, reject, or mark a conflict between
+ * sources. Neither the value nor its origin can be changed here.
  */
 export class FieldDecisionDto {
   @ApiProperty()
@@ -15,17 +12,13 @@ export class FieldDecisionDto {
   @MaxLength(255)
   fieldPath!: string;
 
-  @ApiProperty({ enum: TemplateFieldVerification })
-  @IsEnum(TemplateFieldVerification)
-  verification!: TemplateFieldVerification;
+  @ApiProperty({ enum: ['verified', 'rejected', 'conflict'] })
+  @IsIn(['verified', 'rejected', 'conflict'])
+  verification!: 'verified' | 'rejected' | 'conflict';
 
-  @ApiPropertyOptional({ enum: TemplateFieldOrigin })
-  @IsOptional()
-  @IsEnum(TemplateFieldOrigin)
-  origin?: TemplateFieldOrigin;
-
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ description: 'Required unless the field is verified.' })
   @IsOptional()
   @IsString()
+  @MaxLength(2000)
   note?: string;
 }

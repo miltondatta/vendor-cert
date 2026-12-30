@@ -58,7 +58,8 @@ export function accessFor(contexts: MeContexts): Access {
   // 'farah' is the empty candidate profile: a real account must not start with someone else's exams and results.
   if (contexts.isCandidate) { profiles.candidate = 'farah'; roles.candidate = 'Candidate'; }
 
-  const adminHome = canSeeAdminSection('dashboard') ? '/admin/dashboard' : canSeeAdminSection('fin-home') ? '/admin/finance' : '/admin/examination-templates';
+  const adminHome = canSeeAdminSection('dashboard') ? '/admin/dashboard' : canSeeAdminSection('fin-home') ? '/admin/finance'
+    : canSeeAdminSection('bp-templates') ? '/admin/examination-templates' : '/admin/official-templates';
   const home = profiles.admin ? adminHome
     : profiles.academy ? '/academy/dashboard'
     : profiles.corporate ? '/corporate/dashboard'

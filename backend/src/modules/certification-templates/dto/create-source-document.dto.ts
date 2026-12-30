@@ -28,7 +28,8 @@ export class CreateSourceDocumentDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @IsUrl()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  @MaxLength(2000)
   webAddress?: string;
 
   @ApiPropertyOptional()

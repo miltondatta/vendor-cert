@@ -1,22 +1,49 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import type { CertificationTemplate, CertificationTemplateVersion } from '@prisma/client';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { CertificationTemplate, CertificationTemplateVersion, Prisma } from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
-import { AuditService } from '../audit/audit.service';
+import { type AuditEntry, AuditService } from '../audit/audit.service';
 import type { CreateTemplateDto } from './dto/create-template.dto';
 import type { TemplateQueryDto } from './dto/template-query.dto';
+import type { TemplateDomainInputDto, TemplateSectionInputDto } from './dto/template-structure.dto';
 import type { UpdateTemplateVersionDto } from './dto/update-template-version.dto';
-import { TemplateSharedQueries } from './template-shared-queries.service';
+import { type Db, TemplateSharedQueries } from './template-shared-queries.service';
+import { documentView } from './template-source-evidence.service';
+
+const RELEASED = ['published', 'superseded', 'retired', 'suspended'];
+const COMPARED = [
+  'totalQuestions',
+  'totalMarks',
+  'minQuestions',
+  'maxQuestions',
+  'scoredQuestions',
+  'unscoredQuestions',
+  'durationMinutes',
+  'sectionCount',
+  'questionTypes',
+  'deliveryMode',
+  'languages',
+  'navigationMode',
+  'allowBreaks',
+  'scoringMethod',
+  'passingScore',
+  'passingScoreUnit',
+  'negativeMarkingEnabled',
+  'negativeMarkingFraction',
+  'partialCreditAllowed',
+] as const;
 
 /**
- * Task 2.2/2.3/2.4/2.5 — "Official template service: Create, edit drafts,
- * new version, compare." Only ever writes `kind = 'official'` rows (Task
- * 2.1's own module split keeps Academy custom/adapted templates, which
- * this phase never builds, out of this service entirely). All writes go
- * through `AdminPrismaService`: there is no Academy write path for an
- * official template at all (security doc §5), so unlike
- * `CertificationExamsService` there is no `TenantPrismaService` half to
- * this.
+ * Task 2.2–2.5 — official templates: create, edit drafts, new version,
+ * compare, archive. Only ever touches `kind = 'official'` rows, and always
+ * through `AdminPrismaService`: an Academy has no write path to an official
+ * template (security doc §5). Status changes belong to
+ * `TemplateWorkflowService`.
  */
 @Injectable()
 export class OfficialTemplatesService {
@@ -27,64 +54,119 @@ export class OfficialTemplatesService {
   ) {}
 
   async list(query: TemplateQueryDto) {
-    const where: Record<string, unknown> = { kind: 'official' };
-    if (query.status) where.status = query.status;
-    if (query.certificationId) where.certificationId = query.certificationId;
-    if (query.authorityId) where.authorityId = query.authorityId;
-
+    const inStatus = query.versionStatus
+      ? await this.admin.certificationTemplateVersion.findMany({
+          where: { academyId: null, status: query.versionStatus },
+          select: { templateId: true },
+        })
+      : null;
+    const where = {
+      kind: 'official' as const,
+      status: query.status,
+      certificationId: query.certificationId,
+      authorityId: query.authorityId,
+      ...(inStatus && { id: { in: inStatus.map((v) => v.templateId) } }),
+    };
     const { skip, take } = paginationArgs(query);
     const [data, total] = await Promise.all([
       this.admin.certificationTemplate.findMany({
         where,
         skip,
         take,
-        orderBy: { title: 'asc' },
+        orderBy: [{ title: 'asc' }, { id: 'asc' }],
       }),
       this.admin.certificationTemplate.count({ where }),
     ]);
-    return paginate(data, total, query);
+    const versions = await this.admin.certificationTemplateVersion.findMany({
+      where: { templateId: { in: data.map((t) => t.id) } },
+      orderBy: { versionNumber: 'desc' },
+    });
+    const rows = data.map((template) => ({
+      ...template,
+      versions: versions
+        .filter((v) => v.templateId === template.id)
+        .map(({ id, versionNumber, status, submittedAt }) => ({
+          id,
+          versionNumber,
+          status,
+          submittedAt,
+        })),
+    }));
+    return paginate(rows, total, query);
   }
 
   async getById(templateId: string) {
     const template = await this.shared.getTemplateOrThrow(templateId);
-    const versions = await this.admin.certificationTemplateVersion.findMany({
-      where: { templateId },
-      orderBy: { versionNumber: 'desc' },
-    });
-    return { ...template, versions };
+    const [versions, certification, exam, authority] = await Promise.all([
+      this.admin.certificationTemplateVersion.findMany({
+        where: { templateId },
+        orderBy: { versionNumber: 'desc' },
+      }),
+      this.admin.certification.findFirst({ where: { id: template.certificationId ?? '' } }),
+      this.admin.certificationExam.findFirst({ where: { id: template.certificationExamId ?? '' } }),
+      this.admin.certificationAuthority.findFirst({ where: { id: template.authorityId ?? '' } }),
+    ]);
+    return {
+      ...template,
+      certificationName: certification?.name ?? null,
+      examName: exam?.name ?? null,
+      examCode: exam?.code ?? null,
+      authorityName: authority?.name ?? null,
+      versions,
+    };
   }
 
   async getVersionById(templateId: string, versionId: string) {
     await this.shared.getTemplateOrThrow(templateId);
     const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    const [domains, sections, fieldRecords, contributors, reviews] = await Promise.all([
-      this.admin.templateDomain.findMany({ where: { templateVersionId: versionId } }),
-      this.admin.templateSection.findMany({ where: { templateVersionId: versionId } }),
-      this.admin.templateFieldRecord.findMany({ where: { templateVersionId: versionId } }),
+    const [structure, fields, contributors, reviews] = await Promise.all([
+      this.shared.structure(versionId, this.admin),
+      this.shared.fields(versionId),
       this.admin.templateVersionContributor.findMany({ where: { templateVersionId: versionId } }),
-      this.admin.templateReview.findMany({ where: { templateVersionId: versionId } }),
+      this.admin.templateReview.findMany({
+        where: { templateVersionId: versionId },
+        orderBy: { createdAt: 'desc' },
+      }),
     ]);
-    const domainIds = domains.map((d) => d.id);
-    const topics = domainIds.length
-      ? await this.admin.templateTopic.findMany({ where: { domainId: { in: domainIds } } })
-      : [];
-    const fieldRecordIds = fieldRecords.map((f) => f.id);
-    const evidence = fieldRecordIds.length
-      ? await this.admin.templateFieldEvidence.findMany({
-          where: { fieldRecordId: { in: fieldRecordIds } },
-        })
-      : [];
     return {
       ...version,
-      domains: domains.map((d) => ({ ...d, topics: topics.filter((t) => t.domainId === d.id) })),
-      sections,
-      fieldRecords: fieldRecords.map((f) => ({
+      ...structure,
+      fieldRecords: fields.map((f) => ({
         ...f,
-        evidence: evidence.filter((e) => e.fieldRecordId === f.id),
+        evidence: f.evidence.map(({ document, ...e }) => ({
+          ...e,
+          document: document ? documentView(document) : null,
+        })),
       })),
       contributors,
       reviews,
+      people: await this.shared.namesOf([
+        version.verifiedByUserId,
+        version.publishedByUserId,
+        ...contributors.map((c) => c.userId),
+        ...reviews.map((r) => r.actorUserId),
+        ...fields.map((f) => f.verifiedByUserId),
+      ]),
     };
+  }
+
+  /** The audit entries about one version and its template, newest first, refused attempts included. */
+  async history(templateId: string, versionId: string) {
+    await this.shared.getTemplateOrThrow(templateId);
+    await this.shared.getVersionOrThrow(templateId, versionId);
+    const entries = await this.admin.auditLog.findMany({
+      where: { targetId: { in: [templateId, versionId] } },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+    const names = await this.shared.namesOf(entries.map((e) => e.actorUserId));
+    return entries.map((e) => ({
+      id: e.id,
+      action: e.action,
+      actorName: (e.actorUserId && names[e.actorUserId]) || null,
+      createdAt: e.createdAt,
+      metadata: e.metadata ?? null,
+    }));
   }
 
   async create(
@@ -95,159 +177,137 @@ export class OfficialTemplatesService {
       where: { id: dto.certificationExamId },
     });
     if (!exam) throw new NotFoundException('Certification exam not found.');
-
-    const existing = await this.admin.certificationTemplate.findFirst({
-      where: { certificationExamId: exam.id, kind: 'official' },
-    });
-    if (existing) {
+    if (exam.academyId) {
+      throw new BadRequestException(
+        'This exam belongs to an Academy. Official templates are for the platform’s own certifications.',
+      );
+    }
+    if (exam.status === 'retired') {
+      throw new ConflictException('This certification exam is retired.');
+    }
+    const official = { kind: 'official' as const };
+    if (
+      await this.admin.certificationTemplate.findFirst({
+        where: { ...official, certificationExamId: exam.id },
+      })
+    ) {
       throw new ConflictException('This exam already has an official template.');
     }
+    const code = dto.code?.trim() || undefined;
+    if (
+      code &&
+      (await this.admin.certificationTemplate.findFirst({ where: { ...official, code } }))
+    ) {
+      throw new ConflictException(`The code "${code}" is used by another official template.`);
+    }
 
-    const result = await this.admin.$transaction(async (tx) => {
-      const template = await tx.certificationTemplate.create({
-        data: {
-          kind: 'official',
-          certificationExamId: exam.id,
-          certificationId: exam.certificationId,
-          authorityId: exam.authorityId,
-          title: dto.title,
-          createdByUserId: actorUserId,
-        },
-      });
-      const version = await tx.certificationTemplateVersion.create({
-        data: {
-          templateId: template.id,
-          versionNumber: 1,
-          status: 'draft',
-          revisionCounter: 0,
-          createdByUserId: actorUserId,
-        },
-      });
-      await this.shared.addContributor(tx, version.id, actorUserId, 'author');
-      await this.audit.recordIn(tx, {
-        actorUserId,
-        action: 'certification_template.create',
-        targetType: 'certification_template',
-        targetId: template.id,
-        metadata: { certificationExamId: exam.id, title: template.title, versionId: version.id },
-      });
-      return { template, version };
-    });
-    return { ...result.template, versions: [result.version] } as CertificationTemplate & {
-      versions: CertificationTemplateVersion[];
-    };
+    return this.uniquely('This exam already has an official template, or the code is taken.', () =>
+      this.admin.$transaction(async (tx) => {
+        const template = await tx.certificationTemplate.create({
+          data: {
+            ...official,
+            certificationExamId: exam.id,
+            certificationId: exam.certificationId,
+            authorityId: exam.authorityId,
+            code,
+            title: dto.title,
+            status: 'active',
+            createdByUserId: actorUserId,
+          },
+        });
+        const version = await tx.certificationTemplateVersion.create({
+          data: {
+            templateId: template.id,
+            versionNumber: 1,
+            status: 'draft',
+            revisionCounter: 0,
+            createdByUserId: actorUserId,
+          },
+        });
+        await this.shared.addContributor(tx, version.id, actorUserId, 'author');
+        await this.audit.recordIn(tx, {
+          actorUserId,
+          action: 'certification_template.create',
+          targetType: 'certification_template',
+          targetId: template.id,
+          metadata: { certificationExamId: exam.id, title: template.title, versionId: version.id },
+        });
+        return { ...template, versions: [version] };
+      }),
+    );
   }
 
+  /** A new draft with the content, declarations and evidence of an existing version. */
   async createVersion(
     actorUserId: string,
     templateId: string,
     fromVersionId?: string,
   ): Promise<CertificationTemplateVersion> {
-    await this.shared.getTemplateOrThrow(templateId);
-    const source = fromVersionId
-      ? await this.shared.getVersionOrThrow(templateId, fromVersionId)
-      : await this.latestVersion(templateId);
-    if (!source) throw new NotFoundException('No version exists to copy from.');
-
-    const versionNumber = await this.shared.nextVersionNumber(templateId);
-    const [domains, sections, fieldRecords] = await Promise.all([
-      this.admin.templateDomain.findMany({ where: { templateVersionId: source.id } }),
-      this.admin.templateSection.findMany({ where: { templateVersionId: source.id } }),
-      this.admin.templateFieldRecord.findMany({ where: { templateVersionId: source.id } }),
-    ]);
-    const domainIds = domains.map((d) => d.id);
-    const topics = domainIds.length
-      ? await this.admin.templateTopic.findMany({ where: { domainId: { in: domainIds } } })
-      : [];
-
     return this.admin.$transaction(async (tx) => {
+      const template = await this.shared.lockTemplate(tx, templateId);
+      if (template.status === 'archived') {
+        throw new ConflictException('This template is archived. Restore it first.');
+      }
+      const versions = await tx.certificationTemplateVersion.findMany({ where: { templateId } });
+      const latest = versions.reduce((a, b) => (b.versionNumber > a.versionNumber ? b : a));
+      const source = fromVersionId ? versions.find((v) => v.id === fromVersionId) : latest;
+      if (!source) throw new NotFoundException('Template version not found.');
+
       const version = await tx.certificationTemplateVersion.create({
         data: {
           templateId,
-          versionNumber,
+          versionNumber: latest.versionNumber + 1,
           status: 'draft',
           revisionCounter: 0,
           copiedFromVersionId: source.id,
           createdByUserId: actorUserId,
-          totalQuestions: source.totalQuestions,
-          minQuestions: source.minQuestions,
-          maxQuestions: source.maxQuestions,
-          scoredQuestions: source.scoredQuestions,
-          unscoredQuestions: source.unscoredQuestions,
-          durationMinutes: source.durationMinutes,
-          sectionCount: source.sectionCount,
-          questionTypes: source.questionTypes,
-          deliveryMode: source.deliveryMode,
-          languages: source.languages,
-          navigationMode: source.navigationMode,
-          allowBreaks: source.allowBreaks,
-          scoringMethod: source.scoringMethod,
-          passingScore: source.passingScore,
-          passingScoreUnit: source.passingScoreUnit,
-          negativeMarkingEnabled: source.negativeMarkingEnabled,
-          negativeMarkingFraction: source.negativeMarkingFraction,
-          partialCreditAllowed: source.partialCreditAllowed,
-          frozenSources: source.frozenSources ?? undefined,
+          ...Object.fromEntries(COMPARED.map((field) => [field, source[field] ?? undefined])),
         },
       });
-      for (const domain of domains) {
-        const newDomain = await tx.templateDomain.create({
-          data: {
-            templateVersionId: version.id,
-            domainKey: domain.domainKey,
-            code: domain.code,
-            name: domain.name,
-            description: domain.description,
-            order: domain.order,
-            weightPct: domain.weightPct ?? undefined,
-            weightMinPct: domain.weightMinPct ?? undefined,
-            weightMaxPct: domain.weightMaxPct ?? undefined,
-            officialQuestionCount: domain.officialQuestionCount,
-            suggestedMockCount: domain.suggestedMockCount,
-          },
-        });
-        for (const topic of topics.filter((t) => t.domainId === domain.id)) {
-          await tx.templateTopic.create({
-            data: {
-              domainId: newDomain.id,
-              code: topic.code,
-              title: topic.title,
-              description: topic.description,
-              order: topic.order,
-            },
-          });
-        }
-      }
-      for (const section of sections) {
-        await tx.templateSection.create({
-          data: {
-            templateVersionId: version.id,
-            name: section.name,
-            order: section.order,
-            durationMinutes: section.durationMinutes,
-            questionCount: section.questionCount,
-          },
-        });
-      }
-      for (const field of fieldRecords) {
-        await tx.templateFieldRecord.create({
+      const { domains, sections } = await this.shared.structure(source.id, tx);
+      await this.writeDomains(tx, version.id, domains);
+      await this.writeSections(tx, version.id, sections);
+      for (const field of await this.shared.fields(source.id, tx)) {
+        const copy = await tx.templateFieldRecord.create({
           data: {
             templateVersionId: version.id,
             fieldPath: field.fieldPath,
             state: field.state,
             origin: field.origin,
+            aiConfidence: field.aiConfidence ?? undefined,
             verification: 'unverified',
-            note: field.note,
           },
         });
+        for (const e of field.evidence) {
+          await tx.templateFieldEvidence.create({
+            data: {
+              fieldRecordId: copy.id,
+              sourceDocumentId: e.sourceDocumentId,
+              pageOrSection: e.pageOrSection,
+              quotation: e.quotation,
+            },
+          });
+        }
       }
+
       await this.shared.addContributor(tx, version.id, actorUserId, 'author');
+      // Work nobody has approved yet is still its authors' work: without this, an
+      // author could have a colleague copy the draft and then verify the copy.
+      if (!RELEASED.includes(source.status)) {
+        for (const userId of await this.shared.contributorIds(source.id, tx)) {
+          await this.shared.addContributor(tx, version.id, userId, 'author of the copied version');
+        }
+      }
       await this.audit.recordIn(tx, {
         actorUserId,
         action: 'certification_template_version.create',
         targetType: 'certification_template_version',
         targetId: version.id,
-        metadata: { templateId, copiedFromVersionId: source.id, versionNumber },
+        metadata: {
+          templateId,
+          copiedFromVersionId: source.id,
+          versionNumber: version.versionNumber,
+        },
       });
       return version;
     });
@@ -259,134 +319,223 @@ export class OfficialTemplatesService {
     versionId: string,
     dto: UpdateTemplateVersionDto,
   ): Promise<CertificationTemplateVersion> {
-    await this.shared.getTemplateOrThrow(templateId);
-    const version = await this.shared.getVersionOrThrow(templateId, versionId);
-    if (version.status !== 'draft') {
-      throw new ConflictException(
-        `Cannot edit a version whose status is "${version.status}". Create a new draft instead.`,
-      );
-    }
-    if (version.revisionCounter !== dto.revision) {
-      throw new ConflictException(
-        'This version changed since you last read it. Reload and try again.',
-      );
+    const { domains, sections, revision, questionTypes, languages, ...rest } = dto;
+    const keys = (domains ?? []).map((d) => d.domainKey);
+    if (new Set(keys).size !== keys.length) {
+      throw new BadRequestException('Two domains have the same key.');
     }
 
     return this.admin.$transaction(async (tx) => {
-      const { domains, sections, revision: _revision, ...rest } = dto;
+      const { version } = await this.shared.lockForEditing(
+        tx,
+        templateId,
+        versionId,
+        actorUserId,
+        'editor',
+      );
+      if (version.revisionCounter !== revision) {
+        throw new ConflictException(
+          'This version changed since you last read it. Reload and try again.',
+        );
+      }
+      // null clears a value; the two lists are cleared by an empty one.
+      const values = {
+        ...rest,
+        ...(questionTypes !== undefined && { questionTypes: questionTypes ?? [] }),
+        ...(languages !== undefined && { languages: languages ?? [] }),
+      };
       const updated = await tx.certificationTemplateVersion.update({
         where: { id: versionId },
-        data: { ...rest, revisionCounter: { increment: 1 } },
+        data: { ...values, revisionCounter: { increment: 1 } },
       });
 
       if (domains) {
-        const existingDomains = await tx.templateDomain.findMany({
+        const existing = await tx.templateDomain.findMany({
           where: { templateVersionId: versionId },
         });
-        for (const domain of existingDomains) {
-          await tx.templateTopic.deleteMany({ where: { domainId: domain.id } });
-        }
+        await tx.templateTopic.deleteMany({
+          where: { domainId: { in: existing.map((d) => d.id) } },
+        });
         await tx.templateDomain.deleteMany({ where: { templateVersionId: versionId } });
-        for (const domain of domains) {
-          const newDomain = await tx.templateDomain.create({
-            data: {
-              templateVersionId: versionId,
-              domainKey: domain.domainKey,
-              code: domain.code,
-              name: domain.name,
-              description: domain.description,
-              order: domain.order,
-              weightPct: domain.weightPct,
-              weightMinPct: domain.weightMinPct,
-              weightMaxPct: domain.weightMaxPct,
-              officialQuestionCount: domain.officialQuestionCount,
-              suggestedMockCount: domain.suggestedMockCount,
-            },
-          });
-          for (const topic of domain.topics ?? []) {
-            await tx.templateTopic.create({
-              data: {
-                domainId: newDomain.id,
-                code: topic.code,
-                title: topic.title,
-                description: topic.description,
-                order: topic.order,
-              },
-            });
-          }
-        }
+        await this.writeDomains(tx, versionId, domains);
       }
-
       if (sections) {
         await tx.templateSection.deleteMany({ where: { templateVersionId: versionId } });
-        for (const section of sections) {
-          await tx.templateSection.create({
-            data: {
-              templateVersionId: versionId,
-              name: section.name,
-              order: section.order,
-              durationMinutes: section.durationMinutes,
-              questionCount: section.questionCount,
-            },
-          });
-        }
+        await this.writeSections(tx, versionId, sections);
       }
 
-      await this.shared.addContributor(tx, versionId, actorUserId, 'editor');
+      const changed = Object.entries({ ...values, domains, sections })
+        .filter(([, value]) => value !== undefined)
+        .map(([name]) => name);
       await this.audit.recordIn(tx, {
         actorUserId,
         action: 'certification_template_version.update',
         targetType: 'certification_template_version',
         targetId: versionId,
-        metadata: { fields: Object.keys(rest), domainsReplaced: !!domains, sectionsReplaced: !!sections },
+        metadata: { templateId, fields: changed },
       });
       return updated;
     });
   }
 
   async compare(templateId: string, fromVersionId: string, toVersionId: string) {
-    const [from, to] = await Promise.all([
-      this.getVersionById(templateId, fromVersionId),
-      this.getVersionById(templateId, toVersionId),
-    ]);
-    const scalarFields = [
-      'label',
-      'totalQuestions',
-      'minQuestions',
-      'maxQuestions',
-      'scoredQuestions',
-      'unscoredQuestions',
-      'durationMinutes',
-      'sectionCount',
-      'deliveryMode',
-      'navigationMode',
-      'allowBreaks',
-      'scoringMethod',
-      'passingScore',
-      'passingScoreUnit',
-      'negativeMarkingEnabled',
-      'negativeMarkingFraction',
-      'partialCreditAllowed',
-    ] as const;
-    const changedFields = scalarFields.filter(
-      (field) => JSON.stringify((from as Row)[field]) !== JSON.stringify((to as Row)[field]),
+    await this.shared.getTemplateOrThrow(templateId);
+    const [from, to] = await Promise.all(
+      [fromVersionId, toVersionId].map(async (id) => ({
+        version: await this.shared.getVersionOrThrow(templateId, id),
+        ...(await this.shared.structure(id, this.admin)),
+      })),
     );
-    const fromDomainKeys = new Set(from.domains.map((d: Row) => d.domainKey));
-    const toDomainKeys = new Set(to.domains.map((d: Row) => d.domainKey));
+    const same = (a: unknown, b: unknown) =>
+      JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    // Ids differ between versions even where the content does not.
+    const content = (value: unknown) =>
+      JSON.parse(JSON.stringify(value, (key, v) => (key === 'id' ? undefined : v))) as unknown;
+    const before = new Map(from!.domains.map((d) => [d.domainKey, d]));
+    const after = new Map(to!.domains.map((d) => [d.domainKey, d]));
     return {
-      changedFields,
-      domainsAdded: [...toDomainKeys].filter((k) => !fromDomainKeys.has(k)),
-      domainsRemoved: [...fromDomainKeys].filter((k) => !toDomainKeys.has(k)),
+      changedFields: COMPARED.filter((f) => !same(from!.version[f], to!.version[f])).map(
+        (field) => ({
+          field,
+          from: from!.version[field] ?? null,
+          to: to!.version[field] ?? null,
+        }),
+      ),
+      domainsAdded: to!.domains.filter((d) => !before.has(d.domainKey)).map((d) => d.name),
+      domainsRemoved: from!.domains.filter((d) => !after.has(d.domainKey)).map((d) => d.name),
+      domainsChanged: to!.domains
+        .filter((d) => {
+          const old = before.get(d.domainKey);
+          return old && !same(content(old), content(d));
+        })
+        .map((d) => d.name),
+      sectionsChanged: !same(content(from!.sections), content(to!.sections)),
     };
   }
 
-  private async latestVersion(templateId: string): Promise<CertificationTemplateVersion | null> {
-    const versions = await this.admin.certificationTemplateVersion.findMany({
-      where: { templateId },
-    });
-    if (versions.length === 0) return null;
-    return versions.reduce((latest, v) => (v.versionNumber > latest.versionNumber ? v : latest));
+  /** Takes a template out of use. Versions and history stay; nothing may still be under way or published. */
+  archive(actorUserId: string, templateId: string, reason?: string) {
+    return this.setStatus(actorUserId, templateId, 'archived', reason);
+  }
+
+  restore(actorUserId: string, templateId: string) {
+    return this.setStatus(actorUserId, templateId, 'active');
+  }
+
+  private setStatus(
+    actorUserId: string,
+    templateId: string,
+    status: 'active' | 'archived',
+    reason?: string,
+  ): Promise<CertificationTemplate> {
+    const entry: AuditEntry = {
+      actorUserId,
+      action: `certification_template.${status === 'archived' ? 'archive' : 'restore'}`,
+      targetType: 'certification_template',
+      targetId: templateId,
+      metadata: reason ? { reason } : {},
+    };
+    return this.audit.recordingRefusal(entry, () =>
+      this.admin.$transaction(async (tx) => {
+        const template = await this.shared.lockTemplate(tx, templateId);
+        if (template.status === status) {
+          throw new ConflictException(`This template is already ${status}.`);
+        }
+        if (status === 'archived') {
+          if (!reason?.trim()) throw new BadRequestException('A reason is required to archive.');
+          const inUse = await tx.certificationTemplateVersion.findFirst({
+            where: {
+              templateId,
+              status: { in: ['in_review', 'verified', 'published', 'suspended'] },
+            },
+          });
+          if (inUse) {
+            throw new ConflictException(
+              `Version ${inUse.versionNumber} is ${inUse.status.replace('_', ' ')}. Retire or return it first.`,
+            );
+          }
+        }
+        const updated = await tx.certificationTemplate.update({
+          where: { id: templateId },
+          data: { status },
+        });
+        await this.audit.recordIn(tx, entry);
+        return updated;
+      }),
+    );
+  }
+
+  private async writeDomains(tx: Db, versionId: string, domains: DomainContent[]): Promise<void> {
+    for (const { topics, ...domain } of domains) {
+      const created = await tx.templateDomain.create({
+        data: {
+          templateVersionId: versionId,
+          domainKey: domain.domainKey,
+          code: domain.code,
+          name: domain.name,
+          description: domain.description,
+          order: domain.order,
+          weightPct: domain.weightPct,
+          weightMinPct: domain.weightMinPct,
+          weightMaxPct: domain.weightMaxPct,
+          officialQuestionCount: domain.officialQuestionCount,
+          suggestedMockCount: domain.suggestedMockCount,
+        },
+      });
+      const add = (topic: TopicContent, parentTopicId?: string) =>
+        tx.templateTopic.create({
+          data: {
+            domainId: created.id,
+            parentTopicId,
+            code: topic.code,
+            title: topic.title,
+            description: topic.description,
+            order: topic.order,
+          },
+        });
+      for (const topic of topics ?? []) {
+        const parent = await add(topic);
+        for (const child of topic.children ?? []) await add(child, parent.id);
+      }
+    }
+  }
+
+  private async writeSections(
+    tx: Db,
+    versionId: string,
+    sections: Omit<TemplateSectionInputDto, 'id'>[],
+  ): Promise<void> {
+    for (const { name, order, durationMinutes, questionCount } of sections) {
+      await tx.templateSection.create({
+        data: { templateVersionId: versionId, name, order, durationMinutes, questionCount },
+      });
+    }
+  }
+
+  /** The unique indexes decide when two requests arrive together. */
+  private async uniquely<T>(message: string, operation: () => Promise<T>): Promise<T> {
+    try {
+      return await operation();
+    } catch (error) {
+      if ((error as { code?: string }).code === 'P2002') throw new ConflictException(message);
+      throw error;
+    }
   }
 }
 
-type Row = Record<string, unknown>;
+type Weight = number | Prisma.Decimal | null;
+type TopicContent = {
+  code?: string | null;
+  title: string;
+  description?: string | null;
+  order: number;
+};
+type DomainContent = Omit<
+  TemplateDomainInputDto,
+  'weightPct' | 'weightMinPct' | 'weightMaxPct' | 'topics'
+> & {
+  weightPct?: Weight;
+  weightMinPct?: Weight;
+  weightMaxPct?: Weight;
+  topics?: (TopicContent & { children?: TopicContent[] })[];
+};
