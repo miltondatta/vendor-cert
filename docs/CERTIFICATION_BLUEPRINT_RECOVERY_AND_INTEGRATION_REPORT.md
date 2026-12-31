@@ -1,6 +1,6 @@
 # Certification Blueprint Recovery and Integration Report
 
-Date: 2026-12-31. Database used: `vendor_cert_test` only. Nothing was committed, pushed or deployed.
+Date: 2026-12-31. Database used for this work: `vendor_cert_test` only; for a later change to `vendor_cert`, see section 13. Nothing was committed, pushed or deployed.
 
 ## Result
 
@@ -140,12 +140,16 @@ npm run db:import-recovered-blueprints -- --apply   # writes to vendor_cert_test
 ## 12. Limitations and outstanding work
 
 1. **Publishing PMP and CCNA.** Upload the official documents, confirm or correct each field, then have three different people submit, verify and publish. The page lists what is missing.
-2. **The migration is not on `vendor_cert`.** The code and the generated database client now expect the new columns. A backend connected to `vendor_cert` is expected to fail on blueprint pages until the migration is applied there.
+2. **PMP and CCNA are in `vendor_cert` as unverified drafts** (see section 13). They still need the checks in point 1 above.
 3. **Not checked in a real browser with a signed-in user.**
 4. `npm run db:seed` resets the names and websites of the 9 authorities to its own values, including later edits. It already worked this way.
 5. `prisma generate` could not replace its engine file while your backend was running. The generated code was updated and the tests ran with it. Repeat it once with the backend stopped.
 6. **Added to the test database:** the import, the standard roles and reference data (`prisma/seed.ts`), a synthetic Super Admin without a login, and synthetic records of the test runs. Published test versions cannot be deleted by design.
 
-## 13. `vendor_cert` was not modified
+## 13. `vendor_cert` was not modified during this work
 
 Checked read-only after all tests: its newest migration is still `20270108090000_source_monitoring`, none of the new columns exist, and it contains no test or import accounts.
+
+**Afterwards, with your approval:** the migration `20270109090000_blueprint_recovery` was applied to `vendor_cert`, because the running backend needs its columns. It was the only pending migration.
+
+The import was then also run there with your approval. It added 2 exams, 2 blueprints, 4 draft versions, their audit log entries and the system account recorded as author. The 9 authorities and 25 certifications already existed and were not changed. Academies see none of the drafts.
