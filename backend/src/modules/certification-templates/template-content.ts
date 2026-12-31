@@ -2,7 +2,12 @@ import { BadRequestException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { TemplateDomainInputDto, TemplateSectionInputDto } from './dto/template-structure.dto';
 import type { UpdateTemplateVersionDto } from './dto/update-template-version.dto';
-import type { structureOf, VersionValues } from './template-fields';
+import {
+  EXAM_DETAIL_PATHS,
+  examDetailsOf,
+  type structureOf,
+  type VersionValues,
+} from './template-fields';
 
 /** What official and Academy templates have in common: writing, copying and comparing a version's content. */
 export const CONTENT_FIELDS = [
@@ -49,13 +54,15 @@ export type SectionContent = Omit<TemplateSectionInputDto, 'id'>;
 
 /** The content fields of a version, for a copy of it. */
 export const contentOf = (source: VersionValues) =>
-  Object.fromEntries(CONTENT_FIELDS.map((field) => [field, source[field] ?? undefined])) as Partial<
-    Pick<Prisma.CertificationTemplateVersionUncheckedCreateInput, ContentField>
+  Object.fromEntries(
+    [...CONTENT_FIELDS, 'examDetails' as const].map((field) => [field, source[field] ?? undefined]),
+  ) as Partial<
+    Pick<Prisma.CertificationTemplateVersionUncheckedCreateInput, ContentField | 'examDetails'>
   >;
 
 /** What an edit writes. null clears a value; the two lists are cleared by an empty one. */
 export function editOf(dto: UpdateTemplateVersionDto) {
-  const { domains, sections, revision, questionTypes, languages, ...rest } = dto;
+  const { domains, sections, revision, questionTypes, languages, examDetails, ...rest } = dto;
   const keys = (domains ?? []).map((d) => d.domainKey);
   if (new Set(keys).size !== keys.length) {
     throw new BadRequestException('Two domains have the same key.');
@@ -64,6 +71,15 @@ export function editOf(dto: UpdateTemplateVersionDto) {
     ...rest,
     ...(questionTypes !== undefined && { questionTypes: questionTypes ?? [] }),
     ...(languages !== undefined && { languages: languages ?? [] }),
+    // Replaced as a whole, like the lists. Only what is actually said is kept.
+    ...(examDetails !== undefined && {
+      examDetails: Object.fromEntries(
+        EXAM_DETAIL_PATHS.flatMap((path) => {
+          const text = examDetails?.[path]?.trim();
+          return text ? [[path, text]] : [];
+        }),
+      ),
+    }),
   };
   const changed = Object.entries({ ...values, domains, sections })
     .filter(([, value]) => value !== undefined)
@@ -156,14 +172,20 @@ const content = (value: unknown) =>
 export function compareContent(from: VersionContent, to: VersionContent) {
   const before = new Map(from.domains.map((d) => [d.domainKey, d]));
   const after = new Map(to.domains.map((d) => [d.domainKey, d]));
+  const [detailsBefore, detailsAfter] = [examDetailsOf(from.version), examDetailsOf(to.version)];
   return {
-    changedFields: CONTENT_FIELDS.filter((f) => !same(from.version[f], to.version[f])).map(
-      (field) => ({
-        field,
-        from: from.version[field] ?? null,
-        to: to.version[field] ?? null,
-      }),
-    ),
+    changedFields: [
+      ...CONTENT_FIELDS.filter((f) => !same(from.version[f], to.version[f])).map((field) => ({
+        field: field as string,
+        from: (from.version[field] ?? null) as unknown,
+        to: (to.version[field] ?? null) as unknown,
+      })),
+      ...EXAM_DETAIL_PATHS.filter((f) => !same(detailsBefore[f], detailsAfter[f])).map((field) => ({
+        field: field as string,
+        from: (detailsBefore[field] ?? null) as unknown,
+        to: (detailsAfter[field] ?? null) as unknown,
+      })),
+    ],
     domainsAdded: to.domains.filter((d) => !before.has(d.domainKey)).map((d) => d.name),
     domainsRemoved: from.domains.filter((d) => !after.has(d.domainKey)).map((d) => d.name),
     domainsChanged: to.domains

@@ -4,7 +4,7 @@ import { Alert, Badge, Button, EmptyState, Field, IconButton, MultiSelect, Selec
 import { DL, Panel } from '@/features/admin/core/kit';
 import { apiPatch } from '@/services/auth/apiClient';
 import {
-  FIELD_STATE_LABEL, ORIGIN_LABEL, QUESTION_TYPE_LABEL,
+  EXAM_DETAIL_LABEL, FIELD_STATE_LABEL, ORIGIN_LABEL, QUESTION_TYPE_LABEL,
   type SubTopic, type TemplateDomain, type TemplateSection, type TemplateVersionDetail, type TplFieldState, type VersionContent,
 } from './kit';
 
@@ -17,9 +17,11 @@ export const weightText = (d: Pick<TemplateDomain, 'weightPct' | 'weightMinPct' 
 /** Whether a value is official is always said next to it. */
 export function OriginBadge({ field }: { field?: FieldOrigins[string] }) {
   if (!field) return <Badge tone="warning">Origin not declared</Badge>;
+  if (field.verification === 'conflict') return <Badge tone="warning">Sources conflict</Badge>;
   if (field.state !== 'known') return <Badge tone="neutral">{FIELD_STATE_LABEL[field.state] ?? field.state}</Badge>;
   const official = field.origin === 'official_source';
   if (official && field.verification !== 'verified') return <Badge tone="warning">Official source, not verified yet</Badge>;
+  if (field.origin === 'ai_extracted') return <Badge tone="warning">Unverified, recorded by AI research</Badge>;
   return <Badge tone={official ? 'success' : 'info'}>{official ? 'Verified against an official source' : ORIGIN_LABEL[field.origin] ?? field.origin}</Badge>;
 }
 
@@ -38,7 +40,8 @@ function configuration(v: VersionContent): [path: string, label: string, value: 
 }
 
 export function StructureView({ version, domains, sections, fields }: { version: VersionContent; domains: TemplateDomain[]; sections: TemplateSection[]; fields: FieldOrigins }) {
-  const rows = configuration(version).filter(([path, , value]) => value !== null || fields[path]);
+  const rows = [...configuration(version), ...(sections.length ? [] : [['sections', 'Number of sections', version.sectionCount] as [string, string, ReactNode]])].filter(([path, , value]) => value != null || fields[path]);
+  const details = Object.entries(EXAM_DETAIL_LABEL).filter(([path]) => version.examDetails?.[path] || fields[path]);
   return (
     <div className="flex flex-col gap-5">
       <Panel title="Exam configuration">
@@ -46,6 +49,16 @@ export function StructureView({ version, domains, sections, fields }: { version:
           <DL rows={rows.map(([path, label, value]) => [label, <span key={path} className="flex flex-wrap items-center gap-2">{value !== null && <span>{value}</span>}<OriginBadge field={fields[path]} /></span>])} />
         )}
       </Panel>
+      {details.length > 0 && (
+        <Panel title="Rules and candidate information" pad={false}>
+          <dl className="divide-y divide-line">{details.map(([path, label]) => (
+            <div key={path} className="px-5 py-3 text-[13px]">
+              <dt className="flex flex-wrap items-center gap-2"><span className="font-semibold text-ink">{label}</span><OriginBadge field={fields[path]} /></dt>
+              {version.examDetails?.[path] && <dd className="mt-1 whitespace-pre-line text-ink-2">{version.examDetails[path]}</dd>}
+            </div>
+          ))}</dl>
+        </Panel>
+      )}
       <Panel title="Domains and objectives" pad={false} actions={domains.length > 0 && <OriginBadge field={fields.domains} />}>
         {domains.length === 0 ? <p className="px-5 py-4 text-[13px] text-ink-3">No domains recorded.</p> : (
           <ol className="divide-y divide-line">{domains.map((d) => (
@@ -87,7 +100,7 @@ const str = (v: string) => v.trim() || null;
 const flag = (v: string) => (v === '' ? null : v === 'yes');
 const flagText = (v: boolean | null) => (v === null ? '' : v ? 'yes' : 'no');
 const FLAG = [{ value: '', label: 'Not stated' }, { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
-const NUMBERS = ['totalQuestions', 'totalMarks', 'minQuestions', 'maxQuestions', 'scoredQuestions', 'unscoredQuestions', 'durationMinutes', 'passingScore', 'negativeMarkingFraction'] as const;
+const NUMBERS = ['totalQuestions', 'totalMarks', 'minQuestions', 'maxQuestions', 'scoredQuestions', 'unscoredQuestions', 'durationMinutes', 'sectionCount', 'passingScore', 'negativeMarkingFraction'] as const;
 const TEXTS = ['passingScoreUnit', 'scoringMethod', 'deliveryMode', 'navigationMode', 'changeSummary'] as const;
 const FLAGS = ['negativeMarkingEnabled', 'partialCreditAllowed', 'allowBreaks'] as const;
 
@@ -98,8 +111,9 @@ const topicBody = (t: EditTopic, order: number) => ({ code: str(t.code), title: 
 export const nextKey = (used: string[]) => { let n = used.length + 1; while (used.includes(`domain-${n}`)) n++; return `domain-${n}`; };
 
 /** Everything in the form, as the backend expects it; an emptied value is sent as null, which clears it. */
-export function structureBody(cfg: Text, questionTypes: string[], domains: EditDomain[], sections: Text[]) {
+export function structureBody(cfg: Text, questionTypes: string[], domains: EditDomain[], sections: Text[], details: Text = {}) {
   return {
+    examDetails: Object.fromEntries(Object.keys(EXAM_DETAIL_LABEL).map((k) => [k, str(details[k] ?? '')])),
     ...Object.fromEntries(NUMBERS.map((k) => [k, num(cfg[k]!)])), ...Object.fromEntries(TEXTS.map((k) => [k, str(cfg[k]!)])), ...Object.fromEntries(FLAGS.map((k) => [k, flag(cfg[k]!)])),
     languages: cfg.languages!.split(',').map((x) => x.trim()).filter(Boolean),
     questionTypes,
@@ -125,6 +139,7 @@ type EditableVersion = VersionContent & Pick<TemplateVersionDetail, 'id' | 'stat
 export function StructureEditor({ version, base, token, onSaved, own }: { version: EditableVersion; base: string; token: string; onSaved: () => void; own?: boolean }) {
   const [cfg, setCfg] = useState<Text>(() => editConfiguration(version));
   const [types, setTypes] = useState(version.questionTypes);
+  const [details, setDetails] = useState<Text>(() => ({ ...version.examDetails }));
   const [domains, setDomains] = useState(() => version.domains.map(editDomain));
   const [sections, setSections] = useState<Text[]>(() => version.sections.map((s) => ({ name: s.name, durationMinutes: text(s.durationMinutes), questionCount: text(s.questionCount) })));
   const [saving, setSaving] = useState(false);
@@ -137,7 +152,7 @@ export function StructureEditor({ version, base, token, onSaved, own }: { versio
     }
     setSaving(true); setError(null);
     try {
-      await apiPatch(`${base}/versions/${version.id}`, token, { revision: version.revisionCounter, ...structureBody(cfg, types, domains, sections) });
+      await apiPatch(`${base}/versions/${version.id}`, token, { revision: version.revisionCounter, ...structureBody(cfg, types, domains, sections, details) });
       onSaved();
     } catch (e) { setError(e instanceof Error ? e.message : 'The changes could not be saved.'); } finally { setSaving(false); }
   };
@@ -156,12 +171,17 @@ export function StructureEditor({ version, base, token, onSaved, own }: { versio
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {input('totalQuestions', 'Total questions')}{input('minQuestions', 'Minimum questions')}{input('maxQuestions', 'Maximum questions')}
           {input('scoredQuestions', 'Scored questions')}{input('unscoredQuestions', 'Unscored questions')}{input('totalMarks', 'Total marks')}
-          {input('durationMinutes', 'Duration (minutes)')}{input('passingScore', 'Passing score')}{input('passingScoreUnit', 'Passing score unit', 'For example percent or scaled.', 'text')}
+          {input('durationMinutes', 'Duration (minutes)')}{input('sectionCount', 'Number of sections')}{input('passingScore', 'Passing score')}{input('passingScoreUnit', 'Passing score unit', 'For example percent or scaled.', 'text')}
           {input('scoringMethod', 'Scoring method', undefined, 'text')}{input('deliveryMode', 'Delivery', undefined, 'text')}{input('navigationMode', 'Navigation', undefined, 'text')}
           {input('languages', 'Languages', 'Separated by commas.', 'text')}{yesNoSelect('allowBreaks', 'Breaks')}{yesNoSelect('partialCreditAllowed', 'Partial credit')}
           {yesNoSelect('negativeMarkingEnabled', 'Negative marking')}{input('negativeMarkingFraction', 'Negative marking fraction', 'Between 0 and 1.')}
           <Field label="Question types" htmlFor="cf-types"><MultiSelect id="cf-types" options={Object.entries(QUESTION_TYPE_LABEL).map(([value, label]) => ({ value, label }))} value={types} onChange={setTypes} /></Field>
         </div>
+      </Panel>
+      <Panel title="Rules and candidate information">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{Object.entries(EXAM_DETAIL_LABEL).map(([key, label]) => (
+          <Field key={key} label={label} htmlFor={`cd-${key}`} optional><Textarea id={`cd-${key}`} rows={2} maxLength={2000} value={details[key] ?? ''} onChange={(e) => setDetails({ ...details, [key]: e.target.value })} /></Field>
+        ))}</div>
       </Panel>
       <Panel title="Domains and objectives" pad={false} actions={<Button size="sm" variant="outline" leftIcon="plus" onClick={() => setDomains((all) => [...all, { domainKey: nextKey(all.map((d) => d.domainKey)), suggestedMockCount: null, code: '', name: '', description: '', weightPct: '', weightMinPct: '', weightMaxPct: '', officialQuestionCount: '', topics: [] }])}>Add domain</Button>}>
         {domains.length === 0 ? <EmptyState icon="target" title="No domains yet" body={own ? 'Add them if the examination is divided by subject. Their names must match the domains of your questions.' : 'A template needs at least one domain before it can be submitted.'} /> : (

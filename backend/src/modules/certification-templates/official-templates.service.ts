@@ -4,7 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { CertificationTemplate, CertificationTemplateVersion } from '@prisma/client';
+import type {
+  CertificationTemplate,
+  CertificationTemplateVersion,
+  TemplateFieldRecord,
+} from '@prisma/client';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
 import { type AuditEntry, AuditService } from '../audit/audit.service';
@@ -22,6 +26,27 @@ import {
 import { TemplateSharedQueries } from './template-shared-queries.service';
 import { documentView } from './template-source-evidence.service';
 import { usageOf } from './template-usage';
+
+/** How much of a version is confirmed, not confirmed, missing, or the platform's own suggestion. */
+export function informationOf(
+  fields: Pick<TemplateFieldRecord, 'state' | 'origin' | 'verification'>[],
+) {
+  const count = (matches: (f: (typeof fields)[number]) => boolean) => fields.filter(matches).length;
+  const known = (f: (typeof fields)[number]) => f.state === 'known';
+  const suggested = (f: (typeof fields)[number]) =>
+    known(f) && f.origin === 'platform_recommendation';
+  const official = (f: (typeof fields)[number]) =>
+    known(f) && f.origin === 'official_source' && f.verification === 'verified';
+  return {
+    verifiedOfficial: count(official),
+    platformRecommended: count(suggested),
+    unverified: count(
+      (f) => f.state === 'needs_verification' || (known(f) && !suggested(f) && !official(f)),
+    ),
+    notDisclosed: count((f) => f.state === 'not_disclosed'),
+    unknown: count((f) => f.state === 'unknown'),
+  };
+}
 
 const RELEASED = ['published', 'superseded', 'retired', 'suspended'];
 
@@ -47,12 +72,30 @@ export class OfficialTemplatesService {
           select: { templateId: true },
         })
       : null;
+    const text = query.q?.trim()
+      ? { contains: query.q.trim(), mode: 'insensitive' as const }
+      : undefined;
+    const byName = { where: { OR: [{ name: text }, { code: text }] }, select: { id: true } };
+    const [namedCertifications, namedExams] = text
+      ? await Promise.all([
+          this.admin.certification.findMany(byName),
+          this.admin.certificationExam.findMany(byName),
+        ])
+      : [[], []];
     const where = {
       kind: 'official' as const,
       status: query.status,
       certificationId: query.certificationId,
       authorityId: query.authorityId,
       ...(inStatus && { id: { in: inStatus.map((v) => v.templateId) } }),
+      ...(text && {
+        OR: [
+          { title: text },
+          { code: text },
+          { certificationId: { in: namedCertifications.map((c) => c.id) } },
+          { certificationExamId: { in: namedExams.map((e) => e.id) } },
+        ],
+      }),
     };
     const { skip, take } = paginationArgs(query);
     const [data, total] = await Promise.all([
@@ -68,8 +111,27 @@ export class OfficialTemplatesService {
       where: { templateId: { in: data.map((t) => t.id) } },
       orderBy: { versionNumber: 'desc' },
     });
+    const idsOf = (found: (string | null)[]) => ({
+      where: { id: { in: [...new Set(found.filter((id): id is string => !!id))] } },
+    });
+    const latestOf = (templateId: string) => versions.find((v) => v.templateId === templateId);
+    const [authorities, certifications, exams, fields] = await Promise.all([
+      this.admin.certificationAuthority.findMany(idsOf(data.map((t) => t.authorityId))),
+      this.admin.certification.findMany(idsOf(data.map((t) => t.certificationId))),
+      this.admin.certificationExam.findMany(idsOf(data.map((t) => t.certificationExamId))),
+      this.admin.templateFieldRecord.findMany({
+        where: { templateVersionId: { in: data.flatMap((t) => latestOf(t.id)?.id ?? []) } },
+      }),
+    ]);
     const rows = data.map((template) => ({
       ...template,
+      authorityName: authorities.find((a) => a.id === template.authorityId)?.name ?? null,
+      certificationName:
+        certifications.find((c) => c.id === template.certificationId)?.name ?? null,
+      examCode: exams.find((e) => e.id === template.certificationExamId)?.code ?? null,
+      information: informationOf(
+        fields.filter((f) => f.templateVersionId === latestOf(template.id)?.id),
+      ),
       versions: versions
         .filter((v) => v.templateId === template.id)
         .map(({ id, versionNumber, status, submittedAt }) => ({
@@ -291,6 +353,8 @@ export class OfficialTemplatesService {
             state: field.state,
             origin: field.origin,
             aiConfidence: field.aiConfidence ?? undefined,
+            note: field.note,
+            citations: field.citations ?? undefined,
             verification: 'unverified',
           },
         });

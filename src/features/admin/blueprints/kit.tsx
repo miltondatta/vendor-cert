@@ -1,6 +1,6 @@
 /* Certification Management — real backend only. Shared navigation helper
    and status vocabulary for Certification Authorities, Certifications and
-   the AI Blueprint Discovery ("Examination Templates") screens. No demo
+   the AI Blueprint Discovery ("AI research requests") screens. No demo
    context here any more — each page fetches its own data from the real
    API with useRealAuth()'s access token, the same self-contained pattern
    users.tsx/orgs.tsx/dashboard.tsx already use. */
@@ -33,7 +33,7 @@ export function BpTabs({ value }: { value: BpSection }) {
       tabs={([
         { value: 'bp-authorities', label: 'Authorities', icon: 'landmark' },
         { value: 'bp-catalog', label: 'Certifications', icon: 'award' },
-        { value: 'bp-templates', label: 'Examination templates', icon: 'layers' },
+        { value: 'bp-templates', label: 'AI research requests', icon: 'layers' },
         { value: 'bp-discovery', label: 'Research workspace', icon: 'sparkle' },
       ] as { value: BpSection; label: string; icon: IconName }[]).filter((t) => t.value === value || canSee(t.value))}
     />

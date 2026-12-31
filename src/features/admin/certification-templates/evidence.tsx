@@ -1,6 +1,6 @@
 /* Source documents, where each value comes from, and the reviewer's decision on it. */
 import { useState } from 'react';
-import { Alert, Badge, Button, EmptyState, Field, IconButton, Modal, MultiSelect, Select, TextInput, Textarea } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, Field, IconButton, Modal, MultiSelect, Select, TextInput, Textarea, cx, focusRing } from '@/components/ui';
 import { Panel, useAdmin } from '@/features/admin/core/kit';
 import { SOURCE_TYPE_LABEL, type SourceType } from '@/features/admin/blueprints/workflow';
 import { apiDelete, apiDownload, apiPost, apiPostForm, apiPut } from '@/services/auth/apiClient';
@@ -119,6 +119,13 @@ export function EvidencePanel({ version, base, token, canEdit, canDecide, onChan
                 </>}
               </div>
               {f.note && <p className="mt-1 text-ink-2">{f.note}</p>}
+              {!!f.citations?.length && (
+                <details className="mt-2"><summary className={cx('cursor-pointer text-[12px] text-ink-3', focusRing)}>{f.citations.length} {f.citations.length === 1 ? 'citation' : 'citations'} from the import. No copy of the source is held, so this isn’t evidence.</summary>
+                  <ul className="mt-1 space-y-2">{f.citations.map((c) => (
+                    <li key={c.ref} className="rounded-control border border-line px-3 py-2"><a href={/^https?:\/\//i.test(c.webAddress) ? c.webAddress : undefined} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-dark hover:underline">{c.title}</a><p className="text-[12px] text-ink-3">{[c.publisher, c.revision, c.reference, `recorded ${c.recordedOn.slice(0, 10)}`].filter(Boolean).join(' · ')}</p><p className="mt-1 text-ink-2">{c.statement}</p></li>
+                  ))}</ul>
+                </details>
+              )}
               {f.evidence.map((e) => (
                 <div key={e.id} className="mt-2 flex items-start gap-2 rounded-control border border-line bg-surface-2 px-3 py-2">
                   <div className="min-w-0 flex-1"><p className="font-medium text-ink">{e.document?.title ?? e.document?.fileName ?? 'Document not available'}{e.pageOrSection && ` · ${e.pageOrSection}`}</p>{e.document && <p className="text-[12px] text-ink-3">{sourceLabel(e.document.sourceType)}</p>}{e.quotation && <blockquote className="mt-1 text-ink-2">“{e.quotation}”</blockquote>}</div>

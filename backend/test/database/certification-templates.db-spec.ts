@@ -212,7 +212,7 @@ describe('what the migration created', () => {
     (await owner.$queryRawUnsafe<{ n: string }[]>(sql)).map((r) => r.n).sort();
   const list = `('${TABLES.join("','")}')`;
 
-  it('nine tables, seven enums, fourteen triggers and the policies', async () => {
+  it('nine tables, seven enums, sixteen triggers and the policies', async () => {
     expect(
       await names(`SELECT table_name n FROM information_schema.tables WHERE table_name IN ${list}`),
     ).toEqual(TABLES);
@@ -234,7 +234,14 @@ describe('what the migration created', () => {
       `SELECT tgname n FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
        WHERE NOT tgisinternal AND tgenabled = 'O' AND c.relname IN ${list}`,
     );
-    expect(triggers).toHaveLength(14);
+    expect(triggers).toHaveLength(16);
+    // The two of the blueprint recovery, for the columns it added.
+    expect(triggers).toEqual(
+      expect.arrayContaining([
+        'certification_template_versions_exam_details_chk',
+        'template_field_records_citations_chk',
+      ]),
+    );
     // The two of Phase 3B, for the templates of Academies.
     expect(triggers.filter((n) => n.endsWith('_academy_chk'))).toEqual([
       'certification_template_versions_academy_chk',

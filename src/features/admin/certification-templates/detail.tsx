@@ -20,7 +20,7 @@ const ACTIONS: Record<TplAction, Spec> = {
   reject: { label: 'Reject', done: 'Version rejected', reason: true, destructive: true, question: 'Reject this version?', consequences: ['A rejected version can’t be changed any more.', 'A new version can be started from it.'] },
   publish: { label: 'Publish', icon: 'award', done: 'Version published', primary: true, question: 'Publish this version?', consequences: ['Academies see it at once.', 'It can’t be edited any more; later changes need a new version.', 'It replaces the version that is published now, if there is one.'] },
   return: { label: 'Return for changes', done: 'Returned for changes', reason: true, question: 'Return this verified version?', consequences: ['Its verification no longer counts.', 'The author can edit it and submit it again.'] },
-  suspend: { label: 'Suspend', done: 'Version suspended', reason: true, destructive: true, question: 'Suspend this version?', consequences: ['Academies no longer see it.', 'Another publisher can reinstate it.'] },
+  suspend: { label: 'Unpublish (suspend)', done: 'Version suspended', reason: true, destructive: true, question: 'Suspend this version?', consequences: ['Academies no longer see it.', 'Another publisher can reinstate it.'] },
   reinstate: { label: 'Reinstate', icon: 'refresh', done: 'Version reinstated', primary: true, question: 'Reinstate this version?', consequences: ['Academies see it again.', 'Whoever suspended it can’t reinstate it.'] },
   retire: { label: 'Retire', icon: 'archive', done: 'Version retired', reason: true, destructive: true, question: 'Retire this version?', consequences: ['Academies no longer see it.', 'This can’t be undone. The version stays in the history.'] },
   'new-version': { label: 'New version', icon: 'plus', done: 'New draft created', question: 'Start a new version from this one?', consequences: ['Its content and evidence are copied into a draft.', 'This version stays as it is.'] },
@@ -31,7 +31,7 @@ const DECISION: Record<string, string> = { verify: 'Verified', request_changes: 
 
 export function TemplateDetailPage() {
   const { rid, goTpl } = useTplNav();
-  return rid ? <TemplatePage key={rid} id={rid} /> : <EmptyState icon="layers" title="No template chosen" action={<Button variant="outline" onClick={() => goTpl('tpl-library')}>Template Library</Button>} />;
+  return rid ? <TemplatePage key={rid} id={rid} /> : <EmptyState icon="layers" title="No template chosen" action={<Button variant="outline" onClick={() => goTpl('tpl-library')}>Exam blueprints</Button>} />;
 }
 
 function TemplatePage({ id }: { id: string }) {
@@ -73,7 +73,7 @@ function TemplatePage({ id }: { id: string }) {
     void apiGet<RetirementImpact>(`${base}/versions/${versionId}/retirement-impact`, token).then(setRetireImpact).catch(() => undefined);
   }, [asking, versionId, token]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const back = { label: 'Template Library', onClick: () => goTpl('tpl-library') };
+  const back = { label: 'Exam blueprints', onClick: () => goTpl('tpl-library') };
   const t = template.data;
   if (!t) {
     if (!template.error) return <><AdminHeader title="Official template" back={back} /><TableSkeleton cols={4} /></>;
@@ -154,7 +154,7 @@ function TemplatePage({ id }: { id: string }) {
             <ul className="divide-y divide-line">{versions.map((v) => (
               <li key={v.id}>
                 <button onClick={() => setChosen(v.id)} aria-current={v.id === versionId || undefined} className={cx('flex w-full items-center gap-3 px-5 py-3 text-start cursor-pointer', v.id === versionId && 'bg-surface-2', focusRing)}>
-                  <span className="min-w-0 flex-1 text-[13px] font-semibold text-ink">Version {v.versionNumber}</span><TplStatusBadge s={v.status} />
+                  <span className="min-w-0 flex-1 text-[13px] font-semibold text-ink">Version {v.versionNumber}{v.label && <span className="block truncate text-[12px] font-normal text-ink-3">{v.label}</span>}</span><TplStatusBadge s={v.status} />
                 </button>
               </li>
             ))}</ul>

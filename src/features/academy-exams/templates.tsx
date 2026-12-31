@@ -1,18 +1,14 @@
 /* Official templates inside the Academy's examinations: choosing one published version, what it sets, and what an examination keeps of it. */
 import { useState, type ReactNode } from 'react';
-import { Alert, Badge, Button, EmptyState, Field, Modal, Pagination, RadioGroup, SearchField, Select, type Tone } from '@/components/ui';
+import { Alert, Badge, Button, EmptyState, Field, Modal, RadioGroup, type Tone } from '@/components/ui';
 import { loadState } from '@/features/organization-members/MembersModule';
-import { useDebounced } from '@/features/organization-members/api';
-import { PublishedTemplateContent, TemplateRows, examOf, type PublishedTemplate, type TemplateRow } from '@/features/vendor/examinations/officialTemplates';
+import { PublishedTemplateContent, TemplateBrowser, examOf, type PublishedTemplate } from '@/features/vendor/examinations/officialTemplates';
 import { PageHead, Panel } from '@/features/vendor/organization/kit';
 import { ApiError } from '@/services/auth/apiClient';
 import { useApi } from '@/services/auth/useApi';
-import { EVALUATION, emptySettings, num, passMark, settingsBody, when, type Method, type Num, type Paginated, type SettingsForm } from '@/features/academy-exams/api';
-import { Facts, Table, query, type Academy } from '@/features/academy-exams/common';
+import { EVALUATION, emptySettings, num, passMark, settingsBody, when, type Method, type Num, type SettingsForm } from '@/features/academy-exams/api';
+import { Facts, Table, type Academy } from '@/features/academy-exams/common';
 
-const PAGE = 20;
-type Choice = { id: string; name: string };
-type Filters = { authorities: Choice[]; certifications: Choice[]; categories: Choice[]; domains: string[] };
 type Selectable = { id: string; versionNumber: number; label: string | null; effectiveFrom: string | null; effectiveTo: string | null; selectable: boolean; notSelectableReason: string | null };
 export type SelectableTemplate = PublishedTemplate & { versions: Selectable[] };
 
@@ -34,37 +30,16 @@ export function TemplatePicker({ a, id }: { a: Academy; id?: string }) {
   return id ? <VersionChoice key={id} a={a} id={id} back={{ label: 'Choose another template', onClick: toList }} /> : <TemplateList a={a} />;
 }
 function TemplateList({ a }: { a: Academy }) {
-  const path = `${a.path}/exam-templates`;
-  const [f, setF] = useState({ q: '', authorityId: '', certificationId: '', categoryId: '', domain: '', page: 1 });
-  const change = (next: Partial<typeof f>) => setF({ ...f, page: 1, ...next });
-  const filters = useApi<Filters>(`${path}/filters`);
-  const list = useApi<Paginated<TemplateRow>>(`${path}?${query({ ...f, q: useDebounced(f.q.trim()), pageSize: PAGE })}`);
-  const filtered = !!(f.q || f.authorityId || f.certificationId || f.categoryId || f.domain);
-  const total = list.data?.pagination.total ?? 0;
-  const select = (key: 'authorityId' | 'certificationId' | 'categoryId' | 'domain', any: string, options: Choice[] = []) => (
-    <Select id={`t-${key}`} value={f[key]} onChange={(v) => change({ [key]: v })} options={[{ value: '', label: any }, ...options.map((o) => ({ value: o.id, label: o.name }))]} />
-  );
   return (
     <>
-      <PageHead title="Choose an official template" back={{ label: 'Create examination', onClick: () => a.go({ page: 'em', view: 'new' }) }} description="Only templates that the platform has verified and published are listed. You see the whole structure before you decide." />
-      <Panel pad={false}>
-        <div className="space-y-2 border-b border-line p-3">
-          <SearchField value={f.q} onChange={(q) => change({ q })} placeholder="Search title or code" />
-          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-            {select('authorityId', 'All authorities', filters.data?.authorities)}{select('certificationId', 'All certifications', filters.data?.certifications)}
-            {select('categoryId', 'All categories', filters.data?.categories)}{select('domain', 'All domains', filters.data?.domains.map((d) => ({ id: d, name: d })))}
-          </div>
-          {filters.error && <p className="text-[13px] text-ink-3">The filters couldn’t be loaded. Searching still works.</p>}
-        </div>
-        {loadState('official templates', list) ?? (total ? <TemplateRows rows={list.data!.data} open={(template) => a.go({ page: 'em', view: 'new', filter: { template } })} /> : <NoTemplates filtered={filtered} onClear={() => setF({ q: '', authorityId: '', certificationId: '', categoryId: '', domain: '', page: 1 })} onOwn={() => a.go({ page: 'em', view: 'new' })} />)}
-        {total > PAGE && <Pagination page={f.page} pageCount={list.data!.pagination.totalPages} total={total} pageSize={PAGE} onPage={(page) => setF({ ...f, page })} />}
-      </Panel>
+      <PageHead title="Choose an exam blueprint" back={{ label: 'Create examination', onClick: () => a.go({ page: 'em', view: 'new' }) }} description="Only blueprints that the platform has verified and published are listed. You see the whole structure before you decide." />
+      <TemplateBrowser path={`${a.path}/exam-templates`} open={(template) => a.go({ page: 'em', view: 'new', filter: { template } })} empty={<NoTemplates onOwn={() => a.go({ page: 'em', view: 'new' })} />} />
     </>
   );
 }
-export const NoTemplates = ({ filtered, onClear, onOwn }: { filtered: boolean; onClear: () => void; onOwn: () => void }) => (filtered
-  ? <EmptyState icon="filter" title="No template matches" body="Try another word or filter." action={<Button variant="outline" onClick={onClear}>Clear search and filters</Button>} />
-  : <EmptyState icon="layers" title="No official template is available yet" body="Templates appear here once the platform has verified and published them. Until then you can enter your own settings." action={<Button variant="outline" onClick={onOwn}>Use own settings</Button>} />);
+export const NoTemplates = ({ onOwn }: { onOwn: () => void }) => (
+  <EmptyState icon="layers" title="No exam blueprint is available yet" body="Blueprints appear here once the platform has verified and published them. Until then you can enter your own settings." action={<Button variant="outline" onClick={onOwn}>Use own settings</Button>} />
+);
 
 function VersionChoice({ a, id, back }: { a: Academy; id: string; back: { label: string; onClick: () => void } }) {
   const found = useApi<SelectableTemplate>(`${a.path}/exam-templates/${encodeURIComponent(id)}`);
@@ -167,7 +142,7 @@ const StructureDialog = ({ t, onClose }: { t: PublishedTemplate; onClose: () => 
 /** Where to start from. The template comes first; both end in the same kind of draft. */
 export const StartFrom = ({ value, onTemplate, onMine, onOwn }: { value: 'template' | 'own'; onTemplate: () => void; onMine?: () => void; onOwn: () => void }) => (
   <Panel title="Where do the settings come from?"><RadioGroup name="x-from" value={value} onChange={(v) => (v === 'template' ? onTemplate() : v === 'mine' ? onMine?.() : onOwn())} options={[
-    { value: 'template', label: 'An official template', hint: 'Choose a published version. Its structure fills in the settings, and each one shows whether it is official.' },
+    { value: 'template', label: 'An exam blueprint', hint: 'Choose a published blueprint. Its structure fills in the settings, and each one shows whether it is official.' },
     ...(onMine ? [{ value: 'mine', label: 'One of our templates', hint: 'A custom template, or an official one that your Academy has adapted.' }] : []),
     { value: 'own', label: 'Our own settings', hint: 'They are your Academy’s own and are not shown as official requirements.' }]} /></Panel>
 );

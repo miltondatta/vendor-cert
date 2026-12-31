@@ -2,7 +2,7 @@
    Shared navigation helper and status vocabulary for the
    `certification_templates`/`certification_template_versions` family, via
    GET/POST /platform-admin/certification-templates. Distinct from the
-   `blueprints` module's "Examination Templates" (AI research drafts,
+   `blueprints` module's "AI Research Requests" (AI research drafts,
    blueprint_draft_versions) — an official template is the governed,
    published artifact; a blueprint draft can inform one but never becomes
    one automatically. */
@@ -32,7 +32,7 @@ export function TplTabs({ value }: { value: TplSection }) {
       value={value}
       onChange={(v) => goTpl(v)}
       tabs={([
-        { value: 'tpl-library', label: 'Template Library', icon: 'layers' },
+        { value: 'tpl-library', label: 'Exam blueprints', icon: 'layers' },
         { value: 'tpl-verify', label: 'Verification queue', icon: 'badge-check' },
         { value: 'tpl-reviews', label: 'Template Reviews', icon: 'clock' },
         { value: 'tpl-reports', label: 'Change Reports', icon: 'flag' },
@@ -81,7 +81,18 @@ export type TemplateSummary = {
   id: string; code: string | null; title: string; status: 'active' | 'archived'; createdAt: string; updatedAt: string;
 };
 export type VersionSummary = { id: string; versionNumber: number; status: TplVersionStatus; submittedAt: string | null };
-export type TemplateRow = TemplateSummary & { versions: VersionSummary[] };
+/** What the latest version's declared fields amount to, counted by the backend. */
+export type Information = { verifiedOfficial: number; unverified: number; platformRecommended: number; notDisclosed: number; unknown: number };
+export type TemplateRow = TemplateSummary & { versions: VersionSummary[]; authorityName: string | null; certificationName: string | null; examCode: string | null; information: Information };
+/** "Published" says who may see a blueprint; this says how far its values can be trusted. */
+export function InformationBadges({ i }: { i: Information }) {
+  const parts: [number, Tone, string][] = [
+    [i.verifiedOfficial, 'success', 'verified official'], [i.unverified, 'warning', 'unverified'], [i.platformRecommended, 'info', 'platform-recommended'],
+    [i.notDisclosed, 'neutral', 'not disclosed'], [i.unknown, 'neutral', 'unknown'],
+  ];
+  const said = parts.filter(([n]) => n > 0);
+  return said.length ? <span className="flex flex-wrap gap-1">{said.map(([n, tone, label]) => <Badge key={label} tone={tone}>{n} {label}</Badge>)}</span> : <Badge tone="neutral">Nothing recorded yet</Badge>;
+}
 export type Paginated<T> = { data: T[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } };
 
 /** The structure and exam configuration of a version; null means no value was entered. */
@@ -91,6 +102,8 @@ export type VersionContent = {
   questionTypes: string[]; deliveryMode: string | null; languages: string[]; navigationMode: string | null; allowBreaks: boolean | null;
   scoringMethod: string | null; passingScore: string | null; passingScoreUnit: string | null;
   negativeMarkingEnabled: boolean | null; negativeMarkingFraction: string | null; partialCreditAllowed: boolean | null;
+  /** Facts in words, by the names of EXAM_DETAIL_LABEL. */
+  examDetails?: Record<string, string> | null;
 };
 export type TemplateVersion = VersionContent & {
   id: string; templateId: string; versionNumber: number; label: string | null; status: TplVersionStatus;
@@ -115,9 +128,11 @@ export type SourceDocument = {
   webAddress: string | null; revisionLabel: string | null; publishedOn: string | null;
 };
 export type FieldEvidence = { id: string; pageOrSection: string | null; quotation: string | null; decision: 'accepted' | 'rejected' | null; document: SourceDocument | null };
+/** What an imported value cites. No copy of the source is held, so it is not evidence. */
+export type Citation = { ref: string; title: string; publisher: string; webAddress: string; revision: string | null; reference: string; statement: string; recordedOn: string };
 export type FieldRecord = {
   id: string; fieldPath: string; state: TplFieldState; origin: string; verification: TplFieldVerification;
-  verifiedByUserId: string | null; verifiedAt: string | null; note: string | null; evidence: FieldEvidence[];
+  verifiedByUserId: string | null; verifiedAt: string | null; note: string | null; citations?: Citation[] | null; evidence: FieldEvidence[];
 };
 export type TemplateVersionDetail = TemplateVersion & {
   domains: TemplateDomain[]; sections: TemplateSection[]; fieldRecords: FieldRecord[];
@@ -131,17 +146,25 @@ export type Readiness = {
   governance: { eligibleReviewers: number; eligiblePublishers: number; messages: string[]; youMayReview: boolean; youMayPublish: boolean };
 };
 
+/** Facts about the exam in words, by the names of EXAM_DETAILS in the backend's template-fields.ts. */
+export const EXAM_DETAIL_LABEL: Record<string, string> = {
+  officialExamName: 'Official exam name', documentRevision: 'Source document revision', sourcePublishedOn: 'Source publication date',
+  officialEffectiveFrom: 'Exam in effect from', officialEffectiveTo: 'Exam in effect until', questionFormats: 'Official question formats', approachMix: 'Mix of approaches',
+  sectionRules: 'Section rules', sectionProgression: 'Moving between sections', breakPolicy: 'Break policy', breakRules: 'Rules during breaks', reviewRules: 'Reviewing answers',
+  randomisation: 'Randomisation', formatRules: 'Rules by question format', attemptLimits: 'Attempt limits', otherRules: 'Other rules',
+  candidateInstructions: 'Candidate instructions', timeGuidance: 'Time management guidance',
+};
 /** The declarable fields, by the names of backend/src/modules/certification-templates/template-fields.ts. */
 export const FIELD_LABEL: Record<string, string> = {
   totalQuestions: 'Total questions', totalMarks: 'Total marks', minQuestions: 'Minimum questions', maxQuestions: 'Maximum questions',
   scoredQuestions: 'Scored questions', unscoredQuestions: 'Unscored questions', durationMinutes: 'Exam duration', questionTypes: 'Question types',
   deliveryMode: 'Delivery mode', languages: 'Languages', navigationMode: 'Navigation', allowBreaks: 'Breaks', scoringMethod: 'Scoring method',
   passingScore: 'Passing score', negativeMarkingEnabled: 'Negative marking', partialCreditAllowed: 'Partial credit',
-  domains: 'Domains, weights and objectives', sections: 'Sections',
+  domains: 'Domains, weights and objectives', sections: 'Sections', ...EXAM_DETAIL_LABEL,
 };
 export const fieldLabel = (path: string) => FIELD_LABEL[path] ?? path;
 export const ORIGIN_LABEL: Record<string, string> = {
-  official_source: 'Official source', platform_recommendation: 'Platform recommendation, not official', ai_extracted: 'Extracted by AI', academy_setting: 'Academy setting',
+  official_source: 'Official source', platform_recommendation: 'Platform recommendation, not official', ai_extracted: 'Recorded by AI research, not official', academy_setting: 'Academy setting',
 };
 export const QUESTION_TYPE_LABEL: Record<string, string> = {
   single_choice: 'Single choice', multiple_select: 'Multiple select', true_false: 'True or false', fill_blank: 'Fill in the blank', short_answer: 'Short answer',

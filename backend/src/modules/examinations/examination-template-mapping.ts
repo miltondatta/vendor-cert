@@ -1,5 +1,10 @@
 import type { ExaminationSection, ExaminationVersion, QuestionType } from '@prisma/client';
 import type { UsableTemplate } from '../certification-templates/template-catalogue.service';
+import {
+  EXAM_DETAIL_PATHS,
+  EXAM_DETAILS,
+  examDetailsOf,
+} from '../certification-templates/template-fields';
 import type { CreateBlueprintDto } from './dto/create-blueprint.dto';
 import { EVALUATION_METHODS, EVALUATION_METHOD_VALUES } from './examination-config';
 
@@ -164,6 +169,9 @@ export function settingsFromTemplate(t: UsableTemplate): {
     ['Maximum questions', v.maxQuestions == null ? null : String(v.maxQuestions)],
     ['Unscored questions', v.unscoredQuestions == null ? null : String(v.unscoredQuestions)],
   ];
+  // An examination made before these existed has a snapshot without them.
+  const details = examDetailsOf(v);
+  for (const path of EXAM_DETAIL_PATHS) reference.push([EXAM_DETAILS[path], details[path] ?? null]);
   for (const [label, value] of reference) {
     if (value !== null) skip(label, value, 'Kept for reference; it is not applied automatically.');
   }

@@ -941,6 +941,10 @@ model CertificationTemplateVersion {
   negativeMarkingEnabled  Boolean?              @map("negative_marking_enabled")
   negativeMarkingFraction Decimal?              @map("negative_marking_fraction") @db.Decimal(4, 3)
   partialCreditAllowed    Boolean?              @map("partial_credit_allowed")
+  /// Facts about the exam in words, by the names of `EXAM_DETAILS`. State and origin are in `TemplateFieldRecord`.
+  examDetails             Json?                 @map("exam_details")
+  /// The recovered record this version was imported from. Unique, so an import can be repeated.
+  importRef               String?               @unique @map("import_ref")
   frozenSources           Json?                 @map("frozen_sources")
   /// State and origin of each field at publication: what Academies see of `TemplateFieldRecord`.
   frozenFields            Json?                 @map("frozen_fields")
@@ -1057,6 +1061,8 @@ model TemplateFieldRecord {
   verifiedAt        DateTime?                 @map("verified_at")
   aiConfidence      Decimal?                  @map("ai_confidence") @db.Decimal(4, 3)
   note              String?
+  /// What an imported value cites. Not evidence: no copy of the source is held.
+  citations         Json?
   createdAt         DateTime                  @default(now()) @map("created_at")
   updatedAt         DateTime                  @updatedAt @map("updated_at")
 

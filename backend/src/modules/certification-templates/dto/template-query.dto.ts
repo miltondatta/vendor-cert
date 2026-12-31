@@ -1,9 +1,15 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { CertificationTemplateStatus, TemplateVersionStatus } from '@prisma/client';
-import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/pagination/pagination-query.dto';
 
 export class TemplateQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ description: 'Part of the title, a code or the certification’s name.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  q?: string;
+
   @ApiPropertyOptional({ enum: CertificationTemplateStatus })
   @IsOptional()
   @IsEnum(CertificationTemplateStatus)

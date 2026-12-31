@@ -11,6 +11,7 @@ import type {
 import { TenantPrismaService } from '../../prisma/tenant-prisma.service';
 import { paginate, paginationArgs } from '../../common/pagination/pagination-query.dto';
 import type { CatalogueQueryDto } from './dto/catalogue-query.dto';
+import { examDetailsOf } from './template-fields';
 import { TemplateSharedQueries } from './template-shared-queries.service';
 
 export const INDEPENDENCE_NOTICE =
@@ -315,6 +316,7 @@ export const versionView = (v: CertificationTemplateVersion) => ({
   negativeMarkingEnabled: v.negativeMarkingEnabled ?? null,
   negativeMarkingFraction: v.negativeMarkingFraction ?? null,
   partialCreditAllowed: v.partialCreditAllowed ?? null,
+  examDetails: examDetailsOf(v),
   fields: v.frozenFields ?? {},
   sources: v.frozenSources ?? [],
 });

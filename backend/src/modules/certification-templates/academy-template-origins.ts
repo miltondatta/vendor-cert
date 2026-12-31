@@ -1,6 +1,7 @@
 import { compareContent, sameDomains, sameSections, type VersionContent } from './template-content';
 import {
   hasValue,
+  isExamDetail,
   TEMPLATE_FIELD_PATHS,
   TEMPLATE_FIELDS,
   type TemplateFieldPath,
@@ -43,6 +44,8 @@ export function academyOrigins(own: VersionContent, official: Based | null): Fie
       const theirs = official ? fieldsOf(official.version)[path] : undefined;
       if (!differs(path)) return theirs ? [[path, theirs]] : [];
       const present = hasValue(path, own.version, own.domains, own.sections);
+      // Facts about the authority's exam: nothing for an Academy to declare where there is none.
+      if (isExamDetail(path) && !present && !theirs) return [];
       return [
         [
           path,

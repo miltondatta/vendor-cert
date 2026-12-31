@@ -127,6 +127,10 @@ const html = (type, props) => { try { return m.renderToStaticMarkup(m.createElem
 const has = (h, ...parts) => parts.every((p) => h.includes(escaped(p)));
 const view = html(StructureView, { version: content, domains: [domain], sections: [section], fields });
 check('structure: domain, weight range, objective, sub-objective and section are shown', has(view, 'Sample domain', '10–20%', 'Sample objective', 'Sample sub-objective', 'Part one', '30 questions'), view.slice(0, 120));
+const recovered = html(StructureView, { version: { ...content, sectionCount: 3, examDetails: { breakPolicy: 'Two breaks' } }, domains: [], sections: [], fields: { totalQuestions: { state: 'known', origin: 'ai_extracted', verification: 'unverified' }, sections: { state: 'needs_verification', origin: 'ai_extracted', verification: 'unverified' }, breakPolicy: { state: 'known', origin: 'ai_extracted', verification: 'conflict' }, attemptLimits: { state: 'unknown', origin: 'ai_extracted', verification: 'unverified' } } });
+check('recovered values are shown as unverified or in conflict, never as official', has(recovered, 'Unverified, recorded by AI research', 'Number of sections', 'Two breaks', 'Sources conflict', 'Attempt limits') && !recovered.includes('Verified against'), recovered.slice(0, 200));
+const badges = html(m.kit.InformationBadges, { i: { verifiedOfficial: 0, unverified: 4, platformRecommended: 1, notDisclosed: 2, unknown: 0 } });
+check('a blueprint in the list says how far it can be trusted', has(badges, '4 unverified', '1 platform-recommended', '2 not disclosed') && !badges.includes('verified official') && has(html(m.kit.InformationBadges, { i: { verifiedOfficial: 0, unverified: 0, platformRecommended: 0, notDisclosed: 0, unknown: 0 } }), 'Nothing recorded yet'));
 check('verified, recommended, undisclosed, unverified and undeclared values are told apart', has(view, 'Verified against an official source', 'Platform recommendation, not official', m.kit.FIELD_STATE_LABEL.not_disclosed, 'Official source, not verified yet', 'Origin not declared'));
 const version = { ...content, id: 'v', status: 'changes_requested', revisionCounter: 0, changeSummary: null, domains: [domain], sections: [section] };
 const body = structureBody(editConfiguration(version), version.questionTypes, version.domains.map(editDomain), [{ name: 'Part one', durationMinutes: '45', questionCount: '30' }]);
@@ -215,9 +219,9 @@ const pick = html(ax.ChooseVersion, { versions: [usable], onUse() {} });
 check('no version is chosen beforehand, and nothing can be used until one is', has(pick, 'Version 2', 'Use this version') && !/checked/.test(pick) && /<button[^>]*disabled/.test(pick), pick.slice(0, 200));
 const unusable = html(ax.ChooseVersion, { versions: [{ ...usable, selectable: false, notSelectableReason: 'The certification exam has been retired.' }], onUse() {} });
 check('a version that cannot be used says why and offers no button', has(unusable, 'The certification exam has been retired.') && !unusable.includes('Use this version'));
-check('no template at all, and no match, are two different messages', has(html(ax.NoTemplates, { filtered: false, onClear() {}, onOwn() {} }), 'No official template is available yet', 'Use own settings') && has(html(ax.NoTemplates, { filtered: true, onClear() {}, onOwn() {} }), 'No template matches'));
+check('without any blueprint the reason and another way are given', has(html(ax.NoTemplates, { onOwn() {} }), 'No exam blueprint is available yet', 'Use own settings'));
 const start = html(ax.StartFrom, { value: 'own', onTemplate() {}, onOwn() {} });
-check('creation offers an official template or own settings', has(start, 'An official template', 'Our own settings'));
+check('creation offers an official template or own settings', has(start, 'An exam blueprint', 'Our own settings'));
 const plan = {
   template: { ...published, certificationId: 'c' }, origins: { totalQuestions: 'official', totalMarks: 'platform', totalDurationMinutes: 'official', domainWeights: 'official', evaluationMethod: 'platform' },
   settings: { totalQuestions: 60, totalMarks: 100, totalDurationMinutes: 90, evaluationMethod: 'weighted_domain', domainWeights: { B: 60, A: 40 }, negativeMarkingEnabled: true, negativeMarkingFraction: 0.25 },
@@ -234,7 +238,7 @@ const row = { key: 'totalDurationMinutes', label: 'Duration', value: '45 minutes
 const kept = html(ax.LinkedView, { s: { linked: true, templateId: 't', templateVersionId: 'v2', takenAt: '2030-01-01T00:00:00Z', currentStatus: 'superseded', template: published, settings: [row], notTransferred: [] } });
 check('an examination shows its template version, and that a newer one exists', has(kept, 'Sample template', 'Changed by your Academy', 'This examination keeps the version it was based on.') && !/<input/.test(kept), kept.slice(0, 200));
 check('an examination without a template says so', has(html(ax.LinkedView, { s: { linked: false } }), 'Not based on a template.'));
-check('the template page offers an examination only to those who may create one', html(m.PublishedTemplateView, { template: published, back: { label: 'Back', onClick() {} }, onUse() {} }).includes('Create examination') && !academy.includes('Create examination'));
+check('the template page offers an examination only to those who may create one', html(m.PublishedTemplateView, { template: published, back: { label: 'Back', onClick() {} }, onUse() {} }).includes('Create mock exam from blueprint') && !academy.includes('Create mock exam from blueprint'));
 
 /* ---- templates of the Academy ---- */
 const nothing = ax.emptyAllocation();

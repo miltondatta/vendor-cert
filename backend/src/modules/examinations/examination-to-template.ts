@@ -88,6 +88,7 @@ export function templateContentOf({
     deliveryMode: from?.deliveryMode ?? null,
     navigationMode: from?.navigationMode ?? null,
     allowBreaks: from?.allowBreaks ?? null,
+    examDetails: from?.examDetails ?? {},
     ...(sameSize && {
       minQuestions: from?.minQuestions,
       maxQuestions: from?.maxQuestions,

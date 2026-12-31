@@ -12,8 +12,66 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import type { ExamDetail } from '../template-fields';
 import { OptionalFlag, OptionalInt, OptionalNumber, OptionalText } from './nullable.decorators';
 import { TemplateDomainInputDto, TemplateSectionInputDto } from './template-structure.dto';
+
+/** Facts about the exam in words, by the names of `EXAM_DETAILS`. */
+export class ExamDetailsDto implements Partial<Record<ExamDetail, string | null>> {
+  @OptionalText(2000)
+  officialExamName?: string | null;
+
+  @OptionalText(2000)
+  documentRevision?: string | null;
+
+  @OptionalText(2000)
+  sourcePublishedOn?: string | null;
+
+  @OptionalText(2000)
+  officialEffectiveFrom?: string | null;
+
+  @OptionalText(2000)
+  officialEffectiveTo?: string | null;
+
+  @OptionalText(2000)
+  questionFormats?: string | null;
+
+  @OptionalText(2000)
+  approachMix?: string | null;
+
+  @OptionalText(2000)
+  sectionRules?: string | null;
+
+  @OptionalText(2000)
+  sectionProgression?: string | null;
+
+  @OptionalText(2000)
+  breakPolicy?: string | null;
+
+  @OptionalText(2000)
+  breakRules?: string | null;
+
+  @OptionalText(2000)
+  reviewRules?: string | null;
+
+  @OptionalText(2000)
+  randomisation?: string | null;
+
+  @OptionalText(2000)
+  formatRules?: string | null;
+
+  @OptionalText(2000)
+  attemptLimits?: string | null;
+
+  @OptionalText(2000)
+  otherRules?: string | null;
+
+  @OptionalText(2000)
+  candidateInstructions?: string | null;
+
+  @OptionalText(2000)
+  timeGuidance?: string | null;
+}
 
 /**
  * Task 2.3–2.5 — edits a draft, or reopens a returned version. A value left
@@ -63,7 +121,7 @@ export class UpdateTemplateVersionDto {
   @IsEnum(QuestionType, { each: true })
   questionTypes?: QuestionType[] | null;
 
-  @OptionalText(100)
+  @OptionalText(500)
   deliveryMode?: string | null;
 
   @ApiPropertyOptional({ type: [String] })
@@ -74,13 +132,13 @@ export class UpdateTemplateVersionDto {
   @MaxLength(100, { each: true })
   languages?: string[] | null;
 
-  @OptionalText(100)
+  @OptionalText(2000)
   navigationMode?: string | null;
 
   @OptionalFlag()
   allowBreaks?: boolean | null;
 
-  @OptionalText(100)
+  @OptionalText(2000)
   scoringMethod?: string | null;
 
   @OptionalNumber(9999.99)
@@ -97,6 +155,12 @@ export class UpdateTemplateVersionDto {
 
   @OptionalFlag()
   partialCreditAllowed?: boolean | null;
+
+  @ApiPropertyOptional({ type: ExamDetailsDto, description: 'Replaces the whole set.' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ExamDetailsDto)
+  examDetails?: ExamDetailsDto | null;
 
   @ApiPropertyOptional({ type: [TemplateDomainInputDto] })
   @IsOptional()

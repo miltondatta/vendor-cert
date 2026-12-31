@@ -58,7 +58,7 @@ export function TemplatesPage() {
 
   return (
     <>
-      <AdminHeader title="Examination Templates" description="The researched structure of each certification's examination — domains, topics and weights. Templates never contain exam questions." actions={can(viewer, 'create') && <Button variant="outline" leftIcon="sparkle" onClick={() => goBp('bp-discovery', 'new')}>Research a certification</Button>} />
+      <AdminHeader title="AI Research Requests" description="Requests to research an exam, and their raw results. These are not exam blueprints: an approved result is still not published, and Academies never see it." actions={can(viewer, 'create') && <Button variant="outline" leftIcon="sparkle" onClick={() => goBp('bp-discovery', 'new')}>Research a certification</Button>} />
       <BpTabs value="bp-templates" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiTile label="Total" value={requests.length} icon="layers" tone="brand" onClick={() => setStatus('')} />
@@ -68,9 +68,9 @@ export function TemplatesPage() {
         <KpiTile label="Approved" value={n('approved')} icon="badge-check" tone="success" onClick={() => setStatus('approved')} />
         <KpiTile label="Archived" value={n('archived')} icon="folder" tone="neutral" onClick={() => setStatus('archived')} />
       </div>
-      <Panel className="mt-5" pad={false} title="Templates" actions={<span className="text-[12px] text-ink-3">{rows.length} of {requests.length}</span>}>
-        {state === 'loading' ? <TableSkeleton cols={5} /> : state === 'error' ? <LoadError what="examination templates" onRetry={load} /> : rows.length === 0 ? (
-          <EmptyState icon="layers" title={requests.length ? 'No templates match' : 'No examination templates yet'} body={requests.length ? 'Change the filter.' : 'Research a certification to start one.'} />
+      <Panel className="mt-5" pad={false} title="Requests" actions={<span className="text-[12px] text-ink-3">{rows.length} of {requests.length}</span>}>
+        {state === 'loading' ? <TableSkeleton cols={5} /> : state === 'error' ? <LoadError what="research requests" onRetry={load} /> : rows.length === 0 ? (
+          <EmptyState icon="layers" title={requests.length ? 'No requests match' : 'No research requests yet'} body={requests.length ? 'Change the filter.' : 'Research a certification to start one.'} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[840px] text-[13px]">

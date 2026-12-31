@@ -11,6 +11,33 @@ import type {
  * objectives) and sections are declared as a whole. The pass mark's unit and
  * the negative-marking fraction belong to the field they qualify.
  */
+/** Facts in words, kept together in `exam_details` and declared one by one like any other field. */
+export const EXAM_DETAILS = {
+  officialExamName: 'Official exam name',
+  documentRevision: 'Source document revision',
+  sourcePublishedOn: 'Source publication date',
+  officialEffectiveFrom: 'Exam in effect from',
+  officialEffectiveTo: 'Exam in effect until',
+  questionFormats: 'Official question formats',
+  approachMix: 'Mix of approaches',
+  sectionRules: 'Section rules',
+  sectionProgression: 'Moving between sections',
+  breakPolicy: 'Break policy',
+  breakRules: 'Rules during breaks',
+  reviewRules: 'Reviewing answers',
+  randomisation: 'Randomisation',
+  formatRules: 'Rules by question format',
+  attemptLimits: 'Attempt limits',
+  otherRules: 'Other rules',
+  candidateInstructions: 'Candidate instructions',
+  timeGuidance: 'Time management guidance',
+} as const;
+export type ExamDetail = keyof typeof EXAM_DETAILS;
+export const EXAM_DETAIL_PATHS = Object.keys(EXAM_DETAILS) as ExamDetail[];
+export const isExamDetail = (path: string): path is ExamDetail => path in EXAM_DETAILS;
+export const examDetailsOf = (version: { examDetails?: unknown }) =>
+  (version.examDetails ?? {}) as Partial<Record<ExamDetail, string>>;
+
 export const TEMPLATE_FIELDS = {
   totalQuestions: 'Total questions',
   totalMarks: 'Total marks',
@@ -30,6 +57,7 @@ export const TEMPLATE_FIELDS = {
   partialCreditAllowed: 'Partial credit',
   domains: 'Domains, weights and objectives',
   sections: 'Sections',
+  ...EXAM_DETAILS,
 } as const;
 
 export type TemplateFieldPath = keyof typeof TEMPLATE_FIELDS;
@@ -55,6 +83,7 @@ export function hasValue(
 ): boolean {
   if (path === 'domains') return domains.length > 0;
   if (path === 'sections') return sections.length > 0 || version.sectionCount != null;
+  if (isExamDetail(path)) return !!examDetailsOf(version)[path];
   const value = version[path];
   return Array.isArray(value) ? value.length > 0 : value != null;
 }
