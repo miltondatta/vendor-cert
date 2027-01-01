@@ -64,6 +64,9 @@ const notifier = new TemplateNotifier(
   notifications,
 );
 const templates = new OfficialTemplatesService(admin as never, audit, shared);
+// Assignment gating (Milestone 01) is an application-layer concern on top of these database
+// rules — exempt every actor here, same as before this module existed.
+const assignments = { assertMayActOnAssignedTemplate: async () => undefined } as never;
 const workflow = new TemplateWorkflowService(
   admin as never,
   audit,
@@ -71,6 +74,7 @@ const workflow = new TemplateWorkflowService(
   validation,
   policies,
   notifier,
+  assignments,
 );
 const evidence = new TemplateSourceEvidenceService(
   admin as never,

@@ -116,6 +116,7 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
       'certification.template.create',
       'certification.template.verify',
       'certification.template.publish',
+      'certification.template.assign',
       'financial.view',
       'financial.manage',
       'plan.manage',
@@ -161,6 +162,7 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
       'question.manage',
       'certification.template.view',
       'certification.template.create',
+      'certification.template.assign',
       'moderation.manage',
       'ai.prompt_template.manage',
       'ai.usage.view',
@@ -168,7 +170,7 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
       'analytics.view',
       'integration.manage',
     ],
-    note: 'Drafts certification templates (certification.template.view/.create) but excludes .verify (Template Reviewer) and .publish. Also excludes financial.manage/plan.manage (Finance Administrator). Holds role.manage but RolesService rejects it assigning/reassigning Super Admin. Holds the full Milestone 04 Platform Administration toolset (academy lifecycle, bulk import, audit query) — nothing in that brief excludes Platform Admin from it. Milestone 13 adds the identical corporate.* set, mirroring academy.* exactly (the first platform-scope Corporate workspace-governance permissions — no such permission existed before this milestone). Milestone 14 adds ai.prompt_template.manage/ai.usage.view — the same full-toolset rationale. Milestone 15 adds notification.template.manage/analytics.view/integration.manage — the same full-toolset rationale.',
+    note: 'Drafts certification templates (certification.template.view/.create) but excludes .verify (Template Reviewer) and .publish. Also excludes financial.manage/plan.manage (Finance Administrator). Holds role.manage but RolesService rejects it assigning/reassigning Super Admin. Holds the full Milestone 04 Platform Administration toolset (academy lifecycle, bulk import, audit query) — nothing in that brief excludes Platform Admin from it. Milestone 13 adds the identical corporate.* set, mirroring academy.* exactly (the first platform-scope Corporate workspace-governance permissions — no such permission existed before this milestone). Milestone 14 adds ai.prompt_template.manage/ai.usage.view — the same full-toolset rationale. Milestone 15 adds notification.template.manage/analytics.view/integration.manage — the same full-toolset rationale. Milestone 01 (template assignment) adds certification.template.assign — Platform Admin assigns/reassigns which Template Reviewer a template belongs to, but this permission does not itself grant .verify: assigning someone who holds no Template Reviewer role is refused.',
   },
   {
     name: 'Template Reviewer',
@@ -177,7 +179,7 @@ export const PLATFORM_ROLES: readonly SystemRoleDefinition[] = [
     category: 'Review',
     description: 'Reviews and verifies certification templates, but cannot draft or publish them.',
     permissions: ['certification.template.view', 'certification.template.verify'],
-    note: 'Deliberately excludes certification.template.create and .publish: author, verifier and publisher of a template are three different people (separation-of-duties.ts).',
+    note: 'Deliberately excludes certification.template.create and .publish: author, verifier and publisher of a template are three different people (separation-of-duties.ts). Milestone 01: a reviewer who also lacks .create may only verify/reject/request-changes on a template currently assigned to them (TemplateAssignment) — Platform Admin and Super Admin, who hold .create, are exempt from this and may act on any template directly, per that milestone\'s brief §4/§7.',
   },
   {
     name: 'Template Publisher',

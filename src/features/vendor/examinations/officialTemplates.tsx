@@ -31,13 +31,13 @@ export function OfficialTemplates({ id }: { id?: string }) {
   const { contexts } = useRealAuth();
   const { choices, organization, choose, data, error, reload } = useOrganization('academy');
   const permissions = contexts?.academies.find((x) => x.academyId === organization?.id)?.permissions ?? [];
-  const head = <PageHead title="Exam blueprints" description="The structure of certification exams, published by the platform. Look at the whole structure first, then create your own mock exam from it. The blueprint itself never changes." />;
+  const head = <PageHead title="Exam Templates" description="The structure of certification exams, published by the platform. Look at the whole structure first, then create your own mock exam from it. The template itself never changes." />;
   if (!data) return <>{!id && head}{error ? <ErrorState title="We couldn’t load your organizations" body={error.message} onRetry={() => void reload()} /> : <TableSkeleton />}</>;
   if (!organization) return <>{head}<EmptyState icon="building" title="No active Academy" body="You have no active membership in an Academy." /></>;
   const path = `/academies/${organization.id}/exam-templates`;
   if (id) return <Detail key={`${path}/${id}`} path={`${path}/${encodeURIComponent(id)}`} academyId={organization.id} canReport={permissions.includes('exam.manage')}
     onUse={permissions.includes('examination.create') ? () => go({ page: 'em', view: 'new', filter: { template: id } }) : undefined}
-    onAdapt={permissions.includes('exam.manage') ? (t) => go({ page: 'em', view: 'templates', filter: { adapt: id, version: t.version.id } }) : undefined} back={{ label: 'Exam blueprints', onClick: () => go({ page: 'em', view: 'official' }) }} />;
+    onAdapt={permissions.includes('exam.manage') ? (t) => go({ page: 'em', view: 'templates', filter: { adapt: id, version: t.version.id } }) : undefined} back={{ label: 'Exam Templates', onClick: () => go({ page: 'em', view: 'official' }) }} />;
   return (
     <>
       {head}
@@ -48,13 +48,13 @@ export function OfficialTemplates({ id }: { id?: string }) {
 }
 
 function List({ path, open }: { path: string; open: (id: string) => void }) {
-  return <TemplateBrowser path={path} open={open} empty={<EmptyState icon="layers" title="No exam blueprints published yet" body="Blueprints appear here once the platform has verified and published them." />} />;
+  return <TemplateBrowser path={path} open={open} empty={<EmptyState icon="layers" title="No exam templates published yet" body="Templates appear here once the platform has verified and published them." />} />;
 }
 
 type Choice = { id: string; name: string };
 type Filters = { authorities: Choice[]; certifications: Choice[]; categories: Choice[]; domains: string[] };
 const NO_FILTER = { q: '', authorityId: '', certificationId: '', categoryId: '', domain: '', page: 1 };
-/** The published blueprints with search and filters. `empty` is shown when there is none at all. */
+/** The published templates with search and filters. `empty` is shown when there is none at all. */
 export function TemplateBrowser({ path, open, empty }: { path: string; open: (id: string) => void; empty: ReactNode }) {
   const [f, setF] = useState(NO_FILTER);
   const change = (next: Partial<typeof f>) => setF({ ...f, page: 1, ...next });
@@ -77,8 +77,8 @@ export function TemplateBrowser({ path, open, empty }: { path: string; open: (id
         </div>
         {filters.error && <p className="text-[13px] text-ink-3">The filters couldn’t be loaded. Searching still works.</p>}
       </div>
-      {loadState('exam blueprints', list) ?? (total ? <TemplateRows rows={list.data!.data} open={open} /> : filtered
-        ? <EmptyState icon="filter" title="No blueprint matches" body="Try another word or filter." action={<Button variant="outline" onClick={() => setF(NO_FILTER)}>Clear search and filters</Button>} /> : empty)}
+      {loadState('exam templates', list) ?? (total ? <TemplateRows rows={list.data!.data} open={open} /> : filtered
+        ? <EmptyState icon="filter" title="No template matches" body="Try another word or filter." action={<Button variant="outline" onClick={() => setF(NO_FILTER)}>Clear search and filters</Button>} /> : empty)}
       {total > PAGE && <Pagination page={f.page} pageCount={list.data!.pagination.totalPages} total={total} pageSize={PAGE} onPage={(page) => setF({ ...f, page })} />}
     </Panel>
   );
@@ -108,7 +108,7 @@ export function PublishedTemplateView({ template: t, back, onUse, onAdapt, acade
   return (
     <>
       <PageHead title={t.title} back={back} description={[t.code, examOf(t), `Version ${v.versionNumber}`, v.lastVerifiedOn && `last verified ${v.lastVerifiedOn.slice(0, 10)}`].filter(Boolean).join(' · ')}
-        actions={<>{canReport && academyId && !t.kind && <Button variant="outline" leftIcon="flag" onClick={() => setReporting(true)}>Report a change</Button>}{onAdapt && <Button variant="outline" leftIcon="copy" onClick={onAdapt}>Adapt for your Academy</Button>}{onUse && <Button leftIcon="plus" onClick={onUse}>Create mock exam from blueprint</Button>}</>} />
+        actions={<>{canReport && academyId && !t.kind && <Button variant="outline" leftIcon="flag" onClick={() => setReporting(true)}>Report a change</Button>}{onAdapt && <Button variant="outline" leftIcon="copy" onClick={onAdapt}>Adapt for your Academy</Button>}{onUse && <Button leftIcon="plus" onClick={onUse}>Create mock exam from template</Button>}</>} />
       <PublishedTemplateContent template={t} />
       {academyId && !t.kind && <MyChangeReports academyId={academyId} templateId={t.id} />}
       {reporting && academyId && <ReportChangeDialog academyId={academyId} templateVersionId={v.id} onClose={() => setReporting(false)} />}

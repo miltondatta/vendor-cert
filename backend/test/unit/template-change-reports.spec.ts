@@ -6,6 +6,7 @@ import { AuditService } from '../../src/modules/audit/audit.service';
 import { CORE_FIELDS } from '../../src/modules/certification-templates/template-fields';
 import { OfficialTemplatesService } from '../../src/modules/certification-templates/official-templates.service';
 import { PlatformChangeReportsService } from '../../src/modules/certification-templates/platform-change-reports.service';
+import { TemplateAssignmentService } from '../../src/modules/certification-templates/template-assignment.service';
 import { TemplateCatalogueService } from '../../src/modules/certification-templates/template-catalogue.service';
 import { TemplateSharedQueries } from '../../src/modules/certification-templates/template-shared-queries.service';
 import { TemplateSourceEvidenceService } from '../../src/modules/certification-templates/template-source-evidence.service';
@@ -26,6 +27,7 @@ function buildDb(): MemoryPrisma {
     templateVersionContributor: {},
     templateReview: {},
     templateChangeReport: {},
+    templateAssignment: {},
     blueprintSourceDocument: {},
     certification: {},
     certificationExam: {},
@@ -42,6 +44,10 @@ function buildDb(): MemoryPrisma {
   });
   return db;
 }
+
+/** Every actor behaves as exempt (Platform Admin/Super Admin): this file's tests predate
+ *  Milestone 01's per-template assignment gating and are not about it. */
+const unassignedExempt = { hasPermission: async () => true } as never;
 
 const PDF = { originalname: 'outline.pdf', size: 9, buffer: Buffer.from('%PDF-1.7 ') };
 
@@ -147,7 +153,16 @@ describe('Phase 5A — Academy change reports and the Platform Admin queue', () 
     const validation = new TemplateValidationService();
     const silent = { versionChanged: async () => [], deliver: async () => undefined } as never;
     templates = new OfficialTemplatesService(db as never, audit, shared);
-    workflow = new TemplateWorkflowService(db as never, audit, shared, validation, policies, silent);
+    const assignments = new TemplateAssignmentService(db as never, audit, shared, unassignedExempt);
+    workflow = new TemplateWorkflowService(
+      db as never,
+      audit,
+      shared,
+      validation,
+      policies,
+      silent,
+      assignments,
+    );
     evidence = new TemplateSourceEvidenceService(
       db as never,
       { buildKey: () => 'k', put: vi.fn(), get: vi.fn() } as never,

@@ -2,8 +2,10 @@
 import { useState } from 'react';
 import { EmptyState, Pagination, cx, focusRing } from '@/components/ui';
 import { AdminHeader, LoadError, Panel, TableSkeleton } from '@/features/admin/core/kit';
+import { useRealAuth } from '@/services/auth/AuthProvider';
 import { useApi } from '@/services/auth/useApi';
 import { TplStatusBadge, TplTabs, useTplNav, when, type Paginated, type TemplateRow } from './kit';
+import { MyAssignedTemplatesPage } from './my-assignments';
 
 const PAGE = 20;
 
@@ -30,12 +32,37 @@ function Queue({ status, title, empty }: { status: 'in_review' | 'verified'; tit
   );
 }
 
+/**
+ * Milestone 01 §6/§7 — who sees what here depends on the account's own permissions,
+ * enforced by the backend, never decided by this component alone:
+ * - Platform Admin / Super Admin (holds `certification.template.create`, and so is
+ *   exempt from per-template assignment) sees every template platform-wide, same as before.
+ * - A plain Template Reviewer (holds `.verify`, not `.create`) sees only templates
+ *   explicitly assigned to them — "My Assigned Templates" — never a global queue.
+ * - Publishing stays unrestricted by assignment (per the brief, assignment scopes
+ *   verification only), so anyone holding `.publish` still sees every verified
+ *   version waiting for a publisher, assigned to them or not.
+ */
 export function VerificationQueuePage() {
+  const { contexts } = useRealAuth();
+  const permissions = contexts?.platformPermissions ?? [];
+  const mayActGlobally = permissions.includes('certification.template.create');
+  const mayVerify = permissions.includes('certification.template.verify');
+  const mayPublish = permissions.includes('certification.template.publish');
+
+  if (!mayActGlobally && mayVerify) {
+    return (
+      <>
+        <MyAssignedTemplatesPage />
+        {mayPublish && <Queue status="verified" title="Verified, waiting for a publisher" empty="Versions appear here once a reviewer has verified them." />}
+      </>
+    );
+  }
   return (
     <>
       <AdminHeader title="Template Verification" description="Each version needs three people: its author, an independent reviewer who verifies it, and a publisher who did neither." />
       <TplTabs value="tpl-verify" />
-      <Queue status="in_review" title="Waiting for a reviewer" empty="Versions appear here once their author submits them." />
+      {(mayActGlobally || mayVerify) && <Queue status="in_review" title="Waiting for a reviewer" empty="Versions appear here once their author submits them." />}
       <Queue status="verified" title="Verified, waiting for a publisher" empty="Versions appear here once a reviewer has verified them." />
     </>
   );

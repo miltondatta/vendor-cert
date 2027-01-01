@@ -224,6 +224,12 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     label: 'Publish certification templates',
     scope: RoleScope.platform,
   },
+  {
+    id: 'certification.template.assign',
+    category: 'Certification templates',
+    label: 'Assign a template to a Template Reviewer and manage reassignment',
+    scope: RoleScope.platform,
+  },
 
   // Academy/platform certifications — seeded as academy-scope; see file header
   {

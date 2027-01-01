@@ -39,6 +39,10 @@ const audit = new AuditService(admin as never);
 const shared = new TemplateSharedQueries(admin as never);
 const policies = new AuthoritySourcePoliciesService(admin as never, audit);
 const templates = new OfficialTemplatesService(admin as never, audit, shared);
+// Assignment gating (Milestone 01) is an application-layer concern on top of these database
+// rules — exempt every actor here, same as before this module existed, so the scenarios below
+// stay about what they were written to test: triggers, constraints, grants and RLS.
+const assignments = { assertMayActOnAssignedTemplate: async () => undefined } as never;
 const workflow = new TemplateWorkflowService(
   admin as never,
   audit,
@@ -46,6 +50,7 @@ const workflow = new TemplateWorkflowService(
   new TemplateValidationService(),
   policies,
   { versionChanged: async () => [], deliver: async () => undefined } as never,
+  assignments,
 );
 const storage = { buildKey: () => `synthetic/${randomUUID()}`, put: async () => undefined };
 const evidence = new TemplateSourceEvidenceService(
@@ -698,6 +703,8 @@ describe('what an Academy’s connection can reach', () => {
       (tx) => tx.templateFieldEvidence.findFirst(),
       (tx) => tx.templateVersionContributor.findFirst(),
       (tx) => tx.templateReview.findFirst(),
+      // Milestone 01 §6 — an Academy never sees who a template is assigned to for review.
+      (tx) => tx.templateAssignment.findFirst(),
     ];
     for (const read of reads) await refused(app, read, DENIED);
   });
@@ -757,5 +764,44 @@ describe('what an Academy’s connection can reach', () => {
     expect(await count(who('academy-a'))).toEqual([1, 1]);
     expect(await count(who('academy-b'))).toEqual([0, 0]);
     expect(await count(null)).toEqual([0, 0]);
+  });
+});
+
+describe('template assignments — the database’s own rules', () => {
+  it('at most one active assignment per template, enforced by the partial unique index', async () => {
+    const { t } = await draft();
+    await admin.templateAssignment.create({
+      data: { templateId: t, assignedToUserId: REVIEWER, assignedByUserId: AUTHOR },
+    });
+    await expect(
+      admin.templateAssignment.create({
+        data: { templateId: t, assignedToUserId: OTHER, assignedByUserId: AUTHOR },
+      }),
+    ).rejects.toThrow(/unique constraint/i);
+    // Ending the first and creating a new active one is not a duplicate.
+    await admin.templateAssignment.updateMany({
+      where: { templateId: t, status: 'active' },
+      data: { status: 'ended', endedAt: new Date(), endedByUserId: AUTHOR },
+    });
+    await expect(
+      admin.templateAssignment.create({
+        data: { templateId: t, assignedToUserId: OTHER, assignedByUserId: AUTHOR },
+      }),
+    ).resolves.toMatchObject({ assignedToUserId: OTHER, status: 'active' });
+    // Two ended rows for the same template are not duplicates of each other either.
+    expect(await admin.templateAssignment.count({ where: { templateId: t } })).toBe(2);
+  });
+
+  it('is append/update-only: no app_user access, and no DELETE grant even for app_admin', async () => {
+    await refused(app, (tx) => tx.templateAssignment.findFirst(), DENIED);
+    const { t } = await draft();
+    const created = await admin.templateAssignment.create({
+      data: { templateId: t, assignedToUserId: REVIEWER, assignedByUserId: AUTHOR },
+    });
+    await refused(
+      admin,
+      (tx) => tx.$executeRaw`DELETE FROM template_assignments WHERE id = ${created.id}`,
+      DENIED,
+    );
   });
 });

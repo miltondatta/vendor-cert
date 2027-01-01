@@ -20,6 +20,7 @@ import { AuditService } from '../audit/audit.service';
 import { AuthoritySourcePoliciesService } from '../platform-governance/authority-source-policies.service';
 import type { CompleteReviewDto } from './dto/complete-review.dto';
 import type { FieldDecisionDto } from './dto/field-decision.dto';
+import { TemplateAssignmentService } from './template-assignment.service';
 import {
   type Db,
   type LockedVersion,
@@ -79,6 +80,7 @@ export class TemplateWorkflowService {
     private readonly validation: TemplateValidationService,
     private readonly policies: AuthoritySourcePoliciesService,
     private readonly notifier: TemplateNotifier,
+    private readonly assignments: TemplateAssignmentService,
   ) {}
 
   /** What prevents this version's next step, and who may take it. */
@@ -135,6 +137,7 @@ export class TemplateWorkflowService {
         if (version.status !== 'in_review') {
           throw new ConflictException('Fields can only be decided while a version is in review.');
         }
+        await this.assignments.assertMayActOnAssignedTemplate(actorUserId, templateId, tx);
         assertIndependentReviewer(
           actorUserId,
           await this.shared.contributorIds(versionId, tx),
@@ -177,6 +180,7 @@ export class TemplateWorkflowService {
       decision: 'verify',
       from: ['in_review'],
       apply: async (tx, locked) => {
+        await this.assignments.assertMayActOnAssignedTemplate(actorUserId, templateId, tx);
         await this.assertReviewer(tx, actorUserId, versionId);
         await this.assertNoBlockers(tx, locked, 'This version cannot be verified yet.');
         const now = new Date();
@@ -214,6 +218,12 @@ export class TemplateWorkflowService {
       reason,
       reasonRequired: 'A reason is required to request changes.',
       apply: async (tx) => {
+        // Only the reviewer-driven path (in_review -> changes_requested) is assignment-gated;
+        // the publisher's own `returnVerified` (verified -> changes_requested) is not — brief §4/§7
+        // restrict only the verify-side actions, publishing stays identity-gated as today.
+        if (from === 'in_review') {
+          await this.assignments.assertMayActOnAssignedTemplate(actorUserId, templateId, tx);
+        }
         await this.assertReviewer(tx, actorUserId, versionId);
         return { status: 'changes_requested', verifiedAt: null, verifiedByUserId: null };
       },
@@ -228,6 +238,7 @@ export class TemplateWorkflowService {
       reason,
       reasonRequired: 'A reason is required to reject a version.',
       apply: async (tx) => {
+        await this.assignments.assertMayActOnAssignedTemplate(actorUserId, templateId, tx);
         await this.assertReviewer(tx, actorUserId, versionId);
         return { status: 'rejected' };
       },

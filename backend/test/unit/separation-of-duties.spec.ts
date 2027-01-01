@@ -25,8 +25,8 @@ describe('certification template permissions', () => {
   });
 
   it('each role holds exactly what was approved', () => {
-    expect(templates('Super Admin')).toEqual(['create', 'publish', 'verify', 'view']);
-    expect(templates('Platform Admin')).toEqual(['create', 'view']);
+    expect(templates('Super Admin')).toEqual(['assign', 'create', 'publish', 'verify', 'view']);
+    expect(templates('Platform Admin')).toEqual(['assign', 'create', 'view']);
     expect(templates('Template Reviewer')).toEqual(['verify', 'view']);
     expect(templates('Platform Support')).toEqual([]);
     expect(templates('Finance Administrator')).toEqual([]);

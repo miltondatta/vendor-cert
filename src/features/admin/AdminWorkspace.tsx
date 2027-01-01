@@ -45,7 +45,7 @@ const buildNavM6 = (pendingApps: number, pendingPayouts: number): NavGroup[] => 
   { id: 'blueprints', label: 'Certification Management', items: [
     { id: 'bp-authorities', label: 'Certification Authorities', icon: 'landmark' },
     { id: 'bp-catalog', label: 'Certifications', icon: 'award' },
-    { id: 'tpl-library', label: 'Exam Blueprints', icon: 'file' },
+    { id: 'tpl-library', label: 'Exam Templates', icon: 'file' },
     { id: 'bp-templates', label: 'AI Research Requests', icon: 'layers' },
     { id: 'bp-discovery', label: 'Research Workspace', icon: 'sparkle' },
     { id: 'tpl-verify', label: 'Template Verification', icon: 'badge-check' },

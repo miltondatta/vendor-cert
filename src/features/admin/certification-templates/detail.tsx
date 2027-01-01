@@ -7,6 +7,7 @@ import { AdminHeader, ConfirmDialog, DL, LoadError, Panel, TableSkeleton, useAdm
 import { ApiError, apiGet, apiPost, apiPut } from '@/services/auth/apiClient';
 import { useRealAuth } from '@/services/auth/AuthProvider';
 import { useApi } from '@/services/auth/useApi';
+import { AssignmentPanel } from './assignment';
 import { EvidencePanel } from './evidence';
 import { TPL_LABEL, TplStatusBadge, fieldLabel, useTplNav, when, type Readiness, type TemplateDetail, type TemplateVersionDetail } from './kit';
 import { actionsFor, isEditable, type TplAction } from './rules';
@@ -31,7 +32,7 @@ const DECISION: Record<string, string> = { verify: 'Verified', request_changes: 
 
 export function TemplateDetailPage() {
   const { rid, goTpl } = useTplNav();
-  return rid ? <TemplatePage key={rid} id={rid} /> : <EmptyState icon="layers" title="No template chosen" action={<Button variant="outline" onClick={() => goTpl('tpl-library')}>Exam blueprints</Button>} />;
+  return rid ? <TemplatePage key={rid} id={rid} /> : <EmptyState icon="layers" title="No template chosen" action={<Button variant="outline" onClick={() => goTpl('tpl-library')}>Exam Templates</Button>} />;
 }
 
 function TemplatePage({ id }: { id: string }) {
@@ -73,7 +74,7 @@ function TemplatePage({ id }: { id: string }) {
     void apiGet<RetirementImpact>(`${base}/versions/${versionId}/retirement-impact`, token).then(setRetireImpact).catch(() => undefined);
   }, [asking, versionId, token]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const back = { label: 'Exam blueprints', onClick: () => goTpl('tpl-library') };
+  const back = { label: 'Exam Templates', onClick: () => goTpl('tpl-library') };
   const t = template.data;
   if (!t) {
     if (!template.error) return <><AdminHeader title="Official template" back={back} /><TableSkeleton cols={4} /></>;
@@ -128,6 +129,10 @@ function TemplatePage({ id }: { id: string }) {
         )}
         {failed && <Alert tone="error" title="This version could not be loaded" action={<Button size="sm" variant="outline" onClick={() => void loadVersion()}>Try again</Button>}>{failed}</Alert>}
       </div>
+
+      {viewer.permissions.includes('certification.template.assign') && (
+        <div className="mb-5"><AssignmentPanel base={base} token={token} /></div>
+      )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">

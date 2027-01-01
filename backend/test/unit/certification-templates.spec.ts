@@ -11,6 +11,7 @@ import { PLATFORM_ROLES } from '../../src/common/security/roles.catalogue';
 import { AuditService } from '../../src/modules/audit/audit.service';
 import { UpdateTemplateVersionDto } from '../../src/modules/certification-templates/dto/update-template-version.dto';
 import { OfficialTemplatesService } from '../../src/modules/certification-templates/official-templates.service';
+import { TemplateAssignmentService } from '../../src/modules/certification-templates/template-assignment.service';
 import { TemplateCatalogueService } from '../../src/modules/certification-templates/template-catalogue.service';
 import { CORE_FIELDS } from '../../src/modules/certification-templates/template-fields';
 import { TemplateSharedQueries } from '../../src/modules/certification-templates/template-shared-queries.service';
@@ -38,6 +39,7 @@ function buildDb(): MemoryPrisma {
     templateVersionContributor: {},
     templateReview: {},
     templateChangeReport: {},
+    templateAssignment: {},
     examinationTemplateSource: {},
     examinationVersion: {},
     examination: {},
@@ -67,6 +69,8 @@ let storage: Record<'buildKey' | 'put' | 'get', ReturnType<typeof vi.fn>>;
 const validation = new TemplateValidationService();
 /** Notices have their own tests: academy-templates.spec.ts. */
 const silent = { versionChanged: async () => [], deliver: async () => undefined } as never;
+/** Every actor behaves as exempt (Platform Admin/Super Admin): assignment gating has its own tests, template-assignment.spec.ts. */
+const unassignedExempt = { hasPermission: async () => true } as never;
 
 const table = (name: string) => db.tables[name]!;
 const actions = () => table('auditLog').map((a) => a.action);
@@ -117,7 +121,16 @@ beforeEach(() => {
   const shared = new TemplateSharedQueries(db as never);
   const policies = new AuthoritySourcePoliciesService(db as never, audit);
   templates = new OfficialTemplatesService(db as never, audit, shared);
-  workflow = new TemplateWorkflowService(db as never, audit, shared, validation, policies, silent);
+  const assignments = new TemplateAssignmentService(db as never, audit, shared, unassignedExempt);
+  workflow = new TemplateWorkflowService(
+    db as never,
+    audit,
+    shared,
+    validation,
+    policies,
+    silent,
+    assignments,
+  );
   storage = {
     buildKey: vi.fn((id: string, name: string) => `source-documents/${id}/${name}`),
     put: vi.fn(),

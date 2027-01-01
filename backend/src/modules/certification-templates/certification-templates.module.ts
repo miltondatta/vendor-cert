@@ -12,12 +12,15 @@ import { PlatformCertificationTemplatesController } from './platform-certificati
 import { PlatformChangeReportsController } from './platform-change-reports.controller';
 import { PlatformChangeReportsService } from './platform-change-reports.service';
 import { PlatformSourceMonitoringController } from './platform-source-monitoring.controller';
+import { PlatformTemplateAssignmentsController } from './platform-template-assignments.controller';
 import { PlatformTemplateReviewsController } from './platform-template-reviews.controller';
 import { SourceMonitoringDashboardService } from './source-monitoring-dashboard.service';
 import { SourceMonitoringService } from './source-monitoring.service';
 import { SourceReviewTasksService } from './source-review-tasks.service';
+import { TemplateAssignmentService } from './template-assignment.service';
 import { TemplateCatalogueService } from './template-catalogue.service';
 import { TemplateNoticesModule } from './template-notices.module';
+import { TemplateReviewerDashboardService } from './template-reviewer-dashboard.service';
 import { TemplateReviewMonitoringService } from './template-review-monitoring.service';
 import { TemplateSharedQueries } from './template-shared-queries.service';
 import { TemplateSourceEvidenceService } from './template-source-evidence.service';
@@ -42,6 +45,7 @@ import { TemplateWorkflowService } from './template-workflow.service';
     // each one's bare `GET :id` would otherwise swallow the change-reports routes first.
     PlatformChangeReportsController,
     PlatformTemplateReviewsController,
+    PlatformTemplateAssignmentsController,
     PlatformSourceMonitoringController,
     PlatformCertificationTemplatesController,
     AcademyChangeReportsController,
@@ -63,6 +67,8 @@ import { TemplateWorkflowService } from './template-workflow.service';
     SourceMonitoringService,
     SourceMonitoringDashboardService,
     SourceReviewTasksService,
+    TemplateAssignmentService,
+    TemplateReviewerDashboardService,
   ],
   // `examinations` reads what it can be made from, and saves an examination as a template.
   exports: [TemplateCatalogueService, AcademyTemplatesService],

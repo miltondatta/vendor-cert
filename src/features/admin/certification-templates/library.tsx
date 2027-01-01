@@ -54,9 +54,9 @@ function CreateTemplateDialog({ token, onClose, onSaved }: { token: string; onCl
   };
 
   return (
-    <Modal open onClose={onClose} size="lg" icon="layers" title="Create exam blueprint"
-      description="Starts as a draft, version 1. One blueprint exists per certification exam."
-      footer={<><Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button><Button onClick={save} disabled={saving}>{saving ? 'Creating…' : 'Create blueprint'}</Button></>}>
+    <Modal open onClose={onClose} size="lg" icon="layers" title="Create exam template"
+      description="Starts as a draft, version 1. One template exists per certification exam."
+      footer={<><Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button><Button onClick={save} disabled={saving}>{saving ? 'Creating…' : 'Create template'}</Button></>}>
       {error && <div className="mb-3"><Alert tone="error" title="Could not create">{error}</Alert></div>}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Title" htmlFor="tf-title" required><TextInput id="tf-title" maxLength={255} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
@@ -99,26 +99,26 @@ export function TemplateLibraryPage() {
   const rows = list.data?.data ?? [];
   const total = list.data?.pagination.total ?? 0;
   const filtered = !!(status || q || authorityId || certificationId) || archived !== 'active';
-  const create = mayCreate ? <Button leftIcon="plus" onClick={() => setCreating(true)}>Create blueprint</Button> : undefined;
+  const create = mayCreate ? <Button leftIcon="plus" onClick={() => setCreating(true)}>Create template</Button> : undefined;
 
   return (
     <>
-      <AdminHeader title="Exam Blueprints" description="The structure of each certification exam. Every value says whether it is verified, unverified, not disclosed or only a recommendation. Academies see published blueprints only." actions={create} />
+      <AdminHeader title="Exam Templates" description="The structure of each certification exam. Every value says whether it is verified, unverified, not disclosed or only a recommendation. Academies see published templates only." actions={create} />
       <TplTabs value="tpl-library" />
       <div className="mt-4"><SearchField value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Search title, certification or exam code" /></div>
       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Field label="Authority" htmlFor="tl-auth"><Select id="tl-auth" options={[{ value: '', label: 'All authorities' }, ...(authorities.data?.data ?? []).map((a) => ({ value: a.id, label: a.shortName ?? a.name }))]} value={authorityId} onChange={(v) => { setAuthorityId(v); setCertificationId(''); setPage(1); }} /></Field>
         <Field label="Certification" htmlFor="tl-cert"><Select id="tl-cert" options={[{ value: '', label: authorityId ? 'All certifications' : 'Choose an authority first' }, ...(authorityId ? certifications.data?.data ?? [] : []).map((c) => ({ value: c.id, label: c.name }))]} value={certificationId} onChange={(v) => { setCertificationId(v); setPage(1); }} /></Field>
         <Field label="Status" htmlFor="tl-status"><Select id="tl-status" options={FILTERS} value={status} onChange={(v) => { setStatus(v as '' | TplVersionStatus); setPage(1); }} /></Field>
-        <Field label="Show" htmlFor="tl-show"><Select id="tl-show" options={[{ value: 'active', label: 'Blueprints in use' }, { value: 'archived', label: 'Archived blueprints' }]} value={archived} onChange={(v) => { setArchived(v); setPage(1); }} /></Field>
+        <Field label="Show" htmlFor="tl-show"><Select id="tl-show" options={[{ value: 'active', label: 'Templates in use' }, { value: 'archived', label: 'Archived templates' }]} value={archived} onChange={(v) => { setArchived(v); setPage(1); }} /></Field>
       </div>
-      <Panel className="mt-5" pad={false} title="Blueprints">
-        {list.error ? <LoadError what="exam blueprints" onRetry={() => void list.reload()} /> : !list.data ? <TableSkeleton cols={4} /> : rows.length === 0 ? (
-          <EmptyState icon="layers" title={filtered ? 'No blueprints match' : 'No exam blueprints yet'} body={filtered ? 'Change the filters.' : 'A blueprint describes one certification exam and is published after independent review.'} action={filtered ? undefined : create} />
+      <Panel className="mt-5" pad={false} title="Templates">
+        {list.error ? <LoadError what="exam templates" onRetry={() => void list.reload()} /> : !list.data ? <TableSkeleton cols={4} /> : rows.length === 0 ? (
+          <EmptyState icon="layers" title={filtered ? 'No templates match' : 'No exam templates yet'} body={filtered ? 'Change the filters.' : 'A template describes one certification exam and is published after independent review.'} action={filtered ? undefined : create} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[960px] text-[13px]">
-              <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Blueprint', 'Authority', 'Latest version', 'Information', 'Published version', 'Last updated'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{h}</th>)}</tr></thead>
+              <thead><tr className="border-b border-line bg-surface-2 text-[12px] text-ink-3">{['Template', 'Authority', 'Latest version', 'Information', 'Published version', 'Last updated'].map((h) => <th key={h} className="px-4 py-2.5 text-start font-medium">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-line">{rows.map((t) => {
                 const latest = t.versions[0];
                 const live = t.versions.find((v) => v.status === 'published');
@@ -140,7 +140,7 @@ export function TemplateLibraryPage() {
       </Panel>
       {creating && (
         <CreateTemplateDialog token={token} onClose={() => setCreating(false)}
-          onSaved={(t) => { toast({ tone: 'success', title: 'Blueprint created' }); setCreating(false); goTpl('tpl-library', 'template', { id: t.id }); }} />
+          onSaved={(t) => { toast({ tone: 'success', title: 'Template created' }); setCreating(false); goTpl('tpl-library', 'template', { id: t.id }); }} />
       )}
     </>
   );

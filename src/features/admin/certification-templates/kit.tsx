@@ -32,7 +32,7 @@ export function TplTabs({ value }: { value: TplSection }) {
       value={value}
       onChange={(v) => goTpl(v)}
       tabs={([
-        { value: 'tpl-library', label: 'Exam blueprints', icon: 'layers' },
+        { value: 'tpl-library', label: 'Exam Templates', icon: 'layers' },
         { value: 'tpl-verify', label: 'Verification queue', icon: 'badge-check' },
         { value: 'tpl-reviews', label: 'Template Reviews', icon: 'clock' },
         { value: 'tpl-reports', label: 'Change Reports', icon: 'flag' },

@@ -50,6 +50,7 @@ let app: INestApplication;
 let start: () => Promise<INestApplication>;
 let academyId: string;
 let tokens: Record<Person, string>;
+let userIds: Record<Person, string>;
 
 async function call(who: Person, verb: Verb, path: string, body?: object, status?: number) {
   const sent = request(app.getHttpServer())
@@ -102,6 +103,7 @@ beforeAll(async () => {
     reader: ['academy', 'Instructor / Question Author'],
   };
   tokens = {} as Record<Person, string>;
+  userIds = {} as Record<Person, string>;
   for (const [who, [scope, name]] of Object.entries(roles) as [Person, [any, string]][]) {
     const role = await db.role.findFirstOrThrow({
       where: { scope, name, academyId: null, corporateId: null },
@@ -109,6 +111,7 @@ beforeAll(async () => {
     const user = await db.user.create({
       data: { email: `${run}-${who}@example.test`, authProviderId: `${run}-${who}` },
     });
+    userIds[who] = user.id;
     const place = scope === 'academy' ? { academyId } : {};
     if (scope === 'academy') {
       await db.academyMember.create({ data: { userId: user.id, academyId, status: 'active' } });
@@ -299,6 +302,9 @@ describe('from a draft to an Academy’s mock exam', () => {
       await call('admin', 'post', `${version()}/submit`);
       await call('admin', 'patch', version(), { revision: 1, examDetails: {} }, 409);
       expect(await visible()).toBe(false);
+      // Milestone 01 §5/§6 — a plain Template Reviewer may only act on a template
+      // explicitly assigned to them; a Platform Admin assigns it first.
+      await call('admin', 'post', `${PLATFORM}/${t}/assignment`, { userId: userIds.verifier });
       const { fieldRecords } = await call('verifier', 'get', version());
       for (const { fieldPath } of fieldRecords) {
         await call('verifier', 'post', `${version()}/field-decisions`, {

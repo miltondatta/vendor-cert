@@ -32,13 +32,13 @@ export function TemplatePicker({ a, id }: { a: Academy; id?: string }) {
 function TemplateList({ a }: { a: Academy }) {
   return (
     <>
-      <PageHead title="Choose an exam blueprint" back={{ label: 'Create examination', onClick: () => a.go({ page: 'em', view: 'new' }) }} description="Only blueprints that the platform has verified and published are listed. You see the whole structure before you decide." />
+      <PageHead title="Choose an exam template" back={{ label: 'Create examination', onClick: () => a.go({ page: 'em', view: 'new' }) }} description="Only templates that the platform has verified and published are listed. You see the whole structure before you decide." />
       <TemplateBrowser path={`${a.path}/exam-templates`} open={(template) => a.go({ page: 'em', view: 'new', filter: { template } })} empty={<NoTemplates onOwn={() => a.go({ page: 'em', view: 'new' })} />} />
     </>
   );
 }
 export const NoTemplates = ({ onOwn }: { onOwn: () => void }) => (
-  <EmptyState icon="layers" title="No exam blueprint is available yet" body="Blueprints appear here once the platform has verified and published them. Until then you can enter your own settings." action={<Button variant="outline" onClick={onOwn}>Use own settings</Button>} />
+  <EmptyState icon="layers" title="No exam template is available yet" body="Templates appear here once the platform has verified and published them. Until then you can enter your own settings." action={<Button variant="outline" onClick={onOwn}>Use own settings</Button>} />
 );
 
 function VersionChoice({ a, id, back }: { a: Academy; id: string; back: { label: string; onClick: () => void } }) {
@@ -142,7 +142,7 @@ const StructureDialog = ({ t, onClose }: { t: PublishedTemplate; onClose: () => 
 /** Where to start from. The template comes first; both end in the same kind of draft. */
 export const StartFrom = ({ value, onTemplate, onMine, onOwn }: { value: 'template' | 'own'; onTemplate: () => void; onMine?: () => void; onOwn: () => void }) => (
   <Panel title="Where do the settings come from?"><RadioGroup name="x-from" value={value} onChange={(v) => (v === 'template' ? onTemplate() : v === 'mine' ? onMine?.() : onOwn())} options={[
-    { value: 'template', label: 'An exam blueprint', hint: 'Choose a published blueprint. Its structure fills in the settings, and each one shows whether it is official.' },
+    { value: 'template', label: 'An exam template', hint: 'Choose a published template. Its structure fills in the settings, and each one shows whether it is official.' },
     ...(onMine ? [{ value: 'mine', label: 'One of our templates', hint: 'A custom template, or an official one that your Academy has adapted.' }] : []),
     { value: 'own', label: 'Our own settings', hint: 'They are your Academy’s own and are not shown as official requirements.' }]} /></Panel>
 );
