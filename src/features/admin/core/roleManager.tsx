@@ -69,7 +69,7 @@ export function RoleManager({ person, onChanged }: { person: Person; onChanged?:
               {r.protected && <ProtectedBadge />}
               <KeycloakBadge v={r.inKeycloak} />
               <span className="text-[13px] text-ink-3">Since {dateTime(r.assignedAt)}</span>
-              {r.canRevoke && <Button size="sm" variant="outline" className="ms-auto" onClick={() => setChange({ kind: 'revoke', id: r.id, name: r.roleName, protected: r.protected })}>Revoke</Button>}
+              {r.canRevoke && <Button size="sm" variant="destructive" className="ms-auto" onClick={() => setChange({ kind: 'revoke', id: r.id, name: r.roleName, protected: r.protected })}>Revoke</Button>}
             </li>))}
         </ul>
       )}

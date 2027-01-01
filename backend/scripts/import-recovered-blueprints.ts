@@ -219,7 +219,7 @@ export async function importRecoveredBlueprints(
           certificationId: certification.id,
           authorityId: certification.authorityId,
           code: blueprint.templateCode,
-          title: `${certification.name} exam blueprint`,
+          title: certification.name,
           createdByUserId: account.id,
         },
       });

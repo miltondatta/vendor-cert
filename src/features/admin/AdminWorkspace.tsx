@@ -48,8 +48,6 @@ const buildNavM6 = (pendingApps: number, pendingPayouts: number): NavGroup[] => 
     { id: 'tpl-library', label: 'Exam Templates', icon: 'file' },
     { id: 'bp-templates', label: 'AI Research Requests', icon: 'layers' },
     { id: 'bp-discovery', label: 'Research Workspace', icon: 'sparkle' },
-    { id: 'tpl-verify', label: 'Template Verification', icon: 'badge-check' },
-    { id: 'tpl-reviews', label: 'Template Reviews', icon: 'clock' },
     { id: 'tpl-reports', label: 'Change Reports', icon: 'flag' },
     { id: 'tpl-sources', label: 'Source Monitoring', icon: 'globe' },
   ] },

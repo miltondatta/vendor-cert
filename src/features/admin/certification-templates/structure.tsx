@@ -21,7 +21,7 @@ export function OriginBadge({ field }: { field?: FieldOrigins[string] }) {
   if (field.state !== 'known') return <Badge tone="neutral">{FIELD_STATE_LABEL[field.state] ?? field.state}</Badge>;
   const official = field.origin === 'official_source';
   if (official && field.verification !== 'verified') return <Badge tone="warning">Official source, not verified yet</Badge>;
-  if (field.origin === 'ai_extracted') return <Badge tone="warning">Unverified, recorded by AI research</Badge>;
+  if (field.origin === 'ai_extracted') return field.verification === 'verified' ? <Badge tone="success">Verified</Badge> : <Badge tone="warning">Unverified</Badge>;
   return <Badge tone={official ? 'success' : 'info'}>{official ? 'Verified against an official source' : ORIGIN_LABEL[field.origin] ?? field.origin}</Badge>;
 }
 

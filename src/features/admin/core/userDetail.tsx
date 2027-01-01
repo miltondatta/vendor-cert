@@ -5,11 +5,12 @@ import { Icon, type IconName } from '@/components/icons';
 import { Alert, Avatar, Badge, Button, EmptyState, Menu, Pagination, cx, focusRing } from '@/components/ui';
 import { SessionList } from '@/app/unified/SessionList';
 import { useRealAuth } from '@/services/auth/AuthProvider';
+import { apiDelete } from '@/services/auth/apiClient';
 import { dateTime, type AccountSecurityInfo } from '@/services/auth/accountStatus';
 import { useApi } from '@/services/auth/useApi';
 import { ProvisioningPanel } from '@/features/admin/core/createUser';
 import { RoleHistory, RoleManager, useCanManageRoles } from '@/features/admin/core/roleManager';
-import { AdminHeader, DL, IdText, LoadError, Panel, TabStrip, TableSkeleton, VerifiedBadge, useAdmin, type UserDialog, type UserTab } from '@/features/admin/core/kit';
+import { AdminHeader, ConfirmDialog, DL, IdText, LoadError, Panel, TabStrip, TableSkeleton, VerifiedBadge, useAdmin, type UserDialog, type UserTab } from '@/features/admin/core/kit';
 import { ACTIONS, AccountActionDialog, EditUserDialog, REGISTRATION_LABEL, StatusBadge, nameOf, statusOf, type Paginated, type Person, type UserDetail } from '@/features/admin/core/userActions';
 
 type Member = { id: string; status: string; title: string | null; joinedAt: string | null; createdAt: string; deletedAt: string | null; invitationStatus: string; invitationExpiresAt?: string | null; invitedBy: Person | null; memberKind?: string };
@@ -25,7 +26,7 @@ const TABS: { value: UserTab; label: string; icon: IconName }[] = [
 
 export function UserDetailPage({ id, tab: asked = 'overview', dialog: opened }: { id: string; tab?: UserTab; dialog?: UserDialog }) {
   const { go } = useAdmin();
-  const { me } = useRealAuth();
+  const { me, user } = useRealAuth();
   const canManageRoles = useCanManageRoles();
   const { data: u, error, reload } = useApi<UserDetail>(`/platform-admin/users/${id}`);
   const [dialog, setDialog] = useState<UserDialog | null>(opened ?? null);
@@ -60,7 +61,7 @@ export function UserDetailPage({ id, tab: asked = 'overview', dialog: opened }: 
         {tab === 'overview' && <div className="space-y-5">{canManageRoles && u.provisioned && <ProvisioningPanel userId={id} invited={u.status === 'pending' && !u.deletedAt} onDone={() => void reload()} />}<Overview u={u} /></div>}
         {tab === 'roles' && <div className="space-y-5">
           {canManageRoles && <Panel title="Platform roles"><RoleManager person={u} onChanged={done} /></Panel>}
-          <Roles id={id} />
+          <Roles id={id} canManage={canManageRoles} isSelf={id === me?.id} token={user?.access_token ?? ''} onChanged={done} />
           {canManageRoles && <Panel pad={false} title="Platform role history"><RoleHistory userId={id} /></Panel>}
         </div>}
         {tab === 'organizations' && <Organizations id={id} />}
@@ -96,8 +97,16 @@ function Overview({ u }: { u: UserDetail }) {
   );
 }
 
-function Roles({ id }: { id: string }) {
+function Roles({ id, canManage, isSelf, token, onChanged }: { id: string; canManage: boolean; isSelf: boolean; token: string; onChanged?: () => void }) {
   const roles = useApi<Role[]>(`/platform-admin/users/${id}/roles`);
+  const [removing, setRemoving] = useState<Role | null>(null);
+  const remove = async (reason: string) => {
+    if (!removing) return;
+    await apiDelete(`/platform/users/${id}/roles/${removing.id}`, token, reason ? { reason } : {});
+    setRemoving(null);
+    void roles.reload();
+    onChanged?.();
+  };
   return (
     <Panel pad={false} title="All roles and permissions">
       <Loaded of={roles}>{(rows) => !rows.length ? <EmptyState compact icon="key" title="No roles assigned" /> : (
@@ -106,16 +115,21 @@ function Roles({ id }: { id: string }) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[14px] font-medium">{r.roleName}</span>
               <span className="text-[13px] text-ink-3">{r.organizationName ?? (r.scope === 'platform' ? 'Platform' : 'Personal')}</span>
-              <span className="flex flex-wrap gap-2 sm:ms-auto">
-                <Badge tone={r.givesAccess ? 'success' : 'warning'}>{r.givesAccess ? 'Gives access' : 'Not in effect'}</Badge>
-                {r.scope !== 'candidate' && <Badge tone={r.inKeycloak ? 'success' : r.inKeycloak === false ? 'warning' : 'neutral'}>{r.inKeycloak ? 'In Keycloak' : r.inKeycloak === false ? 'Missing in Keycloak' : 'Keycloak not checked'}</Badge>}
-              </span>
+              {canManage && r.scope === 'platform' && !isSelf && (
+                <Button size="sm" variant="destructive" className="sm:ms-auto" onClick={() => setRemoving(r)}>Remove role</Button>
+              )}
             </div>
             {!r.givesAccess && <p className="mt-1 text-[13px] text-ink-3">The account or this organization membership isn’t active.</p>}
             <details className="mt-1 text-[13px]"><summary className={cx('cursor-pointer text-brand-dark', focusRing)}>{r.permissions.length} permissions</summary><p className="mt-1 font-mono text-[12px] leading-5 text-ink-2 [overflow-wrap:anywhere]">{r.permissions.join(', ')}</p></details>
           </li>))}
         </ul>
       )}</Loaded>
+      {removing && (
+        <ConfirmDialog open onClose={() => setRemoving(null)} onConfirm={remove} reason="optional" destructive
+          icon="x-circle" tone="error" title={`Remove ${removing.roleName}?`} confirmLabel="Remove role"
+          body={<>This takes away <b className="font-semibold text-ink">{removing.roleName}</b> and every permission it gives.</>}
+          consequences={['VCS stops honouring this role from the person’s next request.', 'Their account, other roles and history stay as they are.']} />
+      )}
     </Panel>
   );
 }
