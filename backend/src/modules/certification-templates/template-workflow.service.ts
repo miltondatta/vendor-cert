@@ -17,7 +17,6 @@ import {
   assertMayPublishOfficialTemplate,
 } from '../../common/security/separation-of-duties';
 import { AuditService } from '../audit/audit.service';
-import { AuthoritySourcePoliciesService } from '../platform-governance/authority-source-policies.service';
 import type { CompleteReviewDto } from './dto/complete-review.dto';
 import type { FieldDecisionDto } from './dto/field-decision.dto';
 import { TemplateAssignmentService } from './template-assignment.service';
@@ -78,7 +77,6 @@ export class TemplateWorkflowService {
     private readonly audit: AuditService,
     private readonly shared: TemplateSharedQueries,
     private readonly validation: TemplateValidationService,
-    private readonly policies: AuthoritySourcePoliciesService,
     private readonly notifier: TemplateNotifier,
     private readonly assignments: TemplateAssignmentService,
   ) {}
@@ -448,11 +446,6 @@ export class TemplateWorkflowService {
       preparedByUserIds: await this.shared.contributorIds(version.id, db),
       verifiedByUserId: version.verifiedByUserId,
     });
-    if ((await this.shared.verifierIds(version, db)).has(actorUserId)) {
-      throw new ForbiddenException(
-        'You took part in verifying this version. Another publisher must do this.',
-      );
-    }
   }
 
   private async suspendedBy(versionId: string, db: Db): Promise<string | undefined> {
@@ -471,10 +464,9 @@ export class TemplateWorkflowService {
   private async blockers(db: Db, { template, version }: LockedVersion): Promise<string[]> {
     const editing = version.status === 'draft' || version.status === 'changes_requested';
     if (!editing && version.status !== 'in_review' && version.status !== 'verified') return [];
-    const [{ domains, sections }, records, policy] = await Promise.all([
+    const [{ domains, sections }, records] = await Promise.all([
       this.shared.structure(version.id, db),
       this.shared.fields(version.id, db),
-      this.policies.effectivePolicy(template.authorityId),
     ]);
     const fields = records.map((f) => ({
       ...f,
@@ -485,13 +477,7 @@ export class TemplateWorkflowService {
     }));
     return [
       ...this.validation.structuralBlockers(version, domains, sections),
-      ...this.validation.declarationBlockers(
-        version,
-        domains,
-        sections,
-        fields,
-        policy.aiExtractionMode !== 'not_allowed',
-      ),
+      ...this.validation.declarationBlockers(version, domains, sections, fields),
       ...(editing ? [] : this.validation.reviewBlockers(fields)),
       ...(version.status === 'verified'
         ? await this.catalogueBlockers(db, { template, version })
@@ -517,45 +503,35 @@ export class TemplateWorkflowService {
   }
 
   /**
-   * Whether three different people are available. Counts accounts with a
-   * recorded role that allows the step and that took no conflicting part; the
-   * actor's own permission is still checked on the request itself.
+   * Reviewer independence (an author may not verify their own submission) is
+   * still required and reported here. Publishing is no longer identity-gated
+   * beyond actually being verified: anyone holding the Publisher role may
+   * publish a version, including its own verifier.
    */
   private async governance(actorUserId: string, version: CertificationTemplateVersion) {
-    const [authors, verifiers, canVerify, canPublish] = await Promise.all([
+    const [authors, canVerify, canPublish] = await Promise.all([
       this.shared.contributorIds(version.id),
-      this.shared.verifierIds(version),
       this.shared.holdersOf('certification.template.verify'),
       this.shared.holdersOf('certification.template.publish'),
     ]);
     const eligibleReviewers = canVerify.filter((id) => !authors.has(id)).length;
-    const publishers = canPublish.filter((id) => !authors.has(id) && !verifiers.has(id));
 
     const messages: string[] = [];
-    if (['draft', 'changes_requested', 'in_review'].includes(version.status)) {
-      if (eligibleReviewers === 0) {
-        messages.push(
-          'No independent template reviewer is available. A Super Admin must give the Template Reviewer role to someone who did not work on this version.',
-        );
-      }
-      const pairs = canVerify.some((v) => !authors.has(v) && publishers.some((p) => p !== v));
-      if (eligibleReviewers > 0 && !pairs) {
-        messages.push(
-          'Publication will stay blocked: it needs a third person with the Template Publisher role, other than the author and the verifier.',
-        );
-      }
-    } else if (version.status === 'verified' && publishers.length === 0) {
+    if (
+      ['draft', 'changes_requested', 'in_review'].includes(version.status) &&
+      eligibleReviewers === 0
+    ) {
       messages.push(
-        'Publication is blocked: no publisher is available who neither worked on nor verified this version. A Super Admin must give the Template Publisher role to a third person.',
+        'No independent template reviewer is available. A Super Admin must give the Template Reviewer role to someone who did not work on this version.',
       );
     }
 
     return {
       eligibleReviewers,
-      eligiblePublishers: publishers.length,
+      eligiblePublishers: canPublish.length,
       messages,
       youMayReview: !authors.has(actorUserId),
-      youMayPublish: !authors.has(actorUserId) && !verifiers.has(actorUserId),
+      youMayPublish: true,
     };
   }
 

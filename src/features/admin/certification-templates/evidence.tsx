@@ -100,12 +100,32 @@ export function EvidencePanel({ version, base, token, canEdit, canDecide, onChan
     } catch (e) { toast({ tone: 'error', title: 'Not downloaded', body: message(e) }); }
   };
   const decide = (field: FieldRecord, verification: string, note?: string) => apiPost(`${path}/field-decisions`, token, { fieldPath: field.fieldPath, verification, note });
+  const pending = version.fieldRecords.filter((f) => f.verification === 'unverified');
+  const confirmAll = async () => {
+    setBusy(true);
+    let failed = 0;
+    // Keep going past one failure (e.g. a rate limit) so every field that can be
+    // confirmed is, and refresh no matter what: some of these may have saved.
+    for (const f of pending) {
+      try { await decide(f, 'verified'); } catch { failed += 1; }
+    }
+    onChanged();
+    setBusy(false);
+    const ok = pending.length - failed;
+    if (failed) toast({ tone: 'error', title: `${ok} of ${pending.length} confirmed`, body: `${failed} could not be confirmed. Wait a moment and try again.` });
+    else toast({ tone: 'success', title: ok === 1 ? 'Field confirmed' : `${ok} fields confirmed` });
+  };
 
   return (
     <div className="flex flex-col gap-5">
-      <Panel title="Where each value comes from" pad={false} actions={canEdit && <Button size="sm" leftIcon="plus" onClick={() => setDeclaring('new')}>Declare fields</Button>}>
+      <Panel title="Where each value comes from" pad={false} actions={<div className="flex items-center gap-2">
+        {canDecide && !!pending.length && <Button size="sm" variant="outline" leftIcon="badge-check" disabled={busy} onClick={() => void confirmAll()}>Confirm all ({pending.length})</Button>}
+        {canEdit && <Button size="sm" leftIcon="plus" onClick={() => setDeclaring('new')}>Declare fields</Button>}
+      </div>}>
         {version.fieldRecords.length === 0 ? <EmptyState icon="clipboard" title="Nothing declared yet" body="Say for each value whether it is official, and which document supports it." /> : (
-          <ul className="divide-y divide-line">{version.fieldRecords.map((f) => (
+          <ul className="divide-y divide-line">{version.fieldRecords.map((f) => {
+            const decided = f.verification !== 'unverified';
+            return (
             <li key={f.id} className="px-5 py-3 text-[13px]">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="min-w-0 flex-1 font-semibold text-ink">{fieldLabel(f.fieldPath)}</span>
@@ -113,9 +133,9 @@ export function EvidencePanel({ version, base, token, canEdit, canDecide, onChan
                 <FieldVerificationBadge v={f.verification} />
                 {canEdit && <Button size="sm" variant="ghost" onClick={() => setDeclaring(f)}>Change</Button>}
                 {canDecide && <>
-                  <Button size="sm" variant="ghost" disabled={busy} onClick={() => setRefusing({ field: f, as: 'conflict' })}>Sources conflict</Button>
-                  <Button size="sm" variant="outline" disabled={busy} onClick={() => setRefusing({ field: f, as: 'rejected' })}>Reject</Button>
-                  <Button size="sm" disabled={busy} onClick={() => run(() => decide(f, 'verified'), 'Field confirmed')}>Confirm</Button>
+                  <Button size="sm" variant="ghost" disabled={busy || decided} onClick={() => setRefusing({ field: f, as: 'conflict' })}>Sources conflict</Button>
+                  <Button size="sm" variant="outline" disabled={busy || decided} onClick={() => setRefusing({ field: f, as: 'rejected' })}>Reject</Button>
+                  <Button size="sm" disabled={busy || decided} onClick={() => run(() => decide(f, 'verified'), 'Field confirmed')}>{decided ? 'Confirmed' : 'Confirm'}</Button>
                 </>}
               </div>
               {f.note && <p className="mt-1 text-ink-2">{f.note}</p>}
@@ -133,7 +153,8 @@ export function EvidencePanel({ version, base, token, canEdit, canDecide, onChan
                 </div>
               ))}
             </li>
-          ))}</ul>
+            );
+          })}</ul>
         )}
       </Panel>
       <Panel title="Source documents" pad={false} actions={canEdit && <Button size="sm" variant="outline" leftIcon="plus" onClick={() => setUploading(true)}>Add document</Button>}>

@@ -164,7 +164,6 @@ beforeEach(() => {
     audit,
     shared,
     validation,
-    policies,
     silent,
     assignments,
   );
@@ -319,6 +318,19 @@ describe("a reviewer's own dashboard", () => {
     expect(rejected.templates.map((row) => row.template?.id)).toEqual([rejectedCase.t]);
     const returned = await dashboard.myAssignments('reviewer', 'returned');
     expect(returned.templates.map((row) => row.template?.id)).toEqual([returnedCase.t]);
+  });
+
+  it('a still-drafting version does not show in "My Assigned Templates" until it is submitted', async () => {
+    const { t, v } = await completeDraft();
+    await assignments.assign('admin', t, 'reviewer');
+    const before = await dashboard.myAssignments('reviewer', 'assigned');
+    expect(before.templates).toEqual([]);
+    expect(before.counts.assigned).toBe(0);
+
+    await workflow.submit('author', t, v);
+    const after = await dashboard.myAssignments('reviewer', 'assigned');
+    expect(after.templates.map((row) => row.template?.id)).toEqual([t]);
+    expect(after.counts.assigned).toBe(1);
   });
 
   it('an unknown tab falls back to "assigned"', async () => {

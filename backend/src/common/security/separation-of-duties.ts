@@ -16,35 +16,22 @@ export function assertIndependentReviewer(
 }
 
 /**
- * Official template publication takes three different people: author, verifier
- * and publisher. The caller must hold `certification.template.publish` as
- * well; this only checks who they are.
+ * Official template publication: whoever holds `certification.template.publish`
+ * may publish a version once it is actually verified — no longer restricted to
+ * someone other than its author or verifier (the platform's own call, not a
+ * state the data itself requires).
  */
 export function assertMayPublishOfficialTemplate(params: {
   actorUserId: string;
   preparedByUserIds: Iterable<string>;
   verifiedByUserId: string | null;
 }): void {
-  const { actorUserId, verifiedByUserId } = params;
   const preparedBy = new Set(params.preparedByUserIds);
   if (preparedBy.size === 0) {
     throw new ConflictException('The author of this version is not recorded.');
   }
-  if (!verifiedByUserId) {
+  if (!params.verifiedByUserId) {
     throw new ConflictException('This version has not been verified.');
-  }
-  if (preparedBy.has(verifiedByUserId)) {
-    throw new ConflictException('This version was verified by its own author.');
-  }
-  assertIndependentReviewer(
-    actorUserId,
-    preparedBy,
-    'The author of a version may not publish it. Another publisher must do this.',
-  );
-  if (actorUserId === verifiedByUserId) {
-    throw new ForbiddenException(
-      'The verifier of a version may not publish it. Another publisher must do this.',
-    );
   }
 }
 

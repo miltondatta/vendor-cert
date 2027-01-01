@@ -16,7 +16,7 @@ import { StructureEditor, StructureView } from './structure';
 type Spec = { label: string; icon?: IconName; done: string; primary?: boolean; reason?: boolean; destructive?: boolean; question: string; consequences: string[] };
 const ACTIONS: Record<TplAction, Spec> = {
   submit: { label: 'Submit for review', icon: 'send', done: 'Submitted for review', primary: true, question: 'Submit this version for review?', consequences: ['It can’t be edited while it is in review.', 'A reviewer who didn’t work on it checks every field against its sources.'] },
-  verify: { label: 'Verify', icon: 'badge-check', done: 'Version verified', primary: true, question: 'Verify this version?', consequences: ['You confirm that you compared it with its sources.', 'A third person publishes it. You can’t publish it yourself.'] },
+  verify: { label: 'Verify', icon: 'badge-check', done: 'Version verified', primary: true, question: 'Verify this version?', consequences: ['You confirm that you compared it with its sources.', 'Whoever holds the Publisher role can then publish it, including you.'] },
   'request-changes': { label: 'Request changes', done: 'Changes requested', reason: true, question: 'Send this version back to its author?', consequences: ['The author can edit it and submit it again.', 'Every field is then reviewed again.'] },
   reject: { label: 'Reject', done: 'Version rejected', reason: true, destructive: true, question: 'Reject this version?', consequences: ['A rejected version can’t be changed any more.', 'A new version can be started from it.'] },
   publish: { label: 'Publish', icon: 'award', done: 'Version published', primary: true, question: 'Publish this version?', consequences: ['Academies see it at once.', 'It can’t be edited any more; later changes need a new version.', 'It replaces the version that is published now, if there is one.'] },
@@ -116,9 +116,9 @@ function TemplatePage({ id }: { id: string }) {
 
       <div className="mb-4 flex flex-col gap-3">
         {!!readiness?.governance.messages.length && (
-          <Alert tone="warning" title="Three separate people are needed">
+          <Alert tone="warning" title="An independent reviewer is needed">
             <ul className="list-disc space-y-1 ps-4">{readiness.governance.messages.map((m) => <li key={m}>{m}</li>)}</ul>
-            <p className="mt-1">The author, the verifier and the publisher must be different people. Nobody can bypass this, including a Super Admin.</p>
+            <p className="mt-1">An author may not review their own submission.</p>
           </Alert>
         )}
         {notes.map((n) => <Alert key={n} tone="info" title={n} />)}

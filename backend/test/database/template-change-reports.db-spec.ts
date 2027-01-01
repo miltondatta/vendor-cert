@@ -63,7 +63,6 @@ const workflow = new TemplateWorkflowService(
   audit,
   shared,
   validation,
-  policies,
   notifier,
   assignments,
 );

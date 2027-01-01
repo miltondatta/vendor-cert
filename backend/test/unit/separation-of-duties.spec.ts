@@ -43,25 +43,21 @@ describe('certification template permissions', () => {
   });
 });
 
-describe('official template publication takes three people', () => {
+describe('official template publication: no author/verifier/publisher distinctness required', () => {
   const publish = (actorUserId: string, verifiedByUserId: string | null, authors = ['author']) =>
     assertMayPublishOfficialTemplate({ actorUserId, verifiedByUserId, preparedByUserIds: authors });
 
   it('three different people may complete it', () => {
     expect(() => publish('publisher', 'verifier')).not.toThrow();
   });
-  it('the author may not publish', () => {
-    expect(() => publish('author', 'verifier')).toThrow(ForbiddenException);
-    expect(() => publish('uploader', 'verifier', ['author', 'uploader'])).toThrow(
-      ForbiddenException,
-    );
+  it('the author may publish', () => {
+    expect(() => publish('author', 'verifier')).not.toThrow();
   });
-  it('the verifier may not publish', () => {
-    expect(() => publish('verifier', 'verifier')).toThrow(ForbiddenException);
+  it('the verifier may publish', () => {
+    expect(() => publish('verifier', 'verifier')).not.toThrow();
   });
-  it('nothing is published unverified, self-verified or without a known author', () => {
+  it('nothing is published unverified or without a known author', () => {
     expect(() => publish('publisher', null)).toThrow(ConflictException);
-    expect(() => publish('publisher', 'author')).toThrow(ConflictException);
     expect(() => publish('publisher', 'verifier', [])).toThrow(ConflictException);
   });
 });

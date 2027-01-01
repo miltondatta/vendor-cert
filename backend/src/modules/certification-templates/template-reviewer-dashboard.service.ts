@@ -23,6 +23,10 @@ export type ReviewerDashboardTab = (typeof TABS)[number];
  * (`verifiedByUserId`/`TemplateReview.actorUserId`), not current
  * assignment, so a version still shows under the reviewer's own history
  * even if the template was later reassigned to someone else.
+ *
+ * "My Assigned Templates" itself excludes a still-drafting version: being
+ * assigned to a template does not surface it before the author actually
+ * submits it, since there is nothing yet to review.
  */
 @Injectable()
 export class TemplateReviewerDashboardService {
@@ -38,8 +42,13 @@ export class TemplateReviewerDashboardService {
     const templateIds = await this.assignments.myAssignedTemplateIds(userId);
 
     const [assignedVersions, pendingVersions, verified, rejected, returned] = await Promise.all([
+      // Assignment alone is not enough to show up here: a version the author
+      // is still drafting has nothing yet for the reviewer to do, so it stays
+      // out of "My Assigned Templates" until it is actually submitted.
       templateIds.length
-        ? this.admin.certificationTemplateVersion.findMany({ where: { templateId: { in: templateIds } } })
+        ? this.admin.certificationTemplateVersion.findMany({
+            where: { templateId: { in: templateIds }, status: { not: 'draft' } },
+          })
         : Promise.resolve([]),
       templateIds.length
         ? this.admin.certificationTemplateVersion.findMany({
@@ -54,7 +63,7 @@ export class TemplateReviewerDashboardService {
     ]);
 
     const counts = {
-      assigned: templateIds.length,
+      assigned: assignedVersions.length,
       pending: pendingVersions.length,
       under_review: pendingVersions.length,
       verified: verified.length,

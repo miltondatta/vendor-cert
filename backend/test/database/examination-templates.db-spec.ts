@@ -52,7 +52,6 @@ const workflow = new TemplateWorkflowService(
   audit,
   shared,
   new TemplateValidationService(),
-  policies,
   { versionChanged: async () => [], deliver: async () => undefined } as never,
   assignments,
 );

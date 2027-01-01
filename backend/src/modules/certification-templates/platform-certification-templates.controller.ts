@@ -19,7 +19,7 @@ import type { Response } from 'express';
 import type { AuthenticatedUser } from '../../auth/authenticated-user';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { RequirePermission } from '../../auth/decorators/require-permission.decorator';
-import { SensitiveWrite } from '../../common/rate-limit/sensitive-write.decorator';
+import { FieldReviewWrite, SensitiveWrite } from '../../common/rate-limit/sensitive-write.decorator';
 import { BLUEPRINT_SOURCE_MAX_FILE_BYTES } from '../ai/ai.constants';
 import { CreateSourceDocumentDto } from './dto/create-source-document.dto';
 import { sendDocument } from '../organization-applications/my-applications.controller';
@@ -229,7 +229,7 @@ export class PlatformCertificationTemplatesController {
 
   @Post(':id/versions/:versionId/field-decisions')
   @RequirePermission('certification.template.verify')
-  @SensitiveWrite()
+  @FieldReviewWrite()
   @ApiOperation({ summary: 'Reviewer decision on one field, while the version is in review.' })
   fieldDecision(
     @Param('id') id: string,

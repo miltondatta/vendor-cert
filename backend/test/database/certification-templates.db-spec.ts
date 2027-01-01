@@ -48,7 +48,6 @@ const workflow = new TemplateWorkflowService(
   audit,
   shared,
   new TemplateValidationService(),
-  policies,
   { versionChanged: async () => [], deliver: async () => undefined } as never,
   assignments,
 );
@@ -461,39 +460,30 @@ describe('content is locked from submission', () => {
   });
 });
 
-describe('three separate people, inside the database', () => {
-  it('a contributor can record no decision on the version', async () => {
+describe('reviewing still needs an independent reviewer; publishing no longer needs a third person', () => {
+  it('a contributor can record no review decision on the version, but may publish or reinstate it', async () => {
     const review1 = await inReview();
     for (const decision of ['verify', 'reject', 'request_changes']) {
       await refused(
         admin,
         review(review1.v, AUTHOR, decision),
-        /a contributor to this version may not/,
+        /a contributor to this version may not review it/,
       );
       await accepted(admin, review(review1.v, REVIEWER, decision));
     }
     const ready = await verified();
-    await refused(
-      admin,
-      review(ready.v, AUTHOR, 'publish'),
-      /a contributor to this version may not/,
-    );
-    await refused(
-      admin,
-      review(ready.v, REVIEWER, 'publish'),
-      /a verifier of a version may not publish/,
-    );
-    await accepted(admin, review(ready.v, PUBLISHER, 'publish'));
+    await accepted(admin, review(ready.v, AUTHOR, 'publish'));
   });
-  it('someone who decided only a field cannot publish', async () => {
+  it('the verifier may publish their own verification', async () => {
+    const ready = await verified();
+    await accepted(admin, review(ready.v, REVIEWER, 'publish'));
+  });
+  it('someone who decided only a field, without being the recorded verifier, may also publish', async () => {
     const ids = await inReview();
     await verify(ids, OTHER, REVIEWER);
-    await refused(
-      admin,
-      review(ids.v, OTHER, 'publish'),
-      /a verifier of a version may not publish/,
-    );
-    await expect(workflow.publish(OTHER, ids.t, ids.v)).rejects.toThrow(/verifying/);
+    await expect(workflow.publish(OTHER, ids.t, ids.v)).resolves.toMatchObject({
+      status: 'published',
+    });
   });
   it('a status cannot change without its decision, by any account', async () => {
     const [{ v }, ready] = [await inReview(), await verified()];
@@ -528,7 +518,7 @@ describe('three separate people, inside the database', () => {
       /not the one who decided/,
     );
   });
-  it('whoever suspended a version cannot reinstate it; someone independent can', async () => {
+  it('whoever suspended a version cannot reinstate it; its author or verifier can', async () => {
     const { t, v } = await published();
     await workflow.suspend(PUBLISHER, t, v, 'SYNTHETIC reason');
     await refused(
@@ -536,12 +526,7 @@ describe('three separate people, inside the database', () => {
       review(v, PUBLISHER, 'reinstate'),
       /who suspended a version may not reinstate/,
     );
-    await refused(admin, review(v, AUTHOR, 'reinstate'), /a contributor to this version may not/);
-    await refused(
-      admin,
-      review(v, REVIEWER, 'reinstate'),
-      /a verifier of a version may not publish/,
-    );
+    await accepted(admin, review(v, AUTHOR, 'reinstate'));
     await expect(workflow.reinstate(OTHER, t, v)).resolves.toMatchObject({ status: 'published' });
   });
   it('decisions and contributors are never changed or removed, and carry their real time', async () => {

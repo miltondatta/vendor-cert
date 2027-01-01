@@ -116,7 +116,6 @@ export class TemplateValidationService {
     domains: readonly unknown[],
     sections: readonly unknown[],
     fields: FieldForValidation[],
-    aiExtractionAllowed: boolean,
   ): string[] {
     const blockers: string[] = [];
     const byPath = new Map(fields.map((f) => [f.fieldPath, f]));
@@ -144,9 +143,6 @@ export class TemplateValidationService {
         !field.evidence.some((e) => e.sourceType === 'official')
       ) {
         blockers.push(`${label}: no official source document supports it.`);
-      }
-      if (field.origin === 'ai_extracted' && !aiExtractionAllowed) {
-        blockers.push(`${label}: the authority’s source policy does not permit AI extraction.`);
       }
     }
     return blockers;

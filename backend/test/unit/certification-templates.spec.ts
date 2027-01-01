@@ -127,7 +127,6 @@ beforeEach(() => {
     audit,
     shared,
     validation,
-    policies,
     silent,
     assignments,
   );
@@ -299,13 +298,13 @@ describe('TemplateValidationService — declarations and review', () => {
     evidence: [{ sourceType: 'official', decision: 'accepted' }],
     ...over,
   });
-  const declare = (over: object, value: number | null = 70, ai = false) =>
+  const declare = (over: object, value: number | null = 70) =>
     validation
-      .declarationBlockers({ passingScore: value } as never, [], [], [field(over)], ai)
+      .declarationBlockers({ passingScore: value } as never, [], [], [field(over)])
       .filter((b) => b.startsWith('Passing score'));
 
   it('needs every core field declared, and every entered value explained', () => {
-    const blockers = validation.declarationBlockers({ allowBreaks: false }, [], [], [], false);
+    const blockers = validation.declarationBlockers({ allowBreaks: false }, [], [], []);
     expect(blockers).toHaveLength(CORE_FIELDS.length + 1);
     expect(blockers).toContain('Breaks: say where this value comes from.');
   });
@@ -322,12 +321,14 @@ describe('TemplateValidationService — declarations and review', () => {
       70,
     ],
     ['official without evidence', { evidence: [] }, 70],
-    ['AI-extracted without permission', { origin: 'ai_extracted' }, 70],
   ])('blocks a value that is %s', (_name, over, value) => {
     expect(declare(over, value)).toHaveLength(1);
   });
   it('allows a platform recommendation without a source: it stays labelled as one', () => {
     expect(declare({ origin: 'platform_recommendation', evidence: [] })).toEqual([]);
+  });
+  it('allows an AI-extracted value without any source policy', () => {
+    expect(declare({ origin: 'ai_extracted', evidence: [] })).toEqual([]);
   });
   it('blocks undecided, conflicting and rejected fields, and evidence nobody accepted', () => {
     for (const verification of ['unverified', 'conflict', 'rejected']) {
@@ -499,15 +500,9 @@ describe('source documents and evidence', () => {
     expect((await evidence.readSourceDocument('reviewer', t, v, doc)).body).toEqual(PDF.buffer);
     expect(actions()).toContain('certification_template_source_document.download');
   });
-  it('AI-extracted values are blocked by default and allowed only by an explicit policy', async () => {
+  it('allows submitting a draft with AI-extracted known fields: no source-policy gate', async () => {
     const { t, v } = await completeDraft();
     table('templateFieldRecord').find((f) => f.fieldPath === 'domains')!.origin = 'ai_extracted';
-    await expect(workflow.submit('author', t, v)).rejects.toThrow('source policy');
-    table('authoritySourcePolicy').push({
-      id: 'p',
-      authorityId: 'auth-1',
-      aiExtractionMode: 'with_permission',
-    });
     await expect(workflow.submit('author', t, v)).resolves.toMatchObject({ status: 'in_review' });
   });
 });
@@ -651,8 +646,8 @@ describe('lifecycle', () => {
   });
 });
 
-describe('three separate people', () => {
-  it('an author may not decide, verify, return, reject or publish, and the attempt is recorded', async () => {
+describe('reviewer independence (publishing is no longer identity-gated)', () => {
+  it('an author may not decide, verify or reject, but may publish the version once verified', async () => {
     const { t, v } = await inReview();
     const decision = { fieldPath: 'domains', verification: 'verified' as const };
     for (const attempt of [
@@ -665,11 +660,7 @@ describe('three separate people', () => {
     }
     await decideAll(t, v);
     await workflow.verify('reviewer', t, v);
-    await expect(workflow.publish('author', t, v)).rejects.toThrow(ForbiddenException);
-    expect(table('auditLog').at(-1)).toMatchObject({
-      actorUserId: 'author',
-      action: 'certification_template_version.publish.refused',
-    });
+    await expect(workflow.publish('author', t, v)).resolves.toMatchObject({ status: 'published' });
   });
   it.each<[string, (t: string, v: string) => Promise<unknown>]>([
     ['edits once', (t, v) => templates.updateVersion('helper', t, v, { revision: 1, label: 'A' })],
@@ -695,22 +686,22 @@ describe('three separate people', () => {
     await workflow.submit('colleague', t, copy.id);
     await expect(workflow.verify('author', t, copy.id)).rejects.toThrow(ForbiddenException);
   });
-  it('the verifier may not publish', async () => {
+  it('the verifier may publish their own verification', async () => {
     const { t, v } = await verified();
-    await expect(workflow.publish('reviewer', t, v)).rejects.toThrow(ForbiddenException);
+    await expect(workflow.publish('reviewer', t, v)).resolves.toMatchObject({
+      status: 'published',
+    });
   });
-  it('nor may someone who only decided a field, or who verified an earlier round', async () => {
+  it('so may someone who only decided a field, or who verified an earlier round', async () => {
     const { t, v } = await inReview();
     await decideAll(t, v, 'field-reviewer');
     await workflow.verify('first', t, v);
-    await expect(workflow.publish('field-reviewer', t, v)).rejects.toThrow(ForbiddenException);
     await workflow.returnVerified('publisher', t, v, 'Again');
     await evidence.setFieldValue('author', t, v, 'languages', { state: 'unknown' });
     await workflow.submit('author', t, v);
     await decideAll(t, v, 'second');
     await workflow.verify('second', t, v);
-    await expect(workflow.publish('first', t, v)).rejects.toThrow(ForbiddenException);
-    await expect(workflow.publish('publisher', t, v)).resolves.toMatchObject({
+    await expect(workflow.publish('first', t, v)).resolves.toMatchObject({
       status: 'published',
     });
   });
@@ -722,18 +713,15 @@ describe('three separate people', () => {
     expect(governance).toMatchObject({
       eligibleReviewers: 0,
       youMayReview: false,
-      youMayPublish: false,
+      youMayPublish: true,
     });
     expect(governance.messages.join()).toContain('Template Reviewer');
   });
-  it('says so when no third person can publish, and stops once one is appointed', async () => {
+  it('publication readiness no longer depends on a third person holding the Publisher role', async () => {
     appoint('author', 'Super Admin');
     appoint('reviewer', 'Template Reviewer');
     const { t, v } = await verified();
-    const messages = async () => (await workflow.readiness('reviewer', t, v)).governance.messages;
-    expect((await messages()).join()).toContain('Publication is blocked');
-    appoint('publisher', 'Template Publisher');
-    expect(await messages()).toEqual([]);
+    expect((await workflow.readiness('reviewer', t, v)).governance.messages).toEqual([]);
   });
   it('a suspended or removed role holder does not count as available', async () => {
     appoint('publisher', 'Template Publisher');
@@ -741,13 +729,11 @@ describe('three separate people', () => {
     const { t, v } = await verified();
     expect((await workflow.readiness('x', t, v)).governance.eligiblePublishers).toBe(0);
   });
-  it('reinstating takes someone other than the author, the verifier and whoever suspended it', async () => {
+  it('whoever suspended a version may not reinstate it, but its author or verifier can', async () => {
     const { t, v } = await published();
     await workflow.suspend('publisher', t, v, 'Complaint');
-    for (const who of ['author', 'reviewer', 'publisher']) {
-      await expect(workflow.reinstate(who, t, v)).rejects.toThrow(ForbiddenException);
-    }
-    await expect(workflow.reinstate('publisher-2', t, v)).resolves.toMatchObject({
+    await expect(workflow.reinstate('publisher', t, v)).rejects.toThrow(ForbiddenException);
+    await expect(workflow.reinstate('author', t, v)).resolves.toMatchObject({
       status: 'published',
     });
   });

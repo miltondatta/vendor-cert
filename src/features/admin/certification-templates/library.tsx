@@ -8,6 +8,7 @@ import { apiGet, apiPost } from '@/services/auth/apiClient';
 import { useRealAuth } from '@/services/auth/AuthProvider';
 import { useApi } from '@/services/auth/useApi';
 import { InformationBadges, TPL_LABEL, TplStatusBadge, TplTabs, useTplNav, type Paginated, type TemplateRow, type TemplateSummary, type TplVersionStatus } from './kit';
+import { MyAssignedTemplatesPage } from './my-assignments';
 
 type Authority = { id: string; name: string; shortName: string | null };
 type Certification = { id: string; name: string; authorityId: string | null };
@@ -82,7 +83,12 @@ export function TemplateLibraryPage() {
   const { toast } = useAdmin();
   const { user, contexts } = useRealAuth();
   const token = user?.access_token ?? '';
-  const mayCreate = can({ userId: undefined, permissions: contexts?.platformPermissions ?? [] }, 'create');
+  const permissions = contexts?.platformPermissions ?? [];
+  const mayCreate = can({ userId: undefined, permissions }, 'create');
+  // A plain Template Reviewer (holds `.verify`, not `.create`) is assignment-scoped, same
+  // as on the Template Verification page: the unrestricted library list is every template
+  // platform-wide, so it stays off-limits until something is actually assigned to them.
+  const mayVerify = permissions.includes('certification.template.verify');
   const { goTpl } = useTplNav();
   const [status, setStatus] = useState<'' | TplVersionStatus>('');
   const [archived, setArchived] = useState('active');
@@ -100,6 +106,8 @@ export function TemplateLibraryPage() {
   const total = list.data?.pagination.total ?? 0;
   const filtered = !!(status || q || authorityId || certificationId) || archived !== 'active';
   const create = mayCreate ? <Button leftIcon="plus" onClick={() => setCreating(true)}>Create template</Button> : undefined;
+
+  if (!mayCreate && mayVerify) return <MyAssignedTemplatesPage />;
 
   return (
     <>

@@ -159,7 +159,6 @@ describe('Phase 5A — Academy change reports and the Platform Admin queue', () 
       audit,
       shared,
       validation,
-      policies,
       silent,
       assignments,
     );
