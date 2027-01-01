@@ -7,13 +7,16 @@ import { dateTime } from '@/services/auth/accountStatus';
 import { useApi } from '@/services/auth/useApi';
 import { AdminHeader, DL, LoadError, NoResults, Panel, TabStrip, TableSkeleton, useAdmin } from '@/features/admin/core/kit';
 import { KeycloakBadge, ProtectedBadge, RoleHistory, RoleManager } from '@/features/admin/core/roleManager';
+import { CreateRoleModal, DeleteRoleDialog, EditRoleModal } from '@/features/admin/core/customRole';
 import { StatusBadge, nameOf, statusOf, type Paginated, type Person, type UserRow } from '@/features/admin/core/userActions';
 
 export type PlatformRole = {
-  id: string; name: string; description: string | null; category: string | null; scope: 'platform' | 'candidate'; realmRole: string; inKeycloak: boolean | null;
-  permissionCount: number; assignedUsers: number; system: boolean; protected: boolean; canAssign: boolean; canCreateWith: boolean;
+  id: string; name: string; code: string | null; description: string | null; category: string | null; scope: 'platform' | 'candidate'; realmRole: string; inKeycloak: boolean | null;
+  permissionCount: number; assignedUsers: number; system: boolean; active: boolean; protected: boolean; canAssign: boolean; canCreateWith: boolean;
 };
-type RoleDetail = PlatformRole & { permissions: { id: string; label: string; category: string; description: string }[]; grantedBy: string[]; restrictions: string[] };
+export type RoleDetail = PlatformRole & { permissions: { id: string; label: string; category: string; description: string }[]; grantedBy: string[]; restrictions: string[] };
+type RoleDefinitionEvent = { id: string; event: 'create' | 'update' | 'delete' | 'activate' | 'deactivate'; actor: Person | null; createdAt: string; reason: string | null };
+const DEFINITION_EVENT: Record<RoleDefinitionEvent['event'], string> = { create: 'Created', update: 'Edited', delete: 'Deleted', activate: 'Activated', deactivate: 'Deactivated' };
 type Holder = Person & { status: UserRow['status']; assignedAt: string | null; inKeycloak: boolean | null };
 type Matrix = { categories: { name: string; permissions: { id: string; label: string; description: string }[] }[]; roles: { name: string; protected: boolean; permissions: string[] }[] };
 type View = 'home' | 'matrix' | 'assign' | 'history';
@@ -42,30 +45,35 @@ function Directory() {
   const roles = useApi<PlatformRole[]>('/platform-admin/platform-roles');
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('');
+  const [creating, setCreating] = useState(false);
   if (!roles.data) return roles.error ? <LoadError what="the roles" onRetry={() => void roles.reload()} /> : <TableSkeleton />;
   const text = q.trim().toLowerCase();
   const rows = roles.data.filter((r) => (!category || r.category === category) && `${r.name} ${r.description ?? ''} ${r.realmRole}`.toLowerCase().includes(text));
   const categories = [...new Set(roles.data.flatMap((r) => r.category ?? []))];
   return (
-    <Panel pad={false}>
-      <div className="flex flex-col gap-3 border-b border-line p-3 sm:flex-row">
-        <SearchField value={q} onChange={setQ} placeholder="Search roles" className="sm:max-w-sm sm:flex-1" />
-        <div className="sm:ms-auto sm:w-52"><label htmlFor="r-cat" className="sr-only">Category</label><Select id="r-cat" value={category} onChange={setCategory} options={[{ value: '', label: 'All categories' }, ...categories.map((value) => ({ value, label: value }))]} /></div>
-      </div>
-      {!rows.length ? <NoResults q={q} filtered={!!category} onClear={() => { setQ(''); setCategory(''); }} /> : (
-        <div className="overflow-x-auto"><table className="w-full min-w-[860px]">
-          <thead className="border-b border-line bg-surface-2"><tr>{['Role', 'Category', 'Keycloak role', 'Permissions', 'Users in VCS'].map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-line text-[13px] text-ink-2">{rows.map((r) => (
-            <tr key={r.id} className="hover:bg-surface-2">
-              <td className="max-w-[380px] px-4 py-3"><button onClick={() => go({ name: 'ext', section: 'roles', view: 'role', id: r.id })} className={cx('cursor-pointer text-start', focusRing)}><span className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-ink hover:text-brand-dark hover:underline">{r.name}{r.protected && <ProtectedBadge />}<Badge>System</Badge></span><span className="mt-0.5 block text-ink-3">{r.description}</span></button></td>
-              <td className="px-4">{r.category}</td>
-              <td className="px-4"><span className="block font-mono text-[12px]">{r.realmRole}</span>{r.inKeycloak === false ? <span className="text-warning-700">Not found in Keycloak</span> : r.inKeycloak === null && <span className="text-ink-3">Not checked</span>}</td>
-              <td className="px-4 tabular">{r.permissionCount}</td>
-              <td className="px-4 tabular">{r.assignedUsers}</td>
-            </tr>))}</tbody>
-        </table></div>
-      )}
-    </Panel>
+    <>
+      <Panel pad={false}>
+        <div className="flex flex-col gap-3 border-b border-line p-3 sm:flex-row sm:items-center">
+          <SearchField value={q} onChange={setQ} placeholder="Search roles" className="sm:max-w-sm sm:flex-1" />
+          <div className="sm:w-52"><label htmlFor="r-cat" className="sr-only">Category</label><Select id="r-cat" value={category} onChange={setCategory} options={[{ value: '', label: 'All categories' }, ...categories.map((value) => ({ value, label: value }))]} /></div>
+          <Button size="sm" leftIcon="plus" className="sm:ms-auto" onClick={() => setCreating(true)}>Create role</Button>
+        </div>
+        {!rows.length ? <NoResults q={q} filtered={!!category} onClear={() => { setQ(''); setCategory(''); }} /> : (
+          <div className="overflow-x-auto"><table className="w-full min-w-[860px]">
+            <thead className="border-b border-line bg-surface-2"><tr>{['Role', 'Category', 'Keycloak role', 'Permissions', 'Users in VCS'].map((h) => <th key={h} scope="col" className={th}>{h}</th>)}</tr></thead>
+            <tbody className="divide-y divide-line text-[13px] text-ink-2">{rows.map((r) => (
+              <tr key={r.id} className={cx('hover:bg-surface-2', !r.active && 'opacity-60')}>
+                <td className="max-w-[380px] px-4 py-3"><button onClick={() => go({ name: 'ext', section: 'roles', view: 'role', id: r.id })} className={cx('cursor-pointer text-start', focusRing)}><span className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-ink hover:text-brand-dark hover:underline">{r.name}{r.protected && <ProtectedBadge />}<Badge>{r.system ? 'System' : 'Custom'}</Badge>{!r.active && <Badge tone="neutral">Inactive</Badge>}</span><span className="mt-0.5 block text-ink-3">{r.description}</span></button></td>
+                <td className="px-4">{r.category}</td>
+                <td className="px-4"><span className="block font-mono text-[12px]">{r.realmRole}</span>{r.inKeycloak === false ? <span className="text-warning-700">Not found in Keycloak</span> : r.inKeycloak === null && <span className="text-ink-3">Not checked</span>}</td>
+                <td className="px-4 tabular">{r.permissionCount}</td>
+                <td className="px-4 tabular">{r.assignedUsers}</td>
+              </tr>))}</tbody>
+          </table></div>
+        )}
+      </Panel>
+      {creating && <CreateRoleModal open onClose={() => setCreating(false)} onCreated={(roleId) => { setCreating(false); void roles.reload(); go({ name: 'ext', section: 'roles', view: 'role', id: roleId }); }} />}
+    </>
   );
 }
 
@@ -74,12 +82,19 @@ function RolePage({ id }: { id: string }) {
   const role = useApi<RoleDetail>(`/platform-admin/platform-roles/${id}`);
   const back = { label: 'Role directory', onClick: () => go({ name: 'ext', section: 'roles', view: 'home' }) };
   const r = role.data;
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   if (!r) return <><AdminHeader back={back} title="Role" />{role.error ? <LoadError what="this role" onRetry={() => void role.reload()} /> : <TableSkeleton rows={4} />}</>;
   const groups = [...new Set(r.permissions.map((p) => p.category))];
   return (
     <>
-      <AdminHeader back={back} title={r.name} description={r.description} meta={<>{r.protected && <ProtectedBadge />}<Badge>System role</Badge></>}
-        actions={r.canAssign && <Button leftIcon="users" onClick={() => go({ name: 'ext', section: 'roles', view: 'assign' })}>Assign to someone</Button>} />
+      <AdminHeader back={back} title={r.name} description={r.description}
+        meta={<>{r.protected && <ProtectedBadge />}<Badge>{r.system ? 'System role' : 'Custom role'}</Badge>{!r.active && <Badge tone="neutral">Inactive</Badge>}</>}
+        actions={<>
+          {r.canAssign && <Button variant="outline" leftIcon="users" onClick={() => go({ name: 'ext', section: 'roles', view: 'assign' })}>Assign to someone</Button>}
+          <Button variant="outline" leftIcon="edit" onClick={() => setEditing(true)}>{r.system ? 'Active status' : 'Edit role'}</Button>
+          {!r.system && <Button variant="outline" leftIcon="trash" onClick={() => setDeleting(true)}>Delete</Button>}
+        </>} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
           <Holders id={id} />
@@ -90,13 +105,32 @@ function RolePage({ id }: { id: string }) {
               </section>))}</div>
           </Panel>
           {r.scope === 'platform' && <Panel pad={false} title="Assignment history"><RoleHistory role={r.name} /></Panel>}
+          <Panel pad={false} title="Role modification history"><DefinitionHistory id={id} /></Panel>
         </div>
         <div className="space-y-5">
           <Panel title="Definition"><DL cols={1} rows={[['Category', r.category], ['Scope', r.scope === 'platform' ? 'The whole platform' : 'The person’s own candidate workspace'], ['Keycloak role', <span className="inline-flex flex-wrap items-center gap-2">{r.realmRole}{r.inKeycloak != null && <Badge tone={r.inKeycloak ? 'success' : 'warning'}>{r.inKeycloak ? 'Found in Keycloak' : 'Not found in Keycloak'}</Badge>}</span>], ['Can be assigned by', r.grantedBy.join(', ') || 'Nobody: given at sign-up'], ['Users in VCS', r.assignedUsers]]} /></Panel>
           <Panel title="Protection"><ul className="space-y-2 text-[13px] text-ink-2">{r.restrictions.map((x) => <li key={x} className="flex gap-2"><Icon name="lock" size={14} className="mt-0.5 shrink-0 text-ink-3" />{x}</li>)}</ul></Panel>
         </div>
       </div>
+      {editing && <EditRoleModal open onClose={() => setEditing(false)} role={r} onSaved={() => { setEditing(false); void role.reload(); }} />}
+      {deleting && <DeleteRoleDialog open onClose={() => setDeleting(false)} role={r} onDeleted={() => go({ name: 'ext', section: 'roles', view: 'home' })} />}
     </>
+  );
+}
+
+function DefinitionHistory({ id }: { id: string }) {
+  const { go } = useAdmin();
+  const { data, error, reload } = useApi<RoleDefinitionEvent[]>(`/platform-admin/platform-roles/${id}/definition-history`);
+  if (!data) return error ? <div className="p-5"><Alert tone="error" title="Couldn’t load the history" action={<Button size="sm" variant="outline" onClick={() => void reload()}>Try again</Button>}>{error.message}</Alert></div> : <TableSkeleton rows={2} cols={3} />;
+  if (!data.length) return <div className="p-5"><EmptyState compact icon="clock" title="No modifications recorded" /></div>;
+  return (
+    <ul className="divide-y divide-line">{data.map((e) => (
+      <li key={e.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-[13px] text-ink-2">
+        <Badge>{DEFINITION_EVENT[e.event]}</Badge>
+        <span>{e.actor ? <button className="cursor-pointer font-medium text-ink hover:text-brand-dark hover:underline" onClick={() => go({ name: 'user', id: e.actor!.id, tab: 'roles' })}>{nameOf(e.actor)}</button> : <span className="text-ink-3">System or removed account</span>}</span>
+        <span className="ms-auto text-ink-3">{dateTime(e.createdAt)}</span>
+        {e.reason && <span className="basis-full text-ink-3">{e.reason}</span>}
+      </li>))}</ul>
   );
 }
 

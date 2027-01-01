@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { RoleScope } from '@prisma/client';
+import { customRolePermissions } from '../common/security/custom-role-registry';
 import { PERMISSIONS } from '../common/security/permissions.catalogue';
 import {
   ACADEMY_ROLES,
@@ -74,7 +75,8 @@ export class PermissionResolutionService {
     const table = ROLE_PERMISSIONS[scope];
     const permissions = new Set<string>();
     for (const role of roles) {
-      for (const permission of table.get(role) ?? []) permissions.add(permission);
+      const held = table.get(role) ?? customRolePermissions(scope, role);
+      for (const permission of held ?? []) permissions.add(permission);
     }
     return permissions;
   }

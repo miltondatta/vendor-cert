@@ -57,8 +57,11 @@ export class RoleAssignmentService {
     reason?: string,
   ): Promise<IdentityProviderOutcome | null> {
     const role = await this.admin.role.findUnique({ where: { id: roleId } });
-    if (!role || role.scope !== 'platform' || role.type !== 'system') {
+    if (!role || role.scope !== 'platform') {
       throw new BadRequestException('roleId does not refer to a platform-scope role.');
+    }
+    if (!role.active) {
+      throw new BadRequestException('This role is inactive and cannot be newly assigned.');
     }
 
     const entry = platformEntry(actorUserId, 'role.assign', targetUserId, role, reason);

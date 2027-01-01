@@ -54,7 +54,7 @@ export class PermissionsService {
             ...activeRoleOf(userId),
             academyId: scope.academyId ?? null,
             corporateId: scope.corporateId ?? null,
-            role: { scope: scopeOf(scope), type: 'system' },
+            role: { scope: scopeOf(scope) },
           },
           select: { role: { select: { name: true } } },
         });
@@ -98,7 +98,7 @@ export class PermissionsService {
   }> {
     const rows = await this.tenantContext.withTenantContext({ userId }, (tx) =>
       tx.userRole.findMany({
-        where: { ...activeRoleOf(userId), role: { type: 'system' } },
+        where: activeRoleOf(userId),
         select: { academyId: true, corporateId: true },
       }),
     );

@@ -21,6 +21,7 @@ import {
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
 import { AssignmentAuthorityService } from '../identity/assignment-authority.service';
 import { KeycloakProvisioningService } from '../identity/keycloak-provisioning.service';
+import { CustomRolesService } from './custom-roles.service';
 import type { RoleHistoryQueryDto } from './dto/role-history-query.dto';
 
 const PERSON = {
@@ -34,6 +35,9 @@ const EVENT_ACTIONS = {
   refused: ['role.assign.refused', 'role.revoke.refused'],
 } as const;
 
+/** Milestone 02 — who may grant/revoke a custom platform role (role-policy.ts's registry-backed `canGrant`). */
+const CUSTOM_ROLE_GRANTERS = [SUPER_ADMIN, 'Platform Admin'];
+
 interface HistoryRow {
   id: string;
   action: string;
@@ -44,11 +48,14 @@ interface HistoryRow {
 }
 
 /**
- * The read side of Role & Permission Management. What a role is and allows
- * comes from the catalogue in code, the same one that decides access; who
- * holds it comes from `user_roles`, checked against Keycloak person by
- * person. Nothing here changes a role: assignments go through
- * RoleAssignmentService, and definitions change only in code.
+ * The read side of Role & Permission Management, for system roles (meaning
+ * fixed in `roles.catalogue.ts`) and custom roles alike (meaning stored in
+ * `roles`/`role_permissions`, Milestone 02). Who holds a role comes from
+ * `user_roles`, checked against Keycloak person by person for a system role
+ * (a custom role is not provisioned in Keycloak this milestone — see
+ * PLATFORM_ROLE_ADMINISTRATION.md). Definitions change only in code for a
+ * system role; `CustomRolesService` is the only place a custom role's
+ * definition changes.
  */
 @Injectable()
 export class PlatformRolesAdminService {
@@ -56,44 +63,68 @@ export class PlatformRolesAdminService {
     private readonly admin: AdminPrismaService,
     private readonly authority: AssignmentAuthorityService,
     private readonly keycloak: KeycloakProvisioningService,
+    private readonly customRoles: CustomRolesService,
   ) {}
 
   async list(actorUserId: string) {
-    const [rows, actorRoles, known] = await Promise.all([
+    const [rows, actorRoles, known, custom] = await Promise.all([
       this.rows(),
       this.rolesOf(actorUserId),
       this.realmRoles(actorUserId),
+      this.customRoles.list(),
     ]);
-    return Promise.all(
+    const system = await Promise.all(
       CATALOGUE.flatMap((role) => {
         const row = rows.get(role.name);
         return row ? [this.summary(role, row, actorRoles, known)] : [];
       }),
     );
+    const customSummaries = await Promise.all(
+      custom.map((row) => this.customSummary(row, actorRoles)),
+    );
+    return [...system, ...customSummaries];
   }
 
   async detail(actorUserId: string, roleId: string) {
-    const { role, row } = await this.require(roleId);
     const [actorRoles, known] = await Promise.all([
       this.rolesOf(actorUserId),
       this.realmRoles(actorUserId),
     ]);
-    const held = new Set(role.permissions);
+    const system = await this.tryRequireSystem(roleId);
+    if (system) {
+      const { role, row } = system;
+      const held = new Set(role.permissions);
+      return {
+        ...(await this.summary(role, row, actorRoles, known)),
+        permissions: PERMISSIONS.filter(({ id }) => held.has(id)).map(
+          ({ id, label, category, description }) => ({ id, label, category, description }),
+        ),
+        grantedBy: Object.entries(ROLE_GRANTS.platform)
+          .filter(([, grants]) => grants.includes(role.name))
+          .map(([name]) => name),
+        restrictions: restrictionsOf(role.name),
+      };
+    }
+    const { role, permissionIds } = await this.customRoles.detail(roleId);
+    const held = new Set(permissionIds);
     return {
-      ...(await this.summary(role, row, actorRoles, known)),
+      ...(await this.customSummary(role, actorRoles)),
       permissions: PERMISSIONS.filter(({ id }) => held.has(id)).map(
         ({ id, label, category, description }) => ({ id, label, category, description }),
       ),
-      grantedBy: Object.entries(ROLE_GRANTS.platform)
-        .filter(([, grants]) => grants.includes(role.name))
-        .map(([name]) => name),
-      restrictions: restrictionsOf(role.name),
+      grantedBy: CUSTOM_ROLE_GRANTERS,
+      restrictions: [
+        'Custom role: only Super Admin or Platform Admin may assign, revoke, edit or delete it.',
+        'Nobody can assign or revoke their own roles.',
+      ],
     };
   }
 
   /** Accounts that still exist, whatever their status: a suspended holder gets the role back when reactivated. */
   async holders(roleId: string, query: PaginationQueryDto) {
-    const { role, row } = await this.require(roleId);
+    const system = await this.tryRequireSystem(roleId);
+    const row = system?.row ?? (await this.requireCustomRow(roleId));
+    const catalogueRole = system?.role;
     const where = holding(row.id);
     const { skip, take } = paginationArgs(query);
     const [users, total] = await Promise.all([
@@ -115,16 +146,24 @@ export class PlatformRolesAdminService {
       users.map(async ({ authProviderId, userRoles, ...user }) => ({
         ...user,
         assignedAt: userRoles[0]?.createdAt ?? null,
-        inKeycloak: await this.heldInKeycloak(authProviderId, role),
+        inKeycloak: await this.heldInKeycloak(authProviderId, catalogueRole),
       })),
     );
     return paginate(data, total, query);
   }
 
-  /** Roles down, permissions across, in catalogue order. Read-only by design. */
-  matrix() {
+  /** Roles down, permissions across. System roles in catalogue order, then custom roles by name. */
+  async matrix() {
     const listed = PERMISSIONS.filter(
       ({ scope }) => scope === RoleScope.platform || scope === RoleScope.candidate,
+    );
+    const custom = await this.customRoles.list();
+    const customWithPermissions = await Promise.all(
+      custom.map(async (row) => ({
+        name: row.name,
+        protected: false,
+        permissions: (await this.customRoles.detail(row.id)).permissionIds,
+      })),
     );
     return {
       categories: [...new Set(listed.map(({ category }) => category))].map((name) => ({
@@ -133,11 +172,14 @@ export class PlatformRolesAdminService {
           .filter(({ category }) => category === name)
           .map(({ id, label, description }) => ({ id, label, description })),
       })),
-      roles: CATALOGUE.map((role) => ({
-        name: role.name,
-        protected: PROTECTED_PLATFORM_ROLES.has(role.name),
-        permissions: [...role.permissions],
-      })),
+      roles: [
+        ...CATALOGUE.map((role) => ({
+          name: role.name,
+          protected: PROTECTED_PLATFORM_ROLES.has(role.name),
+          permissions: [...role.permissions],
+        })),
+        ...customWithPermissions,
+      ],
     };
   }
 
@@ -145,14 +187,15 @@ export class PlatformRolesAdminService {
   async assignmentOptions(actorUserId: string, userId: string) {
     const user = await this.admin.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('User not found.');
-    const [rows, held, actorRoles] = await Promise.all([
+    const [rows, custom, held, actorRoles] = await Promise.all([
       this.rows(),
+      this.customRoles.list(),
       this.admin.userRole.findMany({
         where: {
           userId,
           status: 'active',
           deletedAt: null,
-          role: { scope: RoleScope.platform, type: 'system' },
+          role: { scope: RoleScope.platform },
         },
         include: { role: true },
         orderBy: { createdAt: 'asc' },
@@ -170,6 +213,31 @@ export class PlatformRolesAdminService {
             ? 'Your role does not allow you to manage this person.'
             : null;
     const blocked = ['suspended', 'inactive'].includes(user.status);
+    const assignableSystem = PLATFORM_ROLES.filter(
+      ({ name }) =>
+        !heldNames.has(name) &&
+        rows.has(name) &&
+        canGrant(RoleScope.platform, actorRoles, name) &&
+        (name !== SUPER_ADMIN || (user.status === 'active' && user.authProviderId)),
+    ).map(({ name, description }) => ({
+      roleId: rows.get(name)!.id,
+      name,
+      description,
+      protected: PROTECTED_PLATFORM_ROLES.has(name),
+      custom: false,
+    }));
+    const assignableCustom = custom
+      .filter(
+        (row) =>
+          row.active && !heldNames.has(row.name) && canGrant(RoleScope.platform, actorRoles, row.name),
+      )
+      .map((row) => ({
+        roleId: row.id,
+        name: row.name,
+        description: row.description,
+        protected: false,
+        custom: true,
+      }));
     return {
       reason,
       assignmentReason: blocked ? 'Reactivate this account before giving it a role.' : null,
@@ -179,6 +247,7 @@ export class PlatformRolesAdminService {
           roleId,
           roleName: role.name,
           protected: PROTECTED_PLATFORM_ROLES.has(role.name),
+          custom: role.type === 'custom',
           assignedAt: createdAt,
           canRevoke: !reason && canGrant(RoleScope.platform, actorRoles, role.name),
           inKeycloak: await this.heldInKeycloak(
@@ -187,21 +256,7 @@ export class PlatformRolesAdminService {
           ),
         })),
       ),
-      assignable:
-        reason || blocked
-          ? []
-          : PLATFORM_ROLES.filter(
-              ({ name }) =>
-                !heldNames.has(name) &&
-                rows.has(name) &&
-                canGrant(RoleScope.platform, actorRoles, name) &&
-                (name !== SUPER_ADMIN || (user.status === 'active' && user.authProviderId)),
-            ).map(({ name, description }) => ({
-              roleId: rows.get(name)!.id,
-              name,
-              description,
-              protected: PROTECTED_PLATFORM_ROLES.has(name),
-            })),
+      assignable: reason || blocked ? [] : [...assignableSystem, ...assignableCustom],
     };
   }
 
@@ -263,6 +318,34 @@ export class PlatformRolesAdminService {
     };
   }
 
+  /**
+   * Role definitions changed here (create, edit, delete, activate,
+   * deactivate) — `role.assign`/`role.revoke` are a different concern
+   * (`history()` above). Reads both system (`target_id` = role id) and
+   * custom role-definition events the same way.
+   */
+  async definitionHistory(roleId: string) {
+    const rows = await this.admin.$queryRaw<HistoryRow[]>`
+      SELECT id, action, actor_user_id, target_id, metadata, created_at
+      FROM audit_logs
+      WHERE target_type = 'role' AND target_id = ${roleId}
+        AND action IN ('role.create', 'role.update', 'role.delete', 'role.activate', 'role.deactivate')
+      ORDER BY created_at DESC, id DESC`;
+    const actorIds = [...new Set(rows.map((row) => row.actor_user_id).filter((id): id is string => id !== null))];
+    const people = new Map(
+      (await this.admin.user.findMany({ where: { id: { in: actorIds } }, ...PERSON })).map(
+        (person) => [person.id, person],
+      ),
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      event: row.action,
+      actor: people.get(row.actor_user_id ?? '') ?? null,
+      metadata: row.metadata,
+      createdAt: row.created_at,
+    }));
+  }
+
   private async summary(
     role: SystemRoleDefinition,
     row: Role,
@@ -272,6 +355,7 @@ export class PlatformRolesAdminService {
     return {
       id: row.id,
       name: role.name,
+      code: null as string | null,
       description: role.description ?? null,
       category: role.category ?? null,
       scope: role.scope,
@@ -281,10 +365,33 @@ export class PlatformRolesAdminService {
       permissionCount: role.permissions.length,
       assignedUsers: await this.admin.user.count({ where: holding(row.id) }),
       system: true,
+      active: row.active,
       protected: PROTECTED_PLATFORM_ROLES.has(role.name),
-      canAssign: canGrant(role.scope, actorRoles, role.name),
+      canAssign: row.active && canGrant(role.scope, actorRoles, role.name),
       /** Super Admin cannot be given to an account nobody has signed in to yet. */
-      canCreateWith: role.name !== SUPER_ADMIN && canGrant(role.scope, actorRoles, role.name),
+      canCreateWith: role.name !== SUPER_ADMIN && row.active && canGrant(role.scope, actorRoles, role.name),
+    };
+  }
+
+  /** Milestone 02 — the same summary shape, for a custom role (no catalogue entry, no Keycloak). */
+  private async customSummary(row: Role, actorRoles: ReadonlySet<string>) {
+    const permissionCount = await this.admin.rolePermission.count({ where: { roleId: row.id } });
+    return {
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      category: row.category,
+      scope: row.scope,
+      realmRole: null,
+      inKeycloak: null as boolean | null,
+      permissionCount,
+      assignedUsers: await this.admin.user.count({ where: holding(row.id) }),
+      system: false,
+      active: row.active,
+      protected: false,
+      code: row.code,
+      canAssign: row.active && canGrant(row.scope, actorRoles, row.name),
+      canCreateWith: row.active && canGrant(row.scope, actorRoles, row.name),
     };
   }
 
@@ -300,12 +407,20 @@ export class PlatformRolesAdminService {
     return new Map(rows.map((row) => [row.name, row]));
   }
 
-  private async require(roleId: string): Promise<{ role: SystemRoleDefinition; row: Role }> {
+  /** Undefined, not a throw, when `roleId` is not a system role — the caller falls back to a custom-role lookup. */
+  private async tryRequireSystem(
+    roleId: string,
+  ): Promise<{ role: SystemRoleDefinition; row: Role } | undefined> {
     for (const row of (await this.rows()).values()) {
       const role = CATALOGUE.find(({ name }) => name === row.name);
       if (row.id === roleId && role) return { role, row };
     }
-    throw new NotFoundException('Role not found.');
+    return undefined;
+  }
+
+  private async requireCustomRow(roleId: string): Promise<Role> {
+    const { role } = await this.customRoles.detail(roleId);
+    return role;
   }
 
   /** With Keycloak as the source, authority itself is read there; the page still opens when it is down. */

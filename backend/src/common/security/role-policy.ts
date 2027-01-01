@@ -1,4 +1,5 @@
 import { RoleScope } from '@prisma/client';
+import { isCustomRole } from './custom-role-registry';
 import { ACADEMY_ROLES, CORPORATE_ROLES, PLATFORM_ROLES } from './roles.catalogue';
 
 export const SUPER_ADMIN = 'Super Admin';
@@ -47,11 +48,25 @@ export const ROLE_GRANTS: Readonly<Record<RoleScope, GrantTable>> = {
   [RoleScope.candidate]: {},
 };
 
+/**
+ * A custom role (Milestone 02) has no row in `ROLE_GRANTS` — it did not
+ * exist when this table was written, and a new one can be named at any
+ * time. Super Admin and Platform Admin, the only two roles that may create
+ * one (`CustomRolesService`), are also the only two that may grant or
+ * revoke it — checked here, not by adding it to the table above, because
+ * the table is deliberately exhaustive and static (see its own comment).
+ */
 export function canGrant(
   scope: RoleScope,
   actorRoles: ReadonlySet<string>,
   roleName: string,
 ): boolean {
+  if (isCustomRole(scope, roleName)) {
+    return (
+      scope === RoleScope.platform &&
+      (actorRoles.has(SUPER_ADMIN) || actorRoles.has('Platform Admin'))
+    );
+  }
   const table = ROLE_GRANTS[scope];
   return [...actorRoles].some(
     (actorRole) => Object.hasOwn(table, actorRole) && table[actorRole]!.includes(roleName),

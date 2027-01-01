@@ -46,7 +46,12 @@ export class AssignmentAuthorityService {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
   }
 
-  /** Every role recorded for someone, whether or not it currently gives access. Used for the *target* of a change. */
+  /**
+   * Every role recorded for someone, whether or not it currently gives
+   * access. Used for the *target* of a change. Includes `custom` roles
+   * (Milestone 02) — `canGrant`/`canManage` decide those by consulting the
+   * custom-role registry, not by this query excluding them.
+   */
   async recordedRoles(tx: Tx, userId: string, tenant: Tenant = {}): Promise<Set<string>> {
     const rows = await tx.userRole.findMany({
       where: {
@@ -55,7 +60,7 @@ export class AssignmentAuthorityService {
         corporateId: tenant.corporateId ?? null,
         status: 'active',
         deletedAt: null,
-        role: { scope: tenantScope(tenant), type: 'system' },
+        role: { scope: tenantScope(tenant) },
       },
       select: { role: { select: { name: true } } },
     });

@@ -1,18 +1,62 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthenticatedUser } from '../../auth/authenticated-user';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 import { RequirePermission } from '../../auth/decorators/require-permission.decorator';
 import { PaginationQueryDto } from '../../common/pagination/pagination-query.dto';
+import { CustomRolesService } from './custom-roles.service';
+import { CreateCustomRoleDto } from './dto/create-custom-role.dto';
 import { RoleHistoryQueryDto } from './dto/role-history-query.dto';
+import { SetRoleActiveDto } from './dto/set-role-active.dto';
+import { UpdateCustomRoleDto } from './dto/update-custom-role.dto';
 import { PlatformRolesAdminService } from './platform-roles-admin.service';
 
-/** Read-only. Roles are assigned and revoked at `/platform/users/:userId/roles`. */
+/**
+ * Role directory/assignment reads, plus Milestone 02's custom-role
+ * definition writes (create/update/delete a custom role; activate or
+ * deactivate any role). Assigning/revoking *who holds* a role is still at
+ * `/platform/users/:userId/roles` — unchanged, a different concern.
+ */
 @ApiTags('platform-admin-roles')
 @Controller('platform-admin/platform-roles')
 @RequirePermission('role.manage')
 export class PlatformRolesAdminController {
-  constructor(private readonly roles: PlatformRolesAdminService) {}
+  constructor(
+    private readonly roles: PlatformRolesAdminService,
+    private readonly customRoles: CustomRolesService,
+  ) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create a new platform-scope custom role.' })
+  create(@Body() dto: CreateCustomRoleDto, @CurrentUser() actor: AuthenticatedUser) {
+    return this.customRoles.create(actor.id, dto);
+  }
+
+  @Patch(':roleId')
+  @ApiOperation({ summary: 'Edit a custom role’s name, description, category or permissions.' })
+  update(
+    @Param('roleId') roleId: string,
+    @Body() dto: UpdateCustomRoleDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.customRoles.update(actor.id, roleId, dto);
+  }
+
+  @Patch(':roleId/active')
+  @ApiOperation({ summary: 'Activate or deactivate a role, system or custom.' })
+  setActive(
+    @Param('roleId') roleId: string,
+    @Body() dto: SetRoleActiveDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.customRoles.setActive(actor.id, roleId, dto.active);
+  }
+
+  @Delete(':roleId')
+  @ApiOperation({ summary: 'Delete a custom role. Refused while anyone still holds it.' })
+  remove(@Param('roleId') roleId: string, @CurrentUser() actor: AuthenticatedUser) {
+    return this.customRoles.remove(actor.id, roleId);
+  }
 
   @Get()
   @ApiOperation({ summary: 'Platform role directory.' })
@@ -48,5 +92,11 @@ export class PlatformRolesAdminController {
   @ApiOperation({ summary: 'Accounts holding the role, each checked against Keycloak.' })
   holders(@Param('roleId') roleId: string, @Query() query: PaginationQueryDto) {
     return this.roles.holders(roleId, query);
+  }
+
+  @Get(':roleId/definition-history')
+  @ApiOperation({ summary: 'Created, edited, activated, deactivated or deleted — this role’s own history.' })
+  definitionHistory(@Param('roleId') roleId: string) {
+    return this.roles.definitionHistory(roleId);
   }
 }

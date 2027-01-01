@@ -1912,6 +1912,17 @@ model Role {
   type        RoleType  @default(system)
   academyId   String?   @map("academy_id")
   corporateId String?   @map("corporate_id")
+  /// Unique role code, set only for a `custom` role (Milestone 02 §4). A
+  /// system role's identity is its catalogue `name`; it never has a code.
+  code        String?   @unique
+  /// Set only for a `custom` role. A system role's description/category are
+  /// in `roles.catalogue.ts`, never here — the catalogue stays the fixed
+  /// meaning of a system role name (KEYCLOAK_AUTHORIZATION_DESIGN.md §1).
+  description String?
+  category    String?
+  /// Whether this role may still be newly assigned. An existing holder keeps
+  /// it when it is turned off — this never revokes anyone (Milestone 02 §5).
+  active      Boolean   @default(true)
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
   deletedAt   DateTime? @map("deleted_at")

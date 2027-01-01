@@ -4,6 +4,7 @@ import { PERMISSIONS } from '../../src/common/security/permissions.catalogue';
 import { CANDIDATE_ROLE, PLATFORM_ROLES } from '../../src/common/security/roles.catalogue';
 import { AuditService } from '../../src/modules/audit/audit.service';
 import type { KeycloakProvisioningService } from '../../src/modules/identity/keycloak-provisioning.service';
+import { CustomRolesService } from '../../src/modules/platform-administration/custom-roles.service';
 import type { RoleHistoryQueryDto } from '../../src/modules/platform-administration/dto/role-history-query.dto';
 import { PlatformRolesAdminService } from '../../src/modules/platform-administration/platform-roles-admin.service';
 import { AdminPrismaService } from '../../src/prisma/admin-prisma.service';
@@ -28,10 +29,12 @@ describe.skipIf(!canRun)('Platform users and roles (integration)', () => {
   );
   const { provisioning, roleAssignment, users, lifecycle, permissions, authority, keycloak } =
     services;
+  const customRoles = new CustomRolesService(admin, audit);
   const roleAdmin = new PlatformRolesAdminService(
     admin,
     authority,
     keycloak as unknown as KeycloakProvisioningService,
+    customRoles,
   );
 
   const prefix = 'platuser';
@@ -425,8 +428,8 @@ describe.skipIf(!canRun)('Platform users and roles (integration)', () => {
   });
 
   describe('Role & Permission Management', () => {
-    it('the matrix is the catalogue, permission for permission', () => {
-      const { roles, categories } = roleAdmin.matrix();
+    it('the matrix is the catalogue, permission for permission', async () => {
+      const { roles, categories } = await roleAdmin.matrix();
       for (const role of [...PLATFORM_ROLES, CANDIDATE_ROLE]) {
         expect(roles.find(({ name }) => name === role.name)?.permissions).toEqual([
           ...role.permissions,

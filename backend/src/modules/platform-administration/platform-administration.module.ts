@@ -11,6 +11,7 @@ import { BulkImportController } from './bulk-import.controller';
 import { BulkImportService } from './bulk-import.service';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
+import { CustomRolesService } from './custom-roles.service';
 import { PlatformRolesAdminController } from './platform-roles-admin.controller';
 import { PlatformRolesAdminService } from './platform-roles-admin.service';
 import { RolesCatalogueController } from './roles-catalogue.controller';
@@ -44,6 +45,7 @@ import { UsersAdminService } from './users-admin.service';
     DashboardService,
     UsersAdminService,
     PlatformRolesAdminService,
+    CustomRolesService,
     BulkImportService,
     AcademiesAdminService,
     AuditQueryService,
