@@ -8,6 +8,7 @@ import { useApi } from '@/services/auth/useApi';
 import { AdminHeader, DL, LoadError, NoResults, Panel, TabStrip, TableSkeleton, useAdmin } from '@/features/admin/core/kit';
 import { KeycloakBadge, ProtectedBadge, RoleHistory, RoleManager } from '@/features/admin/core/roleManager';
 import { CreateRoleModal, DeleteRoleDialog, EditRoleModal } from '@/features/admin/core/customRole';
+import { PermissionPage, PermissionsView } from '@/features/admin/core/permissions';
 import { StatusBadge, nameOf, statusOf, type Paginated, type Person, type UserRow } from '@/features/admin/core/userActions';
 
 export type PlatformRole = {
@@ -19,10 +20,11 @@ type RoleDefinitionEvent = { id: string; event: 'create' | 'update' | 'delete' |
 const DEFINITION_EVENT: Record<RoleDefinitionEvent['event'], string> = { create: 'Created', update: 'Edited', delete: 'Deleted', activate: 'Activated', deactivate: 'Deactivated' };
 type Holder = Person & { status: UserRow['status']; assignedAt: string | null; inKeycloak: boolean | null };
 type Matrix = { categories: { name: string; permissions: { id: string; label: string; description: string }[] }[]; roles: { name: string; protected: boolean; permissions: string[] }[] };
-type View = 'home' | 'matrix' | 'assign' | 'history';
+type View = 'home' | 'permissions' | 'matrix' | 'assign' | 'history';
 
 const TABS = [
-  { value: 'home', label: 'Role directory', icon: 'shield' }, { value: 'matrix', label: 'Permission matrix', icon: 'grid' },
+  { value: 'home', label: 'Role directory', icon: 'shield' }, { value: 'permissions', label: 'Permission Management', icon: 'list' },
+  { value: 'matrix', label: 'Permission matrix', icon: 'grid' },
   { value: 'assign', label: 'Assign roles', icon: 'users' }, { value: 'history', label: 'Assignment history', icon: 'clock' },
 ] as const;
 const th = 'whitespace-nowrap px-4 py-2.5 text-start text-[12px] font-semibold text-ink-3';
@@ -30,12 +32,13 @@ const th = 'whitespace-nowrap px-4 py-2.5 text-start text-[12px] font-semibold t
 export function RolesModule({ view = 'home', id, filter }: { view?: string; id?: string; filter?: Record<string, string> }) {
   const { go } = useAdmin();
   if (view === 'role' && id) return <RolePage id={id} />;
+  if (view === 'permission' && id) return <PermissionPage id={id} />;
   const tab: View = TABS.some((t) => t.value === view) ? (view as View) : 'home';
   return (
     <>
-      <AdminHeader title="Role & Permission Management" description="Who may do what on the platform. Roles and their permissions are part of the system and can’t be edited here." />
+      <AdminHeader title="Role & Permission Management" description="Who may do what on the platform: system roles and permissions are fixed, custom ones can be created and changed here." />
       <TabStrip label="Role and permission management" tabs={[...TABS]} value={tab} onChange={(v) => go({ name: 'ext', section: 'roles', view: v })} />
-      <div className="mt-5">{tab === 'home' ? <Directory /> : tab === 'matrix' ? <MatrixView /> : tab === 'assign' ? <AssignView id={id} q={filter?.q} /> : <HistoryView />}</div>
+      <div className="mt-5">{tab === 'home' ? <Directory /> : tab === 'permissions' ? <PermissionsView /> : tab === 'matrix' ? <MatrixView /> : tab === 'assign' ? <AssignView id={id} q={filter?.q} /> : <HistoryView />}</div>
     </>
   );
 }
@@ -156,18 +159,27 @@ function Holders({ id }: { id: string }) {
 
 function MatrixView() {
   const { data, error, reload } = useApi<Matrix>('/platform-admin/platform-roles/matrix');
+  const [compare, setCompare] = useState<Set<string>>(new Set());
   if (!data) return error ? <LoadError what="the matrix" onRetry={() => void reload()} /> : <TableSkeleton />;
-  const holds = new Map(data.roles.map((r) => [r.name, new Set(r.permissions)]));
+  const roles = compare.size ? data.roles.filter((r) => compare.has(r.name)) : data.roles;
+  const holds = new Map(roles.map((r) => [r.name, new Set(r.permissions)]));
   const first = 'sticky start-0 z-10 bg-surface px-4 py-2.5 text-start';
-  const heads = data.roles.map((r) => <th key={r.name} scope="col" className="min-w-[110px] px-3 py-2.5 text-center text-[12px] font-semibold text-ink-2">{r.name}{r.protected && <Icon name="lock" size={11} className="ms-1 inline text-warning-700" aria-label="Protected" />}</th>);
+  const heads = roles.map((r) => <th key={r.name} scope="col" className="min-w-[110px] px-3 py-2.5 text-center text-[12px] font-semibold text-ink-2">{r.name}{r.protected && <Icon name="lock" size={11} className="ms-1 inline text-warning-700" aria-label="Protected" />}</th>);
+  const toggle = (name: string) => setCompare((s) => { const next = new Set(s); next.has(name) ? next.delete(name) : next.add(name); return next; });
   return (
     <div className="space-y-5">
+      <Panel title="Compare roles">
+        <p className="mb-2 text-[13px] text-ink-3">Pick roles to compare side by side. Leave empty to see every role.</p>
+        <div className="flex flex-wrap gap-2">{data.roles.map((r) => (
+          <button key={r.name} onClick={() => toggle(r.name)} className={cx('cursor-pointer rounded-full border px-3 py-1 text-[12px]', focusRing, compare.has(r.name) ? 'border-brand bg-brand-50 text-brand-dark' : 'border-line text-ink-2 hover:bg-surface-2')}>{r.name}</button>
+        ))}{compare.size > 0 && <Button size="sm" variant="ghost" onClick={() => setCompare(new Set())}>Clear</Button>}</div>
+      </Panel>
       <Panel pad={false} title="By area">
         <div className="overflow-x-auto"><table className="w-full">
           <thead className="border-b border-line"><tr><th scope="col" className={cx(first, 'text-[12px] font-semibold text-ink-3')}>Area</th>{heads}</tr></thead>
           <tbody className="divide-y divide-line">{data.categories.map((c) => (
             <tr key={c.name}><th scope="row" className={cx(first, 'text-[13px] font-medium text-ink')}>{c.name}</th>
-              {data.roles.map((r) => { const n = c.permissions.filter((p) => holds.get(r.name)!.has(p.id)).length; return <td key={r.name} className="px-3 text-center text-[13px] tabular">{n === 0 ? <span className="text-ink-3">None</span> : <Badge tone={n === c.permissions.length ? 'success' : 'info'}>{n === c.permissions.length ? 'All' : `${n} of ${c.permissions.length}`}</Badge>}</td>; })}
+              {roles.map((r) => { const n = c.permissions.filter((p) => holds.get(r.name)!.has(p.id)).length; return <td key={r.name} className="px-3 text-center text-[13px] tabular">{n === 0 ? <span className="text-ink-3">None</span> : <Badge tone={n === c.permissions.length ? 'success' : 'info'}>{n === c.permissions.length ? 'All' : `${n} of ${c.permissions.length}`}</Badge>}</td>; })}
             </tr>))}</tbody>
         </table></div>
       </Panel>
@@ -176,10 +188,10 @@ function MatrixView() {
           <thead className="border-b border-line"><tr><th scope="col" className={cx(first, 'text-[12px] font-semibold text-ink-3')}>Permission</th>{heads}</tr></thead>
           {data.categories.map((c) => (
             <tbody key={c.name} className="divide-y divide-line border-b border-line">
-              <tr><th scope="rowgroup" colSpan={data.roles.length + 1} className="bg-surface-2 px-4 py-2 text-start text-[12px] font-semibold text-ink-2">{c.name}</th></tr>
+              <tr><th scope="rowgroup" colSpan={roles.length + 1} className="bg-surface-2 px-4 py-2 text-start text-[12px] font-semibold text-ink-2">{c.name}</th></tr>
               {c.permissions.map((p) => (
                 <tr key={p.id}><th scope="row" title={p.description} className={cx(first, 'min-w-[200px] font-normal')}><span className="block text-[13px] text-ink">{p.label}</span><span className="block font-mono text-[11px] text-ink-3">{p.id}</span></th>
-                  {data.roles.map((r) => <td key={r.name} className="px-3 text-center">{holds.get(r.name)!.has(p.id) ? <><Icon name="check" size={16} className="inline text-success-700" /><span className="sr-only">Yes</span></> : <span className="sr-only">No</span>}</td>)}
+                  {roles.map((r) => <td key={r.name} className="px-3 text-center">{holds.get(r.name)!.has(p.id) ? <><Icon name="check" size={16} className="inline text-success-700" /><span className="sr-only">Yes</span></> : <span className="sr-only">No</span>}</td>)}
                 </tr>))}
             </tbody>))}
         </table></div>

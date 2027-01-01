@@ -1941,18 +1941,48 @@ model Role {
 }
 
 /// One row per functional-operation permission (`RBAC_DESIGN.md` §2), e.g.
-/// `academy.members.manage`. The id *is* the permission string.
+/// `academy.members.manage`. The id *is* the permission string checked by
+/// every `@RequirePermission(id)` guard in the app.
 model Permission {
-  id          String    @id
+  id          String         @id
   category    String
   label       String
   description String?
   scope       RoleScope
-  createdAt   DateTime  @default(now()) @map("created_at")
+  /// `system` (one of the 86 in `permissions.catalogue.ts`, fixed meaning,
+  /// id/scope never change here) or `custom` (Milestone 03 §3/§5 — created
+  /// through Permission Management). A custom permission id has no
+  /// `@RequirePermission` anywhere yet by construction: see
+  /// `PERMISSION_ROUTE_ENFORCEMENT` in `permission-route-scan.service.ts`,
+  /// computed from real route metadata, never assumed.
+  type        PermissionType @default(system)
+  /// Milestone 03 §3/§5: View/Create/Edit/Delete/Approve/Publish/Manage/…
+  /// Free text, not an enum — the brief's own list ends "etc."
+  actionType  String?        @map("action_type")
+  /// Whether this permission is currently granted to anyone at all, by any
+  /// role, system or custom (Milestone 03 §3/§6). Unlike a role's `active`
+  /// (which only blocks new assignment), deactivating a *permission* takes
+  /// effect on every request immediately, platform-wide — filtered in
+  /// `PermissionResolutionService.permissionsOf` via
+  /// `common/security/permission-registry.ts`'s `isPermissionActive`, not
+  /// cached in anyone's session or JWT.
+  active      Boolean        @default(true)
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  /// Set only for a `custom` permission (Milestone 03 §3). A system
+  /// permission is never deleted, only deactivated.
+  deletedAt   DateTime?      @map("deleted_at")
 
   rolePermissions RolePermission[]
 
   @@map("permissions")
+}
+
+enum PermissionType {
+  system
+  custom
+
+  @@map("permission_type")
 }
 
 model RolePermission {

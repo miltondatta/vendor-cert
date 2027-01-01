@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
 import { IdentityModule } from '../identity/identity.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { IntegrationsModule } from '../integrations/integrations.module';
@@ -11,7 +12,10 @@ import { BulkImportController } from './bulk-import.controller';
 import { BulkImportService } from './bulk-import.service';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
+import { CustomPermissionsService } from './custom-permissions.service';
 import { CustomRolesService } from './custom-roles.service';
+import { PermissionManagementController } from './permission-management.controller';
+import { PermissionRouteScanService } from './permission-route-scan.service';
 import { PlatformRolesAdminController } from './platform-roles-admin.controller';
 import { PlatformRolesAdminService } from './platform-roles-admin.service';
 import { RolesCatalogueController } from './roles-catalogue.controller';
@@ -30,7 +34,7 @@ import { UsersAdminService } from './users-admin.service';
  * without an explicit import here.
  */
 @Module({
-  imports: [IdentityModule, QueueModule, NotificationsModule, IntegrationsModule],
+  imports: [IdentityModule, QueueModule, NotificationsModule, IntegrationsModule, DiscoveryModule],
   controllers: [
     DashboardController,
     UserProvisioningController,
@@ -39,6 +43,7 @@ import { UsersAdminService } from './users-admin.service';
     AcademiesAdminController,
     RolesCatalogueController,
     PlatformRolesAdminController,
+    PermissionManagementController,
     AuditQueryController,
   ],
   providers: [
@@ -46,6 +51,8 @@ import { UsersAdminService } from './users-admin.service';
     UsersAdminService,
     PlatformRolesAdminService,
     CustomRolesService,
+    PermissionRouteScanService,
+    CustomPermissionsService,
     BulkImportService,
     AcademiesAdminService,
     AuditQueryService,

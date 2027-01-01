@@ -44,7 +44,7 @@ export class RolesCatalogueController {
   @ApiOperation({ summary: 'The full permission catalogue.' })
   async listPermissions(@Query('scope') scope?: RoleScope) {
     return this.admin.permission.findMany({
-      where: scope ? { scope } : undefined,
+      where: { deletedAt: null, ...(scope ? { scope } : undefined) },
       orderBy: [{ category: 'asc' }, { id: 'asc' }],
     });
   }

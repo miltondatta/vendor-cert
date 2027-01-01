@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { RoleScope } from '@prisma/client';
 import { customRolePermissions } from '../common/security/custom-role-registry';
+import { isPermissionActive } from '../common/security/permission-registry';
 import { PERMISSIONS } from '../common/security/permissions.catalogue';
 import {
   ACADEMY_ROLES,
@@ -77,6 +78,12 @@ export class PermissionResolutionService {
     for (const role of roles) {
       const held = table.get(role) ?? customRolePermissions(scope, role);
       for (const permission of held ?? []) permissions.add(permission);
+    }
+    // Milestone 03 §3/§6/§7: a deactivated permission is granted to nobody,
+    // at once, whatever role lists it — checked last, after every role's
+    // own grants are combined, never cached.
+    for (const permission of permissions) {
+      if (!isPermissionActive(permission)) permissions.delete(permission);
     }
     return permissions;
   }

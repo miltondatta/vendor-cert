@@ -11,6 +11,7 @@ import {
   registerCustomRole,
   unregisterCustomRole,
 } from '../../common/security/custom-role-registry';
+import { isCustomPermission } from '../../common/security/permission-registry';
 import { PERMISSIONS } from '../../common/security/permissions.catalogue';
 import { PROTECTED_PLATFORM_ROLES } from '../../common/security/role-policy';
 import { AdminPrismaService } from '../../prisma/admin-prisma.service';
@@ -218,8 +219,11 @@ export class CustomRolesService implements OnModuleInit {
     return rows.map(({ permissionId }) => permissionId);
   }
 
+  /** Milestone 03 §3 — a custom permission (platform-scope, same as a custom role) is as valid to grant as a catalogue one. */
   private validatePermissionIds(permissionIds: string[]): void {
-    const unknown = permissionIds.filter((id) => !PLATFORM_PERMISSION_IDS.has(id));
+    const unknown = permissionIds.filter(
+      (id) => !PLATFORM_PERMISSION_IDS.has(id) && !isCustomPermission(id),
+    );
     if (unknown.length > 0) {
       throw new BadRequestException(`Unknown platform permission id(s): ${unknown.join(', ')}`);
     }

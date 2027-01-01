@@ -12,6 +12,16 @@ export const PROTECTED_PLATFORM_ROLES: ReadonlySet<string> = new Set([
 export const ACADEMY_OWNER = 'Academy Owner';
 export const CORPORATE_OWNER = 'Owner';
 
+/**
+ * Milestone 03 §6 — a permission nobody may deactivate, because doing so
+ * would be an unrecoverable platform-wide lockout, not a reversible
+ * mistake: Permission Management and Role Management are themselves gated
+ * on `role.manage`, so if it were switched off nobody — not even Super
+ * Admin, whose grant is as fixed-in-code as everyone else's — could ever
+ * turn it or anything else back on again.
+ */
+export const PROTECTED_PERMISSIONS: ReadonlySet<string> = new Set(['role.manage']);
+
 type GrantTable = Readonly<Record<string, readonly string[]>>;
 const names = (roles: readonly { name: string }[]): readonly string[] => roles.map((r) => r.name);
 
